@@ -377,6 +377,72 @@
           ]
         },
         {
+          "name": "Stub the expedited screening adapter (member A)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"match\": {\"method\": \"POST\", \"url\": \"/evaluate/expedited-screening\"}}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mock/stubs/http",
+              "host": ["{{baseUrl}}"],
+              "path": ["mock", "stubs", "http"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Member A's SNAP Decision calls the eligibility adapter for expedited screening, which the mock answers only with an HTTP stub.",
+                  "pm.test('screening stub for member A registered', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stub the expedited screening adapter (member B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"match\": {\"method\": \"POST\", \"url\": \"/evaluate/expedited-screening\"}}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mock/stubs/http",
+              "host": ["{{baseUrl}}"],
+              "path": ["mock", "stubs", "http"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Member B's SNAP Decision calls the eligibility adapter for expedited screening, which the mock answers only with an HTTP stub.",
+                  "pm.test('screening stub for member B registered', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Submit application",
           "request": {
             "method": "POST",
