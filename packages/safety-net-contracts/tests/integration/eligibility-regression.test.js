@@ -33,6 +33,12 @@ async function newApplication() {
   return (await res.json()).id;
 }
 
+// A SNAP Decision's expedited screening calls the eligibility adapter, which the
+// mock answers only with an HTTP stub; each SNAP member's Decision makes one call.
+async function stubExpeditedScreening() {
+  await registerHttpStub({ match: { method: 'POST', url: '/evaluate/expedited-screening' } });
+}
+
 async function createApplicationMember(appId, programs = []) {
   return fetch(`${BASE_URL}/intake/applications/${appId}/members`, {
     method: 'POST',
@@ -88,6 +94,7 @@ async function testDeterminationCreation() {
 
   await test('intake.application.submitted → one Decision created per program', async () => {
     const appId2 = await newApplication();
+    await stubExpeditedScreening();
     await createApplicationMember(appId2, ['snap']);
     await injectEvent('intake.application.submitted', { programs: ['snap'] }, appId2);
 
@@ -199,6 +206,7 @@ async function testDecisionTransitions() {
 
   async function createDecision(program = 'snap') {
     const appId = await newApplication();
+    if (program === 'snap') await stubExpeditedScreening();
     await createApplicationMember(appId, [program]);
     await injectEvent('intake.application.submitted', { programs: [program] }, appId);
     const { items: dets } = await (await fetch(`${BASE_URL}${DETERMINATIONS}?applicationId=${appId}`)).json();
@@ -315,6 +323,7 @@ async function testMedicaidServiceCalls() {
 
   await test('SNAP submission does not create data-exchange service calls', async () => {
     const appId = await newApplication();
+    await stubExpeditedScreening();
     await createApplicationMember(appId, ['snap']);
     await injectEvent('intake.application.submitted', { programs: ['snap'] }, appId);
 
@@ -415,6 +424,7 @@ async function testCrossDomainWriteBack() {
     const appId = app.id;
 
     // Add a member so a SNAP Decision is created on submission
+    await stubExpeditedScreening();
     await createApplicationMember(appId, ['snap']);
 
     await fetch(`${BASE_URL}/intake/applications/${appId}/submit`, {
@@ -452,6 +462,7 @@ async function testDeterminationCompletion() {
 
   await test('eligibility.decision.completed with no pending Decisions → Determination completes', async () => {
     const appId = await newApplication();
+    await stubExpeditedScreening();
     await createApplicationMember(appId, ['snap']);
     await injectEvent('intake.application.submitted', { programs: ['snap'] }, appId);
 
@@ -472,6 +483,7 @@ async function testDeterminationCompletion() {
 
   await test('second Decision still pending — Determination stays in_progress', async () => {
     const appId = await newApplication();
+    await stubExpeditedScreening();
     await createApplicationMember(appId, ['snap', 'medicaid']);
     await injectEvent('intake.application.submitted', { programs: ['snap', 'medicaid'] }, appId);
 

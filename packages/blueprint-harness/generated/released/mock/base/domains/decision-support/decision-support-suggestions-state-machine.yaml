@@ -10,16 +10,16 @@ machines:
         description: Waiting for a person to decide.
       - id: accepted
         slaClock: stopped
-        description: A person said yes, and for an operation suggestion, the call was made. That's final.
+        description: A person said yes, and for an operation suggestion, the call was made. Terminal.
       - id: refused
         slaClock: stopped
         description: A person said yes, and the call could not be made. It can be accepted again until it expires.
       - id: dismissed
         slaClock: stopped
-        description: A person said no, with a reason. That's final.
+        description: A person said no, with a reason. Terminal.
       - id: expired
         slaClock: stopped
-        description: It stopped applying before anyone decided. That's final.
+        description: It stopped applying before anyone decided. Terminal.
     initialState: proposed
     timers:
       - id: suggestion_expiry

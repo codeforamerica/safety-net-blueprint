@@ -953,7 +953,11 @@ async function testWorkflowEventSubscriptions() {
 
   // eligibility.determination.expedited → the application's review task is flagged expedited
   await test('eligibility.determination.expedited: flags the application review task as expedited', async () => {
-    const subjectId = crypto.randomUUID();
+    // A real application: intake hears the event too, and flags the application.
+    const subjectId = (await (await fetch(`${BASE_URL}/intake/applications`, {
+      method: 'POST',
+      body: { programsAppliedFor: ['snap'], channel: 'online' },
+    })).json()).id;
     const { id } = await (await fetch(`${BASE_URL}${TASK}`, {
       method: 'POST', headers: CASEWORKER,
       body: { name: 'Expedited determination test', programType: 'snap', taskType: 'application_review', subjectId },
