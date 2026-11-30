@@ -69,29 +69,39 @@
 <main>
   <h1 id="title"></h1>
   <p class="pg-intro" id="intro"></p>
+  <div id="sign-in-ask"></div>
   <div id="moment"></div>
 </main>
-<script type="application/json" id="page-config">{"title":"A conversation","description":"Two people talk or type, and the conversation is kept as a transcript.","spoken":"7a1e0c2d-0000-4000-8000-0000000000b1","typed":"7a1e0c2d-0000-4000-8000-0000000000b3","states":{"session":{"created":"Started, not yet streaming.","connecting":"The adapter is getting a credential and opening the connection.","connected":"Audio is going to the service and text is coming back.","disconnected":"The connection dropped, and the adapter is trying again.","paused":"Off the record. The connection is closed, so no audio goes to the service.","stopping":"Stop was asked for; the adapter sends the last audio and the last text is still coming.","closed":"Done, and the transcript is closed. It can't be started again.","failed":"The adapter gave up connecting or reconnecting. The transcript stays open; a new session can carry on under it. This one can't be started again."},"transcript":{"recording":"The conversation is on the record; lines are accepted.","paused":"The conversation is off the record. Nothing said now is kept.","closed":"The transcript has ended, and can't be reopened."}},"scenarios":{"spoken":[{"href":"../scenarios/index.html#tour=scenarios%2Ftranscription.arazzo.yaml","title":"Transcribing a spoken conversation"}],"typed":[{"href":"../scenarios/index.html#tour=scenarios%2Ftranscription-chat.arazzo.yaml","title":"Transcribing a typed conversation (a chat)"}]},"services":[{"name":"aws-transcribe","description":"Amazon Transcribe streaming. The software connects to a presigned URL."},{"name":"assemblyai","description":"AssemblyAI Universal-Streaming. The software connects with a temporary token."},{"name":"azure-speech","description":"Azure AI Speech. The software connects through Azure's Speech SDK with an authorization token, renewed during a session."},{"name":"deepgram","description":"Deepgram streaming. The software connects with a temporary token."},{"name":"elevenlabs-scribe","description":"ElevenLabs Scribe realtime. The software connects with a single-use token."},{"name":"gladia","description":"Gladia live. The software connects to a session URL that carries its token."},{"name":"google-cloud-speech","description":"Google Cloud Speech-to-Text. It takes only gRPC, which a browser can't open, so its adapter streams through a server the state runs."},{"name":"google-gemini-live","description":"Google's Gemini Live API, transcribing. The software connects with an ephemeral token."},{"name":"openai-realtime","description":"OpenAI Realtime, transcribing. The software connects over WebRTC or a WebSocket with a client secret."},{"name":"soniox","description":"Soniox real-time. The software connects with a temporary key."},{"name":"speechmatics","description":"Speechmatics real-time. The software connects with a temporary key."},{"name":"whisper","description":"OpenAI's Whisper model, run by the state itself, on its own servers or in the page. Nothing leaves the state's hands."},{"name":"none","description":"No transcription service — a chat, or lines a person typed. A transcript naming it has no model."},{"name":"unreachable","description":"An unreachable transcription service."},{"name":"fake-secured","description":"A fake service behind sign-in, standing in for one a state hosts: its credentials go only to a signed-in caller. Its adapter in the harness site (explorer/adapters/fake-secured.js) sends a few set lines."}],"choices":{"providers":["whisper","unreachable","fake-secured"],"languages":["en-US","es-US"]},"labels":{"session":{"start":"Start","pause":"Pause","resume":"Resume","stop":"Stop"},"transcript":{"pause":"Pause","resume":"Resume","close":"Stop"},"speakers":{"staff":"Staff","client":"Person","unknown":"Someone"}},"reachable":["whisper"],"environment":"Mock","sample":"sample.js"}</script>
+<script type="application/json" id="page-config">{"title":"A conversation","description":"Two people talk or type, and the conversation is kept as a transcript.","spoken":"7a1e0c2d-0000-4000-8000-0000000000b1","typed":"7a1e0c2d-0000-4000-8000-0000000000b3","states":{"session":{"created":"Started, not yet streaming.","connecting":"The adapter is getting a credential and opening the connection.","connected":"Audio is going to the service and text is coming back.","disconnected":"The connection dropped, and the adapter is trying again.","paused":"Off the record. The connection is closed, so no audio goes to the service.","stopping":"Stop was asked for; the adapter sends the last audio and the last text is still coming.","closed":"Done, and the transcript is closed. It can't be started again.","failed":"The adapter gave up connecting or reconnecting. The transcript stays open; a new session can carry on under it. This one can't be started again."},"transcript":{"recording":"The conversation is on the record; lines are accepted.","paused":"The conversation is off the record. Nothing said now is kept.","closed":"The transcript has ended, and can't be reopened."}},"scenarios":{"spoken":[{"href":"../scenarios/index.html#tour=scenarios%2Ftranscription.arazzo.yaml","title":"Transcribing a spoken conversation"}],"typed":[{"href":"../scenarios/index.html#tour=scenarios%2Ftranscription-chat.arazzo.yaml","title":"Transcribing a typed conversation (a chat)"}]},"services":[{"name":"aws-transcribe","description":"Amazon Transcribe streaming. The software connects to a presigned URL."},{"name":"assemblyai","description":"AssemblyAI Universal-Streaming. The software connects with a temporary token."},{"name":"azure-speech","description":"Azure AI Speech. The software connects through Azure's Speech SDK with an authorization token, renewed during a session."},{"name":"deepgram","description":"Deepgram streaming. The software connects with a temporary token."},{"name":"elevenlabs-scribe","description":"ElevenLabs Scribe realtime. The software connects with a single-use token."},{"name":"gladia","description":"Gladia live. The software connects to a session URL that carries its token."},{"name":"google-cloud-speech","description":"Google Cloud Speech-to-Text. It takes only gRPC, which a browser can't open, so its adapter streams through a server the state runs."},{"name":"google-gemini-live","description":"Google's Gemini Live API, transcribing. The software connects with an ephemeral token."},{"name":"openai-realtime","description":"OpenAI Realtime, transcribing. The software connects over WebRTC or a WebSocket with a client secret."},{"name":"soniox","description":"Soniox real-time. The software connects with a temporary key."},{"name":"speechmatics","description":"Speechmatics real-time. The software connects with a temporary key."},{"name":"whisper","description":"OpenAI's Whisper model, run by the state itself, on its own servers or in the page. Nothing leaves the state's hands."},{"name":"none","description":"No transcription service — a chat, or lines a person typed. A transcript naming it has no model."},{"name":"unreachable","description":"An unreachable transcription service."},{"name":"fake-secured","description":"A fake service behind sign-in, standing in for one a state hosts: its credentials go only to a signed-in caller. Its adapter in the harness site (explorer/adapters/fake-secured.js) sends a few set lines."}],"choices":{"providers":["whisper","unreachable","fake-secured"],"languages":["en-US","es-US"]},"labels":{"session":{"start":"Start","pause":"Pause","resume":"Resume","stop":"Stop"},"transcript":{"pause":"Pause","resume":"Resume","close":"Stop"},"speakers":{"staff":"Staff","client":"Person","unknown":"Someone"}},"reachable":{"Mock":["whisper"],"Real":["whisper","fake-secured"]},"sample":"sample.js"}</script>
 <script src="../mock/mock.js"></script>
 <script src="../mock/contracts.js"></script>
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
-const { startMock, inEnvironment, hostMock, activitySwitch, mountConversation } = globalThis.BlueprintMock;
+const { startMock, inEnvironment, hostMock, activitySwitch, whereHeader, mountConversation } = globalThis.BlueprintMock;
 
 const pageConfig = JSON.parse(document.getElementById('page-config').textContent);
 document.getElementById('title').textContent = pageConfig.title;
 document.getElementById('intro').textContent = pageConfig.description;
 
-// The build released for the playground's environment, with its routing.
+// The build released for the environment picked in the header, with its
+// routing and sign-in, as on the API reference pages.
 const site = inEnvironment({
   contracts: globalThis.BlueprintContracts, version: globalThis.BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
-}, pageConfig.environment ? { named: pageConfig.environment } : { first: true });
+});
 // Its Activity log is its own, apart from the API reference pages'.
 const where = { scope: site.scope, version: site.version, log: 'playground' };
-let running = await startMock({ contracts: site.contracts, ...where, seed: true, shared: false });
+
+// Activity, like a browser's developer tools: closed until asked for, and
+// empty each visit, as the conversation is, however the page was opened.
+activitySwitch({ contracts: site.contracts, ...where });
+// The environment picker and sign-in beside it, and a call that needs the
+// visitor signed in, such as a service's credentials, asks them first.
+const ask = whereHeader(site, document.getElementById('sign-in-ask'));
+
+let running = await startMock({ contracts: site.contracts, ...where, seed: true, shared: false, ask });
 const host = {
   mock: () => running.mock,
-  restart: async ({ seed }) => { running = await startMock({ contracts: site.contracts, ...where, seed, shared: false }); hostMock({ ...host, seeded: seed, ms: running.ms }); },
+  restart: async ({ seed }) => { running = await startMock({ contracts: site.contracts, ...where, seed, shared: false, ask }); hostMock({ ...host, seeded: seed, ms: running.ms }); },
   reroute: async () => {},
   seeded: true,
   ms: running.ms,
@@ -99,14 +109,10 @@ const host = {
 };
 hostMock(host);
 
-// Activity, like a browser's developer tools: closed until asked for, and
-// empty each visit, as the conversation is, however the page was opened.
-activitySwitch({ contracts: site.contracts, ...where });
-
 mountConversation(document.getElementById('moment'), {
   mock: () => running.mock, where, spoken: pageConfig.spoken, typed: pageConfig.typed, states: pageConfig.states, scenarios: pageConfig.scenarios,
   services: pageConfig.services, choices: pageConfig.choices, sample: pageConfig.sample,
-  reachable: pageConfig.reachable, labels: pageConfig.labels,
+  reachable: pageConfig.reachable[site.environment?.name ?? ''] ?? [], labels: pageConfig.labels,
 });
 </script>
 <!-- the mock: control panel -->

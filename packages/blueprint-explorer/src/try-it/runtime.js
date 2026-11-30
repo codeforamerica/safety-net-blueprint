@@ -17,7 +17,7 @@ export { extract, generate } from '@codeforamerica/blueprint-core/browser';
 export { startMock } from './start-mock.js';
 export { awayFrom } from './routing.js';
 export { mountSendPanels } from './send-panel.js';
-export { setTryIt, hostMock, mockChanged, activitySwitch } from './control-panel.js';
+export { setTryIt, hostMock, mockChanged, activitySwitch, whereHeader } from './control-panel.js';
 export { asYaml, essential } from './contract-yaml.js';
 export { loggedFetch } from './activity.js';
 export { inEnvironment, chooseEnvironment, environments } from './environments.js';

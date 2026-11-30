@@ -6,6 +6,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { transcriptRows, lineInProgress, durationMs, dueAt, stateName } from '../../src/playground/conversation.js';
+import { reachableByEnvironment } from '../../src/playground/build.js';
+import { readEnvironments } from '../../src/lib/environments.js';
+import { explorerConfigDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const event = (type, key, text, time) => ({ type: `communication.transcription_session.${type}`, time, data: { key, text } });
 
@@ -47,5 +50,20 @@ describe('the timer service the page plays', () => {
   it('names a state in words', () => {
     assert.equal(stateName('connected'), 'Connected');
     assert.equal(stateName('idle_check'), 'Idle check');
+  });
+});
+
+describe('the services the page can reach', () => {
+  it("are worked out for every environment, for the page to read for the one picked", () => {
+    // The harness's Mock transcribes in the page with Whisper; Real adds the
+    // fake service that needs the visitor signed in.
+    assert.deepEqual(reachableByEnvironment(explorerConfigDir, readEnvironments(explorerConfigDir)), {
+      Mock: ['whisper'],
+      Real: ['whisper', 'fake-secured'],
+    });
+  });
+
+  it('are none for a site that lists no environments', () => {
+    assert.deepEqual(reachableByEnvironment(explorerConfigDir, []), { '': [] });
   });
 });

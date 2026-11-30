@@ -68,26 +68,36 @@
 <main>
   <h1 id="title"></h1>
   <p class="pg-intro" id="intro"></p>
+  <div id="sign-in-ask"></div>
   <div id="moment"></div>
 </main>
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
-const { startMock, inEnvironment, hostMock, activitySwitch, mountConversation } = globalThis.BlueprintMock;
+const { startMock, inEnvironment, hostMock, activitySwitch, whereHeader, mountConversation } = globalThis.BlueprintMock;
 
 const pageConfig = JSON.parse(document.getElementById('page-config').textContent);
 document.getElementById('title').textContent = pageConfig.title;
 document.getElementById('intro').textContent = pageConfig.description;
 
-// The build released for the playground's environment, with its routing.
+// The build released for the environment picked in the header, with its
+// routing and sign-in, as on the API reference pages.
 const site = inEnvironment({
   contracts: globalThis.BlueprintContracts, version: globalThis.BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
-}, pageConfig.environment ? { named: pageConfig.environment } : { first: true });
+});
 // Its Activity log is its own, apart from the API reference pages'.
 const where = { scope: site.scope, version: site.version, log: 'playground' };
-let running = await startMock({ contracts: site.contracts, ...where, seed: true, shared: false });
+
+// Activity, like a browser's developer tools: closed until asked for, and
+// empty each visit, as the conversation is, however the page was opened.
+activitySwitch({ contracts: site.contracts, ...where });
+// The environment picker and sign-in beside it, and a call that needs the
+// visitor signed in, such as a service's credentials, asks them first.
+const ask = whereHeader(site, document.getElementById('sign-in-ask'));
+
+let running = await startMock({ contracts: site.contracts, ...where, seed: true, shared: false, ask });
 const host = {
   mock: () => running.mock,
-  restart: async ({ seed }) => { running = await startMock({ contracts: site.contracts, ...where, seed, shared: false }); hostMock({ ...host, seeded: seed, ms: running.ms }); },
+  restart: async ({ seed }) => { running = await startMock({ contracts: site.contracts, ...where, seed, shared: false, ask }); hostMock({ ...host, seeded: seed, ms: running.ms }); },
   reroute: async () => {},
   seeded: true,
   ms: running.ms,
@@ -95,14 +105,10 @@ const host = {
 };
 hostMock(host);
 
-// Activity, like a browser's developer tools: closed until asked for, and
-// empty each visit, as the conversation is, however the page was opened.
-activitySwitch({ contracts: site.contracts, ...where });
-
 mountConversation(document.getElementById('moment'), {
   mock: () => running.mock, where, spoken: pageConfig.spoken, typed: pageConfig.typed, states: pageConfig.states, scenarios: pageConfig.scenarios,
   services: pageConfig.services, choices: pageConfig.choices, sample: pageConfig.sample,
-  reachable: pageConfig.reachable, labels: pageConfig.labels,
+  reachable: pageConfig.reachable[site.environment?.name ?? ''] ?? [], labels: pageConfig.labels,
 });
 </script>
 </body>

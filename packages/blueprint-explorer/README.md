@@ -45,11 +45,12 @@ playground:
       sample: samples/conversation.m4a               # optional audio, relative to config.yaml
 ```
 
-- **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page with the site's first environment, so the session's adapter is whatever its routing names, such as the harness's Whisper adapter.
+- **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page, in the environment picked in the header, so the session's adapter is whatever that environment's routing names: the harness's Whisper adapter under Mock, or a real service's adapter in another.
 - **Typed:** two message boxes, staff and the person being helped, each message added to the transcript as it's sent.
 - **Pause** and **Resume**, the contracts' own commands, take the conversation off the record and back on it, and the transcript marks the stretch. The status line names each state and says what it means, from its description in the contracts.
 - **The profile** the conversation runs under is shown, and its quiet-time limit can be changed before starting, through the profiles API. The page plays the timer service, so a quiet conversation closes itself when the limit runs out.
 - **Things to notice:** a list beside the conversation, each item opening to when you'd see it and how to try it, with links to the scenarios that show it step by step.
+- **The header** has the environment picker and Sign in, as the API reference pages do with Try it on. A call that needs the visitor signed in, such as a service's credentials request, asks first. Under the first environment, the mock, nothing asks.
 - **Activity** is behind a switch, closed until asked for: the same log as the API reference's.
 
 Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts. The transcripts APIs' reference pages link to the moment.
@@ -121,7 +122,7 @@ A `handler` is a JavaScript module that exports a handler for each operation it 
 
 ### Environments
 
-A site can switch between environments, as a developer portal switches between a sandbox and production. List them in `config.yaml`, the first being the default:
+A site can switch between environments, as a developer portal switches between a sandbox and production. List them in `config.yaml` in the order the header's menu shows them. The first is the default, which the pages use until someone picks another and Scenarios always use, so list the mock sandbox first:
 
 ```yaml
 environments:
@@ -144,7 +145,7 @@ blueprint-build --spec=contracts --overlay=contracts/overlays --out=built
 blueprint-build-explorer --spec=built --out=site --config=explorer
 ```
 
-The reference pages show the first environment. With more than one, turning on Try it puts an environment menu in the page's header, beside sign-in; picking one reloads the page in it, with the build released for that environment in the browser, and its routing and sign-in: the release step of the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). Each environment keeps its own records and sign-in for the browser tab. Scenarios always run against the first.
+The reference pages show the first environment. With more than one, turning on Try it puts an environment menu in the page's header, beside sign-in; picking one reloads the page in it, with the build released for that environment in the browser, and its routing and sign-in: the release step of the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). Each environment keeps its own records and sign-in for the browser tab. Scenarios always run against the first; the playground runs in the one picked.
 
 ### Signing in
 

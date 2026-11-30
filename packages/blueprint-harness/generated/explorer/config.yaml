@@ -1,8 +1,8 @@
 name: "Blueprint Harness"
 first_tour: scenarios/framework-features.arazzo.yaml
-# The playground (blueprint-explorer README): the first environment, Mock.
-# The conversation's spoken profile is whisper, which Mock's routing
-# transcribes in the page; its typed one is typed, with no service.
+# The playground (blueprint-explorer README), in the environment picked in
+# the header. The conversation's spoken profile is whisper, which Mock's
+# routing transcribes in the page; its typed one is typed, with no service.
 playground:
   moments:
     conversation:

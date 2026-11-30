@@ -115,7 +115,7 @@
       }
     },
     "environments": {
-      "description": "The environments the site switches between, as a developer portal does, the first the default: each one's overlays, routing and sign-in. With environments, the build takes the contracts blueprint-build wrote, not a release, and releases each as blueprint-release does: the release step of the Twelve-Factor App's build, release, run. The reference pages show the first; the page applies the one picked. Without environments, the build takes contracts already resolved, and routing and sign_in above apply.",
+      "description": "The environments the site switches between, as a developer portal does, in the order the header's menu shows them, the first the default, which the pages use until someone picks another: each one's overlays, routing and sign-in. With environments, the build takes the contracts blueprint-build wrote, not a release, and releases each as blueprint-release does: the release step of the Twelve-Factor App's build, release, run. The reference pages show the first; the page applies the one picked. Without environments, the build takes contracts already resolved, and routing and sign_in above apply.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -196,10 +196,6 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "environment": {
-          "type": "string",
-          "description": "The environment the playground runs in, by name: its overlay, values and routing. The first one config.yaml lists by default."
-        },
         "moments": {
           "type": "object",
           "additionalProperties": false,
@@ -219,7 +215,7 @@
                 },
                 "spoken": {
                   "type": "string",
-                  "description": "The id of a transcription profile the site's first environment transcribes, for a spoken conversation."
+                  "description": "The id of a transcription profile the site's environments transcribe, for a spoken conversation."
                 },
                 "typed": {
                   "type": "string",

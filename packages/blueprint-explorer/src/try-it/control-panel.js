@@ -20,7 +20,8 @@
  */
 
 import { environments, chosenEnvironment, chooseEnvironment } from './environments.js';
-import { signedIn, signOut, signInFromHeader, canSignIn } from './sign-in.js';
+import { signedIn, signOut, signIn, signInFromHeader, canSignIn } from './sign-in.js';
+import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { startMock } from './start-mock.js';
 import { trailFor, eventLines, followedFrom, HAPPENED_STYLE } from './event-trail.js';
@@ -46,6 +47,22 @@ const STYLE = `
       display: none; flex-direction: column; overflow: hidden; }
     #mock-panel.open { display: flex; }
     #mock-panel .mp-head { position: static; flex: none; }
+    /* Side by side, each scrolling on its own. */
+    #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
+  }
+  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
+  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
+    cursor: col-resize; z-index: 1001; display: none; }
+  #mock-panel-resize.open { display: block; }
+  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
+    border-radius: 2px; background: #b9b3e3; }
+  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
+  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: #2B1A78; }
+  @media (max-width: 1200px) {
+    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
+    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
+  }
+  #mock-panel .mp-head { position: static; flex: none; }
     /* Side by side, each scrolling on its own. */
     #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
   }
@@ -122,6 +139,10 @@ const CONTRACTS = [
  *   reroute: () => Promise<void>, seeded: boolean, ms: number, keep: () => Promise<void>,
  *   changed?: () => Promise<unknown> } | null}
  */
+/** The environment picker and sign-in, in the page's header beside the Try it or Activity switch. */
+const WHERE_STYLE = `
+`;
+
 let host = null;
 let own = null;
 let options = null;
@@ -372,20 +393,34 @@ function resizeHandle() {
  * Where calls go and who makes them, in the page's header beside the Try it
  * switch: the environment, when the site has more than one to switch between,
  * and who's signed in, with Sign in where its contracts say how
- * (environments.js, sign-in.js). Nothing for a site with one environment and
- * no way to sign in.
+ * (environments.js, sign-in.js). Shown while Try it is on.
  */
 function drawWhere() {
-  document.getElementById('try-it-where')?.remove();
+  // A page with no Try it switch, the playground, draws its own (whereHeader).
   const toggle = document.getElementById('try-it-switch');
-  if (!toggle || !panel?.classList.contains('open')) return;
+  if (!toggle) return;
+  document.getElementById('try-it-where')?.remove();
+  if (!panel?.classList.contains('open')) return;
+  const where = whereControls(options, drawWhere);
+  if (where) toggle.before(where);
+}
+
+/**
+ * The environment picker and who's signed in, with Sign in or Sign out, for
+ * a site as inEnvironment gave it. Null for a site with one environment and
+ * no way to sign in.
+ *
+ * @param {{ contracts: object, scope: string }} site
+ * @param {() => void} redraw - Draws them again, once someone signs in or out
+ */
+function whereControls(site, redraw) {
   const listed = environments();
-  const scheme = canSignIn(options);
-  if (listed.length < 2 && !scheme) return;
+  const scheme = canSignIn(site);
+  if (listed.length < 2 && !scheme) return null;
   const where = el('span');
   where.id = 'try-it-where';
   if (listed.length > 1) {
-    const base = options.scope.split('#')[0];
+    const base = site.scope.split('#')[0];
     const picker = el('select');
     for (const { name } of listed) picker.append(Object.assign(el('option', name), { value: name }));
     picker.value = chosenEnvironment(base)?.name ?? listed[0].name;
@@ -400,18 +435,47 @@ function drawWhere() {
     where.append(picker);
   }
   if (scheme) {
-    const who = signedIn(options);
+    const who = signedIn(site);
     const said = el('span', who ? `Signed in as ${who.name}` : 'Not signed in', 'who');
     const button = Object.assign(el('button', who ? 'Sign out' : 'Sign in'), { type: 'button' });
     button.onclick = async () => {
-      if (who) { signOut(options); drawWhere(); return; }
+      if (who) { signOut(site); redraw(); return; }
       button.disabled = true;
-      try { await signInFromHeader(options); } catch (error) { said.textContent = `Not signed in: ${error.message}.`; }
-      drawWhere();
+      try { await signInFromHeader(site); } catch (error) { said.textContent = `Not signed in: ${error.message}.`; }
+      redraw();
     };
     where.append(said, button);
   }
-  toggle.before(where);
+  return where;
+}
+
+/**
+ * The header of a page that runs a mock of its own and sends to it itself,
+ * the playground: the environment picker and sign-in beside its Activity
+ * switch, as an API reference page has them beside Try it, shown all the
+ * time. Returns how a call that needs the visitor signed in asks them first,
+ * in `askIn`, as an operation's Try it panel does: for startMock's `ask`.
+ *
+ * @param {{ contracts: object, scope: string }} site - As inEnvironment gave it
+ * @param {HTMLElement} askIn - Where the request to sign in is shown
+ * @returns {(call: { operationId: string, scheme: object }) => Promise<object|null>}
+ */
+export function whereHeader(site, askIn) {
+  document.head.append(Object.assign(el('style'), { textContent: WHERE_STYLE + ADAPTER_STYLE }));
+  const draw = () => {
+    document.getElementById('try-it-where')?.remove();
+    const where = whereControls(site, draw);
+    if (!where) return;
+    const toggle = document.getElementById('activity-switch');
+    if (toggle) toggle.before(where);
+    else document.querySelector('.page-crumbs')?.append(where);
+  };
+  draw();
+  return (call) => new Promise((done) => askIn.replaceChildren(signInPrompt({
+    call,
+    signIn: () => signIn(call.scheme, site),
+    done: (token) => { draw(); done(token); },
+  })));
 }
 
 const SWITCH_STYLE = `
@@ -459,7 +523,7 @@ export function activitySwitch(given) {
 export async function setTryIt(on, given) {
   options ??= given;
   if (!panel) {
-    document.head.append(Object.assign(el('style'), { textContent: STYLE + HAPPENED_STYLE + WHAT_RAN_STYLE }));
+    document.head.append(Object.assign(el('style'), { textContent: STYLE + WHERE_STYLE + HAPPENED_STYLE + WHAT_RAN_STYLE }));
     panel = el('aside');
     panel.id = 'mock-panel';
     panel.setAttribute('aria-label', 'Mock server');

@@ -6,7 +6,6 @@
  * as it's used. The first is a conversation (conversation.js).
  *
  *   playground:
- *     environment: Mock                # optional; the first one listed by default
  *     moments:
  *       conversation:
  *         title: A conversation        # optional, as the site calls it
@@ -16,11 +15,11 @@
  *         sample: samples/talk.m4a     # optional audio, relative to config.yaml
  *
  * A moment runs the mock in the page, as the Scenarios page does, on the
- * build released for the playground's environment, with its routing, so an
- * adapter the routing names, such as Whisper, does the work. Sample data it
- * shows, such as example profiles, is the build's, from its overlays. The
- * build releases it here and validates the result, so a problem fails here,
- * not in the page.
+ * build released for the environment picked in the page's header, with its
+ * routing and sign-in, so an adapter the routing names, such as Whisper,
+ * does the work. Sample data it shows, such as example profiles, is the
+ * build's, from its overlays. The build releases every environment here and
+ * validates each, so a problem fails here, not in the page.
  */
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
@@ -65,11 +64,20 @@ function profileChoices(docs) {
   };
 }
 
-/** The services the environment's routing answers in the page: each entry's `match.provider` with a handler. */
+/** The services an environment's routing answers in the page: each entry's `match.provider` with a handler. */
 function reachableServices(configDir, environment) {
   if (!environment?.routing) return [];
   const routing = yaml.load(readFileSync(resolve(configDir, environment.routing), 'utf8'))?.routing ?? [];
   return [...new Set(routing.filter((entry) => entry.handler && entry.match?.provider).map((entry) => entry.match.provider))];
+}
+
+/**
+ * The services each environment's routing answers in the page, by its name,
+ * for the page to read for the one picked; a site with none under ''.
+ */
+export function reachableByEnvironment(configDir, environments) {
+  if (!environments.length) return { '': [] };
+  return Object.fromEntries(environments.map((environment) => [environment.name, reachableServices(configDir, environment)]));
 }
 
 /**
@@ -145,17 +153,18 @@ export function build({ contentDir, specDir, resolvedDir, configDir = contentDir
   if (!moment.spoken && !moment.typed) {
     throw new Error('Playground: the conversation moment names no profile. Set spoken, typed or both in config.yaml.');
   }
-  // The playground's environment, released and validated.
+  // Every environment released and validated, since the page runs in the one
+  // picked. What the page shows comes from the first: an environment's
+  // overlay changes only how callers sign in.
   const environments = readEnvironments(configDir);
-  const environment = config.playground.environment
-    ? environments.find((e) => e.name === config.playground.environment)
-    : environments[0] ?? null;
-  if (config.playground.environment && !environment) {
-    throw new Error(`Playground: config.yaml lists no environment named ${config.playground.environment}.`);
-  }
-  const docs = releaseFor(discover(specDir).map(load), environment ?? NO_ENVIRONMENT);
-  const problems = validate(docs).results.flatMap((result) => result.errors.map((error) => `  ${result.path ?? ''}: ${error.message}`));
-  if (problems.length) throw new Error(`Playground: its environment's release doesn't validate:\n${problems.join('\n')}`);
+  const built = discover(specDir).map(load);
+  const releases = (environments.length ? environments : [NO_ENVIRONMENT]).map((environment) => {
+    const released = releaseFor(built, environment);
+    const problems = validate(released).results.flatMap((result) => result.errors.map((error) => `  ${result.path ?? ''}: ${error.message}`));
+    if (problems.length) throw new Error(`Playground: the release for ${environment.name} doesn't validate:\n${problems.join('\n')}`);
+    return released;
+  });
+  const docs = releases[0];
   const known = profileIds(docs);
   for (const kind of ['spoken', 'typed']) {
     if (moment[kind] && !known.has(moment[kind])) {
@@ -174,8 +183,7 @@ export function build({ contentDir, specDir, resolvedDir, configDir = contentDir
     services: transcriptionServices(docs),
     choices: profileChoices(docs),
     labels: conversationLabels(docs),
-    reachable: reachableServices(configDir, environment),
-    environment: environment?.name ?? null,
+    reachable: reachableByEnvironment(configDir, environments),
     sample: moment.sample ? 'sample.js' : null,
   });
   const crumbs = breadcrumb([{ label: 'Explorer', href: '../index.html' }, { label: 'Playground' }, { label: title }]);
