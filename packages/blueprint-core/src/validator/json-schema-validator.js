@@ -3,7 +3,7 @@
  *
  * Validates YAML files that declare a $schema field against their referenced
  * schemas using AJV 2020-12. This module exports a pure function that works
- * on in-memory spec objects, making it usable both from the resolve pipeline
+ * on in-memory spec objects, making it usable both from the build pipeline
  * and from the standalone CLI.
  *
  * WHY IN-MEMORY VALIDATION MATTERS
@@ -104,7 +104,7 @@ function findFiles(dir, exts) {
 /**
  * Validate an array of in-memory specs against their declared $schema.
  *
- * Called by the resolve pipeline after overlays are applied and before
+ * Called by the build pipeline after overlays are applied and before
  * canonical URI rewriting. Also called by validateSchemasFromDir for
  * standalone CLI use.
  *

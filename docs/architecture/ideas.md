@@ -44,7 +44,7 @@ Notes for any of these:
 
 Not recommended: `@mswjs/data`. It overlaps the store seam and would mean taking on another project's data model for something the contracts already define.
 
-## Resolving contracts
+## Building contracts
 
 - **Declare a set's servers once.** Every API declares its own `servers`, so pointing a set at where it really runs means an overlay action per API file, repeated whenever an API is added. Most sets follow one pattern: a base address plus each API's path. One block in an overlay's `config:`, beside the other set-wide options, could say it once, with `{domain}` and `{api}` filled in for each API, as OpenAPI server URLs already fill in their variables:
 
@@ -58,4 +58,4 @@ Not recommended: `@mswjs/data`. It overlaps the store seam and would mean taking
         url: https://adapter.vendor.com            # an API that runs somewhere else
   ```
 
-  Resolve would write each API's `servers` from the narrowest entry matching it for each description, as routing picks its narrowest entry, so the contracts, generated clients, docs and the explorer's server menu agree. An entry could also name domains or capabilities: the AI services run by different teams each have their own address. OpenAPI has no servers for a whole set, so `x-servers` would be the blueprint's own.
+  The build would write each API's `servers` from the narrowest entry matching it for each description, as routing picks its narrowest entry, so the contracts, generated clients, docs and the explorer's server menu agree. An entry could also name domains or capabilities: the AI services run by different teams each have their own address. OpenAPI has no servers for a whole set, so `x-servers` would be the blueprint's own.

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Generate JSON Schema files from resolved OpenAPI specs.
+ * Generate JSON Schema files from built OpenAPI specs.
  * Extracts schema definitions from OpenAPI and outputs pure JSON Schema files.
  *
  * Usage:
- *   blueprint-export-schemas --spec=./resolved --out=./json-schemas
- *   node scripts/export-schemas.js --spec=./resolved --out=./json-schemas
+ *   blueprint-export-schemas --spec=./build --out=./json-schemas
+ *   node scripts/export-schemas.js --spec=./build --out=./json-schemas
  *
  * This script:
  * 1. Discovers all OpenAPI spec files in --spec file or directory
@@ -28,32 +28,31 @@ import { writeFileSync, mkdirSync, readdirSync, statSync, realpathSync } from 'f
 import { join, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
 import $RefParser from '@apidevtools/json-schema-ref-parser';
+import { parseFlags } from './lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 function parseArgs() {
-  const args = { spec: null, out: null };
-
-  for (const arg of process.argv.slice(2)) {
-    if (arg.startsWith('--spec=')) {
-      args.spec = arg.slice('--spec='.length);
-    } else if (arg.startsWith('--out=')) {
-      args.out = arg.slice('--out='.length);
-    } else if (arg === '--help' || arg === '-h') {
-      console.log(`
+  const flags = parseFlags({
+    spec: { type: 'string' },
+    out: { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
+  });
+  const args = { spec: flags.spec ?? null, out: flags.out ?? null };
+  if (flags.help) {
+    console.log(`
 Usage: blueprint-export-schemas --spec=<file-or-dir> --out=<output-dir>
 
 Options:
-  --spec=<file-or-dir>   Path to resolved spec file or directory (required)
+  --spec=<file-or-dir>   Path to built spec file or directory (required)
   --out=<dir>            Output directory for JSON Schema files (required)
   --help, -h             Show this help message
 
 Example:
-  blueprint-export-schemas --spec=./resolved --out=./json-schemas
+  blueprint-export-schemas --spec=./build --out=./json-schemas
       `);
-      process.exit(0);
-    }
+    process.exit(0);
   }
 
   if (!args.spec) {

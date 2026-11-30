@@ -1,15 +1,16 @@
 /**
  * Shared setup for functional tests.
  *
- * Discovers all *-openapi.yaml fixtures, resolves them through the overlay
- * pipeline, generates TypeScript clients, and provides server start/stop helpers.
+ * Discovers all *-openapi.yaml fixtures, builds them with their overlay and
+ * releases the build, generates TypeScript clients from the release, and
+ * provides server start/stop helpers.
  *
  * Use from run-tests.js (--functional flag) or directly:
  *   node tests/functional/setup.js
  */
 
 import { spawn } from 'child_process';
-import { readdirSync, mkdirSync } from 'fs';
+import { readdirSync } from 'fs';
 import { join, resolve, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
 import { startMockServer, stopServer } from '../../cli/server.js';
@@ -18,11 +19,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const fixturesDir = join(__dirname, 'fixtures');
-export const resolvedDir = join(__dirname, 'resolved');
+export const buildDir = join(__dirname, 'build');
+export const releasedDir = join(__dirname, 'released');
 export const generatedDir = join(__dirname, 'generated', 'typescript');
 
-// Path to contracts resolve.js (in blueprint-cli package)
-const resolveScript = resolve(__dirname, '..', '..', '..', 'blueprint-cli', 'scripts', 'resolve.js');
+// Paths to build.js and release.js (in blueprint-cli package)
+const buildScript = resolve(__dirname, '..', '..', '..', 'blueprint-cli', 'scripts', 'build.js');
+const releaseScript = resolve(__dirname, '..', '..', '..', 'blueprint-cli', 'scripts', 'release.js');
 // Path to clients-typescript.js (in blueprint-cli package)
 const generateScript = resolve(__dirname, '..', '..', '..', 'blueprint-cli', 'scripts', 'generate-ts-clients.js');
 
@@ -47,9 +50,10 @@ function runScript(scriptPath, args) {
 }
 
 /**
- * Resolve all *-openapi.yaml fixtures and generate TypeScript clients.
- * Resolves the entire fixtures directory in one pass (so resolve.js cleans
- * and rewrites resolvedDir in one go), then generates clients from the result.
+ * Build all *-openapi.yaml fixtures, release the build, and generate
+ * TypeScript clients. Builds the entire fixtures directory in one pass (so
+ * build.js cleans and rewrites buildDir in one go), releases it with no
+ * environment, as the mock runs, then generates clients from the release.
  * @returns {Promise<void>}
  */
 export async function setupFunctional() {
@@ -60,38 +64,41 @@ export async function setupFunctional() {
     return;
   }
 
-  console.log(`\nResolving ${fixtures.length} fixture spec(s)...`);
-  // Resolve entire fixtures directory into resolvedDir in one pass.
-  // resolve.js discovers all *-openapi.yaml files in the spec dir and copies
+  console.log(`\nBuilding ${fixtures.length} fixture spec(s)...`);
+  // Build the entire fixtures directory into buildDir in one pass.
+  // build.js discovers all *-openapi.yaml files in the spec dir and writes
   // them to outDir, applying relationship resolution on the way.
   const overlayDir = join(fixturesDir, 'overlay');
   // No --bundle. That flag dereferences every $ref, and a dereferenced
   // fixture cannot exercise ref resolution at all — which is how four bugs in
   // the move away from dereferencing passed this suite and were caught only
   // against the real contract set (#448). Refs intact is also what the server
-  // actually meets: packages/generated/contracts is resolved without --bundle
+  // actually meets: packages/generated/build is built without --bundle
   // and carries 1089 external refs.
   //
   // Both the server and the TypeScript client generator read this one output.
   // Dereferencing turned out to be needed by neither — what the --bundle flag
   // was really doing here was hiding an invalid UUID in ChildExample1, which
   // it dropped from seeding rather than seeding and failing on.
-  await runScript(resolveScript, [`--spec=${fixturesDir}`, `--overlay=${overlayDir}`, `--out=${resolvedDir}`, '--resolve']);
+  await runScript(buildScript, [`--spec=${fixturesDir}`, `--overlay=${overlayDir}`, `--out=${buildDir}`]);
 
-  // Generate TypeScript clients from the same output
+  console.log('\nReleasing the build...');
+  await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${releasedDir}`]);
+
+  // Generate TypeScript clients from the release the server runs
   console.log('\nGenerating TypeScript clients...');
-  await runScript(generateScript, [`--spec=${resolvedDir}`, `--out=${generatedDir}`]);
+  await runScript(generateScript, [`--spec=${releasedDir}`, `--out=${generatedDir}`]);
 
   console.log('\nFunctional test setup complete.');
 }
 
 /**
- * Start the mock server pointing at the resolved fixtures directory.
+ * Start the mock server on the released fixtures.
  * @param {'sqlite'|'memory'|null} [storeKind] - Where resources are held.
  * @returns {Promise<void>}
  */
 export async function startFunctionalServer(storeKind = null) {
-  await startMockServer([resolvedDir], null, storeKind);
+  await startMockServer([releasedDir], null, storeKind);
 }
 
 /**

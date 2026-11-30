@@ -17,12 +17,13 @@ import yaml from 'js-yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { createMockServer } from '../../src/server.js';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 // What an informing suggestion is about has to exist: Rosa, seeded in the harness.
 const ROSA = '11111111-1111-4111-8111-100000000001';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const harness = resolve(packageRoot, '../blueprint-harness/generated/resolved');
+const harness = releaseDir;
 const DAY = 24 * 60 * 60 * 1000;
 
 /** The harness, with Suggestion actions that create an application directly — in a step, and in a procedure. */

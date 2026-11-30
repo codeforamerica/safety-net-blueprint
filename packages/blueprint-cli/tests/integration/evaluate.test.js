@@ -8,7 +8,7 @@
  * For generic CLI behaviors (missing args, unknown flags), see cli-behavior.test.js.
  * For golden output comparison, see golden/evaluate.test.js.
  *
- * Contract inputs: packages/blueprint-harness/generated/resolved/
+ * Contract inputs: packages/blueprint-harness/generated/build/
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -21,13 +21,13 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { generate, load } from '@codeforamerica/blueprint-core';
 
-import { contractsDir, resolvedDir } from '../paths.js';
+import { contractsDir, buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../scripts/evaluate.js');
-const GRAPH = join(resolvedDir, 'domains/eligibility/eligibility-expeditedSnap-graph.yaml');
-const FLAGS_GRAPH = join(resolvedDir, 'domains/intake/intake-interviewFlags-graph.yaml');
-const FLAGS_EXAMPLES = join(resolvedDir, 'domains/intake/intake-rules-examples.yaml');
+const GRAPH = join(buildDir, 'domains/eligibility/eligibility-expeditedSnap-graph.yaml');
+const FLAGS_GRAPH = join(buildDir, 'domains/intake/intake-interviewFlags-graph.yaml');
+const FLAGS_EXAMPLES = join(buildDir, 'domains/intake/intake-rules-examples.yaml');
 const RULES = join(contractsDir, 'domains/eligibility/eligibility-rules.yaml');
 const EXAMPLES = join(contractsDir, 'domains/eligibility/eligibility-rules-examples.yaml');
 
@@ -71,7 +71,7 @@ describe('blueprint-evaluate CLI — a graph file', () => {
   it('exits 1 for an argument it doesn\'t take', () => {
     const { status, stderr } = run(`--spec=${GRAPH}`, '--engine=cel');
     assert.equal(status, 1);
-    assert.match(stderr, /Unknown argument: --engine=cel/);
+    assert.match(stderr, /Unknown option '--engine'/);
   });
 });
 

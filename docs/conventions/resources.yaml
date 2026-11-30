@@ -343,7 +343,7 @@ sub_resource_paths:
       asking the client to make one call per record. It's a wrapper over the
       records' own operations: it adds one document to read and patch, all or
       nothing across the changes, and the order that lets one change name a
-      record another creates. Resolve generates its
+      record another creates. The build generates its
       GET and its PATCH (update{Name}); don't write them by hand.
     shape: >
       The root record sits under its resource name with a lowercase first

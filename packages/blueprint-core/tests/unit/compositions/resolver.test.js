@@ -25,7 +25,6 @@ import {
   generateSectionViewPanelEndpoints,
   generateStateSchemas,
 } from '../../../src/compositions.js';
-import { extractPathParams, buildParameterIndex } from '../../../src/openapi/utils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -590,7 +589,7 @@ describe('validateFieldsArrays', () => {
 // ---------------------------------------------------------------------------
 
 describe('scenario: field rename in fields: array — overlay renames programsAppliedFor → programs', () => {
-  // Resolved spec after the rename: Application no longer has programsAppliedFor
+  // Built spec after the rename: Application no longer has programsAppliedFor
   const renamedSpec = {
     paths: {
       '/applications/{id}': {
@@ -640,7 +639,7 @@ describe('scenario: field rename in fields: array — overlay renames programsAp
 });
 
 describe('scenario: field rename in bind: map — overlay renames programsAppliedFor → programs', () => {
-  // Same resolved spec — field renamed in bind: key too
+  // Same built spec — field renamed in bind: key too
   const renamedSpec = {
     paths: {
       '/applications/{id}': {
@@ -1474,7 +1473,7 @@ describe('overlay-then-generate: explicit overlay on composition YAML flows into
     },
   };
 
-  // Simulate what resolve.js does: refresh composition doc from currentResults
+  // Simulate what build.js does: refresh composition doc from currentResults
   // (which contains the post-overlay version of the composition YAML file).
   function applyExplicitOverlayToDoc(doc) {
     // An overlay that adds a field to state.schema.properties

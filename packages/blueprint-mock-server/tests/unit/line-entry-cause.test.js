@@ -4,15 +4,16 @@
  * (causationid): how a consumer finds the entry a line became. Published
  * twice, as after a network error, the line is kept once. One whose data
  * names a transcript that isn't its session's is refused. Run against the
- * harness's contracts, with the adapter's streaming part answering in place.
+ * harness's contracts, with the adapter answering in place.
  */
 
 import { test, before } from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { createMockServer } from '../../src/server.js';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
-const contracts = JSON.parse(readFileSync(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url), 'utf8'));
+const contracts = JSON.parse(readFileSync(contractsArtifact, 'utf8'));
 
 let mock;
 before(async () => {
@@ -46,8 +47,8 @@ const eventually = async (check, message) => {
 
 test('the entry a finished line became names the line_finished event as its cause, and the line is kept once', async () => {
   const { body: session } = await send('POST', '/communication/transcription-sessions', {
-    // english-interviews, seeded by the harness's overlays.
-    profileId: '7a1e0c2d-0000-4000-8000-0000000000f1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
+    // whisper, the framework's profile.
+    profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
   });
   assert.strictEqual((await send('POST', `/communication/transcription-sessions/${session.id}/start`, {})).status, 200);
   const { transcriptId } = (await send('GET', `/communication/transcription-sessions/${session.id}`)).body;
@@ -72,7 +73,7 @@ test('the entry a finished line became names the line_finished event as its caus
 test('a line naming a transcript that isn\'t its session\'s is refused, and neither transcript keeps it', async () => {
   const started = async () => {
     const { body: session } = await send('POST', '/communication/transcription-sessions', {
-      profileId: '7a1e0c2d-0000-4000-8000-0000000000f1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
+      profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
     });
     await send('POST', `/communication/transcription-sessions/${session.id}/start`, {});
     return (await send('GET', `/communication/transcription-sessions/${session.id}`)).body;
@@ -104,7 +105,7 @@ test('a line naming a transcript that isn\'t its session\'s is refused, and neit
 
 test('a line for a session that doesn\'t exist is kept nowhere', async () => {
   const { body: session } = await send('POST', '/communication/transcription-sessions', {
-    profileId: '7a1e0c2d-0000-4000-8000-0000000000f1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
+    profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
   });
   await send('POST', `/communication/transcription-sessions/${session.id}/start`, {});
   const { transcriptId } = (await send('GET', `/communication/transcription-sessions/${session.id}`)).body;

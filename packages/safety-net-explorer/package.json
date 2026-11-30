@@ -12,9 +12,6 @@
     "event-catalog/",
     "state-machine-docs/"
   ],
-  "scripts": {
-    "build": "node ../blueprint-explorer/build.js --content=. --resolved=../generated/contracts"
-  },
   "engines": {
     "node": ">=22.11.0"
   },

@@ -161,17 +161,17 @@ async function runPostmanCollection(collectionFile) {
   });
 }
 
-const resolveScript = resolve(__dirname, '..', '..', 'blueprint-cli', 'scripts', 'resolve.js');
+const resolveScript = resolve(__dirname, '..', '..', 'blueprint-cli', 'scripts', 'build.js');
 
 /**
- * Run the main contracts resolve pipeline (base specs + overlay → packages/generated).
+ * Run the main contracts build pipeline (base specs + overlay → packages/generated).
  */
 async function resolveContracts() {
   console.log('Resolving contracts...');
   await new Promise((res, rej) => {
     // --raw-contracts names a contract set, the same as --contracts. Callers
     // point it at src/ rather than the package root, which is the root
-    // `npm run resolve` uses: the package root would sweep the package's
+    // `npm run build` uses: the package root would sweep the package's
     // tests/ into the set, where they are validated as contracts and fail.
     const specDir = rawContractsDir;
     const overlayDir = join(specDir, 'overlays');
@@ -207,15 +207,15 @@ async function runAllTests() {
     process.exit(1);
   }
 
-  // Run resolve pipelines before starting any servers.
-  // When both integration and functional are needed, run both resolve pipelines
+  // Run build pipelines before starting any servers.
+  // When both integration and functional are needed, run both build pipelines
   // concurrently — they write to different output dirs and are fully independent.
   if (runIntegration && runFunctional) {
-    console.log('\nRunning resolve pipelines in parallel...');
+    console.log('\nRunning build pipelines in parallel...');
     await Promise.all([
       withTimeout(resolveContracts(), SETUP_TIMEOUT_MS, 'resolveContracts'),
       withTimeout(setupFunctional(), SETUP_TIMEOUT_MS, 'setupFunctional'),
-    ]).catch(err => bail('resolve pipelines', err));
+    ]).catch(err => bail('build pipelines', err));
   } else if (runIntegration) {
     await withTimeout(resolveContracts(), SETUP_TIMEOUT_MS, 'resolveContracts')
       .catch(err => bail('resolveContracts', err));
@@ -267,12 +267,12 @@ async function runAllTests() {
     // Start the mock server once for all integration and Postman tests.
     // Individual test files check isServerRunning() and skip startup when
     // the server is already available, so teardownServer() is a no-op for them.
-    const integrationResolvedDir = contractsDir;
+    const integrationContractsDir = contractsDir;
     const integrationSeedDir = null;
     const integrationAlreadyRunning = await isServerRunning().catch(() => false);
     if (!integrationAlreadyRunning) {
       console.log('Starting mock server...');
-      await startMockServer([integrationResolvedDir], integrationSeedDir, storeKind);
+      await startMockServer([integrationContractsDir], integrationSeedDir, storeKind);
       await new Promise(res => setTimeout(res, 1500));
       integrationServerStarted = true;
       console.log('Mock server started\n');

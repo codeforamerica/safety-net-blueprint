@@ -2,7 +2,7 @@
 
 **Status:** Approved
 
-See also: [Contract-Driven Architecture](contract-driven-architecture.md) | [Resolve Pipeline](resolve-pipeline.md) | [Contract Metadata](cross-cutting/contract-metadata.md) | [Building a New Domain](../getting-started/new-domain-builders.md)
+See also: [Contract-Driven Architecture](contract-driven-architecture.md) | [Build and Release](build-and-release.md) | [Contract Metadata](cross-cutting/contract-metadata.md) | [Building a New Domain](../getting-started/new-domain-builders.md)
 
 ---
 
@@ -67,7 +67,7 @@ Rules contracts produce two artifacts:
 
 **`*-rules.yaml`** — The authored contract. Declares rulesets with inputs, outputs, and facts as CEL expressions. Inputs and outputs can reference shared schemas, giving OpenAPI specs and rules files a common type baseline. Unlike the graph file, the rules file depends on blueprint tooling — `$ref` resolution, overlay conventions, schema validation — and does not include the resolved dependency graph nodes and edges. It is not universally portable.
 
-**`*-graph.yaml`** — The compiled artifact produced by the resolve pipeline. Contains the fully resolved dependency graph — all nodes, edges, and expressions — with no references to blueprint-specific types or tooling. This is what the evaluator runs against. Any rules engine that implements the graph schema can evaluate it, which is what makes the reference evaluator replaceable. States deploy the graph; they author the rules file.
+**`*-graph.yaml`** — The compiled artifact produced by the build pipeline. Contains the fully resolved dependency graph — all nodes, edges, and expressions — with no references to blueprint-specific types or tooling. This is what the evaluator runs against. Any rules engine that implements the graph schema can evaluate it, which is what makes the reference evaluator replaceable. States deploy the graph; they author the rules file.
 
 Every ruleset has a standalone HTTP endpoint under its domain, at the path it declares; the endpoint is required, so a ruleset defined in the blueprint is always reachable through its API. The resolver documents a rules file's endpoints in an OpenAPI document generated beside it, so they are callable from any HTTP client and served by the mock server with no additional wiring. Rules contracts are otherwise orthogonal to OpenAPI specs: an OpenAPI spec never references a rules file, and a rules file needs no OpenAPI document to exist. Rules inputs and outputs reference the same shared schemas as OpenAPI specs, giving both a common type baseline without coupling the contract types to each other.
 
@@ -79,7 +79,7 @@ Three invocation modes, one evaluation contract:
 
 1. **State machine `evaluate:` step** — Evaluation embedded in a workflow. The step references a ruleset, maps context data to input paths, and binds the result for use in subsequent steps and guards.
 
-2. **Standalone endpoint** — Every ruleset is evaluated at a POST endpoint under its domain, documented in the OpenAPI document resolve generates from its rules file. See the [rules guide](../guides/rules-guide.md#endpoints) for where it is and how to move or remove it. Useful for direct integration from a frontend or adapter, or for testing with curl.
+2. **Standalone endpoint** — Every ruleset is evaluated at a POST endpoint under its domain, documented in the OpenAPI document the build generates from its rules file. See the [rules guide](../guides/rules-guide.md#endpoints) for where it is and how to move or remove it. Useful for direct integration from a frontend or adapter, or for testing with curl.
 
 3. **Browser client** — The `blueprint-rules-engine` package includes a browser-compatible evaluator that runs the same compiled graph client-side with no server required. The same API works identically on the server and in the browser.
 
@@ -87,7 +87,7 @@ Three invocation modes, one evaluation contract:
 
 ## Package Split
 
-**`blueprint-core`** owns the rules schema, validation, and resolve pipeline integration — the same package that owns OpenAPI validation and state machine contracts.
+**`blueprint-core`** owns the rules schema, validation, and build pipeline integration — the same package that owns OpenAPI validation and state machine contracts.
 
 **`blueprint-rules-engine`** is the evaluator: a pure ESM package with no Node.js or DOM dependencies, browser-compatible by design. It's a **reference implementation** — the blueprint does not mandate a production evaluation engine. States can replace it with Corticon, IBM Cúram, Drools, or any other engine. The graph schema and evaluation contract are the stable interfaces; the evaluator is one implementation of them.
 
@@ -187,17 +187,17 @@ The Explorer makes rules reviewable by non-engineers. A policy analyst can load 
 
 **Status:** Decided: B
 
-**What's being decided:** Whether the evaluator runs against the authored `*-rules.yaml` file directly, or against a separate compiled graph artifact produced by the resolve pipeline.
+**What's being decided:** Whether the evaluator runs against the authored `*-rules.yaml` file directly, or against a separate compiled graph artifact produced by the build pipeline.
 
 **Considerations:**
-- Running against the authored file couples the evaluator to the rules authoring format, making it harder to evolve either independently. It also means every evaluator must implement overlay resolution, `$ref` expansion, and schema validation — work the resolve pipeline already does for other contract types.
+- Running against the authored file couples the evaluator to the rules authoring format, making it harder to evolve either independently. It also means every evaluator must implement overlay resolution, `$ref` expansion, and schema validation — work the build pipeline already does for other contract types.
 - The `*-rules.yaml` file depends on blueprint-specific types and tooling, and does not include the resolved dependency graph nodes and edges — it is not universally portable. The `*-graph.yaml` contains the fully resolved graph with no blueprint dependencies: any rules engine that implements the graph schema can evaluate it. This is what makes the reference implementation replaceable (see [Decision 4](#decision-4-reference-implementation-not-a-mandated-engine)).
-- A compiled graph artifact is analogous to what the resolve pipeline already produces for OpenAPI specs and state machines — a normalized, validated, deployment-ready form. States deploy the compiled artifact, not the source file.
+- A compiled graph artifact is analogous to what the build pipeline already produces for OpenAPI specs and state machines — a normalized, validated, deployment-ready form. States deploy the compiled artifact, not the source file.
 - The compiled graph is what the Explorer visualizes and what the browser evaluator loads. Browsers should never receive raw rules files — only the compiled output.
 
 **Options:**
 - **(A)** Evaluator reads `*-rules.yaml` directly
-- **(B)** ✓ Resolve pipeline compiles `*-rules.yaml` → `*-graph.yaml`; evaluator runs against the compiled graph
+- **(B)** ✓ Build pipeline compiles `*-rules.yaml` → `*-graph.yaml`; evaluator runs against the compiled graph
 
 ---
 

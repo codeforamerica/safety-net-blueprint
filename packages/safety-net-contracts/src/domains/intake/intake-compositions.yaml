@@ -1,7 +1,7 @@
 # Declarative resource composition definitions for the intake domain.
 # Validated against schemas/compositions-schema.yaml.
 # Cross-artifact semantic checks (bind field resolution, resource existence)
-# are performed by the resolve pipeline.
+# are performed by the build pipeline.
 
 $schema: compositions-schema.yaml
 version: "1.0"

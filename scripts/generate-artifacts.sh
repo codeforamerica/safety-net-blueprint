@@ -38,13 +38,14 @@ if [ "${1:-}" = "--commit" ]; then
   exit 0
 fi
 
-echo "Resolving safety-net-contracts..."
-npm run resolve --prefix "$ROOT" 2>&1
+echo "Building safety-net-contracts..."
+npm run build --prefix "$ROOT" 2>&1
+
+echo "Releasing the build locally..."
+npm run release:local --prefix "$ROOT" 2>&1
 
 echo "Generating TypeScript clients..."
-npm run clients:typescript --prefix "$ROOT" -- \
-  --spec="$ROOT/packages/generated/contracts" \
-  --out="$ROOT/packages/generated/clients" 2>&1
+npm run clients:typescript --prefix "$ROOT" 2>&1
 
 echo "Rebuilding rules-engine browser bundle..."
 node "$ROOT/packages/blueprint-rules-engine/scripts/build-browser.js" 2>&1
@@ -53,9 +54,7 @@ echo "Rebuilding the explorer's mock bundle..."
 node "$ROOT/packages/blueprint-explorer/scripts/build-browser.js" 2>&1
 
 echo "Rebuilding safety-net-explorer outputs..."
-node "$ROOT/packages/blueprint-explorer/build.js" \
-  --content="$ROOT/packages/safety-net-explorer" \
-  --resolved="$ROOT/packages/generated/contracts" 2>&1
+npm run explorer:build --prefix "$ROOT" 2>&1
 
 echo "Regenerating blueprint-harness outputs..."
 node "$ROOT/packages/blueprint-harness/scripts/regenerate.js" 2>&1

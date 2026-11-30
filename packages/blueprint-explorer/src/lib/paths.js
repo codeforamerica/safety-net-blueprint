@@ -3,10 +3,24 @@
  */
 
 import { readdirSync, existsSync } from 'fs';
-import { dirname, resolve, basename } from 'path';
+import { dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
+import { warnDeprecated } from './flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/**
+ * The contracts directory a builder was given. `resolvedDir` is `specDir`'s
+ * former name, kept for one release.
+ * @param {string} specDir
+ * @param {string} [resolvedDir] - deprecated
+ * @returns {string}
+ */
+export function specDirOption(specDir, resolvedDir) {
+  if (resolvedDir === undefined) return specDir;
+  warnDeprecated('resolvedDir', 'specDir');
+  return specDir ?? resolvedDir;
+}
 
 const LABEL_MAP = {
   'openapi':       'API spec',
@@ -22,7 +36,7 @@ const PRIORITY = ['openapi', 'state-machine'];
  * Returns null if repo.url is not configured.
  *
  * @param {object|null} repo  - The repo object from config.yaml
- * @param {string} relPath    - Path relative to the resolved contracts dir (mirrors source structure)
+ * @param {string} relPath    - Path relative to the built contracts dir (mirrors source structure)
  * @returns {string|null}
  */
 export function buildSpecLink(repo, relPath) {
@@ -44,18 +58,18 @@ export function buildSpecLink(repo, relPath) {
  * annotations-docs is merged into annotations.
  *
  * @param {string} slug          - domain slug, e.g. 'intake'
- * @param {string|null} resolvedDir - absolute path to resolved contracts directory
+ * @param {string|null} specDir - absolute path to built contracts directory
  * @param {{ include?: string[], exclude?: string[] }} [opts]
  *   include — only show these suffixes (e.g. ['openapi', 'state-machine']); if omitted, show all
  *   exclude — suffixes to omit (ignored when include is set)
  * @param {object|null} [repo] - repo config from config.yaml; if provided, pairs include a link href
  */
-export function resolvedSourcePairs(slug, resolvedDir, { include, exclude = [] } = {}, repo = null) {
-  if (!resolvedDir || !existsSync(resolvedDir)) return [];
+export function specSourcePairs(slug, specDir, { include, exclude = [] } = {}, repo = null) {
+  if (!specDir || !existsSync(specDir)) return [];
 
   // Collect all matching relative paths — search recursively since resolved
   // files now live under domains/ subdirectories.
-  const allRelPaths = readdirSync(resolvedDir, { recursive: true })
+  const allRelPaths = readdirSync(specDir, { recursive: true })
     .filter(f => typeof f === 'string' && basename(f).startsWith(`${slug}-`) && f.endsWith('.yaml'));
 
   // Build suffix → relPath map (normalized forward-slash paths for URL use).

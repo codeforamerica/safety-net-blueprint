@@ -82,7 +82,7 @@ Event contracts for each domain live in two artifacts:
 - **OpenAPI spec** — every resource it writes sends a created, updated and deleted event, named for the resource, with no declaration needed
 - **State machine** — declares the other events its resource sends under `emits:`, each with the shape of its data, and reacts to events in `on:`. Object creation, field changes, and timer callbacks all arrive as named events in the machine's `on:` subscriptions, the same as any other domain event — there are no special-cased hook types (`onCreate`/`onUpdate`/`onTimer`); see [Fully event-driven model](cross-cutting/behavioral-contract-dsl.md#decision-4-fully-event-driven-model).
 
-Resolve generates the AsyncAPI documents from these two sources, one beside each API. State partners do not author AsyncAPI directly — they overlay the source artifacts and regenerate.
+The build generates the AsyncAPI documents from these two sources, one beside each API. State partners do not author AsyncAPI directly — they overlay the source artifacts and regenerate.
 
 ### Event emission model
 
@@ -122,7 +122,7 @@ The `type` field is always derived implicitly: `{domain}.{resource}.{event}`. Th
 
 **3. Published by a running adapter**
 
-A [running adapter](cross-cutting/adapters.md#a-running-adapter) is a resource's implementation for one outside system, such as a transcription session's adapter for one transcription service. It reports what happened by publishing the resource's own events with `publishEvent`, which the resource follows under `on:`. Those events are declared under the resource's `emits:` like any other, and described as published by the adapter.
+A [running adapter](cross-cutting/adapters.md#a-running-adapter) is a resource's implementation for one outside system, such as a transcription session's adapter for one transcription service. It reports what happened by publishing the resource's own events with `publishEvent`, which the resource follows under `on:`. Those events are declared under the resource's `emits:` like any other, and the adapter's own AsyncAPI document lists them as what it sends.
 
 ### Who publishes an event
 

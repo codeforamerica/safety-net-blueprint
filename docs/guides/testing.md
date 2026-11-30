@@ -8,7 +8,7 @@ The blueprint has three levels of testing:
 |-------|---------|---------------|
 | Unit | `npm test` | Individual modules (route generator, seeder, rules engine, etc.) |
 | Functional | `npm run test:functional` | Specific server behaviors against fixture specs + generated clients |
-| Integration | `npm run test:integration` | Full mock server + HTTP + Postman/Newman against resolved contracts |
+| Integration | `npm run test:integration` | Full mock server + HTTP + Postman/Newman against built contracts |
 | Preflight | `npm run preflight` | All of the above plus validation, linting, and overlay freshness |
 
 ## Unit Tests
@@ -39,9 +39,9 @@ npm run test:integration
 
 ### How integration tests work
 
-The integration test suite runs the mock server against `packages/generated/contracts` (the resolved contracts with overlay applied):
+The integration test suite runs the mock server against `packages/generated/released/local` (the build, with overlays applied, released with no environment):
 
-1. The mock server is started against `packages/generated/contracts` with seed data from the resolved contracts themselves — the `*-mock-data.yaml` documents in `packages/generated/contracts`
+1. The mock server is started against `packages/generated/released/local` with seed data from the release itself — the `*-mock-data.yaml` documents in it
 2. Tests make HTTP requests and assert on responses — CRUD, state machine RPC, domain events, rule evaluation
 3. A Postman collection is run via Newman for additional coverage
 4. Server is stopped after all tests complete
@@ -92,13 +92,13 @@ Postman RPC tests require a task with `status: pending` (the state machine's `in
 
 ### Fixture files
 
-Seed data lives with the contracts, as `*-mock-data.yaml` beside each domain spec, and is resolved into `packages/generated/contracts`. It is validated against the schema each collection holds, so a record naming a schema that does not exist is an error rather than a silent skip. The key names in each file match the key names in the corresponding docs example file — this ensures that `$ref` pointers in the spec files (e.g., `"$ref": "./persons-openapi-examples.yaml#/PersonExample1"`) remain valid during fixture dir validation.
+Seed data lives with the contracts, as `*-mock-data.yaml` beside each domain spec, and is built into `packages/generated/build` and released into `packages/generated/released/local`. It is validated against the schema each collection holds, so a record naming a schema that does not exist is an error rather than a silent skip. The key names in each file match the key names in the corresponding docs example file — this ensures that `$ref` pointers in the spec files (e.g., `"$ref": "./persons-openapi-examples.yaml#/PersonExample1"`) remain valid during fixture dir validation.
 
 ## Postman/Newman Tests
 
 The integration test automatically generates a Postman collection from the fixture directory and runs it with Newman. The collection is written to a temp file and discarded after the run.
 
-This ensures the collection always matches the specs and examples that the mock is serving — eliminating the alignment mismatch that occurs when the collection is generated from overlay-resolved specs but the mock serves base specs.
+This ensures the collection always matches the specs and examples that the mock is serving — eliminating the alignment mismatch that occurs when the collection is generated from overlay-built specs but the mock serves base specs.
 
 To manually run Postman tests against a running mock:
 
@@ -107,11 +107,9 @@ To manually run Postman tests against a running mock:
 npm run test:integration
 # (or manually start mock and generate collection)
 
-# Generate collection from base specs:
-npm run postman:generate
-
-# Or generate from resolved specs (with overlay):
-npm run resolve -- --spec=packages/safety-net-contracts --overlay=packages/safety-net-contracts/overlays --out=packages/generated/contracts
+# Generate the collection from the local release:
+npm run build
+npm run release:local
 npm run postman:generate
 ```
 

@@ -6,13 +6,13 @@ Overlays are the mechanism for customizing base specs without forking them. They
 
 ## How It Works
 
-The resolve pipeline merges base specs with your overlay files into a resolved output directory. All tooling — mock server, Postman generation, client generation — operates on the resolved output, never the base specs directly.
+The build pipeline merges base specs with your overlay files into a build output directory. All tooling — mock server, Postman generation, client generation — operates on the build, never the base specs directly.
 
 ```bash
-npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 ```
 
-The safety-net overlays in this repo are at `packages/safety-net-contracts/src/overlays/`. See [Resolve Pipeline Architecture](../architecture/resolve-pipeline.md) for the full pipeline stages.
+The safety-net overlays in this repo are at `packages/safety-net-contracts/src/overlays/`. See [Build and Release](../architecture/build-and-release.md) for the full pipeline stages.
 
 ## Overlay File Structure
 
@@ -155,7 +155,7 @@ Create a new key at a path that must not already exist. Unlike `update:`, `add:`
 
 ## Composition Overlays
 
-States can extend a domain's composition config by dropping an overlay file at `overlays/{state}/{domain}-compositions.yaml`. The resolve pipeline discovers these files automatically alongside the base composition config. See [Resource Composition](../architecture/cross-cutting/resource-composition.md#overlay-extensibility) for the full pattern.
+States can extend a domain's composition config by dropping an overlay file at `overlays/{state}/{domain}-compositions.yaml`. The build pipeline discovers these files automatically alongside the base composition config. See [Resource Composition](../architecture/cross-cutting/resource-composition.md#overlay-extensibility) for the full pattern.
 
 The overlay file uses the standard `overlay: 1.0.0` header so the resolver treats it as an overlay rather than a base composition file. Use `add:` for new keys so an accidental collision with a baseline key produces a warning rather than a silent overwrite.
 
@@ -251,7 +251,7 @@ State machine files use a top-level `machines:` array. Use a filter expression t
         - emit: escalated
 ```
 
-An `emit:` step names one of the machine's `emits:` by its short id; resolve expands it to `workflow.task.escalated`.
+An `emit:` step names one of the machine's `emits:` by its short id; the build expands it to `workflow.task.escalated`.
 
 **Replace a procedure's steps:**
 
@@ -277,7 +277,7 @@ An `emit:` step names one of the machine's `emits:` by its short id; resolve exp
 
 ## Global Config Options
 
-The `config` root key in any overlay file sets cross-cutting defaults that apply across the entire resolved spec. It is processed by the resolve pipeline before any `actions` are applied.
+The `config` root key in any overlay file sets cross-cutting defaults that apply across the entire built spec. It is processed by the build pipeline before any `actions` are applied.
 
 ```yaml
 # Example: global-config.yaml in your overlay directory
@@ -460,13 +460,13 @@ The resolver applies a global `expand` default only to forward references. The s
 | Global `expand` + forward FK | Expanded |
 | Global `expand` + back-reference FK | Silently downgraded to `links-only` (scalar FK preserved) |
 | Per-field `style: expand` + forward FK | Expanded |
-| Per-field `style: expand` + back-reference FK | Requires `fields`. Errors at resolve time if `fields` is absent or empty. With `fields` present, the expand is honored silently (subset, bounded by dot-notation depth). |
+| Per-field `style: expand` + back-reference FK | Requires `fields`. Errors at build time if `fields` is absent or empty. With `fields` present, the expand is honored silently (subset, bounded by dot-notation depth). |
 | Per-field `style: links-only` on either direction | Honored (overrides global) |
 | Cross-domain FK (`domain:` set on the annotation) | Always treated as forward — URL-hierarchy direction detection only makes sense within a single domain |
 
 **`fields` must be a non-empty array when specified.** An empty `fields: []` is a configuration error and the resolver fails the build — it would otherwise produce `type: object, properties: {}` in the schema and `{}` in example data, which is never useful.
 
-**Mutual forward references.** Two schemas at the same hierarchy level (neither is a parent of the other) can both `expand` each other. Both FKs are expanded. When example data forms a cycle (e.g. `case-001.householdId = household-001` and `household-001.primaryCaseId = case-001`), the resolver detects the repeated record id during expansion and includes only `{ id }` for the repeated record rather than expanding it further. A warning is emitted naming the cycle. At the schema level, full-schema mutual expand also produces circular `$ref`s in the resolved spec — valid OpenAPI, but most code generators and documentation tools cannot handle it. The resolver emits a warning when it detects such a cycle; break it by giving at least one edge a `fields` subset (which produces an inline object rather than a `$ref`).
+**Mutual forward references.** Two schemas at the same hierarchy level (neither is a parent of the other) can both `expand` each other. Both FKs are expanded. When example data forms a cycle (e.g. `case-001.householdId = household-001` and `household-001.primaryCaseId = case-001`), the resolver detects the repeated record id during expansion and includes only `{ id }` for the repeated record rather than expanding it further. A warning is emitted naming the cycle. At the schema level, full-schema mutual expand also produces circular `$ref`s in the built spec — valid OpenAPI, but most code generators and documentation tools cannot handle it. The resolver emits a warning when it detects such a cycle; break it by giving at least one edge a `fields` subset (which produces an inline object rather than a `$ref`).
 
 ## Target Path Syntax
 
@@ -474,6 +474,56 @@ Targets use JSONPath-like syntax. Where a schema lives determines its path prefi
 
 - **Schemas in API spec files** (e.g., `workflow-openapi.yaml`) — nested under `components/schemas`, so the target starts with `$.components.schemas.`
 - **Schemas in shared component files** (e.g., `components/common.yaml`) — top-level in the file, so the target starts with `$.`
+
+### The Whole Document
+
+`$` targets the whole document, as the OpenAPI Overlay specification defines it. An `update` on it merges its keys in, which is how an overlay adds a new top-level key, such as a second sign-in scheme:
+
+```yaml
+- target: "$"
+  files: base/components/security-schemes.yaml
+  description: Callers sign in with OpenID Connect
+  update:
+    bearerAuth:
+      type: openIdConnect
+      openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
+```
+
+### Environment Overlays
+
+There are two kinds of overlay, in the same format, applied at different times:
+
+- **The set's overlays** apply to every environment: a state's changes, how its callers sign in, its sample data. Keep them in the set's `overlays/` folder and pass them with `blueprint-build --overlay`. They're applied at build.
+- **An environment's overlay** changes how callers sign in, where that environment differs: `base/components/security-schemes.yaml`, and nothing else. Keep it in `environments/`, named for the environment (`environments/production.yaml`), and pass it with `blueprint-release --env-overlay`. It's applied at release, as Kustomize applies an environment's overlay to a base. An environment that signs in as the build does has none. One that changes any other document is refused: what the build generated from it wouldn't follow.
+
+Write a value that differs by environment, such as an address or a policy threshold, as a `${NAME}` placeholder, in a contract, a set's overlay or an environment's overlay. Give each environment's values in an env file beside its overlay (`environments/production.env`), passed with `blueprint-release --env-variables`. Release fills in every placeholder, in every document, generated ones included; one that is a whole value takes its value's type, such as a number. Everything released is published, so never write a secret in a contract, an overlay or an env file: an adapter holds the credentials for the service it calls, in its own deployment.
+
+```yaml
+# overlays/intake.yaml, a set's overlay
+actions:
+  - target: "$"
+    files: domains/intake/intake-openapi.yaml
+    update:
+      servers:
+        - url: ${INTAKE_API_URL}
+```
+
+```yaml
+# environments/production.yaml
+actions:
+  - target: "$.bearerAuth"
+    files: base/components/security-schemes.yaml
+    update:
+      openIdConnectUrl: ${SIGN_IN_URL}
+```
+
+```bash
+# environments/production.env
+INTAKE_API_URL=https://benefits.example.gov/intake
+SIGN_IN_URL=https://login.example.gov/.well-known/openid-configuration
+```
+
+See [Release](../architecture/build-and-release.md#7-release) and [API security declarations](../architecture/cross-cutting/identity-access.md#api-security-declarations).
 
 ### File Disambiguation
 
@@ -557,7 +607,7 @@ Decouple from the shared type entirely. Use `update` to swap a `$ref` with a cus
         pattern: "^[0-9]{5}(-[0-9]{4})?$"
 ```
 
-Note: the `components/` folder is preserved in resolved output — this is expected and harmless. Downstream tools consume the resolved API spec files, not the component files directly.
+Note: the `components/` folder is preserved in build output — this is expected and harmless. Downstream tools consume the built API spec files, not the component files directly.
 
 ## Best Practices
 
@@ -593,7 +643,7 @@ Each action should do one thing. Don't combine unrelated changes:
 
 Overlays that rename a field or change enum values may break references across many artifact types. These failures are silent at overlay time — they only surface at runtime when a guard evaluates against an undefined field, or an annotation no longer maps to its schema path.
 
-For `status` fields and other enums whose valid values come from a state machine, use [`x-enum-source`](../architecture/x-extensions.md#x-enum-source) instead of hardcoding an `enum:` list. The resolve pipeline injects state IDs automatically, so state renames propagate to the OpenAPI spec without a manual overlay.
+For `status` fields and other enums whose valid values come from a state machine, use [`x-enum-source`](../architecture/x-extensions.md#x-enum-source) instead of hardcoding an `enum:` list. The build pipeline injects state IDs automatically, so state renames propagate to the OpenAPI spec without a manual overlay.
 
 When renaming a field, check for references in:
 - `*-state-machine.yaml` — CEL `if:` and `condition:` expressions, `set: {field:}` steps, context binding `from:` paths
@@ -602,14 +652,14 @@ When renaming a field, check for references in:
 - `*-sla-types.yaml` — field names in CEL conditions (`pauseWhen` and the rest), read as `object.<field>`
 - `*-metrics.yaml` — field names in CEL `filter` expressions, read as `item.<field>`
 
-Cross-artifact validation runs automatically after overlays are applied as part of the resolve pipeline and catches these mismatches before deployment. See [Cross-Artifact Field Reference Validation](../guides/validation.md#cross-artifact-field-reference-validation) for the full rule set.
+Cross-artifact validation runs automatically after overlays are applied as part of the build pipeline and catches these mismatches before deployment. See [Cross-Artifact Field Reference Validation](../guides/validation.md#cross-artifact-field-reference-validation) for the full rule set.
 
 ### Test After Changes
 
 Always validate after modifying overlays:
 
 ```bash
-npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 ```
 
 ### Document State Differences
@@ -641,9 +691,9 @@ actions:
 
 ### Overlay Not Applied
 
-If your changes don't appear in resolved specs:
+If your changes don't appear in built specs:
 
-1. Re-run resolution: `npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>`
+1. Re-run resolution: `npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>`
 2. Check the target path matches the file structure
 
 ### Validation Errors After Overlay

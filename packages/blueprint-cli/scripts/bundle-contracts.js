@@ -31,19 +31,21 @@
 import { discover, load, validate, generate } from '@codeforamerica/blueprint-core';
 import { writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { parseFlags } from './lib/flags.js';
 
 function parseArgs(argv) {
-  const options = { specDirs: [], seedDir: null, out: null, domains: [], skipValidation: false, help: false };
-  for (const arg of argv) {
-    if (arg === '--help' || arg === '-h') options.help = true;
-    else if (arg === '--skip-validation') options.skipValidation = true;
-    else if (arg.startsWith('--spec=')) options.specDirs.push(arg.slice('--spec='.length));
-    else if (arg.startsWith('--seed=')) options.seedDir = arg.slice('--seed='.length);
-    else if (arg.startsWith('--domain=')) options.domains.push(arg.slice('--domain='.length));
-    else if (arg.startsWith('--out=')) options.out = arg.slice('--out='.length);
-    else throw new Error(`Unknown argument: ${arg}`);
-  }
-  return options;
+  const flags = parseFlags({
+    spec: { type: 'string', multiple: true, default: [] },
+    seed: { type: 'string' },
+    domain: { type: 'string', multiple: true, default: [] },
+    out: { type: 'string' },
+    'skip-validation': { type: 'boolean', default: false },
+    help: { type: 'boolean', short: 'h', default: false },
+  }, { args: argv });
+  return {
+    specDirs: flags.spec, seedDir: flags.seed ?? null, out: flags.out ?? null,
+    domains: flags.domain, skipValidation: flags['skip-validation'], help: flags.help,
+  };
 }
 
 const USAGE = `

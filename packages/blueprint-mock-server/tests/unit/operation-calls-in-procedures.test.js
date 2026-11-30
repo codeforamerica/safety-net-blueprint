@@ -15,9 +15,10 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discover, load, generate } from '@codeforamerica/blueprint-core';
 import { createMockServer } from '../../src/server.js';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const harness = resolve(packageRoot, '../blueprint-harness/generated/resolved');
+const harness = releaseDir;
 // What an informing suggestion is about has to exist: Rosa, seeded in the harness.
 const MEMBER = '11111111-1111-4111-8111-100000000001';
 

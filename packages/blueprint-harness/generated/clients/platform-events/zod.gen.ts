@@ -95,7 +95,7 @@ export const zEventList = z.object({
 }));
 
 /**
- * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When states apply an x-event-type-prefix overlay, the resolved prefix is prepended to all event types (e.g., `org.example.intake.*`).
+ * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When states apply an x-event-type-prefix overlay, the prefix is prepended to all event types (e.g., `org.example.intake.*`).
  *
  */
 export const zTypeFilter = z.string();

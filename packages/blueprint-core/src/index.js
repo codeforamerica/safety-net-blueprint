@@ -5,7 +5,8 @@
  *   load(file)            parse what discover found into a Doc
  *   generate(docs, type)  derive an artifact: 'graph', 'postman', 'artifact'
  *   extract(docs, type)   read out a fact the documents already state
- *   resolve(docs, opts)   apply overlays, substitute variables, resolve relationships
+ *   build(docs, opts)     the build: apply overlays, generate, resolve relationships
+ *                         (resolve, its former name, is deprecated)
  *   validate(docs)        check contracts against their schemas
  *
  * Alongside them, `schemasDir` and `baseContractsDir` — the directories this
@@ -24,7 +25,7 @@ export * from './browser.js';
 
 export { discover } from './discover.js';
 export { load } from './load.js';
-export { resolve } from './resolve.js';
+export { build, resolve } from './build.js';
 export { validate } from './validate.js';
 export { schemasDir, baseContractsDir } from './paths.js';
 

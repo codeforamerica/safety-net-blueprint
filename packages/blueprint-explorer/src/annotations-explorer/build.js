@@ -12,8 +12,8 @@
  *     grouped by domain.
  */
 
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'fs';
-import { join, relative, dirname, basename } from 'path';
+import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
+import { join, relative, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { discover, load } from '@codeforamerica/blueprint-core';
@@ -21,6 +21,8 @@ import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
 import { esc, usageChip, dataDictFieldHref, stateMachineDocsHref, rulesDocsHref, eventCatalogHref } from '../lib/html.js';
 import { COLORS } from '../lib/theme.js';
 import { loadConfig } from '../lib/config.js';
+import { specDirOption } from '../lib/paths.js';
+import { scriptFlags } from '../lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -31,10 +33,10 @@ const ANNOTATION_METADATA_FIELDS = new Set(['$schema', 'version', 'domain', 'cap
 /**
  * Returns: Map<type, { entries: Map<id, entryData>, domain: string }>
  */
-function loadRegistries(resolvedDir) {
+function loadRegistries(specDir) {
   const registries = new Map();
 
-  for (const file of discover(resolvedDir, 'registry')) {
+  for (const file of discover(specDir, 'registry')) {
     const doc = load(file).content;
     if (!doc || typeof doc !== 'object') continue;
 
@@ -60,7 +62,7 @@ function loadRegistries(resolvedDir) {
  *     isArray=false → Map<domain, Array<{section, key, value}>>
  * }>
  */
-function scanAnnotations(resolvedDir) {
+function scanAnnotations(specDir) {
   const byType = new Map();
 
   function recordArray(type, entryId, domain, section, key) {
@@ -79,7 +81,7 @@ function scanAnnotations(resolvedDir) {
     data.get(domain).push({ section, key, value });
   }
 
-  for (const file of discover(resolvedDir, 'annotations')) {
+  for (const file of discover(specDir, 'annotations')) {
     const doc = load(file).content;
     if (!doc || typeof doc !== 'object') continue;
 
@@ -115,9 +117,9 @@ function scanAnnotations(resolvedDir) {
  *
  * Returns: Record<domain, Record<section, Record<key, entry>>>
  */
-function loadClientAnnotations(resolvedDir) {
+function loadClientAnnotations(specDir) {
   const byDomain = {};
-  for (const file of discover(resolvedDir, 'annotations')) {
+  for (const file of discover(specDir, 'annotations')) {
     const doc = load(file).content;
     if (!doc || typeof doc !== 'object') continue;
     const merged = (byDomain[file.domain] ??= {});
@@ -505,9 +507,10 @@ function generateTypePage(type, typeData, registry, outputDir, hubHref, indexHre
 // ── Build entry point ──────────────────────────────────────────────────────────
 
 /**
- * @param {{ contentDir: string, resolvedDir: string }} opts
+ * @param {{ contentDir: string, specDir: string }} opts
  */
-export function build({ contentDir, resolvedDir }) {
+export function build({ contentDir, specDir, resolvedDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
   const outputDir = join(contentDir, 'annotations-explorer');
   const hubHref = relative(outputDir, join(contentDir, 'index.html'));
   const indexHref = 'index.html';
@@ -519,9 +522,9 @@ export function build({ contentDir, resolvedDir }) {
   readdirSync(outputDir).filter(f => f.endsWith('.html'))
     .forEach(f => rmSync(join(outputDir, f)));
 
-  const registries = loadRegistries(resolvedDir);
-  const allAnnotationTypes = scanAnnotations(resolvedDir);
-  const clientData = loadClientAnnotations(resolvedDir);
+  const registries = loadRegistries(specDir);
+  const allAnnotationTypes = scanAnnotations(specDir);
+  const clientData = loadClientAnnotations(specDir);
 
   // Filter to allowed annotation types if configured
   const annotationTypes = allowedAnnotations
@@ -546,15 +549,6 @@ export function build({ contentDir, resolvedDir }) {
 // ── CLI shim ───────────────────────────────────────────────────────────────────
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
-  const contentArg = args.find(a => a.startsWith('--content='));
-  const resolvedArg = args.find(a => a.startsWith('--resolved='));
-  if (!contentArg || !resolvedArg) {
-    console.error('Usage: node build.js --content=<path> --resolved=<path>');
-    process.exit(1);
-  }
-  build({
-    contentDir: contentArg.slice('--content='.length),
-    resolvedDir: resolvedArg.slice('--resolved='.length),
-  });
+  const flags = scriptFlags('Usage: node build.js --content=<path> --spec=<path>', { required: ['content', 'spec'] });
+  build({ contentDir: flags.content, specDir: flags.spec });
 }

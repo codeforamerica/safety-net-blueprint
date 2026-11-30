@@ -25,7 +25,7 @@ function run(script, ...args) {
 }
 
 const SCRIPTS_REQUIRING_ARGS = [
-  'resolve.js',
+  'build.js',
   'evaluate.js',
   'export-schemas.js',
   'generate-ts-clients.js',
@@ -57,8 +57,8 @@ describe('cli behavior — a contract file that is not valid YAML', () => {
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   const invocations = [
-    ['validate.js', () => [`--resolved=${dir}`]],
-    ['resolve.js', () => [`--spec=${dir}`, `--out=${join(dir, 'out')}`]],
+    ['validate.js', () => [`--spec=${dir}`]],
+    ['build.js', () => [`--spec=${dir}`, `--out=${join(dir, 'out')}`]],
     ['generate-postman-collection.js', () => [`--spec=${dir}`, `--out=${join(dir, 'postman.json')}`]],
   ];
 

@@ -2,7 +2,7 @@
 
 > **Status: Draft**
 
-This guide covers how state-specific client packages are built from resolved OpenAPI specs.
+This guide covers how state-specific client packages are built from built OpenAPI specs.
 
 ## Overview
 
@@ -10,20 +10,20 @@ The `@codeforamerica/safety-net-blueprint-clients` package generates state-speci
 
 - TypeScript SDK with typed functions for each API domain
 - Zod schemas for runtime validation
-- Resolved OpenAPI specs (YAML)
+- Built OpenAPI specs (YAML)
 - Extracted JSON schemas for each component
 
 ## Build Process
 
 The `build-state-package.js` script performs these steps:
 
-### 1. Resolve Overlay
+### 1. Build
 
 Merges base specs with state-specific modifications from the overlay directory.
 
 ### 2. Generate Domain Clients
 
-For each resolved spec:
+For each built spec:
 
 - Bundles and dereferences the spec using `@apidevtools/swagger-cli`
 - Generates TypeScript SDK via `@hey-api/openapi-ts` with:
@@ -33,7 +33,7 @@ For each resolved spec:
 
 ### 3. Copy OpenAPI Specs
 
-Includes resolved YAML specs in the `openapi/` directory of the package.
+Includes built YAML specs in the `openapi/` directory of the package.
 
 ### 4. Extract JSON Schemas
 
@@ -149,7 +149,7 @@ The generated package includes:
 │   ├── search-helpers.js
 │   └── {domain}/            # Per-domain SDK, types, Zod schemas
 ├── src/                     # TypeScript source (for reference)
-├── openapi/                 # Resolved OpenAPI specs (YAML)
+├── openapi/                 # Built OpenAPI specs (YAML)
 │   └── {domain}.yaml
 └── json-schema/             # Extracted JSON schemas
     └── {domain}/
@@ -178,9 +178,9 @@ node packages/clients/scripts/build-state-package.js --state=newstate --version=
 
 ## Troubleshooting
 
-### Build Fails: "No resolved spec files found"
+### Build Fails: "No built spec files found"
 
-The overlay wasn't resolved. Check that:
+The overlay wasn't applied. Check that:
 - The state exists in `packages/contracts/overlays/{state}/`
 - The overlay file is valid YAML
 

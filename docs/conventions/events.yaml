@@ -113,7 +113,7 @@ events_endpoint:
 event_catalog:
   description: |
     Every event a domain sends is documented in AsyncAPI, and nearly all of it
-    is generated. Resolve writes `<name>-events-asyncapi.yaml` beside each
+    is generated. The build writes `<name>-events-asyncapi.yaml` beside each
     OpenAPI document: the created, updated and deleted events of each resource
     its API writes, and every event the state machines attached to its
     resources declare under `emits:`. Nobody writes these by hand, and a
@@ -239,9 +239,10 @@ event_catalog:
       deliver reliably:
 
       - The server accepts an event only from a publisher allowed to publish
-        its type, for a subject it may act on: the caller's token sets
-        authtype and authid, and a rule per event type says who may publish
-        it (security.yaml, authorization, event_publishing).
+        its type, for a subject it may act on: publishEvent requires sign-in,
+        the caller's sign-in sets authtype and authid, and a
+        guard on the reaction checks the subject (security.yaml,
+        authorization, event_publishing).
       - The server checks the data against the event's declared schema and
         refuses one that doesn't match with 422, naming the fields.
       - The publisher sets partitionkey to the subject, so one subject's
@@ -271,7 +272,7 @@ event_catalog:
     prefix: |
       Leave the prefix out of the contracts. A state that shares a bus with
       other systems sets its own reverse-DNS namespace once, as
-      x-event-type-prefix in its overlay config, and resolve puts it in front
+      x-event-type-prefix in its overlay config, and the build puts it in front
       of every event type: gov.ca.dss.intake.application.submitted. Don't
       write a Code for America namespace into a type; the events a state sends
       are the state's.
@@ -315,7 +316,7 @@ event_catalog:
       These do not require any state machine declaration — the mock server emits
       them for every POST, PATCH, and DELETE, regardless of whether a state
       machine is defined. Each is named for the resource, `{domain}.{resource}.created`,
-      and resolve generates its channel. A POST to a path that is no resource's
+      and the build generates its channel. A POST to a path that is no resource's
       collection is a call, and a resource whose schema is the shared `Event` is
       an event itself; neither emits a lifecycle event.
 

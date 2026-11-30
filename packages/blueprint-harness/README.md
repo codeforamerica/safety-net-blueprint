@@ -12,13 +12,16 @@ A complete sample blueprint project, used as the shared test fixture across all 
 |-----------|----------|
 | `contracts/` | Source contract files — the inputs that tooling packages process |
 | `explorer/` | Explorer configuration and authored content (not generated) |
-| `generated/resolved/` | Resolved output produced by `blueprint-cli resolve` |
+| `generated/build/` | The build, produced by `blueprint-build` |
+| `generated/released/mock/` | The build released for Mock, with no overlay and no values: what the clients, the Postman collection, the schemas and the mock server's tests come from |
 | `generated/bundled/` | Dereferenced specs |
 | `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
 | `generated/explorer/` | Rendered Explorer site |
 | `generated/explorer/scenarios/` | The explorer's Scenarios page: the scenarios played against the mock server running in the browser |
-| `generated/contracts.json` | The contract set as one artifact, which the mock server's tests boot from |
+| `generated/contracts.json` | The Mock release as one artifact, which the mock server's tests boot from |
 | `generated/overlays/`, `generated/postman/`, `generated/schemas/` | Generated overlays, a Postman collection, exported JSON Schemas |
+
+Tests in every package name these folders through [`paths.js`](paths.js) rather than paths of their own: a test of the build reads `buildDir`, and a test that runs the contracts reads `releaseDir` or `contractsArtifact`.
 
 ## What it is for
 
@@ -108,10 +111,10 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - The scenario the Scenarios page opens with (`first_tour` in `explorer/config.yaml`). Each step's first line is its title in the page, and its bullets are what to notice
 - Written down, not worked out from the contracts, so it reads the same however the set changes
 
-**[`contracts/scenarios/transcription.arazzo.yaml`](contracts/scenarios/transcription.arazzo.yaml)**, **[`transcription-relay.arazzo.yaml`](contracts/scenarios/transcription-relay.arazzo.yaml)** and **[`transcription-chat.arazzo.yaml`](contracts/scenarios/transcription-chat.arazzo.yaml)**
-- Transcribing a conversation three ways: spoken, with the client connecting straight to the service; spoken, through the state's relay; and typed, a chat, with no session or service
+**[`contracts/scenarios/transcription.arazzo.yaml`](contracts/scenarios/transcription.arazzo.yaml)** and **[`transcription-chat.arazzo.yaml`](contracts/scenarios/transcription-chat.arazzo.yaml)**
+- Transcribing a conversation two ways: spoken, with the session's adapter streaming to the service; and typed, a chat, with no session or service
 - Each has a main path (start, the normal use, stop) and other situations (rejections, pausing, a dropped connection, closing after 30 minutes with nothing added and the rest), marked on each workflow with `x-branch` (see `docs/conventions/extensions.yaml`). Each other situation starts from scratch, its first step running the main path's opening by `workflowId`, so it runs on its own
-- Use the same actors, by the same names, in all three, so their steps can be compared
+- Use the same actors, by the same names, in both, so their steps can be compared
 - Calls the sessions and transcripts APIs, and receives the events they send as Arazzo 1.1 AsyncAPI steps (`action: receive`), so a step shows the event the client hears
 - Found by their contract type, not their folder — `scenarios/` is for organizing. Their domain comes from `info.x-domain`, and their capability from `info.x-capability: transcripts`, which groups them in the Scenarios page's list
 - Each runs as a test against a fresh mock (`blueprint-mock-server/tests/unit/harness-scenarios.test.js`) and is a scenario on the Scenarios page
@@ -123,8 +126,8 @@ So when you add a feature to a tooling package, adding a contract here that exer
 ### Overlays
 
 **[`contracts/overlays/transcription-profiles.yaml`](contracts/overlays/transcription-profiles.yaml)**
-- Adds three profiles to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `english-interviews` (the fake service, in English, with no idle timeout), `english-interviews-30-minutes` (the same, closing after 30 minutes with nothing added) and `english-google` (Google Cloud Speech-to-Text, through a relay)
-- The profiles the spoken transcription scenarios start under, by their ids, so none of them begins by adding one. The chat scenario uses the framework's own `typed` profile
+- Adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`overlays/sign-in.yaml`)
+- The scenarios use the framework's own profiles: `whisper` for a spoken conversation, which the explorer runs in the page, and `typed` for a chat
 
 **[`contracts/overlays/enums.yaml`](contracts/overlays/enums.yaml)**
 - Extends the base `MetricCollection` enum to add `applications` and `determinations`
@@ -151,17 +154,10 @@ So when you add a feature to a tooling package, adding a contract here that exer
 Generated outputs are committed to this repo as golden files. Regenerate them when contracts change or when a script is updated and the output diff is intentional.
 
 ```bash
-# Regenerate resolved/ after changing contracts or overlays
-node packages/blueprint-cli/scripts/resolve.js \
-  --spec=packages/blueprint-harness/contracts \
-  --overlay=packages/blueprint-harness/contracts/overlays \
-  --out=packages/blueprint-harness/generated/resolved
-
-# Regenerate clients/ after changing resolved/
-node packages/blueprint-cli/scripts/generate-ts-clients.js \
-  --spec=packages/blueprint-harness/generated/resolved \
-  --out=packages/blueprint-harness/generated/clients
+node packages/blueprint-harness/scripts/regenerate.js
 ```
+
+It builds the contracts into `generated/build/`, releases that build with no environment, as the mock runs, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
 
 Review the git diff before committing — a golden update should match an intentional contract or script change.
 

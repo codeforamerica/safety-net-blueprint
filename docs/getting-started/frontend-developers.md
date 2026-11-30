@@ -33,7 +33,7 @@ The toolkit provides base specs, scripts, and a mock server. States create their
 npm install @codeforamerica/safety-net-blueprint-contracts @codeforamerica/safety-net-blueprint-mock-server @codeforamerica/safety-net-blueprint-clients
 ```
 
-See the [Setup Guide](../guides/setup-guide.md) for the full setup process, including overlays and resolved specs.
+See the [Setup Guide](../guides/setup-guide.md) for the full setup process, including overlays and built specs.
 
 For development within this repository:
 
@@ -53,7 +53,7 @@ The mock server interprets behavioral contracts — state machines, rules, metri
 # Within this repository
 STATE=<your-state> npm start
 
-# Or in a state repository with resolved specs
+# Or in a state repository with built specs
 npm run mock:start
 ```
 
@@ -65,17 +65,17 @@ REACT_APP_API_URL=http://localhost:1080 npm start
 
 ### Exploring the API
 
-Browse all endpoints — REST and RPC — and their schemas in the explorer's API reference. Build it from your resolved specs:
+Browse all endpoints — REST and RPC — and their schemas in the explorer's API reference. Build it from your built specs:
 
 ```bash
-npx blueprint-build-explorer --spec=./resolved --out=./explorer
+npx blueprint-build-explorer --spec=./build --out=./explorer
 ```
 
 Open `explorer/index.html`, and turn on Try it at the top of an API page: each operation then sends its request to a mock running in the page, so it works with no server. To call the mock server on port 1080 instead, copy the request from the curl tab.
 
 ### Generated TypeScript Clients
 
-The `@codeforamerica/safety-net-blueprint-clients` package generates typed SDK functions and Zod schemas from resolved specs:
+The `@codeforamerica/safety-net-blueprint-clients` package generates typed SDK functions and Zod schemas from built specs:
 
 ```typescript
 import {

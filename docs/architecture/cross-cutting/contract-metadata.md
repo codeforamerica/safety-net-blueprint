@@ -174,7 +174,7 @@ not exist in any policy file produces a warning.
 
 ## Overlay extensibility
 
-The resolve pipeline processes annotation and policy files alongside all other contract artifacts.
+The build pipeline processes annotation and policy files alongside all other contract artifacts.
 States extend baseline annotations and policies using the standard overlay mechanism — the same
 JSONPath-based overlay actions used for OpenAPI specs.
 
@@ -217,8 +217,8 @@ intake.Annotations.schema['application.members[].personalInformation.ssn']
 // → { dataClassification: ['pii', 'fti'], policies: ['snap-ssn-disclosure'] }
 ```
 
-`Annotations` is a typed `as const` object — no runtime fetch required. Overlays are resolved at
-generation time, so a state's generated client reflects their customized annotations. `Annotations`
+`Annotations` is a typed `as const` object — no runtime fetch required. Overlays are applied at
+build time, so a state's generated client reflects their customized annotations. `Annotations`
 mirrors the annotation file structure with `schema`, `operations`, and `events` sub-objects.
 
 For policy lookups, use the platform API (see below) rather than a baked-in static export.
@@ -365,7 +365,7 @@ or topic without changing how tooling consumes them.
 - A single `platform-registry-policies.yaml` becomes unwieldy as the baseline grows to cover all
   programs (SNAP, Medicaid, CHIP, TANF, WIC) with their CFR citations. File-per-program
   organization improves maintainability.
-- The resolve pipeline already processes all YAML files in the contracts directory, so discovery
+- The build pipeline already processes all YAML files in the contracts directory, so discovery
   by glob pattern requires no pipeline changes.
 
 **Options:**

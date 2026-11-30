@@ -385,7 +385,7 @@
             "properties": {
               "slaTypeCode": {
                 "type": "string",
-                "description": "Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.\n",
+                "description": "Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.\n",
                 "enum": [
                   "snap_standard",
                   "medicaid_standard"

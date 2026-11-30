@@ -22,7 +22,7 @@ Together they provide:
 - **Validation** — check OpenAPI specs and cross-artifact consistency
 - **Mock server** — interprets contracts with an in-memory database for development without a production backend, serving REST APIs, RPC APIs, and event streams
 - **Field metadata** — annotations, field-level permissions, and multilingual labels as contract artifacts served by the backend
-- **Client generation** — typed TypeScript SDK from resolved specs
+- **Client generation** — typed TypeScript SDK from built specs
 - **State overlays** — states customize contracts without forking the base files
 
 ## Repository Structure
@@ -32,12 +32,12 @@ The monorepo separates domain-agnostic framework tooling from safety-net-specifi
 | Package | npm name | Role | Purpose |
 |---------|----------|------|---------|
 | `packages/blueprint-core` | `@codeforamerica/blueprint-core` | Tooling | Framework library: overlay resolution, validation, state machines, annotations |
-| `packages/blueprint-cli` | `@codeforamerica/blueprint-cli` | Tooling | CLI scripts: `blueprint-resolve`, `blueprint-validate`, `blueprint-generate-ts-clients`, etc. |
+| `packages/blueprint-cli` | `@codeforamerica/blueprint-cli` | Tooling | CLI scripts: `blueprint-build`, `blueprint-validate`, `blueprint-generate-ts-clients`, etc. |
 | `packages/blueprint-explorer` | `@codeforamerica/blueprint-explorer` | Tooling | Explorer build tooling (outputs to `packages/safety-net-explorer/`) |
 | `packages/safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Reference contracts | Safety-net domain contracts: OpenAPI specs, state machines, overlays |
 | `packages/blueprint-mock-server` | `@codeforamerica/blueprint-mock-server` | Reference implementation | Mock API server: `blueprint-mock`. For development and demos, not production |
 | `packages/blueprint-rules-engine` | `@codeforamerica/blueprint-rules-engine` | Reference implementation | Evaluates rulesets, in Node or the browser |
-| `packages/generated` | — | — | Generated artifacts: resolved specs, TypeScript clients, Postman collection (gitignored) |
+| `packages/generated` | — | — | Generated artifacts: built specs, TypeScript clients, Postman collection (gitignored) |
 
 `blueprint-core` and `blueprint-cli` are domain-agnostic — they can be used for any contract-driven project. `safety-net-contracts` depends on `blueprint-cli` and uses `blueprint-core` as its framework.
 
@@ -45,7 +45,7 @@ At the core of the blueprint is a domain-agnostic framework (`blueprint-core`) t
 
 ## Adopting the Blueprint
 
-To adopt the blueprint, create a repository, install the base packages, apply overlays to customize the contracts for your context, and point the CLIs at the resolved output. See the [Setup Guide](./docs/guides/setup-guide.md) for the full walkthrough, the [Overlay Guide](./docs/guides/overlay-guide.md) for overlay authoring, and the [Rules Guide](./docs/guides/rules-guide.md) for writing rulesets.
+To adopt the blueprint, create a repository, install the base packages, apply overlays to customize the contracts for your context, and point the CLIs at the build. See the [Setup Guide](./docs/guides/setup-guide.md) for the full walkthrough, the [Overlay Guide](./docs/guides/overlay-guide.md) for overlay authoring, and the [Rules Guide](./docs/guides/rules-guide.md) for writing rulesets.
 
 ## Getting Started
 
@@ -91,9 +91,9 @@ If your change affects a published package, include a changeset before opening a
 |---------|-------------|
 | `npm start` | Start mock server |
 | `npm run validate` | Validate OpenAPI specs |
-| `npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>` | Resolve overlays against base specs |
+| `npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>` | Build: apply overlays to base specs |
 | `npm run build --workspace=packages/blueprint-explorer` | Build all explorer reference tools |
-| `node packages/blueprint-explorer/build.js --resolved=<dir>` | Build explorer from state-specific resolved specs |
+| `node packages/blueprint-explorer/build.js --spec=<dir>` | Build explorer from state-specific built specs |
 | `npm run api:new` | Scaffold a new API spec |
 | `npm run mock:reset` | Reset database to example data |
 | `npm test` | Run unit tests |

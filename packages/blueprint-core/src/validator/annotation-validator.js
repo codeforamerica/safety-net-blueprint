@@ -15,7 +15,7 @@ import { resolveSchemaRefs, resolveRef, collectTopLevelProperties, getPropertyAt
 /**
  * @param {import('../../types.js').Doc} doc - An annotations document
  * @param {object} context
- * @param {Map<string, { spec: object, filePath: string, relativePath: string|null }>} context.specsByDomain
+ * @param {Map<string, Array<{ spec: object, filePath: string, relativePath: string|null }>>} context.specsByDomain
  * @param {Map<string, *>} context.byRelativePath - The set, for following cross-file $refs
  * @param {Set<string>} context.actions - "<object>.<action>" keys from state machines
  * @param {Set<string>} context.channels - Every AsyncAPI channel
@@ -65,7 +65,7 @@ function checkKeys(section, check, sectionName) {
  * annotation's own domain before falling back to any.
  *
  * @param {string} key
- * @param {Map<string, { spec: object, filePath: string }>} specsByDomain
+ * @param {Map<string, Array<{ spec: object, filePath: string }>>} specsByDomain - Each domain's APIs
  * @param {string|null} domain
  * @param {Map<string, *>} [byRelativePath] - The set, for following cross-file $refs
  * @returns {string|null}
@@ -96,7 +96,7 @@ function schemaPathError(key, specsByDomain, domain, byRelativePath = null) {
 }
 
 /**
- * @param {Map<string, { spec: object, filePath: string }>} specsByDomain
+ * @param {Map<string, Array<{ spec: object, filePath: string }>>} specsByDomain - Each domain's APIs
  * @param {string[]} candidates
  * @param {string|null} domain
  * @returns {{ spec: object, filePath: string, schemaName: string }|null}
@@ -107,13 +107,13 @@ function findSchema(specsByDomain, candidates, domain) {
     return name ? { ...entry, schemaName: name } : null;
   };
 
-  const own = domain ? specsByDomain.get(domain) : null;
-  if (own) {
-    const hit = search(own);
+  // The annotation's own domain's APIs first, then any domain's.
+  for (const entry of domain ? specsByDomain.get(domain) ?? [] : []) {
+    const hit = search(entry);
     if (hit) return hit;
   }
 
-  for (const entry of specsByDomain.values()) {
+  for (const entry of [...specsByDomain.values()].flat()) {
     const hit = search(entry);
     if (hit) return hit;
   }

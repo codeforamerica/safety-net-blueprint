@@ -3,7 +3,7 @@
  * Covers addAtPath, the add: action in applyOverlay, and the target syntax:
  * dotted names, filters, index selectors and quoted names.
  * Other overlay operations (update, remove, rename, replace, append) are
- * exercised indirectly through the resolve pipeline integration tests.
+ * exercised indirectly through the build pipeline integration tests.
  */
 
 import { test, describe } from 'node:test';
@@ -90,6 +90,15 @@ describe('applyOverlay add: action', () => {
     const { result, warnings } = applyOverlay(doc, overlay, { silent: true });
     assert.ok(result.compositions.reviewContext.sections.household);
     assert.equal(result.compositions.reviewContext.sections.household.resource, 'household-info');
+    assert.equal(warnings.length, 0);
+  });
+
+  test('an update on $ merges into the whole document', () => {
+    // A state adding a second sign-in scheme beside the framework's, say, as
+    // the Overlay specification writes it.
+    const overlay = { overlay: '1.0.0', actions: [{ target: '$', update: { cookieAuth: { type: 'apiKey', in: 'cookie', name: 'session' } } }] };
+    const { result, warnings } = applyOverlay({ callerId: { type: 'apiKey' } }, overlay, { silent: true });
+    assert.deepEqual(Object.keys(result), ['callerId', 'cookieAuth']);
     assert.equal(warnings.length, 0);
   });
 

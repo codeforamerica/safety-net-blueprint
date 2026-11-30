@@ -646,9 +646,9 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
  * Generate OpenAPI schema entries for a composition state resource.
  *
  * Returns the three generated schemas ({Name}Writable, {Name}, {Name}ListResponse)
- * derived from the inline state.schema config. Used by both the resolve pipeline
+ * derived from the inline state.schema config. Used by both the build pipeline
  * (generateStateEndpoints) and the mock server (to augment apiSpec.schemas at startup
- * so loadStateDefaults can read defaults from the resolved spec).
+ * so loadStateDefaults can read defaults from the built spec).
  *
  * @param {Object} stateConfig - composition.state
  * @param {Object} [sections] - composition.sections, which a state record's section names
@@ -1003,7 +1003,7 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
     }
 
     // parentLink: true — inject _links.{compositionName} into the parent resource's
-    // GET response schema at resolve time (not in the base spec).
+    // GET response schema at build time (not in the base spec).
     if (composition.endpoint?.parentLink && parentSchemaMap) {
       const parentPath = endpointPath.replace(/\/[^/]+$/, '');
       const parentInfo = parentSchemaMap.get(parentPath);

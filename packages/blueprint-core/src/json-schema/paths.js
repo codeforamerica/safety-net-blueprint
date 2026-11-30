@@ -149,7 +149,7 @@ export function collectTopLevelProperties(spec, schema, depth = 0) {
  * node at that location. Array segments are denoted with [] (e.g. members[]).
  * Returns null if any segment is not found.
  *
- * Works on both resolved specs (no $refs) and unresolved specs ($refs followed).
+ * Works on both built specs (no $refs) and unresolved specs ($refs followed).
  *
  * @param {object} spec  - The root spec document (for $ref resolution).
  * @param {object} schema - The schema to start from.

@@ -1,0 +1,183 @@
+/**
+ * blueprint-release, end to end: a build from blueprint-build, released for
+ * one environment without building again. The environment's overlay changes
+ * only how callers sign in; its env file fills in every `${VAR}` the build
+ * carried through.
+ */
+
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import yaml from 'js-yaml';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const BUILD = join(__dirname, '../../scripts/build.js');
+const RESOLVE = join(__dirname, '../../scripts/resolve.js');
+const RELEASE = join(__dirname, '../../scripts/release.js');
+
+const DEMO = 'domains/demo/demo-openapi.yaml';
+
+/** A contract set of one API, with the description and servers given, which may hold placeholders. */
+function contractsWith({ description = 'Demo.', server = 'http://localhost:1080/demo' } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'release-contracts-'));
+  mkdirSync(join(dir, 'domains/demo'), { recursive: true });
+  writeFileSync(join(dir, DEMO), yaml.dump({
+    openapi: '3.1.0',
+    info: { title: 'Demo', version: '1.0.0', 'x-domain': 'demo', description },
+    servers: [{ url: server }],
+    paths: {},
+  }), 'utf8');
+  return dir;
+}
+
+/** An environment overlay with the actions given. */
+function overlayWith(actions) {
+  const path = join(mkdtempSync(join(tmpdir(), 'release-overlay-')), 'production.yaml');
+  writeFileSync(path, yaml.dump({ overlay: '1.0.0', info: { title: 'Production', version: '1.0.0' }, actions }), 'utf8');
+  return path;
+}
+
+const SIGN_IN = [
+  { target: '$', files: 'base/components/security-schemes.yaml', update: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
+  { target: '$.callerId', files: 'base/components/security-schemes.yaml', remove: true },
+];
+
+function envFileWith(contents) {
+  const path = join(mkdtempSync(join(tmpdir(), 'release-env-')), 'production.env');
+  writeFileSync(path, contents, 'utf8');
+  return path;
+}
+
+const run = (script, args, env = {}) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
+
+/** The build: blueprint-build. */
+function build(specDir) {
+  const out = mkdtempSync(join(tmpdir(), 'release-build-'));
+  const result = run(BUILD, [`--spec=${specDir}`, `--out=${out}`]);
+  assert.equal(result.status, 0, result.stderr);
+  return out;
+}
+
+/** The build released for an environment. */
+function release(buildDir, { overlay = null, envFile = null, env = {} } = {}) {
+  const out = join(mkdtempSync(join(tmpdir(), 'release-out-')), 'released');
+  const args = [`--spec=${buildDir}`, `--out=${out}`];
+  if (overlay) args.push(`--env-overlay=${overlay}`);
+  if (envFile) args.push(`--env-variables=${envFile}`);
+  return { ...run(RELEASE, args, env), out };
+}
+
+const read = (dir, path = DEMO) => yaml.load(readFileSync(join(dir, path), 'utf8'));
+const files = (dir) => readdirSync(dir, { recursive: true }).filter((f) => !f.endsWith('/')).sort();
+
+describe('blueprint-release', () => {
+  test('with no overlay, every domain API requires the build\'s sign-in', () => {
+    const built = build(contractsWith());
+    assert.equal(read(built).security, undefined, 'the build requires no sign-in yet');
+
+    const result = release(built);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(read(result.out).security, [{ callerId: [] }]);
+  });
+
+  test('its overlay changes how callers sign in, and every domain API requires that', () => {
+    const result = release(build(contractsWith()), { overlay: overlayWith(SIGN_IN) });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(read(result.out).security, [{ bearerAuth: [] }]);
+  });
+
+  test('refuses an overlay that changes anything else, and writes nothing', () => {
+    const elsewhere = overlayWith([{ target: '$.info', file: DEMO, update: { description: 'Production.' } }]);
+    const result = release(build(contractsWith()), { overlay: elsewhere });
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /changes only how callers sign in/);
+    assert.equal(existsSync(result.out), false);
+  });
+
+  test('leaves the build as it was, for the next environment', () => {
+    const built = build(contractsWith());
+    const before = readFileSync(join(built, DEMO), 'utf8');
+    release(built, { overlay: overlayWith(SIGN_IN) });
+
+    assert.equal(readFileSync(join(built, DEMO), 'utf8'), before);
+  });
+
+  test('writes every file the build has', () => {
+    const built = build(contractsWith());
+    assert.deepEqual(files(release(built).out), files(built));
+  });
+
+  test('refuses to write over the build', () => {
+    const built = build(contractsWith());
+    const result = run(RELEASE, [`--spec=${built}`, `--out=${built}`]);
+
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /other than the build/);
+  });
+
+  test('blueprint-resolve, blueprint-build\'s deprecated former name, builds the same and says so', () => {
+    const contracts = contractsWith();
+    const out = mkdtempSync(join(tmpdir(), 'release-build-'));
+    const result = run(RESOLVE, [`--spec=${contracts}`, `--out=${out}`]);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /blueprint-resolve is deprecated.*blueprint-build/);
+    assert.deepEqual(read(out), read(build(contracts)));
+  });
+
+  test('blueprint-build ignores --resolve, which it no longer needs, and says so', () => {
+    const contracts = contractsWith();
+    const out = mkdtempSync(join(tmpdir(), 'release-build-'));
+    const result = run(BUILD, [`--spec=${contracts}`, `--out=${out}`, '--resolve']);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /--resolve is no longer needed/);
+    assert.deepEqual(read(out), read(build(contracts)));
+  });
+
+  test('blueprint-build takes no environment', () => {
+    const out = mkdtempSync(join(tmpdir(), 'release-build-'));
+    const result = run(BUILD, [`--spec=${contractsWith()}`, `--out=${out}`, `--env-overlay=${overlayWith(SIGN_IN)}`]);
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr + result.stdout, /env-overlay/);
+  });
+});
+
+describe('the env file fills in every ${VAR}', () => {
+  test('the build carries one as written, and the release fills it in', () => {
+    const built = build(contractsWith({ server: '${DEMO_API_URL}' }));
+    assert.equal(read(built).servers[0].url, '${DEMO_API_URL}');
+
+    const result = release(built, { envFile: envFileWith('DEMO_API_URL=https://api.example.gov/demo\n') });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(read(result.out).servers[0].url, 'https://api.example.gov/demo');
+  });
+
+  test('a whole-value ${VAR} takes its value\'s type', () => {
+    const result = release(build(contractsWith({ description: '${LIMIT}' })), { envFile: envFileWith('LIMIT=150\n') });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(read(result.out).info.description, 150);
+  });
+
+  test('the process environment overrides a value the file declares', () => {
+    const result = release(build(contractsWith({ server: '${DEMO_API_URL}' })), {
+      envFile: envFileWith('DEMO_API_URL=https://from-the-file\n'), env: { DEMO_API_URL: 'https://from-the-environment' },
+    });
+    assert.equal(read(result.out).servers[0].url, 'https://from-the-environment');
+  });
+
+  test('one with no value stops the release, and nothing is written', () => {
+    // A machine's own variable never fills one in: the file declares the names.
+    const result = release(build(contractsWith({ server: '${HOME}' })), { envFile: envFileWith('OTHER=1\n') });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /No value for \$\{HOME\}/);
+    assert.equal(existsSync(result.out), false);
+  });
+});

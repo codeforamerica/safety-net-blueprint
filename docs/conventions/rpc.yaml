@@ -9,7 +9,7 @@ rpc_endpoints:
   description: |
     RPC endpoints trigger state transitions defined in the state machine
     contract. Declare each one as an entry in a machine's actions: array; the
-    mock registers it at startup, and resolve documents it in the OpenAPI spec.
+    mock registers it at startup, and the build documents it in the OpenAPI spec.
 
   request:
     headers:

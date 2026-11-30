@@ -5,7 +5,7 @@
  *
  * Canonical `https://blueprint.codeforamerica.org/...` refs are identifiers,
  * not addresses — nothing is served there. They are read from disk: `base/`
- * from the resolved set's own copy, so its overlays apply, and `schemas/` from
+ * from the build's own copy, so its overlays apply, and `schemas/` from
  * the blueprint's schema directory. A config schema's `allOf` names the
  * generic config schema that way.
  *

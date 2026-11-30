@@ -11,11 +11,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { createMockServer, runScenario, operationIndex, controlOperations } from '../../src/server.js';
 import { extract } from '@codeforamerica/blueprint-core/browser';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
-const contracts = JSON.parse(readFileSync(fileURLToPath(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url)), 'utf8'));
+const contracts = JSON.parse(readFileSync(contractsArtifact, 'utf8'));
 const docs = extract(contracts, 'docs');
 const arazzo = docs.filter((doc) => doc.type === 'arazzo');
 const fileName = (path) => String(path).split('/').pop();

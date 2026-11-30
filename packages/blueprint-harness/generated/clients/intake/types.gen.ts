@@ -288,7 +288,7 @@ export type Application = {
      */
     readonly slaInfo?: Array<{
         /**
-         * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+         * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
          *
          */
         slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -1366,7 +1366,7 @@ export type ApplicationList = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -2761,7 +2761,7 @@ export type ApplicationDetailsResponse = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -5406,7 +5406,7 @@ export type ListApplicationsResponses = {
              */
             readonly slaInfo?: Array<{
                 /**
-                 * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+                 * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
                  *
                  */
                 slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -6081,7 +6081,7 @@ export type CreateApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -6702,7 +6702,7 @@ export type GetApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -7360,7 +7360,7 @@ export type UpdateApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -11051,7 +11051,7 @@ export type SubmitApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -11646,7 +11646,7 @@ export type OpenApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -12269,7 +12269,7 @@ export type CloseApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -12864,7 +12864,7 @@ export type WithdrawApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -15249,7 +15249,7 @@ export type GetApplicationDetailsResponses = {
              */
             readonly slaInfo?: Array<{
                 /**
-                 * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+                 * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
                  *
                  */
                 slaTypeCode: 'snap_standard' | 'medicaid_standard';
@@ -16122,7 +16122,7 @@ export type UpdateApplicationDetailsResponses = {
              */
             readonly slaInfo?: Array<{
                 /**
-                 * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+                 * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
                  *
                  */
                 slaTypeCode: 'snap_standard' | 'medicaid_standard';

@@ -10,7 +10,6 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { discover, load } from '@codeforamerica/blueprint-core';
 import { createMemoryStore } from '../../src/stores/memory-store.js';
 import { createInstance } from '../../src/instance.js';
 import { registerPlatformRoutes, contractOverrides } from '../../src/platform-routes.js';

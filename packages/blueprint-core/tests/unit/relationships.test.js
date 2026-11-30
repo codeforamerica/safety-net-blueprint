@@ -1180,7 +1180,7 @@ test('relationship-resolver tests', async (t) => {
   await t.test('validation - empty fields array throws regardless of direction or style', () => {
     // Even on a forward reference, `fields: []` produces a useless empty
     // object in both the schema and example output and is rejected at
-    // resolve time.
+    // build time.
     const spec = {
       paths: {
         '/tasks/{id}': {
@@ -2352,7 +2352,7 @@ test('relationship-resolver tests', async (t) => {
   await t.test('resolveRelationships - warns when full-schema expand graph has a cycle', () => {
     // Two top-level resources (siblings — neither is a back-ref of the other)
     // each annotated to forward-expand the other with no fields subset. The
-    // resolved spec ends up with circular $refs, which is valid OpenAPI but
+    // built spec ends up with circular $refs, which is valid OpenAPI but
     // breaks many code generators. The resolver should surface this.
     const spec = {
       paths: {
@@ -2403,7 +2403,7 @@ test('relationship-resolver tests', async (t) => {
   await t.test('resolveRelationships - no cycle warning when at least one edge has fields subset', () => {
     // Same mutual-forward shape as above but with `fields` on one edge —
     // that edge produces an inline subset, not a $ref, so no circular $ref
-    // appears in the resolved spec.
+    // appears in the built spec.
     const spec = {
       paths: {
         '/cases/{id}': {

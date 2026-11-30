@@ -8,7 +8,7 @@
  * It exists because `discover` is a directory walk and a page has no directory.
  * Everything expensive or Node-bound happens before this — the tree is walked,
  * the YAML parsed, the overlays applied and the OpenAPI `$ref`s dereferenced by
- * `blueprint-resolve --bundle`. What is left is data, and data crosses into a
+ * `blueprint-build --bundle`. What is left is data, and data crosses into a
  * browser.
  *
  * What is deliberately *not* here:

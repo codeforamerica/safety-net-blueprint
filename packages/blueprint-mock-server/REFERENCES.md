@@ -20,7 +20,7 @@ after    disk ──discover/load──▶ docs, refs intact ──▶ the serve
 ## Why
 
 **Nothing was missing in the first place.** A `$ref` in a contract set names
-another document *in the same set*. `packages/generated/contracts` has 1089
+another document *in the same set*. `packages/generated/build` has 1089
 external refs and every one of them points at a sibling. The set was always
 complete; dereferencing only pre-flattened it.
 
@@ -70,7 +70,7 @@ from — a detached object carries no base, and the failure reads
 ## What this cost
 
 Four bugs, and every one of them passed the existing test suites, because
-`tests/fixtures` and `tests/functional/resolved` were dereferenced and so had
+`tests/fixtures` and `tests/functional/build` were dereferenced and so had
 no refs to resolve. They were caught only by running against the real contract
 set:
 

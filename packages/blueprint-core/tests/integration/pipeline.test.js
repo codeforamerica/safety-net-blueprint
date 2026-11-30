@@ -20,7 +20,8 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
-import { discover, load, generate, extract, resolve, validate } from '../../src/index.js';
+import { discover, load, generate, extract, build, validate } from '../../src/index.js';
+import { release } from '../../src/browser.js';
 
 const CONTRACTS = {
   'common/schemas/shared.yaml': {
@@ -54,8 +55,8 @@ const CONTRACTS = {
       },
     },
     servers: [
-      { url: 'https://api.example.com', 'x-environments': ['production'] },
-      { url: 'https://dev.example.com', 'x-environments': ['dev'] },
+      { url: 'https://api.example.com' },
+      { url: 'https://dev.example.com' },
     ],
     components: {
       examples: {
@@ -70,7 +71,7 @@ const CONTRACTS = {
             status: { type: 'string', 'x-enum-source': 'states[].id' },
             slaTypeCode: { type: 'string', 'x-enum-source': 'slaTypes[].id' },
             address: { $ref: '../../common/schemas/shared.yaml#/$defs/Address' },
-            contactEmail: { type: 'string', description: '${SUPPORT_EMAIL}' },
+            contactEmail: { type: 'string', description: 'Where to write for help.' },
           },
         },
       },
@@ -137,8 +138,17 @@ const OVERLAY = {
       file: 'domains/intake/intake-openapi.yaml',
       update: { 'x-owner': 'state-team' },
     },
+    {
+      // Its address differs by environment, so the build carries a placeholder.
+      target: '$',
+      file: 'domains/intake/intake-openapi.yaml',
+      update: { servers: [{ url: '${INTAKE_API_URL}' }] },
+    },
   ],
 };
+
+// Production's values.
+const PRODUCTION = 'INTAKE_API_URL=https://api.example.com\n';
 
 let dir;
 let docs;
@@ -194,7 +204,7 @@ describe('generate', () => {
   });
 
   test('what a contract set generates for itself is not a public artifact', () => {
-    // resolve adds these after the state's overlays; a caller that built them
+    // the build adds these after the state's overlays; a caller that built them
     // itself would get the base contracts' version.
     for (const type of ['overlay', 'rules-api', 'events-asyncapi']) {
       assert.throws(() => generate(docs, type), new RegExp(`unknown artifact type "${type}"`));
@@ -202,7 +212,7 @@ describe('generate', () => {
   });
 
   test('resolve adds them: a state machine action\'s endpoint is in the resolved API', () => {
-    const spec = resolve(docs).docs.find((d) => d.type === 'openapi' && d.relativePath.endsWith('intake-openapi.yaml'));
+    const spec = build(docs).docs.find((d) => d.type === 'openapi' && d.relativePath.endsWith('intake-openapi.yaml'));
     assert.ok(spec.content.paths['/applications/{id}/submit']?.post, Object.keys(spec.content.paths).join(', '));
   });
 });
@@ -219,11 +229,10 @@ describe('resolve', () => {
   let resolved;
 
   before(() => {
-    resolved = resolve(docs, {
-      overlays: [OVERLAY],
-      envTarget: 'production',
-      envVariables: { SUPPORT_EMAIL: 'help@example.gov' },
-    });
+    // The build, then its release for production, as blueprint-release does.
+    const built = build(docs, { overlays: [OVERLAY] });
+    const released = release(built.docs, { envFile: PRODUCTION });
+    resolved = { ...released, applied: [...built.applied, ...released.applied] };
   });
 
   const spec = () => resolved.docs.find((d) => d.type === 'openapi').content;
@@ -236,7 +245,7 @@ describe('resolve', () => {
     const props = spec().components.schemas.Application.properties;
     assert.deepEqual(props.status.enum, ['draft', 'submitted']);
     assert.deepEqual(props.slaTypeCode.enum, ['snap_standard']);
-    assert.equal('x-enum-source' in props.status, false, 'annotation consumed');
+    assert.ok('x-enum-source' in props.status, 'annotation kept beside the values');
   });
 
   test('prefixes every event type, in both the machine and the catalog', () => {
@@ -247,25 +256,12 @@ describe('resolve', () => {
     assert.ok('ca.intake.application.submitted' in events.channels);
   });
 
-  test('filters to the target environment and strips the marker', () => {
-    assert.equal(spec().servers.length, 1);
-    assert.equal(spec().servers[0].url, 'https://api.example.com');
-    assert.equal('x-environments' in spec().servers[0], false);
-  });
-
-  test('substitutes variables', () => {
-    assert.equal(
-      spec().components.schemas.Application.properties.contactEmail.description,
-      'help@example.gov'
-    );
+  test('the build carries a placeholder as written, and release fills it in', () => {
+    assert.deepEqual(spec().servers, [{ url: 'https://api.example.com' }]);
   });
 
   test('records what each pass did', () => {
     assert.ok(resolved.applied.length > 0, 'passes should report what they applied');
-    assert.ok(
-      resolved.applied.some((line) => /Substituted \d+ variable reference/.test(line)),
-      'substitution should be reported'
-    );
   });
 
   test('a resolved document reports its own state, not the one it was loaded with', () => {
@@ -283,33 +279,9 @@ describe('resolve', () => {
   });
 });
 
-describe('resolve reports unresolved placeholders', () => {
-  // The names, not only the warning prose: a caller decides whether to write
-  // the result, and `${VAR}` reaching an artifact fails far from its cause —
-  // a prefix placeholder stamped onto every event type still matches the
-  // channel it was stamped onto, so validation would pass.
-  test('names a placeholder nothing supplied', () => {
-    const result = resolve(docs, {
-      overlays: [OVERLAY],
-      envVariables: {},
-    });
-
-    assert.ok(result.unresolved.includes('SUPPORT_EMAIL'), 'should name the unsupplied variable');
-  });
-
-  test('nothing is unresolved once every placeholder has a value', () => {
-    const result = resolve(docs, {
-      overlays: [OVERLAY],
-      envVariables: { SUPPORT_EMAIL: 'help@example.gov' },
-    });
-
-    assert.deepEqual(result.unresolved, []);
-  });
-});
-
 describe('validate', () => {
-  test('checks the resolved set and reports per document', () => {
-    const resolved = resolve(docs);
+  test('checks the build and reports per document', () => {
+    const resolved = build(docs);
     const result = validate(resolved.docs);
 
     assert.equal(typeof result.ok, 'boolean');

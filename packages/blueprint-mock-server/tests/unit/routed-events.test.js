@@ -17,9 +17,10 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discover, load, generate } from '@codeforamerica/blueprint-core';
 import { createMockServer } from '../../src/server.js';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const contracts = generate(discover(resolve(packageRoot, '../blueprint-harness/generated/resolved')).map(load), 'artifact');
+const contracts = generate(discover(releaseDir).map(load), 'artifact');
 
 async function boot(options = {}) {
   const log = console.log; const warn = console.warn;

@@ -115,8 +115,7 @@ export interface Doc {
   /**
    * Whether the document is an adapter's: an OpenAPI or AsyncAPI document
    * whose root has `x-relationship: { type: external }`, so something outside
-   * the contract set, such as a state's service or the relay an adapter
-   * streams to, answers every operation. False for every other document. A single operation can be external too, in an API that
+   * the contract set, such as a state's service, answers every operation. False for every other document. A single operation can be external too, in an API that
    * isn't: its own `x-relationship` says so.
    */
   adapter: boolean;
@@ -258,17 +257,13 @@ export interface Overlay {
   }>;
 }
 
-export interface ResolveOptions {
+export interface BuildOptions {
   /**
    * The state's overlays, applied in order. Not the generated ones: resolve
    * generates the rules API, events AsyncAPI and endpoint overlays itself,
    * from the contracts as these overlays leave them.
    */
   overlays?: Overlay[];
-  /** Keep only nodes whose `x-environments` lists this, and strip the marker. */
-  envTarget?: string | null;
-  /** Values for `${VAR}` placeholders. Unresolved ones are left literal. */
-  envVariables?: Record<string, string>;
   /**
    * Keep only documents declaring these domains, with what they need to stand
    * on their own: what they `$ref` or extend, the parts of platform they use,
@@ -290,18 +285,12 @@ export interface ResolveOptions {
   apis?: string[];
 }
 
-export interface ResolveResult {
+export interface BuildResult {
   docs: Doc[];
   /** Conditions worth attention that did not stop resolution. */
   warnings: string[];
   /** What each pass did, for a caller that reports progress. */
   applied: string[];
-  /**
-   * Names of `${VAR}` placeholders that found no value, in documents or in
-   * overlay config. Left literal in the output, so a caller that writes the
-   * result should treat a non-empty list as a failure.
-   */
-  unresolved: string[];
 }
 
 /** One finding. `rule` identifies the check, for grouping and filtering. */
@@ -370,8 +359,17 @@ export function generate(
  */
 export function generate(docs: Doc[], type: 'artifact'): ContractsArtifact;
 
-/** Apply the state's overlays, add generated documents and endpoints, inject enums, filter by environment, substitute variables. */
-export function resolve(docs: Doc[], options?: ResolveOptions): ResolveResult;
+/** The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it. */
+export function build(docs: Doc[], options?: BuildOptions): BuildResult;
+
+/** @deprecated Use `build`. `resolve` will be removed in a future minor version. */
+export function resolve(docs: Doc[], options?: BuildOptions): BuildResult;
+
+/** @deprecated Use `BuildOptions`. */
+export type ResolveOptions = BuildOptions;
+
+/** @deprecated Use `BuildResult`. */
+export type ResolveResult = BuildResult;
 
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
@@ -449,6 +447,75 @@ export interface RulesEntry {
   /** `/{domain}` and the ruleset's endpoint path, or `/{domain}/rules/{ruleset-name}` when it declares none. Rulesets with `endpoint: false` are absent. */
   rulesets: Array<{ name: string; path: string }>;
 }
+
+/** One route: a domain, API or operation, and who answers it (schemas/routing-schema.yaml). */
+export interface Route {
+  domain?: string;
+  api?: string;
+  operation?: string;
+  /** Only the requests whose JSON body has these values, by dot path: one of several implementations, chosen per request. */
+  match?: Record<string, string | number | boolean>;
+  except?: Array<{ api: string } | { operation: string }>;
+  to?: string;
+  /**
+   * Code that answers: in a file, a module's path; in code, a function
+   * answering every operation the route covers, or a module of them by operationId.
+   */
+  handler?: string | RouteHandler | Record<string, RouteHandler>;
+  includeHeaders?: string[];
+  timeoutMs?: number;
+}
+
+/** A routed handler: the request, its path parameters, and the means to publish an event or make another call. */
+export type RouteHandler = (
+  request: Request,
+  context: {
+    params: Record<string, string>;
+    publish: (event: string, data?: object, options?: { subject?: string; partitionkey?: string }) => Promise<{ status: number; body: unknown }>;
+    call: (operationId: string, options?: { params?: Record<string, string>; query?: Record<string, string>; body?: unknown; headers?: Record<string, string> }) => Promise<{ status: number; body: unknown }>;
+  },
+) => Response | Promise<Response>;
+
+/**
+ * Check routing against its schema and against the contracts it routes:
+ * every domain, API, operation and except it names exists, each field a match
+ * names is in a request it routes with a value that field allows, and each
+ * route has one answer. Warns when a single operation is routed apart from
+ * its resource's other operations. Runs in a browser too.
+ */
+export function validateRouting(
+  document: { routing: Route[] },
+  docs: Doc[],
+): { errors: string[]; warnings: string[] };
+
+/**
+ * Release a build for one environment, without building again: the release
+ * step of the Twelve-Factor App's build, release, run. Applies the
+ * environment's overlay, which may change only how callers sign in
+ * (`base/components/security-schemes.yaml`), as Kustomize applies an
+ * environment's overlay to a base; fills in every `${VAR}` with the values
+ * its env file gives, a whole-value placeholder taking its value's type;
+ * then makes every domain API require the release's sign-in. Reads no file,
+ * so it runs in a browser too.
+ *
+ * @throws When the overlay changes anything but how callers sign in, or a
+ *   `${VAR}` has no value
+ */
+export function release(
+  docs: Doc[],
+  environment?: {
+    /** Its overlay, if it has one. */
+    overlays?: Overlay[];
+    /** Its env file's text: `NAME=value` lines, `#` comments. */
+    envFile?: string;
+    /** Values that override the env file's, for the names it declares, such as `process.env`. */
+    env?: Record<string, string | undefined>;
+  },
+): {
+  docs: Doc[];
+  warnings: string[];
+  applied: string[];
+};
 
 /**
  * Read out a fact the documents already state.
@@ -538,7 +605,7 @@ export interface Operations {
 }
 
 /**
- * Every operation a set has, including the ones resolve generates, whether or
+ * Every operation a set has, including the ones the build generates, whether or
  * not the set is resolved yet; null when the set can't be generated.
  */
 export function extract(docs: Doc[], type: 'operations'): Operations | null;

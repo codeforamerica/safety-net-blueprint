@@ -16,17 +16,24 @@
 The package has a single entry point. Everything on it describes one stage of the contract pipeline:
 
 ```js
-import { discover, load, generate, extract, resolve, validate } from '@codeforamerica/blueprint-core';
+import { readFileSync } from 'node:fs';
+import { discover, load, generate, extract, build, validate } from '@codeforamerica/blueprint-core';
+import { release } from '@codeforamerica/blueprint-core/browser';
 
 const docs = discover(contractsDir).map(load);
 
-const resolved = resolve(docs, {
-  overlays: stateOverlays,
-  envTarget: 'production',
-  envVariables: { SUPPORT_EMAIL: 'help@example.gov' },
+// The build, once, for every environment.
+const built = build(docs, { overlays: stateOverlays });
+
+// Its release for one environment, without building again: how its callers
+// sign in, where that differs, and its values for the ${VAR}s.
+const released = release(built.docs, {
+  overlays: [productionOverlay],
+  envFile: readFileSync('environments/production.env', 'utf8'),
+  env: process.env,
 });
 
-const { ok, report } = validate(resolved.docs);
+const { ok, report } = validate(released.docs);
 ```
 
 | Function | Description |
@@ -35,7 +42,8 @@ const { ok, report } = validate(resolved.docs);
 | `load(file)` | Parse what `discover` returned into a `Doc` |
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
 | `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `sla-types`, `metrics`, `config`, `registries`, `examples` |
-| `resolve(docs, opts)` | Apply the resolution passes below |
+| `build(docs, opts)` | The build: apply the passes below. `resolve`, its former name, is deprecated |
+| `release(docs, environment)` | A build's release for one environment. Also on `/browser` |
 | `validate(docs)` | Check the set against its schemas and cross-artifact rules |
 
 Also exported: `schemasDir` and `baseContractsDir`, the directories this package ships.
@@ -44,7 +52,7 @@ Only `discover` reads the filesystem for input, and only the caller writes outpu
 
 A `Doc` carries `path`, `relativePath`, `type`, `domain` and the parsed `content`, plus `refs()`, `externalRefs(docs)`, `resolveRef(ref, docs)` and `model()`. Those four are methods, not fields: a resolution pass produces its next document by copying the previous one, so anything computed once at load would describe content that has since been rewritten.
 
-### Resolution
+### Build
 
 Passes run in order, each taking the whole set and returning it.
 
@@ -54,10 +62,10 @@ Passes run in order, each taking the whole set and returning it.
 | **Enum injection** | Fills enums declared with `x-enum-source` from the contract that owns the values |
 | **Event type prefixing** | Applies a state's `x-event-type-prefix` to emitted and subscribed event types |
 | **Cross-domain relationships** | Expands foreign key fields into linked or embedded related resources on response schemas |
-| **Environment filtering** | Removes contract elements not tagged for the target deployment environment |
-| **Placeholder substitution** | Replaces `${VAR}` strings in contracts with values from an env file |
 
-Right after the state's overlays, `resolve` adds what the contracts generate: the API document beside each rules file, the events AsyncAPI beside each OpenAPI document, and the endpoints compositions, rulesets and state machine actions imply. Built from the contracts as the state has them, they follow whatever its overlays changed. Pass only the state's overlays.
+`build` is the build, the same for every environment. It leaves every `${VAR}` as written, and carries it into what it generates, and requires no sign-in on any API. `release(docs, { overlays, envFile, env })`, also on `/browser`, releases it for one environment without building again, as `blueprint-release` does and the explorer does in the browser: the environment's overlay, which may change only how callers sign in (`base/components/security-schemes.yaml`), and throws if it changes anything else; then its values for every `${VAR}`, read from `envFile`, the text of its env file of `NAME=value` lines, with `env` overriding a name the file declares; a whole-value placeholder takes its value's type, and one with no value throws; then every domain API requires the release's sign-in. It reads no file: the caller passes the text.
+
+Right after the state's overlays, `build` adds what the contracts generate: the API document beside each rules file, the events AsyncAPI beside each OpenAPI document, and the endpoints compositions, rulesets and state machine actions imply. Built from the contracts as the state has them, they follow whatever its overlays changed. Pass only the state's overlays.
 
 ### A contract set as one file
 
@@ -109,7 +117,7 @@ tree-shakes, so `index.js` re-exporting `discover` is enough to fail a page
 build even when the consumer imports nothing but `extract`. The main entry
 re-exports `./browser`, so the two cannot drift.
 
-`discover` and `load` are absent because they read a directory. `resolve` and
+`discover` and `load` are absent because they read a directory. `build` and
 `validate` are absent for a different reason: they read resources this package
 ships — the schemas to validate against, overlay documents — rather than
 anything the caller supplies. Bundling those the way contracts are bundled

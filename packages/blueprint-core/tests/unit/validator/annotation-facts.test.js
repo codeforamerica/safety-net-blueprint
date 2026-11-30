@@ -4,7 +4,7 @@
  *
  * They used to be checked only against compiled graphs in the set, and
  * resolve validates before any graph is compiled, so a key naming no fact
- * passed resolve and failed later, in `validate --resolved`.
+ * passed the build and failed later, in `validate --spec`.
  */
 
 import { test, describe } from 'node:test';

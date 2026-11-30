@@ -15,9 +15,9 @@
  * time. So logs can be open together and close in any order, and a log
  * opened inside another — an action called from an action — has its
  * rollback recorded in the outer one too. Writes that other requests make
- * while a log is open are recorded as well, so whatever opens one runs its
- * changes back to back, without waiting on anything outside the mock in
- * between.
+ * while a log is open would be recorded as well, so a client's write to a
+ * domain waits until no transaction on it is open (transaction.js); a
+ * composition's patch opens its log and makes its changes back to back.
  */
 
 const WRITES = ['create', 'update', 'deleteResource', 'insertResource', 'append'];
