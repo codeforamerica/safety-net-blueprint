@@ -28,6 +28,10 @@ import { eventsToFollow, followRoutedEvents } from './routed-events.js';
 import { createStepCalls } from './step-calls.js';
 import { rememberMachineFiles } from './state-machine-runner.js';
 import { createInstance, loadContracts } from './instance.js';
+import { domainSettled } from './transaction.js';
+
+/** How long a client's write waits for its domain's open transactions before it's refused. */
+const WRITE_WAIT_MS = 30_000;
 
 /**
  * @param {object} set - What the contract set declares, as `extract` reads it
@@ -168,5 +172,21 @@ export function assembleServer(
   // An action calling an operation as its caller sends the call through here.
   dispatcher = identifying(createDispatcher(routes, { unmatched }));
   stepCalls.serve(dispatcher);
-  return { routes, fetch: identifying(createDispatcher(routes, { basePath, unmatched })), identifying, schemes, endpoints, rpcEndpoints, overridden, routed, receives, stopFollowing: following.stop, instance };
+  // A client's write waits for the transactions open on its route's domain
+  // (transaction.js); the mock's own calls, made inside one, go through the
+  // dispatcher above and don't.
+  const beforeHandling = (request, entry) => {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method) || !entry.domain) return undefined;
+    const settled = domainSettled(instance, entry.domain);
+    if (!settled) return undefined;
+    let timer;
+    const tooLong = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(Response.json({
+        code: 'SERVICE_UNAVAILABLE',
+        message: `A transaction on ${entry.domain} stayed open ${WRITE_WAIT_MS / 1000} seconds; this request was not made. A reaction may be waiting on a call that comes back here.`,
+      }, { status: 503 })), WRITE_WAIT_MS);
+    });
+    return Promise.race([settled.then(() => undefined), tooLong]).finally(() => clearTimeout(timer));
+  };
+  return { routes, fetch: identifying(createDispatcher(routes, { basePath, unmatched, beforeHandling })), identifying, schemes, endpoints, rpcEndpoints, overridden, routed, receives, stopFollowing: following.stop, instance };
 }

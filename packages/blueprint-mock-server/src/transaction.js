@@ -17,6 +17,12 @@
  * Another domain is another service, which a real one couldn't roll back: a
  * call to it is done once it succeeds, and its events go out. A contract that
  * has to undo it handles the failure with `catch:` and calls what undoes it.
+ *
+ * The undo log can't tell whose write it records, so a client's write to the
+ * domain waits until no transaction on it is open (domainSettled), as a
+ * database holds a write behind another transaction's lock. Otherwise a
+ * reaction waiting on a call would record a caseworker's completing an
+ * interview meanwhile, and rolling back would undo it.
  */
 
 import { openUndoLog } from './undo-log.js';
@@ -43,6 +49,7 @@ export function openTransaction({ store, instance, domain, cause }) {
     only: (collection, record) => (collection === EVENTS_COLLECTION ? caused(record) : collection.startsWith(`${domain}/`)),
   });
   const events = instance.bus.hold(caused);
+  const close = holdDomain(instance, domain);
   // Closed once: a second commit or rollback does nothing.
   let open = true;
   return {
@@ -50,13 +57,43 @@ export function openTransaction({ store, instance, domain, cause }) {
       if (!open) return;
       open = false;
       undo.commit();
+      close();
       events.release();
     },
     rollback() {
       if (!open) return;
       open = false;
       undo.rollback();
+      close();
       events.discard();
     },
   };
+}
+
+/** Count a transaction open on a domain; the function returned closes it. */
+function holdDomain(instance, domain) {
+  instance.transactions ??= new Map();
+  const held = instance.transactions.get(domain) ?? { open: 0, waiting: [] };
+  instance.transactions.set(domain, held);
+  held.open += 1;
+  return () => {
+    held.open -= 1;
+    if (held.open > 0) return;
+    for (const resume of held.waiting.splice(0)) resume();
+  };
+}
+
+/**
+ * Wait until no transaction on the domain is open: at once when none is.
+ * One that opens while this waits is waited for too.
+ *
+ * @param {object} instance
+ * @param {string} domain
+ * @returns {Promise<void>|undefined}
+ */
+export function domainSettled(instance, domain) {
+  const held = instance.transactions?.get(domain);
+  if (!held || held.open === 0) return undefined;
+  return new Promise((resume) => held.waiting.push(resume))
+    .then(() => domainSettled(instance, domain));
 }
