@@ -128,10 +128,10 @@ machines:
                 - ineligible
             path:
               type: string
-              description: Whether the Decision was reached automatically or by a caseworker.
+              description: Whether the Decision was reached automatically (ex parte) or by a caseworker
               enum:
-                - automatic
-                - caseworker
+                - auto
+                - manual
             denialReasonCode:
               type: string
               description: >-
