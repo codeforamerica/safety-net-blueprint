@@ -60,7 +60,8 @@ test("an event one mock sends reaches neither the other's reactions nor its even
   const { status, body: suggestion } = await inform(other);
   assert.strictEqual(status, 201, JSON.stringify(suggestion));
 
-  // Sent to the first: the second's machine doesn't react to it.
+  // Sent to the first: the second's machine doesn't react to it. The first's
+  // does, and logs that it has no such suggestion.
   const sent = expiry(suggestion.id);
   assert.strictEqual((await send(one, 'POST', '/platform/events', sent)).status, 201);
   assert.strictEqual((await send(other, 'GET', `/decision-support/suggestions/${suggestion.id}`)).body.status, 'proposed');
@@ -81,8 +82,9 @@ test("an event one mock sends doesn't reach the other's event stream", async () 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
 
-  const fromOne = expiry('11111111-1111-4111-8111-999999999991');
-  const fromOther = expiry('11111111-1111-4111-8111-999999999992');
+  // Each expires a suggestion of its own mock's, so neither machine looks for one that isn't there.
+  const fromOne = expiry((await inform(one)).body.id);
+  const fromOther = expiry((await inform(other)).body.id);
   await send(one, 'POST', '/platform/events', fromOne);
   await send(other, 'POST', '/platform/events', fromOther);
 

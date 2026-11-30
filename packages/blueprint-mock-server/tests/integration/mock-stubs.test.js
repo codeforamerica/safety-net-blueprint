@@ -8,7 +8,17 @@
  * Run with: npm run test:integration
  */
 
-import { BASE_URL, fetch, injectEvent, clearStubs } from './helpers.js';
+import { BASE_URL, fetch, caller, injectEvent, clearStubs } from './helpers.js';
+import { ROLES } from '../roles.js';
+
+/** Create a workflow task; it asks for its creation-deadline timer. */
+async function createTask(name) {
+  const res = await fetch(`${BASE_URL}/workflow/tasks`, {
+    method: 'POST', headers: caller('worker-aaa', ROLES.CASE_WORKER), body: { name, programType: 'snap' },
+  });
+  assert(res.status === 201, `create task → expected 201, got ${res.status}`);
+  return (await res.json()).id;
+}
 
 // =============================================================================
 // /mock/stubs/events CRUD
@@ -180,20 +190,9 @@ async function testTimerStub() {
   assert(stub.id, 'stub should have an id');
   assert(stub.response === undefined, 'timer stub should have no response field');
 
-  // Inject a platform.timer.requested event with callback data
-  const subjectId = 'task-timer-test-1';
-  const injectRes = await injectEvent(
-    'platform.timer.requested',
-    {
-      timerId: `workflow.creation_deadline.${subjectId}`,
-      callback: {
-        event: 'workflow.task.creation_deadline',
-        data: {}
-      }
-    },
-    subjectId
-  );
-  assert(injectRes.status === 201, `inject → expected 201, got ${injectRes.status}`);
+  // Creating a task asks for its creation-deadline timer; the stub answers it
+  // as it happens. A real task, so the callback's escalation finds it.
+  const subjectId = await createTask('Timer stub test');
 
   // Stub should be consumed
   const after = await (await fetch(`${BASE_URL}/mock/stubs/events`)).json();
@@ -201,7 +200,7 @@ async function testTimerStub() {
   console.log('  ✓ Timer stub consumed when platform.timer.requested fires');
 
   // The callback event (workflow.task.creation_deadline) should have been emitted
-  const eventsRes = await fetch(`${BASE_URL}/platform/events`);
+  const eventsRes = await fetch(`${BASE_URL}/platform/events?subject=${subjectId}`);
   const events = await eventsRes.json();
   const callbackEvent = events.items?.find(e =>
     e.type?.includes('workflow.task.creation_deadline') && e.subject === subjectId
@@ -290,16 +289,13 @@ async function testTimerStubCausationid() {
 
   // The timer first, then a stub naming it: a stub fires the oldest matching
   // timer waiting as soon as it's registered, and one an earlier test left
-  // would be fired instead.
-  const subjectId = 'task-timer-causation-1';
+  // would be fired instead. A real task asks for the timer, so the callback's
+  // escalation finds it.
+  const subjectId = await createTask('Timer causation test');
   const timerId = `workflow.creation_deadline.${subjectId}`;
-  const injectRes = await injectEvent(
-    'platform.timer.requested',
-    { timerId, callback: { event: 'workflow.task.creation_deadline', data: {} } },
-    subjectId
-  );
-  assert(injectRes.status === 201, `inject → expected 201, got ${injectRes.status}`);
-  const trigger = await injectRes.json();
+  const requested = await (await fetch(`${BASE_URL}/platform/events?type=platform.timer.requested&subject=${subjectId}`)).json();
+  const trigger = requested.items?.find(e => e.data?.timerId === timerId);
+  assert(trigger, `creating the task should request ${timerId}`);
 
   await fetch(`${BASE_URL}/mock/stubs/events`, {
     method: 'POST',
