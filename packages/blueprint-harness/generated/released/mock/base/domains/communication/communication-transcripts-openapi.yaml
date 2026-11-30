@@ -1020,7 +1020,6 @@ components:
             - openai-realtime
             - soniox
             - speechmatics
-            - unreachable
             - whisper
           x-enum-source:
             registry: transcription-services

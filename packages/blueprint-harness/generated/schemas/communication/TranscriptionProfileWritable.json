@@ -28,7 +28,6 @@
         "openai-realtime",
         "soniox",
         "speechmatics",
-        "unreachable",
         "whisper"
       ]
     },
