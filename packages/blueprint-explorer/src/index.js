@@ -15,8 +15,6 @@ import { build as eventCatalog } from './event-catalog.js';
 import { build as apiReference } from './api-reference.js';
 import { build as tryIt } from './try-it/build.js';
 import { build as hub } from './hub.js';
-import { bundleSiteRouting as siteRouting } from './lib/site-routing.js';
-import { releaseEnvironment as writeRelease } from './lib/environments.js';
 import { warnDeprecated } from './lib/flags.js';
 
 export { buildSite };
@@ -45,7 +43,3 @@ export const buildApiReference = deprecated('buildApiReference', apiReference);
 export const buildTryIt = deprecated('buildTryIt', tryIt);
 /** @deprecated buildSite builds the hub with every page. */
 export const buildHub = deprecated('buildHub', hub, 'buildSite, which builds the hub');
-/** @deprecated buildSite bundles the site's routing. */
-export const bundleSiteRouting = deprecated('bundleSiteRouting', siteRouting, 'buildSite, which bundles the routing');
-/** @deprecated buildSite releases the build itself. */
-export const releaseEnvironment = deprecated('releaseEnvironment', writeRelease, 'buildSite, which releases the build itself');
