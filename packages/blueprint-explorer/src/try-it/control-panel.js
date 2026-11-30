@@ -427,7 +427,7 @@ const SWITCH_STYLE = `
 
 /**
  * The Activity switch, in the page's breadcrumb bar, for a page that runs a
- * mock of its own and sends to it itself: Scenarios.
+ * mock of its own and sends to it itself: the playground and Scenarios.
  * Like a browser's developer tools, it's off until asked for, and each visit
  * starts with an empty log, since the page's mock starts over too.
  *

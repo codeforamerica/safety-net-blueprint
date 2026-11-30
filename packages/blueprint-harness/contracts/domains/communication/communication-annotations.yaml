@@ -1,0 +1,21 @@
+$schema: annotations-schema.yaml
+version: "1.0"
+domain: communication
+
+# What people call things here, where the contracts' ids aren't words: the
+# label of an action, where a person presses it, and the labels of a field's
+# values. The explorer's playground shows them; a site's own annotations, or
+# an overlay, say them its own way.
+
+operations:
+  transcriptionsession.start:  { label: Start }
+  transcriptionsession.pause:  { label: Pause }
+  transcriptionsession.resume: { label: Resume }
+  transcriptionsession.stop:   { label: Stop }
+  transcript.pause:  { label: Pause }
+  transcript.resume: { label: Resume }
+  transcript.close:  { label: Stop }
+
+schema:
+  transcriptEntry.speaker:
+    labels: { staff: Staff, client: Person, unknown: Someone }

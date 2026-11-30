@@ -30,6 +30,30 @@ Each API reference page with operations has a **Try it** switch at the top, whic
 
 The Scenarios page runs a mock of its own, so running a scenario never touches what you made with Try it. Picking a scenario, or Start over, starts it on a fresh mock with the sample records.
 
+### Playground
+
+The playground is where a designer tries what the contracts can do, as it's used in a moment of a service, live in the browser. A site turns on each moment in `config.yaml`, and the home page gets a Playground card. The first moment is a conversation: two people talk or type, and the conversation is kept as a transcript.
+
+```yaml
+playground:
+  moments:
+    conversation:
+      title: The interview          # optional; "A conversation" by default
+      description: A caseworker interviews someone applying for benefits.   # optional
+      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1   # a transcription profile the site's routing transcribes
+      typed: 7a1e0c2d-0000-4000-8000-0000000000b3    # a profile with no service
+      sample: samples/conversation.m4a               # optional audio, relative to config.yaml
+```
+
+- **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page with the site's first environment, so the session's adapter is whatever its routing names, such as the harness's Whisper adapter.
+- **Typed:** two message boxes, staff and the person being helped, each message added to the transcript as it's sent.
+- **Pause** and **Resume**, the contracts' own commands, take the conversation off the record and back on it, and the transcript marks the stretch. The status line names each state and says what it means, from its description in the contracts.
+- **The profile** the conversation runs under is shown, and its quiet-time limit can be changed before starting, through the profiles API. The page plays the timer service, so a quiet conversation closes itself when the limit runs out.
+- **Things to notice:** a list beside the conversation, each item opening to when you'd see it and how to try it, with links to the scenarios that show it step by step.
+- **Activity** is behind a switch, closed until asked for: the same log as the API reference's.
+
+Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts. The transcripts APIs' reference pages link to the moment.
+
 ## Usage
 
 ```bash
@@ -40,7 +64,7 @@ node build.js --content=./packages/safety-net-explorer --spec=./build
 node build.js --content=./packages/safety-net-explorer --spec=./build --only=api-reference
 ```
 
-`--spec` is the build, the folder `blueprint-build` wrote, and `--content` is where the site goes, with its `config.yaml`. `--only` names one of `annotations-explorer`, `context-map`, `data-dictionaries`, `state-machine-docs`, `rules-docs`, `event-catalog`, `api-reference` and `scenarios`. The CLI's `blueprint-build-explorer` does the same, with the site's configuration in a folder of its own.
+`--spec` is the build, the folder `blueprint-build` wrote, and `--content` is where the site goes, with its `config.yaml`. `--only` names one of `annotations-explorer`, `context-map`, `data-dictionaries`, `state-machine-docs`, `rules-docs`, `event-catalog`, `api-reference`, `scenarios` and `playground`. The CLI's `blueprint-build-explorer` does the same, with the site's configuration in a folder of its own.
 
 From code, `buildSite` does it:
 

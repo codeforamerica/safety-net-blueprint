@@ -191,6 +191,62 @@
       "description": "The scenario the Scenarios page opens with, by its path in the contract set (e.g. scenarios/framework-features.arazzo.yaml). Defaults to the first.",
       "type": "string"
     },
+    "playground": {
+      "description": "The playground: a page for each moment it lists, where a designer tries what the contracts can do as it's used.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "type": "string",
+          "description": "The environment the playground runs in, by name: its overlay, values and routing. The first one config.yaml lists by default."
+        },
+        "moments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conversation": {
+              "description": "Two people talk or type, and the conversation is kept as a transcript.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "What the site calls the moment. Defaults to \"A conversation\"."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "A sentence on what the moment is, in the site's terms."
+                },
+                "spoken": {
+                  "type": "string",
+                  "description": "The id of a transcription profile the site's first environment transcribes, for a spoken conversation."
+                },
+                "typed": {
+                  "type": "string",
+                  "description": "The id of a transcription profile with no service, for a typed conversation."
+                },
+                "sample": {
+                  "type": "string",
+                  "description": "An audio file of a conversation, relative to config.yaml, offered beside the microphone for a spoken conversation and picked to start with."
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "spoken"
+                  ]
+                },
+                {
+                  "required": [
+                    "typed"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "featured_links": {
       "description": "Optional links shown under the tagline on the home page: the site's own pages, or anything else, such as live demos.",
       "type": "array",

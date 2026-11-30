@@ -23,7 +23,7 @@
  *               blueprint-explorer package's built-in authored/ directory.
  *   --only      Build one page only, then the hub: annotations-explorer, context-map,
  *               data-dictionaries, state-machine-docs, rules-docs, event-catalog,
- *               api-reference, scenarios
+ *               api-reference, scenarios, playground
  */
 
 import { resolve } from 'path';

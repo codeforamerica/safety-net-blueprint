@@ -79,7 +79,7 @@ for (const tour of toursIn(docs)) {
 }
 const outDir = resolve(contentDir, 'api-reference');
 const hubHref = relative(outDir, join(contentDir, 'index.html'));
-const { name: projectName, repo, organization } = loadConfig(contentDir);
+const { name: projectName, repo, organization, playground } = loadConfig(contentDir);
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
 
@@ -1028,8 +1028,14 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     : '';
   // Links to the scenarios that call this API, to see it work.
   const scenarios = doc ? (scenariosByFile.get(fileOf(doc.relativePath)) ?? []) : [];
-  const scenarioLinks = scenarios.length
-    ? `<p style="margin:.5rem 0 0;font-size:14px;">See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}</p>`
+  // And to the playground's conversation, for the transcripts capability's
+  // own APIs (playground/build.js), to try it live.
+  const conversation = playground?.moments?.conversation;
+  const tryLive = conversation && doc?.capability === 'transcripts' && !doc.adapter
+    ? ` <a href="../playground/conversation.html">Try it live in the playground</a>`
+    : '';
+  const scenarioLinks = scenarios.length || tryLive
+    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.` : ''}${tryLive}</p>`
     : '';
   const intro = info.description || baseUrl || scenarioLinks
     ? `<div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid ${COLORS.sandDark};">

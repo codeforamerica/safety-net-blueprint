@@ -4,7 +4,7 @@
  * A site is made from the build (in the Twelve-Factor App's terms), not a
  * release. The reference pages show the first environment's release, or with
  * none listed, the build released with no overlay: written to a folder beside
- * the output and removed after. Scenarios and the site's
+ * the output and removed after. Scenarios, the playground and the site's
  * routing take the build, for the page to release for the environment the
  * reader picks.
  */
@@ -23,12 +23,13 @@ import { build as buildRulesDocs } from './rules-docs/build.js';
 import { build as buildEventCatalog } from './event-catalog.js';
 import { build as buildApiReference } from './api-reference.js';
 import { build as buildTryIt } from './try-it/build.js';
+import { build as buildPlayground } from './playground/build.js';
 import { build as buildHub } from './hub.js';
 
 /** The pages `only` can name, in the order they're built. */
 export const PAGES = [
   'annotations-explorer', 'context-map', 'data-dictionaries', 'state-machine-docs',
-  'rules-docs', 'event-catalog', 'api-reference', 'scenarios',
+  'rules-docs', 'event-catalog', 'api-reference', 'scenarios', 'playground',
 ];
 
 /**
@@ -61,6 +62,7 @@ export async function buildSite({ builtDir, outDir, configDir = outDir, authored
     if (wanted('event-catalog')) buildEventCatalog({ contentDir, specDir: releaseDir });
     if (wanted('api-reference')) await buildApiReference({ contentDir, specDir: releaseDir });
     if (wanted('scenarios')) buildTryIt({ contentDir, specDir: builtDir });
+    if (wanted('playground')) buildPlayground({ contentDir, specDir: builtDir, configDir });
     // The site's routing, checked against the contracts and bundled with its modules.
     await bundleSiteRouting({ configDir, outDir, specDir: builtDir });
     // The hub is built last, so it can scan every page's output.

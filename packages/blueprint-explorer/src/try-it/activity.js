@@ -11,7 +11,7 @@
 
 /**
  * Where a log is kept: the mock's folder, and for a page that runs a mock of
- * its own, that page's name, so its log is its own.
+ * its own, such as the playground, that page's name, so its log is its own.
  */
 const keyFor = ({ scope, log }) => `blueprint-mock-activity:${scope}${log ? ` ${log}` : ''}`;
 
@@ -59,7 +59,7 @@ const newTrace = () => {
 
 /**
  * A fetch that logs what it sends, for every page that sends to the mock: Try
- * it and Scenarios. Each request goes with a `traceparent`
+ * it, the playground and Scenarios. Each request goes with a `traceparent`
  * of its own, unless it has one, and the mock puts it on every event the
  * request causes, down the chain, so Activity finds them by it.
  *

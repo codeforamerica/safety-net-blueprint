@@ -22,3 +22,4 @@ export { asYaml, essential } from './contract-yaml.js';
 export { loggedFetch } from './activity.js';
 export { inEnvironment, chooseEnvironment, environments } from './environments.js';
 export { signInFromHeader, canSignIn } from './sign-in.js';
+export { mountConversation } from '../playground/conversation.js';

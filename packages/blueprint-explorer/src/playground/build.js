@@ -1,0 +1,192 @@
+/**
+ * playground/build.js
+ *
+ * Builds the playground into <contentDir>/playground/: a page for each
+ * moment the site's config.yaml turns on, where a designer tries a capability
+ * as it's used. The first is a conversation (conversation.js).
+ *
+ *   playground:
+ *     environment: Mock                # optional; the first one listed by default
+ *     moments:
+ *       conversation:
+ *         title: A conversation        # optional, as the site calls it
+ *         description: ...             # optional
+ *         spoken: <profile id>         # a profile the site's routing transcribes
+ *         typed: <profile id>          # a profile with no service
+ *         sample: samples/talk.m4a     # optional audio, relative to config.yaml
+ *
+ * A moment runs the mock in the page, as the Scenarios page does, on the
+ * build released for the playground's environment, with its routing, so an
+ * adapter the routing names, such as Whisper, does the work. Sample data it
+ * shows, such as example profiles, is the build's, from its overlays. The
+ * build releases it here and validates the result, so a problem fails here,
+ * not in the page.
+ */
+
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { dirname, extname, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
+import yaml from 'js-yaml';
+import { discover, load, validate } from '@codeforamerica/blueprint-core';
+import { loadConfig } from '../lib/config.js';
+import { NO_ENVIRONMENT, readEnvironments, releaseFor } from '../lib/environments.js';
+import { breadcrumb } from '../lib/html.js';
+import { toursIn } from '../try-it/build.js';
+import { specDirOption } from '../lib/paths.js';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+/** Each state's description, by id, for the machine of an object. */
+function stateDescriptions(docs, object) {
+  for (const doc of docs.filter((d) => d.type === 'state-machine')) {
+    const machine = (doc.content?.machines ?? []).find((m) => m?.object === object);
+    if (machine) return Object.fromEntries((machine.states ?? []).filter((s) => s?.id && s.description).map((s) => [s.id, s.description]));
+  }
+  return {};
+}
+
+/** The transcription services the contracts' registry lists, by name, with what each is. */
+function transcriptionServices(docs) {
+  // The framework's registry and any a set adds, which combine.
+  return docs.filter((doc) => doc.type === 'registry' && doc.content?.type === 'transcription-services')
+    .flatMap((registry) => Object.entries(registry.content?.entries ?? {}))
+    .map(([name, entry]) => ({ name, description: String(entry?.description ?? '').trim() }));
+}
+
+/** The profiles the set's profile catalog lists. */
+const profilesIn = (docs) => docs.find((doc) => Array.isArray(doc.content?.profiles?.entries))?.content.profiles.entries ?? [];
+
+/** What the page's menus offer: every profile's service and language. */
+function profileChoices(docs) {
+  const entries = profilesIn(docs);
+  return {
+    providers: [...new Set(entries.map((entry) => entry.provider).filter((provider) => provider && provider !== 'none'))],
+    languages: [...new Set(entries.flatMap((entry) => entry.languages ?? []))],
+  };
+}
+
+/** The services the environment's routing answers in the page: each entry's `match.provider` with a handler. */
+function reachableServices(configDir, environment) {
+  if (!environment?.routing) return [];
+  const routing = yaml.load(readFileSync(resolve(configDir, environment.routing), 'utf8'))?.routing ?? [];
+  return [...new Set(routing.filter((entry) => entry.handler && entry.match?.provider).map((entry) => entry.match.provider))];
+}
+
+/**
+ * What people call things, from the set's annotations: each action's `label`
+ * (operations: `{object}.{action}`, the object in lower case) and the
+ * `labels` of the speaker field's values. Missing ones fall back in the page.
+ */
+function conversationLabels(docs) {
+  const annotations = docs.filter((doc) => doc.type === 'annotations');
+  const operation = (key) => annotations.map((doc) => doc.content?.operations?.[key]?.label).find(Boolean);
+  const actions = (object, ids) => Object.fromEntries(ids.map((id) => [id, operation(`${object}.${id}`)]).filter(([, label]) => label));
+  return {
+    session: actions('transcriptionsession', ['start', 'pause', 'resume', 'stop']),
+    transcript: actions('transcript', ['pause', 'resume', 'close']),
+    speakers: Object.assign({}, ...annotations.map((doc) => doc.content?.schema?.['transcriptEntry.speaker']?.labels ?? {})),
+  };
+}
+
+/** The operationIds a scenario's steps call. */
+const operationsOf = (doc) => new Set(JSON.stringify(doc.content ?? {}).match(/\$sourceDescriptions\.[\w-]+\.(\w+)/g)
+  ?.map((ref) => ref.split('.').pop()) ?? []);
+
+/**
+ * The scenarios that show a conversation step by step: the transcripts
+ * capability's own (x-capability) that start a transcription session, for
+ * spoken; and those that create a transcript with no session, for typed.
+ */
+function conversationScenarios(docs) {
+  const tours = new Map(toursIn(docs).map((tour) => [tour.path, tour]));
+  const link = (doc) => ({ href: `../scenarios/index.html#tour=${encodeURIComponent(doc.relativePath)}`, title: tours.get(doc.relativePath).title });
+  const scenarios = docs.filter((doc) => doc.type === 'arazzo' && tours.has(doc.relativePath) && doc.content?.info?.['x-capability'] === 'transcripts');
+  return {
+    spoken: scenarios.filter((doc) => operationsOf(doc).has('createTranscriptionSession')).map(link),
+    typed: scenarios.filter((doc) => { const ops = operationsOf(doc); return ops.has('createTranscript') && !ops.has('createTranscriptionSession'); }).map(link),
+  };
+}
+
+/** The profile ids the contracts' sample records and config have. */
+function profileIds(docs) {
+  return new Set(JSON.stringify(docs.map((doc) => doc.content)).match(/"id":\s*"([0-9a-f-]{36})"/g)?.map((m) => m.match(/[0-9a-f-]{36}/)[0]) ?? []);
+}
+
+const AUDIO = { '.m4a': 'audio/mp4', '.mp4': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.webm': 'audio/webm' };
+
+/**
+ * The site's sample conversation, as sample.js: the audio as a data URL in
+ * a classic script, since a page opened from disk can't fetch a file beside
+ * it. The page loads it only when someone picks the sample.
+ */
+function writeSample(configDir, sample, outputDir) {
+  const from = resolve(configDir, sample);
+  const type = AUDIO[extname(from).toLowerCase()];
+  if (!existsSync(from)) throw new Error(`Playground: the sample ${sample} isn't there (${from}).`);
+  if (!type) throw new Error(`Playground: the sample ${sample} isn't audio the page can play (${Object.keys(AUDIO).join(', ')}).`);
+  const url = `data:${type};base64,${readFileSync(from).toString('base64')}`;
+  writeFileSync(join(outputDir, 'sample.js'), `globalThis.BlueprintPlaygroundSample = ${JSON.stringify(url)};\n`);
+}
+
+/**
+ * @param {{ contentDir: string, specDir: string, configDir?: string }} opts - configDir: where
+ *   config.yaml is, which the files it names are relative to; the content directory by default
+ */
+export function build({ contentDir, specDir, resolvedDir, configDir = contentDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
+  const outputDir = join(contentDir, 'playground');
+  rmSync(outputDir, { recursive: true, force: true });
+  const config = loadConfig(contentDir);
+  const moment = config.playground?.moments?.conversation;
+  if (!moment) return;
+  if (!existsSync(join(contentDir, 'mock', 'mock.js'))) {
+    throw new Error('Playground: the mock is missing. Build the Scenarios step first.');
+  }
+  if (!moment.spoken && !moment.typed) {
+    throw new Error('Playground: the conversation moment names no profile. Set spoken, typed or both in config.yaml.');
+  }
+  // The playground's environment, released and validated.
+  const environments = readEnvironments(configDir);
+  const environment = config.playground.environment
+    ? environments.find((e) => e.name === config.playground.environment)
+    : environments[0] ?? null;
+  if (config.playground.environment && !environment) {
+    throw new Error(`Playground: config.yaml lists no environment named ${config.playground.environment}.`);
+  }
+  const docs = releaseFor(discover(specDir).map(load), environment ?? NO_ENVIRONMENT);
+  const problems = validate(docs).results.flatMap((result) => result.errors.map((error) => `  ${result.path ?? ''}: ${error.message}`));
+  if (problems.length) throw new Error(`Playground: its environment's release doesn't validate:\n${problems.join('\n')}`);
+  const known = profileIds(docs);
+  for (const kind of ['spoken', 'typed']) {
+    if (moment[kind] && !known.has(moment[kind])) {
+      throw new Error(`Playground: the conversation's ${kind} profile ${moment[kind]} isn't in the contracts.`);
+    }
+  }
+
+  const title = moment.title ?? 'A conversation';
+  const pageConfig = JSON.stringify({
+    title,
+    description: moment.description ?? 'Two people talk or type, and the conversation is kept as a transcript.',
+    spoken: moment.spoken ?? null,
+    typed: moment.typed ?? null,
+    states: { session: stateDescriptions(docs, 'TranscriptionSession'), transcript: stateDescriptions(docs, 'Transcript') },
+    scenarios: conversationScenarios(docs),
+    services: transcriptionServices(docs),
+    choices: profileChoices(docs),
+    labels: conversationLabels(docs),
+    reachable: reachableServices(configDir, environment),
+    environment: environment?.name ?? null,
+    sample: moment.sample ? 'sample.js' : null,
+  });
+  const crumbs = breadcrumb([{ label: 'Explorer', href: '../index.html' }, { label: 'Playground' }, { label: title }]);
+  const page = readFileSync(join(__dirname, 'page.html'), 'utf8')
+    .replace('<title>Playground</title>', () => `<title>${title.replace(/</g, '&lt;')} · Playground</title>`)
+    .replace('<body>', () => `<body>\n${crumbs}`)
+    .replace('<script type="module">', () =>
+      `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
+      '<script src="../mock/mock.js"></script>\n<script src="../mock/contracts.js"></script>\n<script type="module">');
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, 'conversation.html'), page);
+  if (moment.sample) writeSample(configDir, moment.sample, outputDir);
+  console.log(`Playground: ${title} → ${outputDir}`);
+}
