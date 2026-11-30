@@ -19,9 +19,9 @@
  * finds an operation in either. A hand-written AsyncAPI document is named
  * without `-asyncapi.yaml`. The `$apis` form is ours, modeled on Arazzo's.
  *
- * The operations resolve generates — state machine actions, composition and
+ * The operations the build generates — state machine actions, composition and
  * rules endpoints, and the events documents — are included whether or not the
- * set has been resolved yet, generated here the way resolve generates them.
+ * set has been resolved yet, generated here the way the build generates them.
  */
 
 import { generatedOverlays, rulesApis, eventsAsyncapis } from './generate.js';
@@ -60,7 +60,7 @@ export function readOperations(docs) {
   } catch {
     return null; // The set does not generate; that is reported where it fails.
   }
-  // A resolved set already has what resolve generates; a document it wrote
+  // A resolved set already has what the build generates; a document it wrote
   // is read once.
   const have = new Set(positioned.map((d) => d.relativePath));
   const all = [];

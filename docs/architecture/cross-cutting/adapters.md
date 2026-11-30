@@ -118,7 +118,7 @@ What a running adapter publishes is a fact about the adapter, not about anything
 
 In demos and tests, stub the adapter's operations and play the adapter by publishing the resource's events, as the transcription scenarios do, or answer its operations in the page with a reference adapter routed as a handler module, as the harness site's Whisper adapter is ([`packages/blueprint-harness/explorer/adapters/whisper.js`](../../../packages/blueprint-harness/explorer/adapters/whisper.js)).
 
-The transcription session adapter (`communication-transcription-sessions-adapter-openapi.yaml`) is the first. Its streaming part is the running adapter, and its credentials part, a request-and-answer adapter of its own, issues the short-lived credential the streaming part connects with.
+The transcription session adapter (`communication-transcription-sessions-adapter-openapi.yaml`) is the first. It's a running adapter, and the credential service, a request-and-answer adapter declared in the same contract, issues the short-lived credential it connects with.
 
 ## Contract artifacts
 

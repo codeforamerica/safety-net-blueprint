@@ -745,8 +745,8 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
         derives: doc.derives || {},
       };
 
-      // State schemas come from the resolved spec: applying the composition
-      // overlay puts them there. The server reads resolved contracts, so
+      // State schemas come from the built spec: applying the composition
+      // overlay puts them there. The server reads built contracts, so
       // there is nothing to generate at runtime.
 
       // Load state defaults from the generated OpenAPI schema (empty if no state declared)
@@ -879,7 +879,7 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
 
 /**
  * Load default field values for the state resource from the generated OpenAPI writable schema.
- * The resolved spec already carries {Name}Writable from the composition overlay,
+ * The built spec already carries {Name}Writable from the composition overlay,
  * so apiSpec.schemas reflects the resolved composition state schema with defaults.
  *
  * @param {Object|undefined} stateConfig - composition.state

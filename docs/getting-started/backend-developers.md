@@ -33,7 +33,7 @@ npm init -y
 npm install @codeforamerica/blueprint-safety-net-contracts @codeforamerica/blueprint-mock-server @codeforamerica/safety-net-blueprint-clients
 ```
 
-See the [Setup Guide](../guides/setup-guide.md) for the full setup process, including overlays, resolved specs, and CI pipeline configuration.
+See the [Setup Guide](../guides/setup-guide.md) for the full setup process, including overlays, built specs, and CI pipeline configuration.
 
 For development within this repository:
 
@@ -50,11 +50,11 @@ npm run validate
 
 | Package | Description | CLIs |
 |---------|-------------|------|
-| `@codeforamerica/blueprint-safety-net-contracts` | Base OpenAPI specs, overlay resolver, validation | `blueprint-resolve` |
+| `@codeforamerica/blueprint-safety-net-contracts` | Base OpenAPI specs, overlay resolver, validation | `blueprint-build` |
 | `@codeforamerica/blueprint-mock-server` | Mock API server for development | `blueprint-mock` |
 | `@codeforamerica/safety-net-blueprint-clients` | Postman collection and TypeScript client generation | — |
 
-States install these packages, apply overlays to customize for state-specific needs, and point the CLIs at their resolved specs.
+States install these packages, apply overlays to customize for state-specific needs, and point the CLIs at their built specs.
 
 ## Contract Artifacts
 
@@ -112,15 +112,15 @@ This runs OpenAPI syntax validation, lint, pattern compliance, schema validation
 The mock server serves REST APIs (CRUD endpoints from OpenAPI specs) and a behavioral engine that interprets state machine YAML — auto-generating RPC endpoints from transitions, enforcing valid state changes, evaluating guards, executing steps (`set`, `create`, `call`, `emit`), dispatching event subscriptions, and firing timer stubs. Additional capabilities (metrics tracking) are planned.
 
 ```bash
-# Within this repository
+# Within this repository, on the local release
 npm start
 
-# Or in a state repository with resolved specs
+# Or in a state repository, on its release (see the setup guide)
 npm run mock:start
 ```
 
 - **Mock server:** http://localhost:1080 — API endpoints with in-memory database
-- **Explorer:** the API reference lists every endpoint. In this repository it's built at `packages/safety-net-explorer/index.html`; for your own resolved specs, build one with `npx blueprint-build-explorer --spec=./resolved --out=./explorer`. Turn on Try it, at the top of the page, and each operation sends its request to a mock running in the page, not the server on port 1080; to call the server, copy the request from the curl tab.
+- **Explorer:** the API reference lists every endpoint. In this repository it's built at `packages/safety-net-explorer/index.html`; for your own built specs, build one with `npx blueprint-build-explorer --spec=./build --out=./explorer`. Turn on Try it, at the top of the page, and each operation sends its request to a mock running in the page, not the server on port 1080; to call the server, copy the request from the curl tab.
 
 The target: adding a transition is a table row, not endpoint code.
 
@@ -130,10 +130,10 @@ States customize contracts via overlays without forking the base files. Overlays
 
 ```bash
 # Within this repository
-npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 
 # Or in a state repository
-npm run resolve
+npm run build
 ```
 
 If you're working in the base repository rather than a state repository, you can use the safety-net overlays (`packages/safety-net-contracts/src/overlays/`) to test overlay behavior without setting up a full state configuration.
@@ -163,7 +163,7 @@ Commands within this repository:
 | Command | When to Use |
 |---------|-------------|
 | `npm run validate` | After editing specs or generating contracts |
-| `npm run resolve -- --overlay=... --out=packages/generated/contracts` | After editing overlays |
+| `npm run build -- --overlay=...`, then `npm run release:local` | After editing overlays |
 | `npm run mock:reset` | After editing example data |
 | `npm start` | To test contracts against a running mock server |
 | `npm run api:new` | To scaffold a new API |
@@ -172,7 +172,7 @@ See the [Setup Guide](../guides/setup-guide.md) for equivalent commands in a sta
 
 ## Next Steps
 
-- [Setup Guide](../guides/setup-guide.md) — Setting up a state repository with overlays, CI, and resolved specs
+- [Setup Guide](../guides/setup-guide.md) — Setting up a state repository with overlays, CI, and built specs
 - [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) — How contracts define the API surface and enable portability
 - [Workflow Prototype](../prototypes/workflow-prototype.md) — Complete example of behavioral contracts (state machine, rules, metrics)
 - [Application Review Prototype](../prototypes/application-review-prototype.md) — Complete example of field metadata contracts

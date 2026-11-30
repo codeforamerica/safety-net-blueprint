@@ -77,7 +77,7 @@ describe('the explorer build', () => {
     writeContent(contentDir);
 
     output = execFileSync(process.execPath, [
-      buildScript, `--content=${contentDir}`, `--resolved=${contractsDir}`,
+      buildScript, `--content=${contentDir}`, `--spec=${contractsDir}`,
     ], { encoding: 'utf8' });
   });
 

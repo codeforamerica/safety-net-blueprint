@@ -13,9 +13,10 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discover, load, generate } from '@codeforamerica/blueprint-core';
 import { createMockServer } from '../../src/server.js';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const harness = resolve(packageRoot, '../blueprint-harness/generated/resolved');
+const harness = releaseDir;
 
 // Where and how to connect, and nothing else: the adapter's metadata is left out.
 const CONNECTION = {

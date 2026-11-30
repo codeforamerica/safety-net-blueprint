@@ -689,6 +689,48 @@
           ]
         },
         {
+          "name": "Get TranscriptionProfile spanish-interviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/communication/profiles/7a1e0c2d-0000-4000-8000-0000000000c1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "communication",
+                "profiles",
+                "7a1e0c2d-0000-4000-8000-0000000000c1"
+              ],
+              "variables": [
+                "profileId"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Response has id property\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Get TranscriptionProfile fake-secured",
           "request": {
             "method": "GET",
@@ -2691,7 +2733,7 @@
                 {
                   "key": "type",
                   "value": "example",
-                  "description": "Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When states apply an x-event-type-prefix overlay, the resolved prefix is prepended to all event types (e.g., `org.example.intake.*`).\n"
+                  "description": "Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When states apply an x-event-type-prefix overlay, the prefix is prepended to all event types (e.g., `org.example.intake.*`).\n"
                 }
               ]
             }

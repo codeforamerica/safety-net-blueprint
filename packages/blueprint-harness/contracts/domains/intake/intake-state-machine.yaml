@@ -17,10 +17,10 @@ machines:
         description: Caseworker is actively reviewing; clock running toward processing deadline.
       - id: withdrawn
         slaClock: stopped
-        description: Household withdrew the application. Terminal.
+        description: Household withdrew the application. That's final.
       - id: closed
         slaClock: stopped
-        description: Intake complete; case opened if approved. Terminal.
+        description: Intake complete; case opened if approved. That's final.
     initialState: draft
     timers:
       - id: review_reminder
@@ -136,7 +136,7 @@ machines:
         description: Under way; its flags are evaluated as the household's incomes change.
       - id: completed
         slaClock: stopped
-        description: Finished; its suggestions still open are expired. Terminal.
+        description: Finished; its suggestions still open are expired. That's final.
     initialState: scheduled
     emits:
       - id: started

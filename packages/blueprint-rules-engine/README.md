@@ -68,7 +68,7 @@ const docs   = discover('./contracts', 'rules').map(load);
 const graphs = generate(docs, 'graph');   // [{ graph, … }, …]
 ```
 
-Compiled graphs are also written to disk as `*-graph.yaml` by `blueprint-resolve`, so a
+Compiled graphs are also written to disk as `*-graph.yaml` by `blueprint-build`, so a
 consumer can load one directly rather than depending on core at all.
 
 ### Partial inputs

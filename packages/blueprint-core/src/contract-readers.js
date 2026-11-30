@@ -180,7 +180,7 @@ export function readStateMachines(docs) {
     };
 
     if (Array.isArray(stateMachine.machines)) {
-      // Short-named emits get their full types, as resolve gives them, so an
+      // Short-named emits get their full types, as the build gives them, so an
       // unresolved set reads the same.
       stateMachine.machines = stateMachine.machines.map((m) => expandEmits(m, entry.domain));
       for (const machine of stateMachine.machines) {

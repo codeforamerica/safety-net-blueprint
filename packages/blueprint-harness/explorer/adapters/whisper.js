@@ -13,7 +13,7 @@
  * It's the whole adapter, written as any adapter is, to copy for another
  * service. The session calls startStream, pauseStream and stopStream; each
  * answers 202 at once, and the work goes on after. Whisper runs here and
- * takes no credential, so the adapter has no credentials part and asks for
+ * takes no credential, so the adapter has no credential service and asks for
  * none: it hears the microphone, and reports only by publishing the
  * session's events (communication-transcription-sessions-adapter-asyncapi.yaml):
  * connected, line_updated, line_finished, failed, and after a stop, ended.
@@ -23,10 +23,16 @@
  * `publish` sends one of the session's events, `call` calls another operation
  * by its operationId, wherever routing sends it.
  *
- * It hears 16 kHz mono, in stretches of speech: while someone talks, a line
- * in progress about every 1.5 seconds; at a pause of 0.7 seconds, or 25
- * seconds into one stretch, the finished line. Whisper reads a stretch at a
- * time rather than a stream, so lines in progress come in steps.
+ * It hears 16 kHz, in stretches of speech: while someone talks, a line in
+ * progress about every 1.5 seconds; at a pause of 0.7 seconds, or 25 seconds
+ * into one stretch, the finished line. Whisper reads a stretch at a time
+ * rather than a stream, so lines in progress come in steps.
+ *
+ * Audio with two channels, as a call or a recording with each side on its
+ * own is (AudioFormat's channelCount), is heard a channel at a time: the
+ * first is the staff member, the second the person they're helping, and
+ * each line says which. With one, as a microphone has, Whisper can't tell
+ * voices apart, and every line's speaker is `unknown`.
  */
 
 import { loadWhisper, WHISPER_RATE } from './whisper-model.js';
@@ -47,32 +53,39 @@ const silent = (samples) => {
   return Math.sqrt(sum / Math.max(1, samples.length)) < SILENCE;
 };
 
-// An audio worklet that passes on what it hears, a block of samples at a time.
+// An audio worklet that passes on what it hears, a block of each channel's samples at a time.
 const HEARING = `registerProcessor('hearing', class extends AudioWorkletProcessor {
   process([input]) {
-    if (input?.[0]?.length) this.port.postMessage(input[0].slice());
+    if (input?.[0]?.length) this.port.postMessage(input.map((channel) => channel.slice()));
     return true;
   }
 });`;
 
 /**
- * The microphone, at Whisper's rate, mono: `hear` gets each block of samples
- * as it's heard. The browser asks the person first.
+ * What the browser gives for the microphone, at Whisper's rate: `hear` gets
+ * each block of samples as it's heard, by channel. The browser asks the
+ * person first.
  *
- * @returns {Promise<() => Promise<void>>} Stop listening
+ * @param {(channel: number, samples: Float32Array) => void} hear
+ * @returns {Promise<{ channels: number, stop: () => Promise<void> }>} How many channels it has, and stop listening
  */
 async function listen(hear) {
   const microphone = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const channels = Math.min(2, microphone.getAudioTracks()[0]?.getSettings().channelCount ?? 1);
   // The context resamples what the microphone hears to the rate asked for.
   const context = new AudioContext({ sampleRate: WHISPER_RATE });
   // A data: URL, since a page opened from disk can't load a worklet from a blob: one.
   await context.audioWorklet.addModule(`data:text/javascript,${encodeURIComponent(HEARING)}`);
-  const hearing = new AudioWorkletNode(context, 'hearing');
-  hearing.port.onmessage = ({ data }) => hear(data);
+  // Each channel kept apart, not mixed down.
+  const hearing = new AudioWorkletNode(context, 'hearing', { channelCount: channels, channelCountMode: 'explicit', channelInterpretation: 'discrete' });
+  hearing.port.onmessage = ({ data }) => data.slice(0, channels).forEach((samples, channel) => hear(channel, samples));
   context.createMediaStreamSource(microphone).connect(hearing);
-  return () => {
-    microphone.getTracks().forEach((track) => track.stop());
-    return context.close().catch(() => {});
+  return {
+    channels,
+    stop: () => {
+      microphone.getTracks().forEach((track) => track.stop());
+      return context.close().catch(() => {});
+    },
   };
 }
 
@@ -83,91 +96,100 @@ async function listen(hear) {
  */
 async function transcribe(stream, publish) {
   const transcribeStretch = await loadWhisper();
-  // One speaker, Speaker's `unknown`: Whisper doesn't tell voices apart.
-  const speaker = 'unknown';
+  // The profile's language, which the session sends: Whisper hears in it, as a service would.
+  const language = stream.languages?.[0];
   const began = Date.now();
   const at = (ms) => new Date(began + ms).toISOString();
   // Keys stay unique when the session resumes and starts the adapter again.
   const run = began.toString(36);
-
-  let chunks = [];
-  let length = 0;
-  let startedAt = 0;
-  let received = 0;
-  let spoke = false;
-  let quietMs = 0;
-  let lastInProgress = 0;
-  let count = 1;
-  let busy = false;
-  // One transcription at a time, in order.
+  // One transcription at a time, in order, whichever channel it's for.
   let work = Promise.resolve();
 
-  const stretch = () => {
-    const samples = new Float32Array(length);
-    let offset = 0;
-    for (const chunk of chunks) { samples.set(chunk, offset); offset += chunk.length; }
-    return { samples, key: `${run}.l${count}`, from: startedAt };
-  };
+  /** What one channel hears, as one speaker's lines. */
+  const hearing = (speaker, prefix) => {
+    let chunks = [];
+    let length = 0;
+    let startedAt = 0;
+    let received = 0;
+    let spoke = false;
+    let quietMs = 0;
+    let lastInProgress = 0;
+    let count = 1;
+    let busy = false;
 
-  const send = ({ samples, key, from }, finished) => {
-    if (!finished) busy = true;
-    work = work.then(async () => {
-      try {
-        const { text } = await transcribeStretch(samples);
-        if (!text || NOTHING_SAID.test(text)) return;
-        if (finished) await publish('line_finished', { key, text, speaker, startedAt: at(from), endedAt: at(from + msOf(samples.length)) });
-        else await publish('line_updated', { key, text, speaker, startedAt: at(from) });
-      } catch (error) {
-        console.warn(`Whisper in this page: ${error.message}`);
-      } finally {
-        if (!finished) busy = false;
+    const stretch = () => {
+      const samples = new Float32Array(length);
+      let offset = 0;
+      for (const chunk of chunks) { samples.set(chunk, offset); offset += chunk.length; }
+      return { samples, key: `${run}.${prefix}l${count}`, from: startedAt };
+    };
+
+    const send = ({ samples, key, from }, finished) => {
+      if (!finished) busy = true;
+      work = work.then(async () => {
+        try {
+          const { text } = await transcribeStretch(samples, { language });
+          if (!text || NOTHING_SAID.test(text)) return;
+          if (finished) await publish('line_finished', { key, text, speaker, startedAt: at(from), endedAt: at(from + msOf(samples.length)) });
+          else await publish('line_updated', { key, text, speaker, startedAt: at(from) });
+        } catch (error) {
+          console.warn(`Whisper in this page: ${error.message}`);
+        } finally {
+          if (!finished) busy = false;
+        }
+      });
+    };
+
+    /** The finished line for the stretch heard so far, and a new stretch. */
+    const finish = () => {
+      if (spoke && length) send(stretch(), true);
+      chunks = [];
+      length = 0;
+      spoke = false;
+      quietMs = 0;
+      lastInProgress = 0;
+      count += 1;
+    };
+
+    const hear = (samples) => {
+      const heardMs = msOf(samples.length);
+      if (!length) startedAt = received;
+      received += heardMs;
+      chunks.push(samples);
+      length += samples.length;
+      if (silent(samples)) quietMs += heardMs;
+      else { quietMs = 0; spoke = true; }
+      // Silence before anyone speaks isn't kept.
+      if (!spoke) { chunks = []; length = 0; return; }
+      const stretchMs = msOf(length);
+      if (quietMs >= PAUSE_MS || stretchMs >= LONGEST_MS) finish();
+      else if (!busy && stretchMs - lastInProgress >= IN_PROGRESS_EVERY_MS) {
+        lastInProgress = stretchMs;
+        send(stretch(), false);
       }
-    });
+    };
+    return { hear, finish };
   };
 
-  /** The finished line for the stretch heard so far, and a new stretch. */
-  const finish = () => {
-    if (spoke && length) send(stretch(), true);
-    chunks = [];
-    length = 0;
-    spoke = false;
-    quietMs = 0;
-    lastInProgress = 0;
-    count += 1;
-  };
-
-  const hear = (samples) => {
-    const heardMs = msOf(samples.length);
-    if (!length) startedAt = received;
-    received += heardMs;
-    chunks.push(samples);
-    length += samples.length;
-    if (silent(samples)) quietMs += heardMs;
-    else { quietMs = 0; spoke = true; }
-    // Silence before anyone speaks isn't kept.
-    if (!spoke) { chunks = []; length = 0; return; }
-    const stretchMs = msOf(length);
-    if (quietMs >= PAUSE_MS || stretchMs >= LONGEST_MS) finish();
-    else if (!busy && stretchMs - lastInProgress >= IN_PROGRESS_EVERY_MS) {
-      lastInProgress = stretchMs;
-      send(stretch(), false);
-    }
-  };
-
-  const stopListening = await listen(hear);
+  // Made once the channels are known: two are staff and the person helped, one is unknown.
+  let speakers = [];
+  const listening = await listen((channel, samples) => speakers[channel]?.hear(samples));
+  speakers = listening.channels > 1
+    ? [hearing('staff', 'c1.'), hearing('client', 'c2.')]
+    : [hearing('unknown', '')];
   try {
     // Carrying on a transcript still recording: what it last heard to now is a gap.
     await publish('connected', stream.lastActivityAt
       ? { gap: { startedAt: stream.lastActivityAt, endedAt: new Date(began).toISOString() } }
       : {});
   } catch (error) {
-    await stopListening();
+    await listening.stop();
     throw error;
   }
 
   return async () => {
-    await stopListening();
-    finish();
+    await listening.stop();
+    for (const each of speakers) each.finish();
     await work;
   };
 }

@@ -17,7 +17,7 @@ import { theSystem } from './auth-context.js';
 import { busyWith, takeTurn } from './record-turns.js';
 import { executeTransition, performerFor, makePathCalls, checkGuardClauses } from './state-machine-runner.js';
 import { openTransaction } from './transaction.js';
-import { applyStepsWithCalls, evaluateGuards, whenReady, caughtEntities } from './state-machine-engine.js';
+import { applyStepsWithCalls, whenReady, caughtEntities } from './state-machine-engine.js';
 import { executeProcedures, resolveContextLayers } from './handlers/procedure-runner.js';
 import { emitEvent, emitEventEnvelope, authContext } from './emit-event.js';
 import { storageName, collectionNamed, buildInlineRules } from './collection-utils.js';

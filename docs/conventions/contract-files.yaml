@@ -41,7 +41,7 @@ contract_files:
     rule: Each route — method and path — is declared once in the whole set.
     rationale: >
       Two files declaring one route would leave which one is served to load
-      order. Validation refuses the pair (duplicate-route), and resolve refuses
+      order. Validation refuses the pair (duplicate-route), and the build refuses
       a hand-written operation that a generated one would replace.
 
   change_by_overlay:
@@ -87,7 +87,7 @@ contract_files:
       write steps is in docs/guides/mock-server.md (Scenarios).
 
   generated_files:
-    rule: Resolve writes documents a set does not author — an API document beside each rules file, an events AsyncAPI document beside each OpenAPI document — into the resolved set only. They are never edited.
+    rule: The build writes documents a set does not author — an API document beside each rules file, an events AsyncAPI document beside each OpenAPI document — into the build only. They are never edited.
     rationale: >
       What the contracts imply is documented the same way as what they declare,
       from one source, so the two cannot drift.

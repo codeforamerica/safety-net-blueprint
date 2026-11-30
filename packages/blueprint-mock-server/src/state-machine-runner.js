@@ -9,7 +9,7 @@ import { fitToSchema } from './payload-fit.js';
 import { updateSlaInfo, earliestDeadline } from './sla-engine.js';
 import { executeProcedures, resolveContextLayers } from './handlers/procedure-runner.js';
 import { emitEventEnvelope, authContext } from './emit-event.js';
-import { mergeByPrecedence, buildInlineRules } from './collection-utils.js';
+import { buildInlineRules } from './collection-utils.js';
 import { playsAnyOf, theSystem } from './auth-context.js';
 import { whenFree } from './record-turns.js';
 import { whatsWrong } from './validator.js';

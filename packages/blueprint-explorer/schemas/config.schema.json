@@ -115,7 +115,7 @@
       }
     },
     "environments": {
-      "description": "The environments the site switches between, as a developer portal does, the first the default: each one's config (its ${VAR} values), overlays, routing and sign-in. With environments, the build takes the contracts resolved without one (blueprint-resolve with no --env-variables or --env-overlay) and applies each, as resolve's last step does: the release step of the Twelve-Factor App's build, release, run. The reference pages show the first; the page applies the one picked. Without environments, the build takes contracts already resolved, and routing and sign_in above apply.",
+      "description": "The environments the site switches between, as a developer portal does, the first the default: each one's overlays, routing and sign-in. With environments, the build takes the contracts blueprint-build wrote, not a release, and releases each as blueprint-release does: the release step of the Twelve-Factor App's build, release, run. The reference pages show the first; the page applies the one picked. Without environments, the build takes contracts already resolved, and routing and sign_in above apply.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -128,18 +128,18 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "description": "What the header's switch shows, and what x-environments lists the environment by."
-          },
-          "variables": {
-            "type": "string",
-            "description": "Its config: a file of NAME=value lines, as blueprint-resolve's --env-variables takes, relative to config.yaml."
+            "description": "What the header's switch shows."
           },
           "overlays": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Its own overlays, for what differs in shape, such as how callers sign in, as blueprint-resolve's --env-overlay takes, relative to config.yaml."
+            "description": "Its overlay, as blueprint-release's --env-overlay takes, relative to config.yaml: how callers sign in, where that differs from the build. It may change nothing else. An environment that signs in as the build does has none."
+          },
+          "variables": {
+            "type": "string",
+            "description": "Its values for the ${VAR}s, a file of NAME=value lines as blueprint-release's --env-variables takes, relative to config.yaml. The file is written into the site, so it holds nothing secret; the site takes its values as written, since the page can't read the environment the site was built in."
           },
           "routing": {
             "description": "Its routing file, as routing above, for this environment: where its calls go, such as to its real adapters.",

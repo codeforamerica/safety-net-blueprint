@@ -3,7 +3,7 @@
  * Covers addAtPath, the add: action in applyOverlay, and the target syntax:
  * dotted names, filters, index selectors and quoted names.
  * Other overlay operations (update, remove, rename, replace, append) are
- * exercised indirectly through the resolve pipeline integration tests.
+ * exercised indirectly through the build pipeline integration tests.
  */
 
 import { test, describe } from 'node:test';

@@ -1,22 +1,18 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
-import { discover, load, applyEnvironment } from '@codeforamerica/blueprint-core';
-import { parseEnvFile } from '../../src/lib/environments.js';
+import { discover, load, release } from '@codeforamerica/blueprint-core';
 import { schemeFor, anyScheme } from '../../src/try-it/sign-in.js';
+import { buildDir, environmentsDir } from '@codeforamerica/blueprint-harness/paths.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const harness = join(here, '../../../blueprint-harness');
-// The harness's local contracts, which identify callers by X-Caller-Id, and
-// its production environment applied, as the explorer applies it when it's
-// picked: OAuth 2.0, through its stand-in sign-in page.
-const local = discover(join(harness, 'generated/resolved')).map(load);
-const docs = applyEnvironment(local, {
-  overlays: [yaml.load(readFileSync(join(harness, 'environments/production.overlay.yaml'), 'utf8'))],
-  envVariables: parseEnvFile(readFileSync(join(harness, 'environments/production.env'), 'utf8')),
+// The harness's contracts, which identify callers by X-Caller-Id, and its
+// Real environment applied, as the explorer applies it when it's picked:
+// OAuth 2.0, through its stand-in sign-in page.
+const local = discover(buildDir).map(load);
+const docs = release(local, {
+  overlays: [yaml.load(readFileSync(join(environmentsDir, 'real.yaml'), 'utf8'))],
 }).docs;
 const adapter = docs.find((d) => d.type === 'openapi' && d.api === 'communication-transcription-sessions-adapter');
 const operation = (id) => Object.values(adapter.content.paths).flatMap((item) => Object.values(item)).find((o) => o?.operationId === id);

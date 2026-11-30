@@ -1,12 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { answeredFromExamples } from '../../src/try-it/adapters.js';
+import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const docs = discover(join(here, '../../../blueprint-harness/generated/resolved')).map(load);
+const docs = discover(buildDir).map(load);
 const api = 'communication-transcription-sessions-adapter';
 const whisper = { api, match: { provider: 'whisper' }, handler: { startStream: () => {} } };
 const transcribe = { api, match: { provider: 'aws-transcribe' }, to: 'https://transcribe.example.org' };

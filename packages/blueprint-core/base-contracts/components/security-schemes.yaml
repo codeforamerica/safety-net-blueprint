@@ -1,9 +1,9 @@
 # How callers identify themselves, shared by every domain API: resolve makes
 # each one require the schemes here, as alternatives, in whichever environment
 # it's resolved for. A state overlays this file with how its callers sign in,
-# such as OpenID Connect with its identity provider; a scheme that differs by
-# environment carries x-environments, and values that differ, such as the
-# provider's address, come from each environment's ${VAR}s. An operation that
+# such as OpenID Connect with its identity provider, and an environment's
+# overlay changes it where a deployment differs, such as signing in with no
+# provider in a sandbox. An operation that
 # needs the caller signed in when its API otherwise doesn't, such as an
 # adapter's, names callerId in its own security, and gets the same schemes.
 # See docs/architecture/cross-cutting/identity-access.md.

@@ -25,6 +25,7 @@ export const zStreamRequest = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     model: z.optional(z.string()),
@@ -45,7 +46,7 @@ export const zStreamResponse = z.object({
 });
 
 /**
- * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the streaming part streams with.
+ * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the adapter streams with.
  *
  */
 export const zCredentialsRequest = z.object({
@@ -65,6 +66,7 @@ export const zCredentialsRequest = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     model: z.optional(z.string()),
@@ -89,7 +91,7 @@ export const zCredentialsRequest = z.object({
 }));
 
 /**
- * Where and how the streaming part connects, with metadata echoed back.
+ * Where and how the adapter connects, with metadata echoed back.
  */
 export const zCredentialsResponse = z.object({
     metadata: z.record(z.string(), z.unknown())
@@ -108,6 +110,7 @@ export const zCredentialsResponse = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     protocol: z.enum(['websocket', 'webrtc']),
@@ -180,6 +183,7 @@ export const zStreamConnectionFields = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     protocol: z.enum(['websocket', 'webrtc']),
@@ -213,6 +217,7 @@ export const zStreamRequestWritable = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     model: z.optional(z.string()),
@@ -245,6 +250,7 @@ export const zStartStreamData = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         model: z.optional(z.string()),
@@ -321,6 +327,7 @@ export const zRequestCredentialsData = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         model: z.optional(z.string()),
@@ -348,7 +355,7 @@ export const zRequestCredentialsData = z.object({
 });
 
 /**
- * Where and how the streaming part connects, with metadata echoed back.
+ * Where and how the adapter connects, with metadata echoed back.
  */
 export const zRequestCredentialsResponse = z.object({
     metadata: z.record(z.string(), z.unknown())
@@ -367,6 +374,7 @@ export const zRequestCredentialsResponse = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     protocol: z.enum(['websocket', 'webrtc']),

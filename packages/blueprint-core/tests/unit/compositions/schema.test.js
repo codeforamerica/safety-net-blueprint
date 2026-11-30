@@ -2,7 +2,7 @@
  * Unit tests for the domain compositions schema.
  * Validates structural correctness by running inline fixtures through the JSON Schema.
  * Cross-artifact semantic checks (bind field validation, resource existence) are
- * tested in the resolve pipeline integration tests.
+ * tested in the build pipeline integration tests.
  * Smoke tests against real safety-net-contracts files live in blueprint-cli/tests/compositions-schema.test.js.
  */
 

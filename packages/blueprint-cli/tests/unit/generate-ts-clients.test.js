@@ -1,11 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
-import { join, resolve as resolvePath } from 'node:path';
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
-import { parseArgs, createOpenApiTsConfig, domainToAnnotationExportName, generateAnnotationsAndPolicies, generateRules, buildInputType, collectNullableFieldNames, patchZodGenForNullable, collectNamedEnumDefs, patchTypesGenForNamedEnums, patchDomainBarrelForNamedEnums } from '../../scripts/generate-ts-clients.js';
+import { spawnSync } from 'node:child_process';
+import { parseArgs, createOpenApiTsConfig, domainToAnnotationExportName, generateAnnotationsAndPolicies, generateRules, buildInputType, collectNullableFieldNames, patchZodGenForNullable } from '../../scripts/generate-ts-clients.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -18,9 +19,9 @@ describe('Client Generation', () => {
     });
 
     it('should parse spec parameter', () => {
-      const result = parseArgs(['--spec=./resolved']);
+      const result = parseArgs(['--spec=./build']);
 
-      assert.strictEqual(result.spec, './resolved');
+      assert.strictEqual(result.spec, './build');
       assert.strictEqual(result.out, null);
       assert.strictEqual(result.help, false);
     });
@@ -34,9 +35,9 @@ describe('Client Generation', () => {
     });
 
     it('should parse both spec and out parameters', () => {
-      const result = parseArgs(['--spec=./resolved', '--out=./src/api']);
+      const result = parseArgs(['--spec=./build', '--out=./src/api']);
 
-      assert.strictEqual(result.spec, './resolved');
+      assert.strictEqual(result.spec, './build');
       assert.strictEqual(result.out, './src/api');
       assert.strictEqual(result.help, false);
     });
@@ -54,9 +55,9 @@ describe('Client Generation', () => {
     });
 
     it('should handle help with other arguments', () => {
-      const result = parseArgs(['--spec=./resolved', '--help']);
+      const result = parseArgs(['--spec=./build', '--help']);
 
-      assert.strictEqual(result.spec, './resolved');
+      assert.strictEqual(result.spec, './build');
       assert.strictEqual(result.help, true);
     });
 
@@ -81,11 +82,11 @@ describe('Client Generation', () => {
       assert.strictEqual(result.help, false);
     });
 
-    it('should ignore unrecognized arguments', () => {
-      const result = parseArgs(['--spec=./resolved', '--unknown=value']);
+    it('refuses an argument it doesn\'t take, naming it', () => {
+      const result = spawnSync(process.execPath, [join(__dirname, '../../scripts/generate-ts-clients.js'), '--spec=./build', '--unknown=value'], { encoding: 'utf8' });
 
-      assert.strictEqual(result.spec, './resolved');
-      assert.strictEqual(result.out, null);
+      assert.strictEqual(result.status, 1);
+      assert.match(result.stderr, /Unknown option '--unknown'/);
     });
   });
 

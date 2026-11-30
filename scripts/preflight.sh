@@ -153,7 +153,7 @@ pass "Mock server stopped (or was not running)"
 # specific to it. For a full end-to-end pass against SQLite — worth doing before
 # a release — drop the flag.
 step "Running blueprint-mock-server tests"
-if node packages/blueprint-mock-server/tests/run-tests.js --all --contracts=packages/generated/contracts --raw-contracts=packages/safety-net-contracts/src --store=memory --stop 2>&1; then
+if npm test --workspace=packages/blueprint-mock-server -- --store=memory 2>&1 && npm run test:mock-server -- --store=memory 2>&1; then
   pass "Tests passed"
 else
   fail "Tests failed"
@@ -161,7 +161,7 @@ fi
 bail_if_failed
 
 step "Running safety-net-contracts tests"
-if node packages/safety-net-contracts/tests/run-tests.js --all --contracts=packages/generated/contracts --seed=packages/generated/contracts --clients=packages/generated/clients --store=memory --stop 2>&1; then
+if npm test --workspace=packages/safety-net-contracts -- --store=memory 2>&1 && npm run test:contracts -- --store=memory 2>&1; then
   pass "Tests passed"
 else
   fail "Tests failed"

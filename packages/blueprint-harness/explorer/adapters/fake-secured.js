@@ -111,7 +111,7 @@ export async function stopStream(request, context) {
 }
 
 /**
- * The credentials part, as a hosted service's checks it: only a signed-in
+ * The credential service, as a hosted service's checks it: only a signed-in
  * caller gets a credential. Any token will do here; a real one checks it
  * against its identity provider.
  */

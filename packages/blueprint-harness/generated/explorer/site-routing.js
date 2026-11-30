@@ -16,7 +16,7 @@
 
   // packages/blueprint-harness/explorer/adapters/whisper-model.js
   var LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
-  var MODEL = "onnx-community/whisper-tiny.en_timestamped";
+  var MODEL = "onnx-community/whisper-tiny_timestamped";
   var WHISPER_RATE = 16e3;
   var loading = null;
   function loadWhisper() {
@@ -24,8 +24,9 @@
       const library = LIBRARY;
       const { pipeline } = await import(library);
       const recognize = await pipeline("automatic-speech-recognition", MODEL, { dtype: "q8" });
-      return async (samples) => {
-        const result = await recognize(samples, { return_timestamps: "word" });
+      return async (samples, { language } = {}) => {
+        const spoken = language ? { language: language.split("-")[0].toLowerCase(), task: "transcribe" } : {};
+        const result = await recognize(samples, { return_timestamps: "word", ...spoken });
         return {
           text: String(result.text ?? "").trim(),
           words: (result.chunks ?? []).map((chunk) => ({
@@ -56,105 +57,114 @@
   };
   var HEARING = `registerProcessor('hearing', class extends AudioWorkletProcessor {
   process([input]) {
-    if (input?.[0]?.length) this.port.postMessage(input[0].slice());
+    if (input?.[0]?.length) this.port.postMessage(input.map((channel) => channel.slice()));
     return true;
   }
 });`;
   async function listen(hear) {
     const microphone = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const channels = Math.min(2, microphone.getAudioTracks()[0]?.getSettings().channelCount ?? 1);
     const context = new AudioContext({ sampleRate: WHISPER_RATE });
     await context.audioWorklet.addModule(`data:text/javascript,${encodeURIComponent(HEARING)}`);
-    const hearing = new AudioWorkletNode(context, "hearing");
-    hearing.port.onmessage = ({ data }) => hear(data);
+    const hearing = new AudioWorkletNode(context, "hearing", { channelCount: channels, channelCountMode: "explicit", channelInterpretation: "discrete" });
+    hearing.port.onmessage = ({ data }) => data.slice(0, channels).forEach((samples, channel) => hear(channel, samples));
     context.createMediaStreamSource(microphone).connect(hearing);
-    return () => {
-      microphone.getTracks().forEach((track) => track.stop());
-      return context.close().catch(() => {
-      });
+    return {
+      channels,
+      stop: () => {
+        microphone.getTracks().forEach((track) => track.stop());
+        return context.close().catch(() => {
+        });
+      }
     };
   }
   async function transcribe(stream, publish) {
     const transcribeStretch = await loadWhisper();
-    const speaker = "unknown";
+    const language = stream.languages?.[0];
     const began = Date.now();
     const at = (ms) => new Date(began + ms).toISOString();
     const run = began.toString(36);
-    let chunks = [];
-    let length = 0;
-    let startedAt = 0;
-    let received = 0;
-    let spoke = false;
-    let quietMs = 0;
-    let lastInProgress = 0;
-    let count = 1;
-    let busy = false;
     let work = Promise.resolve();
-    const stretch = () => {
-      const samples = new Float32Array(length);
-      let offset = 0;
-      for (const chunk of chunks) {
-        samples.set(chunk, offset);
-        offset += chunk.length;
-      }
-      return { samples, key: `${run}.l${count}`, from: startedAt };
-    };
-    const send = ({ samples, key, from }, finished) => {
-      if (!finished) busy = true;
-      work = work.then(async () => {
-        try {
-          const { text } = await transcribeStretch(samples);
-          if (!text || NOTHING_SAID.test(text)) return;
-          if (finished) await publish("line_finished", { key, text, speaker, startedAt: at(from), endedAt: at(from + msOf(samples.length)) });
-          else await publish("line_updated", { key, text, speaker, startedAt: at(from) });
-        } catch (error) {
-          console.warn(`Whisper in this page: ${error.message}`);
-        } finally {
-          if (!finished) busy = false;
+    const hearing = (speaker, prefix) => {
+      let chunks = [];
+      let length = 0;
+      let startedAt = 0;
+      let received = 0;
+      let spoke = false;
+      let quietMs = 0;
+      let lastInProgress = 0;
+      let count = 1;
+      let busy = false;
+      const stretch = () => {
+        const samples = new Float32Array(length);
+        let offset = 0;
+        for (const chunk of chunks) {
+          samples.set(chunk, offset);
+          offset += chunk.length;
         }
-      });
-    };
-    const finish = () => {
-      if (spoke && length) send(stretch(), true);
-      chunks = [];
-      length = 0;
-      spoke = false;
-      quietMs = 0;
-      lastInProgress = 0;
-      count += 1;
-    };
-    const hear = (samples) => {
-      const heardMs = msOf(samples.length);
-      if (!length) startedAt = received;
-      received += heardMs;
-      chunks.push(samples);
-      length += samples.length;
-      if (silent(samples)) quietMs += heardMs;
-      else {
-        quietMs = 0;
-        spoke = true;
-      }
-      if (!spoke) {
+        return { samples, key: `${run}.${prefix}l${count}`, from: startedAt };
+      };
+      const send = ({ samples, key, from }, finished) => {
+        if (!finished) busy = true;
+        work = work.then(async () => {
+          try {
+            const { text } = await transcribeStretch(samples, { language });
+            if (!text || NOTHING_SAID.test(text)) return;
+            if (finished) await publish("line_finished", { key, text, speaker, startedAt: at(from), endedAt: at(from + msOf(samples.length)) });
+            else await publish("line_updated", { key, text, speaker, startedAt: at(from) });
+          } catch (error) {
+            console.warn(`Whisper in this page: ${error.message}`);
+          } finally {
+            if (!finished) busy = false;
+          }
+        });
+      };
+      const finish = () => {
+        if (spoke && length) send(stretch(), true);
         chunks = [];
         length = 0;
-        return;
-      }
-      const stretchMs = msOf(length);
-      if (quietMs >= PAUSE_MS || stretchMs >= LONGEST_MS) finish();
-      else if (!busy && stretchMs - lastInProgress >= IN_PROGRESS_EVERY_MS) {
-        lastInProgress = stretchMs;
-        send(stretch(), false);
-      }
+        spoke = false;
+        quietMs = 0;
+        lastInProgress = 0;
+        count += 1;
+      };
+      const hear = (samples) => {
+        const heardMs = msOf(samples.length);
+        if (!length) startedAt = received;
+        received += heardMs;
+        chunks.push(samples);
+        length += samples.length;
+        if (silent(samples)) quietMs += heardMs;
+        else {
+          quietMs = 0;
+          spoke = true;
+        }
+        if (!spoke) {
+          chunks = [];
+          length = 0;
+          return;
+        }
+        const stretchMs = msOf(length);
+        if (quietMs >= PAUSE_MS || stretchMs >= LONGEST_MS) finish();
+        else if (!busy && stretchMs - lastInProgress >= IN_PROGRESS_EVERY_MS) {
+          lastInProgress = stretchMs;
+          send(stretch(), false);
+        }
+      };
+      return { hear, finish };
     };
-    const stopListening = await listen(hear);
+    let speakers = [];
+    const listening = await listen((channel, samples) => speakers[channel]?.hear(samples));
+    speakers = listening.channels > 1 ? [hearing("staff", "c1."), hearing("client", "c2.")] : [hearing("unknown", "")];
     try {
       await publish("connected", stream.lastActivityAt ? { gap: { startedAt: stream.lastActivityAt, endedAt: new Date(began).toISOString() } } : {});
     } catch (error) {
-      await stopListening();
+      await listening.stop();
       throw error;
     }
     return async () => {
-      await stopListening();
-      finish();
+      await listening.stop();
+      for (const each of speakers) each.finish();
       await work;
     };
   }
@@ -303,8 +313,8 @@
   // packages/blueprint-harness/explorer/site-routing-entry.js
   globalThis.BlueprintExplorer ??= {};
   globalThis.BlueprintExplorer.environments = [
-    { ...{ "name": "Mock", "variables": { "EVENT_PREFIX": "" }, "overlays": [], "sign_in": null }, routing: [{ ...{ "api": "communication-transcription-sessions-adapter", "match": { "provider": "whisper" } }, handler: whisper_exports, [/* @__PURE__ */ Symbol.for("blueprint-explorer.handler-file")]: "./adapters/whisper.js" }] },
-    { ...{ "name": "Real", "variables": { "EVENT_PREFIX": "ca.", "SIGN_IN_URL": "pages/fake-sign-in.html" }, "overlays": [{ "overlay": "1.0.0", "info": { "title": "Real sign-in", "version": "1.0.0" }, "actions": [{ "target": "$", "files": "base/components/security-schemes.yaml", "description": "Sign in through the environment's sign-in page", "update": { "bearerAuth": { "type": "oauth2", "description": "The signed-in caller's token, from the environment's sign-in page.\n", "flows": { "implicit": { "authorizationUrl": "${SIGN_IN_URL}", "scopes": {} } }, "x-caller": { "id": "sub", "roles": "roles" } } } }, { "target": "$.callerId", "files": "base/components/security-schemes.yaml", "description": "Callers sign in instead of naming themselves", "remove": true }] }], "sign_in": { "client_id": "blueprint-harness" } }, routing: [
+    { ...{ "name": "Mock", "overlays": [], "envFile": "", "sign_in": null }, routing: [{ ...{ "api": "communication-transcription-sessions-adapter", "match": { "provider": "whisper" } }, handler: whisper_exports, [/* @__PURE__ */ Symbol.for("blueprint-explorer.handler-file")]: "./adapters/whisper.js" }] },
+    { ...{ "name": "Real", "overlays": [{ "overlay": "1.0.0", "info": { "title": "Real", "version": "1.0.0" }, "actions": [{ "target": "$", "files": "base/components/security-schemes.yaml", "description": "Sign in through the environment's sign-in page", "update": { "bearerAuth": { "type": "oauth2", "description": "The signed-in caller's token, from the environment's sign-in page.\n", "flows": { "implicit": { "authorizationUrl": "pages/fake-sign-in.html", "scopes": {} } }, "x-caller": { "id": "sub", "roles": "roles" } } } }, { "target": "$.callerId", "files": "base/components/security-schemes.yaml", "description": "Callers sign in instead of naming themselves", "remove": true }] }], "envFile": "", "sign_in": { "client_id": "blueprint-harness" } }, routing: [
       { ...{ "api": "communication-transcription-sessions-adapter", "match": { "provider": "whisper" } }, handler: whisper_exports, [/* @__PURE__ */ Symbol.for("blueprint-explorer.handler-file")]: "./adapters/whisper.js" },
       { ...{ "api": "communication-transcription-sessions-adapter", "match": { "provider": "fake-secured" } }, handler: fake_secured_exports, [/* @__PURE__ */ Symbol.for("blueprint-explorer.handler-file")]: "./adapters/fake-secured.js" }
     ] }

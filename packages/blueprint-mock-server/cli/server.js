@@ -18,9 +18,6 @@ import { tokenVerifier } from '../src/http/verify-token.js';
 import { routingFromDocument } from '../src/routing.js';
 import { discover, load, extract } from '@codeforamerica/blueprint-core';
 import { createNodeServer } from '../src/http/node-server.js';
-import { seedAllDatabases } from '../src/seeder.js';
-import { createSseHandler } from '../src/handlers/sse-handler.js';
-import { emitEventEnvelope } from '../src/emit-event.js';
 import { assembleServer } from '../src/assemble-server.js';
 import { createInstance } from '../src/instance.js';
 
@@ -34,12 +31,12 @@ Mock API Server
 Dynamic Express server that discovers and serves OpenAPI specifications.
 
 Usage:
-  npm run mock:start [-- --spec=<dir> ...]
+  blueprint-mock --spec=<path> [options]
 
 Options:
-  --spec=<path>     Directory of contracts, a single spec file, or a contracts.json
-                    artifact from blueprint-bundle-contracts (repeatable)
-                    Default: packages/contracts
+  --spec=<path>     A release (blueprint-release), a single spec file, or a
+                    contracts.json artifact from blueprint-bundle-contracts
+                    (required; repeatable)
   --seed=<dir>      Directory containing seed data files (default: same as --spec)
                     Override with MOCK_UPLOADS_DIR env var
   --store=<kind>    Where resources are held: sqlite (default) or memory
@@ -67,9 +64,9 @@ Environment:
                       still matches after a restart (default: generated at start)
 
 Examples:
-  npm run mock:start
-  npm run mock:start -- --spec=packages/contracts/resolved
-  npm run mock:start -- --spec=packages/contracts --spec=/tmp/my-specs
+  blueprint-mock --spec=./released/local
+  blueprint-mock --spec=./released/local --store=memory --detach
+  blueprint-mock --spec=contracts.json
 `);
 }
 
@@ -101,7 +98,7 @@ function parseSpecDirs() {
   // renamed long ago, so omitting --spec failed later and obscurely with an
   // empty contract set rather than saying what was missing.
   if (specDirs.length === 0) {
-    console.error('Error: --spec=<path> is required (a directory of resolved contracts, or a contracts.json artifact)');
+    console.error('Error: --spec=<path> is required (a release, or a contracts.json artifact)');
     process.exit(1);
   }
 

@@ -88,7 +88,7 @@ properties:
     deprecated: true
     description: >
       Deprecated and ignored. A machine declares the events it sends under
-      `emits:`, and resolve documents them in the AsyncAPI document it
+      `emits:`, and the build documents them in the AsyncAPI document it
       generates beside the API.
 
   machines:
@@ -785,7 +785,7 @@ $defs:
           description: {type: string}
 
   # An emit names an event of its own machine by id — `emit: paused`, or
-  # `emit: { event: paused, data: ... }` — and resolve gives it its full type.
+  # `emit: { event: paused, data: ... }` — and the build gives it its full type.
   # A step outside any machine, in a domain-level procedure, has no resource to
   # name an event after, so it names one in full with `type`.
   EmitStep:
@@ -812,7 +812,7 @@ $defs:
               type:
                 type: string
                 description: >
-                  The full event type. Written by resolve for an event named by
+                  The full event type. Written by the build for an event named by
                   id; written by hand only outside any machine.
               subject:
                 type: string

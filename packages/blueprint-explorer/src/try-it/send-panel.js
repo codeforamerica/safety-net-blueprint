@@ -21,14 +21,14 @@ import { extract } from '@codeforamerica/blueprint-core/browser';
 import { evaluate } from '@codeforamerica/blueprint-rules-engine';
 import { loadResults, saveResults } from './records.js';
 import { startMock } from './start-mock.js';
-import { logRequest } from './activity.js';
+import { loggedFetch } from './activity.js';
 import { tryView } from './try-view.js';
 import { hostMock, mockChanged, showInActivity } from './control-panel.js';
 import { combobox, COMBO_STYLE } from './combobox.js';
 import { routingInUse, entryFor, destinationOf } from './routing.js';
 import { inSandbox } from './environments.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
-import { signIn, schemeFor, signedIn } from './sign-in.js';
+import { signIn } from './sign-in.js';
 
 const ORIGIN = 'http://mock.invalid';
 const MANAGED = new Set(['id', 'createdAt', 'updatedAt', 'status', '_links']);
@@ -797,11 +797,14 @@ export async function mountSendPanels({ contracts, version, scope }) {
         const query = new URLSearchParams(request.query);
         const started = performance.now();
         const sentAt = new Date().toISOString();
-        const response = await send(op.method, query.size ? `${path}?${query}` : path, {
+        // Logged for Activity, under the time it was logged at.
+        let loggedAt = sentAt;
+        const sending = loggedFetch((sent) => mock.fetch(sent), records, { logged: (entry) => { loggedAt = entry.time; } });
+        const response = await sending(new Request(ORIGIN + (query.size ? `${path}?${query}` : path), {
+          method: op.method,
+          headers: { ...callerHeaders(), ...(request.body !== undefined ? { 'Content-Type': request.type ?? 'application/json' } : {}), ...request.headers },
           body: request.body,
-          type: request.type,
-          headers: request.headers,
-        });
+        }));
         const ms = Math.round(performance.now() - started);
         // What the call set off: the events it caused, and what reacted to
         // them. A GET changes nothing, so it sets off nothing.
@@ -818,14 +821,10 @@ export async function mountSendPanels({ contracts, version, scope }) {
         if (returnedEvent && !events.some((event) => event.id === returnedEvent)) events.unshift(returned);
         const result = {
           status: response.status, statusText: response.statusText, ok: response.ok, ms, headers: [...response.headers], shown, streaming, events,
-          since: sentAt,
+          since: loggedAt,
           returnedEvent,
         };
         showResult(result);
-        logRequest(records, {
-          time: sentAt, method: op.method, path: query.size ? `${path}?${query}` : path, body: request.body,
-          status: response.status, ok: response.ok, ms, shown, eventIds: (events ?? []).map((event) => event.id),
-        });
         // Kept for coming back to this page, with what was sent.
         if (holder.id) {
           results[holder.id] = { params: Object.fromEntries([...values].map(([k, box]) => [k, box.value])), body: bodyBox?.value, result };
@@ -846,7 +845,6 @@ export async function mountSendPanels({ contracts, version, scope }) {
         refresh();
       } catch (error) {
         showSent('Error', false, [el('div', `Not sent: ${error.message}`, 'sent-status bad')]);
-        logRequest(records, { time: new Date().toISOString(), method: op.method, path: op.path, status: null, ok: false, error: error.message });
         mockChanged();
       } finally {
         button.disabled = false;

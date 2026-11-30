@@ -105,14 +105,14 @@ export const stopStream = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Request credentials for a transcription service
  *
- * Answers with where the streaming part connects and a credential
+ * Answers with where the adapter connects and a credential
  * that starts one connection, for the service the request names. Every
  * service fits the one answer: a URL that may carry the credential, as
  * Amazon Transcribe's presigned URL does, or a token, as ElevenLabs,
  * Deepgram and AssemblyAI issue.
  *
- * Called by the streaming part. Asked again, it issues a fresh
- * credential: that is how the streaming part renews one, and how it
+ * Called by the adapter. Asked again, it issues a fresh
+ * credential: that is how the adapter renews one, and how it
  * reconnects. Check the caller's sign-in before
  * issuing one: the credential spends the state's account with the service.
  *

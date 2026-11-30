@@ -10,7 +10,7 @@
  *   node build-html.js [distDir] [outDir]
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync } from 'fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'fs';
 import { resolve, dirname, basename, extname, relative, join } from 'path';
 import { fileURLToPath } from 'url';
 import { loadConfig } from '../lib/config.js';

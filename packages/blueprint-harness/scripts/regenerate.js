@@ -7,17 +7,15 @@
  */
 
 import { spawnSync } from 'child_process';
-import { rmSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
+import {
+  contractsDir, contractOverlaysDir, explorerConfigDir, buildDir, bundledDir, releaseDir,
+  contractsArtifact, clientsDir, postmanDir, schemasDir, explorerDir,
+} from '../paths.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const HARNESS = resolve(__dirname, '..');
-const LOCAL_ENV = join(HARNESS, 'environments/local.env');
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const CLI = resolve(__dirname, '../../blueprint-cli/scripts');
-const VALIDATE = join(CLI, 'validate.js');
 
 function run(script, args) {
   const result = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' });
@@ -26,33 +24,21 @@ function run(script, args) {
 
 console.log('Regenerating blueprint-harness golden outputs...');
 
-console.log('  [1/8] Resolving contracts...');
-run(join(CLI, 'resolve.js'), [
-  `--spec=${join(HARNESS, 'contracts')}`,
-  `--overlay=${join(HARNESS, 'contracts/overlays')}`,
-  `--env-variables=${LOCAL_ENV}`,
-  `--out=${join(HARNESS, 'generated/resolved')}`,
-]);
+console.log('  [1/8] Building contracts...');
+run(join(CLI, 'build.js'), [`--spec=${contractsDir}`, `--overlay=${contractOverlaysDir}`, `--out=${buildDir}`]);
 
-console.log('  [2/8] Validating resolved contracts...');
-run(VALIDATE, [
-  `--resolved=${join(HARNESS, 'generated/resolved')}`,
-]);
+console.log('  [2/8] Releasing the build for Mock...');
+// What runs the contracts takes a release, never the build: Mock's, which has
+// no overlay and no values. The clients, the Postman collection, the schemas
+// and the artifact the mock server's tests boot from come from it, and the
+// tests that run the contracts read it.
+run(join(CLI, 'release.js'), [`--spec=${buildDir}`, `--out=${releaseDir}`]);
 
 console.log('  [3/8] Bundling contracts...');
-run(join(CLI, 'resolve.js'), [
-  `--spec=${join(HARNESS, 'contracts')}`,
-  `--overlay=${join(HARNESS, 'contracts/overlays')}`,
-  `--env-variables=${LOCAL_ENV}`,
-  `--out=${join(HARNESS, 'generated/bundled')}`,
-  '--bundle',
-]);
+run(join(CLI, 'build.js'), [`--spec=${contractsDir}`, `--overlay=${contractOverlaysDir}`, `--out=${bundledDir}`, '--bundle']);
 
 console.log('  [4/8] Generating TypeScript clients...');
-run(join(CLI, 'generate-ts-clients.js'), [
-  `--spec=${join(HARNESS, 'generated/resolved')}`,
-  `--out=${join(HARNESS, 'generated/clients')}`,
-]);
+run(join(CLI, 'generate-ts-clients.js'), [`--spec=${releaseDir}`, `--out=${clientsDir}`]);
 
 console.log('  [5/8] Building explorer...');
 // The rules pages copy the engine's browser bundle, which `npm install` builds
@@ -62,40 +48,19 @@ console.log('  [5/8] Building explorer...');
 run(resolve(__dirname, '../../blueprint-rules-engine/scripts/build-browser.js'), []);
 // The same for the mock server the explorer's pages run.
 run(resolve(__dirname, '../../blueprint-explorer/scripts/build-browser.js'), []);
-// The explorer switches environments (explorer/config.yaml), so it's built
-// from the contracts resolved without one, and applies each itself.
-const BUILT = join(HARNESS, 'generated/.built');
-run(join(CLI, 'resolve.js'), [
-  `--spec=${join(HARNESS, 'contracts')}`,
-  `--overlay=${join(HARNESS, 'contracts/overlays')}`,
-  `--out=${BUILT}`,
-  '--build',
-]);
-run(join(CLI, 'build-explorer.js'), [
-  `--spec=${BUILT}`,
-  `--out=${join(HARNESS, 'generated/explorer')}`,
-  `--config=${join(HARNESS, 'explorer')}`,
-]);
-rmSync(BUILT, { recursive: true, force: true });
+// The explorer releases the build itself, for each environment
+// explorer/config.yaml lists, so it takes the build.
+run(join(CLI, 'build-explorer.js'), [`--spec=${buildDir}`, `--out=${explorerDir}`, `--config=${explorerConfigDir}`]);
 
 console.log('  [6/8] Generating Postman collection...');
-run(join(CLI, 'generate-postman-collection.js'), [
-  `--spec=${join(HARNESS, 'generated/resolved')}`,
-  `--out=${join(HARNESS, 'generated/postman')}`,
-]);
+run(join(CLI, 'generate-postman-collection.js'), [`--spec=${releaseDir}`, `--out=${postmanDir}`]);
 
 console.log('  [7/8] Exporting JSON schemas...');
-run(join(CLI, 'export-schemas.js'), [
-  `--spec=${join(HARNESS, 'generated/resolved')}`,
-  `--out=${join(HARNESS, 'generated/schemas')}`,
-]);
+run(join(CLI, 'export-schemas.js'), [`--spec=${releaseDir}`, `--out=${schemasDir}`]);
 
 console.log('  [8/8] Bundling the contract set into one artifact...');
 // The contract set as one file, which the mock server's tests boot from.
-run(join(CLI, 'bundle-contracts.js'), [
-  `--spec=${join(HARNESS, 'generated/resolved')}`,
-  `--out=${join(HARNESS, 'generated/contracts.json')}`,
-]);
+run(join(CLI, 'bundle-contracts.js'), [`--spec=${releaseDir}`, `--out=${contractsArtifact}`]);
 
 console.log('Done.');
 

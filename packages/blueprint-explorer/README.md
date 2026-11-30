@@ -15,35 +15,42 @@ npm install --save-dev @codeforamerica/blueprint-explorer
 
 ## What It Does
 
-Generates a set of static HTML reference tools from resolved Blueprint contract artifacts. Point it at your resolved specs to produce a browsable documentation hub that can be published as a GitHub Pages site or any static host.
+Generates a set of static HTML reference tools from resolved Blueprint contract artifacts. Point it at your built specs to produce a browsable documentation hub that can be published as a GitHub Pages site or any static host.
 
 | Tool | Description |
 |------|-------------|
-| **API Reference** | Endpoint docs derived from resolved OpenAPI specs — parameters, request/response schemas, status codes, and links to related state machine transitions. Each operation shows its call as curl and through the generated TypeScript client, and with Try it on, sends it to the mock running in the page |
+| **API Reference** | Endpoint docs derived from built OpenAPI specs — parameters, request/response schemas, status codes, and links to related state machine transitions. Each operation shows its call as curl and through the generated TypeScript client, and with Try it on, sends it to the mock running in the page |
 | **State Machine Docs** | Full state machine reference — states, transitions, guard conditions, actor restrictions, and event subscriptions per resource |
 | **Event Catalog** | Cross-domain event index — every emitted event with its publisher, payload schema, and known subscribers |
 | **Data Dictionaries** | Field-level reference derived from writable schemas — field names, types, policy citations, and data classifications |
 | **Context Map** | Domain relationship diagram showing cross-domain data dependencies |
 | **Scenarios** | The Arazzo scenarios, played a step at a time against the mock server running in the browser, built from the contracts. Works served or opened from disk. The mock's files go in `mock/`, shared by every page that runs it, and the records you make carry from page to page within a browser tab. Reloading a page starts again from the sample records. Set `first_tour` in `config.yaml` to choose the scenario it opens with |
 
-Each API reference page with operations has a **Try it** switch at the top, which works like a browser's developer tools. Off, the page is the reference. On, each operation becomes its request, with Send and the response, and the Activity pane docks beside the page, or along the bottom of a narrow window. Under a response, a line says how many events the call set off and opens Activity at that request. Activity logs each request Try it sends, with its response and the events it set off; the timers waiting sit at the top, each with Fire. Clear empties the log. The records carry over from page to page in the browser tab, and a reload puts back the sample records. The switch holds for the tab.
+Each API reference page with operations has a **Try it** switch at the top, which works like a browser's developer tools. Off, the page is the reference. On, each operation becomes its request, with Send and the response, and the Activity pane docks beside the page, or along the bottom of a narrow window. Under a response, a line says how many events the call set off and opens Activity at that request. Activity logs each request Try it sends, with its response and the events it set off: a record of what happened, with nothing to do in it but read it. Clear empties the log. The records carry over from page to page in the browser tab, and a reload puts back the sample records. The switch holds for the tab.
 
 The Scenarios page runs a mock of its own, so running a scenario never touches what you made with Try it. Picking a scenario, or Start over, starts it on a fresh mock with the sample records.
 
 ## Usage
 
 ```bash
-# Build all tools
-node build.js \
-  --content=./packages/safety-net-explorer \
-  --resolved=./resolved
+# Build every page
+node build.js --content=./packages/safety-net-explorer --spec=./build
 
-# Build a single tool
-node build.js --only=api-reference --resolved=./resolved
-node build.js --only=state-machine-docs --resolved=./resolved
-node build.js --only=event-catalog --resolved=./resolved
-node build.js --only=data-dictionaries --resolved=./resolved
+# Build one page, then the hub
+node build.js --content=./packages/safety-net-explorer --spec=./build --only=api-reference
 ```
+
+`--spec` is the build, the folder `blueprint-build` wrote, and `--content` is where the site goes, with its `config.yaml`. `--only` names one of `annotations-explorer`, `context-map`, `data-dictionaries`, `state-machine-docs`, `rules-docs`, `event-catalog`, `api-reference` and `scenarios`. The CLI's `blueprint-build-explorer` does the same, with the site's configuration in a folder of its own.
+
+From code, `buildSite` does it:
+
+```js
+import { buildSite } from '@codeforamerica/blueprint-explorer';
+
+await buildSite({ builtDir: './build', outDir: './site', configDir: './explorer', only: 'api-reference' });
+```
+
+`configDir` defaults to `outDir`, and `only` to every page. The package's other exports, which each build one page or step, are deprecated.
 
 ### A site's own content
 
@@ -95,26 +102,25 @@ A site can switch between environments, as a developer portal switches between a
 ```yaml
 environments:
   - name: Mock
-    variables: ../environments/local.env
     routing: routing.yaml
   - name: Real
-    variables: ../environments/production.env
-    overlays: [../environments/production.overlay.yaml]
+    overlays: [../environments/real.yaml]
+    variables: ../environments/real.env
     routing: routing-production.yaml
     sign_in:
       client_id: my-portal
 ```
 
-Each environment has its config: a `.env` file of `${VAR}` values, as `blueprint-resolve --env-variables` takes, and overlays, as `--env-overlay` takes, for what differs in shape, such as how callers sign in. Each also has its own routing, and its own sign-in client.
+Each environment is released from the build, as `blueprint-release` releases it. `overlays` names its overlay, which changes how callers sign in where that differs; one that signs in as the build does, like Mock here, has none. `variables` names its env file, of `NAME=value` lines, which fills in the `${VAR}`s; the values are written into the site, so it holds nothing secret. Each environment also has its own routing, and its own sign-in client. A site that lists no environments is released with no overlay and no values.
 
-Build the site from contracts resolved without an environment, `blueprint-resolve --build`, which keeps the `${VAR}`s:
+Build the site from the build, the contracts `blueprint-build` wrote, not a release:
 
 ```bash
-blueprint-resolve --spec=contracts --overlay=contracts/overlays --out=built --build
+blueprint-build --spec=contracts --overlay=contracts/overlays --out=built
 blueprint-build-explorer --spec=built --out=site --config=explorer
 ```
 
-The reference pages show the first environment. With more than one, turning on Try it puts an environment menu in the page's header, beside sign-in; picking one reloads the page in it, with that environment's values, routing and sign-in applied in the browser, the release step of the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). Each environment keeps its own records and sign-in for the browser tab. Scenarios always run against the first.
+The reference pages show the first environment. With more than one, turning on Try it puts an environment menu in the page's header, beside sign-in; picking one reloads the page in it, with the build released for that environment in the browser, and its routing and sign-in: the release step of the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). Each environment keeps its own records and sign-in for the browser tab. Scenarios always run against the first.
 
 ### Signing in
 
@@ -150,7 +156,7 @@ On the API reference, an operation whose call leaves the page has a "Real servic
 
 The mock server guide's [routing section](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md#answering-in-a-page) shows a handler that forwards a call. A real service has to accept requests from the site's address (CORS).
 
-Output is written to the `--content` directory as static HTML files. The API reference, state machine docs, event catalog, and data dictionaries update automatically as contracts change — rebuild after each resolve step.
+Output is written to the `--content` directory as static HTML files. The API reference, state machine docs, event catalog, and data dictionaries update automatically as contracts change — rebuild after each build.
 
 #### Transcription session adapters
 

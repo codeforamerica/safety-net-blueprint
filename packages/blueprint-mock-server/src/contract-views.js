@@ -20,7 +20,7 @@
  * The compiled decision graphs in the set.
  *
  * A graph is a contract type of its own, with a schema and a `-graph.yaml`
- * suffix, and `blueprint-resolve` compiles one per ruleset and writes it
+ * suffix, and `blueprint-build` compiles one per ruleset and writes it
  * beside the rules document. So the set already holds them, and both boot
  * paths used to recompile with `generate(docs, 'graph')` and get the identical
  * bytes back — verified byte-for-byte against the emitted documents.
@@ -41,7 +41,7 @@ export function graphsOf(docs) {
  * Whether a set declares rulesets but carries no compiled graph for them.
  *
  * The one case reading rather than compiling gives up: an unresolved contract
- * set. Rules without graphs means `blueprint-resolve` has not run, and the
+ * set. Rules without graphs means `blueprint-build` has not run, and the
  * rules endpoints will register but evaluate nothing. Worth saying plainly
  * rather than silently compiling on the server's behalf, which would put the
  * compiler back in two places.
@@ -55,6 +55,6 @@ export function unresolvedRulesWarning(rulesFiles, graphs) {
   const domains = [...new Set(rulesFiles.map((r) => r.domain))].join(', ');
   return `${rulesFiles.length} rules document(s) found (${domains}) but no compiled ` +
     'graphs. Rules endpoints will register but cannot evaluate. Run ' +
-    '`blueprint-resolve` over the contracts first — it compiles each ruleset ' +
+    '`blueprint-build` over the contracts first — it compiles each ruleset ' +
     'to a *-graph.yaml beside it.';
 }

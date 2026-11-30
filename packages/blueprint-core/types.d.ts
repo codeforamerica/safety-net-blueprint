@@ -257,17 +257,13 @@ export interface Overlay {
   }>;
 }
 
-export interface ResolveOptions {
+export interface BuildOptions {
   /**
    * The state's overlays, applied in order. Not the generated ones: resolve
    * generates the rules API, events AsyncAPI and endpoint overlays itself,
    * from the contracts as these overlays leave them.
    */
   overlays?: Overlay[];
-  /** Keep only nodes whose `x-environments` lists this; the marker stays. */
-  envTarget?: string | null;
-  /** Values for `${VAR}` placeholders. Unresolved ones are left literal. */
-  envVariables?: Record<string, string>;
   /**
    * Keep only documents declaring these domains, with what they need to stand
    * on their own: what they `$ref` or extend, the parts of platform they use,
@@ -287,26 +283,14 @@ export interface ResolveOptions {
    * is cut to the entries about these.
    */
   apis?: string[];
-  /**
-   * The environment's own overlays, for what differs in shape between
-   * environments, such as how callers sign in. Applied after everything else,
-   * with the environment's `envVariables`, as `applyEnvironment` does.
-   */
-  envOverlays?: Overlay[];
 }
 
-export interface ResolveResult {
+export interface BuildResult {
   docs: Doc[];
   /** Conditions worth attention that did not stop resolution. */
   warnings: string[];
   /** What each pass did, for a caller that reports progress. */
   applied: string[];
-  /**
-   * Names of `${VAR}` placeholders that found no value, in documents or in
-   * overlay config. Left literal in the output, so a caller that writes the
-   * result should treat a non-empty list as a failure.
-   */
-  unresolved: string[];
 }
 
 /** One finding. `rule` identifies the check, for grouping and filtering. */
@@ -375,8 +359,17 @@ export function generate(
  */
 export function generate(docs: Doc[], type: 'artifact'): ContractsArtifact;
 
-/** Apply the state's overlays, add generated documents and endpoints, inject enums, filter by environment, substitute variables. */
-export function resolve(docs: Doc[], options?: ResolveOptions): ResolveResult;
+/** The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it. */
+export function build(docs: Doc[], options?: BuildOptions): BuildResult;
+
+/** @deprecated Use `build`. `resolve` will be removed in a future minor version. */
+export function resolve(docs: Doc[], options?: BuildOptions): BuildResult;
+
+/** @deprecated Use `BuildOptions`. */
+export type ResolveOptions = BuildOptions;
+
+/** @deprecated Use `BuildResult`. */
+export type ResolveResult = BuildResult;
 
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
@@ -496,24 +489,33 @@ export function validateRouting(
 ): { errors: string[]; warnings: string[] };
 
 /**
- * Apply one environment to contracts `resolve` built without one: the release
- * step of the Twelve-Factor App's build, release, run, as Helm fills in a
- * chart from an environment's values. Applies the environment's overlays,
- * keeps the nodes its `x-environments` lists, fills in its `${VAR}` values,
- * and makes every domain API require the sign-in it has left — what `resolve`
- * does last for an environment it's given. Runs in a browser too.
+ * Release a build for one environment, without building again: the release
+ * step of the Twelve-Factor App's build, release, run. Applies the
+ * environment's overlay, which may change only how callers sign in
+ * (`base/components/security-schemes.yaml`), as Kustomize applies an
+ * environment's overlay to a base; fills in every `${VAR}` with the values
+ * its env file gives, a whole-value placeholder taking its value's type;
+ * then makes every domain API require the release's sign-in. Reads no file,
+ * so it runs in a browser too.
+ *
+ * @throws When the overlay changes anything but how callers sign in, or a
+ *   `${VAR}` has no value
  */
-export function applyEnvironment(
+export function release(
   docs: Doc[],
   environment?: {
-    /** Its overlays, for what differs in shape. */
+    /** Its overlay, if it has one. */
     overlays?: Overlay[];
-    /** The name `x-environments` lists it by. */
-    envTarget?: string | null;
-    /** Its config: the values of the `${VAR}` placeholders. */
-    envVariables?: Record<string, string>;
+    /** Its env file's text: `NAME=value` lines, `#` comments. */
+    envFile?: string;
+    /** Values that override the env file's, for the names it declares, such as `process.env`. */
+    env?: Record<string, string | undefined>;
   },
-): { docs: Doc[]; warnings: string[]; applied: string[]; unresolved: string[] };
+): {
+  docs: Doc[];
+  warnings: string[];
+  applied: string[];
+};
 
 /**
  * Read out a fact the documents already state.
@@ -603,7 +605,7 @@ export interface Operations {
 }
 
 /**
- * Every operation a set has, including the ones resolve generates, whether or
+ * Every operation a set has, including the ones the build generates, whether or
  * not the set is resolved yet; null when the set can't be generated.
  */
 export function extract(docs: Doc[], type: 'operations'): Operations | null;

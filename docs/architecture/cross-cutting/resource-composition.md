@@ -13,12 +13,12 @@ The machine-readable structure also enables front-end integration. A `sectionVie
 The three components of the pattern:
 
 1. **Composition config** (`*-compositions.yaml`) — the single source of truth for a composite view. Declares the composite type, which resources are assembled and how they are bound and filtered, which fields are included, where state is tracked, and what endpoint the composite is served at. The composite type (`view`, the default; `sectionView`; or `editable`) determines the endpoint structure and assembly behavior.
-2. **Resolve pipeline** — reads composition configs at build time and generates an OpenAPI overlay adding all declared and derived endpoints to the spec — the OpenAPI document in the composition's domain that declares the resource its `resource:` names, whichever document that is — including composition state endpoints generated from `state:` declarations. Also injects `_links` into parent resource response schemas when `parentLink: true` is set.
+2. **Build pipeline** — reads composition configs at build time and generates an OpenAPI overlay adding all declared and derived endpoints to the spec — the OpenAPI document in the composition's domain that declares the resource its `resource:` names, whichever document that is — including composition state endpoints generated from `state:` declarations. Also injects `_links` into parent resource response schemas when `parentLink: true` is set.
 3. **Assembly runtime** — a generic engine that executes the resource queries declared in the config and returns the assembled response at request time. The mock server is the reference implementation; production adopters provide their own.
 
 ## Composition config
 
-Each domain that uses compositions declares them in a `{domain}-compositions.yaml` file alongside its OpenAPI spec. The resolve pipeline discovers all `*-compositions.yaml` files automatically.
+Each domain that uses compositions declares them in a `{domain}-compositions.yaml` file alongside its OpenAPI spec. The build pipeline discovers all `*-compositions.yaml` files automatically.
 
 Top-level structure:
 
@@ -106,7 +106,7 @@ Fields also support aliasing for cases where the target consumer expects a speci
 fields: [firstName, applicationId as clientApplicationId]
 ```
 
-Field names are validated against the source resource schema at resolve time. Applies at any node level independently.
+Field names are validated against the source resource schema at build time. Applies at any node level independently.
 
 **Exception — `sectionView` index:** The index applies a different default: sections without `index:` appear as link-only entries. See [sectionView](#sectionview).
 
@@ -152,9 +152,9 @@ include:
 
 `links: true` on a node generates `_links.self` on each item using the URL from the resource's spec-declared endpoint. For nested collection includes, `links: true` wraps the array as `{ items: [...], _links: { self: "collection-url" } }`, providing both item-level and collection-level URLs.
 
-`links: true` is validated at resolve time against the resource's spec-declared GET endpoint. `links` does not cascade — each node opts in independently.
+`links: true` is validated at build time against the resource's spec-declared GET endpoint. `links` does not cascade — each node opts in independently.
 
-`parentLink: true` on an `endpoint:` declaration is distinct from node-level `links: true`. It injects `_links.{compositionId}` into the **parent resource's** GET by ID response — making the composition discoverable from the parent record. The corresponding `_links` property is added to the parent resource's response schema at resolve time.
+`parentLink: true` on an `endpoint:` declaration is distinct from node-level `links: true`. It injects `_links.{compositionId}` into the **parent resource's** GET by ID response — making the composition discoverable from the parent record. The corresponding `_links` property is added to the parent resource's response schema at build time.
 
 ```json
 // GET /applications/{id}
@@ -202,7 +202,7 @@ Expressions use the same CEL syntax as state machine conditions. Derived fields 
 
 A `sectionView` composition can declare an owned `state:` resource that the framework creates, persists, and exposes as a first-class resource with generated endpoints and schemas.
 
-**Schema.** `schema:` declares the client-writable fields inline in the composition config. The `name` field (PascalCase) drives generated OpenAPI schema names; `properties` follows standard JSON Schema with `default` values applied on GET for unwritten fields. The resolve pipeline generates `{Name}Writable` (request body) and `{Name}` (full read response) in `components/schemas`. The framework adds the following fields to the read schema automatically:
+**Schema.** `schema:` declares the client-writable fields inline in the composition config. The `name` field (PascalCase) drives generated OpenAPI schema names; `properties` follows standard JSON Schema with `default` values applied on GET for unwritten fields. The build pipeline generates `{Name}Writable` (request body) and `{Name}` (full read response) in `components/schemas`. The framework adds the following fields to the read schema automatically:
 
 - `id` (UUID) — system-generated
 - `createdAt`, `updatedAt` — standard timestamps
@@ -280,7 +280,7 @@ The index is a navigation surface — sections default to link-only (`{ name, hr
 
 Field and link defaults match views: all fields unless `fields:` is declared on the section, no links unless `links: true` is set. Path is derived: `{endpoint.path}/{$section.name}` — not declared separately. Assembles the matching section's resource plus everything in `panel.include:`. `section.name` in filters resolves to the path parameter value. The section's `state:` fields are included automatically.
 
-**Enum byproduct.** Section keys in `sections:` generate a named enum type at resolve time, emitted into the companion schemas file. The name is derived from the composition key: PascalCase + `Sections` suffix (`applicationReview` → `ApplicationReviewSections`). This eliminates manually maintained enums whose valid values are defined by the composition's section structure.
+**Enum byproduct.** Section keys in `sections:` generate a named enum type at build time, emitted into the companion schemas file. The name is derived from the composition key: PascalCase + `Sections` suffix (`applicationReview` → `ApplicationReviewSections`). This eliminates manually maintained enums whose valid values are defined by the composition's section structure.
 
 ## editable
 
@@ -303,7 +303,7 @@ compositions:
       parentLink: true
 ```
 
-**Generated operations.** Resolve generates a GET and a PATCH at the endpoint path (`getApplicationDetails`, `updateApplicationDetails`). The PATCH takes `application/json-patch+json` and requires an `Idempotency-Key`.
+**Generated operations.** The build generates a GET and a PATCH at the endpoint path (`getApplicationDetails`, `updateApplicationDetails`). The PATCH takes `application/json-patch+json` and requires an `Idempotency-Key`.
 
 **Response shape.** The root record sits under its resource name with a lowercase first letter (`application`). Each collection include is an object keyed by record id, so a patch path such as `/incomes/{incomeId}/amount` names the same record however the list changes. A singleton include is one record or null.
 
@@ -325,7 +325,7 @@ compositions:
 
 ## Overlay extensibility
 
-States extend composition configs by placing an overlay file at `overlays/{state}/{domain}-compositions.yaml`. The resolve pipeline discovers these files alongside the base composition config and applies them automatically — no configuration needed.
+States extend composition configs by placing an overlay file at `overlays/{state}/{domain}-compositions.yaml`. The build pipeline discovers these files alongside the base composition config and applies them automatically — no configuration needed.
 
 Overlay files use the standard `overlay: 1.0.0` header and the same JSONPath-targeted action format as OpenAPI overlays:
 
@@ -610,6 +610,6 @@ See the [Overlay Guide](../../guides/overlay-guide.md#composition-overlays) for 
 
 - [Composition config schema](../../../packages/blueprint-core/schemas/compositions-schema.yaml)
 - [Intake composition config](../../../packages/safety-net-contracts/src/domains/intake/intake-compositions.yaml)
-- [Resolve Pipeline Architecture](../resolve-pipeline.md)
+- [Build and Release](../build-and-release.md)
 - [Behavioral Contract DSL](behavioral-contract-dsl.md)
 - [Intake Domain](../domains/intake.md)

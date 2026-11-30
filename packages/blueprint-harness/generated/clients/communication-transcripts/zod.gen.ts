@@ -50,6 +50,7 @@ export const zTranscript = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -117,6 +118,7 @@ export const zTranscriptList = z.object({
                 'openai-realtime',
                 'soniox',
                 'speechmatics',
+                'unreachable',
                 'whisper'
             ]),
             languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -342,6 +344,7 @@ export const zTranscriptionProfileWritable = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ])),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -368,6 +371,7 @@ export const zTranscriptionProfile = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -396,6 +400,7 @@ export const zTranscriptionProfileCreate = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ])),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -421,6 +426,7 @@ export const zTranscriptionProfileUpdate = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ])),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -445,6 +451,7 @@ export const zTranscriptionProfileList = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -492,6 +499,7 @@ export const zTranscriptWritable2 = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -524,6 +532,7 @@ export const zTranscriptListWritable = z.object({
                 'openai-realtime',
                 'soniox',
                 'speechmatics',
+                'unreachable',
                 'whisper'
             ]),
             languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -621,6 +630,7 @@ export const zTranscriptionProfileWritable2 = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -645,6 +655,7 @@ export const zTranscriptionProfileListWritable = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -721,6 +732,7 @@ export const zListTranscriptsResponse = z.object({
                 'openai-realtime',
                 'soniox',
                 'speechmatics',
+                'unreachable',
                 'whisper'
             ]),
             languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -792,6 +804,7 @@ export const zCreateTranscriptResponse = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -863,6 +876,7 @@ export const zGetTranscriptResponse = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -926,6 +940,7 @@ export const zUpdateTranscriptResponse = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1207,6 +1222,7 @@ export const zListTranscriptionProfilesResponse = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1241,6 +1257,7 @@ export const zCreateTranscriptionProfileData = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ])),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1272,6 +1289,7 @@ export const zCreateTranscriptionProfileResponse = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1311,6 +1329,7 @@ export const zGetTranscriptionProfileResponse = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1340,6 +1359,7 @@ export const zUpdateTranscriptionProfileData = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ])),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1371,6 +1391,7 @@ export const zUpdateTranscriptionProfileResponse = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1430,6 +1451,7 @@ export const zPauseTranscriptResponse = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1490,6 +1512,7 @@ export const zResumeTranscriptResponse = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),
@@ -1550,6 +1573,7 @@ export const zCloseTranscriptResponse = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         languages: z.optional(z.array(z.string().regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)).min(1)),

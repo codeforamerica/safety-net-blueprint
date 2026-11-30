@@ -61,7 +61,7 @@ flowchart LR
   end
   subgraph server [Server]
     transcript[Transcript]
-    issuer[Session adapter's<br/>credentials part]
+    issuer[Credential service]
   end
   session -- transcripts API --> transcript
   transcript -. "the transcript's events" .-> session
@@ -86,7 +86,7 @@ can't tell.
 | App | — | — | The software in the browser: the staff member's screen. It calls the session's actions — start, pause, resume, stop — through the SDK generated from the contracts, and follows the session's events ([Decision 16](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events)). |
 | Session | sessions API | `communication-transcription-sessions-openapi.yaml`; its actions, events and reactions in `communication-transcription-sessions-state-machine.yaml` | Keeps track of the connection. Its actions start the transcript, call the transcripts API to pause and resume, and start, pause and stop its adapter; it follows what the adapter publishes, and closes the transcript when the adapter has ended. Usually kept in the page by routing. |
 | Session adapter | adapter API: `startStream`, `pauseStream`, `stopStream` | `communication-transcription-sessions-adapter-openapi.yaml` | Code for one transcription service, running in the page: it gets a credential when its service takes one, captures and streams the audio, turns the service's results into lines, reconnects after a drop, renews its credential, and publishes the session's events — `connected`, `line_updated`, `line_finished`, `disconnected`, `failed`, `ended` — with `publishEvent`. One per service: Amazon Transcribe, Deepgram, Google behind a server the state runs, a model in the page. |
-| Session adapter's credentials part | adapter API: `requestCredentials` | `communication-transcription-sessions-adapter-openapi.yaml` | Holds the service's secret, so it runs on a server: it answers the streaming part's `requestCredentials` with where to connect and a credential that lasts minutes, after checking the staff member is signed in ([Decision 11](#decision-11-the-adapter-asks-its-credentials-part-how-to-stream-in-one-shape-for-every-service)). Once the streaming part connects, it's out of the picture until a renewal or a reconnect. |
+| Credential service | adapter API: `requestCredentials` | `communication-transcription-sessions-adapter-openapi.yaml` | Holds the service's secret, so it runs on a server: it answers the adapter's `requestCredentials` with where to connect and a credential that lasts minutes, after checking the staff member is signed in ([Decision 11](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service)). Once the adapter connects, it's out of the picture until a renewal or a reconnect. |
 | Transcript | transcripts API | `communication-transcripts-openapi.yaml`; its actions, events and reactions in `communication-transcripts-state-machine.yaml` | Keeps the transcript and its rules. It follows the session's `line_finished` and the gap on `connected`, and keeps each line once ([Decision 17](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key)). Sends every change as an event. |
 | Service | service's API | The vendor's documentation, such as [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html) | Turns speech into text: Amazon Transcribe, Deepgram, Whisper, a model the state runs. |
 
@@ -97,10 +97,10 @@ and never through the blueprint. Lines in progress are events nothing keeps;
 only finished lines are kept. The secret never reaches the page. Every diagram
 below starts with the staff member signed in; how they sign in is part of the
 security model in [Identity & Access](../cross-cutting/identity-access.md), and
-the adapter's credentials part checks it before it issues a credential.
+the credential service checks it before it issues a credential.
 
 The contracts define every part but the adapter's own code: the transcript,
-the session, both parts of the session adapter's interface, and routing,
+the session, the interfaces of the session adapter and the credential service, and routing,
 which decides where each part runs. The mock runs the session and the
 transcript, and stands in for the adapter with stubs. The harness's two
 transcription scenarios, in
@@ -123,11 +123,11 @@ no contract has to say where it runs.
 - **The session runs in the page.** It's designed to: it keeps track of one
   browser tab's connection and doesn't outlive the tab
   ([Decision 3](#decision-3-audio-never-passes-through-the-blueprint)).
-- **So does the adapter's streaming part:** `startStream`, `pauseStream` and
+- **So does the adapter:** `startStream`, `pauseStream` and
   `stopStream` are answered in the page, by the adapter for the session's
   service.
 - **Everything that's kept runs on the server:** the transcript and its
-  events, and the adapter's credentials part, which holds the secret.
+  events, and the credential service, which holds the secret.
 - **The adapter's events go where the transcript is.** The adapter publishes
   with the platform's `publishEvent`, an operation routed like any other: to
   the state's event log when the transcript is on the server, where the
@@ -140,7 +140,7 @@ no contract has to say where it runs.
   which stay in the page. The session's actions call the transcript's
   operations by their ids, so routing carries those calls to the server too.
 - **A demo with no backend** keeps everything in the page: the mock serves the
-  session and the transcript, the adapter's operations, both parts, are
+  session and the transcript, the adapter's and the credential service's operations are
   answered by a routing `handler` in the page or by HTTP stubs, and the events
   never leave the browser.
 
@@ -172,7 +172,7 @@ sequenceDiagram
         participant Adapter as Session adapter
     end
     participant Server as Transcript
-    participant Issuer as Adapter's credentials part
+    participant Issuer as Credential service
     participant Service
 
     App->>Session: create
@@ -297,7 +297,7 @@ sequenceDiagram
         participant Adapter as Session adapter
     end
     participant Server as Transcript
-    participant Issuer as Adapter's credentials part
+    participant Issuer as Credential service
     participant Service
 
     Service--xAdapter: The connection closes
@@ -321,7 +321,7 @@ sequenceDiagram
     box The staff member's browser
         participant Adapter as Session adapter
     end
-    participant Issuer as Adapter's credentials part
+    participant Issuer as Credential service
     participant Service
 
     Note over Adapter: Before the credential runs out
@@ -502,9 +502,9 @@ All in `blueprint-core/base-contracts/domains/communication/`.
 | Lifecycle and the rules for entries | `communication-transcripts-state-machine.yaml` |
 | API — the session, usually kept in the page by routing (Decisions 14 to 17) | `communication-transcription-sessions-openapi.yaml` |
 | The session's lifecycle: its actions, the events its adapter publishes, and what it follows | `communication-transcription-sessions-state-machine.yaml` |
-| Events | Generated by resolve beside each API, as `communication-transcripts-events-asyncapi.yaml` and `communication-transcription-sessions-events-asyncapi.yaml`, from the APIs and the state machines' `emits:` |
+| Events | Generated by the build beside each API, as `communication-transcripts-events-asyncapi.yaml` and `communication-transcription-sessions-events-asyncapi.yaml`, from the APIs and the state machines' `emits:` |
 | Transcription services, including `whisper` and `none` | `communication-transcripts-registry-transcription-services.yaml` |
-| The session adapter: the streaming operations the session calls, and the credential its credentials part issues (Decisions 11 and 16) | `communication-transcription-sessions-adapter-openapi.yaml` |
+| The session adapter: the streaming operations the session calls, and the credential the credential service issues (Decisions 11 and 16) | `communication-transcription-sessions-adapter-openapi.yaml` |
 | What the session adapter sends: the session's events, each a reference to its generated channel | `communication-transcription-sessions-adapter-asyncapi.yaml` |
 | Profiles a deployment starts with | `communication-transcripts-config.yaml`, validated by `communication-transcripts-config-schema.yaml` |
 | Sample transcripts | `communication-transcripts-mock-data.yaml` |
@@ -523,7 +523,7 @@ All in `blueprint-core/base-contracts/domains/communication/`.
 | 8 | [A retry is recognized by a key](#decision-8-a-retry-is-recognized-by-a-key) | The software sends the same key when it retries |
 | 9 | [A dropped connection is a gap, not an event](#decision-9-a-dropped-connection-is-a-gap-not-an-event) | The record shows what was lost, whatever caused it |
 | 10 | [A transcript names its profile; the profile's history is the record](#decision-10-a-transcript-names-its-profile-the-profiles-history-is-the-record) | Profiles change through the API, and their change events say what each said when |
-| 11 | [The adapter asks its credentials part how to stream, in one shape for every service](#decision-11-the-adapter-asks-its-credentials-part-how-to-stream-in-one-shape-for-every-service) | Where to connect, a short-lived credential and the settings to send, named as OAuth names a token response |
+| 11 | [The adapter asks the credential service how to stream, in one shape for every service](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service) | Where to connect, a short-lived credential and the settings to send, named as OAuth names a token response |
 | 12 | [A service a browser can't reach gets an adapter of its own](#decision-12-a-service-a-browser-cant-reach-gets-an-adapter-of-its-own) | Google, a self-hosted model, or any service a state fronts itself; how the adapter reaches it is the adapter's business |
 | 13 | [Superseded: the relay contract's messages](#decision-13-superseded-the-relay-contracts-messages) | There's no relay contract; see Decision 12 |
 | 14 | [The session's states follow WebRTC's, named to match its actions](#decision-14-the-sessions-states-follow-webrtcs-named-to-match-its-actions) | `created`, `connecting`, `connected`, `disconnected`, `paused`, `stopping`, `closed` and `failed`; a state shares its word with the action or event that leads to it |
@@ -792,7 +792,7 @@ profile to another service, or adds a language.
   reporting by service is needed, the service can be copied onto transcripts
   then (B), without breaking anything.
 
-### Decision 11: The adapter asks its credentials part how to stream, in one shape for every service
+### Decision 11: The adapter asks the credential service how to stream, in one shape for every service
 
 **Status:** Decided: C
 
@@ -841,7 +841,7 @@ documentation, November 2026:
 - **(A)** The page holds the service's key. Anyone with the page has it.
 - **(B)** An operation per service, answering in that service's own shape. A
   new service is a contract change.
-- **(C) ✓** One operation on the session adapter's credentials part, answering in
+- **(C) ✓** One operation on the credential service, answering in
   one shape for every service: the service, the protocol (`websocket` or
   `webrtc`), the URL, the credential as `accessToken` and `tokenType` with
   `expiresIn`, and `connectionParameters`. The request says the audio format the adapter will send, which a service may
@@ -849,8 +849,8 @@ documentation, November 2026:
 
 **Decision:** OAuth's names, with its meaning and in the blueprint's camelCase.
 The operation is `requestCredentials`, `POST /credentials`, in
-`communication-transcription-sessions-adapter-openapi.yaml`. The adapter's
-streaming part calls it, routed to the server, when it starts, again to renew a
+`communication-transcription-sessions-adapter-openapi.yaml`. The adapter
+calls it, routed to the server, when it starts, again to renew a
 credential, and again to reconnect. It answers `200`: nothing is stored, and
 each call issues a fresh credential. It requires the caller's sign-in, since a
 credential spends the state's account with the service.
@@ -869,12 +869,12 @@ The request takes what any service needs to issue a credential:
   and Amazon Transcribe signs which into its URL. The adapter, which is
   specific to its service, captures audio in a format that service accepts,
   and the request reports it;
-- the protocols the adapter speaks, of which the credentials part picks one, so an
+- the protocols the adapter speaks, of which the credential service picks one, so an
   adapter is never handed a protocol it doesn't know;
 - `metadata`, echoed back, as every adapter does.
 
 Settings that don't change from one call to the next — a region, a custom
-vocabulary, redaction — are the credentials part's own configuration. Each of these
+vocabulary, redaction — are the credential service's own configuration. Each of these
 grows without breaking: a new service is a registry entry and an adapter, a
 new setting an optional field. A credential that isn't a token — Amazon's
 temporary keys for its SDK, through a Cognito identity pool — can be added the
@@ -892,8 +892,8 @@ adapter's to know, as where the credential goes is: most services take
 Why the adapter asks, not the session: the session has nothing to do with a
 credential except pass it along, and a renewal or a reconnect would then be a
 round trip through the session for something only the adapter uses. The
-adapter's two parts are one adapter, for one service, and the call between
-them stays inside it.
+adapter and its credential service are for one service, and the call between
+them stays between them.
 
 ### Decision 12: A service a browser can't reach gets an adapter of its own
 
@@ -931,9 +931,9 @@ whether it can.
   front of the service, and the adapter streams to it.
 
 **Decision:** The session adapter is the one contract behind the session. A
-service a browser can't reach is one more adapter: its credentials part
+service a browser can't reach is one more adapter: its credential service
 answers `requestCredentials` with where the state's server is and a credential
-that server accepts, and its streaming part speaks whatever that server
+that server accepts, and the adapter speaks whatever that server
 speaks. The blueprint defines no contract for that connection. A state that
 fronts several services with one server can reuse one adapter's code for all
 of them, registered once for each.
@@ -975,7 +975,7 @@ actions and events
 - A state should share its word with what leads to it, so a developer who
   knows one knows the other: the app's `pause` → `paused`, the adapter's
   `connected` → `connected`. Every resource in the blueprint already gets a
-  `created` event when it's made, generated by resolve.
+  `created` event when it's made, generated by the build.
 - The contracts have to stay vendor-neutral, so an app works the same
   whichever service a state chose. Each vendor's SDK names its own events
   (Azure's `sessionStarted` and `canceled`, the Web Speech API's `start` and
@@ -1036,7 +1036,7 @@ service doesn't hear it decides what pausing has to do to the connection.
   done differently by each vendor; disconnecting and connecting again is the
   same for all of them.
 - The adapter already knows how to start: it gets a credential and connects
-  ([Decision 11](#decision-11-the-adapter-asks-its-credentials-part-how-to-stream-in-one-shape-for-every-service)).
+  ([Decision 11](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service)).
 
 **Options:**
 - **(A)** Stay connected and stop sending audio. No new state, but every
@@ -1238,8 +1238,8 @@ until they are closed; the profiles the framework provides set 30 minutes.
 
 - **The session adapter's code** — signing in to the service, streaming audio,
   reconnecting, and turning the service's results into lines are the
-  adapter's; issuing a credential with the service's secret is its
-  credentials part's. The contracts say what each must do and publish.
+  adapter's; issuing a credential with the service's secret is the
+  credential service's. The contracts say what each must do and publish.
 - **Capturing audio** — the microphone or the call window, which a browser grants
   only to the page.
 - **Storing audio** — the blueprint keeps the record, not the recording.
@@ -1252,7 +1252,7 @@ until they are closed; the profiles the framework provides set 30 minutes.
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
 | Live transcription of a conversation | Contact-center and meeting platforms transcribe calls as they happen | built — the record and its rules, the session, and the adapter that connects it to a service |
-| Short-lived credentials for streaming | Services issue temporary tokens or signed URLs so a browser never holds the key | built — the session adapter's credentials part issues one, in one shape for every service |
+| Short-lived credentials for streaming | Services issue temporary tokens or signed URLs so a browser never holds the key | built — the credential service issues one, in one shape for every service |
 | A service a browser can't reach | Speech services that take only gRPC, or a model run in-house | built — an adapter for the service, streaming to a server the state runs in front of it |
 | Telling speakers apart | Transcription services label speakers or channels | partial — each line keeps the service's label and a role mapped from it |
 | Going off the record | Recording controls pause and resume | partial — pauses are kept in the timeline and enforced |

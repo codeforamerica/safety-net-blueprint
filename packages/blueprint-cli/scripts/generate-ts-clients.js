@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Generate TypeScript clients from resolved OpenAPI specs.
+ * Generate TypeScript clients from built OpenAPI specs.
  * For use in state application repositories.
  *
  * Usage:
- *   safety-net-generate-clients --spec=./resolved --out=./src/api
- *   node scripts/generate-clients-typescript.js --spec=./resolved --out=./src/api
+ *   safety-net-generate-clients --spec=./build --out=./src/api
+ *   node scripts/generate-clients-typescript.js --spec=./build --out=./src/api
  *
  * This script:
  * 1. Discovers all OpenAPI spec files in --spec file or directory
@@ -41,6 +41,7 @@ import { discover, load } from '@codeforamerica/blueprint-core';
 import { bundleSpec } from './lib/bundle.js';
 import { schemasDir } from '@codeforamerica/blueprint-core';
 import { collectNamedEnumDefs } from './collect-named-enum-defs.js';
+import { parseFlags } from './lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -51,37 +52,34 @@ const assetsDir = join(__dirname, '..', '..', 'blueprint-core', 'assets');
  * Parse command line arguments
  */
 function parseArgs(argv = process.argv.slice(2)) {
-  const args = { spec: null, out: null, help: false, preserveXExtensions: false, httpClient: 'axios' };
-
-  for (const arg of argv) {
-    if (arg === '--help' || arg === '-h') {
-      args.help = true;
-    } else if (arg.startsWith('--spec=')) {
-      args.spec = arg.split('=')[1];
-    } else if (arg.startsWith('--out=')) {
-      args.out = arg.split('=')[1];
-    } else if (arg.startsWith('--http-client=')) {
-      args.httpClient = arg.split('=')[1];
-    } else if (arg === '--preserve-x-extensions') {
-      args.preserveXExtensions = true;
-    }
-  }
-
-  return args;
+  const flags = parseFlags({
+    spec: { type: 'string' },
+    out: { type: 'string' },
+    'http-client': { type: 'string', default: 'axios' },
+    'preserve-x-extensions': { type: 'boolean', default: false },
+    help: { type: 'boolean', short: 'h', default: false },
+  }, { args: argv });
+  return {
+    spec: flags.spec ?? null,
+    out: flags.out ?? null,
+    help: flags.help,
+    preserveXExtensions: flags['preserve-x-extensions'],
+    httpClient: flags['http-client'],
+  };
 }
 
 function showHelp() {
   console.log(`
 Generate TypeScript Clients
 
-Generates TypeScript SDK with Zod schemas from resolved OpenAPI specs.
+Generates TypeScript SDK with Zod schemas from built OpenAPI specs.
 
 Usage:
   safety-net-generate-clients --spec=<file-or-dir> --out=<dir>
   node scripts/generate-clients-typescript.js --spec=<file-or-dir> --out=<dir>
 
 Flags:
-  --spec=<file-or-dir>       Path to resolved spec file or directory (required)
+  --spec=<file-or-dir>       Path to built spec file or directory (required)
   --out=<dir>                Output directory for generated clients (required)
   --preserve-x-extensions    Keep x-* vendor extensions (e.g. x-relationship) in generated output
   --http-client=<axios|fetch>
@@ -92,7 +90,7 @@ Flags:
 
 Example:
   # From state application repo
-  safety-net-generate-clients --spec=./resolved --out=./src/api
+  safety-net-generate-clients --spec=./build --out=./src/api
 
 Output structure:
   {out}/
@@ -153,7 +151,7 @@ function resolveOpenApiTsBin() {
 /**
  * Strip x-relationship from all schema properties in a bundled spec object.
  *
- * The mock server needs x-relationship preserved in resolved specs to detect
+ * The mock server needs x-relationship preserved in built specs to detect
  * expand/links-only fields at runtime. hey-api does not understand this
  * extension and may behave unexpectedly when it appears on schema properties,
  * so we remove it from the bundled spec before code generation.
@@ -341,9 +339,9 @@ function walkForNullable(obj, result) {
  * of any schema properties declared with nullable: true.
  *
  * Catches nullable annotations in both the main OpenAPI spec and referenced
- * schema files, including overlay-applied values in resolved specs.
+ * schema files, including overlay-applied values in built specs.
  *
- * @param {string} specDir - path to the resolved spec directory
+ * @param {string} specDir - path to the built spec directory
  * @returns {Set<string>} field names that should be nullable
  */
 function collectNullableFieldNames(specDir) {
@@ -477,7 +475,7 @@ async function main() {
 
   console.log(`Found ${specFiles.length} API specs: ${specFiles.map(f => basename(f)).join(', ')}\n`);
 
-  // Build file map once for the whole resolved contracts directory.
+  // Build file map once for the whole built contracts directory.
   // Used by collectNamedEnumDefs to resolve external $refs without re-reading from disk.
   const docs = discover(specsDir).map(load);
 
@@ -543,7 +541,7 @@ async function main() {
 
     // Post-process: add .nullable() to fields the generator missed.
     // @hey-api/openapi-ts does not translate nullable: true on allOf-wrapped $ref
-    // fields to Zod .nullable() — this patch reads it from the resolved spec.
+    // fields to Zod .nullable() — this patch reads it from the built spec.
     const zodGenPath = join(domainOutputDir, 'zod.gen.ts');
     if (existsSync(zodGenPath)) {
       const nullableFields = collectNullableFieldNames(specsDir);
@@ -638,7 +636,7 @@ export default {
 
 /**
  * An API's events, typed: the event schemas its events document declares
- * (resolve generates it, *-events-asyncapi.yaml), generated by hey-api into
+ * (the build generates it, *-events-asyncapi.yaml), generated by hey-api into
  * events/, and events.ts beside them with a union of the API's events, `is`
  * to narrow one by its type, and, when the set has the platform's events API,
  * `publish` to send one through publishEvent with its data checked by type.

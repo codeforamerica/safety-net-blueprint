@@ -1,5 +1,16 @@
 name: "Blueprint Harness"
 first_tour: scenarios/framework-features.arazzo.yaml
+# The playground (blueprint-explorer README): the first environment, Mock.
+# The conversation's spoken profile is whisper, which Mock's routing
+# transcribes in the page; its typed one is typed, with no service.
+playground:
+  moments:
+    conversation:
+      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1
+      typed: 7a1e0c2d-0000-4000-8000-0000000000b3
+      # A fictional interview, read aloud with text to speech, from the live
+      # transcription tools' demos (docs/demo/rosa-script.md there).
+      sample: samples/rosa.m4a
 repo:
   url: "https://github.com/codeforamerica/safety-net-blueprint"
   branch: main
@@ -44,22 +55,21 @@ events:
     subscribers: []
 
 # The environments the site switches between, as a developer portal does,
-# the first the default: each one's config and overlays (../environments/),
-# routing and sign-in. The site is built from the contracts resolved without
-# an environment, and the page applies the one picked.
+# the first the default: each one's overlay (../environments/), routing and
+# sign-in. The site is made from the build, and the page releases it for the
+# one picked.
 environments:
-  # The sandbox: everything in the page, and nobody signs in. Sessions under
-  # the whisper profile transcribe in it.
+  # The sandbox: everything in the page, and nobody signs in. It differs from
+  # the build in nothing, so it has no overlay. Sessions under the whisper
+  # profile transcribe in it.
   - name: Mock
-    variables: ../environments/local.env
     routing: routing.yaml
   # A stand-in for a deployment that requires signing in: the contracts
-  # require it (production.overlay.yaml), through the stand-in sign-in page in
-  # pages/. Sessions under fake-secured go to a fake service whose
-  # credentials need it.
+  # require it (real.yaml), through the stand-in sign-in page in pages/.
+  # Sessions under fake-secured go to a fake service whose credentials need
+  # it.
   - name: Real
-    variables: ../environments/production.env
-    overlays: [../environments/production.overlay.yaml]
+    overlays: [../environments/real.yaml]
     routing: routing-production.yaml
     sign_in:
       client_id: blueprint-harness

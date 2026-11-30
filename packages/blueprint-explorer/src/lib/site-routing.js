@@ -16,9 +16,9 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { dirname, join, relative, resolve, sep } from 'path';
 import yaml from 'js-yaml';
 import { discover, load, validateRouting } from '@codeforamerica/blueprint-core';
-import { applyEnvironment } from '@codeforamerica/blueprint-core/browser';
 import { loadConfig } from './config.js';
-import { readEnvironments } from './environments.js';
+import { readEnvironments, releaseFor } from './environments.js';
+import { specDirOption } from './paths.js';
 
 /** The bundled routing, in the built site. */
 export const SITE_ROUTING = 'site-routing.js';
@@ -70,16 +70,17 @@ function routingCode(file, named, docs, first) {
  * apply the one picked (try-it/environments.js). Nothing to do when
  * config.yaml names no routing and lists no environments.
  *
- * @param {{ configDir: string, outDir: string, resolvedDir: string }} options -
- *   resolvedDir is the contracts the site is built from: resolved without an
- *   environment, when it lists environments
+ * @param {{ configDir: string, outDir: string, specDir: string }} options -
+ *   specDir is the build the site is made from, before any environment's
+ *   release
  * @throws {Error} Naming every problem, when a file or a module is missing or the routing is wrong
  */
-export async function bundleSiteRouting({ configDir, outDir, resolvedDir }) {
+export async function bundleSiteRouting({ configDir, outDir, specDir, resolvedDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
   const config = loadConfig(configDir);
   const environments = readEnvironments(configDir);
   if (!config.routing && !environments.length) return;
-  const docs = discover(resolvedDir).map(load);
+  const docs = discover(specDir).map(load);
 
   let entry;
   let named = config.routing;
@@ -87,9 +88,11 @@ export async function bundleSiteRouting({ configDir, outDir, resolvedDir }) {
     const imports = [];
     const listed = environments.map((environment) => {
       const { routing, ...rest } = environment;
+      // Every environment's release, checked here: the page releases the one
+      // picked, and a missing value would stop it there.
+      const released = releaseFor(docs, environment);
       let routes = '[]';
       if (routing) {
-        const released = applyEnvironment(docs, { overlays: environment.overlays, envTarget: environment.name, envVariables: environment.variables }).docs;
         const code = routingCode(join(configDir, routing), routing, released, imports.length);
         imports.push(...code.imports);
         routes = code.routes;

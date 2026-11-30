@@ -14,7 +14,7 @@
  */
 
 import assert from 'assert';
-import { BASE_URL, EVENT_PREFIX, fetch, caller, injectEvent, clearStubs, createTestRunner } from '@codeforamerica/blueprint-mock-server/test-utils';
+import { BASE_URL, fetch, caller, injectEvent, clearStubs, createTestRunner } from '@codeforamerica/blueprint-mock-server/test-utils';
 import { ROLES } from '../roles.js';
 
 const { test, section, results } = createTestRunner();

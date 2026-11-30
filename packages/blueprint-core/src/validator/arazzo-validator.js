@@ -3,9 +3,9 @@
  *
  * A scenario names each step's operation by operationId, so a typo or a
  * renamed operation would only show when the scenario ran. The operations a
- * set has include the ones resolve generates — state machine actions,
+ * set has include the ones the build generates — state machine actions,
  * composition endpoints, ruleset endpoints — which a source contract set does
- * not yet contain, so they are generated here the way resolve generates them,
+ * not yet contain, so they are generated here the way the build generates them,
  * and their names are never worked out a second time.
  */
 

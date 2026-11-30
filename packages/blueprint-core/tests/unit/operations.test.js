@@ -71,7 +71,7 @@ describe('extract(docs, \'operations\')', () => {
     assert.deepEqual(operations.find('nope').candidates, []);
   });
 
-  test('includes what resolve will generate, on a set not yet resolved', () => {
+  test('includes what the build will generate, on a set not yet built', () => {
     const machine = toDoc({
       path: '/set/domains/workflow/workflow-state-machine.yaml',
       relativePath: 'domains/workflow/workflow-state-machine.yaml',

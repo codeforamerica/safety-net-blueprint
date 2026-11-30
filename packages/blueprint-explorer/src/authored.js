@@ -22,6 +22,7 @@ import { readdirSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'fs'
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { loadConfig } from './lib/config.js';
+import { scriptFlags } from './lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -59,14 +60,12 @@ export function build({ contentDir, authoredDir }) {
 
 // CLI entry point
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const contentArg  = process.argv.find(a => a.startsWith('--content='));
-  const authoredArg = process.argv.find(a => a.startsWith('--authored='));
-  if (!contentArg) {
-    console.error('Usage: node authored.js --content=<path> [--authored=<source-dir>]');
-    process.exit(1);
-  }
+  const flags = scriptFlags('Usage: node authored.js --content=<path> [--authored=<source-dir>]', {
+    options: { authored: { type: 'string' } },
+    required: ['content'],
+  });
   build({
-    contentDir:  resolve(process.cwd(), contentArg.slice('--content='.length)),
-    authoredDir: authoredArg ? resolve(process.cwd(), authoredArg.slice('--authored='.length)) : undefined,
+    contentDir: flags.content,
+    authoredDir: flags.authored ? resolve(process.cwd(), flags.authored) : undefined,
   });
 }

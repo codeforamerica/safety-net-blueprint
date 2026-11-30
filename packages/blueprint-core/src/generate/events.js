@@ -1,5 +1,5 @@
 /**
- * The events each API sends, as an AsyncAPI document resolve writes beside it.
+ * The events each API sends, as an AsyncAPI document the build writes beside it.
  *
  * Nobody writes these. Every resource sends a created, updated and deleted
  * event for the writes its API declares, and every state machine declares the

@@ -39,7 +39,7 @@ naming:
   # Operation IDs: camelCase verb + noun
   # REST example: listPersons, createApplication, getHouseholdById
   # RPC example: claimTask, completeTask, submitApplication
-  # AsyncAPI operations resolve generates: send or receive + the message name,
+  # AsyncAPI operations the build generates: send or receive + the message name,
   # sendIntakeApplicationSubmitted, receiveIntakeApplicationSubmitted.
   # A running adapter's operations: what the resource asks of it, a verb and
   # the work, startStream, pauseStream, stopStream (patterns/adapter.yaml).
@@ -117,7 +117,7 @@ naming:
   # CloudEvents types: {domain}.{resource}.{event}
   # Example: data-exchange.external_service_call.created
   # A state that sets x-event-type-prefix gets its namespace in front, from
-  # resolve: gov.ca.dss.data-exchange.external_service_call.created.
+  # the build: gov.ca.dss.data-exchange.external_service_call.created.
   # The domain as it is declared (kebab-case, the same as everywhere else); the
   # resource as its schema is named, in snake_case (ApplicationMember →
   # application_member); the event in snake_case (created, paused, approval_needed).

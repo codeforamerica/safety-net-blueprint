@@ -171,7 +171,7 @@ x_extensions:
       machine when a state machine file defines multiple machines, a registry form
       (registry: <type>) whose values are the entry ids of every registry of that
       type in the set, pooled and sorted, and the named source domains — the
-      domains the set's OpenAPI, AsyncAPI and rules documents declare, sorted. The resolve
+      domains the set's OpenAPI, AsyncAPI and rules documents declare, sorted. The build
       pipeline injects the actual enum values at build time and strips the annotation,
       keeping the OpenAPI spec in sync with behavioral contracts without duplication.
     location: schema property level (on string fields whose valid values come from another artifact), or on a named string schema such as $defs.Domain
@@ -253,7 +253,7 @@ x_extensions:
       declares resource: External.
     location: >
       Schema property level (FK fields); operation level (generated endpoints injected
-      by the resolve pipeline, or one external operation); or the document root, with
+      by the build pipeline, or one external operation); or the document root, with
       type external only, for an adapter.
     type: object
     fields:
@@ -265,7 +265,7 @@ x_extensions:
         composition (operation generated from a compositions contract),
         external (answered outside the contracts, with no other field: give it at
         the root of an adapter's document, named <domain>-adapter-openapi.yaml, and
-        on a single operation of an otherwise ordinary API; resolve gives it to each
+        on a single operation of an otherwise ordinary API; the build gives it to each
         operation of an API kept only because a chosen one calls it).
       resource: >
         For fk: name of the related schema (PascalCase, e.g., Queue). Required

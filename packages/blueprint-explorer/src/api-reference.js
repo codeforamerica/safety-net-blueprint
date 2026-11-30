@@ -14,23 +14,24 @@
  */
 
 import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'fs';
-import { resolve, dirname, basename, relative, join } from 'path';
+import { resolve, dirname, relative, join } from 'path';
 import { fileURLToPath } from 'url';
 import $RefParser from '@apidevtools/json-schema-ref-parser';
 import { COLORS, FONT } from './lib/theme.js';
-import { METHOD_STYLE, esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, nextEid, expandHidden, expandChip, headerMetaSubtitle, fieldNameLink, dataDictFieldHref, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
+import { esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, expandChip, headerMetaSubtitle, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
-import { twoColumnPage, singleColumnPage } from './lib/layout.js';
-import { resolvedSourcePairs } from './lib/paths.js';
+import { twoColumnPage } from './lib/layout.js';
+import { specSourcePairs, specDirOption } from './lib/paths.js';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { loadConfig } from './lib/config.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, MOUNT_SEND_PANELS } from './lib/operation-page.js';
 import { toursIn } from './try-it/build.js';
+import { scriptFlags } from './lib/flags.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
 /**
- * @param {{ contentDir: string, resolvedDir: string }} opts
+ * @param {{ contentDir: string, specDir: string }} opts
  */
 /**
  * Follow an external `$defs` ref to the schema it names.
@@ -59,8 +60,9 @@ function resolveDefRef(ref, fileMap) {
   return node ?? null;
 }
 
-export async function build({ contentDir, resolvedDir }) {
-const docs = discover(resolvedDir).map(load);
+export async function build({ contentDir, specDir, resolvedDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
+const docs = discover(specDir).map(load);
 
 // The scenarios that show how each API works, by its file name, for its page
 // to link to: each API a scenario lists in sourceDescriptions, except one it
@@ -153,7 +155,7 @@ try {
       }
     }
   }
-} catch { /* resolvedDir missing or unreadable — silently skip */ }
+} catch { /* specDir missing or unreadable — silently skip */ }
 
 // ── Enum display ──────────────────────────────────────────────────────────
 
@@ -565,7 +567,7 @@ function localRef(obj) {
 
 /** Extract the parameter name from a $ref pointing to a named parameter, or null.
  *  Handles both internal (#/components/parameters/Name) and external file refs
- *  (./components/parameters.yaml#/Name) since the resolved spec uses both. */
+ *  (./components/parameters.yaml#/Name) since the built spec uses both. */
 function localParamRef(rawParam) {
   const ref = rawParam?.['$ref'];
   if (typeof ref !== 'string') return null;
@@ -875,7 +877,7 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
   const dataDictFile = resolve(contentDir, 'data-dictionaries', `${dictSlug}.html`);
   const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${dictSlug}.html` : null;
   const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${dictSlug}-field-inventory.yaml`));
-  const metaSubtitle = headerMetaSubtitle(slug, resolvedSourcePairs(slug, resolvedDir, { include: SOURCE_SUFFIXES }, repo));
+  const metaSubtitle = headerMetaSubtitle(slug, specSourcePairs(slug, specDir, { include: SOURCE_SUFFIXES }, repo));
 
   const info       = spec.info ?? {};
   const paths      = spec.paths ?? {};
@@ -1181,14 +1183,6 @@ console.log(`  Written: index.html`);
 
 // CLI entry point
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const contentArg  = process.argv.find(a => a.startsWith('--content='));
-  const resolvedArg = process.argv.find(a => a.startsWith('--resolved='));
-  if (!contentArg) {
-    console.error('Usage: node api-reference.js --content=<path> [--resolved=<path>]');
-    process.exit(1);
-  }
-  build({
-    contentDir:  resolve(process.cwd(), contentArg.slice('--content='.length)),
-    resolvedDir: resolvedArg ? resolve(process.cwd(), resolvedArg.slice('--resolved='.length)) : null,
-  }).catch(e => { console.error(e); process.exit(1); });
+  const flags = scriptFlags('Usage: node api-reference.js --content=<path> [--spec=<path>]', { required: ['content'] });
+  build({ contentDir: flags.content, specDir: flags.spec }).catch(e => { console.error(e); process.exit(1); });
 }

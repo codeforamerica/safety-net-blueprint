@@ -1,4 +1,4 @@
-# What the transcription session adapter's streaming part sends: the
+# What the transcription session adapter sends: the
 # session's events it publishes to report what it did, once the session has
 # started it (communication-transcription-sessions-adapter-openapi.yaml,
 # startStream). The events are the session's, declared in its state machine

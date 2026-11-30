@@ -9,7 +9,7 @@ import assert from 'node:assert';
 import { createStubs } from '../../src/mock-stub-engine.js';
 
 // Event types are short-form (no org prefix) in the current design.
-// The x-event-type-prefix overlay config adds prefixes at resolve time for state deployments.
+// The x-event-type-prefix overlay config adds prefixes at build time for state deployments.
 
 function makeStub(on, response, match) {
   return match ? { on, match, response } : { on, response };

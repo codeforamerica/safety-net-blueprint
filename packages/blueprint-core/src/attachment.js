@@ -6,7 +6,7 @@
  *
  * Internal to core. Resolve's generators use it to choose the document they
  * patch, and `extract` reports it to consumers, so what the mock serves and
- * what resolve documents come from one decision.
+ * what the build documents come from one decision.
  *
  * A domain can span several OpenAPI documents — `eligibility-openapi.yaml`
  * beside `eligibility-adapter-openapi.yaml`, a framework file beside a set's

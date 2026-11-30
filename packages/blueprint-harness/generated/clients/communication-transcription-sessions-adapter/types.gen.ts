@@ -31,7 +31,7 @@ export type StreamRequest = {
     /**
      * The transcription service, an entry of the transcription-services registry.
      */
-    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
      * The service's model, from the transcript.
      */
@@ -78,7 +78,7 @@ export type StreamResponse = {
 };
 
 /**
- * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the streaming part streams with.
+ * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the adapter streams with.
  *
  */
 export type CredentialsRequest = {
@@ -96,7 +96,7 @@ export type CredentialsRequest = {
     /**
      * The transcription service, an entry of the transcription-services registry.
      */
-    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
      * The service's model, for a service that fixes it when issuing the credential.
      */
@@ -127,13 +127,13 @@ export type CredentialsRequest = {
         channelCount: number;
     };
     /**
-     * The protocols the streaming part can connect over. The adapter answers with one of them.
+     * The protocols the adapter can connect over. The adapter answers with one of them.
      */
     protocols: Array<'websocket' | 'webrtc'>;
 };
 
 /**
- * Where and how the streaming part connects, with metadata echoed back.
+ * Where and how the adapter connects, with metadata echoed back.
  */
 export type CredentialsResponse = {
     /**
@@ -150,7 +150,7 @@ export type CredentialsResponse = {
     /**
      * The transcription service, as the transcript's profile names it.
      */
-    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
      * How the software connects to the service.
      */
@@ -245,7 +245,7 @@ export type StreamConnectionFields = {
     /**
      * The transcription service, as the transcript's profile names it.
      */
-    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
      * How the software connects to the service.
      */
@@ -305,7 +305,7 @@ export type StreamRequestWritable = {
     /**
      * The transcription service, an entry of the transcription-services registry.
      */
-    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+    provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
      * The service's model, from the transcript.
      */
@@ -354,7 +354,7 @@ export type StartStreamData = {
         /**
          * The transcription service, an entry of the transcription-services registry.
          */
-        provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+        provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
          * The service's model, from the transcript.
          */
@@ -635,7 +635,7 @@ export type StopStreamResponse = StopStreamResponses[keyof StopStreamResponses];
 
 export type RequestCredentialsData = {
     /**
-     * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the streaming part streams with.
+     * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the adapter streams with.
      *
      */
     body: {
@@ -653,7 +653,7 @@ export type RequestCredentialsData = {
         /**
          * The transcription service, an entry of the transcription-services registry.
          */
-        provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+        provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
          * The service's model, for a service that fixes it when issuing the credential.
          */
@@ -684,7 +684,7 @@ export type RequestCredentialsData = {
             channelCount: number;
         };
         /**
-         * The protocols the streaming part can connect over. The adapter answers with one of them.
+         * The protocols the adapter can connect over. The adapter answers with one of them.
          */
         protocols: Array<'websocket' | 'webrtc'>;
     };
@@ -777,7 +777,7 @@ export type RequestCredentialsError = RequestCredentialsErrors[keyof RequestCred
 
 export type RequestCredentialsResponses = {
     /**
-     * Where and how the streaming part connects, with metadata echoed back.
+     * Where and how the adapter connects, with metadata echoed back.
      */
     200: {
         /**
@@ -794,7 +794,7 @@ export type RequestCredentialsResponses = {
         /**
          * The transcription service, as the transcript's profile names it.
          */
-        provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'whisper';
+        provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
          * How the software connects to the service.
          */

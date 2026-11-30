@@ -14,10 +14,10 @@ The steps below cover the Safety Net Contracts path. See [Using the framework wi
 | Package | Description | CLIs |
 |---|---|---|
 | `@codeforamerica/blueprint-safety-net-contracts` | Base OpenAPI specs, state machines, overlays, and annotations | — |
-| `@codeforamerica/blueprint-cli` | Overlay resolution, validation, and artifact generation | `blueprint-resolve`, `blueprint-validate`, `blueprint-generate-ts-clients`, `blueprint-generate-postman-collection`, `blueprint-export-schemas` |
+| `@codeforamerica/blueprint-cli` | Overlay resolution, release, validation, and artifact generation | `blueprint-build`, `blueprint-release`, `blueprint-validate`, `blueprint-generate-ts-clients`, `blueprint-generate-postman-collection`, `blueprint-export-schemas` |
 | `@codeforamerica/blueprint-mock-server` | Mock API server for development | `blueprint-mock` |
 
-Install these packages as dependencies and point the CLIs at your resolved specs.
+Install these packages as dependencies and point the CLIs at your build and its releases.
 
 ## Initial setup
 
@@ -39,17 +39,20 @@ npm install @codeforamerica/blueprint-safety-net-contracts @codeforamerica/bluep
 
 ```
 <your-repo>/
-  overlays/           # Overlay files (organized however you like)
-  resolved/           # Generated output (gitignored)
-  .env                # Environment-specific values (gitignored)
+  overlays/           # Your overlays, for every environment (organized however you like)
+  environments/       # Each environment's release settings
+    production.yaml   # How its callers sign in, where that differs from the build
+    production.env    # Its values for the ${VAR}s, as NAME=value lines
+  build/              # The build (gitignored)
+  released/           # Each environment's release (gitignored)
   package.json
 ```
 
-Add `resolved/` and `.env` to `.gitignore`:
+Add `build/` and `released/` to `.gitignore`:
 
 ```
-resolved/
-.env
+build/
+released/
 ```
 
 ### 4. Add npm scripts
@@ -57,12 +60,13 @@ resolved/
 ```json
 {
   "scripts": {
-    "resolve": "blueprint-resolve --spec=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src --overlay=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src/overlays --overlay=./overlays --out=./resolved",
-    "resolve:prod": "blueprint-resolve --spec=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src --overlay=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src/overlays --overlay=./overlays --out=./resolved --env-target=production --env-variables=.env",
-    "validate": "blueprint-validate --resolved=./resolved",
-    "mock:start": "blueprint-mock --spec=./resolved",
-    "explorer": "blueprint-build-explorer --spec=./resolved --out=./explorer",
-    "build": "npm run resolve && npm run validate"
+    "build": "blueprint-build --spec=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src --overlay=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src/overlays --overlay=./overlays --out=./build",
+    "release:local": "blueprint-release --spec=./build --out=./released/local",
+    "release:prod": "blueprint-release --spec=./build --env-overlay=./environments/production.yaml --env-variables=./environments/production.env --out=./released/production",
+    "validate": "blueprint-validate --spec=./released/local",
+    "mock:start": "blueprint-mock --spec=./released/local",
+    "explorer": "blueprint-build-explorer --spec=./build --out=./explorer",
+    "verify": "npm run build && npm run release:local && npm run validate"
   }
 }
 ```
@@ -95,7 +99,7 @@ The safety-net overlays in the base repo (`packages/safety-net-contracts/src/ove
 
 ## CI pipeline
 
-A typical CI pipeline resolves overlays, validates, and generates artifacts:
+A typical CI pipeline builds the contracts, releases them, validates, and generates artifacts:
 
 ```yaml
 # Example GitHub Actions workflow
@@ -114,15 +118,13 @@ jobs:
 
       - run: npm ci
 
-      # Resolve overlays with production environment
-      - name: Resolve specs
-        run: npm run resolve:prod
-        env:
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
-
-      # Validate resolved specs
-      - name: Validate
-        run: npm run validate
+      # Build once, then release the build for each environment
+      - name: Build, release locally and validate
+        run: npm run verify
+      # Fails if production's overlay changes more than how callers sign in,
+      # or a ${VAR} has no value. A deploy step takes released/production.
+      - name: Release for production
+        run: npm run release:prod
 
       # Start mock server and run tests
       - name: Integration tests
@@ -132,28 +134,28 @@ jobs:
           npm test
 ```
 
-See [Resolve Pipeline Architecture](../architecture/resolve-pipeline.md) for how environment filtering and placeholder substitution work.
+The mock runs the local release, with no overlay and no values; production's release takes its overlay and its env file. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
 
 ## Building the Explorer
 
-The Explorer generates visual and reference documentation from your resolved specs — state machine docs, event catalog, API reference, data dictionaries, and more. Run it after resolving your overlays:
+The Explorer generates visual and reference documentation from your build — state machine docs, event catalog, API reference, data dictionaries, and more. Run it after building:
 
 ```bash
 node packages/explorer/build.js \
-  --resolved=./resolved
+  --spec=./build
 ```
 
-- `--resolved` — path to your resolved specs (output of `npm run resolve`). If omitted and the default location is empty, the build resolves automatically using the base contracts.
+- `--spec` — path to your build (output of `npm run build`).
 
 Build individual tools with `--only`:
 
 ```bash
-node packages/explorer/build.js --only=api-reference --resolved=./resolved
-node packages/explorer/build.js --only=state-machine-docs --resolved=./resolved
-node packages/explorer/build.js --only=event-catalog --resolved=./resolved
+node packages/explorer/build.js --only=api-reference --spec=./build
+node packages/explorer/build.js --only=state-machine-docs --spec=./build
+node packages/explorer/build.js --only=event-catalog --spec=./build
 ```
 
-The output is a set of static HTML files that can be published as a documentation site alongside your resolved specs.
+The output is a set of static HTML files that can be published as a documentation site alongside your contracts.
 
 ## Updating base specs
 
@@ -161,18 +163,18 @@ When a new version of `@codeforamerica/blueprint-safety-net-contracts` is releas
 
 1. **Review the changelog** for breaking changes to schemas or file structure
 2. **Update the dependency**: `npm install @codeforamerica/blueprint-safety-net-contracts@<new-version>`
-3. **Run resolve**: `npm run resolve` — overlay actions that target paths that no longer exist will produce warnings
+3. **Build**: `npm run build` — overlay actions that target paths that no longer exist will produce warnings
 4. **Fix stale overlay targets**: update JSONPath expressions to match the new schema structure
-5. **Validate**: `npm run validate` — confirm the resolved output is valid
+5. **Validate**: `npm run validate` — confirm the local release is valid
 6. **Run tests**: verify your integration tests still pass
 
 Pinning to exact versions (not ranges) gives you control over when to adopt changes.
 
 ## Security considerations
 
-- **Keep `.env` out of version control** — add it to `.gitignore`
-- **Keep `resolved/` out of version control** — it's generated output and may contain substituted secrets
-- **Use CI environment variables** for production secrets (API keys, auth issuer URLs) rather than committing them to `.env` files
+- **Never put a secret in a contract** — not in an overlay, and not in an env file. Everything released is published: the explorer shows it, and clients are generated from it. A secret belongs to the running service's own configuration.
+- **Keep `build/` and `released/` out of version control** — they're generated output
+- **Set deployment-specific values in CI** (an API's address, an identity provider's address) with CI variables, which override the env file's values for the names it declares
 - **Review overlay changes** — overlays can modify auth schemas, security schemes, and server URLs. Treat overlay changes with the same scrutiny as code changes.
 
 ## Contributing back

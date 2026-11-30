@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { callerReader, identify, callerOf } from '../../src/auth-context.js';
 import { readFileSync } from 'node:fs';
 import { createMockServer } from '../../src/server.js';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
 const token = (claims) => `${btoa(JSON.stringify({ alg: 'none' }))}.${btoa(JSON.stringify(claims)).replace(/=+$/, '')}.`;
 const request = (headers) => new Request('http://localhost/x', { headers });
@@ -55,7 +56,7 @@ describe('a published event says who published it', () => {
   }))).json();
 
   test('from the caller, whatever the envelope claims; unauthenticated when nobody is identified', async () => {
-    const harness = JSON.parse(readFileSync(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url), 'utf8'));
+    const harness = JSON.parse(readFileSync(contractsArtifact, 'utf8'));
     const log = console.log; const warn = console.warn; console.log = () => {}; console.warn = () => {};
     let mock;
     try { mock = await createMockServer({ contracts: harness }); } finally { console.log = log; console.warn = warn; }

@@ -252,7 +252,7 @@ $defs:
       Places the ruleset's POST endpoint. The full path is the file-level domain
       followed by `path` — /intake/applications/evaluate-interview-flags. The request and
       response schemas are derived from the ruleset's inputs and outputs, and
-      the endpoints are documented in an OpenAPI document resolve generates
+      the endpoints are documented in an OpenAPI document the build generates
       beside the rules file.
     required:
       - path

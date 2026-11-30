@@ -26,10 +26,10 @@ machines:
         description: The conversation is on the record; lines are accepted.
       - id: paused
         slaClock: stopped
-        description: The conversation is off the record — an applicant asked, say. Nothing said now is stored.
+        description: The conversation is off the record. Nothing said now is kept.
       - id: closed
         slaClock: stopped
-        description: The transcript has ended. Terminal.
+        description: The transcript has ended, and can't be reopened.
     initialState: recording
     context:
       - profile:

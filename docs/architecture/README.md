@@ -12,12 +12,12 @@ For the design philosophies that shape every decision here, start with [Architec
 |----------|---------------|
 | [Contract-Driven Architecture](contract-driven-architecture.md) | The foundational model: how contracts enable vendor portability at both the API and behavior layers |
 | [API Architecture](api-architecture.md) | API organization, REST vs. RPC, operational concerns, and quality attributes |
-| [Resolve Pipeline](resolve-pipeline.md) | How base specs and state overlays are merged into deployment-ready artifacts |
+| [Build and Release](build-and-release.md) | How base specs and state overlays are merged into deployment-ready artifacts |
 | [Rules Contracts](rules-contracts.md) | Dependency graph rules: partial evaluation, what it enables, invocation modes, and design decisions |
 | [Architecture Patterns](architecture-patterns.md) | The specific software patterns used to realize the design philosophies |
 | [Inter-Domain Communication](inter-domain-communication.md) | How domains communicate without direct coupling |
 | [X-Extensions](x-extensions.md) | Blueprint-specific OpenAPI extensions (`x-domain`, `x-relationship`, etc.) |
-| [Contracts Pipeline](contracts-pipeline.md) | The full contracts build pipeline: validation, lint, resolve, and artifact generation |
+| [Contracts Pipeline](contracts-pipeline.md) | The full contracts build pipeline: build, validation, lint, and artifact generation |
 | [Ideas](ideas.md) | Possibilities for the mock server and the explorer that nobody is working on yet |
 
 ## Domain docs

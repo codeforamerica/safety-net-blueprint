@@ -1,13 +1,10 @@
 /**
- * What happened: the events something set off, as the mock logged them.
- *
- * An API reference page shows it under a call it sent (send-panel.js). Each
- * event names its subscribers, the state machines subscribed to it, linked to
- * that machine's subscription row; then the timers asked for that haven't
- * fired.
+ * What happened: the events something set off, as the mock logged them, for
+ * Activity (control-panel.js). Each event names its subscribers, each opening
+ * to the logic it ran (what-ran.js).
  */
 
-import { subscriptionAnchor, titleCase } from '../lib/html.js';
+import { whatRanFor } from './what-ran.js';
 
 const el = (tag, text = '', className = '') => {
   const node = document.createElement(tag);
@@ -32,46 +29,30 @@ export const HAPPENED_STYLE = `
   .happened .happened-heading { font: 700 11px system-ui, sans-serif; color: #666; margin-top: 8px; }
   .happened .happened-none, .happened .happened-note { font: 12px system-ui, sans-serif; color: #666; margin-top: 4px; }
   .happened .happened-note a, .happened a.happened-type { color: #5650BE; }
-  .happened .happened-waiting { display: flex; align-items: baseline; gap: 4px; }
-  .happened .happened-fire { margin-left: auto; font: 600 11px system-ui, sans-serif; padding: 1px 10px; border-radius: 3px; border: 1px solid #2B1A78; background: #fff; color: #2B1A78; cursor: pointer; flex: none; white-space: nowrap; }
-  /* With Fire: the event and Fire on one line, when it fires on the next. */
-  .happened .happened-firable { flex-wrap: wrap; margin-bottom: 6px; }
-  .happened .happened-firable > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .happened .happened-firable > .happened-subject { order: 1; flex-basis: 100%; white-space: normal; }
-  .happened .happened-fire:disabled { opacity: .5; cursor: default; }
 `;
-
-/** A timer's wait as written: an ISO 8601 duration (PT72H), or an amount and a unit. */
-const durationText = (value) => (value && typeof value === 'object' ? `${value.amount} ${value.unit}` : String(value));
 
 /** Whether an event type is a timer request, behind any bus namespace. */
 const isTimerRequest = (type) => type === 'platform.timer.requested' || type.endsWith('.platform.timer.requested');
 
 /**
  * Where events lead, from the contract set: the subscribers to each type —
- * the state machines subscribed to it, or for a timer request or
- * cancellation, the timer service.
+ * the state machines subscribed to it, each with the logic it ran, or for a
+ * timer request or cancellation, the timer service — and what each request
+ * ran.
  *
  * @param {object[]} docs - From `extract(contracts, 'docs')`
- * @param {string} scope - The mock's folder; the explorer's pages are beside it
+ * @param {{ scope: string, routes: Map<string, object> }} where - The mock's folder, which the
+ *   explorer's pages are beside, and the mock's routes
  */
-export function trailFor(docs, scope) {
-  const subscribers = new Map();
-  for (const doc of docs) {
-    const domain = doc.content?.domain;
-    for (const machine of Array.isArray(doc.content?.machines) ? doc.content.machines : []) {
-      for (const sub of machine.on ?? []) {
-        if (!subscribers.has(sub.type)) subscribers.set(sub.type, []);
-        subscribers.get(sub.type).push({
-          label: `${titleCase(domain)} › ${machine.object}`,
-          href: `${new URL(`../state-machine-docs/${domain}.html`, scope).href}#${subscriptionAnchor(machine.object, sub.type)}`,
-        });
-      }
-    }
-  }
+export function trailFor(docs, { scope, routes }) {
+  const ran = whatRanFor(docs, { scope, routes });
   const timerService = [{ label: 'the timer service' }];
   return {
-    subscribersOf: (type) => subscribers.get(type) ?? (/(^|\.)platform\.timer\.(requested|cancelled)$/.test(type) ? timerService : []),
+    subscribersOf: (type) => {
+      const machines = ran.forEvent(type);
+      return machines.length ? machines : (/(^|\.)platform\.timer\.(requested|cancelled)$/.test(type) ? timerService : []);
+    },
+    forRequest: (request) => ran.forRequest(request),
   };
 }
 
@@ -137,11 +118,11 @@ export const eventLines = (events, { trail, shown, newestFirst = false }) => {
     const subscribers = trail.subscribersOf(event.type);
     const listed = el('div', `Subscribers: ${subscribers.length ? '' : 'none'}`, 'happened-subscribers');
     listed.style.paddingLeft = `${depth * 16 + (depth ? 16 : 0)}px`;
+    // A state machine's subscription opens to the logic it ran.
     subscribers.forEach((subscriber, i) => {
+      if (subscriber.logic) { listed.append(subscriber.logic); return; }
       if (i) listed.append(', ');
-      listed.append(subscriber.href
-        ? Object.assign(el('a', subscriber.label), { href: subscriber.href })
-        : subscriber.label);
+      listed.append(subscriber.label);
     });
     lines.push(row, listed);
   };
@@ -176,47 +157,3 @@ export const waitingTimers = (events) => {
   return [...waiting.values()];
 };
 
-/**
- * A line for each waiting timer: what it will send and when.
- *
- * @param {object[]} requests - From waitingTimers
- * @param {{ fire?: (request: object) => void }} [options] - Given, each has a
- *   Fire button, which calls it
- * @returns {HTMLElement[]}
- */
-export const waitingLines = (requests, { fire } = {}) => requests.map((request) => {
-  const { callback, fireAfter, fireAt } = request.data ?? {};
-  const row = el('div', '', 'happened-event happened-waiting');
-  row.append(el('span', callback?.event ?? 'a timer'),
-    el('span', `  from the timer service, ${fireAt ? `at ${fireAt}` : fireAfter ? `after ${durationText(fireAfter)}` : 'later'}`, 'happened-subject'));
-  if (fire) {
-    const button = Object.assign(el('button', 'Fire', 'happened-fire'), { type: 'button' });
-    button.onclick = () => { button.disabled = true; fire(request); };
-    row.append(button);
-    row.classList.add('happened-firable');
-  }
-  return row;
-});
-
-/**
- * The events something set off, nested by cause, then the timers asked for
- * that haven't fired.
- *
- * @param {object[]} events - Oldest first
- * @param {{ trail: ReturnType<typeof trailFor>, shown?: string }} where - Where
- *   events lead, and the id of an event already shown in full above, as the
- *   response to publishing it
- * @returns {HTMLElement}
- */
-export const whatHappened = (events, { trail, shown }) => {
-  const box = el('div', '', 'happened');
-  box.append(el('div', 'What happened', 'happened-title'));
-  if (!events.length) {
-    box.append(el('div', 'No events were published.', 'happened-none'));
-    return box;
-  }
-  box.append(...eventLines(events, { trail, shown }));
-  const waiting = waitingTimers(events);
-  if (waiting.length) box.append(el('div', 'Waiting', 'happened-heading'), ...waitingLines(waiting));
-  return box;
-};

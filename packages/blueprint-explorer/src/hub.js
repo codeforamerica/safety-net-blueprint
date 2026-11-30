@@ -25,6 +25,7 @@ import { addSiteScript } from './lib/site-script.js';
 import { addSiteRouting } from './lib/site-routing.js';
 import { buildSitePages } from './lib/site-pages.js';
 import { inlineMd } from './lib/markdown.js';
+import { scriptFlags } from './lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -665,14 +666,12 @@ addSiteRouting(contentDir);
 
 // CLI entry point
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const contentArg  = process.argv.slice(2).find(a => a.startsWith('--content='));
-  const authoredArg = process.argv.slice(2).find(a => a.startsWith('--authored='));
-  if (!contentArg) {
-    console.error('Usage: node hub.js --content=<path> [--authored=<source-dir>]');
-    process.exit(1);
-  }
+  const flags = scriptFlags('Usage: node hub.js --content=<path> [--authored=<source-dir>]', {
+    options: { authored: { type: 'string' } },
+    required: ['content'],
+  });
   build({
-    contentDir:  resolve(process.cwd(), contentArg.slice('--content='.length)),
-    authoredDir: authoredArg ? resolve(process.cwd(), authoredArg.slice('--authored='.length)) : undefined,
+    contentDir: flags.content,
+    authoredDir: flags.authored ? resolve(process.cwd(), flags.authored) : undefined,
   });
 }

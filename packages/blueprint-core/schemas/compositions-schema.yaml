@@ -1,6 +1,6 @@
 # JSON Schema for Domain Composition YAML files ({domain}-compositions.yaml).
 # Validates structural correctness. Cross-artifact semantic checks
-# (e.g., bind fields matching resource schemas) are performed by the resolve pipeline.
+# (e.g., bind fields matching resource schemas) are performed by the build pipeline.
 #
 # Example usage:
 #
@@ -479,7 +479,7 @@ $defs:
     description: >
       Composition-owned state resource. The framework creates, persists, and exposes
       this as a first-class resource with generated GET/PUT/PATCH endpoints.
-      Schema defines the client-writable fields inline; the resolve pipeline generates
+      Schema defines the client-writable fields inline; the build pipeline generates
       the writable and read-only OpenAPI schemas from this definition.
     required:
       - schema

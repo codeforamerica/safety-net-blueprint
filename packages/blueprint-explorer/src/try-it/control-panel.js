@@ -4,10 +4,10 @@
  *
  * The Try it switch in the page's header turns it on and off
  * (lib/control-panel.js), as a browser's developer tools open beside a page.
- * It holds the activity log: each request Try it sent and the events it set
- * off, the latest first (activity.js), with the timers waiting pinned at the
- * top, each with Fire. Clear empties the log; a reload also puts back the
- * sample records (lib/control-panel.js).
+ * It holds the activity log: each request sent and the events it set
+ * off, the latest first (activity.js). It's a record of what happened, with
+ * nothing in it to do but read it, filter it and Clear it, which empties
+ * the log; a reload also puts back the sample records (lib/control-panel.js).
  *
  * On an API reference page, Try it also puts the environment picker, when
  * the site has more than one environment, and sign-in in the page's header,
@@ -23,9 +23,9 @@ import { environments, chosenEnvironment, chooseEnvironment } from './environmen
 import { signedIn, signOut, signInFromHeader, canSignIn } from './sign-in.js';
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { startMock } from './start-mock.js';
-import { trailFor, eventLines, followedFrom, waitingLines, waitingTimers, HAPPENED_STYLE } from './event-trail.js';
+import { trailFor, eventLines, followedFrom, HAPPENED_STYLE } from './event-trail.js';
 import { activityOf, clearActivity } from './activity.js';
-import { chosenServer } from './routing.js';
+import { WHAT_RAN_STYLE } from './what-ran.js';
 
 const ORIGIN = 'http://mock.invalid';
 
@@ -75,8 +75,6 @@ const STYLE = `
     padding: 12px 16px; background: #2B1A78; color: #fff; font-weight: 700; }
   #mock-panel .mp-close { background: none; border: 0; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
   #mock-panel .mp-body { padding: 16px; }
-  #mock-panel .mp-waiting { border: 1px solid #fde68a; background: #fffbeb; border-radius: 6px; padding: 6px 10px; margin: 0 0 .6rem; }
-  #mock-panel .mp-waiting .mp-note { font: 12px system-ui, sans-serif; margin-top: 4px; }
   #mock-panel .mp-about { margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid #e2e2e2; }
   #mock-panel .mp-about > summary { cursor: pointer; font-weight: 700; font-size: .95rem; }
   #mock-panel .mp-about > .mp-lede { margin-top: .5rem; }
@@ -194,40 +192,12 @@ const send = (running, method, path, body) => running.mock().fetch(new Request(O
 
 const json = async (response) => (response.ok ? response.json() : null);
 
-/** Keep for the next page what the panel changed, and let the page show it. */
-const keep = async (running) => {
-  await running.keep();
-  await running.changed?.();
-};
-
-/** The timers waiting, each with Fire, pinned at the top of the activity log while there are any. */
-function waitingSection(running, events) {
-  // With calls going to a server, its timers are its own: the page's are beside the point.
-  if (chosenServer(options)) return [];
-  const waiting = waitingTimers(events);
-  if (!waiting.length) return [];
-  const box = el('div', '', 'happened mp-waiting');
-  box.append(el('div', 'Timers waiting', 'happened-heading'));
-  // A stub matching this one timer fires it as soon as it is registered,
-  // standing in for the timer service (the mock's POST /mock/stubs/events).
-  box.append(...waitingLines(waiting, {
-    fire: async (request) => {
-      await send(running, 'POST', '/mock/stubs/events', { on: request.type, match: { 'data.timerId': request.data.timerId } });
-      await keep(running);
-      render();
-    },
-  }));
-  box.append(el('p', 'Fire sends a timer\'s callback now, instead of waiting until it\'s due.', 'mp-note'));
-  return [box];
-}
-
-/** The events published, the latest first, each under the one that caused it. */
 /** Which of the activity log's kinds it shows. */
 let shownKinds = 'all';
 const KINDS = [['all', 'All'], ['requests', 'Requests'], ['events', 'Events']];
 
-/** A request Try it sent, opening to its body and the response. */
-function requestLine(request) {
+/** A request sent, opening to its body, the response and what it ran. */
+function requestLine(request, trail) {
   const row = el('details', '', 'happened-event');
   row.dataset.request = request.time;
   const outcome = request.status === null ? `not sent: ${request.error ?? ''}` : `${request.status}${request.ms !== undefined ? ` · ${request.ms} ms` : ''}`;
@@ -236,6 +206,8 @@ function requestLine(request) {
   row.append(summary);
   if (request.body) row.append(el('div', 'Request', 'happened-heading'), el('pre', request.body, 'happened-body'));
   if (request.shown) row.append(el('div', 'Response', 'happened-heading'), el('pre', request.shown, 'happened-body'));
+  const ran = request.status === null ? null : trail.forRequest(request);
+  if (ran) row.append(ran);
   return row;
 }
 
@@ -246,7 +218,7 @@ function requestLine(request) {
  */
 function activitySection(running, events) {
   const docs = extract(options.contracts, 'docs');
-  const trail = trailFor(docs, options.scope);
+  const trail = trailFor(docs, { scope: options.scope, routes: running.mock().routes });
   const { requests, clearedAt } = activityOf(options);
   const since = clearedAt ? events.filter((event) => !event.time || event.time >= clearedAt) : events;
 
@@ -264,10 +236,10 @@ function activitySection(running, events) {
   if (shownKinds === 'events') {
     box.append(...eventLines(since, { trail, newestFirst: true }));
   } else {
-    // Each request's events, and what followed from them.
+    // Each request's events, by the trace it sent them with, and what followed from them.
     const claimed = new Set();
     const items = requests.map((request) => {
-      const own = since.filter((event) => (request.eventIds ?? []).includes(event.id));
+      const own = since.filter((event) => event.id === request.eventId || (request.traceparent && event.traceparent === request.traceparent));
       const all = [...own, ...followedFrom(own.map((event) => event.id), since).filter((event) => !own.includes(event))];
       for (const event of all) claimed.add(event.id);
       return { time: request.time, request, events: all };
@@ -287,7 +259,7 @@ function activitySection(running, events) {
         box.append(...eventLines(item.events, { trail }));
         continue;
       }
-      box.append(requestLine(item.request));
+      box.append(requestLine(item.request, trail));
       if (shownKinds === 'all' && item.events.length) {
         const under = el('div', '', 'happened-under');
         under.append(...eventLines(item.events, { trail }));
@@ -298,7 +270,7 @@ function activitySection(running, events) {
   const empty = !box.childElementCount;
   // Clear shows only when there's something to clear.
   if (!empty) bar.append(clear);
-  return [bar, ...waitingSection(running, events), empty ? el('p', 'No activity yet.', 'mp-none') : box];
+  return [bar, empty ? el('p', 'No activity yet.', 'mp-none') : box];
 }
 
 /** What the mock was built from, and the activity log. */
@@ -442,6 +414,40 @@ function drawWhere() {
   toggle.before(where);
 }
 
+const SWITCH_STYLE = `
+  #activity-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif; color: #fff;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
+  #activity-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; }
+  #activity-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+  #activity-switch[aria-checked="true"] .knob { background: #22c55e; }
+  #activity-switch[aria-checked="true"] .knob::after { left: 14px; }
+  html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }
+  @media (max-width: 1200px) { html[data-try-it="on"] body { padding-right: 0; padding-bottom: var(--mock-panel-height, 40vh); } }
+`;
+
+/**
+ * The Activity switch, in the page's breadcrumb bar, for a page that runs a
+ * mock of its own and sends to it itself: Scenarios.
+ * Like a browser's developer tools, it's off until asked for, and each visit
+ * starts with an empty log, since the page's mock starts over too.
+ *
+ * @param {{ contracts: object, version: string, scope: string, log: string }} given - As
+ *   for setTryIt, with the name the page's log is kept under (activity.js)
+ */
+export function activitySwitch(given) {
+  clearActivity(given);
+  document.head.append(Object.assign(el('style'), { textContent: SWITCH_STYLE }));
+  const toggle = Object.assign(el('button'), { id: 'activity-switch', type: 'button' });
+  toggle.setAttribute('role', 'switch');
+  toggle.setAttribute('aria-controls', 'mock-panel');
+  toggle.append('Activity', el('span', '', 'knob'));
+  const show = (on) => { document.documentElement.dataset.tryIt = on ? 'on' : 'off'; toggle.setAttribute('aria-checked', String(on)); };
+  toggle.onclick = () => { const on = toggle.getAttribute('aria-checked') !== 'true'; show(on); setTryIt(on, given); };
+  addEventListener('try-it', (event) => show(event.detail.on));
+  document.querySelector('.page-crumbs')?.append(toggle);
+  show(false);
+}
+
 /**
  * Turn Try it on, docking the panel beside the page, or off. The first time
  * on a page that runs no mock of its own, it starts one.
@@ -453,7 +459,7 @@ function drawWhere() {
 export async function setTryIt(on, given) {
   options ??= given;
   if (!panel) {
-    document.head.append(Object.assign(el('style'), { textContent: STYLE + HAPPENED_STYLE }));
+    document.head.append(Object.assign(el('style'), { textContent: STYLE + HAPPENED_STYLE + WHAT_RAN_STYLE }));
     panel = el('aside');
     panel.id = 'mock-panel';
     panel.setAttribute('aria-label', 'Mock server');

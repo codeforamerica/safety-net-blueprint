@@ -603,7 +603,7 @@ components:
               description: The uploaded document evidencing household income, if one is attached.
               # Expanded across domains, and only on the way out: somebody
               # reading an application wants to see what was filed with it,
-              # not a link to go and fetch. Resolve adds the record as
+              # not a link to go and fetch. The build adds the record as
               # `proofOfIncomeDocument`, beside the id.
               x-relationship:
                 type: fk
@@ -645,7 +645,7 @@ components:
             status:
               type: string
               readOnly: true
-              # x-enum-source — populated at resolve time from intake-state-machine.yaml states.
+              # x-enum-source — populated at build time from intake-state-machine.yaml states.
               x-enum-source: "states[].id"
               description: Current lifecycle status of the application.
             submittedAt:
@@ -661,7 +661,7 @@ components:
             slaTypeCode:
               type: string
               readOnly: true
-              # x-enum-source — populated at resolve time from intake-sla-types.yaml.
+              # x-enum-source — populated at build time from intake-sla-types.yaml.
               x-enum-source: "slaTypes[].id"
               description: SLA type governing the processing deadline for this application.
             slaInfo:
@@ -1042,7 +1042,7 @@ components:
               description: The application this member belongs to.
               # Expanded, not linked: a household member is read by somebody
               # looking at the application it belongs to, so the application
-              # comes with it. Resolve renames this field to `application`
+              # comes with it. The build renames this field to `application`
               # and the server inlines the record at read time, which is one
               # request where a link would be two.
               x-relationship:

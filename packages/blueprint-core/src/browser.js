@@ -4,9 +4,8 @@
  *   extract(docs, type)      read out a fact the documents already state
  *   extract(artifact, 'docs') rebuild a contract set from a bundled artifact
  *   generate(docs, type)     derive an artifact from them
- *   applyEnvironment(docs, environment)  apply one environment to a set
- *                            resolved without it, as the explorer does when a
- *                            reader picks one
+ *   release(docs, environment)  release a build for one environment, as the
+ *                            explorer does when a reader picks one
  *
  * `extract(artifact, 'docs')` is how a page gets documents at all: the caller
  * fetches and parses the file, this turns that data back into the same `Doc`
@@ -28,7 +27,7 @@
  *
  * `discover` and `load` are missing because they read the contract set, and a
  * page has no directory to read — `blueprint-bundle-contracts` does that work
- * ahead of time and ships the result. `validate` and `resolve` are missing for
+ * ahead of time and ships the result. `validate` and `build` are missing for
  * a different reason: they read resources this package ships (the schemas to
  * validate against, overlay documents) rather than anything the caller
  * supplies. Those could become portable by bundling those resources the same
@@ -41,4 +40,4 @@
 export { extract } from './extract.js';
 export { generate } from './generate.js';
 export { validateRouting } from './routing.js';
-export { applyEnvironment } from './resolve/apply-environment.js';
+export { release } from './release/release.js';

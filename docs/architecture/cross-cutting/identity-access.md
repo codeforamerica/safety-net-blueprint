@@ -281,13 +281,13 @@ in `X-Caller-Roles`, which identifies a caller without verifying them, as the mo
 state replaces it with an overlay, for example with OpenID Connect pointing at its identity
 provider.
 
-Resolve adds the requirement to every domain API: a top-level `security` listing each shared
+Release adds the requirement to every domain API: a top-level `security` listing each shared
 scheme as an alternative, and a `$ref` to each in `components.securitySchemes`. Don't write
 top-level `security` in a domain API yourself; validation reports it as an error
 (`top-level-security`). An operation that needs something different declares its own
 `security`: `[]` for a public operation, or its own scheme, like the `/token/claims/{sub}` API
 key. An operation of an adapter's API that needs the caller signed in, such as the
-transcription session adapter's `requestCredentials`, names `callerId`, and resolve replaces
+transcription session adapter's `requestCredentials`, names `callerId`, and release replaces
 it with the environment's schemes. Events from outside the server need nothing more: they
 arrive through `publishEvent`, an OpenAPI operation that already requires sign-in. AsyncAPI
 documents carry no security, since AsyncAPI's describes connecting to a broker and its scheme
@@ -312,22 +312,25 @@ Guards read these as `$caller.id`, `$caller.roles` and so on, whatever the schem
 
 ### Per environment
 
-How callers sign in can differ between environments, for example none locally and OpenID
-Connect in production. This follows the Twelve-Factor App's build, release, run
-(https://12factor.net/build-release-run): values that differ, like the identity provider's
-address, go in each environment's `.env` file as `${VAR}`s; a scheme of a different kind goes in
-that environment's own overlay, as Helm takes a values file per environment and Kustomize an
-overlay per environment:
+How callers sign in is set by the set's own overlays, at build, and can differ between
+environments: for example the `X-Caller-Id` header in a sandbox and OpenID Connect in production.
+An environment where it differs has an overlay that changes `base/components/security-schemes.yaml`,
+and nothing else, applied at release, as Kustomize applies an overlay per environment, following
+the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). A value that
+differs, such as the provider's address, is a `${VAR}` the environment's env file fills in. A
+secret, such as a client secret, is never written in a contract, an overlay or an env file: what
+runs the contracts reads it from its own environment.
 
 ```bash
-blueprint-resolve --spec=contracts --overlay=contracts/overlays \
-  --env-variables=environments/production.env \
-  --env-overlay=environments/production.overlay.yaml --out=resolved
+blueprint-build --spec=contracts --overlay=contracts/overlays --out=build
+blueprint-release --spec=build --out=released \
+  --env-overlay=environments/production.yaml --env-variables=environments/production.env
 ```
 
-Resolve applies the environment last, then requires the schemes it leaves on every domain API.
-`blueprint-resolve --build` stops before the environment, keeping the `${VAR}`s, so the
-explorer can apply each environment itself.
+The build builds once, for every environment, and requires no sign-in on any API. Release applies
+the environment's overlay, fills in its values, then makes every domain API require the schemes
+the release has. The explorer releases the build for each environment itself. See
+[Release](../build-and-release.md#7-release).
 
 ## Customization
 
@@ -364,7 +367,7 @@ States can override the following via overlay:
 | 1 | [OAuth scope granularity](#decision-1-oauth-scope-granularity) | Coarse per-domain scopes at IdP; fine-grained enforcement via JWT `permissions` claims |
 | 2 | [Service-to-service authentication](#decision-2-service-to-service-authentication) | Client Credentials grant; service account `userId` in JWT |
 | 3 | [Event actor provenance](#decision-3-event-actor-provenance) | CloudEvents Auth Context extension (`authid` + `authtype`); required for FTI events |
-| 4 | [API security declarations](#decision-4-api-security-declarations) | Shared schemes in components, chosen per state and environment; resolve requires them on every domain API |
+| 4 | [API security declarations](#decision-4-api-security-declarations) | Shared schemes in components, chosen per state and environment; the build requires them on every domain API |
 
 ---
 
@@ -488,12 +491,12 @@ domain API specs.
 - **(B)** Security scheme declared independently in each domain spec (no shared component)
 - **(C)** Global security in a shared base spec that all domain specs reference
 - **(D)** ✓ Shared schemes in `components/security-schemes.yaml`, which a state and each
-  environment change with overlays; resolve adds `security` and the `$ref`s to every domain
-  spec, as it adds the endpoints state machines generate. Operation-level `security` still
+  environment change with overlays; release adds `security` and the `$ref`s to every domain
+  spec, once, from the schemes the release has. Operation-level `security` still
   overrides it.
 
 **Decision:** D. A, written by hand, can't follow a state's or an environment's choice of
-scheme. D keeps one place to change, and the resolved specs, generated docs and clients all
+scheme. D keeps one place to change, and the built specs, generated docs and clients all
 show what a caller must send. The framework's default scheme is the `X-Caller-Id` header, which
 the mock already used, so nothing changes for a set that doesn't overlay it.
 
@@ -537,7 +540,7 @@ Status values: **Planned** = on the roadmap with a tracking issue; **Partial** =
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Security declarations on all domain API specs | All major platforms declare auth requirements per-spec | **Implemented** — resolve requires the shared schemes on every domain API, per environment |
+| Security declarations on all domain API specs | All major platforms declare auth requirements per-spec | **Implemented** — the build requires the shared schemes on every domain API, per environment |
 
 ## References
 

@@ -343,8 +343,8 @@
 <script src="../mock/contracts.js"></script>
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
-const { startMock, extract, generate, startScenario, operationIndex, controlOperations, awayFrom, inEnvironment } =
-  globalThis.BlueprintMock;
+const { startMock, extract, generate, startScenario, operationIndex, controlOperations, awayFrom, inEnvironment, asYaml, essential,
+  loggedFetch, hostMock, mockChanged, activitySwitch } = globalThis.BlueprintMock;
 
 // The site as the picked environment has it (environments.js), and where this
 // explorer keeps the mock's records between its pages: under the mock's own
@@ -353,7 +353,8 @@ const { startMock, extract, generate, startScenario, operationIndex, controlOper
 const site = inEnvironment({
   contracts: globalThis.BlueprintContracts, version: globalThis.BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
 }, { first: true });
-const records = { scope: site.scope, version: site.version };
+// Its Activity log is its own, apart from the API reference pages'.
+const records = { scope: site.scope, version: site.version, log: 'scenarios' };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text = '', className = '') => {
@@ -679,7 +680,13 @@ const derive = async ({ seed = true } = {}) => {
   docs = extract(set, 'docs');
   // A mock of the page's own, fresh each time: nothing from the API reference
   // pages' mock comes in, and nothing this one does goes back to them.
-  ({ mock } = await startMock({ contracts: set, ...records, seed, basePath, shared: false }));
+  const started = await startMock({ contracts: set, ...records, seed, basePath, shared: false });
+  ({ mock } = started);
+  // Activity shows this mock, and starts over with it.
+  hostMock({
+    mock: () => mock, restart: ({ seed: again }) => derive({ seed: again }), reroute: async () => {},
+    seeded: started.seeded, ms: started.ms, keep: async () => {},
+  });
 
   // The system is new, so nothing the walk did to the old one still holds:
   // the records it made are gone with the store that held them.
@@ -734,55 +741,6 @@ const GROUPS = [
   },
 ];
 
-
-/**
- * Print a contract node the way it was authored.
- *
- * The artifact is parsed data, so there is no original text to quote — this
- * renders the node back to YAML. Only the shapes contracts actually use are
- * handled, which is the whole point: it is here to show four lines of a state
- * machine, not to be a serializer.
- */
-const asYaml = (node, indent = 0) => {
-  const pad = '  '.repeat(indent);
-  if (node === null || node === undefined) return 'null';
-  if (Array.isArray(node)) {
-    if (node.every((v) => v === null || typeof v !== 'object')) return `[${node.join(', ')}]`;
-    return '\n' + node.map((v) => `${pad}- ${asYaml(v, indent + 1).replace(/^\n/, '').trimStart()}`).join('\n');
-  }
-  if (typeof node === 'object') {
-    const entries = Object.entries(node).filter(([, v]) => v !== undefined);
-    if (entries.length === 0) return '{}';
-    return '\n' + entries
-      .map(([k, v]) => {
-        const printed = asYaml(v, indent + 1);
-        return printed.startsWith('\n')
-          ? `${pad}${k}:${printed}`
-          : `${pad}${k}: ${printed}`;
-      })
-      .join('\n');
-  }
-  if (typeof node === 'string' && (node === '' || /[:#]/.test(node))) return JSON.stringify(node);
-  return String(node);
-};
-
-/**
- * Strip what the step does not talk about.
- *
- * Every contract node carries a `description`, and no step narrates one — the
- * step has its own prose for that, and the excerpt is there to show structure.
- * Leaving them in buries the two lines that matter under paragraphs nobody
- * reads at that moment.
- */
-const essential = (node) => {
-  if (Array.isArray(node)) return node.map(essential);
-  if (node === null || typeof node !== 'object') return node;
-  return Object.fromEntries(
-    Object.entries(node)
-      .filter(([key]) => key !== 'description')
-      .map(([key, value]) => [key, essential(value)])
-  );
-};
 
 /** The schema an operation answers with, dereferenced. */
 const responseSchema = (op) => {
@@ -1051,10 +1009,15 @@ const sectionIntroOf = (workflow) => {
 /** The run of the tour on this server, started at its first step. */
 const runnerFor = (doc) => {
   if (!tourRunner) {
-    const fetchHere = (request) => {
+    // Each step's request logged for Activity, but not the runner reading
+    // the events it waits for.
+    const fetchHere = loggedFetch((request) => {
       const { pathname, search } = new URL(request.url);
       return mock.fetch(new Request(new URL(basePath + pathname + search, location.origin), request));
-    };
+    }, records, {
+      logs: (request) => !(request.method === 'GET' && /\/platform\/events(\/|\?|$)/.test(new URL(request.url).pathname)),
+      logged: () => mockChanged(),
+    });
     // A branched scenario runs one branch's workflows, from where the run
     // started; another runs every workflow no step runs.
     const workflows = isBranched(doc) ? (tourScope ?? workflowsOf(doc).map((workflow) => workflow.workflowId)) : undefined;
@@ -2251,6 +2214,8 @@ const boot = async () => {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.has('tour')) tour = hash.get('tour');
 
+  // Activity, like a browser's developer tools: closed until asked for.
+  activitySwitch({ contracts, ...records });
   await derive({ seed: true });
   // After the first derive, never before: this renders, and there is
   // nothing to render until the server exists.

@@ -11,7 +11,7 @@ See also: [Contract-Driven Architecture](../architecture/contract-driven-archite
 | Package | What it provides |
 |---------|-----------------|
 | `@codeforamerica/blueprint-core` | Overlay resolution, OpenAPI validation, state machine engine, rules contract schema, annotations, compositions |
-| `@codeforamerica/blueprint-cli` | CLI scripts: scaffold APIs, validate specs, resolve overlays, generate clients, evaluate rulesets |
+| `@codeforamerica/blueprint-cli` | CLI scripts: scaffold APIs, validate specs, build and release, generate clients, evaluate rulesets |
 | `@codeforamerica/blueprint-mock-server` | Mock API server that auto-generates CRUD endpoints from OpenAPI specs and RPC endpoints from state machine YAML |
 | `@codeforamerica/blueprint-rules-engine` | CEL evaluator for compiled rule graphs — runs identically in Node.js and the browser |
 
@@ -98,7 +98,7 @@ This merges new paths, schemas, and an example into the existing spec.
 
 If your domain involves stateful objects — things with a lifecycle that transitions through defined states — add a state machine YAML alongside your OpenAPI spec.
 
-During resolve, RPC endpoints are generated from the state machine and merged into the resolved OpenAPI spec — `POST /permits/{permitId}/submit`, `POST /permits/{permitId}/approve`, etc. The mock server enforces valid state transitions and rejects invalid ones. No additional code needed.
+During the build, RPC endpoints are generated from the state machine and merged into the built OpenAPI spec — `POST /permits/{permitId}/submit`, `POST /permits/{permitId}/approve`, etc. The mock server enforces valid state transitions and rejects invalid ones. No additional code needed.
 
 See [Contract-Driven Architecture — State Machine](../architecture/contract-driven-architecture.md#state-machine) for the format and examples.
 
@@ -117,7 +117,7 @@ actions:
     append: [inspector, permit_clerk]
 ```
 
-Give the overlay to `blueprint-resolve` with `--overlay` (see [Resolving](#resolving)). Without it, validation reports each role a state machine names that `RoleType` doesn't have.
+Give the overlay to `blueprint-build` with `--overlay` (see [Building and releasing](#building-and-releasing)). Without it, validation reports each role a state machine names that `RoleType` doesn't have.
 
 ## Enriching Your Domain (optional)
 
@@ -155,10 +155,10 @@ Overlays are YAML files that apply targeted patches to your specs without modify
 
 ### Project-level configuration
 
-A project-level `config.yaml` overlay sets defaults that apply across all your domains — casing conventions, pagination behavior, base ref resolution, relationship styles. Create an `overlays/config.yaml` alongside your `src/` directory and point `blueprint-resolve` at it:
+A project-level `config.yaml` overlay sets defaults that apply across all your domains — casing conventions, pagination behavior, base ref resolution, relationship styles. Create an `overlays/config.yaml` alongside your `src/` directory and point `blueprint-build` at it:
 
 ```bash
-npx blueprint-resolve --spec ./src --overlay ./overlays/config.yaml --out ./resolved
+npx blueprint-build --spec ./src --overlay ./overlays/config.yaml --out ./build
 ```
 
 See [Overlay Guide](../guides/overlay-guide.md) for the available config options.
@@ -171,27 +171,28 @@ Your base spec stays clean; the overlay captures only your customizations.
 
 See [Overlay Guide](../guides/overlay-guide.md) for syntax and examples.
 
-## Resolving
+## Building and releasing
 
-Once your contracts are in place, resolve them to produce the output the mock server, validators, and client generator run against:
+Once your contracts are in place, build them, once, with your overlays:
 
 ```bash
-npx blueprint-resolve --spec ./src --overlay ./overlays/config.yaml --out ./resolved
+npx blueprint-build --spec ./src --overlay ./overlays/config.yaml --out ./build
 ```
 
-Then validate the resolved output:
+Then release the build. A release is what runs: the mock server, validators, and client generator take it. With no environment, as here, it's the release for local development; see [Build and Release](../architecture/build-and-release.md#7-release) for an environment's release.
 
 ```bash
-npx blueprint-validate --resolved ./resolved
+npx blueprint-release --spec ./build --out ./released/local
+npx blueprint-validate --spec=./released/local
 ```
 
 ## Generating Clients and Collections
 
-From your resolved specs, you can generate a typed TypeScript SDK and a Postman collection:
+From your release, you can generate a typed TypeScript SDK and a Postman collection:
 
 ```bash
-npx blueprint-generate-ts-clients --spec ./resolved --out ./clients
-npx blueprint-generate-postman-collection --spec ./resolved --out ./postman
+npx blueprint-generate-ts-clients --spec ./released/local --out ./clients
+npx blueprint-generate-postman-collection --spec ./released/local --out ./postman
 ```
 
 The TypeScript clients include typed access to annotations. See [API Clients](../guides/api-clients.md) for how to use them.
@@ -199,17 +200,17 @@ The TypeScript clients include typed access to annotations. See [API Clients](..
 ## Running the Mock Server
 
 ```bash
-npx blueprint-mock --spec ./resolved
+npx blueprint-mock --spec ./released/local
 ```
 
-The mock auto-discovers all `*-openapi.yaml` files in the resolved directory and creates live CRUD endpoints. RPC endpoints from state machines are included in the resolved specs and served automatically.
+The mock auto-discovers all `*-openapi.yaml` files in the release and creates live CRUD endpoints. RPC endpoints from state machines are included in the release and served automatically.
 
 Resources are held in SQLite by default — one `.db` file per collection, so data survives a restart and can be inspected with the `sqlite3` CLI. Pass `--store=memory` (or set `MOCK_STORE=memory`) to hold everything in memory instead: faster, nothing left on disk, and nothing kept after the process exits. Either way the server clears and reseeds every collection at startup, so the difference is rarely visible in normal use.
 
 To browse the API and try it, build the explorer:
 
 ```bash
-npx blueprint-build-explorer --spec=./resolved --out=./explorer
+npx blueprint-build-explorer --spec=./build --out=./explorer
 ```
 
 Open `explorer/index.html`. Its API reference sends each request to a mock running in the page, so it needs no server.
@@ -221,18 +222,18 @@ Open `explorer/index.html`. Its API reference sends each request to a mock runni
 | `blueprint-scaffold-api` | Generate a new OpenAPI spec with CRUD paths and schema variants |
 | `blueprint-add-api-resource` | Add a resource to an existing domain spec |
 | `blueprint-validate` | Validate specs: syntax, lint, patterns, cross-artifact consistency |
-| `blueprint-resolve` | Merge overlays against base specs, generate RPC endpoints from state machines |
-| `blueprint-generate-ts-clients` | Generate typed TypeScript clients from resolved specs |
+| `blueprint-build` | Merge overlays against base specs, generate RPC endpoints from state machines |
+| `blueprint-generate-ts-clients` | Generate typed TypeScript clients from built specs |
 | `blueprint-generate-postman-collection` | Generate a Postman collection |
 | `blueprint-mock` | Start the mock server (auto-discovers `*-openapi.yaml`) |
 | `blueprint-evaluate` | Evaluate a ruleset against inputs from the command line |
-| `blueprint-build-explorer` | Build the explorer, with its API reference, from resolved specs |
+| `blueprint-build-explorer` | Build the explorer, with its API reference, from built specs |
 
 ## Next Steps
 
 - [Creating APIs](../guides/creating-apis.md) — Naming conventions, schema patterns, validation rules
 - [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) — The full conceptual picture: REST vs. RPC, behavioral contracts, the adapter pattern
-- [Overlay Guide](../guides/overlay-guide.md) — Overlay syntax, JSONPath targeting, and the resolve pipeline
+- [Overlay Guide](../guides/overlay-guide.md) — Overlay syntax, JSONPath targeting, and the build pipeline
 - [Mock Server](../guides/mock-server.md) — Seeding data, querying the mock, testing event-driven behavior
-- [Explorer](../../packages/blueprint-explorer/README.md) — Generate a static reference site (API docs, state machine diagrams, event catalog) from your resolved specs and clients
+- [Explorer](../../packages/blueprint-explorer/README.md) — Generate a static reference site (API docs, state machine diagrams, event catalog) from your built specs and clients
 - [Rules Contracts](../architecture/rules-contracts.md) — The dependency graph model, partial evaluation, invocation modes, and validation rules

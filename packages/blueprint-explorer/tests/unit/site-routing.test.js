@@ -8,12 +8,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import vm from 'node:vm';
 import { bundleSiteRouting } from '../../src/lib/site-routing.js';
+import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
-const resolvedDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../blueprint-harness/generated/resolved');
+const specDir = buildDir;
 
 /** A site folder with config.yaml, a routing file and a module. */
 function site(routing) {
@@ -30,7 +30,7 @@ function site(routing) {
 
 test('the routing file and its module are bundled into one script that adds the routes', async () => {
   const dir = site('routing:\n  - api: communication-transcription-sessions-adapter\n    match: { provider: whisper }\n    handler: ./whisper.js\n');
-  await bundleSiteRouting({ configDir: dir, outDir: dir, resolvedDir });
+  await bundleSiteRouting({ configDir: dir, outDir: dir, specDir });
   const bundled = readFileSync(join(dir, 'site-routing.js'), 'utf8');
   const page = { globalThis: {}, Response: class { constructor(body) { this.body = body; } } };
   page.globalThis = page;
@@ -44,7 +44,7 @@ test('the routing file and its module are bundled into one script that adds the 
 
 test('routing the contracts refuse fails the build, naming each problem', async () => {
   const dir = site('routing:\n  - api: communication-transcriptz\n    to: https://x.example\n  - api: communication-transcription-sessions-adapter\n    match: { provider: whisper }\n    handler: ./missing.js\n');
-  await assert.rejects(bundleSiteRouting({ configDir: dir, outDir: dir, resolvedDir }),
+  await assert.rejects(bundleSiteRouting({ configDir: dir, outDir: dir, specDir }),
     (error) => /communication-transcriptz" is no API/.test(error.message) && /handler \.\/missing\.js, which doesn't exist/.test(error.message));
   assert.equal(existsSync(join(dir, 'site-routing.js')), false);
 });

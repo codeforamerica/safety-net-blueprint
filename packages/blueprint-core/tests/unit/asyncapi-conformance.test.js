@@ -16,12 +16,13 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Parser, fromFile } from '@asyncapi/parser';
+import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const packages = fileURLToPath(new URL('../../../', import.meta.url));
 const SETS = {
-  'the harness': join(packages, 'blueprint-harness/generated/resolved'),
-  // Written by `npm run resolve`, and by preflight; not committed.
-  'the safety net contracts': join(packages, 'generated/contracts'),
+  'the harness': buildDir,
+  // Written by `npm run build`, and by preflight; not committed.
+  'the safety net contracts': join(packages, 'generated/build'),
 };
 
 /** Every AsyncAPI document under a directory. */
@@ -39,7 +40,7 @@ const parser = new Parser();
 for (const [set, dir] of Object.entries(SETS)) {
   test(`every AsyncAPI document in ${set} is valid AsyncAPI`, async (t) => {
     if (!existsSync(dir)) {
-      t.skip(`${dir} isn't there; resolve the contracts to check it`);
+      t.skip(`${dir} isn't there; build the contracts to check it`);
       return;
     }
     const files = asyncapiFiles(dir);

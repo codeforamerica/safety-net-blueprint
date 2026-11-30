@@ -113,7 +113,7 @@ example: >
   The transcription session adapter is a running adapter: the session calls
   its startStream, pauseStream and stopStream; it publishes the session's
   connected, disconnected, failed, line_updated, line_finished and ended; and
-  its credentials part's requestCredentials issues a transcription service's
+  the credential service's requestCredentials issues a transcription service's
   short-lived credential.
 
 rationale: docs/architecture/cross-cutting/adapters.md

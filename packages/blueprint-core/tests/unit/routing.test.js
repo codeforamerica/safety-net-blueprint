@@ -1,14 +1,13 @@
 /**
  * validateRouting checks routing against its schema and against the contract
- * set it routes, run against the harness's resolved contracts.
+ * set it routes, run against the harness's built contracts.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { discover, load, validateRouting } from '../../src/index.js';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
-const harness = resolve(dirname(fileURLToPath(import.meta.url)), '../../../blueprint-harness/generated/resolved');
+const harness = releaseDir;
 const docs = discover(harness).map(load);
 const check = (...routing) => validateRouting({ routing }, docs);
 const ADAPTER = 'communication-transcription-sessions-adapter';

@@ -19,7 +19,7 @@
  */
 
 import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
-import { join, resolve, relative } from 'path';
+import { join, relative } from 'path';
 import { fileURLToPath } from 'url';
 import { buildEventIndex } from './contract-nav.js';
 import { discover, load as loadDoc } from '@codeforamerica/blueprint-core';
@@ -29,6 +29,8 @@ import { eventSenders, pathLabel } from './lib/event-senders.js';
 import { singleColumnPage, twoColumnPage } from './lib/layout.js';
 import { loadConfig } from './lib/config.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
+import { specDirOption } from './lib/paths.js';
+import { scriptFlags } from './lib/flags.js';
 
 const SM_DOCS = '../state-machine-docs';
 
@@ -65,9 +67,10 @@ const subscriberLink = (type) => (sub) => labeled('State machine',
 const none = '<span style="color:#999;font-size:11px;">none</span>';
 
 /**
- * @param {{ contentDir: string, resolvedDir: string }} opts
+ * @param {{ contentDir: string, specDir: string }} opts
  */
-export function build({ contentDir, resolvedDir }) {
+export function build({ contentDir, specDir, resolvedDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
 const outputDir = join(contentDir, 'event-catalog');
 const hubHref = relative(outputDir, join(contentDir, 'index.html'));
 const { name: projectName } = loadConfig(contentDir);
@@ -76,11 +79,11 @@ readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(join
 
 // ── Load contracts ────────────────────────────────────────────────────────────
 
-const allStateMachines = discover(resolvedDir, 'state-machine')
+const allStateMachines = discover(specDir, 'state-machine')
   .map(loadDoc)
   .filter((doc) => doc.content?.domain && Array.isArray(doc.content.machines));
 const eventIndex = buildEventIndex(allStateMachines);
-const asyncapis = discover(resolvedDir, 'asyncapi').map(loadDoc);
+const asyncapis = discover(specDir, 'asyncapi').map(loadDoc);
 const events = eventsOf(asyncapis);
 
 /**
@@ -101,7 +104,7 @@ for (const doc of asyncapis) {
   }
 }
 
-const senderOf = eventSenders(eventIndex, discover(resolvedDir, 'openapi').map(loadDoc));
+const senderOf = eventSenders(eventIndex, discover(specDir, 'openapi').map(loadDoc));
 
 const tryThere = '<p class="how">To see it published, try that call: what happened lists this event.</p>';
 
@@ -244,14 +247,6 @@ for (const domain of domains) {
 
 // CLI entry point
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const contentArg  = process.argv.find(a => a.startsWith('--content='));
-  const resolvedArg = process.argv.find(a => a.startsWith('--resolved='));
-  if (!contentArg) {
-    console.error('Usage: node event-catalog.js --content=<path> [--resolved=<path>]');
-    process.exit(1);
-  }
-  build({
-    contentDir:  resolve(process.cwd(), contentArg.slice('--content='.length)),
-    resolvedDir: resolvedArg ? resolve(process.cwd(), resolvedArg.slice('--resolved='.length)) : null,
-  });
+  const flags = scriptFlags('Usage: node event-catalog.js --content=<path> [--spec=<path>]', { required: ['content'] });
+  build({ contentDir: flags.content, specDir: flags.spec });
 }

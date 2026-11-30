@@ -186,12 +186,12 @@
     <main id="content">
       <div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #E9CCBE;">
       <div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">How a transcription session reaches one transcription service: the session calls it to start, pause and stop streaming, and it publishes the session's events with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">publishEvent</code>. Requests extend AdapterRequest, so the adapter echoes metadata back unchanged.</p></div></div>
-      <p style="margin:.5rem 0 0;font-size:14px;">See it work: <a href="../scenarios/index.html#tour=scenarios%2Ftranscription.arazzo.yaml">Transcribing a spoken conversation</a></p>
+      <p style="margin:.5rem 0 0;font-size:14px;">See it work: <a href="../scenarios/index.html#tour=scenarios%2Ftranscription.arazzo.yaml">Transcribing a spoken conversation</a>.</p>
       
     </div><section id="section-streaming" style="margin-bottom:2.5rem;">
       <div style="margin-bottom:1rem;">
         <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Streaming</h2>
-        <p style="font-size:12px;color:#666;">The streaming part. Starting, pausing and stopping the stream, called by the session.</p>
+        <p style="font-size:12px;color:#666;">The adapter. Starting, pausing and stopping the stream, called by the session.</p>
       </div>
       <div id="op-post-streams" class="content-item op-post" data-try-op="startStream" data-try-file="base/domains/communication/communication-transcription-sessions-adapter-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
@@ -259,7 +259,7 @@
         
       </div>
       <div class="fdesc">The transcription service, an entry of the transcription-services registry.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">assemblyai</code><code class="value-chip">aws-transcribe</code><code class="value-chip">azure-speech</code><code class="value-chip">deepgram</code><code class="value-chip">elevenlabs-scribe</code><code class="value-chip">fake-secured</code><code class="value-chip">gladia</code><code class="value-chip">google-cloud-speech</code><code class="value-chip">google-gemini-live</code><code class="value-chip">none</code><code class="value-chip">openai-realtime</code><code class="value-chip">soniox</code><code class="value-chip">speechmatics</code><code class="value-chip">whisper</code></div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assemblyai</code><code class="value-chip">aws-transcribe</code><code class="value-chip">azure-speech</code><code class="value-chip">deepgram</code><code class="value-chip">elevenlabs-scribe</code><code class="value-chip">fake-secured</code><code class="value-chip">gladia</code><code class="value-chip">google-cloud-speech</code><code class="value-chip">google-gemini-live</code><code class="value-chip">none</code><code class="value-chip">openai-realtime</code><code class="value-chip">soniox</code><code class="value-chip">speechmatics</code><code class="value-chip">unreachable</code><code class="value-chip">whisper</code></div>
     </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">model</span>
@@ -685,7 +685,7 @@
     </section><section id="section-credentials" style="margin-bottom:2.5rem;">
       <div style="margin-bottom:1rem;">
         <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Credentials</h2>
-        <p style="font-size:12px;color:#666;">The credentials part. Issuing what the streaming part connects with.</p>
+        <p style="font-size:12px;color:#666;">The credential service. Issuing what the adapter connects with.</p>
       </div>
       <div id="op-post-credentials" class="content-item op-post" data-try-op="requestCredentials" data-try-file="base/domains/communication/communication-transcription-sessions-adapter-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
@@ -707,7 +707,7 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Answers with where the streaming part connects and a credential that starts one connection, for the service the request names. Every service fits the one answer: a URL that may carry the credential, as Amazon Transcribe's presigned URL does, or a token, as ElevenLabs, Deepgram and AssemblyAI issue.</p><p style="margin:0 0 6px;">Called by the streaming part. Asked again, it issues a fresh credential: that is how the streaming part renews one, and how it reconnects. Check the caller's sign-in before issuing one: the credential spends the state's account with the service.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Answers with where the adapter connects and a credential that starts one connection, for the service the request names. Every service fits the one answer: a URL that may carry the credential, as Amazon Transcribe's presigned URL does, or a token, as ElevenLabs, Deepgram and AssemblyAI issue.</p><p style="margin:0 0 6px;">Called by the adapter. Asked again, it issues a fresh credential: that is how the adapter renews one, and how it reconnects. Check the caller's sign-in before issuing one: the credential spends the state's account with the service.</p></div></div>
         
         
         <div class="op-section request-body-section">
@@ -735,7 +735,7 @@
         
       </div>
       <div class="fdesc">The transcription service, an entry of the transcription-services registry.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">assemblyai</code><code class="value-chip">aws-transcribe</code><code class="value-chip">azure-speech</code><code class="value-chip">deepgram</code><code class="value-chip">elevenlabs-scribe</code><code class="value-chip">fake-secured</code><code class="value-chip">gladia</code><code class="value-chip">google-cloud-speech</code><code class="value-chip">google-gemini-live</code><code class="value-chip">none</code><code class="value-chip">openai-realtime</code><code class="value-chip">soniox</code><code class="value-chip">speechmatics</code><code class="value-chip">whisper</code></div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assemblyai</code><code class="value-chip">aws-transcribe</code><code class="value-chip">azure-speech</code><code class="value-chip">deepgram</code><code class="value-chip">elevenlabs-scribe</code><code class="value-chip">fake-secured</code><code class="value-chip">gladia</code><code class="value-chip">google-cloud-speech</code><code class="value-chip">google-gemini-live</code><code class="value-chip">none</code><code class="value-chip">openai-realtime</code><code class="value-chip">soniox</code><code class="value-chip">speechmatics</code><code class="value-chip">unreachable</code><code class="value-chip">whisper</code></div>
     </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">model</span>
@@ -823,7 +823,7 @@
               <span class="freq">required</span>
               
             </span>
-            <span class="fdesc">The protocols the streaming part can connect over. The adapter answers with one of them.</span>
+            <span class="fdesc">The protocols the adapter can connect over. The adapter answers with one of them.</span>
           </summary>
           <div style="padding:6px 12px 6px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
         </details>
@@ -834,7 +834,7 @@
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">401</button><button type="button" class="resp-tab resp-bad" data-resp="3">422</button><button type="button" class="resp-tab resp-bad" data-resp="4">500</button></div>
     <div class="resp-panel" data-resp="0">
-      <div class="fdesc">Where and how the streaming part connects. <span class="schema-name">CredentialsResponse</span> <span class="pill">application/json</span></div>
+      <div class="fdesc">Where and how the adapter connects. <span class="schema-name">CredentialsResponse</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
@@ -853,7 +853,7 @@
         
       </div>
       <div class="fdesc">The transcription service, as the transcript's profile names it.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">assemblyai</code><code class="value-chip">aws-transcribe</code><code class="value-chip">azure-speech</code><code class="value-chip">deepgram</code><code class="value-chip">elevenlabs-scribe</code><code class="value-chip">fake-secured</code><code class="value-chip">gladia</code><code class="value-chip">google-cloud-speech</code><code class="value-chip">google-gemini-live</code><code class="value-chip">none</code><code class="value-chip">openai-realtime</code><code class="value-chip">soniox</code><code class="value-chip">speechmatics</code><code class="value-chip">whisper</code></div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assemblyai</code><code class="value-chip">aws-transcribe</code><code class="value-chip">azure-speech</code><code class="value-chip">deepgram</code><code class="value-chip">elevenlabs-scribe</code><code class="value-chip">fake-secured</code><code class="value-chip">gladia</code><code class="value-chip">google-cloud-speech</code><code class="value-chip">google-gemini-live</code><code class="value-chip">none</code><code class="value-chip">openai-realtime</code><code class="value-chip">soniox</code><code class="value-chip">speechmatics</code><code class="value-chip">unreachable</code><code class="value-chip">whisper</code></div>
     </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">protocol</span>

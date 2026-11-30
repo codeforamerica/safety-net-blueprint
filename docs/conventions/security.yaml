@@ -41,27 +41,30 @@ authentication:
       The framework's default is callerId, the X-Caller-Id header, which
       identifies a caller without verifying them. Replace it with an overlay:
       OpenID Connect or OAuth 2.0 pointing at the state's identity provider, a
-      bearer JWT, or a cookie. Where environments differ, put values in each
-      environment's .env file (${SIGN_IN_URL}) and a scheme of a different
-      kind in that environment's overlay (blueprint-resolve --env-overlay).
+      bearer JWT, or a cookie. Where an environment signs in differently, put
+      the difference in that environment's overlay (blueprint-release
+      --env-overlay), and a value that differs, such as the provider's address,
+      in a ${VAR} its env file fills in. Never write a secret in a contract,
+      an overlay or an env file: everything released is published. An adapter
+      holds the credentials for the service it calls, in its own deployment.
       Name the claims, or headers, that identify the caller with x-caller, so
       guards can read $caller.id and $caller.roles.
 
-      Don't write top-level security in a domain API: resolve requires the
+      Don't write top-level security in a domain API: release requires the
       shared schemes on every one. Declare operation-level security only where
       an operation differs: [] for a public one, its own scheme, or callerId on
-      an adapter's operation that needs the caller signed in, which resolve
+      an adapter's operation that needs the caller signed in, which release
       replaces with the environment's schemes. See
       docs/architecture/cross-cutting/identity-access.md, API security declarations.
     example: |
-      # overlays/sign-in.yaml
+      # environments/production.yaml
       actions:
         - target: "$"
           files: base/components/security-schemes.yaml
           update:
             bearerAuth:
               type: openIdConnect
-              openIdConnectUrl: ${SIGN_IN_URL}
+              openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
               x-caller: {id: userId, roles: roles}
         - target: "$.callerId"
           files: base/components/security-schemes.yaml

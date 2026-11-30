@@ -10,7 +10,7 @@
  *
  * A state machine's steps name an event of their own machine by its short name
  * (`emit: paused`), and the full name is worked out here: when a set is
- * resolved, so the resolved contracts carry it and a state's event-type prefix
+ * resolved, so the built contracts carry it and a state's event-type prefix
  * applies to it, and when a set is read unresolved.
  */
 
@@ -38,7 +38,7 @@ export function eventType(domain, resource, event) {
  * `emit: paused` and `emit: { event: paused, data: ... }` become
  * `{ event: paused, type: 'communication.transcript.paused', ... }`. An emit
  * that already names a full `type` is left as written. The authored shape is
- * kept otherwise, since resolved output is written back out.
+ * kept otherwise, since build output is written back out.
  *
  * @param {object} machine - An authored machine, with `object`
  * @param {string} domain

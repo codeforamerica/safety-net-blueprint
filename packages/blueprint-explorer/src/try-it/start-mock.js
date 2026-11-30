@@ -52,7 +52,9 @@ function loggingHandlers(routing, docs, where) {
     logRequest(where, {
       time: new Date().toISOString(), method, path, body: sent === undefined ? undefined : JSON.stringify(sent),
       status, ok: status < 400, ms: 0, shown: body == null ? '' : JSON.stringify(body, null, 2),
-      eventIds: body?.id && body?.specversion ? [body.id] : [],
+      // An event published is the request's, and carries its trace, as everything that follows from it does.
+      eventId: body?.specversion ? body.id : undefined,
+      traceparent: body?.specversion ? body.traceparent : undefined,
     });
     mockChanged();
   };
@@ -128,7 +130,7 @@ let saving = false;
 
 /**
  * @param {{ contracts: object, scope: string, version: string, seed?: boolean, restore?: boolean, shared?: boolean, basePath?: string,
- *   standIn?: boolean, ask?: (call: object) => Promise<object|null> }} options -
+ *   standIn?: boolean, ask?: (call: object) => Promise<object|null>, log?: string }} options -
  *   The contract set; where records are kept (the mock's folder) and the
  *   set's version; whether to load the sample records; whether to put back
  *   what the last page left, or start over; whether it shares records with
@@ -136,13 +138,14 @@ let saving = false;
  *   starts fresh and leaves nothing behind); the path the mock serves
  *   under, if not the top; whether every adapter answers with its contract's
  *   example, as on an API reference page against the mock (adapters.js); and how a call that needs
- *   the visitor signed in waits for them to sign in (sign-in.js)
+ *   the visitor signed in waits for them to sign in (sign-in.js); and, for a
+ *   page with an Activity log of its own, its name (activity.js)
  * @returns {Promise<{ mock: object, seeded: boolean, ms: number, keep: () => Promise<void> }>}
  *   The mock; whether it started with the sample records, and how long it
  *   took to build; and `keep`, which saves what it holds for the next page
  */
-export async function startMock({ contracts, scope, version, seed = true, restore = false, shared = true, basePath = '', standIn = false, ask = null }) {
-  const where = { scope, version };
+export async function startMock({ contracts, scope, version, seed = true, restore = false, shared = true, basePath = '', standIn = false, ask = null, log }) {
+  const where = { scope, version, log };
   const started = performance.now();
   // The site's routing, any server chosen in the page, and what answers each adapter.
   const docs = extract(contracts, 'docs');

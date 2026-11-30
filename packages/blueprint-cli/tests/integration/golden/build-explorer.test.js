@@ -7,15 +7,12 @@
  * rebuild the harness if intentional.
  *
  * Config inputs:   packages/blueprint-harness/explorer/
- * Resolved inputs: packages/blueprint-harness/generated/resolved/
+ * Build inputs: packages/blueprint-harness/generated/build/
  * Client inputs:   packages/blueprint-harness/generated/clients/
  * Golden outputs:  packages/blueprint-harness/generated/explorer/
  *
  * To regenerate golden outputs:
- *   node packages/blueprint-cli/scripts/build-explorer.js \
- *     --spec=packages/blueprint-harness/generated/resolved \
- *     --out=packages/blueprint-harness/generated/explorer \
- *     --config=packages/blueprint-harness/explorer
+ *   node packages/blueprint-harness/scripts/regenerate.js
  */
 
 import { describe, it, after } from 'node:test';
@@ -26,7 +23,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-import { resolvedDir, harnessAuthoredDir, explorerDir } from '../../paths.js';
+import { buildDir, explorerConfigDir, explorerDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../../scripts/build-explorer.js');
@@ -39,9 +36,9 @@ describe('build-explorer', () => {
   it('all output pages match harness reference', () => {
     execFileSync(process.execPath, [
       SCRIPT,
-      `--spec=${resolvedDir}`,
+      `--spec=${buildDir}`,
       `--out=${tmpDir}`,
-      `--config=${harnessAuthoredDir}`,
+      `--config=${explorerConfigDir}`,
     ], { stdio: 'inherit' });
 
     function walkAndCompare(dir) {

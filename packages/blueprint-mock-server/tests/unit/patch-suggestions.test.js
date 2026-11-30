@@ -13,8 +13,9 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { createMockServer } from '../../src/server.js';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
-const contracts = JSON.parse(readFileSync(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url), 'utf8'));
+const contracts = JSON.parse(readFileSync(contractsArtifact, 'utf8'));
 const APPLICATION = '11111111-1111-4111-8111-111111111111';
 const SALARY = '11111111-1111-4111-8111-200000000004';
 const LINE = '7a1e0c2d-0000-4000-8000-0000000000e1';

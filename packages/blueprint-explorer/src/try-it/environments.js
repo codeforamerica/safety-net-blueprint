@@ -2,20 +2,18 @@
  * The site's environments, in the page: which one the reader picked, and the
  * contracts, routing and sign-in that come with it.
  *
- * A site that lists environments in config.yaml is built from contracts
- * resolved without one, and carries each environment's config (its `${VAR}`
- * values), overlays, routing and sign-in (lib/environments.js). Picking one
- * applies it to the contracts in the page, as resolve's last step does: the
- * release step of the Twelve-Factor App's build, release, run, as Postman
- * fills in a collection from the environment picked. The pick is kept for the
+ * A site is built from the build, the contracts blueprint-build wrote, and
+ * carries each environment's overlay, values for its `${VAR}`s, routing and
+ * sign-in (lib/environments.js). Picking one releases the build for it in the
+ * page, as blueprint-release does: the release step of the Twelve-Factor
+ * App's build, release, run. The pick is kept for the
  * browser tab, and each environment keeps its own records, stubs and sign-in,
  * under a scope of its own.
  *
- * A site that lists none is built from contracts already resolved, and none of
- * this applies.
+ * A site that lists none is released with no overlay and no values.
  */
 
-import { applyEnvironment, extract, generate } from '@codeforamerica/blueprint-core/browser';
+import { extract, generate, release } from '@codeforamerica/blueprint-core/browser';
 
 /** The environments the site lists, as the build put them on the page. */
 export const environments = () => globalThis.BlueprintExplorer?.environments ?? [];
@@ -60,21 +58,20 @@ export const inSandbox = () => !applied || applied === environments()[0];
  * sign-in are kept apart from another environment's.
  *
  * @param {{ contracts: object, version: string, scope: string }} site - As the page has them
- * @param {{ first?: boolean }} [options] - first: use the first environment the
+ * @param {{ first?: boolean, named?: string|null }} [options] - first: use the first environment the
  *   site lists, whatever was picked, as the Scenarios page does, since
- *   scenarios run against the mock
+ *   scenarios run against the mock; named: use the one by that name
  * @returns {{ contracts: object, version: string, scope: string, environment: object|null }}
  */
-export function inEnvironment({ contracts, version, scope }, { first = false } = {}) {
-  const environment = first ? (environments()[0] ?? null) : chosenEnvironment(scope);
+export function inEnvironment({ contracts, version, scope }, { first = false, named = null } = {}) {
+  const environment = named ? (environments().find((e) => e.name === named) ?? null)
+    : first ? (environments()[0] ?? null) : chosenEnvironment(scope);
   applied = environment;
-  if (!environment) return { contracts, version, scope, environment: null };
-  const { docs, unresolved } = applyEnvironment(extract(contracts, 'docs'), {
-    overlays: environment.overlays ?? [],
-    envTarget: environment.name,
-    envVariables: environment.variables ?? {},
+  // The site's build checked every environment's release, so this one doesn't throw.
+  const { docs } = release(extract(contracts, 'docs'), {
+    overlays: environment?.overlays ?? [], envFile: environment?.envFile ?? '',
   });
-  if (unresolved.length) console.warn(`${environment.name} gives no value for ${unresolved.map((name) => `\${${name}}`).join(', ')}`);
+  if (!environment) return { contracts: generate(docs, 'artifact'), version, scope, environment: null };
   return {
     contracts: generate(docs, 'artifact'),
     version: `${version}:${environment.name}`,

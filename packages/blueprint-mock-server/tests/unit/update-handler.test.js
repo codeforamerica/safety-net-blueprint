@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { deepEqual, buildChanges } from '../../src/handlers/update-handler.js';
 import { createMockServer } from '../../src/server.js';
 import { createMemoryStore } from '../../src/stores/memory-store.js';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
 // =============================================================================
 // deepEqual
@@ -262,7 +263,7 @@ describe('PATCH', () => {
 
   // The framework's own TranscriptionProfileUpdate is closed.
   test('the framework\'s PATCH /communication/profiles/{profileId} succeeds', async () => {
-    const send = await boot(JSON.parse(readFileSync(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url), 'utf8')));
+    const send = await boot(JSON.parse(readFileSync(contractsArtifact, 'utf8')));
     const { body: list } = await send('GET', '/communication/profiles?limit=1');
     const [profile] = list.items;
     const { status, body } = await send('PATCH', `/communication/profiles/${profile.id}`, { description: 'Changed.' });

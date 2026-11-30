@@ -1,10 +1,10 @@
 # The transcription session adapter: the session's implementation for one
-# transcription service, in two parts. The streaming part streams audio to
-# the service: the session calls it to start, pause and stop, and it reports
-# what happens by publishing the session's events. The credentials part holds
-# the service's secret and issues the short-lived credential the streaming
-# part connects with; the streaming part calls it, so the secret never reaches
-# the client. Where each part runs is routing's (patterns/routing.yaml). See docs/architecture/domains/communication-transcripts.md and
+# transcription service, and the credential service beside it. The adapter
+# streams audio to the service: the session calls it to start, pause and stop,
+# and it reports what happens by publishing the session's events. The
+# credential service holds the service's secret and issues the short-lived
+# credential the adapter connects with; the adapter calls it, so the secret
+# never reaches the client. Where each part runs is routing's (patterns/routing.yaml). See docs/architecture/domains/communication-transcripts.md and
 # docs/architecture/cross-cutting/adapters.md, "A running adapter".
 openapi: 3.1.0
 # An adapter: something outside the contracts answers every operation.
@@ -29,9 +29,9 @@ servers:
     description: Local development server
 tags:
   - name: Streaming
-    description: The streaming part. Starting, pausing and stopping the stream, called by the session.
+    description: The adapter. Starting, pausing and stopping the stream, called by the session.
   - name: Credentials
-    description: The credentials part. Issuing what the streaming part connects with.
+    description: The credential service. Issuing what the adapter connects with.
 paths:
   /streams:
     post:
@@ -143,14 +143,14 @@ paths:
     post:
       summary: Request credentials for a transcription service
       description: |
-        Answers with where the streaming part connects and a credential
+        Answers with where the adapter connects and a credential
         that starts one connection, for the service the request names. Every
         service fits the one answer: a URL that may carry the credential, as
         Amazon Transcribe's presigned URL does, or a token, as ElevenLabs,
         Deepgram and AssemblyAI issue.
 
-        Called by the streaming part. Asked again, it issues a fresh
-        credential: that is how the streaming part renews one, and how it
+        Called by the adapter. Asked again, it issues a fresh
+        credential: that is how the adapter renews one, and how it
         reconnects. Check the caller's sign-in before
         issuing one: the credential spends the state's account with the service.
       operationId: requestCredentials
@@ -168,7 +168,7 @@ paths:
               $ref: "#/components/schemas/CredentialsRequest"
       responses:
         '200':
-          description: Where and how the streaming part connects.
+          description: Where and how the adapter connects.
           content:
             application/json:
               schema:
@@ -270,7 +270,7 @@ components:
       description: >
         What the service needs to issue a credential: the service, model and
         languages the adapter was started with, and the audio and protocols
-        the streaming part streams with.
+        the adapter streams with.
       allOf:
         - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
         - type: object
@@ -305,9 +305,9 @@ components:
               uniqueItems: true
               items:
                 $ref: "#/components/schemas/StreamProtocol"
-              description: The protocols the streaming part can connect over. The adapter answers with one of them.
+              description: The protocols the adapter can connect over. The adapter answers with one of them.
     CredentialsResponse:
-      description: Where and how the streaming part connects, with metadata echoed back.
+      description: Where and how the adapter connects, with metadata echoed back.
       unevaluatedProperties: false
       allOf:
         - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterResponse"

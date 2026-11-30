@@ -46,10 +46,10 @@ machines:
         description: Stop was asked for; the adapter sends the last audio and the last text is still coming.
       - id: closed
         slaClock: stopped
-        description: Done, and the transcript is closed. Terminal.
+        description: Done, and the transcript is closed. It can't be started again.
       - id: failed
         slaClock: stopped
-        description: The adapter gave up connecting or reconnecting. The transcript stays open; a new session can carry on under it. Terminal.
+        description: The adapter gave up connecting or reconnecting. The transcript stays open; a new session can carry on under it. This one can't be started again.
     initialState: created
     guards:
       - id: transcriptOrStart

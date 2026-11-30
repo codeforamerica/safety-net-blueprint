@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Validate resolved contracts.
+ * Validate built contracts.
  *
  * One pass over the document set. Every check lives in blueprint-core's
  * validate(), which needs the whole collection anyway — a state machine's
@@ -15,26 +15,26 @@
  * these contracts (core's validateRouting): routing is configuration, not part
  * of the contract set, so it's named separately.
  *
- * Usage: node scripts/validate.js --resolved=<generated-contracts-dir> [--routing=<file>]
+ * Usage: blueprint-validate --spec=<dir> [--routing=<file>]
+ *
+ * --spec is a build or a release. --resolved, its former name, still works,
+ * with a warning, and will be removed in a future minor version.
  */
 
 import { resolve, dirname } from 'path';
 import { readFileSync, existsSync } from 'fs';
 import yaml from 'js-yaml';
 import { discover, load, validate, validateRouting } from '@codeforamerica/blueprint-core';
+import { parseFlags } from './lib/flags.js';
 
 function parseArgs() {
-  const options = { resolvedDir: null, routing: null, help: false, brief: false };
-
-  for (const arg of process.argv.slice(2)) {
-    if (arg === '--help' || arg === '-h') options.help = true;
-    else if (arg === '--brief' || arg === '-b') options.brief = true;
-    else if (arg.startsWith('--resolved=')) options.resolvedDir = arg.split('=')[1];
-    else if (arg.startsWith('--routing=')) options.routing = arg.split('=')[1];
-    else { console.error(`Error: Unknown argument: ${arg}`); process.exit(1); }
-  }
-
-  return options;
+  const flags = parseFlags({
+    spec: { type: 'string' },
+    routing: { type: 'string' },
+    brief: { type: 'boolean', short: 'b', default: false },
+    help: { type: 'boolean', short: 'h', default: false },
+  }, { deprecated: { resolved: 'spec' } });
+  return { specDir: flags.spec ?? null, routing: flags.routing ?? null, brief: flags.brief, help: flags.help };
 }
 
 function main() {
@@ -42,27 +42,27 @@ function main() {
 
   if (options.help) {
     console.log('Contract Validator\n');
-    console.log('Usage: node scripts/validate.js --resolved=<dir>\n');
+    console.log('Usage: blueprint-validate --spec=<dir>\n');
     console.log('Options:');
-    console.log('  --resolved=<dir>  Path to resolved contracts directory (required)');
+    console.log('  --spec=<dir>      A build or a release to check (required)');
     console.log('  --routing=<file>  A routing file to check against them too');
     console.log('  -b, --brief       Print counts only, not each finding');
     process.exit(0);
   }
 
-  if (!options.resolvedDir) {
-    console.error('Error: --resolved is required');
+  if (!options.specDir) {
+    console.error('Error: --spec is required');
     process.exit(1);
   }
 
-  const resolvedDir = resolve(options.resolvedDir);
+  const specDir = resolve(options.specDir);
 
   console.log('='.repeat(70));
   console.log('Contract Validator');
   console.log('='.repeat(70));
-  console.log(`\n  Contracts: ${resolvedDir}\n`);
+  console.log(`\n  Contracts: ${specDir}\n`);
 
-  const docs = discover(resolvedDir).map(load);
+  const docs = discover(specDir).map(load);
 
   if (docs.length === 0) {
     console.error('No contract documents found.');

@@ -122,7 +122,7 @@ test('Mock Data Validator Tests', async (t) => {
     assert.match(errors[0].message, /required property 'tags'/);
   });
 
-  // A read schema after resolve has expanded a relationship: `userId` became
+  // A read schema after the build has expanded a relationship: `userId` became
   // `user`, the related record. The seed is stored the way the server stores
   // it, under the key, and the record is inlined only when read. Checking the
   // stored record against this schema failed the harness's transcripts, whose

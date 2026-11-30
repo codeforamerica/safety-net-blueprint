@@ -39,9 +39,9 @@ A stream with no notion of "off the record" can leave out pausing.
 |---|---|---|---|
 | Page | Browser | The app | The user's screen; calls only the session's actions, and follows its events |
 | Session | Browser, kept there by routing | The blueprint: OpenAPI and a state machine | Tracks the connection; starts, pauses and stops its adapter, and follows what the adapter publishes |
-| Session adapter, streaming part | Browser | The blueprint's contract; the app or the state implements it for one vendor | Streams to the vendor and publishes the session's events: connected, each draft and finished result, ended |
+| Session adapter | Browser | The blueprint's contract; the app or the state implements it for one vendor | Streams to the vendor and publishes the session's events: connected, each draft and finished result, ended |
 | The record | Server | The blueprint: OpenAPI and a state machine | Keeps the finished results, which it follows, and its rules |
-| Session adapter, credentials part | Beside the server | The blueprint's contract; the state implements it | Holds the vendor's secret and issues a short-lived credential |
+| Credential service | Beside the server | The blueprint's contract; the state implements it | Holds the vendor's secret and issues a short-lived credential |
 
 ## Why each rule
 
@@ -79,13 +79,13 @@ whatever reads the record should see only what was finally heard. Drafts are
 events nothing keeps; the finished result is kept once, tied to its drafts by
 a key the adapter gives, so one published again keeps it once.
 
-**The adapter's credentials part issues the credential.** Vendors design for
+**The credential service issues the credential.** Vendors design for
 browsers connecting directly, with short-lived credentials, but issuing one
-takes the vendor's secret, which can't be in a page. The credentials part holds it
+takes the vendor's secret, which can't be in a page. The credential service holds it
 and answers in one shape for every vendor, named as OAuth names a token
-response. The streaming part asks for one when it starts, and again to renew it or
+response. The adapter asks for one when it starts, and again to renew it or
 reconnect. A vendor that takes no credential, such as a model running in the
-page, needs no credentials part.
+page, needs no credential service.
 
 **Only the adapter says the connection opened.** The blueprint never touches
 the stream, so only the adapter knows whether the connection opened, and it

@@ -9,7 +9,7 @@ machines:
         description: Determination initiated; eligibility rules evaluation in progress.
       - id: completed
         slaClock: stopped
-        description: Determination complete; program results issued. Terminal.
+        description: Determination complete; program results issued. That's final.
     initialState: pending
     guards:
       - id: allProgramsResolved

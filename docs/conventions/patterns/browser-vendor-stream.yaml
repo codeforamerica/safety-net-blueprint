@@ -9,7 +9,7 @@ summary: >
   The browser streams to a vendor directly, for something live such as
   speech, while the blueprint keeps the result. A session in the page tracks
   the connection; its running adapter streams to the vendor and reports by
-  publishing the session's events; and the adapter's credentials part issues
+  publishing the session's events; and the credential service issues
   short-lived credentials.
 
 use_when:
@@ -64,9 +64,9 @@ rules:
     revised, are events nothing keeps; tie each draft to its finished result
     with a key the adapter gives, which the record keeps the result once by.
   - >-
-    Issue the vendor's credential from the adapter's credentials part, which the
+    Issue the vendor's credential from the credential service, which the
     state runs and which holds the vendor's secret, as a short-lived credential
-    in one shape for every vendor. The adapter's streaming part asks for it, and the
+    in one shape for every vendor. The adapter asks for it, and the
     vendor's secret never reaches the page.
   - >-
     Let the adapter get its credential and open the connection itself, and

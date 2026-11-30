@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, unlinkSy
 import { resolve, dirname, basename, relative } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
+import { parseFlags } from '../lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -18,9 +19,14 @@ const __dirname = dirname(__filename);
 // ---------------------------------------------------------------------------
 
 function parseArgs() {
-  const args = process.argv.slice(2);
+  const flags = parseFlags({
+    spec: { type: 'string' },
+    out: { type: 'string' },
+    file: { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
+  });
 
-  if (args.includes('--help') || args.includes('-h')) {
+  if (flags.help) {
     console.log('Export Contract Tables\n');
     console.log('Usage: node scripts/export-contract-tables.js [options]\n');
     console.log('Discovers behavioral contract YAML files and exports CSV tables.\n');
@@ -32,27 +38,14 @@ function parseArgs() {
     process.exit(0);
   }
 
-  // Check for unknown arguments
-  const unknown = args.filter(a =>
-    a !== '--help' && a !== '-h' &&
-    !a.startsWith('--spec=') && !a.startsWith('--out=') && !a.startsWith('--file=')
-  );
-  if (unknown.length > 0) {
-    console.error(`Error: Unknown argument(s): ${unknown.join(', ')}`);
-    process.exit(1);
-  }
-
   const packageRoot = resolve(__dirname, '..');
-  const specArg = args.find(a => a.startsWith('--spec='));
-  const outArg = args.find(a => a.startsWith('--out='));
-  const fileArg = args.find(a => a.startsWith('--file='));
-  const specPath = specArg ? resolve(specArg.split('=')[1]) : packageRoot;
+  const specPath = flags.spec ? resolve(flags.spec) : packageRoot;
   const isSingleFile = statSync(specPath).isFile();
 
   return {
     specDir: isSingleFile ? dirname(specPath) : specPath,
-    outDir: outArg ? resolve(outArg.split('=')[1]) : null,
-    singleFile: isSingleFile ? basename(specPath) : (fileArg ? fileArg.split('=')[1] : null),
+    outDir: flags.out ? resolve(flags.out) : null,
+    singleFile: isSingleFile ? basename(specPath) : (flags.file ?? null),
   };
 }
 
@@ -60,7 +53,7 @@ function parseArgs() {
 // File discovery (same pattern as validate-schemas.js)
 // ---------------------------------------------------------------------------
 
-const SKIP_DIRS = new Set(['node_modules', 'resolved', 'resolved_ts', 'resolved_json_schema']);
+const SKIP_DIRS = new Set(['node_modules', 'generated', 'build', 'released']);
 
 function findYamlFiles(dir) {
   const results = [];

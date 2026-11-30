@@ -25,7 +25,7 @@ curl http://localhost:1080/health
 
 **Rules endpoints** — one `POST` per ruleset, at `/{domain}` and the path the ruleset declares. See the [rules guide](rules-guide.md#endpoints).
 
-Each route has one source. A transition, composition or ruleset is served from the contract that produced it; the operation resolve generated for it in an OpenAPI document only documents it. Two documents declaring the same route stop the mock from starting, with an error naming both — and `validate` reports any route two contracts claim before that, including two in the same file.
+Each route has one source. A transition, composition or ruleset is served from the contract that produced it; the operation the build generated for it in an OpenAPI document only documents it. Two documents declaring the same route stop the mock from starting, with an error naming both — and `validate` reports any route two contracts claim before that, including two in the same file.
 
 Adding a new operation or resource requires only a contract change.
 
@@ -313,7 +313,7 @@ routing:
 ```
 
 ```bash
-npm run mock:start -- --spec=<contracts> --routing=routing.yaml
+npm run mock:start -- --routing=routing.yaml
 ```
 
 In a page, pass the same entries to `createMockServer({ contracts, routing })`, or to `createMockClient`, which keeps a page's own APIs and sends the rest to the server with a `*` entry (the [mock's README](../../packages/blueprint-mock-server/README.md#a-client-and-a-server)). Both are checked against [`schemas/routing-schema.yaml`](../../packages/blueprint-core/schemas/routing-schema.yaml) in blueprint-core, and against the contracts, by core's `validateRouting`.
@@ -330,7 +330,7 @@ In a page, pass the same entries to `createMockServer({ contracts, routing })`, 
 | `includeHeaders` | Headers to pass along beyond the defaults, below. |
 | `timeoutMs` | How long to wait before answering `504`. Defaults to 10000. |
 
-Each entry names exactly one of `domain`, `api` or `operation`, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one API declares without qualifying it, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `blueprint validate --resolved=<contracts> --routing=<file>` runs the same checks without starting anything.
+Each entry names exactly one of `domain`, `api` or `operation`, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one API declares without qualifying it, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `blueprint-validate --spec=<contracts> --routing=<file>` runs the same checks without starting anything.
 
 **Prefer a domain to an operation.** A routed operation answers from the real service's data while the rest of its domain answers from the mock's, so a record the real service creates is invisible to the mocked reads beside it. Routing the whole domain keeps them together. The server warns about an operation routed apart from the rest of its API, unless something outside the contracts answers it anyway, as an adapter's operations are.
 
@@ -373,7 +373,7 @@ routing:
 
 ### Answering in a page
 
-A page with no backend — a live demo running in the browser — answers an operation with a `handler`. A transcription session's adapter calls its credentials part's `requestCredentials`, which a state runs to issue a transcription service's short-lived credential. A demo that gets one from Amazon Cognito instead answers that operation in the page, echoing the request's `metadata` as every adapter does:
+A page with no backend — a live demo running in the browser — answers an operation with a `handler`. A transcription session's adapter calls the credential service's `requestCredentials`, which a state runs to issue a transcription service's short-lived credential. A demo that gets one from Amazon Cognito instead answers that operation in the page, echoing the request's `metadata` as every adapter does:
 
 ```js
 const mock = await createMockServer({
@@ -411,7 +411,7 @@ What a handler answers is checked against the operation's response schema. One t
 
 ### Events a routed domain receives
 
-Routing a domain or API also covers the events its state machines react to — its `receive` operations, in the events AsyncAPI resolve generates. The mock doesn't run those reactions; it delivers the event to whoever answers instead, so a real workflow service hears that the mock's intake submitted an application. The delivery is the [CloudEvents HTTP binding](https://github.com/cloudevents/spec/blob/main/cloudevents/bindings/http-protocol-binding.md)'s structured mode:
+Routing a domain or API also covers the events its state machines react to — its `receive` operations, in the events AsyncAPI the build generates. The mock doesn't run those reactions; it delivers the event to whoever answers instead, so a real workflow service hears that the mock's intake submitted an application. The delivery is the [CloudEvents HTTP binding](https://github.com/cloudevents/spec/blob/main/cloudevents/bindings/http-protocol-binding.md)'s structured mode:
 
 ```http
 POST https://workflow.state.example.gov
@@ -550,7 +550,7 @@ MOCK_SERVER_HOST=0.0.0.0 MOCK_SERVER_PORT=8080 npm run mock:start
 | `npm run mock:start` | Start server (databases empty without `--seed`) |
 | `npm run mock:start -- --seed=<dir>` | Start server and seed from `*-mock-data.yaml` files under `<dir>` |
 | `npm run mock:start -- --store=memory` | Hold resources in memory instead of SQLite — nothing written to disk, no native module |
-| `npm run mock:start -- --spec=contracts.json` | Start from a bundled contracts artifact instead of walking a directory |
+| `blueprint-mock --spec=contracts.json` | Start from a bundled contracts artifact instead of walking a directory |
 | `npm run mock:start -- --routing=<file>` | Route domains, APIs or operations to a real service — see [Routing](#routing-to-a-real-service) |
 | `npm run mock:seed` | Generate faker-based seed files into `packages/generated/mock-data/` |
 

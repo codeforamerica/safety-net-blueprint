@@ -2,7 +2,7 @@
  * Functional tests for x-relationship behavior: expand and links-only.
  *
  * Tests the full pipeline:
- *   raw OpenAPI fixture → resolve.js (relationship transform) → hey-api codegen
+ *   raw OpenAPI fixture → build.js (relationship transform) → hey-api codegen
  *   → mock server runtime expand / links population → zod validation
  *
  * Run via: node tests/run-all-tests.js --functional

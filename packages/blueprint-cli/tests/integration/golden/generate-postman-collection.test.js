@@ -1,17 +1,15 @@
 /**
  * Golden file test for generate-postman-collection CLI.
  *
- * Runs the script against the harness resolved specs and compares the output
+ * Runs the script against the harness's Mock release and compares the output
  * against a committed golden file in the harness. A failure here means the
  * Postman collection structure changed — regenerate if intentional.
  *
- * Resolved inputs: packages/blueprint-harness/generated/resolved/
+ * Inputs:          packages/blueprint-harness/generated/released/mock/
  * Golden output:   packages/blueprint-harness/generated/postman/postman-collection.json
  *
- * To regenerate golden output:
- *   node packages/blueprint-cli/scripts/generate-postman-collection.js \
- *     --spec=packages/blueprint-harness/generated/resolved \
- *     --out=packages/blueprint-harness/generated/postman
+ * To regenerate golden outputs:
+ *   node packages/blueprint-harness/scripts/regenerate.js
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -22,11 +20,12 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { resolvedDir, postmanDir } from '../../paths.js';
+import { releaseDir, postmanDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../../scripts/generate-postman-collection.js');
-const INPUTS = resolvedDir;
+// What runs the contracts takes a release: the harness build released for Mock.
+const INPUTS = releaseDir;
 const GOLDEN = join(postmanDir, 'postman-collection.json');
 const projectRoot = join(__dirname, '../../..');
 
@@ -61,6 +60,6 @@ describe('generate-postman-collection golden', () => {
     const actual = normalize(readFileSync(outFile, 'utf8'));
     const golden = normalize(readFileSync(GOLDEN, 'utf8'));
     assert.strictEqual(actual, golden,
-      'postman-collection.json differs from golden — regenerate with generate-postman-collection.js against generated/resolved/ and update generated/postman/ if intentional');
+      'postman-collection.json differs from golden — regenerate with generate-postman-collection.js against generated/build/ and update generated/postman/ if intentional');
   });
 });

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { toDoc } from '../../src/doc.js';
 import { detectType } from '../../src/contract-types.js';
 import { selectDocs } from '../../src/select.js';
-import { resolve } from '../../src/resolve.js';
+import { build } from '../../src/build.js';
 import { polymorphicReferenceErrors } from '../../src/validator/polymorphic-validator.js';
 
 const set = (tree) => Object.entries(tree).map(([relativePath, content]) => toDoc({ relativePath, type: detectType(relativePath, content), content }));
@@ -235,15 +235,15 @@ describe('resolve, choosing', () => {
   const docs = set(TREE);
 
   test('keeps only what was chosen, as its last pass, and says so', () => {
-    const result = resolve(docs, { capabilities: ['transcripts'] });
+    const result = build(docs, { capabilities: ['transcripts'] });
     assert.ok(result.docs.some((doc) => doc.api === 'communication-transcripts'));
     assert.ok(!result.docs.some((doc) => doc.domain === 'intake'));
     assert.ok(result.applied.some((line) => /^Kept \d+ of \d+ documents: capability transcripts/.test(line)));
   });
 
   test('keeps the whole set when nothing is chosen', () => {
-    assert.equal(resolve(docs).docs.length, resolve(docs, { domains: [], capabilities: [] }).docs.length);
-    assert.ok(resolve(docs).docs.some((doc) => doc.domain === 'intake'));
+    assert.equal(build(docs).docs.length, build(docs, { domains: [], capabilities: [] }).docs.length);
+    assert.ok(build(docs).docs.some((doc) => doc.domain === 'intake'));
   });
 
   test('follows a canonical ref to the framework\'s base contracts, which resolve places under base/', () => {

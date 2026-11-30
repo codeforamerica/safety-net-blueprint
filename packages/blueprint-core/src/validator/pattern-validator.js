@@ -907,7 +907,7 @@ export function isActionPath(path) {
 const OPERATION_RELATIONSHIP_TYPES = new Set(['state-machine-action', 'ruleset', 'composition']);
 
 /**
- * Validates x-relationship annotations on operations. Resolve writes the
+ * Validates x-relationship annotations on operations. The build writes the
  * generated types on the endpoints it generates, to record which contract
  * artifact produced each; `external`, written by hand or by resolve, says
  * something outside the contracts answers the operation.
@@ -920,7 +920,7 @@ const OPERATION_RELATIONSHIP_TYPES = new Set(['state-machine-action', 'ruleset',
  *    domain, and there is no artifact to name
  *
  * Does not validate that the referenced artifact actually exists — that
- * requires cross-file knowledge available only at resolve time.
+ * requires cross-file knowledge available only at build time.
  *
  * @param {Object} spec - The OpenAPI spec object
  * @param {Array} errors - Array to push errors to

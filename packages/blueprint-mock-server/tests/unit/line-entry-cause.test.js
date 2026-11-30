@@ -4,15 +4,16 @@
  * (causationid): how a consumer finds the entry a line became. Published
  * twice, as after a network error, the line is kept once. One whose data
  * names a transcript that isn't its session's is refused. Run against the
- * harness's contracts, with the adapter's streaming part answering in place.
+ * harness's contracts, with the adapter answering in place.
  */
 
 import { test, before } from 'node:test';
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { createMockServer } from '../../src/server.js';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
-const contracts = JSON.parse(readFileSync(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url), 'utf8'));
+const contracts = JSON.parse(readFileSync(contractsArtifact, 'utf8'));
 
 let mock;
 before(async () => {

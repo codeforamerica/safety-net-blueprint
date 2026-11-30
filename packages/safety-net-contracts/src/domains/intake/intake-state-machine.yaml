@@ -9,8 +9,8 @@ machines:
       - {id: submitted, slaClock: running, description: "Formally filed; regulatory clock starts; caseworker task and automated screening initiated"}
       - {id: under_review, slaClock: running, description: "Caseworker is actively reviewing; clock is running toward the 30/45-day deadline"}
       - {id: pending_approval, slaClock: stopped, description: "Determination awaiting supervisor approval; clock paused per agency policy"}
-      - {id: withdrawn, slaClock: stopped, description: "Household withdrew; open tasks cancelled and household notified. Terminal."}
-      - {id: closed, slaClock: stopped, description: "Intake complete; case management creates a benefit case if approved. Terminal."}
+      - {id: withdrawn, slaClock: stopped, description: "Household withdrew; open tasks cancelled and household notified. That's final."}
+      - {id: closed, slaClock: stopped, description: "Intake complete; case management creates a benefit case if approved. That's final."}
     initialState: draft
     emits:
       - id: submitted
@@ -430,9 +430,9 @@ machines:
     states:
       - {id: pending, slaClock: stopped, description: "Verification item created; electronic check or document request not yet complete"}
       - {id: inconclusive, slaClock: stopped, description: "Electronic check returned insufficient data; document fallback triggered (42 CFR § 435.940)"}
-      - {id: satisfied, slaClock: stopped, description: "Verified — via electronic check, document review, or interview. Terminal."}
-      - {id: waived, slaClock: stopped, description: "Verification requirement waived by state policy. Terminal."}
-      - {id: cannot_verify, slaClock: stopped, description: "Verification could not be completed after all attempts; caseworker decides next step. Terminal."}
+      - {id: satisfied, slaClock: stopped, description: "Verified — via electronic check, document review, or interview. That's final."}
+      - {id: waived, slaClock: stopped, description: "Verification requirement waived by state policy. That's final."}
+      - {id: cannot_verify, slaClock: stopped, description: "Verification could not be completed after all attempts; caseworker decides next step. That's final."}
     initialState: pending
     context:
       - fdshSsaService:

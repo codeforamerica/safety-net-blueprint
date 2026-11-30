@@ -10,6 +10,7 @@ import { resolve, dirname, basename, relative, join } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { parseFlags } from '../lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -19,9 +20,17 @@ const __dirname = dirname(__filename);
 // ---------------------------------------------------------------------------
 
 function parseArgs() {
-  const args = process.argv.slice(2);
+  const flags = parseFlags({
+    tables: { type: 'string' },
+    out: { type: 'string' },
+    file: { type: 'string' },
+    name: { type: 'string' },
+    resource: { type: 'string' },
+    schema: { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
+  });
 
-  if (args.includes('--help') || args.includes('-h')) {
+  if (flags.help) {
     console.log('Import Contract Tables\n');
     console.log('Usage: node scripts/import-contract-tables.js [options]\n');
     console.log('Reads CSV tables and produces valid behavioral contract YAML.\n');
@@ -39,32 +48,15 @@ function parseArgs() {
     process.exit(0);
   }
 
-  // Check for unknown arguments
-  const unknown = args.filter(a =>
-    a !== '--help' && a !== '-h' &&
-    !a.startsWith('--tables=') && !a.startsWith('--out=') && !a.startsWith('--file=') &&
-    !a.startsWith('--name=') && !a.startsWith('--resource=') && !a.startsWith('--schema=')
-  );
-  if (unknown.length > 0) {
-    console.error(`Error: Unknown argument(s): ${unknown.join(', ')}`);
-    process.exit(1);
-  }
-
   const packageRoot = resolve(__dirname, '..');
-  const tablesArg = args.find(a => a.startsWith('--tables='));
-  const outArg = args.find(a => a.startsWith('--out='));
-  const fileArg = args.find(a => a.startsWith('--file='));
-  const nameArg = args.find(a => a.startsWith('--name='));
-  const resourceArg = args.find(a => a.startsWith('--resource='));
-  const schemaArg = args.find(a => a.startsWith('--schema='));
 
   return {
-    tablesDir: tablesArg ? resolve(tablesArg.split('=')[1]) : null,
-    outDir: outArg ? resolve(outArg.split('=')[1]) : packageRoot,
-    singleFile: fileArg ? resolve(fileArg.split('=')[1]) : null,
-    name: nameArg ? nameArg.split('=')[1] : null,
-    resource: resourceArg ? resourceArg.split('=')[1] : null,
-    schema: schemaArg ? schemaArg.split('=')[1] : null,
+    tablesDir: flags.tables ? resolve(flags.tables) : null,
+    outDir: flags.out ? resolve(flags.out) : packageRoot,
+    singleFile: flags.file ? resolve(flags.file) : null,
+    name: flags.name ?? null,
+    resource: flags.resource ?? null,
+    schema: flags.schema ?? null,
   };
 }
 

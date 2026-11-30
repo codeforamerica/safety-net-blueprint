@@ -6,7 +6,7 @@ import http from 'http';
 import { URL } from 'url';
 export const BASE_URL = 'http://localhost:1080';
 // Event types are short-form (no org prefix). The x-event-type-prefix overlay config
-// adds org prefixes at resolve time for state deployments.
+// adds org prefixes at build time for state deployments.
 export const EVENT_PREFIX = '';
 
 export function fetch(url, options = {}) {

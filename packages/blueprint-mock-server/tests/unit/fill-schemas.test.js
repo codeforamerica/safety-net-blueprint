@@ -13,8 +13,9 @@ import { createStepCalls } from '../../src/step-calls.js';
 import { apiSpecsFromDocs } from '../../src/spec-loader.js';
 import { createMemoryStore } from '../../src/stores/memory-store.js';
 import { applySteps, operationCallOf } from '../../src/state-machine-engine.js';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
-const contracts = JSON.parse(readFileSync(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url), 'utf8'));
+const contracts = JSON.parse(readFileSync(contractsArtifact, 'utf8'));
 
 let schemas;
 before(() => {

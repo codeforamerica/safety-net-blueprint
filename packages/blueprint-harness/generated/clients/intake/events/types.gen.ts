@@ -285,7 +285,7 @@ export type IntakeApplicationCreatedEvent = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at resolve time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
              *
              */
             slaTypeCode: 'snap_standard' | 'medicaid_standard';

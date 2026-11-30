@@ -239,7 +239,7 @@ const nestedContracts = {
           PetCreate: { type: 'object', properties: { name: { type: 'string' } } },
           Pet: { type: 'object', properties: { id: uuid, householdId: { ...uuid, readOnly: true }, name: { type: 'string' } } },
           VehicleCreate: { type: 'object', properties: { make: { type: 'string' } } },
-          // As resolve leaves a relationship it expanded: read as the household
+          // As the build leaves a relationship it expanded: read as the household
           // itself, while the record is stored under householdId.
           Vehicle: { type: 'object', properties: { id: uuid, household: { type: 'object', 'x-relationship': { resource: 'Household', style: 'expand' } }, make: { type: 'string' } } },
           EarningWrite: {

@@ -2,7 +2,7 @@
 
 Generated TypeScript SDK functions and Zod schemas for type-safe API consumption.
 
-Clients are generated from resolved OpenAPI specs using `@hey-api/openapi-ts`. States generate clients from their resolved specs (base + overlays applied) and consume them locally or publish under their own package name.
+Clients are generated from built OpenAPI specs using `@hey-api/openapi-ts`. States generate clients from their built specs (base + overlays applied) and consume them locally or publish under their own package name.
 
 ## Tooling
 
@@ -25,11 +25,11 @@ This separates static types from runtime validation: type-only imports carry no 
 npm run clients:typescript
 ```
 
-This generates TypeScript clients from `packages/generated/contracts/` into `packages/generated/clients/`.
+This generates TypeScript clients from the local release (`npm run release:local`) into `packages/generated/clients/`.
 
 ### In a state repository
 
-States run the resolve pipeline against their overlay, then generate clients from the resolved output. See the [Setup Guide](../guides/setup-guide.md) for the full setup.
+States run the build pipeline against their overlay, then generate clients from a release of it. See the [Setup Guide](../guides/setup-guide.md) for the full setup.
 
 ## Package Structure
 
@@ -177,7 +177,7 @@ const task = zTask.parse(apiResponse);
 
 ## Typed events
 
-An API that sends events has `Events` beside its SDK functions, generated from the events document resolve writes beside it (`*-events-asyncapi.yaml`): a type for each event with its exact `data`, `Events.is` to narrow an event by its type, and `Events.publish` to send one through the platform's `publishEvent`, when the contract set has the platform's events API.
+An API that sends events has `Events` beside its SDK functions, generated from the events document the build writes beside it (`*-events-asyncapi.yaml`): a type for each event with its exact `data`, `Events.is` to narrow an event by its type, and `Events.publish` to send one through the platform's `publishEvent`, when the contract set has the platform's events API.
 
 Follow a session's events, with `data` typed once the type is checked:
 
@@ -441,8 +441,8 @@ package will have an `Annotations` export. Domains without annotations do not ex
 When the base specs (`@codeforamerica/blueprint-safety-net-contracts`) are updated:
 
 1. Update the dependency: `npm install @codeforamerica/blueprint-safety-net-contracts@<new-version>`
-2. Re-resolve overlays: `npm run resolve`
-3. Regenerate clients from the updated resolved specs
+2. Build again: `npm run build`
+3. Regenerate clients from the updated built specs
 4. Check the changelog for breaking changes to schema fields or API endpoints
 
 See [Setup Guide — Updating base specs](../guides/setup-guide.md#updating-base-specs) for the full update workflow.

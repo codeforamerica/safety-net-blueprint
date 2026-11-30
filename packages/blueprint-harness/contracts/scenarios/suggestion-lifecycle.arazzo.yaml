@@ -28,7 +28,7 @@ info:
       name: The server
       description: Runs the contracts. In this demo, that's the mock server. The interview's state machine runs there, and proposes flags about Rosa's incomes when the interview starts and when they change.
 sourceDescriptions:
-  # Relative to the resolved contract set, where the framework's documents sit
+  # Relative to the build, where the framework's documents sit
   # under base/.
   - name: intake
     url: ../domains/intake/intake-openapi.yaml

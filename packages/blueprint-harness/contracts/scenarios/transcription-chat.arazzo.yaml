@@ -25,7 +25,7 @@ info:
       name: Scheduler
       description: The platform's scheduler, which sends an event when a timer is due. In this demo, the mock stands in for it with a stub.
 sourceDescriptions:
-  # Relative to the resolved contract set, where the framework's documents sit
+  # Relative to the build, where the framework's documents sit
   # under base/.
   - name: transcripts
     url: ../base/domains/communication/communication-transcripts-openapi.yaml

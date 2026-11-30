@@ -674,6 +674,34 @@ function removedNullable(doc) {
 }
 
 /**
+ * `x-environments` markers, which nothing reads any more: what differs by
+ * environment is written in that environment's overlay, applied at release
+ * (docs/architecture/build-and-release.md). A marked node is kept in every
+ * environment, so each is reported.
+ *
+ * @param {object} doc
+ * @returns {object[]} Warnings
+ */
+function removedEnvironmentMarkers(doc) {
+  const warnings = [];
+  const walk = (node, at) => {
+    if (Array.isArray(node)) { node.forEach((item, i) => walk(item, `${at}/${i}`)); return; }
+    if (!node || typeof node !== 'object') return;
+    if ('x-environments' in node) {
+      warnings.push({
+        rule: 'x-environments-ignored',
+        message: `${at || '/'} has \`x-environments\`, which is ignored: the node is kept in every environment. ` +
+          'Write what differs in one environment in its overlay (blueprint-release --env-overlay), and remove the marker.',
+        path: `${doc.path}#${at}`,
+      });
+    }
+    for (const [key, value] of Object.entries(node)) walk(value, `${at}/${key}`);
+  };
+  walk(doc.content, '');
+  return warnings;
+}
+
+/**
  * The events a set documents: every AsyncAPI channel, and every event resolve
  * generates from the set's APIs and state machines, whether or not the set has
  * been resolved yet.
@@ -736,7 +764,7 @@ function routeOwners(docs) {
 }
 
 /**
- * Channels written by hand that resolve generates.
+ * Channels written by hand that the build generates.
  *
  * An event generated from the contracts has one source. A hand-written channel
  * for it would be a second description that can drift from what is sent.
@@ -858,6 +886,7 @@ function validateDoc(doc, context) {
   errors.push(...unresolvedRelationshipResources(doc, context.schemaIndex));
   errors.push(...undeclaredRelationships(doc));
   errors.push(...removedNullable(doc));
+  warnings.push(...removedEnvironmentMarkers(doc));
   errors.push(...jsonLogicExpressions(doc));
   const conformance = context.schemaConformance.get(doc.relativePath ?? doc.path);
   if (conformance) {

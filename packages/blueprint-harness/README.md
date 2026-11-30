@@ -12,13 +12,16 @@ A complete sample blueprint project, used as the shared test fixture across all 
 |-----------|----------|
 | `contracts/` | Source contract files — the inputs that tooling packages process |
 | `explorer/` | Explorer configuration and authored content (not generated) |
-| `generated/resolved/` | Resolved output produced by `blueprint-cli resolve` |
+| `generated/build/` | The build, produced by `blueprint-build` |
+| `generated/released/mock/` | The build released for Mock, with no overlay and no values: what the clients, the Postman collection, the schemas and the mock server's tests come from |
 | `generated/bundled/` | Dereferenced specs |
 | `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
 | `generated/explorer/` | Rendered Explorer site |
 | `generated/explorer/scenarios/` | The explorer's Scenarios page: the scenarios played against the mock server running in the browser |
-| `generated/contracts.json` | The contract set as one artifact, which the mock server's tests boot from |
+| `generated/contracts.json` | The Mock release as one artifact, which the mock server's tests boot from |
 | `generated/overlays/`, `generated/postman/`, `generated/schemas/` | Generated overlays, a Postman collection, exported JSON Schemas |
+
+Tests in every package name these folders through [`paths.js`](paths.js) rather than paths of their own: a test of the build reads `buildDir`, and a test that runs the contracts reads `releaseDir` or `contractsArtifact`.
 
 ## What it is for
 
@@ -151,17 +154,10 @@ So when you add a feature to a tooling package, adding a contract here that exer
 Generated outputs are committed to this repo as golden files. Regenerate them when contracts change or when a script is updated and the output diff is intentional.
 
 ```bash
-# Regenerate resolved/ after changing contracts or overlays
-node packages/blueprint-cli/scripts/resolve.js \
-  --spec=packages/blueprint-harness/contracts \
-  --overlay=packages/blueprint-harness/contracts/overlays \
-  --out=packages/blueprint-harness/generated/resolved
-
-# Regenerate clients/ after changing resolved/
-node packages/blueprint-cli/scripts/generate-ts-clients.js \
-  --spec=packages/blueprint-harness/generated/resolved \
-  --out=packages/blueprint-harness/generated/clients
+node packages/blueprint-harness/scripts/regenerate.js
 ```
+
+It builds the contracts into `generated/build/`, releases that build with no environment, as the mock runs, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
 
 Review the git diff before committing — a golden update should match an intentional contract or script change.
 

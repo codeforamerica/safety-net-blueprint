@@ -5,7 +5,7 @@ info:
   x-domain: communication
   x-capability: transcripts
   description: |
-    A staff member transcribes a conversation as it's spoken. The staff member starts, pauses and stops the session. The session's adapter, in their browser, sends the audio straight to a transcription service and publishes what happens as the session's events; the session follows them, and the transcript keeps the lines on the server. The adapter's credentials part gives the credential the adapter connects with.
+    A staff member transcribes a conversation as it's spoken. The staff member starts, pauses and stops the session. The session's adapter, in their browser, sends the audio straight to a transcription service and publishes what happens as the session's events; the session follows them, and the transcript keeps the lines on the server. The credential service gives the credential the adapter connects with.
 
     The main path starts, transcribes one line and stops. The other situations each start their own session.
   x-actors:
@@ -16,14 +16,14 @@ info:
       name: Session
       description: Keeps track of the connection, and calls its adapter to start, pause and stop. It runs in the browser; in this demo, the mock runs it.
     - id: adapter
-      name: Adapter's streaming part
-      description: The session's adapter for the transcription service, its streaming part, in the staff member's browser. It sends the audio to the service and publishes what happens as the session's events. This scenario plays its part; a stub takes the session's calls to it.
+      name: Adapter
+      description: The session's adapter for the transcription service, in the staff member's browser. It sends the audio to the service and publishes what happens as the session's events. This scenario plays its part; a stub takes the session's calls to it.
     - id: transcript
       name: Transcript
       description: Keeps the transcript and its rules, on the server. In this demo, the mock runs it.
-    - id: adapterServer
-      name: Adapter's credentials part
-      description: The adapter's credentials part, on the state's server, which holds the service's secret and gives the streaming part a short-lived credential. In this demo, the mock stands in for it with stubs.
+    - id: credentialService
+      name: Credential service
+      description: The credential service, on the state's server, which holds the service's secret and gives the adapter a short-lived credential. In this demo, the mock stands in for it with stubs.
     - id: supervisor
       name: Supervisor
       description: Someone else with access to the transcript.
@@ -141,14 +141,14 @@ workflows:
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.create.outputs.id
-      - stepId: adapterServerStub
+      - stepId: credentialServiceStub
         x-actors:
-          - adapterServer
+          - credentialService
         description: |
           Gives a credential for the service
 
-          - The adapter's credentials part holds the service's secret and gives a credential that lasts minutes. The mock can't do that itself: without a stub it answers `POST /credentials` with `501`.
-          - This stub answers the next `POST /credentials` as the credentials part would: where to connect, and a token good for five minutes.
+          - The credential service holds the service's secret and gives a credential that lasts minutes. The mock can't do that itself: without a stub it answers `POST /credentials` with `501`.
+          - This stub answers the next `POST /credentials` as the credential service would: where to connect, and a token good for five minutes.
         operationId: $sourceDescriptions.mock.registerHttpStub
         requestBody:
           payload:
@@ -170,11 +170,11 @@ workflows:
       - stepId: requestCredentials
         x-actors:
           - adapter
-          - adapterServer
+          - credentialService
         description: |
           Ask for credentials
 
-          - The adapter asks its credentials part, with the service, model and languages the session started it with, and the audio it will send.
+          - The adapter asks the credential service, with the service, model and languages the session started it with, and the audio it will send.
           - The answer says where to connect and the credential. The adapter opens the connection to the service with it and sends the audio straight there; it never passes through the server.
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
@@ -677,7 +677,7 @@ workflows:
             value: $steps.connected.outputs.transcriptId
   - workflowId: newCredential
     summary: Getting a new credential before the old one runs out
-    description: Before the credential runs out, the adapter gets a new one from its credentials part without closing the connection. The session isn't involved.
+    description: Before the credential runs out, the adapter gets a new one from the credential service without closing the connection. The session isn't involved.
     x-branch: other
     steps:
       - stepId: connected
@@ -693,9 +693,9 @@ workflows:
         outputs:
           sessionId: $outputs.sessionId
           transcriptId: $outputs.transcriptId
-      - stepId: adapterServerStub
+      - stepId: credentialServiceStub
         x-actors:
-          - adapterServer
+          - credentialService
         description: Gives a new credential
         operationId: $sourceDescriptions.mock.registerHttpStub
         requestBody:
@@ -718,11 +718,11 @@ workflows:
       - stepId: renew
         x-actors:
           - adapter
-          - adapterServer
+          - credentialService
         description: |
           Ask for a new credential, keeping the connection
 
-          - The same request as the first time. Asked again, the credentials part gives a fresh credential.
+          - The same request as the first time. Asked again, the credential service gives a fresh credential.
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
           payload:
@@ -1034,9 +1034,9 @@ workflows:
             data:
               transcriptId: $steps.connected.outputs.transcriptId
               at: "2026-10-12T10:00:03Z"
-      - stepId: adapterServerStub
+      - stepId: credentialServiceStub
         x-actors:
-          - adapterServer
+          - credentialService
         description: Gives a new credential
         operationId: $sourceDescriptions.mock.registerHttpStub
         requestBody:
@@ -1059,7 +1059,7 @@ workflows:
       - stepId: requestCredentialsAgain
         x-actors:
           - adapter
-          - adapterServer
+          - credentialService
         description: Ask for credentials
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
@@ -1331,9 +1331,9 @@ workflows:
         gap:
           type: object
     steps:
-      - stepId: adapterServerStub
+      - stepId: credentialServiceStub
         x-actors:
-          - adapterServer
+          - credentialService
         description: Gives a new credential
         operationId: $sourceDescriptions.mock.registerHttpStub
         requestBody:
@@ -1356,7 +1356,7 @@ workflows:
       - stepId: requestCredentials
         x-actors:
           - adapter
-          - adapterServer
+          - credentialService
         description: Ask for credentials
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
