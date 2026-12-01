@@ -14,6 +14,7 @@ import { build as rulesDocs } from './rules-docs/build.js';
 import { build as eventCatalog } from './event-catalog.js';
 import { build as apiReference } from './api-reference.js';
 import { build as tryIt } from './try-it/build.js';
+import { buildMock } from './try-it/build-mock.js';
 import { build as hub } from './hub.js';
 import { warnDeprecated } from './lib/flags.js';
 
@@ -39,7 +40,7 @@ export const buildRulesDocs = deprecated('buildRulesDocs', rulesDocs);
 export const buildEventCatalog = deprecated('buildEventCatalog', eventCatalog);
 /** @deprecated Use buildSite({ only: 'api-reference' }). */
 export const buildApiReference = deprecated('buildApiReference', apiReference);
-/** @deprecated Use buildSite({ only: 'scenarios' }). */
-export const buildTryIt = deprecated('buildTryIt', tryIt);
+/** @deprecated Use buildSite({ only: 'scenarios' }). It writes the mock as well, as it always has. */
+export const buildTryIt = deprecated('buildTryIt', (options) => { buildMock(options); return tryIt(options); });
 /** @deprecated buildSite builds the hub with every page. */
 export const buildHub = deprecated('buildHub', hub, 'buildSite, which builds the hub');

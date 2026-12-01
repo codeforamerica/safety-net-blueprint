@@ -26,6 +26,8 @@ import { discover, load } from '@codeforamerica/blueprint-core';
 import { loadConfig } from './lib/config.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, MOUNT_SEND_PANELS } from './lib/operation-page.js';
 import { toursIn } from './try-it/build.js';
+import { conversationCapability as capabilityOfConversation } from './playground/build.js';
+import { POINTER } from './lib/hidden-sections.js';
 import { scriptFlags } from './lib/flags.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
@@ -79,7 +81,9 @@ for (const tour of toursIn(docs)) {
 }
 const outDir = resolve(contentDir, 'api-reference');
 const hubHref = relative(outDir, join(contentDir, 'index.html'));
-const { name: projectName, repo, organization } = loadConfig(contentDir);
+const { name: projectName, repo, organization, playground } = loadConfig(contentDir);
+// The capability the playground's conversation is part of, when the site has one.
+const conversationCapability = playground?.moments?.conversation ? capabilityOfConversation(docs) : null;
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
 
@@ -1028,8 +1032,13 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     : '';
   // Links to the scenarios that call this API, to see it work.
   const scenarios = doc ? (scenariosByFile.get(fileOf(doc.relativePath)) ?? []) : [];
-  const scenarioLinks = scenarios.length
-    ? `<p style="margin:.5rem 0 0;font-size:14px;">See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}</p>`
+  // And to the playground's conversation, for the APIs of the capability it's
+  // part of (playground/build.js), to try it live.
+  const tryLive = conversationCapability && doc?.capability === conversationCapability && !doc.adapter
+    ? ` <a ${POINTER} href="../playground/conversation.html">Try it live in the playground</a>`
+    : '';
+  const scenarioLinks = scenarios.length || tryLive
+    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
     : '';
   const intro = info.description || baseUrl || scenarioLinks
     ? `<div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid ${COLORS.sandDark};">

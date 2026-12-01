@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A conversation · Playground</title>
+<style>
+  :root { --ink: #1a1a1a; --muted: #555; --line: #e2e2e2; --bg: #fafafa; --card: #fff; --accent: #2B1A78; --soft: #E6EBF9; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 16px 3rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; color: var(--accent); }
+  .pg-intro { color: var(--muted); margin: 0 0 1.25rem; }
+  #moment { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.5rem; align-items: start; }
+  @media (max-width: 800px) { #moment { grid-template-columns: 1fr; } }
+  .pg-conversation { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+  .pg-modes { display: flex; gap: 0; margin-bottom: .75rem; }
+  .pg-modes button { font: 600 13px system-ui, sans-serif; padding: 4px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-modes button:first-child { border-radius: 4px 0 0 4px; }
+  .pg-modes button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+  .pg-modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .pg-setup fieldset { border: 0; padding: 0; margin: 0 0 .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+  .pg-setup legend { font-weight: 600; float: left; margin-right: .5rem; }
+  .pg-audio { display: grid; grid-template-columns: max-content max-content 1fr; gap: .35rem .75rem; align-items: center; margin-bottom: .75rem; }
+  .pg-audio-legend { font-weight: 600; }
+  .pg-uses { color: var(--muted); font-size: 14px; display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+  .pg-uses a { color: var(--accent); }
+  .pg-option { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+  .pg-choose { font: 600 12px system-ui, sans-serif; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
+  .pg-chosen { font-size: 13px; color: var(--muted); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+  .pg-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .pg-controls button { font: 600 14px system-ui, sans-serif; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  .pg-controls button + button { background: #fff; color: var(--accent); }
+  .pg-controls button:disabled { opacity: .5; cursor: default; }
+  .pg-status { color: var(--muted); margin: .5rem 0; min-height: 1.5em; }
+  .pg-transcript { list-style: none; margin: 0; padding: .5rem; min-height: 12rem; max-height: 28rem; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .pg-row { display: flex; gap: .5rem; padding: 3px 0; align-items: baseline; flex-wrap: wrap; }
+  .pg-row time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .pg-who { font-weight: 600; font-size: 13px; min-width: 3.5rem; }
+  .pg-heard .pg-text { color: #999; }
+  .pg-note { color: #999; font-size: 12px; }
+  .pg-pause, .pg-gap { color: var(--muted); font-style: italic; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); margin: 2px 0; }
+  .pg-compose { display: grid; gap: .4rem; margin-top: .75rem; }
+  .pg-message { display: flex; gap: .5rem; align-items: center; }
+  .pg-message input { flex: 1; font: inherit; padding: 4px 8px; border: 1px solid #c7c4ea; border-radius: 4px; }
+  .pg-message button { font: 600 13px system-ui, sans-serif; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-profile { margin-bottom: .75rem; }
+  .pg-profile-box { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; background: var(--soft); font-size: 14px; }
+  .pg-profile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .pg-profile-rows { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .75rem; align-items: center; margin-top: .4rem; }
+  .pg-profile-label { color: var(--muted); }
+  .pg-profile-rows select { font: inherit; }
+  .pg-profile-note { margin: .4rem 0 0; font-size: 13px; color: #8a6d3b; }
+  .pg-refused { color: #b02b2b; font-size: 13px; margin: 0; min-height: 1.2em; }
+  .pg-notices { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; }
+  .pg-notices h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent); }
+  .pg-notice { border-top: 1px solid var(--line); padding: .4rem 0; }
+  .pg-notice summary { cursor: pointer; font-weight: 600; }
+  .pg-notice p { margin: .4rem 0 0; font-size: 14px; color: var(--muted); }
+  .pg-scenarios { font-size: 13px; margin: .75rem 0 0; }
+</style>
+</head>
+<body>
+<div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><span style="color:#FFFFFF;">Playground</span><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">A conversation</a></div>
+<main>
+  <h1 id="title"></h1>
+  <p class="pg-intro" id="intro"></p>
+  <div id="sign-in-ask"></div>
+  <div id="moment"></div>
+</main>
+<script type="application/json" id="page-config">{"title":"A conversation","description":null,"spoken":"7a1e0c2d-0000-4000-8000-0000000000b1","typed":"7a1e0c2d-0000-4000-8000-0000000000b3","operations":{"createTranscriptionSession":{"method":"POST","path":"/communication/transcription-sessions","capability":"transcripts","start":{"profileId":"7a1e0c2d-0000-4000-8000-0000000000b1","model":"whisper-tiny.en","client":"interview-assistant/0.1.0","startedAt":"2026-01-15T14:00:00Z"}},"getTranscriptionSession":{"method":"GET","path":"/communication/transcription-sessions/{transcriptionSessionId}","capability":"transcripts"},"startTranscriptionSession":{"method":"POST","path":"/communication/transcription-sessions/{transcriptionSessionId}/start","capability":"transcripts"},"pauseTranscriptionSession":{"method":"POST","path":"/communication/transcription-sessions/{transcriptionSessionId}/pause","capability":"transcripts"},"resumeTranscriptionSession":{"method":"POST","path":"/communication/transcription-sessions/{transcriptionSessionId}/resume","capability":"transcripts"},"stopTranscriptionSession":{"method":"POST","path":"/communication/transcription-sessions/{transcriptionSessionId}/stop","capability":"transcripts"},"createTranscript":{"method":"POST","path":"/communication/transcripts","capability":"transcripts","start":{"profileId":"7a1e0c2d-0000-4000-8000-0000000000b3","client":"webchat/2.1.0","startedAt":"2026-01-15T14:00:00Z","model":"scribe_v2"}},"getTranscript":{"method":"GET","path":"/communication/transcripts/{transcriptId}","capability":"transcripts"},"listTranscriptEntries":{"method":"GET","path":"/communication/transcripts/{transcriptId}/entries","capability":"transcripts"},"addTranscriptEntry":{"method":"POST","path":"/communication/transcripts/{transcriptId}/entries","capability":"transcripts"},"getTranscriptionProfile":{"method":"GET","path":"/communication/profiles/{profileId}","capability":"transcripts"},"updateTranscriptionProfile":{"method":"PATCH","path":"/communication/profiles/{profileId}","capability":"transcripts"},"pauseTranscript":{"method":"POST","path":"/communication/transcripts/{transcriptId}/pause","capability":"transcripts"},"resumeTranscript":{"method":"POST","path":"/communication/transcripts/{transcriptId}/resume","capability":"transcripts"},"closeTranscript":{"method":"POST","path":"/communication/transcripts/{transcriptId}/close","capability":"transcripts"},"listEvents":{"method":"GET","path":"/platform/events","capability":null}},"speakers":["staff","client","unknown"],"states":{"session":{"created":"Started, not yet streaming.","connecting":"The adapter is getting a credential and opening the connection.","connected":"Audio is going to the service and text is coming back.","disconnected":"The connection dropped, and the adapter is trying again.","paused":"Off the record. The connection is closed, so no audio goes to the service.","stopping":"Stop was asked for; the adapter sends the last audio and the last text is still coming.","closed":"Done, and the transcript is closed. It can't be started again.","failed":"The adapter gave up connecting or reconnecting. The transcript stays open; a new session can carry on under it. This one can't be started again."},"transcript":{"recording":"The conversation is on the record; lines are accepted.","paused":"The conversation is off the record. Nothing said now is kept.","closed":"The transcript has ended, and can't be reopened."}},"scenarios":{"spoken":[{"href":"../scenarios/index.html#tour=scenarios%2Ftranscription.arazzo.yaml","title":"Transcribing a spoken conversation"}],"typed":[{"href":"../scenarios/index.html#tour=scenarios%2Ftranscription-chat.arazzo.yaml","title":"Transcribing a typed conversation (a chat)"}]},"services":[{"name":"aws-transcribe","description":"Amazon Transcribe streaming. The software connects to a presigned URL."},{"name":"assemblyai","description":"AssemblyAI Universal-Streaming. The software connects with a temporary token."},{"name":"azure-speech","description":"Azure AI Speech. The software connects through Azure's Speech SDK with an authorization token, renewed during a session."},{"name":"deepgram","description":"Deepgram streaming. The software connects with a temporary token."},{"name":"elevenlabs-scribe","description":"ElevenLabs Scribe realtime. The software connects with a single-use token."},{"name":"gladia","description":"Gladia live. The software connects to a session URL that carries its token."},{"name":"google-cloud-speech","description":"Google Cloud Speech-to-Text. It takes only gRPC, which a browser can't open, so its adapter streams through a server the state runs."},{"name":"google-gemini-live","description":"Google's Gemini Live API, transcribing. The software connects with an ephemeral token."},{"name":"openai-realtime","description":"OpenAI Realtime, transcribing. The software connects over WebRTC or a WebSocket with a client secret."},{"name":"soniox","description":"Soniox real-time. The software connects with a temporary key."},{"name":"speechmatics","description":"Speechmatics real-time. The software connects with a temporary key."},{"name":"whisper","description":"OpenAI's Whisper model, run by the state itself, on its own servers or in the page. Nothing leaves the state's hands."},{"name":"none","description":"No transcription service — a chat, or lines a person typed. A transcript naming it has no model."},{"name":"unreachable","description":"An unreachable transcription service."},{"name":"fake-secured","description":"A fake service behind sign-in, standing in for one a state hosts: its credentials go only to a signed-in caller. Its adapter in the harness site (explorer/adapters/fake-secured.js) sends a few set lines."}],"choices":{"providers":["whisper","unreachable","fake-secured"],"languages":["en-US","es-US"]},"labels":{"session":{"start":"Start","pause":"Pause","resume":"Resume","stop":"Stop"},"transcript":{"pause":"Pause","resume":"Resume","close":"Stop"},"speakers":{"staff":"Staff","client":"Person","unknown":"Unknown"}},"reachable":{"Mock":["whisper"],"Real":["whisper","fake-secured"]},"sample":"sample.js"}</script>
+<script src="../mock/mock.js"></script>
+<script src="../mock/contracts.js"></script>
+<script type="module">
+// Classic scripts beside the page define both, so it works opened from disk.
+const { startMock, inEnvironment, hostMock, activitySwitch, whereHeader, mountConversation } = globalThis.BlueprintMock;
+
+const pageConfig = JSON.parse(document.getElementById('page-config').textContent);
+document.getElementById('title').textContent = pageConfig.title;
+// The moment's description from config.yaml; none, no intro.
+document.getElementById('intro').textContent = pageConfig.description ?? '';
+document.getElementById('intro').hidden = !pageConfig.description;
+
+// The build released for the environment picked in the header, with its
+// routing and sign-in, as on the API reference pages.
+const site = inEnvironment({
+  contracts: globalThis.BlueprintContracts, version: globalThis.BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
+});
+// Its Activity log is its own, apart from the API reference pages'.
+const where = { scope: site.scope, version: site.version, log: 'playground' };
+
+// Activity, like a browser's developer tools: closed until asked for, and
+// empty each visit, as the conversation is, however the page was opened.
+activitySwitch({ contracts: site.contracts, ...where });
+// The environment picker and sign-in beside it, and a call that needs the
+// visitor signed in, such as a service's credentials, asks them first.
+const ask = whereHeader(site, document.getElementById('sign-in-ask'));
+
+let running = await startMock({ contracts: site.contracts, ...where, seed: true, shared: false, ask });
+const host = {
+  mock: () => running.mock,
+  restart: async ({ seed }) => { running = await startMock({ contracts: site.contracts, ...where, seed, shared: false, ask }); hostMock({ ...host, seeded: seed, ms: running.ms }); },
+  reroute: async () => {},
+  seeded: true,
+  ms: running.ms,
+  keep: async () => {},
+};
+hostMock(host);
+
+mountConversation(document.getElementById('moment'), {
+  mock: () => running.mock, where, spoken: pageConfig.spoken, typed: pageConfig.typed, operations: pageConfig.operations, speakers: pageConfig.speakers,
+  states: pageConfig.states, scenarios: pageConfig.scenarios,
+  services: pageConfig.services, choices: pageConfig.choices, sample: pageConfig.sample,
+  reachable: pageConfig.reachable[site.environment?.name ?? ''] ?? [], labels: pageConfig.labels,
+});
+</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
+      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+<!-- the site's routing -->
+<script src="../site-routing.js"></script>
+</body>
+</html>

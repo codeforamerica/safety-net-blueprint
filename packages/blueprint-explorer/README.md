@@ -30,6 +30,31 @@ Each API reference page with operations has a **Try it** switch at the top, whic
 
 The Scenarios page runs a mock of its own, so running a scenario never touches what you made with Try it. Picking a scenario, or Start over, starts it on a fresh mock with the sample records.
 
+### Playground
+
+The playground is where a designer tries what the contracts can do, as it's used in a moment of a service, live in the browser. A site turns on each moment in `config.yaml`, and the home page gets a Playground card. The first moment is a conversation: two people talk or type, and the conversation is kept as a transcript.
+
+```yaml
+playground:
+  moments:
+    conversation:
+      title: The interview          # optional; "A conversation" by default
+      description: A caseworker interviews someone applying for benefits.   # optional; none by default
+      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1   # a transcription profile the site's routing transcribes
+      typed: 7a1e0c2d-0000-4000-8000-0000000000b3    # a profile with no service
+      sample: samples/conversation.m4a               # optional audio, relative to config.yaml
+```
+
+- **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page, in the environment picked in the header, so the session's adapter is whatever that environment's routing names: the harness's Whisper adapter under Mock, or a real service's adapter in another.
+- **Typed:** a message box for each speaker the contracts' `Speaker` schema lists, each message added to the transcript as it's sent.
+- **Pause** and **Resume**, the contracts' own commands, take the conversation off the record and back on it, and the transcript marks the stretch. The status line names each state and says what it means, from its description in the contracts.
+- **The profile** the conversation runs under is shown, and its quiet-time limit can be changed before starting, through the profiles API. The page plays the timer service, so a quiet conversation closes itself when the limit runs out.
+- **Things to notice:** a list beside the conversation, each item opening to when you'd see it and how to try it, with links to the scenarios that show it step by step.
+- **The header** has the environment picker and Sign in, as the API reference pages do with Try it on. A call that needs the visitor signed in, such as a service's credentials request, asks first. Under the first environment, the mock, nothing asks.
+- **Activity** is behind a switch, closed until asked for: the same log as the API reference's.
+
+Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts or an operation the conversation calls isn't. Where each operation is served, each object's actions and who can speak all come from the contracts. The reference pages of the APIs in the conversation's capability (their `x-capability`, `transcripts` in the framework) link to the moment.
+
 ## Usage
 
 ```bash
@@ -40,7 +65,7 @@ node build.js --content=./packages/safety-net-explorer --spec=./build
 node build.js --content=./packages/safety-net-explorer --spec=./build --only=api-reference
 ```
 
-`--spec` is the build, the folder `blueprint-build` wrote, and `--content` is where the site goes, with its `config.yaml`. `--only` names one of `annotations-explorer`, `context-map`, `data-dictionaries`, `state-machine-docs`, `rules-docs`, `event-catalog`, `api-reference` and `scenarios`. The CLI's `blueprint-build-explorer` does the same, with the site's configuration in a folder of its own.
+`--spec` is the build, the folder `blueprint-build` wrote, and `--content` is where the site goes, with its `config.yaml`. `--only` names one section, by the names `hide` takes, which `schemas/config.schema.json` lists; a name that isn't one fails with the list. The CLI's `blueprint-build-explorer` does the same, with the site's configuration in a folder of its own.
 
 From code, `buildSite` does it:
 
@@ -76,6 +101,7 @@ featured_links:                # under the tagline
 - **`pages`** is a folder. Each Markdown page in it becomes an HTML page of the same name in the explorer's layout, titled by its first heading: links, code blocks and tables included. Anything else, an HTML page or an image, is used as it is. Link a page from `featured_links`.
 - **`featured_heading`** puts a label before the featured links, such as "For state leadership". There's none by default.
 - **`blueprint_pages: true`** adds the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles) under `authored/`. A site gets none of them otherwise.
+- **`hide`** lists sections the site leaves out, such as `hide: [context-map]` for a developer portal. A hidden section isn't built, the home page has no card for it, and a link to it from another section shows as plain text, or is left out when it only points there, such as a "State machine →" badge. The names are the ones `--only` takes; a name that isn't a section fails the build. Hiding `scenarios` leaves the mock that Try it and the playground run on.
 
 ### A site's routing
 
@@ -97,7 +123,7 @@ A `handler` is a JavaScript module that exports a handler for each operation it 
 
 ### Environments
 
-A site can switch between environments, as a developer portal switches between a sandbox and production. List them in `config.yaml`, the first being the default:
+A site can switch between environments, as a developer portal switches between a sandbox and production. List them in `config.yaml` in the order the header's menu shows them. The first is the default, which the pages use until someone picks another and Scenarios always use, so list the mock sandbox first:
 
 ```yaml
 environments:
@@ -120,7 +146,7 @@ blueprint-build --spec=contracts --overlay=contracts/overlays --out=built
 blueprint-build-explorer --spec=built --out=site --config=explorer
 ```
 
-The reference pages show the first environment. With more than one, turning on Try it puts an environment menu in the page's header, beside sign-in; picking one reloads the page in it, with the build released for that environment in the browser, and its routing and sign-in: the release step of the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). Each environment keeps its own records and sign-in for the browser tab. Scenarios always run against the first.
+The reference pages show the first environment. With more than one, turning on Try it puts an environment menu in the page's header, beside sign-in; picking one reloads the page in it, with the build released for that environment in the browser, and its routing and sign-in: the release step of the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). Each environment keeps its own records and sign-in for the browser tab. Scenarios always run against the first; the playground runs in the one picked.
 
 ### Signing in
 

@@ -167,6 +167,10 @@ const scenarioTags = tours ? tagList(
   { href: 'scenarios/index.html', noun: 'scenarios' },
 ) : '';
 
+// The playground's moments, from config.yaml (playground/build.js).
+const conversation = hubConfig.playground?.moments?.conversation;
+const playgroundPage = existsSync(join(contentDir, 'playground', 'conversation.html')) ? 'playground/conversation.html' : null;
+
 // ── Featured links HTML ───────────────────────────────────────────────────────
 
 const featuredLinksHtml = featuredLinks.length ? `
@@ -477,6 +481,23 @@ const html = `<!DOCTYPE html>
   <main>
 
     <div class="card-grid">
+
+      ${playgroundPage ? `<div class="card">
+        <div class="card-accent accent-blue"></div>
+        <div class="card-body">
+          <div class="card-icon icon-blue">
+            <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="11" width="7" height="7" rx="1" fill="#5650BE"/>
+              <circle cx="14.5" cy="14.5" r="3.5" fill="#5650BE"/>
+              <path d="M10 2 L14.2 9.5 H5.8 Z" fill="#5650BE"/>
+            </svg>
+          </div>
+          <div class="card-header-row">
+            ${sectionTitle(contentDir, "Playground", playgroundPage)}
+          </div>
+          <p>Try what the contracts can do, as it's used in a moment of a service, live in your browser.</p>${tagList([{ href: playgroundPage, label: esc(conversation?.title ?? 'A conversation') }], 'dot-blue')}
+        </div>
+      </div>` : ''}
 
       ${tours?.length ? `<div class="card">
         <div class="card-accent accent-blue"></div>

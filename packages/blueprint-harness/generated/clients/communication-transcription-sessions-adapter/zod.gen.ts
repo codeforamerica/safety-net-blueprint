@@ -25,6 +25,7 @@ export const zStreamRequest = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     model: z.optional(z.string()),
@@ -65,6 +66,7 @@ export const zCredentialsRequest = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     model: z.optional(z.string()),
@@ -108,6 +110,7 @@ export const zCredentialsResponse = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     protocol: z.enum(['websocket', 'webrtc']),
@@ -180,6 +183,7 @@ export const zStreamConnectionFields = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     protocol: z.enum(['websocket', 'webrtc']),
@@ -213,6 +217,7 @@ export const zStreamRequestWritable = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     model: z.optional(z.string()),
@@ -245,6 +250,7 @@ export const zStartStreamData = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         model: z.optional(z.string()),
@@ -321,6 +327,7 @@ export const zRequestCredentialsData = z.object({
             'openai-realtime',
             'soniox',
             'speechmatics',
+            'unreachable',
             'whisper'
         ]),
         model: z.optional(z.string()),
@@ -367,6 +374,7 @@ export const zRequestCredentialsResponse = z.object({
         'openai-realtime',
         'soniox',
         'speechmatics',
+        'unreachable',
         'whisper'
     ]),
     protocol: z.enum(['websocket', 'webrtc']),

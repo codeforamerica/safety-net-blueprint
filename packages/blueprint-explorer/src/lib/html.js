@@ -3,6 +3,7 @@
  */
 
 import { COLORS, FONT } from './theme.js';
+import { POINTER } from './hidden-sections.js';
 
 export const METHOD_STYLE = {
   get:     { bg: COLORS.lightGreen,  color: COLORS.deepGreen, border: COLORS.midGreen },
@@ -182,6 +183,8 @@ export function eventCatalogHref(eventKey, base = '../event-catalog') {
 
 // ── Cross-artifact link renderers ──────────────────────────────────────────────
 // One function per link style. Styling is preserved exactly as-is per artifact.
+// The badges only point somewhere, so they're marked POINTER: a site that hides
+// their section loses them rather than keeping their text (hidden-sections.js).
 // Pass an href from the URL helpers above; optionally pass extraStyle for
 // caller-specific layout adjustments (margin, flex-shrink, font-size overrides).
 
@@ -195,19 +198,19 @@ export function fieldNameLink(name, href) {
 /** Purple badge link to a state machine action. */
 export function stateMachineLink(href, title = '', extraStyle = '') {
   const titleAttr = title ? ` title="${esc(title)}"` : '';
-  return `<a href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;${extraStyle}">State machine →</a>`;
+  return `<a ${POINTER} href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;${extraStyle}">State machine →</a>`;
 }
 
 /** Blue badge link to a rules-docs page. */
 export function rulesLink(href, title = '', extraStyle = '') {
   const titleAttr = title ? ` title="${esc(title)}"` : '';
-  return `<a href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0f7ff;border-color:#bfdbfe;color:#1d4ed8;${extraStyle}">Rules →</a>`;
+  return `<a ${POINTER} href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0f7ff;border-color:#bfdbfe;color:#1d4ed8;${extraStyle}">Rules →</a>`;
 }
 
 /** Blue badge link to an API reference page. */
 export function apiReferenceLink(href, label = 'API ref →', extraStyle = '', title = '') {
   const titleAttr = title ? ` title="${esc(title)}"` : '';
-  return `<a href="${esc(href)}"${titleAttr} style="${_relBadge}background:${COLORS.paleBlue};border-color:${COLORS.lightBlue};color:${COLORS.midBlue};${extraStyle}">${esc(label)}</a>`;
+  return `<a ${POINTER} href="${esc(href)}"${titleAttr} style="${_relBadge}background:${COLORS.paleBlue};border-color:${COLORS.lightBlue};color:${COLORS.midBlue};${extraStyle}">${esc(label)}</a>`;
 }
 
 /**

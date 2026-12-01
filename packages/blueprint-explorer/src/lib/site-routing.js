@@ -12,13 +12,13 @@
  * (core's validateRouting), so a mistake fails the build, not a visitor's page.
  */
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, relative, resolve, sep } from 'path';
 import yaml from 'js-yaml';
 import { discover, load, validateRouting } from '@codeforamerica/blueprint-core';
 import { loadConfig } from './config.js';
 import { readEnvironments, releaseFor } from './environments.js';
-import { specDirOption } from './paths.js';
+import { specDirOption, pagesUnder } from './paths.js';
 
 /** The bundled routing, in the built site. */
 export const SITE_ROUTING = 'site-routing.js';
@@ -125,13 +125,6 @@ globalThis.BlueprintExplorer.routing = [...(globalThis.BlueprintExplorer.routing
     banner: { js: `// ${named}, and the modules it names, bundled by the explorer's build.` },
   });
 }
-
-/** Every HTML page under a folder. */
-const pagesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-  const path = join(dir, entry.name);
-  if (entry.isDirectory()) return pagesUnder(path);
-  return entry.name.endsWith('.html') ? [path] : [];
-});
 
 /**
  * Load the bundled routing on every page of a built explorer, where it isn't

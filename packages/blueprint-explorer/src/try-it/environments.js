@@ -58,14 +58,13 @@ export const inSandbox = () => !applied || applied === environments()[0];
  * sign-in are kept apart from another environment's.
  *
  * @param {{ contracts: object, version: string, scope: string }} site - As the page has them
- * @param {{ first?: boolean, named?: string|null }} [options] - first: use the first environment the
+ * @param {{ first?: boolean }} [options] - first: use the first environment the
  *   site lists, whatever was picked, as the Scenarios page does, since
- *   scenarios run against the mock; named: use the one by that name
+ *   scenarios run against the mock
  * @returns {{ contracts: object, version: string, scope: string, environment: object|null }}
  */
-export function inEnvironment({ contracts, version, scope }, { first = false, named = null } = {}) {
-  const environment = named ? (environments().find((e) => e.name === named) ?? null)
-    : first ? (environments()[0] ?? null) : chosenEnvironment(scope);
+export function inEnvironment({ contracts, version, scope }, { first = false } = {}) {
+  const environment = first ? (environments()[0] ?? null) : chosenEnvironment(scope);
   applied = environment;
   // The site's build checked every environment's release, so this one doesn't throw.
   const { docs } = release(extract(contracts, 'docs'), {

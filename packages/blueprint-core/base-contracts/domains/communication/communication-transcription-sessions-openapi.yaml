@@ -76,6 +76,12 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/TranscriptionSessionCreate"
+            # A new transcript under the framework's whisper profile.
+            example:
+              profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
+              model: whisper-tiny.en
+              client: interview-assistant/0.1.0
+              startedAt: "2026-01-15T14:00:00Z"
       responses:
         "201":
           description: Session started.
