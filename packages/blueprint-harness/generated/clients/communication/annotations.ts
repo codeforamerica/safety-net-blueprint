@@ -4,7 +4,7 @@ export const Annotations = {
       "labels": {
         "staff": "Staff",
         "client": "Person",
-        "unknown": "Someone"
+        "unknown": "Unknown"
       }
     }
   },

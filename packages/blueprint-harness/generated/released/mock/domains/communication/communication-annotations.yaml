@@ -21,4 +21,4 @@ schema:
     labels:
       staff: Staff
       client: Person
-      unknown: Someone
+      unknown: Unknown
