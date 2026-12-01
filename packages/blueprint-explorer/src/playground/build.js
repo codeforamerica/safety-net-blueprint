@@ -65,18 +65,56 @@ function servedBase(doc) {
   try { return new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { return ''; }
 }
 
+/** A same-document `$ref`, followed; anything else as it is. */
+const local = (doc, node) => (typeof node?.$ref === 'string' && node.$ref.startsWith('#/')
+  ? node.$ref.slice(2).split('/').reduce((at, key) => at?.[key], doc.content) : node);
+
+/** A property's own example in a schema, through same-document `$ref`s and `allOf`. */
+function propertyExample(doc, schema, name, seen = new Set()) {
+  const node = local(doc, schema);
+  if (!node || typeof node !== 'object' || seen.has(node)) return undefined;
+  seen.add(node);
+  const own = local(doc, node.properties?.[name])?.example;
+  if (own !== undefined) return own;
+  for (const part of node.allOf ?? []) {
+    const found = propertyExample(doc, part, name, seen);
+    if (found !== undefined) return found;
+  }
+  return undefined;
+}
+
+/**
+ * The body a create's request starts from: its request example, or the
+ * first of its examples, with a `model` from the schema's own example of it
+ * when the example has none. The page sets the profile, the client and when
+ * it started.
+ */
+function startingBody(doc, operation) {
+  const json = operation.requestBody?.content?.['application/json'];
+  const example = json?.example ?? local(doc, Object.values(json?.examples ?? {})[0])?.value ?? {};
+  const model = example.model ?? propertyExample(doc, json?.schema, 'model');
+  return { ...example, ...(model !== undefined ? { model } : {}) };
+}
+
+/** The operations the conversation creates with, whose bodies start from the contracts' examples. */
+const CREATES = ['createTranscriptionSession', 'createTranscript'];
+
 /**
  * Where each operation the conversation calls is served, by operationId: its
  * method and its path with the server's base path, such as
- * `/communication/transcripts/{transcriptId}/entries`.
+ * `/communication/transcripts/{transcriptId}/entries`. A create also has the
+ * body its request starts from (`start`).
  */
 export function conversationOperations(docs) {
   const found = {};
   for (const doc of docs.filter((d) => d.type === 'openapi')) {
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
       for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
-        const id = item?.[method]?.operationId;
-        if (OPERATIONS.includes(id)) found[id] = { method: method.toUpperCase(), path: servedBase(doc) + path, capability: doc.capability ?? null };
+        const operation = item?.[method];
+        const id = operation?.operationId;
+        if (!OPERATIONS.includes(id)) continue;
+        found[id] = { method: method.toUpperCase(), path: servedBase(doc) + path, capability: doc.capability ?? null };
+        if (CREATES.includes(id)) found[id].start = startingBody(doc, operation);
       }
     }
   }

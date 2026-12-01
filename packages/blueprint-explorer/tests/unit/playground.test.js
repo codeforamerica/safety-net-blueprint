@@ -91,6 +91,25 @@ describe('what the conversation takes from the contracts', () => {
     assert.throws(() => conversationOperations(without), /the contracts have no createTranscript, .*which the conversation calls/);
   });
 
+  it("starts each create from its request example in the contracts", () => {
+    const operations = conversationOperations(docs());
+    assert.deepEqual(operations.createTranscriptionSession.start, {
+      profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'whisper-tiny.en', client: 'interview-assistant/0.1.0', startedAt: '2026-01-15T14:00:00Z',
+    });
+    // The typed example has no model, so the schema's own example is there,
+    // for a profile with a service; the page leaves it out under one without.
+    assert.deepEqual(operations.createTranscript.start, {
+      profileId: '7a1e0c2d-0000-4000-8000-0000000000b3', client: 'webchat/2.1.0', startedAt: '2026-01-15T14:00:00Z', model: 'scribe_v2',
+    });
+  });
+
+  it("takes the model from the schema's own example when a set's request example has none", () => {
+    const without = docs();
+    const sessions = without.find((doc) => doc.content?.paths?.['/transcription-sessions']);
+    delete sessions.content.paths['/transcription-sessions'].post.requestBody.content['application/json'].example;
+    assert.deepEqual(conversationOperations(without).createTranscriptionSession.start, { model: 'scribe_v2' });
+  });
+
   it("is part of the capability its operations' documents declare", () => {
     assert.equal(conversationCapability(docs()), 'transcripts');
   });

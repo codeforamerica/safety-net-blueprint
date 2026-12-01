@@ -32,6 +32,8 @@ import { POINTER, unlinkHiddenIn } from '../lib/hidden-sections.js';
 
 const ORIGIN = 'http://mock.invalid';
 const CALLER = 'playground-staff';
+/** The client a transcript says produced it: this page. */
+const CLIENT = 'blueprint-playground/1.0.0';
 const EVENT = 'communication.transcription_session.';
 
 /** The quiet-time limits a person can pick, as ISO 8601 durations. */
@@ -274,6 +276,20 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   const stop = Object.assign(el('button'), { type: 'button' });
   controls.append(start, record, stop);
   let offTheRecord = false;
+  // Each profile's service, as last read, by mode.
+  const providers = {};
+
+  /**
+   * A create's body: the contracts' example, under this conversation's
+   * profile, from this page, starting now. A profile with no service takes no
+   * model, and a new conversation carries on no transcript.
+   */
+  const bodyFor = (operationId, profileId, startedAt) => {
+    const { model, ...rest } = operations[operationId].start ?? {};
+    delete rest.transcriptId;
+    const withModel = model !== undefined && providers[mode] !== 'none';
+    return { ...rest, ...(withModel ? { model } : {}), profileId, client: CLIENT, startedAt };
+  };
 
   const say = (text, name = null) => {
     status.replaceChildren();
@@ -330,6 +346,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     const found = await send('GET', pathOf('getTranscriptionProfile', id));
     if (!found.ok) return;
     const { provider, languages = [], idleTimeout } = found.body;
+    providers[mode] = provider;
     const change = async (patch) => {
       const changed = await send('PATCH', pathOf('updateTranscriptionProfile', id), patch);
       if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.message ?? changed.status}`);
@@ -523,7 +540,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       if (mode === 'spoken') {
         if (audio === 'recording' && ownFile && !file) { say('Choose an audio file first.'); return; }
         if (audio === 'recording' && !ownFile) await loadSample();
-        const created = await send('POST', pathOf('createTranscriptionSession'), { profileId: spoken, model: 'standard', client: 'blueprint-playground/1.0.0', startedAt: now });
+        const created = await send('POST', pathOf('createTranscriptionSession'), bodyFor('createTranscriptionSession', spoken, now));
         if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
         session = created.body.id;
         const started = await send('POST', pathOf('startTranscriptionSession', session), {});
@@ -531,7 +548,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
         transcriptId = started.body?.transcriptId ?? (await send('GET', pathOf('getTranscriptionSession', session))).body?.transcriptId;
       } else {
         session = null;
-        const created = await send('POST', pathOf('createTranscript'), { profileId: typed, client: 'blueprint-playground/1.0.0', startedAt: now });
+        const created = await send('POST', pathOf('createTranscript'), bodyFor('createTranscript', typed, now));
         if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
         transcriptId = created.body.id;
       }
@@ -574,7 +591,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     showControls(false);
     say(mode === 'spoken'
       ? 'Pick what to listen to, then Start.'
-      : 'Start, then type a message from either side.');
+      : 'Start, then type a message.');
   };
   draw();
 }
