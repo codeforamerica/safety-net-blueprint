@@ -31,10 +31,7 @@ import { waitingTimers } from '../try-it/event-trail.js';
 
 const ORIGIN = 'http://mock.invalid';
 const CALLER = 'playground-staff';
-const SESSIONS = '/communication/transcription-sessions';
-const TRANSCRIPTS = '/communication/transcripts';
 const EVENT = 'communication.transcription_session.';
-const PROFILES = '/communication/profiles';
 
 /** The quiet-time limits a person can pick, as ISO 8601 durations. */
 const LIMITS = [['PT30S', '30 seconds'], ['PT1M', '1 minute'], ['PT5M', '5 minutes'], ['PT30M', '30 minutes']];
@@ -166,13 +163,21 @@ const el = (tag, text = '', className = '') => {
  *
  * @param {HTMLElement} root
  * @param {{ mock: () => object, where: { scope: string }, spoken?: string, typed?: string,
+ *   operations: Record<string, { method: string, path: string }>, speakers: string[],
  *   states: { session: Record<string, string>, transcript: Record<string, string> },
  *   scenarios: { spoken?: { href: string, title: string }[], typed?: { href: string, title: string }[] } }} options -
  *   The page's mock; where Activity keeps what was sent; the profiles for
- *   spoken and typed conversations (either may be missing); each state's
- *   description from the contracts; and the scenarios that show each step by step
+ *   spoken and typed conversations (either may be missing); where each
+ *   operation it calls is served and who can say a line, from the contracts;
+ *   each state's description from the contracts; and the scenarios that show
+ *   each step by step
  */
-export function mountConversation(root, { mock, where, spoken, typed, states, scenarios = {}, services = [], choices = { providers: [], languages: [] }, sample = null, reachable = [], labels = { session: {}, transcript: {}, speakers: {} } }) {
+export function mountConversation(root, { mock, where, spoken, typed, operations, speakers = [], states, scenarios = {}, services = [], choices = { providers: [], languages: [] }, sample = null, reachable = [], labels = { session: {}, transcript: {}, speakers: {} } }) {
+  /** An operation's path, with its path parameters filled in, in order. */
+  const pathOf = (operationId, ...values) => {
+    let i = 0;
+    return operations[operationId].path.replace(/\{[^}]+\}/g, () => encodeURIComponent(values[i++]));
+  };
   const modes = [spoken && 'spoken', typed && 'typed'].filter(Boolean);
   let mode = modes[0];
   // What's heard: a recording (the site's sample, or the person's own file),
@@ -230,7 +235,7 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
    */
   const scheduled = new Map();
   const timerService = async () => {
-    const events = (await send('GET', '/platform/events?limit=1000')).body?.items ?? [];
+    const events = (await send('GET', `${pathOf('listEvents')}?limit=1000`)).body?.items ?? [];
     const waiting = waitingTimers([...events].sort((a, b) => String(a.time).localeCompare(String(b.time))));
     const still = new Set(waiting.map((request) => request.data.timerId));
     for (const [timerId, handle] of scheduled) {
@@ -315,17 +320,17 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
   /**
    * The profile the conversation runs under: its service, its languages and
    * its quiet-time limit, each changeable through the profiles API, as an
-   * administrator would. Where a choice can't be real in this page, a note
-   * says so. What a profile is opens below.
+   * administrator would. A service this page's environment can't reach gets
+   * a note saying so.
    */
   const drawProfile = async () => {
     const id = mode === 'spoken' ? spoken : typed;
     profile.replaceChildren();
-    const found = await send('GET', `${PROFILES}/${id}`);
+    const found = await send('GET', pathOf('getTranscriptionProfile', id));
     if (!found.ok) return;
     const { provider, languages = [], idleTimeout } = found.body;
     const change = async (patch) => {
-      const changed = await send('PATCH', `${PROFILES}/${id}`, patch);
+      const changed = await send('PATCH', pathOf('updateTranscriptionProfile', id), patch);
       if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.message ?? changed.status}`);
       drawProfile();
     };
@@ -364,15 +369,8 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
     // What this page's environment reaches, from its routing (playground/build.js).
     const reached = reachable.map(serviceName).join(' or ');
     if (mode === 'spoken' && reachable.length && !reachable.includes(provider)) {
-      notes.push(`This page can only reach ${reached}, so a session under this service fails to connect. That's what staff see when a service can't be reached.`);
+      notes.push(`This page can only reach ${reached}, so a session under this service fails to connect.`);
     }
-    if (mode === 'spoken' && reachable.includes(provider)) {
-      notes.push(`${serviceName(provider)} in this page hears the profile's language, as a real service would, but is a small model: less accurate than a real service, especially in less common languages.`);
-    }
-    const what = el('details', '', 'pg-profile-what');
-    what.append(el('summary', 'What\'s a profile?'),
-      el('p', 'A profile is a service\'s settings for a kind of conversation: which transcription service hears it, in which languages, and how long a quiet conversation waits before it closes. Changing one applies to conversations started after it.'));
-    head.append(what);
     box.append(head, rows, ...notes.map((note) => el('p', note, 'pg-profile-note')));
     profile.append(box);
   };
@@ -425,7 +423,7 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
     compose.replaceChildren();
     refused.textContent = '';
     if (mode !== 'typed') return;
-    for (const speaker of ['staff', 'client']) {
+    for (const speaker of speakers) {
       const label = speakerLabel(speaker);
       const form = el('form', '', 'pg-message');
       const input = Object.assign(el('input'), { type: 'text', placeholder: `${label}: type a message` });
@@ -437,7 +435,7 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
         const text = input.value.trim();
         if (!text || !transcriptId) return;
         const at = new Date().toISOString();
-        const added = await send('POST', `${TRANSCRIPTS}/${transcriptId}/entries`,
+        const added = await send('POST', pathOf('addTranscriptEntry', transcriptId),
           { kind: 'line', startedAt: at, endedAt: at, text, speaker }, { 'Idempotency-Key': crypto.randomUUID() });
         refused.textContent = added.ok ? '' : `Not kept: ${added.body?.message ?? `refused with ${added.status}`}`;
         if (added.ok) input.value = '';
@@ -488,9 +486,9 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
   const refresh = async () => {
     if (!transcriptId) return;
     const [entries, current, events] = await Promise.all([
-      send('GET', `${TRANSCRIPTS}/${transcriptId}/entries?limit=500`),
-      session ? send('GET', `${SESSIONS}/${session}`) : send('GET', `${TRANSCRIPTS}/${transcriptId}`),
-      session ? send('GET', `/platform/events?subject=${session}&limit=500`) : Promise.resolve({ body: { items: [] } }),
+      send('GET', `${pathOf('listTranscriptEntries', transcriptId)}?limit=500`),
+      session ? send('GET', pathOf('getTranscriptionSession', session)) : send('GET', pathOf('getTranscript', transcriptId)),
+      session ? send('GET', `${pathOf('listEvents')}?subject=${session}&limit=500`) : Promise.resolve({ body: { items: [] } }),
     ]);
     drawRows(transcriptRows(entries.body?.items ?? [], lineInProgress(events.body?.items ?? [])));
     const state = current.body?.status;
@@ -521,17 +519,15 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
       if (mode === 'spoken') {
         if (audio === 'recording' && ownFile && !file) { say('Choose an audio file first.'); return; }
         if (audio === 'recording' && !ownFile) await loadSample();
-        const created = await send('POST', SESSIONS, { profileId: spoken, model: 'standard', client: 'blueprint-playground/1.0.0', startedAt: now });
+        const created = await send('POST', pathOf('createTranscriptionSession'), { profileId: spoken, model: 'standard', client: 'blueprint-playground/1.0.0', startedAt: now });
         if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
         session = created.body.id;
-        const started = await send('POST', `${SESSIONS}/${session}/start`, {});
-        // A failure past the session is the service's: the exact message is in Activity.
-        if (!started.ok && started.status >= 500) { say('Couldn\'t start: the transcription service can\'t be reached.'); return; }
+        const started = await send('POST', pathOf('startTranscriptionSession', session), {});
         if (!started.ok) { say(`Couldn't start: ${started.body?.message ?? started.status}`); return; }
-        transcriptId = started.body?.transcriptId ?? (await send('GET', `${SESSIONS}/${session}`)).body?.transcriptId;
+        transcriptId = started.body?.transcriptId ?? (await send('GET', pathOf('getTranscriptionSession', session))).body?.transcriptId;
       } else {
         session = null;
-        const created = await send('POST', TRANSCRIPTS, { profileId: typed, client: 'blueprint-playground/1.0.0', startedAt: now });
+        const created = await send('POST', pathOf('createTranscript'), { profileId: typed, client: 'blueprint-playground/1.0.0', startedAt: now });
         if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
         transcriptId = created.body.id;
       }
@@ -545,7 +541,9 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
 
   record.onclick = async () => {
     const action = offTheRecord ? 'resume' : 'pause';
-    const path = session ? `${SESSIONS}/${session}/${action}` : `${TRANSCRIPTS}/${transcriptId}/${action}`;
+    const path = session
+      ? pathOf(action === 'pause' ? 'pauseTranscriptionSession' : 'resumeTranscriptionSession', session)
+      : pathOf(action === 'pause' ? 'pauseTranscript' : 'resumeTranscript', transcriptId);
     const done = await send('POST', path, { at: new Date().toISOString() });
     if (!done.ok) { say(`Couldn't ${action}: ${done.body?.message ?? done.status}`); return; }
     offTheRecord = !offTheRecord;
@@ -558,7 +556,7 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
   stop.onclick = async () => {
     record.disabled = true;
     stop.disabled = true;
-    const path = session ? `${SESSIONS}/${session}/stop` : `${TRANSCRIPTS}/${transcriptId}/close`;
+    const path = session ? pathOf('stopTranscriptionSession', session) : pathOf('closeTranscript', transcriptId);
     await send('POST', path, { at: new Date().toISOString() });
     await refresh();
   };
@@ -571,7 +569,7 @@ export function mountConversation(root, { mock, where, spoken, typed, states, sc
     drawNotices();
     showControls(false);
     say(mode === 'spoken'
-      ? 'Pick what to listen to, then Start. The first time, the browser downloads the speech model, which takes a moment.'
+      ? 'Pick what to listen to, then Start.'
       : 'Start, then type a message from either side.');
   };
   draw();

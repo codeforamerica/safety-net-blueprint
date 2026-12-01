@@ -35,13 +35,73 @@ import { specDirOption } from '../lib/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/** Each state's description, by id, for the machine of an object. */
-function stateDescriptions(docs, object) {
+/** The state machine of an object, or null. */
+function machineOf(docs, object) {
   for (const doc of docs.filter((d) => d.type === 'state-machine')) {
     const machine = (doc.content?.machines ?? []).find((m) => m?.object === object);
-    if (machine) return Object.fromEntries((machine.states ?? []).filter((s) => s?.id && s.description).map((s) => [s.id, s.description]));
+    if (machine) return machine;
   }
-  return {};
+  return null;
+}
+
+/** Each state's description, by id, for the machine of an object. */
+function stateDescriptions(docs, object) {
+  const states = machineOf(docs, object)?.states ?? [];
+  return Object.fromEntries(states.filter((s) => s?.id && s.description).map((s) => [s.id, s.description]));
+}
+
+/** The operations the conversation calls. Where each one is served comes from the contracts. */
+const OPERATIONS = [
+  'createTranscriptionSession', 'getTranscriptionSession', 'startTranscriptionSession', 'pauseTranscriptionSession',
+  'resumeTranscriptionSession', 'stopTranscriptionSession', 'createTranscript', 'getTranscript', 'listTranscriptEntries',
+  'addTranscriptEntry', 'pauseTranscript', 'resumeTranscript', 'closeTranscript', 'getTranscriptionProfile',
+  'updateTranscriptionProfile', 'listEvents',
+];
+
+/** The path an API's paths are served under: its localhost server's, or its first server's. */
+function servedBase(doc) {
+  const servers = doc.content?.servers ?? [];
+  const local = servers.find((server) => /localhost|127\.0\.0\.1/.test(server?.url ?? '')) ?? servers[0];
+  try { return new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { return ''; }
+}
+
+/**
+ * Where each operation the conversation calls is served, by operationId: its
+ * method and its path with the server's base path, such as
+ * `/communication/transcripts/{transcriptId}/entries`.
+ */
+export function conversationOperations(docs) {
+  const found = {};
+  for (const doc of docs.filter((d) => d.type === 'openapi')) {
+    for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
+      for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+        const id = item?.[method]?.operationId;
+        if (OPERATIONS.includes(id)) found[id] = { method: method.toUpperCase(), path: servedBase(doc) + path, capability: doc.capability ?? null };
+      }
+    }
+  }
+  const missing = OPERATIONS.filter((id) => !found[id]);
+  if (missing.length) throw new Error(`Playground: the contracts have no ${missing.join(', ')}, which the conversation calls.`);
+  return found;
+}
+
+/**
+ * The capability the conversation is part of: the one the documents of the
+ * operations it creates with declare (x-capability), such as `transcripts`.
+ * Null when they declare none.
+ */
+export function conversationCapability(docs) {
+  const operations = conversationOperations(docs);
+  return operations.createTranscript.capability ?? operations.createTranscriptionSession.capability ?? null;
+}
+
+/** Who can say a line: the values of the transcript entry's speaker. */
+function speakersOf(docs) {
+  for (const doc of docs.filter((d) => d.type === 'openapi')) {
+    const values = doc.content?.components?.schemas?.Speaker?.enum;
+    if (Array.isArray(values)) return values;
+  }
+  return [];
 }
 
 /** The transcription services the contracts' registry lists, by name, with what each is. */
@@ -82,16 +142,18 @@ export function reachableByEnvironment(configDir, environments) {
 
 /**
  * What people call things, from the set's annotations: each action's `label`
- * (operations: `{object}.{action}`, the object in lower case) and the
- * `labels` of the speaker field's values. Missing ones fall back in the page.
+ * (operations: `{object}.{action}`, the object in lower case), for the actions
+ * its state machine has, and the `labels` of the speaker field's values.
+ * Missing ones fall back in the page.
  */
 function conversationLabels(docs) {
   const annotations = docs.filter((doc) => doc.type === 'annotations');
   const operation = (key) => annotations.map((doc) => doc.content?.operations?.[key]?.label).find(Boolean);
-  const actions = (object, ids) => Object.fromEntries(ids.map((id) => [id, operation(`${object}.${id}`)]).filter(([, label]) => label));
+  const actions = (object) => Object.fromEntries((machineOf(docs, object)?.actions ?? [])
+    .map(({ id }) => [id, operation(`${object.toLowerCase()}.${id}`)]).filter(([, label]) => label));
   return {
-    session: actions('transcriptionsession', ['start', 'pause', 'resume', 'stop']),
-    transcript: actions('transcript', ['pause', 'resume', 'close']),
+    session: actions('TranscriptionSession'),
+    transcript: actions('Transcript'),
     speakers: Object.assign({}, ...annotations.map((doc) => doc.content?.schema?.['transcriptEntry.speaker']?.labels ?? {})),
   };
 }
@@ -101,14 +163,16 @@ const operationsOf = (doc) => new Set(JSON.stringify(doc.content ?? {}).match(/\
   ?.map((ref) => ref.split('.').pop()) ?? []);
 
 /**
- * The scenarios that show a conversation step by step: the transcripts
+ * The scenarios that show a conversation step by step: the conversation's
  * capability's own (x-capability) that start a transcription session, for
  * spoken; and those that create a transcript with no session, for typed.
  */
 function conversationScenarios(docs) {
+  const capability = conversationCapability(docs);
   const tours = new Map(toursIn(docs).map((tour) => [tour.path, tour]));
   const link = (doc) => ({ href: `../scenarios/index.html#tour=${encodeURIComponent(doc.relativePath)}`, title: tours.get(doc.relativePath).title });
-  const scenarios = docs.filter((doc) => doc.type === 'arazzo' && tours.has(doc.relativePath) && doc.content?.info?.['x-capability'] === 'transcripts');
+  const scenarios = docs.filter((doc) => doc.type === 'arazzo' && tours.has(doc.relativePath)
+    && capability && doc.content?.info?.['x-capability'] === capability);
   return {
     spoken: scenarios.filter((doc) => operationsOf(doc).has('createTranscriptionSession')).map(link),
     typed: scenarios.filter((doc) => { const ops = operationsOf(doc); return ops.has('createTranscript') && !ops.has('createTranscriptionSession'); }).map(link),
@@ -175,9 +239,11 @@ export function build({ contentDir, specDir, resolvedDir, configDir = contentDir
   const title = moment.title ?? 'A conversation';
   const pageConfig = JSON.stringify({
     title,
-    description: moment.description ?? 'Two people talk or type, and the conversation is kept as a transcript.',
+    description: moment.description ?? null,
     spoken: moment.spoken ?? null,
     typed: moment.typed ?? null,
+    operations: conversationOperations(docs),
+    speakers: speakersOf(docs),
     states: { session: stateDescriptions(docs, 'TranscriptionSession'), transcript: stateDescriptions(docs, 'Transcript') },
     scenarios: conversationScenarios(docs),
     services: transcriptionServices(docs),

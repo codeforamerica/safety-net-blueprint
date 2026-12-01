@@ -52,9 +52,6 @@
   .pg-profile-label { color: var(--muted); }
   .pg-profile-rows select { font: inherit; }
   .pg-profile-note { margin: .4rem 0 0; font-size: 13px; color: #8a6d3b; }
-  .pg-profile-what summary { cursor: pointer; font-size: 13px; color: var(--accent); }
-  .pg-profile-what[open] { flex-basis: 100%; }
-  .pg-profile-what p { margin: .3rem 0 0; color: var(--muted); }
   .pg-refused { color: #b02b2b; font-size: 13px; margin: 0; min-height: 1.2em; }
   .pg-notices { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; }
   .pg-notices h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent); }
@@ -77,7 +74,9 @@ const { startMock, inEnvironment, hostMock, activitySwitch, whereHeader, mountCo
 
 const pageConfig = JSON.parse(document.getElementById('page-config').textContent);
 document.getElementById('title').textContent = pageConfig.title;
-document.getElementById('intro').textContent = pageConfig.description;
+// The moment's description from config.yaml; none, no intro.
+document.getElementById('intro').textContent = pageConfig.description ?? '';
+document.getElementById('intro').hidden = !pageConfig.description;
 
 // The build released for the environment picked in the header, with its
 // routing and sign-in, as on the API reference pages.
@@ -106,7 +105,8 @@ const host = {
 hostMock(host);
 
 mountConversation(document.getElementById('moment'), {
-  mock: () => running.mock, where, spoken: pageConfig.spoken, typed: pageConfig.typed, states: pageConfig.states, scenarios: pageConfig.scenarios,
+  mock: () => running.mock, where, spoken: pageConfig.spoken, typed: pageConfig.typed, operations: pageConfig.operations, speakers: pageConfig.speakers,
+  states: pageConfig.states, scenarios: pageConfig.scenarios,
   services: pageConfig.services, choices: pageConfig.choices, sample: pageConfig.sample,
   reachable: pageConfig.reachable[site.environment?.name ?? ''] ?? [], labels: pageConfig.labels,
 });

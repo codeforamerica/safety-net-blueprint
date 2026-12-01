@@ -39,21 +39,21 @@ playground:
   moments:
     conversation:
       title: The interview          # optional; "A conversation" by default
-      description: A caseworker interviews someone applying for benefits.   # optional
+      description: A caseworker interviews someone applying for benefits.   # optional; none by default
       spoken: 7a1e0c2d-0000-4000-8000-0000000000b1   # a transcription profile the site's routing transcribes
       typed: 7a1e0c2d-0000-4000-8000-0000000000b3    # a profile with no service
       sample: samples/conversation.m4a               # optional audio, relative to config.yaml
 ```
 
 - **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page, in the environment picked in the header, so the session's adapter is whatever that environment's routing names: the harness's Whisper adapter under Mock, or a real service's adapter in another.
-- **Typed:** two message boxes, staff and the person being helped, each message added to the transcript as it's sent.
+- **Typed:** a message box for each speaker the contracts' `Speaker` schema lists, each message added to the transcript as it's sent.
 - **Pause** and **Resume**, the contracts' own commands, take the conversation off the record and back on it, and the transcript marks the stretch. The status line names each state and says what it means, from its description in the contracts.
 - **The profile** the conversation runs under is shown, and its quiet-time limit can be changed before starting, through the profiles API. The page plays the timer service, so a quiet conversation closes itself when the limit runs out.
 - **Things to notice:** a list beside the conversation, each item opening to when you'd see it and how to try it, with links to the scenarios that show it step by step.
 - **The header** has the environment picker and Sign in, as the API reference pages do with Try it on. A call that needs the visitor signed in, such as a service's credentials request, asks first. Under the first environment, the mock, nothing asks.
 - **Activity** is behind a switch, closed until asked for: the same log as the API reference's.
 
-Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts. The transcripts APIs' reference pages link to the moment.
+Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts or an operation the conversation calls isn't. Where each operation is served, each object's actions and who can speak all come from the contracts. The reference pages of the APIs in the conversation's capability (their `x-capability`, `transcripts` in the framework) link to the moment.
 
 ## Usage
 

@@ -26,6 +26,7 @@ import { discover, load } from '@codeforamerica/blueprint-core';
 import { loadConfig } from './lib/config.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, MOUNT_SEND_PANELS } from './lib/operation-page.js';
 import { toursIn } from './try-it/build.js';
+import { conversationCapability as capabilityOfConversation } from './playground/build.js';
 import { scriptFlags } from './lib/flags.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
@@ -80,6 +81,8 @@ for (const tour of toursIn(docs)) {
 const outDir = resolve(contentDir, 'api-reference');
 const hubHref = relative(outDir, join(contentDir, 'index.html'));
 const { name: projectName, repo, organization, playground } = loadConfig(contentDir);
+// The capability the playground's conversation is part of, when the site has one.
+const conversationCapability = playground?.moments?.conversation ? capabilityOfConversation(docs) : null;
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
 
@@ -1028,10 +1031,9 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     : '';
   // Links to the scenarios that call this API, to see it work.
   const scenarios = doc ? (scenariosByFile.get(fileOf(doc.relativePath)) ?? []) : [];
-  // And to the playground's conversation, for the transcripts capability's
-  // own APIs (playground/build.js), to try it live.
-  const conversation = playground?.moments?.conversation;
-  const tryLive = conversation && doc?.capability === 'transcripts' && !doc.adapter
+  // And to the playground's conversation, for the APIs of the capability it's
+  // part of (playground/build.js), to try it live.
+  const tryLive = conversationCapability && doc?.capability === conversationCapability && !doc.adapter
     ? ` <a href="../playground/conversation.html">Try it live in the playground</a>`
     : '';
   const scenarioLinks = scenarios.length || tryLive

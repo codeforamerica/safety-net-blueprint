@@ -18,4 +18,4 @@ operations:
 
 schema:
   transcriptEntry.speaker:
-    labels: { staff: Staff, client: Person, unknown: Someone }
+    labels: { staff: Staff, client: Person, unknown: Unknown }

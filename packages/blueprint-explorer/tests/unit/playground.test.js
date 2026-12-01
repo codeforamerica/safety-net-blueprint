@@ -6,9 +6,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { transcriptRows, lineInProgress, durationMs, dueAt, stateName } from '../../src/playground/conversation.js';
-import { reachableByEnvironment } from '../../src/playground/build.js';
+import { reachableByEnvironment, conversationOperations, conversationCapability } from '../../src/playground/build.js';
 import { readEnvironments } from '../../src/lib/environments.js';
-import { explorerConfigDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { discover, load } from '@codeforamerica/blueprint-core';
+import { explorerConfigDir, releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const event = (type, key, text, time) => ({ type: `communication.transcription_session.${type}`, time, data: { key, text } });
 
@@ -65,5 +66,32 @@ describe('the services the page can reach', () => {
 
   it('are none for a site that lists no environments', () => {
     assert.deepEqual(reachableByEnvironment(explorerConfigDir, []), { '': [] });
+  });
+});
+
+describe('what the conversation takes from the contracts', () => {
+  const docs = () => discover(releaseDir).map(load);
+
+  it('calls each operation where its API is served, with the server\'s base path', () => {
+    const operations = conversationOperations(docs());
+    assert.deepEqual(operations.startTranscriptionSession, { method: 'POST', path: '/communication/transcription-sessions/{transcriptionSessionId}/start', capability: 'transcripts' });
+    assert.equal(operations.addTranscriptEntry.path, '/communication/transcripts/{transcriptId}/entries');
+    assert.equal(operations.listEvents.path, '/platform/events');
+  });
+
+  it('follows a set that serves the API somewhere else', () => {
+    const moved = docs();
+    const transcripts = moved.find((doc) => doc.content?.paths?.['/transcripts']);
+    transcripts.content.servers = [{ url: 'http://localhost:1080/talk' }];
+    assert.equal(conversationOperations(moved).createTranscript.path, '/talk/transcripts');
+  });
+
+  it('fails the build, naming them, when the contracts lack an operation it calls', () => {
+    const without = docs().filter((doc) => !doc.content?.paths?.['/transcripts']);
+    assert.throws(() => conversationOperations(without), /the contracts have no createTranscript, .*which the conversation calls/);
+  });
+
+  it("is part of the capability its operations' documents declare", () => {
+    assert.equal(conversationCapability(docs()), 'transcripts');
   });
 });
