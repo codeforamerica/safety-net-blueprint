@@ -187,6 +187,17 @@
       "description": "Whether the site includes the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles), under authored/. Defaults to false.",
       "type": "boolean"
     },
+    "hide": {
+      "description": "Sections the site leaves out: they aren't built, and the home page has no card for them. This list of section names is also what buildSite's only option and --only accept.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "annotations-explorer", "context-map", "data-dictionaries", "state-machine-docs",
+          "rules-docs", "event-catalog", "api-reference", "scenarios", "playground"
+        ]
+      },
+      "uniqueItems": true
+    },
     "first_tour": {
       "description": "The scenario the Scenarios page opens with, by its path in the contract set (e.g. scenarios/framework-features.arazzo.yaml). Defaults to the first.",
       "type": "string"

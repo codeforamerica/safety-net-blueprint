@@ -65,7 +65,7 @@ node build.js --content=./packages/safety-net-explorer --spec=./build
 node build.js --content=./packages/safety-net-explorer --spec=./build --only=api-reference
 ```
 
-`--spec` is the build, the folder `blueprint-build` wrote, and `--content` is where the site goes, with its `config.yaml`. `--only` names one of `annotations-explorer`, `context-map`, `data-dictionaries`, `state-machine-docs`, `rules-docs`, `event-catalog`, `api-reference`, `scenarios` and `playground`. The CLI's `blueprint-build-explorer` does the same, with the site's configuration in a folder of its own.
+`--spec` is the build, the folder `blueprint-build` wrote, and `--content` is where the site goes, with its `config.yaml`. `--only` names one section, by the names `hide` takes, which `schemas/config.schema.json` lists; a name that isn't one fails with the list. The CLI's `blueprint-build-explorer` does the same, with the site's configuration in a folder of its own.
 
 From code, `buildSite` does it:
 
@@ -101,6 +101,7 @@ featured_links:                # under the tagline
 - **`pages`** is a folder. Each Markdown page in it becomes an HTML page of the same name in the explorer's layout, titled by its first heading: links, code blocks and tables included. Anything else, an HTML page or an image, is used as it is. Link a page from `featured_links`.
 - **`featured_heading`** puts a label before the featured links, such as "For state leadership". There's none by default.
 - **`blueprint_pages: true`** adds the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles) under `authored/`. A site gets none of them otherwise.
+- **`hide`** lists sections the site leaves out, such as `hide: [context-map]` for a developer portal. A hidden section isn't built, the home page has no card for it, and a link to it from another section shows as plain text, or is left out when it only points there, such as a "State machine →" badge. The names are the ones `--only` takes; a name that isn't a section fails the build. Hiding `scenarios` leaves the mock that Try it and the playground run on.
 
 ### A site's routing
 

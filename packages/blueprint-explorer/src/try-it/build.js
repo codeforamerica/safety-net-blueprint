@@ -3,62 +3,33 @@
  *
  * Builds the Scenarios page into <contentDir>/scenarios/: the set's Arazzo
  * scenarios, played a step at a time against the mock server running in the
- * page, derived from the contract set.
- *
- * The mock itself goes in <contentDir>/mock/, for every page that runs it,
- * as two files each loaded with a classic <script>, so a page works both
- * served over http(s) and opened from disk (`file://`), where it cannot
- * fetch or import a file beside it:
- *
- *   mock.js       the mock server and what pages read contracts with,
- *                 defining `BlueprintMock` (built by scripts/build-browser.js)
- *   contracts.js  the contract set as one artifact, defining
- *                 `BlueprintContracts`, and its version as
- *                 `BlueprintContractsVersion`, so records saved against an
- *                 older build are not restored
+ * page, derived from the contract set. The page runs the mock
+ * try-it/build-mock.js writes into <contentDir>/mock/.
  *
  * Beside the page goes tours.json, the scenarios the page offers, for
  * the hub's card to link to each with `index.html#tour=<path>`.
  */
 
-import { createHash } from 'crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
-import { dirname, join, resolve } from 'path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { discover, generate, load } from '@codeforamerica/blueprint-core';
+import { discover, load } from '@codeforamerica/blueprint-core';
 import { loadConfig } from '../lib/config.js';
 import { buildSpecLink, specDirOption } from '../lib/paths.js';
 import { breadcrumb } from '../lib/html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/** The bundle scripts/build-browser.js writes. */
-const BUNDLE = resolve(__dirname, '../../dist/try-it-mock.js');
-
 /**
  * @param {{ contentDir: string, specDir: string }} opts
  */
 export function build({ contentDir, specDir, resolvedDir }) {
   specDir = specDirOption(specDir, resolvedDir);
-  if (!existsSync(BUNDLE)) {
-    throw new Error(`Scenarios: ${BUNDLE} is missing. Run \`npm run build:browser\` in blueprint-explorer.`);
-  }
-
   const outputDir = join(contentDir, 'scenarios');
-  const mockDir = join(contentDir, 'mock');
-  for (const dir of [outputDir, mockDir]) rmSync(dir, { recursive: true, force: true });
-  mkdirSync(mockDir, { recursive: true });
+  rmSync(outputDir, { recursive: true, force: true });
 
-  const docs = discover(specDir).map(load);
-  const artifact = generate(docs, 'artifact');
-  const json = JSON.stringify(artifact);
-  const version = createHash('sha256').update(json).digest('hex').slice(0, 16);
-  writeFileSync(join(mockDir, 'contracts.js'),
-    `globalThis.BlueprintContractsVersion = ${JSON.stringify(version)};\nglobalThis.BlueprintContracts = ${json};\n`);
-  copyFileSync(BUNDLE, join(mockDir, 'mock.js'));
-  // The mock is for every page that runs it; the Scenarios page only for a set
-  // that has scenarios to play.
-  const tours = toursIn(docs);
+  // The page only for a set that has scenarios to play.
+  const tours = toursIn(discover(specDir).map(load));
   if (!tours.length) return;
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(outputDir, 'tours.json'), JSON.stringify(tours));
@@ -83,7 +54,7 @@ export function build({ contentDir, specDir, resolvedDir }) {
   );
   writeFileSync(join(outputDir, 'index.html'), page);
 
-  console.log(`Scenarios: ${artifact.docs.length} documents → ${outputDir}`);
+  console.log(`Scenarios: ${tours.length} → ${outputDir}`);
 }
 
 /**

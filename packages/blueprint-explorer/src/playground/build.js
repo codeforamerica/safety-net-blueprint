@@ -212,7 +212,7 @@ export function build({ contentDir, specDir, resolvedDir, configDir = contentDir
   const moment = config.playground?.moments?.conversation;
   if (!moment) return;
   if (!existsSync(join(contentDir, 'mock', 'mock.js'))) {
-    throw new Error('Playground: the mock is missing. Build the Scenarios step first.');
+    throw new Error('Playground: the mock is missing. Build it first (try-it/build-mock.js); buildSite does.');
   }
   if (!moment.spoken && !moment.typed) {
     throw new Error('Playground: the conversation moment names no profile. Set spoken, typed or both in config.yaml.');

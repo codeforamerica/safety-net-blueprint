@@ -18,6 +18,7 @@
 import { actionAnchor, subscriptionAnchor } from '../lib/html.js';
 import { transitionHtml, stateBadge } from '../state-machine-docs/steps-html.js';
 import { asYaml } from './contract-yaml.js';
+import { POINTER, unlinkHiddenIn } from '../lib/hidden-sections.js';
 
 const el = (tag, text = '', className = '') => {
   const node = document.createElement(tag);
@@ -151,10 +152,12 @@ export function whatRanFor(docs, { routes, scope }) {
 
       const whole = Object.assign(el('a', `Whole ${machine.raw.object} state machine`, 'ran-whole'), { href, target: '_blank', rel: 'noopener' });
       whole.title = 'Opens in a new tab';
+      whole.setAttribute(POINTER, '');
       body.append(whole);
       box.append(body);
     });
-    return box;
+    // Links into a section the site hides are shown as plain text.
+    return unlinkHiddenIn(box, page(''));
   };
 
   return {

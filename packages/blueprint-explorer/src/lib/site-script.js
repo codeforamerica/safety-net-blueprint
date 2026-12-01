@@ -12,18 +12,12 @@
  * while the page loads: before the deferred scripts that start the mock.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { loadConfig } from './config.js';
+import { pagesUnder } from './paths.js';
 
 const MARK = '<!-- the site\'s own script -->';
-
-/** Every HTML page under a folder. */
-const pagesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-  const path = join(dir, entry.name);
-  if (entry.isDirectory()) return pagesUnder(path);
-  return entry.name.endsWith('.html') ? [path] : [];
-});
 
 /**
  * Load the script config.yaml names on every page of a built explorer, where

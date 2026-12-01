@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { createMockServer } from '@codeforamerica/blueprint-mock-server/server';
 import { build } from '../../src/try-it/build.js';
+import { buildMock } from '../../src/try-it/build-mock.js';
 import { buildBrowser } from '../../scripts/build-browser.js';
 import { noticeProblems } from '../../../../scripts/third-party-notices.js';
 import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
@@ -37,6 +38,8 @@ const built = await (async () => {
     '  branch: main',
     '  spec_path: contracts',
   ].join('\n'));
+  // The mock, which buildSite writes for every page that runs it, then the page.
+  buildMock({ contentDir, specDir });
   build({ contentDir, specDir });
   const dir = join(contentDir, 'scenarios');
   return { dir, mockDir: join(contentDir, 'mock'), html: readFileSync(join(dir, 'index.html'), 'utf8') };

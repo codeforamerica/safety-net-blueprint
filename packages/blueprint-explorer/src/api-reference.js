@@ -27,6 +27,7 @@ import { loadConfig } from './lib/config.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, MOUNT_SEND_PANELS } from './lib/operation-page.js';
 import { toursIn } from './try-it/build.js';
 import { conversationCapability as capabilityOfConversation } from './playground/build.js';
+import { POINTER } from './lib/hidden-sections.js';
 import { scriptFlags } from './lib/flags.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
@@ -1034,10 +1035,10 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
   // And to the playground's conversation, for the APIs of the capability it's
   // part of (playground/build.js), to try it live.
   const tryLive = conversationCapability && doc?.capability === conversationCapability && !doc.adapter
-    ? ` <a href="../playground/conversation.html">Try it live in the playground</a>`
+    ? ` <a ${POINTER} href="../playground/conversation.html">Try it live in the playground</a>`
     : '';
   const scenarioLinks = scenarios.length || tryLive
-    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.` : ''}${tryLive}</p>`
+    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
     : '';
   const intro = info.description || baseUrl || scenarioLinks
     ? `<div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid ${COLORS.sandDark};">

@@ -13,9 +13,10 @@
  * sample records.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { loadConfig } from './config.js';
+import { pagesUnder } from './paths.js';
 
 const MARK = '<!-- the mock: control panel -->';
 
@@ -128,13 +129,6 @@ const launcher = (root) => `
   }
 })();
 </script>`;
-
-/** Every HTML page under a folder. */
-const pagesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-  const path = join(dir, entry.name);
-  if (entry.isDirectory()) return pagesUnder(path);
-  return entry.name.endsWith('.html') ? [path] : [];
-});
 
 /** A page that asks to be left as it is, such as a stand-in sign-in page a site adds. */
 const OPT_OUT = /<meta\s+name="blueprint-try-it"\s+content="off"/;

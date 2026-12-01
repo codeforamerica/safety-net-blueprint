@@ -28,6 +28,7 @@ import { answerMicrophone } from './as-microphone.js';
 import { loggedFetch } from '../try-it/activity.js';
 import { mockChanged } from '../try-it/control-panel.js';
 import { waitingTimers } from '../try-it/event-trail.js';
+import { POINTER, unlinkHiddenIn } from '../lib/hidden-sections.js';
 
 const ORIGIN = 'http://mock.invalid';
 const CALLER = 'playground-staff';
@@ -461,6 +462,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     const shown = scenarios[mode] ?? [];
     if (shown.length) {
       const more = el('p', '', 'pg-scenarios');
+      more.setAttribute(POINTER, '');
       more.append('See it step by step: ');
       shown.forEach(({ href, title }, i) => {
         if (i) more.append(', ');
@@ -468,6 +470,8 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       });
       notices.append(more);
     }
+    // Links into a section the site hides are shown as plain text.
+    unlinkHiddenIn(notices, new URL('../', location.href).href);
   };
 
   const drawRows = (rows) => {

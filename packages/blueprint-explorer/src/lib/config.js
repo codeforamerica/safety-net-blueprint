@@ -15,6 +15,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const schemaPath = resolve(__dirname, '../../schemas/config.schema.json');
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
 
+/** The site's sections, in the order they're built: the names `hide` and `only` take, from the schema. */
+export const SECTIONS = schema.properties.hide.items.enum;
+
 const ajv = new Ajv({ allErrors: true, formats: { uri: true } });
 const validate = ajv.compile(schema);
 
@@ -33,7 +36,7 @@ export function loadConfig(contentDir) {
   const config = yaml.load(readFileSync(configPath, 'utf8'));
   if (!validate(config)) {
     const errors = validate.errors
-      .map(e => `  ${e.instancePath || '(root)'} ${e.message}`)
+      .map(e => `  ${e.instancePath || '(root)'} ${e.message}${e.params?.allowedValues ? `: ${e.params.allowedValues.join(', ')}` : ''}`)
       .join('\n');
     console.error(`config.yaml validation failed:\n${errors}`);
     process.exit(1);

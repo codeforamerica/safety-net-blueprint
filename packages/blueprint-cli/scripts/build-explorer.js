@@ -21,9 +21,9 @@
  *               building so that tool scripts can find them there.
  *   --authored  Path to authored HTML pages source directory. Defaults to the
  *               blueprint-explorer package's built-in authored/ directory.
- *   --only      Build one page only, then the hub: annotations-explorer, context-map,
- *               data-dictionaries, state-machine-docs, rules-docs, event-catalog,
- *               api-reference, scenarios, playground
+ *   --only      Build one section only, then the hub. The section names are the
+ *               ones config.yaml's hide takes (blueprint-explorer's
+ *               schemas/config.schema.json); a name that isn't one fails with the list.
  */
 
 import { resolve } from 'path';
@@ -40,7 +40,7 @@ const flags = parseFlags({
 const only = flags.only ?? null;
 
 if (!flags.spec || !flags.out) {
-  console.error('Usage: node build-explorer.js --spec=<build-dir> --out=<out-dir> [--config=<config-dir>] [--authored=<path>] [--only=<page>]');
+  console.error('Usage: node build-explorer.js --spec=<build-dir> --out=<out-dir> [--config=<config-dir>] [--authored=<path>] [--only=<section>]');
   process.exit(1);
 }
 
