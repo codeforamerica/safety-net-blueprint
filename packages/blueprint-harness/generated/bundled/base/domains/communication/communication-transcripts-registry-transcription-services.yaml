@@ -1,0 +1,34 @@
+$schema: https://blueprint.codeforamerica.org/schemas/registry-schema.yaml
+version: 1.0.0
+domain: communication
+capability: transcripts
+type: transcription-services
+entries:
+  aws-transcribe:
+    description: Amazon Transcribe streaming. The software connects to a presigned URL.
+  assemblyai:
+    description: AssemblyAI Universal-Streaming. The software connects with a temporary token.
+  azure-speech:
+    description: Azure AI Speech. The software connects through Azure's Speech SDK with an authorization token, renewed during a session.
+  deepgram:
+    description: Deepgram streaming. The software connects with a temporary token.
+  elevenlabs-scribe:
+    description: ElevenLabs Scribe realtime. The software connects with a single-use token.
+  gladia:
+    description: Gladia live. The software connects to a session URL that carries its token.
+  google-cloud-speech:
+    description: Google Cloud Speech-to-Text. It takes only gRPC, which a browser can't open, so its adapter streams through a server the state runs.
+  google-gemini-live:
+    description: Google's Gemini Live API, transcribing. The software connects with an ephemeral token.
+  openai-realtime:
+    description: OpenAI Realtime, transcribing. The software connects over WebRTC or a WebSocket with a client secret.
+  soniox:
+    description: Soniox real-time. The software connects with a temporary key.
+  speechmatics:
+    description: Speechmatics real-time. The software connects with a temporary key.
+  whisper:
+    description: OpenAI's Whisper model, run by the state itself, on its own servers or in the page. Nothing leaves the state's hands.
+  none:
+    description: No transcription service — a chat, or lines a person typed. A transcript naming it has no model.
+  unreachable:
+    description: An unreachable transcription service.

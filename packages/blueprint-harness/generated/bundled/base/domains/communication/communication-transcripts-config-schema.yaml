@@ -1,0 +1,172 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-config-schema.yaml
+title: Communication Config
+domain: communication
+capability: transcripts
+description: Schema for communication-transcripts-config.yaml. Validates the profile catalog's entries.
+allOf:
+  - $schema: https://json-schema.org/draft/2020-12/schema
+    $id: https://blueprint.codeforamerica.org/schemas/config-schema.yaml
+    title: Domain Config
+    description: |
+      Schema for domain configuration YAML files. Every key other than the envelope is a catalog: entries of a resource the domain's API serves. A deploy seeds only the entries not already there, so one changed or added through the API survives the next deploy.
+    type: object
+    required:
+      - version
+      - domain
+    properties:
+      $schema:
+        type: string
+        description: Reference to the validating JSON Schema.
+      version:
+        type: string
+        description: Schema version for change tracking.
+      domain:
+        type: string
+        description: |
+          Blueprint domain identifier. Used as the {domain} path parameter on metadata mutation endpoints and as the value type for x-domain annotations on domain OpenAPI specs. Its values are generated at build time: the domains the set's OpenAPI, AsyncAPI and rules documents declare.
+        enum:
+          - communication
+          - decision-support
+          - document-management
+          - eligibility
+          - intake
+          - platform
+        x-enum-source: domains
+      capability:
+        type: string
+        description: |
+          The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in x-capabilities.
+    additionalProperties:
+      type: object
+      description: |
+        Entries of one resource, seeded as records its API serves. The resource's schema declares `source`, the shared `ConfigSource`, which is `system` on these entries.
+      required:
+        - resource
+        - entries
+      additionalProperties: false
+      properties:
+        resource:
+          type: string
+          pattern: ^[A-Z][A-Za-z0-9]*$
+          description: The resource the entries are, named for the schema its item GET returns.
+        entries:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: string
+    $defs:
+      Catalog:
+        type: object
+        description: |
+          Entries of one resource, seeded as records its API serves. The resource's schema declares `source`, the shared `ConfigSource`, which is `system` on these entries.
+        required:
+          - resource
+          - entries
+        additionalProperties: false
+        properties:
+          resource:
+            type: string
+            pattern: ^[A-Z][A-Za-z0-9]*$
+            description: The resource the entries are, named for the schema its item GET returns.
+          entries:
+            type: array
+            items:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+type: object
+properties:
+  domain:
+    const: communication
+    description: Must be "communication".
+  profiles:
+    type: object
+    description: |
+      Profile catalog: the transcription service and languages to use for each kind of conversation. Seeded where they do not exist yet; afterwards they are changed through the API, and never deleted.
+    required:
+      - resource
+      - entries
+    additionalProperties: false
+    properties:
+      resource:
+        const: TranscriptionProfile
+      entries:
+        type: array
+        items:
+          type: object
+          description: A profile, as the TranscriptionProfile resource has it.
+          required:
+            - id
+            - name
+            - provider
+          additionalProperties: false
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: Stable identifier, so overlays and transcripts can refer to it.
+            name:
+              type: string
+              pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+              description: A short handle people tell profiles apart by, e.g. `english-phone`.
+            description:
+              type: string
+            provider:
+              type: string
+              description: An entry of the `transcription-services` registry, or `none`.
+            languages:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                type: string
+                description: Preferred language (BCP 47 language tag).
+                pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
+            idleTimeout:
+              type: string
+              format: duration
+              description: How long a recording transcript may go without activity before it closes itself.
+unevaluatedProperties: false
+$defs:
+  ProfileConfig:
+    type: object
+    description: A profile, as the TranscriptionProfile resource has it.
+    required:
+      - id
+      - name
+      - provider
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        format: uuid
+        description: Stable identifier, so overlays and transcripts can refer to it.
+      name:
+        type: string
+        pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+        description: A short handle people tell profiles apart by, e.g. `english-phone`.
+      description:
+        type: string
+      provider:
+        type: string
+        description: An entry of the `transcription-services` registry, or `none`.
+      languages:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          type: string
+          description: Preferred language (BCP 47 language tag).
+          pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
+      idleTimeout:
+        type: string
+        format: duration
+        description: How long a recording transcript may go without activity before it closes itself.

@@ -1,0 +1,361 @@
+$schema: state-machine-schema.yaml
+version: "1.0"
+domain: decision-support
+capability: suggestions
+machines:
+  - object: Suggestion
+    states:
+      - id: proposed
+        slaClock: stopped
+        description: Waiting for a person to decide.
+      - id: accepted
+        slaClock: stopped
+        description: A person said yes, and for an operation suggestion, the call was made. Terminal.
+      - id: refused
+        slaClock: stopped
+        description: A person said yes, and the call could not be made. It can be accepted again until it expires.
+      - id: dismissed
+        slaClock: stopped
+        description: A person said no, with a reason. Terminal.
+      - id: expired
+        slaClock: stopped
+        description: It stopped applying before anyone decided. Terminal.
+    initialState: proposed
+    timers:
+      - id: suggestion_expiry
+        description: Expires a suggestion nobody decided by its expiresAt.
+    emits:
+      - id: accepted
+        description: A person said yes; for an operation suggestion, the call was made, and its own events name this one as their cause.
+      - id: refused
+        description: A person said yes, and the call could not be made. Carries the call and the error.
+        schema:
+          type: object
+          required:
+            - call
+            - error
+          properties:
+            call:
+              description: The call that was tried, the corrected one sent or else the one proposed.
+              type: object
+              additionalProperties: false
+              required:
+                - operationId
+              properties:
+                operationId:
+                  type: string
+                  description: |
+                    The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                  example: updateApplicationMember
+                parameters:
+                  type: array
+                  description: |
+                    The operation's path, query, header and cookie parameters, as an Arazzo step or an OpenAPI operation lists them.
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - name
+                      - in
+                      - value
+                    properties:
+                      name:
+                        type: string
+                        description: The parameter's name, as the operation declares it.
+                      in:
+                        type: string
+                        enum:
+                          - path
+                          - query
+                          - header
+                          - cookie
+                      value:
+                        description: The parameter's value.
+                requestBody:
+                  type: object
+                  description: |
+                    The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
+                  additionalProperties: false
+                  properties:
+                    contentType:
+                      type: string
+                      description: One of the media types the operation's requestBody lists. Defaults to application/json.
+                      example: application/json
+                    payload:
+                      description: The request body, in the operation's request schema.
+            error:
+              type: object
+              description: |
+                Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
+              required:
+                - status
+                - code
+                - message
+              properties:
+                status:
+                  type: integer
+                  description: The HTTP status the call answered with.
+                code:
+                  type: string
+                  description: Machine-readable error code.
+                message:
+                  type: string
+                  description: Human-readable error description.
+                details:
+                  type: array
+                  description: Additional error details.
+                  items:
+                    type: object
+                    additionalProperties: true
+      - id: dismissed
+        description: A person said no, with a reason.
+      - id: expired
+        description: It stopped applying before anyone decided.
+    guards:
+      - id: callOnlyForAnOperation
+        description: a corrected call is sent only for an operation suggestion
+        condition: "!has(request.call) || object.kind == \"operation\""
+      - id: sameOperation
+        description: a corrected call names the suggestion's own operation
+        condition: "!has(request.call) || object.kind != \"operation\" || request.call.operationId == object.call.operationId"
+      - id: samePatchExceptValues
+        description: a corrected patch changes only the values of the suggestion's own patch
+        condition: |-
+          !has(request.call) || object.kind != "operation" || !has(object.call.requestBody) || !has(object.call.requestBody.contentType) || object.call.requestBody.contentType != "application/json-patch+json" || (request.call.parameters == object.call.parameters
+              && request.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path])
+                 == object.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path]))
+    actions:
+      - id: accept
+        description: Say yes. For an operation suggestion, make its call — or the corrected one sent — as the person accepting.
+        transition:
+          from:
+            - proposed
+            - refused
+          to: accepted
+        schema:
+          request:
+            type: object
+            additionalProperties: false
+            properties:
+              call:
+                description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
+                type: object
+                additionalProperties: false
+                required:
+                  - operationId
+                properties:
+                  operationId:
+                    type: string
+                    description: |
+                      The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                    example: updateApplicationMember
+                  parameters:
+                    type: array
+                    description: |
+                      The operation's path, query, header and cookie parameters, as an Arazzo step or an OpenAPI operation lists them.
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required:
+                        - name
+                        - in
+                        - value
+                      properties:
+                        name:
+                          type: string
+                          description: The parameter's name, as the operation declares it.
+                        in:
+                          type: string
+                          enum:
+                            - path
+                            - query
+                            - header
+                            - cookie
+                        value:
+                          description: The parameter's value.
+                  requestBody:
+                    type: object
+                    description: |
+                      The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
+                    additionalProperties: false
+                    properties:
+                      contentType:
+                        type: string
+                        description: One of the media types the operation's requestBody lists. Defaults to application/json.
+                        example: application/json
+                      payload:
+                        description: The request body, in the operation's request schema.
+        guards:
+          - conditions:
+              - callOnlyForAnOperation
+              - sameOperation
+              - samePatchExceptValues
+        steps:
+          - if: object.kind == "operation" && has(request.call)
+            then:
+              - call: $request.call
+                runAs: caller
+                catch:
+                  to: refused
+                  do:
+                    - emit:
+                        event: refused
+                        data:
+                          call: $request.call
+                          error: $error
+                        type: decision-support.suggestion.refused
+              - set:
+                  field: performed
+                  value: $request.call
+          - if: object.kind == "operation" && !has(request.call)
+            then:
+              - call: $object.call
+                runAs: caller
+                catch:
+                  to: refused
+                  do:
+                    - emit:
+                        event: refused
+                        data:
+                          call: $object.call
+                          error: $error
+                        type: decision-support.suggestion.refused
+          - call: cancelExpiry
+          - emit:
+              event: accepted
+              type: decision-support.suggestion.accepted
+      - id: dismiss
+        description: Say no, with a reason.
+        transition:
+          from:
+            - proposed
+            - refused
+          to: dismissed
+        schema:
+          request:
+            type: object
+            additionalProperties: false
+            required:
+              - reason
+            properties:
+              reason:
+                type: string
+                minLength: 1
+                description: Why the person said no.
+        steps:
+          - set:
+              field: reason
+              value: $request.reason
+          - call: cancelExpiry
+          - emit:
+              event: dismissed
+              type: decision-support.suggestion.dismissed
+      - id: expire
+        description: Close a suggestion that no longer applies, before anyone decided.
+        transition:
+          from:
+            - proposed
+            - refused
+          to: expired
+        steps:
+          - call: cancelExpiry
+          - emit:
+              event: expired
+              type: decision-support.suggestion.expired
+    "on":
+      - type: decision-support.suggestion.created
+        description: Default expiresAt to a day out when not given, and ask for the timer that expires it then.
+        transition: {}
+        steps:
+          - if: "!has(object.expiresAt)"
+            then:
+              - set:
+                  field: expiresAt
+                  value: $now+P1D
+          - emit:
+              type: platform.timer.requested
+              data:
+                timerId: decision-support.suggestion_expiry.{$object.id}
+                fireAt: $object.expiresAt
+                callback:
+                  event: decision-support.suggestion.suggestion_expiry
+                  data: {}
+      - type: decision-support.suggestion.suggestion_expiry
+        description: Expire a suggestion nobody decided by its expiresAt.
+        transition:
+          from:
+            - proposed
+            - refused
+        steps:
+          - call:
+              POST: decision-support/suggestions/$object.id/expire
+    procedures:
+      - id: cancelExpiry
+        description: Cancel the expiry timer of a suggestion that was decided or expired by hand.
+        emit:
+          type: platform.timer.cancelled
+          data:
+            timerId: decision-support.suggestion_expiry.{$object.id}
+$defs:
+  AcceptRequest:
+    type: object
+    additionalProperties: false
+    properties:
+      call:
+        description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
+        type: object
+        additionalProperties: false
+        required:
+          - operationId
+        properties:
+          operationId:
+            type: string
+            description: |
+              The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+            example: updateApplicationMember
+          parameters:
+            type: array
+            description: |
+              The operation's path, query, header and cookie parameters, as an Arazzo step or an OpenAPI operation lists them.
+            items:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+                - in
+                - value
+              properties:
+                name:
+                  type: string
+                  description: The parameter's name, as the operation declares it.
+                in:
+                  type: string
+                  enum:
+                    - path
+                    - query
+                    - header
+                    - cookie
+                value:
+                  description: The parameter's value.
+          requestBody:
+            type: object
+            description: |
+              The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
+            additionalProperties: false
+            properties:
+              contentType:
+                type: string
+                description: One of the media types the operation's requestBody lists. Defaults to application/json.
+                example: application/json
+              payload:
+                description: The request body, in the operation's request schema.
+  DismissRequest:
+    type: object
+    additionalProperties: false
+    required:
+      - reason
+    properties:
+      reason:
+        type: string
+        minLength: 1
+        description: Why the person said no.

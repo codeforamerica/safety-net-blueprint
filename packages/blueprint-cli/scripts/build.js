@@ -485,27 +485,9 @@ async function main() {
       writeFileSync(filePath, output);
       console.log(`  ✓ ${relativePath}`);
     }
-
-    // Remove base/ component files — these were added solely as $ref targets
-    // and are now inlined into every spec that referenced them.
-    for (const [relativePath] of currentResults) {
-      if (relativePath.startsWith('base/') || relativePath.startsWith('base\\')) {
-        const filePath = join(outDir, relativePath);
-        if (existsSync(filePath)) {
-          rmSync(filePath, { recursive: true });
-        }
-      }
-    }
-    // Remove empty directories left behind after file cleanup (walk bottom-up).
-    const removeEmptyDirs = (dir) => {
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        if (entry.isDirectory()) removeEmptyDirs(join(dir, entry.name));
-      }
-      if (readdirSync(dir).length === 0 && dir !== outDir) {
-        rmSync(dir, { recursive: true });
-      }
-    };
-    removeEmptyDirs(outDir);
+    // Every file stays, as in an unbundled build. One that was only a $ref
+    // target is no longer needed, but the framework's and packages' folders
+    // also hold APIs of their own, such as the platform's events API.
   }
 
   // Display warnings if any
