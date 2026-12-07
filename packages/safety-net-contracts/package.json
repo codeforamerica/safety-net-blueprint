@@ -4,7 +4,8 @@
   "description": "OpenAPI specs, state machines, event schemas, and overlays for safety net benefits programs — reference contracts for the Blueprint framework",
   "type": "module",
   "files": [
-    "src/"
+    "src/",
+    "blueprint.yaml"
   ],
   "scripts": {
     "test": "node tests/run-tests.js --unit",

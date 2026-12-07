@@ -46,6 +46,14 @@ export interface DiscoveredFile {
    * target by relative path.
    */
   relativePath: string;
+  /**
+   * What other contracts call the file in a `$ref`: the URL prefix in the
+   * `blueprint.yaml` of the package the discovered folder is in, followed by
+   * the file's path within that package's source folder. A folder's package
+   * is the nearest folder at or above it with a package.json. Null when that
+   * package has no `blueprint.yaml`, or the file is in none of its sources.
+   */
+  url: string | null;
   type: ContractType;
   /**
    * Which domain the file belongs to: `info.x-domain`, then a top-level
@@ -88,6 +96,15 @@ export interface Doc {
   path: string;
   /** Null when loaded outside a set; `generate` rejects such a document. */
   relativePath: string | null;
+  /**
+   * The URL other contracts use in a `$ref` to point at this document: its
+   * package's `url` prefix followed by its path within the package's source
+   * folder, such as
+   * `https://blueprint.codeforamerica.org/base/components/responses.yaml`.
+   * An identifier, not an address; nothing is fetched from it. Null when the
+   * document doesn't come from a contract package. From `DiscoveredFile`.
+   */
+  url: string | null;
   type: ContractType;
   /** Same derivation as `DiscoveredFile`; falls back to what the content states. */
   domain: string | null;

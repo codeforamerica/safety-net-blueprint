@@ -1,0 +1,8 @@
+$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+
+# The framework's own contracts, as a contract package like any other: the
+# platform's APIs (events, registries, timers) and the schemas and components
+# every set shares. Contracts refer to them by this URL, read from this
+# installed package.
+sources: [base-contracts]
+url: https://blueprint.codeforamerica.org/base/

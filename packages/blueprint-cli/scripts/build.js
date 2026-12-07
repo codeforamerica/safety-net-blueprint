@@ -227,30 +227,31 @@ function discoverOverlayFiles(overlaysDir) {
 // Canonical URI rewriting
 // =============================================================================
 
-const BLUEPRINT_BASE_URI = 'https://blueprint.codeforamerica.org/base/';
-
 /**
- * Rewrite blueprint canonical URI refs in a spec to real relative paths for the output file.
+ * Rewrite each `$ref` to a contract file's URL into a relative path to where
+ * that file is written, so the build can be read file by file.
  *
- * https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/RoleType becomes
- * a path relative from the spec's output location to {outDir}/base/schemas/enums.yaml.
+ * A file's URL is the one its package gives it (`Doc.url`): with the
+ * framework's `https://blueprint.codeforamerica.org/base/`,
+ * `.../base/schemas/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
+ * becomes `../../base/schemas/enums.yaml#/$defs/RoleType`. A URL naming no
+ * file in the build is left as it is.
  *
  * @param {object} spec - The spec object to rewrite
  * @param {string} specRelativePath - The relative output path of this spec file
+ * @param {Map<string, string>} files - Each file's URL → its relative output path
  */
-function rewriteBaseRefs(spec, specRelativePath) {
+function rewriteUrlRefs(spec, specRelativePath, files) {
   function walk(node) {
     if (node === null || typeof node !== 'object') return node;
     if (Array.isArray(node)) return node.map(walk);
     const result = {};
     for (const [key, value] of Object.entries(node)) {
-      if (key === '$ref' && typeof value === 'string' && value.startsWith(BLUEPRINT_BASE_URI)) {
-        const rest = value.slice(BLUEPRINT_BASE_URI.length);
-        const [filePart, fragment] = rest.split('#');
-        const targetRelPath = `base/${filePart}`.replace(/\\/g, '/');
-        const specDir = dirname(specRelativePath);
-        const rel = relative(specDir || '.', targetRelPath).replace(/\\/g, '/');
-        result[key] = fragment ? `${rel}#${fragment}` : rel;
+      const [url, fragment] = key === '$ref' && typeof value === 'string' ? value.split('#') : [];
+      const target = url && files.get(url);
+      if (target) {
+        const rel = relative(dirname(specRelativePath) || '.', target).replace(/\\/g, '/');
+        result[key] = fragment !== undefined ? `${rel}#${fragment}` : rel;
       } else {
         result[key] = typeof value === 'object' ? walk(value) : value;
       }
@@ -458,9 +459,11 @@ async function main() {
     }
   }
 
-  // Rewrite canonical blueprint URIs to real relative paths before writing
+  // Rewrite $refs to contract files' URLs into relative paths before writing,
+  // so nothing that reads the build needs to know where a URL's file is.
+  const files = new Map(built.docs.filter((doc) => doc.url).map((doc) => [doc.url, doc.relativePath]));
   for (const [relativePath, spec] of currentResults) {
-    currentResults.set(relativePath, rewriteBaseRefs(spec, relativePath));
+    currentResults.set(relativePath, rewriteUrlRefs(spec, relativePath, files));
   }
 
   // Write built specs
@@ -530,7 +533,7 @@ async function main() {
 // at write time. Everything else moved to blueprint-core and is tested there.
 export {
   discoverOverlayFiles,
-  rewriteBaseRefs,
+  rewriteUrlRefs,
   main,
 };
 

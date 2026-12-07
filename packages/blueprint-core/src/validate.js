@@ -83,6 +83,7 @@ export function validate(docs) {
   // sibling file looks like it has no properties at all.
   const yamlFiles = docs.map((doc) => ({
     relativePath: doc.relativePath ?? doc.path,
+    url: doc.url,
     filePath: doc.path,
     spec: doc.content,
   }));
@@ -171,7 +172,7 @@ export function validate(docs) {
  * version of the same `$id`. Core's own bundled validation schemas are added
  * from the resolver map, which is why that no longer needs to be public.
  *
- * @param {{ relativePath: string, spec: object }[]} yamlFiles
+ * @param {{ relativePath: string, url: string|null, spec: object }[]} yamlFiles
  * @returns {Map<string, { rule: string, message: string, path: string }[]>}
  */
 function schemaConformanceByPath(yamlFiles) {

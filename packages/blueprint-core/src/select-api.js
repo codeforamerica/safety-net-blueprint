@@ -30,7 +30,7 @@ const pascalOf = (value) => String(value).split(/[_-]/).map((part) => part.charA
 const camelOf = (value) => value.charAt(0).toLowerCase() + value.slice(1);
 
 /** A copy of a document with new content, or null when it has nothing left. */
-const cut = (doc, content, empty) => (empty ? null : toDoc({ path: doc.path, relativePath: doc.relativePath, domain: doc.domain, type: doc.type, content }));
+const cut = (doc, content, empty) => (empty ? null : toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content }));
 
 /** Every value of a key anywhere in a node. */
 function valuesOf(node, key, found = new Set()) {

@@ -171,7 +171,7 @@ function asExternal(doc) {
       if (pathItem?.[method]) pathItem[method]['x-relationship'] = { type: 'external' };
     }
   }
-  return toDoc({ path: doc.path, relativePath: doc.relativePath, domain: doc.domain, type: doc.type, content });
+  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content });
 }
 
 /** The documents a scenario calls, by relative path; null for one that isn't in the set. */
@@ -243,7 +243,7 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
       }
     }
   }
-  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, domain: doc.domain, type: doc.type, content }) : doc;
+  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content }) : doc;
 }
 
 /**
