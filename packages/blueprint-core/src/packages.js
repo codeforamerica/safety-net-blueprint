@@ -21,15 +21,23 @@
 
 import { existsSync, realpathSync } from 'fs';
 import { dirname, join, resolve } from 'path';
-import { discover } from './discover.js';
-import { readPackage, readPackageJson, urlIn } from './read-package.js';
+import { readPackage, readPackageJson } from './read-package.js';
 
-const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'];
+// A set's devDependencies are installed where it's built, so they count. A
+// package's aren't: npm never installs a dependency's devDependencies, so
+// counting them would find them in a workspace and not in a state's project.
+const PACKAGE_FIELDS = ['dependencies', 'optionalDependencies', 'peerDependencies'];
+const SET_FIELDS = [...PACKAGE_FIELDS, 'devDependencies'];
 
 /**
  * Find every contract package a contract set uses.
  *
  * @param {string} setDir - Absolute path to the folder holding the set's package.json
+ * A dependency that isn't installed is skipped: it can't be told to hold
+ * contracts, and an install can leave packages out on purpose, as
+ * `npm ci --omit=dev` does. A $ref to a missing package's URL is still
+ * reported, by validation.
+ *
  * @returns {{ name: string, version: string, dir: string, sources: string[], url: string }[]}
  *   One entry per installed copy, sorted by name. A set with no package.json,
  *   or none of whose dependencies has a `blueprint.yaml`, has none.
@@ -37,68 +45,25 @@ const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependenc
 export function findPackages(setDir) {
   const found = new Map();
 
-  function visit(fromDir) {
-    for (const name of dependencyNames(readPackageJson(fromDir))) {
+  function visit(fromDir, fields) {
+    for (const name of dependencyNames(readPackageJson(fromDir), fields)) {
       const dir = locate(name, fromDir);
       if (!dir || found.has(dir)) continue;
       const contractPackage = readPackage(dir);
       if (!contractPackage) continue;
       found.set(dir, contractPackage);
-      visit(dir);
+      visit(dir, PACKAGE_FIELDS);
     }
   }
 
-  visit(setDir);
+  visit(setDir, SET_FIELDS);
 
   return [...found.values()].sort((a, b) => a.name.localeCompare(b.name) || a.dir.localeCompare(b.dir));
 }
 
-/**
- * Every contract file the packages hold, under the URL other packages know it
- * by: the package's prefix followed by the file's path within its source
- * folder.
- *
- * @param {{ name: string, dir: string, sources: string[], url: string }[]} packages - From findPackages
- * @returns {Map<string, { package: string, path: string }>} URL → the package
- *   and the file's absolute path
- * @throws {Error} When one package's prefix is the same as another's, or
- *   contains it, so a URL could mean a file in either; or when two files in
- *   one package come out at the same URL, from two source folders
- */
-export function packageUrls(packages) {
-  for (const a of packages) {
-    for (const b of packages) {
-      if (a !== b && b.url.startsWith(a.url) && (a.url !== b.url || a.name < b.name)) {
-        throw new Error(
-          a.url === b.url
-            ? `${a.name} and ${b.name} both use the URL ${a.url}, so a URL under it could mean a file in either.`
-            : `${b.name}'s URL ${b.url} is inside ${a.name}'s URL ${a.url}, so a URL under it could mean a file in either.`,
-        );
-      }
-    }
-  }
-
-  const urls = new Map();
-  for (const pkg of packages) {
-    for (const source of pkg.sources) {
-      for (const { path } of discover(source)) {
-        const url = urlIn(pkg, path);
-        if (!url) continue; // the package's own blueprint.yaml
-        const taken = urls.get(url);
-        if (taken?.path === path) continue; // one source folder inside another
-        if (taken) {
-          throw new Error(`${pkg.name} has two files at ${url}: ${taken.path} and ${path}. Rename one.`);
-        }
-        urls.set(url, { package: pkg.name, path });
-      }
-    }
-  }
-  return urls;
-}
-
-function dependencyNames(manifest) {
+function dependencyNames(manifest, fields) {
   if (!manifest) return [];
-  return [...new Set(DEPENDENCY_FIELDS.flatMap((field) => Object.keys(manifest[field] ?? {})))];
+  return [...new Set(fields.flatMap((field) => Object.keys(manifest[field] ?? {})))];
 }
 
 /**
