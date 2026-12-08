@@ -572,6 +572,82 @@ describe('evaluator — declared dates reach CEL as timestamps', () => {
     assert.strictEqual(evaluate(graph, { h: { members } }).minors.value, true);
     assert.strictEqual(members[0].dateOfBirth, '1989-03-13', "the caller's items are untouched");
   });
+
+  it('a date nested deeper in a collection item binds too, without mutating the input', () => {
+    // The path below the item was read as one key, item['personalInformation.dateOfBirth'],
+    // which never exists, so the date reached CEL as a string.
+    const members = [{ personalInformation: { dateOfBirth: '1989-03-13' } }, { personalInformation: { dateOfBirth: '2010-06-01' } }];
+    const graph = {
+      outputs: ['minors'],
+      inputs: {
+        '$.h.members[]': { type: 'array' },
+        '$.h.members[].personalInformation.dateOfBirth': { type: 'string', format: 'date' },
+      },
+      facts: { minors: { expression: 'h.members.exists(m, m.personalInformation.dateOfBirth.getFullYear() > 2008)' } },
+      dependencies: { minors: ['$.h.members[]'] },
+    };
+
+    const node = evaluate(graph, { h: { members } }).minors;
+    assert.strictEqual(node.state, 'complete');
+    assert.strictEqual(node.value, true);
+    assert.strictEqual(members[0].personalInformation.dateOfBirth, '1989-03-13', "the caller's items are untouched");
+  });
+
+  it('a field nested deeper in a collection item is type-checked', () => {
+    const graph = {
+      outputs: ['adults'],
+      inputs: {
+        '$.h.members[]': { type: 'array' },
+        '$.h.members[].personalInformation.age': { type: 'integer' },
+      },
+      facts: { adults: { expression: 'h.members.filter(m, m.personalInformation.age >= 18)' } },
+      dependencies: { adults: ['$.h.members[]'] },
+    };
+
+    const node = evaluate(graph, { h: { members: [{ personalInformation: { age: 'forty' } }] } }).adults;
+    assert.strictEqual(node.state, 'error');
+    assert.match(node.message, /expected integer for \.personalInformation\.age, got string/);
+  });
+
+  it('a date in a list on a collection item binds too, without mutating the input', () => {
+    const months = [{ weeks: [{ start: '2026-01-05' }, { start: '2026-01-12' }] }, { weeks: [{ start: '2026-02-02' }] }];
+    const graph = {
+      outputs: ['februaryWeeks'],
+      inputs: {
+        '$.h.months[]': { type: 'array' },
+        '$.h.months[].weeks[]': { type: 'array' },
+        '$.h.months[].weeks[].start': { type: 'string', format: 'date' },
+      },
+      facts: { februaryWeeks: { expression: 'h.months.map(m, m.weeks.filter(w, w.start.getMonth() == 1).size())' } },
+      dependencies: { februaryWeeks: ['$.h.months[]'] },
+    };
+
+    const node = evaluate(graph, { h: { months } }).februaryWeeks;
+    assert.strictEqual(node.state, 'complete');
+    assert.deepStrictEqual(node.value, [0, 1]);
+    assert.strictEqual(months[0].weeks[0].start, '2026-01-05', "the caller's items are untouched");
+  });
+
+  it('a field in a list on a collection item is type-checked, and so is the list', () => {
+    const graph = {
+      outputs: ['hours'],
+      inputs: {
+        '$.h.months[]': { type: 'array' },
+        '$.h.months[].weeks[]': { type: 'array' },
+        '$.h.months[].weeks[].hours': { type: 'number' },
+      },
+      facts: { hours: { expression: 'h.months.map(m, m.weeks.size())' } },
+      dependencies: { hours: ['$.h.months[]'] },
+    };
+
+    const badHours = evaluate(graph, { h: { months: [{ weeks: [{ hours: 10 }, { hours: 'ten' }] }] } }).hours;
+    assert.strictEqual(badHours.state, 'error');
+    assert.match(badHours.message, /expected number for \.weeks\[\]\.hours, got string/);
+
+    const badList = evaluate(graph, { h: { months: [{ weeks: 'none' }] } }).hours;
+    assert.strictEqual(badList.state, 'error');
+    assert.match(badList.message, /expected array for \.weeks\[\], got string/);
+  });
 });
 
 describe('evaluator — what the date accessors actually return', () => {
