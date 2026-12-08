@@ -907,13 +907,17 @@ export function isActionPath(path) {
 const OPERATION_RELATIONSHIP_TYPES = new Set(['state-machine-action', 'ruleset', 'composition']);
 
 /**
- * Validates x-relationship annotations on operations (non-FK types).
- * These are injected by the resolve pipeline onto generated endpoints and
- * record which contract artifact produced the endpoint.
+ * Validates x-relationship annotations on operations. Resolve writes the
+ * generated types on the endpoints it generates, to record which contract
+ * artifact produced each; `external`, written by hand or by resolve, says
+ * something outside the contracts answers the operation.
  *
  * Checks:
- *  - type is one of the known non-FK values
- *  - domain and id are both present (required for all non-FK types)
+ *  - type is a known one, so a misspelled one isn't taken as an ordinary
+ *    operation without a word (fk, a field's, is allowed and checked elsewhere)
+ *  - domain and id are both present on a generated type
+ *  - external carries nothing else: the operation's API already declares its
+ *    domain, and there is no artifact to name
  *
  * Does not validate that the referenced artifact actually exists — that
  * requires cross-file knowledge available only at resolve time.
@@ -922,6 +926,28 @@ const OPERATION_RELATIONSHIP_TYPES = new Set(['state-machine-action', 'ruleset',
  * @param {Array} errors - Array to push errors to
  */
 export function validateOperationRelationships(spec, errors) {
+  // At the root, only external: the whole API is answered outside the contracts.
+  const root = spec['x-relationship'];
+  if (root && typeof root === 'object') {
+    if (root.type !== 'external') {
+      errors.push({
+        path: 'x-relationship',
+        rule: 'root-x-relationship-not-external',
+        message: `The document's root x-relationship has type "${root.type}"; at the root it takes only type "external", for an API answered outside the contracts, such as an adapter.`,
+        severity: 'error',
+      });
+    } else {
+      const extra = Object.keys(root).filter((key) => key !== 'type');
+      if (extra.length) {
+        errors.push({
+          path: 'x-relationship',
+          rule: 'root-x-relationship-external-fields',
+          message: `The document's root x-relationship has type "external", which takes no other field: remove ${extra.join(', ')}.`,
+          severity: 'error',
+        });
+      }
+    }
+  }
   if (!spec.paths) return;
 
   for (const [path, pathItem] of Object.entries(spec.paths)) {
@@ -933,7 +959,29 @@ export function validateOperationRelationships(spec, errors) {
       if (!rel || typeof rel !== 'object') continue;
 
       const { type } = rel;
-      if (!type || !OPERATION_RELATIONSHIP_TYPES.has(type)) continue;
+      if (type === 'external') {
+        const extra = Object.keys(rel).filter((key) => key !== 'type');
+        if (extra.length) {
+          errors.push({
+            path: `paths/${path}/${method}/x-relationship`,
+            rule: 'operation-x-relationship-external-fields',
+            message: `Operation "${method} ${path}" has x-relationship type "external", which takes no other field: remove ${extra.join(', ')}. Its API's info.x-domain says its domain.`,
+            severity: 'error',
+          });
+        }
+        continue;
+      }
+      // fk, written or by default, is a field's, and allowed here: it is checked as one elsewhere.
+      if (!type || type === 'fk') continue;
+      if (!OPERATION_RELATIONSHIP_TYPES.has(type)) {
+        errors.push({
+          path: `paths/${path}/${method}/x-relationship`,
+          rule: 'operation-x-relationship-unknown-type',
+          message: `Operation "${method} ${path}" has x-relationship type "${type}", which is none of: fk, ${[...OPERATION_RELATIONSHIP_TYPES, 'external'].join(', ')}.`,
+          severity: 'error',
+        });
+        continue;
+      }
 
       if (!rel.domain) {
         errors.push({
@@ -970,6 +1018,21 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
 
   // Validate operation-level x-relationship annotations
   validateOperationRelationships(spec, errors);
+
+  // An adapter is named one and marked one, so neither the file name nor the
+  // mark changes what the tools do on its own.
+  const named = /-adapter-openapi\.ya?ml$/.test(String(specName ?? ''));
+  const marked = spec['x-relationship']?.type === 'external';
+  if (named !== marked) {
+    errors.push({
+      path: marked ? 'x-relationship' : '/',
+      rule: 'adapter-name-and-mark',
+      message: named
+        ? `${specName} is named as an adapter but its root has no x-relationship: { type: external }, so tools treat it as an ordinary API. Add the mark.`
+        : `${specName} is marked an adapter at its root but not named one. Name it <domain>-adapter-openapi.yaml, as adapters are.`,
+      severity: 'warning',
+    });
+  }
 
   // Runs before the paths guard below: a misplaced extension at the document
   // root or in info is worth reporting whether or not the spec has paths.

@@ -1,4 +1,7 @@
 openapi: 3.1.0
+# An adapter: something outside the contracts answers every operation.
+x-relationship:
+  type: external
 info:
   title: Eligibility Adapter API
   version: 0.5.0
@@ -21,9 +24,9 @@ info:
     email: support@example.com
 servers:
   - url: https://adapter.example.com
-    description: State-configured adapter server
-  - url: http://localhost:9090
-    description: Local stub server
+    description: Production server
+  - url: http://localhost:1080
+    description: Local development server
 tags:
   - name: Evaluate
     description: Eligibility evaluation endpoints.
