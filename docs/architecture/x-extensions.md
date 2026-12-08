@@ -217,7 +217,7 @@ A contract set adds a value with a registry file of its own; the framework's fil
 **`domains`** — the domains the set defines, those its OpenAPI, AsyncAPI and rules documents declare, sorted:
 
 ```yaml
-# base/schemas/enums.yaml
+# blueprint-core/base-contracts/schemas/enums.yaml
 Domain:
   type: string
   x-enum-source: domains

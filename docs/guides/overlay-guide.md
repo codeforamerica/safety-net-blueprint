@@ -481,7 +481,7 @@ Targets use JSONPath-like syntax. Where a schema lives determines its path prefi
 
 ```yaml
 - target: "$"
-  files: base/components/security-schemes.yaml
+  files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
   description: Callers sign in with OpenID Connect
   update:
     bearerAuth:
@@ -494,7 +494,7 @@ Targets use JSONPath-like syntax. Where a schema lives determines its path prefi
 There are two kinds of overlay, in the same format, applied at different times:
 
 - **The set's overlays** apply to every environment: a state's changes, how its callers sign in, its sample data. Keep them in the set's `overlays/` folder and pass them with `blueprint-build --overlay`. They're applied at build.
-- **An environment's overlay** changes how callers sign in, where that environment differs: `base/components/security-schemes.yaml`, and nothing else. Keep it in `environments/`, named for the environment (`environments/production.yaml`), and pass it with `blueprint-release --env-overlay`. It's applied at release, as Kustomize applies an environment's overlay to a base. An environment that signs in as the build does has none. One that changes any other document is refused: what the build generated from it wouldn't follow.
+- **An environment's overlay** changes how callers sign in, where that environment differs: the framework's `components/security-schemes.yaml`, and nothing else. Keep it in `environments/`, named for the environment (`environments/production.yaml`), and pass it with `blueprint-release --env-overlay`. It's applied at release, as Kustomize applies an environment's overlay to a base. An environment that signs in as the build does has none. One that changes any other document is refused: what the build generated from it wouldn't follow.
 
 Write a value that differs by environment, such as an address or a policy threshold, as a `${NAME}` placeholder, in a contract, a set's overlay or an environment's overlay. Give each environment's values in an env file beside its overlay (`environments/production.env`), passed with `blueprint-release --env-variables`. Release fills in every placeholder, in every document, generated ones included; one that is a whole value takes its value's type, such as a number. Everything released is published, so never write a secret in a contract, an overlay or an env file: an adapter holds the credentials for the service it calls, in its own deployment.
 
@@ -512,7 +512,7 @@ actions:
 # environments/production.yaml
 actions:
   - target: "$.bearerAuth"
-    files: base/components/security-schemes.yaml
+    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     update:
       openIdConnectUrl: ${SIGN_IN_URL}
 ```
@@ -527,7 +527,9 @@ See [Release](../architecture/build-and-release.md#7-release) and [API security 
 
 ### File Disambiguation
 
-When the same schema name appears in multiple files, use `file:` to specify which one. Without it, the resolver warns and skips ambiguous matches.
+When the same schema name appears in multiple files, use `file:` to specify which one. Without it, the resolver warns and skips ambiguous matches. `files:` is the same field and also takes a list.
+
+Name one of the set's own files by its path in the set, such as `components/common.yaml`. Name a file from the framework or a contract package by its URL, such as `https://blueprint.codeforamerica.org/base/components/security-schemes.yaml`: it matches the document with that URL or `$id`, wherever the build puts the file.
 
 ```yaml
 - target: $.Program.enum

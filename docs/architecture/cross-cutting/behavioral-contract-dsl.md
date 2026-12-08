@@ -207,7 +207,7 @@ by path into another domain.
 
 An action, a procedure, or a machine's reaction to an event can also call an
 operation by its `operationId`, in the `OperationCall`
-shape (`base/schemas/operations.yaml`) an Arazzo step names one with, or take a
+shape (the framework's `schemas/operations.yaml`) an Arazzo step names one with, or take a
 call held in data — a suggestion's, say — with a value expression:
 
 ```yaml

@@ -14,7 +14,7 @@ For a description of all validation layers and the tools used, see [Contracts Bu
 
 ## How Validation Works
 
-Validation runs against the **released** output in `packages/generated/released/local/`, not the raw source specs. Raw specs use `base://` URI references (e.g. `base://components/parameters.yaml#/LimitParam`) that point to `blueprint-core/base-contracts/` — these can't be resolved before the build. Always run `npm run build` and `npm run release:local` before validating.
+Validation runs against the **released** output in `packages/generated/released/local/`, not the raw source specs. Source specs name the framework's files by URL (e.g. `https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam`), and the build is what brings those files into the set and turns the URLs into relative paths. Always run `npm run build` and `npm run release:local` before validating.
 
 `npm run validate` runs four layers in sequence:
 

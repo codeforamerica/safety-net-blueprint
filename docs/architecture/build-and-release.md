@@ -7,49 +7,61 @@ The build pipeline transforms base OpenAPI specifications and state-specific ove
 ## Overview
 
 ```
-base spec directory (--spec)         overlay directory (--overlay)
-  domains/*/
-    *-openapi.yaml                     modifications.yaml
-    *-openapi-examples.yaml            config.yaml  ← x-casing, x-relationship, etc.
-    *-state-machine.yaml               (any structure)
-    *-compositions.yaml                │
-  common/                              │
-        │                              │
-        └──────────────────────────────┤
-                                       ▼
-                            1. Apply overlays
-                                       │
-                    ┌──────────────────┘
+contract set (--spec)                  overlay directory (--overlay)
+  blueprint.yaml   ← its URL prefix      modifications.yaml
+  package.json     ← packages it uses    config.yaml  ← x-casing, x-relationship, etc.
+  domains/*/                             (any structure)
+    *-openapi.yaml                       │
+    *-state-machine.yaml                 │
+    *-compositions.yaml                  │
+        │                                │
+        ▼                                │
+  Discover: the set's files, the         │
+  framework's, and each contract         │
+  package's (see section 2)              │
+        │                                │
+        └────────────────────────────────┤
+                                         ▼
+                              Apply overlays (section 1)
+                                         │
+                    ┌────────────────────┘
                     ▼
-           2. Canonical URI ref rewriting
-           (copy blueprint-core/base-contracts → out/base/,
-            rewrite https://blueprint.codeforamerica.org/base/ URIs to relative paths)
-                    │
-                    ▼
-           3. Generation
+           Generation (section 4)
            (RPC + composition endpoints, rules APIs,
-            events AsyncAPI, rules graphs)
+            events AsyncAPI)
            from the overlaid *-state-machine.yaml,
            *-compositions.yaml and *-rules.yaml
                     │
                     ▼
-         4. Relationship resolution
+           Enum injection, event type prefixing
                     │
                     ▼
-           5. Example transform
+           Relationship resolution and the example
+           transform (sections 5 and 6)
+                    │
+                    ▼
+           JSON Schema validation (section 3)
+                    │
+                    ▼
+           Rules graphs, and URL rewriting (section 2)
                     │
                     ▼
               --out directory (packages/generated/build/)
                 domains/*/
-                  *-openapi.yaml        (merged spec, canonical URIs rewritten)
+                  *-openapi.yaml        (merged spec, URLs rewritten)
                   *-openapi-examples.yaml  (transformed)
                   *-state-machine.yaml  (copied)
                   *-sla-types.yaml      (copied)
                   *-metrics.yaml        (copied)
                 *.arazzo.yaml           (copied — scenarios, wherever they sit)
-                base/                   (blueprint-core base contracts)
-                  components/
-                  schemas/
+                packages/
+                  @codeforamerica/blueprint-core/  (the framework's contracts)
+                    components/
+                    domains/
+                    schemas/
+                  NAME/                 (each contract package the set uses)
+                .blueprint/
+                  manifest.yaml         (marks the folder as built)
 ```
 
 ## Pipeline Stages
@@ -83,9 +95,15 @@ The overlay directory may also contain a `config.yaml` file (not an overlay file
 
 Filename patterns are only used in two places where no parsed spec is available: the startup quick-check that decides whether generators will run (avoids loading YAML for a no-op pipeline), and extracting a domain name for composition file → OpenAPI file matching.
 
-### 2. Canonical URI Ref Rewriting {#base-ref-rewriting}
+### 2. The Framework and Contract Packages {#base-ref-rewriting}
 
-Shared components from `blueprint-core/base-contracts/` are referenced in domain specs using canonical `https://blueprint.codeforamerica.org/base/` URIs — stable identifiers that don't depend on relative file paths:
+A contract set's files aren't only its own. The build starts with `discover`, which finds:
+
+- **The set's own files**, in the folders its `blueprint.yaml` lists as `sources` (the whole folder when it has none).
+- **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `config.yaml` lists that capability in `x-capabilities`.
+- **Each contract package the set uses.** A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in its `package.json`, and a package that depends on another brings that one too.
+
+Each file is known by a URL: its package's prefix (`url` in its `blueprint.yaml`) followed by its path within its source folder. The framework's prefix is `https://blueprint.codeforamerica.org/base/`. A contract names a file in another package by that URL, so it doesn't depend on where the package is installed:
 
 ```yaml
 # In source spec (intake-openapi.yaml)
@@ -94,21 +112,32 @@ parameters:
   - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
 ```
 
-The build pipeline automatically:
-
-1. Copies all files from `blueprint-core/base-contracts/` into `{out}/base/`
-2. Walks every spec file and rewrites `https://blueprint.codeforamerica.org/base/` URIs to real relative paths pointing to `{out}/base/`
+The build writes each package's files under `packages/`, in a folder named for the package (`packages/@codeforamerica/blueprint-core/` for the framework), and rewrites every `$ref`, and every scenario source's `url`, that names a file by its URL into a relative path:
 
 ```yaml
 # In build output (packages/generated/build/domains/intake/intake-openapi.yaml)
 parameters:
-  - $ref: "../../base/components/parameters.yaml#/LimitParam"
-  - $ref: "../../base/components/parameters.yaml#/OffsetParam"
+  - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+  - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
 ```
 
-The rewriting computes the correct relative path based on the spec file's location in the output directory, so specs at different nesting depths get different relative prefix depths.
+The relative path depends on where the file is in the output, so files at different depths get different prefixes.
 
-This follows the standard JSON Schema / OpenAPI pattern of using canonical `$id` URIs as stable identifiers. The `blueprint-core` package exports a `resolverMap` that maps these URI prefixes to local directory paths, so validation tools (AJV) and other consumers can pre-load schemas by their canonical URI without hardcoding paths.
+It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, as Vite writes `.vite/manifest.json`:
+
+```yaml
+# Written by blueprint-build. Don't edit.
+packages:
+  - url: https://blueprint.codeforamerica.org/safety-net/
+    folder: .
+  - name: '@codeforamerica/blueprint-core'
+    url: https://blueprint.codeforamerica.org/base/
+    folder: packages/@codeforamerica/blueprint-core
+```
+
+The manifest does two things. It marks the folder as built, so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. And it gives each built file back its URL, so an overlay at release still names a framework file by its URL. `blueprint-release` copies it into the release. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
+
+This follows the JSON Schema and OpenAPI practice of naming a document by a URL that identifies it, its `$id`, rather than by where it sits. Nothing is fetched from these URLs.
 
 ### 3. JSON Schema Validation {#json-schema-validation}
 
@@ -119,14 +148,14 @@ YAML files that declare a `$schema` field against their referenced schemas.
 **Why here and not earlier or later:**
 
 - **After overlays** — schemas like `annotations-schema.yaml` reference `RoleType`
-  and `Domain` from `base-contracts/schemas/enums.yaml`. Those enums are minimal
+  and `Domain` from the framework's `schemas/enums.yaml`. Those enums are minimal
   in the base package; states extend them via overlay (e.g. adding `case_worker`,
   `applicant` to `RoleType`). Validating before overlays would reject every
   safety-net file that uses an extended value. Running here, the in-memory specs
   already contain the overlay-extended enums.
-- **Before canonical URI rewriting** — cross-schema `$ref`s are still canonical
-  `https://blueprint.codeforamerica.org/...` URIs at this point. AJV resolves
-  these by URI lookup in its internal registry. After URI rewriting (step 8), refs
+- **Before URL rewriting** — cross-schema `$ref`s still name files by their
+  `https://blueprint.codeforamerica.org/...` URLs at this point. AJV resolves
+  these by URI lookup in its internal registry. After URL rewriting, refs
   become relative file paths that AJV cannot resolve via the registry.
 
 **Schema loading order:**
@@ -134,7 +163,7 @@ YAML files that declare a `$schema` field against their referenced schemas.
 In-memory specs are loaded into AJV first so overlay-extended schemas win. Then
 blueprint-core validation schemas (`state-machine-schema.yaml`,
 `annotations-schema.yaml`, etc.) are loaded via `resolverMap`, skipping any `$id`
-already registered. This ensures `base/schemas/enums.yaml` always uses the
+already registered. This ensures the framework's `schemas/enums.yaml` always uses the
 overlay-extended version.
 
 **Files validated:**
@@ -143,11 +172,10 @@ Any YAML file declaring `$schema` with a non-HTTP value is validated. This inclu
 state machines, annotations, policies, config files, and domain-specific config
 schemas. OpenAPI specs are validated separately by the OpenAPI validator after the build.
 
-**Implementation:** `packages/blueprint-cli/scripts/validate/json-schema-core.js`
-exports `validateSchemas(specs, { resolverMap })` — a pure function that works on
-in-memory spec objects. This makes it usable both here and from the standalone CLI
-(`validate/json-schema.js`). The standalone CLI is useful for ad-hoc debugging but
-may produce false negatives on source files since overlays have not been applied.
+**Implementation:** core's `validate(docs)` runs it, through `validateSchemas` in
+`packages/blueprint-core/src/validator/json-schema-validator.js`, which works on
+documents in memory. `blueprint-build` calls `validate` on the built documents
+before writing them, and a document that fails its schema stops the write.
 
 ### 4. OpenAPI Generation {#openapi-generation}
 
@@ -163,7 +191,7 @@ After overlays have been applied, `blueprint-build` generates OpenAPI paths and 
 
 **Rules graphs** — beside each rules file, one compiled graph per ruleset (`intake-interviewFlags-graph.yaml`), which the rules engine evaluates.
 
-Generation runs after overlays, so a state's changes to state machines, compositions and rulesets are reflected in everything generated from them: a moved endpoint, a described event, a changed constant. An overlay targets the authored documents, never a generated one. Only the framework applies the endpoints generation implies, inside `resolve`, so a caller passes only the state's overlays.
+Generation runs after overlays, so a state's changes to state machines, compositions and rulesets are reflected in everything generated from them: a moved endpoint, a described event, a changed constant. An overlay targets the authored documents, never a generated one. Only the framework applies the endpoints generation implies, inside `build`, so a caller passes only the state's overlays.
 
 ### 5. Relationship Resolution
 
@@ -200,9 +228,9 @@ blueprint-release --spec=./build --out=./released \
 
 Release does three things, in order:
 
-1. **The environment's overlay**, if it has one, changes how callers sign in: `base/components/security-schemes.yaml`, and nothing else. An environment that signs in as the build does, such as a sandbox, has none. An overlay that changes any other document is refused: what the build generated from that document, such as a ruleset's graph or a state machine's endpoints, wouldn't follow the change.
+1. **The environment's overlay**, if it has one, changes how callers sign in: the framework's `components/security-schemes.yaml`, and nothing else. An environment that signs in as the build does, such as a sandbox, has none. An overlay that changes any other document is refused: what the build generated from that document, such as a ruleset's graph or a state machine's endpoints, wouldn't follow the change.
 2. **The environment's env file**, `NAME=value` lines, fills in every `${NAME}` in every document. A placeholder can be written in a contract, a build overlay or the environment's overlay; the build leaves it as written and carries it into what it generates, so a ruleset's `${INCOME_LIMIT}` is in its graph and its API too, and release fills them all in with the same value. A placeholder that is a whole value takes its value's type, so `default: ${INCOME_LIMIT}` with `INCOME_LIMIT=150` is the number 150. The process environment overrides a value the file declares, and supplies no others. A placeholder with no value stops the release, and nothing is written.
-3. **Every domain API requires the release's sign-in**: a top-level `security` listing each scheme in `base/components/security-schemes.yaml`, and a `$ref` to each in `components.securitySchemes`. It's worked out here, once, from the schemes the release has, so the build has none. See [API security declarations](cross-cutting/identity-access.md#api-security-declarations).
+3. **Every domain API requires the release's sign-in**: a top-level `security` listing each scheme in the framework's `components/security-schemes.yaml`, and a `$ref` to each in `components.securitySchemes`. It's worked out here, once, from the schemes the release has, so the build has none. See [API security declarations](cross-cutting/identity-access.md#api-security-declarations).
 
 Keep the set's overlays apart from an environment's. The set's own overlays apply to every environment: a state's changes, how its callers sign in, its sample data, in its `overlays/` folder, passed to `blueprint-build` with `--overlay`. Each environment has, in `environments/`, named for it, an overlay where its sign-in differs (`production.yaml`) and an env file of its values (`production.env`).
 
@@ -214,7 +242,7 @@ info:
   version: 1.0.0
 actions:
   - target: $.bearerAuth
-    file: base/components/security-schemes.yaml
+    file: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     update:
       openIdConnectUrl: ${SIGN_IN_URL}
 ```
@@ -233,7 +261,7 @@ This is the split the Twelve-Factor App calls build, release, run (https://12fac
 
 ### 8. Output
 
-Built specs are written to the path specified by `--out` (in this repository, `packages/generated/build/`). The build mirrors the domain structure of the source specs but contains fully-merged, canonical-URI-rewritten, relationship-resolved artifacts alongside the copied `base/` directory.
+Built specs are written to the path specified by `--out` (in this repository, `packages/generated/build/`). The build mirrors the domain structure of the source specs but contains fully-merged, URL-rewritten, relationship-resolved artifacts, with the framework's and each contract package's files under `packages/` and the manifest in `.blueprint/` (see section 2, The Framework and Contract Packages).
 
 By default, built specs preserve all `$ref` references — they are not inlined. This keeps the output readable and allows downstream tools (mock server, Postman generator) to follow references normally. Pass `--bundle` to inline all `$ref`s and produce self-contained single-file specs per domain — useful when distributing specs to external consumers or feeding them to tools that don't handle multi-file specs well.
 

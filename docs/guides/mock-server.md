@@ -98,7 +98,7 @@ You can also use `$now` tokens in event stub `response.data` fields — there, t
 
 ## Caller context
 
-The mock identifies the caller the way the contract set's security scheme says (`base/components/security-schemes.yaml`, see [API security declarations](../architecture/cross-cutting/identity-access.md#api-security-declarations)). With a token scheme (a bearer JWT, OAuth 2.0 or OpenID Connect), it reads the caller from the token's claims that the scheme's `x-caller` names, `sub` and `roles` by default, without checking the signature. With the framework's default, or when a request has no token, it reads two headers:
+The mock identifies the caller the way the contract set's security scheme says (the framework's `components/security-schemes.yaml`, see [API security declarations](../architecture/cross-cutting/identity-access.md#api-security-declarations)). With a token scheme (a bearer JWT, OAuth 2.0 or OpenID Connect), it reads the caller from the token's claims that the scheme's `x-caller` names, `sub` and `roles` by default, without checking the signature. With the framework's default, or when a request has no token, it reads two headers:
 
 | Header | Description |
 |--------|-------------|

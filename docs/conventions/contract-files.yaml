@@ -59,7 +59,7 @@ contract_files:
       first one wins.
 
   framework_files:
-    rule: The framework's base contracts are copied into every set under base/. Platform's files always are; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's configuration lists that capability in x-capabilities.
+    rule: Name a framework file by its URL, https://blueprint.codeforamerica.org/base/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set. Its shared schemas and components and the platform domain always come; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's configuration lists that capability in x-capabilities.
     rationale: >
       Every set gets the platform's infrastructure without writing it, and opts
       into a capability rather than carrying contracts it does not use. The

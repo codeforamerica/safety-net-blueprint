@@ -226,7 +226,7 @@ x_extensions:
     example: |
       sourceDescriptions:
         - name: suggestions
-          url: ../base/domains/decision-support/decision-support-suggestions-openapi.yaml
+          url: https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml
           type: openapi
         - name: intake
           url: ../domains/intake/intake-openapi.yaml
