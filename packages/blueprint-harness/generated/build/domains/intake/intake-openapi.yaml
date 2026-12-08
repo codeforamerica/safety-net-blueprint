@@ -25,10 +25,10 @@ paths:
       tags:
         - Applications
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
-        - $ref: ../../base/components/parameters.yaml#/SortParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
         - name: status
           in: query
           schema:
@@ -47,9 +47,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationList"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     post:
       summary: Create an application
       operationId: createApplication
@@ -75,13 +75,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Application"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -98,9 +98,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Application"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     patch:
       summary: Update an application
       operationId: updateApplication
@@ -120,13 +120,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Application"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     delete:
       summary: Delete a draft application
       operationId: deleteApplication
@@ -136,11 +136,11 @@ paths:
         "204":
           description: Application deleted successfully.
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/income-verifications:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -150,9 +150,9 @@ paths:
       tags:
         - Applications
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
       responses:
         "200":
           description: The income verifications gathered for this application.
@@ -161,9 +161,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/IncomeVerificationList"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     post:
       summary: Record an income verification
       operationId: createIncomeVerification
@@ -183,15 +183,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/IncomeVerification"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/income-verifications/{incomeVerificationId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -214,9 +214,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/IncomeVerification"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/incomes:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -226,9 +226,9 @@ paths:
       tags:
         - Applications
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
       responses:
         "200":
           description: The incomes reported on this application.
@@ -237,9 +237,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationIncomeList"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     post:
       summary: Report an income
       operationId: createApplicationIncome
@@ -259,15 +259,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationIncome"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/incomes/{incomeId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -290,9 +290,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationIncome"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     patch:
       summary: Update an income
       operationId: updateApplicationIncome
@@ -312,13 +312,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationIncome"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/interviews:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -328,9 +328,9 @@ paths:
       tags:
         - Applications
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
       responses:
         "200":
           description: The interviews scheduled for this application.
@@ -339,9 +339,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/InterviewList"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     post:
       summary: Schedule an interview
       operationId: createApplicationInterview
@@ -361,15 +361,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/Interview"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/interviews/{interviewId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -392,9 +392,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Interview"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/members:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -411,10 +411,10 @@ paths:
       tags:
         - Household Members
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
-        - $ref: ../../base/components/parameters.yaml#/SortParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: Household members for this application.
@@ -423,9 +423,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationMemberList"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     post:
       summary: Add a household member
       operationId: createApplicationMember
@@ -445,15 +445,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationMember"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/members/{memberId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -471,9 +471,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationMember"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     patch:
       summary: Update a household member
       operationId: updateApplicationMember
@@ -493,13 +493,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationMember"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     delete:
       summary: Remove a household member
       operationId: deleteApplicationMember
@@ -509,11 +509,11 @@ paths:
         "204":
           description: Household member removed successfully.
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/submit:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -531,19 +531,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Application"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: intake
@@ -566,19 +566,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Application"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: intake
@@ -607,21 +607,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/Application"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: intake
@@ -644,19 +644,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Application"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: intake
@@ -684,19 +684,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Interview"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: intake
@@ -725,19 +725,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Interview"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: intake
@@ -765,19 +765,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Interview"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: intake
@@ -797,9 +797,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationSummaryResponse"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       tags:
         - Applications
       x-relationship:
@@ -820,9 +820,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/InterviewFlagsInputsResponse"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       tags:
         - Applications
       x-relationship:
@@ -843,9 +843,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationReviewResponse"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       tags:
         - Applications
       x-relationship:
@@ -859,10 +859,10 @@ paths:
       summary: Get applicationReview demographics section panel
       operationId: getApplicationReviewDemographicsSection
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
-        - $ref: ../../base/components/parameters.yaml#/SortParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: applicationReview demographics section panel retrieved successfully.
@@ -871,9 +871,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationReviewSectionResponse"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/review/contact:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -881,10 +881,10 @@ paths:
       summary: Get applicationReview contact section panel
       operationId: getApplicationReviewContactSection
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
-        - $ref: ../../base/components/parameters.yaml#/SortParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: applicationReview contact section panel retrieved successfully.
@@ -893,9 +893,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationReviewSectionResponse"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/review-progress/{section}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -909,10 +909,10 @@ paths:
       summary: List ReviewProgress state records for a section
       operationId: listReviewProgressBySection
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
-        - $ref: ../../base/components/parameters.yaml#/SortParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
       responses:
         "200":
           content:
@@ -920,9 +920,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReviewProgressListResponse"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     put:
       summary: Replace ReviewProgress state for a section
       operationId: replaceReviewProgressBySection
@@ -939,13 +939,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReviewProgress"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     patch:
       summary: Update ReviewProgress state for a section
       operationId: updateReviewProgressBySection
@@ -962,13 +962,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReviewProgress"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/review-progress/{section}/{itemId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -995,9 +995,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReviewProgress"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     put:
       summary: Replace ReviewProgress state for a collection item
       operationId: replaceReviewProgressByItem
@@ -1014,13 +1014,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReviewProgress"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     patch:
       summary: Update ReviewProgress state for a collection item
       operationId: updateReviewProgressByItem
@@ -1037,13 +1037,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReviewProgress"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /applications/{applicationId}/details:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -1058,9 +1058,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationDetailsResponse"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       tags:
         - Applications
       x-relationship:
@@ -1072,41 +1072,41 @@ paths:
       operationId: updateApplicationDetails
       description: Applies a JSON Patch (RFC 6902) all or nothing. Each change is made through its record's own operation, as the caller, with that operation's permissions, guards and events; if any change is refused, nothing is saved and no events are sent. A change may add a record under an id the caller chooses, and another change in the same patch may name it.
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/IdempotencyKeyParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/IdempotencyKeyParam
       requestBody:
         required: true
         content:
           application/json-patch+json:
             schema:
-              $ref: ../../base/schemas/operations.yaml#/$defs/JsonPatch
+              $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/JsonPatch
       responses:
         "200":
           description: applicationDetails after the patch.
           headers:
             Idempotent-Replayed:
-              $ref: ../../base/components/headers.yaml#/IdempotentReplayed
+              $ref: ../../packages/@codeforamerica/blueprint-core/components/headers.yaml#/IdempotentReplayed
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApplicationDetailsResponse"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
           description: "The body is not a JSON Patch: not JSON, an unknown op, or an op missing what it needs."
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
           description: A change's own operation doesn't let the caller make it. Nothing was saved.
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
           description: "The data changed since it was read: a test operation failed, a path names a record or field that isn't there, or a record is in a state its change can't start from. Nothing was saved."
         "415":
           description: The request body is not application/json-patch+json.
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
           description: A change is refused because its record's own operation refuses it, such as one to a field marked readOnly, or because it moves a record to another root. Nothing was saved.
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       tags:
         - Applications
       x-relationship:
@@ -1283,7 +1283,7 @@ components:
               type: array
               readOnly: true
               items:
-                $ref: ../../base/components/sla.yaml#/SlaInfo
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/sla.yaml#/SlaInfo
               description: |
                 Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
             members:
@@ -1356,7 +1356,7 @@ components:
     ApplicationCreate:
       allOf:
         - $ref: "#/components/schemas/ApplicationWritable"
-        - $ref: ../../base/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/NewId
         - type: object
           required:
             - programsAppliedFor
@@ -1441,7 +1441,7 @@ components:
     IncomeVerificationCreate:
       allOf:
         - $ref: "#/components/schemas/IncomeVerificationWritable"
-        - $ref: ../../base/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/NewId
         - type: object
           required:
             - kind
@@ -1561,7 +1561,7 @@ components:
     ApplicationIncomeCreate:
       allOf:
         - $ref: "#/components/schemas/ApplicationIncomeWritable"
-        - $ref: ../../base/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/NewId
         - type: object
           required:
             - memberId
@@ -1667,7 +1667,7 @@ components:
     InterviewCreate:
       allOf:
         - $ref: "#/components/schemas/InterviewWritable"
-        - $ref: ../../base/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/NewId
     InterviewList:
       type: object
       required:
@@ -1856,7 +1856,7 @@ components:
     ApplicationMemberCreate:
       allOf:
         - $ref: "#/components/schemas/ApplicationMemberWritable"
-        - $ref: ../../base/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/NewId
         - type: object
           required:
             - firstName

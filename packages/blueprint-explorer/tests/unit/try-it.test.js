@@ -62,7 +62,7 @@ test('mock/contracts.js defines a contract set the mock server boots from', asyn
   const context = {};
   vm.runInNewContext(readFileSync(join(built.mockDir, 'contracts.js'), 'utf8'), { globalThis: context });
   const artifact = context.BlueprintContracts;
-  assert.equal(artifact.artifactVersion, 1);
+  assert.equal(artifact.artifactVersion, 2);
   assert.match(context.BlueprintContractsVersion, /^[0-9a-f]{16}$/, 'and the version records are saved against');
   const mock = await createMockServer({ contracts: artifact });
   assert.ok(mock.routes.size > 0, 'the mock serves routes from it');

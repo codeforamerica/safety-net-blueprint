@@ -215,3 +215,24 @@ describe('resolveActionTargets — add actions', () => {
     assert.deepEqual(warnings, []);
   });
 });
+
+describe('naming a file by its URL', () => {
+  const URL = 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml';
+  const schemes = doc({ callerId: { type: 'apiKey' } }, {
+    relativePath: 'packages/@codeforamerica/blueprint-core/components/security-schemes.yaml', url: URL, type: 'unknown',
+  });
+
+  test("matches the file with that URL, wherever the set has it, even with no $id", () => {
+    const { targets, warnings } = resolveActionTargets({ target: '$.callerId', files: URL, remove: true }, [schemes]);
+    assert.deepEqual(targets, [schemes]);
+    assert.deepEqual(warnings, []);
+  });
+
+  test('a framework file named by its old base/ path still matches, with a warning to use its URL', () => {
+    const { targets, warnings } = resolveActionTargets(
+      { target: '$.callerId', files: 'base/components/security-schemes.yaml', remove: true }, [schemes]);
+    assert.deepEqual(targets, [schemes]);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /base\/components\/security-schemes\.yaml names a framework file by its old path; name it by its URL, https:\/\/blueprint\.codeforamerica\.org\/base\/components\/security-schemes\.yaml/);
+  });
+});

@@ -8,17 +8,16 @@
  * derived from the framework's own files rather than kept as a list.
  */
 
-import { discover } from './discover.js';
+import { framework as frameworkPackage, packageFiles } from './discover.js';
 import { load } from './load.js';
-import { baseContractsDir } from './paths.js';
 import { definedDomains } from './contract-types.js';
 import { readOperations } from './operations.js';
 
 /** The framework's base contracts, loaded once: they do not change while running. */
 let frameworkDocs;
 function framework() {
-  frameworkDocs ??= discover(baseContractsDir)
-    .map((file) => load({ ...file, relativePath: `base/${file.relativePath}` }));
+  // Where a set has them: discover places the framework as a package.
+  frameworkDocs ??= packageFiles(null, [frameworkPackage()]).map(load);
   return frameworkDocs;
 }
 

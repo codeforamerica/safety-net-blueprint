@@ -13,7 +13,7 @@ import { doc } from '../../helpers/docs.js';
 
 // Built: the framework's default sign-in, and no API requiring it yet.
 const SCHEMES = 'base/components/security-schemes.yaml';
-const schemes = doc({ callerId: { type: 'apiKey', in: 'header', name: 'X-Caller-Id' } }, { relativePath: SCHEMES, type: 'unknown' });
+const schemes = doc({ callerId: { type: 'apiKey', in: 'header', name: 'X-Caller-Id' } }, { relativePath: SCHEMES, url: 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml', type: 'unknown' });
 const api = doc({ openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: {} }, { relativePath: 'domains/intake/intake-openapi.yaml' });
 const signIn = (scheme) => ({ overlay: '1.0.0', actions: [
   { target: '$', files: SCHEMES, update: scheme },

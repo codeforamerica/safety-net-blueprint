@@ -584,7 +584,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -599,7 +599,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -609,12 +609,12 @@ components:
                 type: string
                 const: intake.application.updated
               data:
-                $ref: ../../base/schemas/events.yaml#/ResourceUpdatedEvent
+                $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/ResourceUpdatedEvent
     IntakeApplicationDeletedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -624,12 +624,12 @@ components:
                 type: string
                 const: intake.application.deleted
               data:
-                $ref: ../../base/schemas/events.yaml#/ResourceDeletedEvent
+                $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/ResourceDeletedEvent
     IntakeIncomeVerificationCreatedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -644,7 +644,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -659,7 +659,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -669,12 +669,12 @@ components:
                 type: string
                 const: intake.application_income.updated
               data:
-                $ref: ../../base/schemas/events.yaml#/ResourceUpdatedEvent
+                $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/ResourceUpdatedEvent
     IntakeInterviewCreatedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -689,7 +689,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -704,7 +704,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -714,12 +714,12 @@ components:
                 type: string
                 const: intake.application_member.updated
               data:
-                $ref: ../../base/schemas/events.yaml#/ResourceUpdatedEvent
+                $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/ResourceUpdatedEvent
     IntakeApplicationMemberDeletedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -729,12 +729,12 @@ components:
                 type: string
                 const: intake.application_member.deleted
               data:
-                $ref: ../../base/schemas/events.yaml#/ResourceDeletedEvent
+                $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/ResourceDeletedEvent
     IntakeApplicationSubmittedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -758,7 +758,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -770,7 +770,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -782,7 +782,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -794,7 +794,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -804,12 +804,12 @@ components:
                 type: string
                 const: intake.application.review_reminder
               data:
-                $ref: ../../base/schemas/events.yaml#/TimerCallbackEvent
+                $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/TimerCallbackEvent
     IntakeInterviewStartedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -821,7 +821,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type

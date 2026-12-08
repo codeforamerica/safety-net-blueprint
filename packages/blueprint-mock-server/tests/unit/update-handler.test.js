@@ -201,7 +201,7 @@ const sends = (schema) => ({ requestBody: { required: true, content: { 'applicat
 
 // A journal whose update schema allows only `name`, and whose notes require one.
 const journal = {
-  artifactVersion: 1,
+  artifactVersion: 2, manifest: { packages: [] },
   docs: [{
     path: '/x/domains/journal/journal-openapi.yaml',
     relativePath: 'domains/journal/journal-openapi.yaml',

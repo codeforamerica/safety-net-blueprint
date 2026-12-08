@@ -25,13 +25,6 @@ allOf:
         type: string
         description: |
           Blueprint domain identifier. Used as the {domain} path parameter on metadata mutation endpoints and as the value type for x-domain annotations on domain OpenAPI specs. Its values are generated at build time: the domains the set's OpenAPI, AsyncAPI and rules documents declare.
-        enum:
-          - communication
-          - decision-support
-          - document-management
-          - eligibility
-          - intake
-          - platform
         x-enum-source: domains
       capability:
         type: string

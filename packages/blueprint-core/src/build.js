@@ -28,6 +28,8 @@ import { applyOverlays } from './build/overlays.js';
 import { injectEnumSources } from './build/enum-sources.js';
 import { prefixEventTypes } from './build/event-prefix.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
+import { manifestOf, urlFrom } from './manifest.js';
+import { toDoc } from './doc.js';
 import { overlayConfig } from './overlay/config.js';
 import { generatedOverlays, rulesApis, eventsAsyncapis } from './generate.js';
 import { readFileSync } from 'fs';
@@ -80,7 +82,9 @@ export function build(docs, { overlays = [], apis = [], domains = [], capabiliti
     return result.docs;
   }, docs);
 
-  return { docs: resolved, warnings, applied };
+  // Which folder holds each package's files, and their URL prefix, for the
+  // caller to write beside the build (manifest.js).
+  return { docs: resolved, warnings, applied, manifest: manifestOf(resolved) };
 }
 
 /**
@@ -109,7 +113,11 @@ export function resolve(docs, options) {
  * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[] }}
  */
 function addGenerated(docs) {
-  const added = [...rulesApis(docs), ...eventsAsyncapis(docs)];
+  // A generated document sits beside the one it comes from, so it takes its
+  // URL from the same folder's prefix, as other contracts would name it.
+  const manifest = manifestOf(docs);
+  const added = [...rulesApis(docs), ...eventsAsyncapis(docs)]
+    .map((doc) => toDoc({ ...doc, url: urlFrom(manifest, doc.relativePath) }));
   const set = [...docs, ...added];
   const result = applyOverlays(set, generatedOverlays(set));
   const applied = added.length ? [`Generated ${added.map((doc) => doc.relativePath).join(', ')}`] : [];

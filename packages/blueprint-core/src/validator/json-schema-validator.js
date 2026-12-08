@@ -27,7 +27,7 @@
  * resolverMap schemas (blueprint-core validation schemas like state-machine-schema.yaml
  * that are not present in the in-memory specs) are loaded SECOND, skipping any
  * $id already registered. This ensures:
- *   - base/schemas/enums.yaml: overlay-extended version from specs wins
+ *   - the framework's schemas/enums.yaml: overlay-extended version from specs wins
  *   - state-machine-schema.yaml, annotations-schema.yaml, etc.: loaded from source
  *
  * $schema RESOLUTION

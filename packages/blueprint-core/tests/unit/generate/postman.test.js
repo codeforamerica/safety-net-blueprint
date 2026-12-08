@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import yaml from 'js-yaml';
 import { discover, load, generate } from '../../../src/index.js';
+import { ownFiles } from '../../helpers/own-files.js';
 
 const json = (schema) => ({ content: { 'application/json': { schema } } });
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
@@ -89,7 +90,7 @@ describe('generate(docs, "postman")', () => {
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, name), yaml.dump(content));
     }
-    const collection = generate(discover(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
+    const collection = generate(ownFiles(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
     folders = Object.fromEntries(collection.item.map((folder) => [folder.name, folder.item]));
   });
 

@@ -158,7 +158,7 @@ InterviewExample1:
   updatedAt: "2026-10-01T09:00:00Z"
 
 # The interview the framework's sample transcript records
-# (base/domains/communication/communication-transcripts-mock-data.yaml,
+# (the framework's domains/communication/communication-transcripts-mock-data.yaml,
 # TranscriptExample1), in progress while it records. Without it, a transcript
 # started from that sample names an interview that doesn't exist.
 InterviewExample2:

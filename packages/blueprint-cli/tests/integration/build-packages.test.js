@@ -84,7 +84,7 @@ describe('blueprint-build with contract packages', () => {
   const read = (out, path) => yaml.load(readFileSync(join(out, path), 'utf8'));
   const urlsLeft = (out) =>
     readdirSync(out, { recursive: true })
-      .filter((path) => path.endsWith('.yaml'))
+      .filter((path) => path.endsWith('.yaml') && !path.startsWith('.blueprint/'))
       .filter((path) => readFileSync(join(out, path), 'utf8').includes('https://example.org/'));
 
   test("writes each package's files under packages/<package name>/, a dependency's dependency included", () => {

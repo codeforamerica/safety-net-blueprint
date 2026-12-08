@@ -162,7 +162,7 @@ export function assembleServer(
 
   // Who's calling: read each request the way the environment's shared
   // schemes say (auth-context.js).
-  const schemes = docs.find((doc) => doc.relativePath === 'base/components/security-schemes.yaml')?.content ?? {};
+  const schemes = docs.find((doc) => doc.url === 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml')?.content ?? {};
   const readCaller = callerReader(schemes);
   const identifyCaller = (request) => identify(request, readCaller(request));
 

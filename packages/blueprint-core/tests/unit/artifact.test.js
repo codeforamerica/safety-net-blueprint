@@ -25,6 +25,7 @@ import { load } from '../../src/load.js';
 import { extract } from '../../src/extract.js';
 import { generate } from '../../src/generate.js';
 import { ARTIFACT_VERSION } from '../../src/artifact.js';
+import { ownFiles } from '../helpers/own-files.js';
 
 function contractsIn(tree) {
   const dir = mkdtempSync(join(tmpdir(), 'artifact-test-'));
@@ -73,7 +74,7 @@ const TREE = {
 function bothWays(tree) {
   const dir = contractsIn(tree);
   try {
-    const fromDisk = discover(dir).map(load);
+    const fromDisk = ownFiles(dir).map(load);
     const fromArtifact = extract(generate(fromDisk, 'artifact'), 'docs');
     return { fromDisk, fromArtifact };
   } finally {
@@ -86,7 +87,7 @@ describe('generate(docs, \'artifact\') and extract(artifact, \'docs\')', () => {
   test('round-trips through JSON, which is the only form a page can receive', () => {
     const dir = contractsIn(TREE);
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       // Through an actual serialize/parse, not just the object — a value that
       // survives in memory but not through JSON would pass a weaker test.
       const artifact = JSON.parse(JSON.stringify(generate(docs, 'artifact')));
@@ -146,7 +147,8 @@ describe('generate(docs, \'artifact\') and extract(artifact, \'docs\')', () => {
     const { fromDisk } = bothWays(TREE);
     const artifact = generate(fromDisk, 'artifact');
 
-    assert.deepEqual(Object.keys(artifact).sort(), ['artifactVersion', 'docs']);
+    // The manifest says where each package's files are, not a fact about them.
+    assert.deepEqual(Object.keys(artifact).sort(), ['artifactVersion', 'docs', 'manifest']);
     assert.equal(artifact.artifactVersion, ARTIFACT_VERSION);
   });
 
@@ -167,7 +169,7 @@ describe('generate(docs, \'artifact\') and extract(artifact, \'docs\')', () => {
     // does not appear anywhere.
     const dir = contractsIn(TREE);
     try {
-      const artifact = generate(discover(dir).map(load), 'artifact');
+      const artifact = generate(ownFiles(dir).map(load), 'artifact');
       assert.ok(artifact.docs.length > 0);
       for (const doc of artifact.docs) assert.equal(doc.path, undefined);
       assert.ok(!JSON.stringify(artifact).includes(dir), 'artifact names its build directory');
@@ -274,7 +276,7 @@ describe('generate(docs, \'artifact\', { domains })', () => {
   test('keeps the named domain, and the shared files it references', () => {
     const dir = contractsIn(SPLIT);
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const kept = pathsOf(generate(docs, 'artifact', { domains: ['intake'] }));
 
       assert.ok(kept.includes('domains/intake/intake-openapi.yaml'));
@@ -292,7 +294,7 @@ describe('generate(docs, \'artifact\', { domains })', () => {
   test('keeps the state machine a domain\'s machine extends', () => {
     const dir = contractsIn(SPLIT);
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const kept = pathsOf(generate(docs, 'artifact', { domains: ['intake'] }));
       assert.ok(kept.includes('domains/platform/platform-state-machine.yaml'),
         'without it the mock refuses to start, since the guards intake extends are missing');
@@ -304,7 +306,7 @@ describe('generate(docs, \'artifact\', { domains })', () => {
   test('drops a domain that was not asked for', () => {
     const dir = contractsIn(SPLIT);
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const kept = pathsOf(generate(docs, 'artifact', { domains: ['intake'] }));
       assert.ok(!kept.includes('domains/billing/billing-openapi.yaml'));
     } finally {
@@ -318,7 +320,7 @@ describe('generate(docs, \'artifact\', { domains })', () => {
     // never reach them.
     const dir = contractsIn(SPLIT);
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const kept = pathsOf(generate(docs, 'artifact', { domains: ['intake'] }));
       assert.ok(kept.includes('domains/platform/platform-registry-policies.yaml'));
     } finally {
@@ -332,7 +334,7 @@ describe('generate(docs, \'artifact\', { domains })', () => {
     // runtime in a page rather than at build time.
     const dir = contractsIn(SPLIT);
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const kept = extract(generate(docs, 'artifact', { domains: ['intake'] }), 'docs');
 
       const dangling = [];
@@ -354,7 +356,7 @@ describe('generate(docs, \'artifact\', { domains })', () => {
   test('no domains means the whole set', () => {
     const dir = contractsIn(SPLIT);
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       assert.equal(generate(docs, 'artifact').docs.length, docs.length);
       assert.equal(generate(docs, 'artifact', { domains: [] }).docs.length, docs.length);
     } finally {
@@ -374,7 +376,7 @@ describe('what the artifact leaves out', () => {
       'forwarding.yaml': { forwarding: [{ domain: 'intake', to: 'https://intake.example.gov', includeHeaders: ['X-Secret'] }] },
     });
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       assert.ok(docs.some((d) => d.relativePath === 'forwarding.yaml'), 'discover still finds it');
 
       const artifact = generate(docs, 'artifact');
@@ -397,7 +399,7 @@ describe('what the artifact leaves out', () => {
       'shared/programs.yaml': { programs: ['snap', 'medicaid'] },
     });
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const shared = docs.find((d) => d.relativePath === 'shared/programs.yaml');
       assert.equal(shared?.type, 'unknown', 'the case under test: a referenced file of no known type');
 

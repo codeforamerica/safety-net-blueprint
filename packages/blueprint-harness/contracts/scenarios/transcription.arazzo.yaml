@@ -34,24 +34,23 @@ info:
       name: Scheduler
       description: The platform's scheduler, which sends an event when a timer is due. In this demo, the mock stands in for it with a stub.
 sourceDescriptions:
-  # Relative to the build, where the framework's documents sit
-  # under base/.
+  # The framework's documents, by their URL.
   - name: sessions
-    url: ../base/domains/communication/communication-transcription-sessions-openapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcription-sessions-openapi.yaml
     type: openapi
   - name: sessionEvents
-    url: ../base/domains/communication/communication-transcription-sessions-events-asyncapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcription-sessions-events-asyncapi.yaml
     type: asyncapi
   # The session's adapter: the calls the session makes to it, and its server
   # part's credentials.
   - name: adapter
-    url: ../base/domains/communication/communication-transcription-sessions-adapter-openapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcription-sessions-adapter-openapi.yaml
     type: openapi
   - name: transcripts
-    url: ../base/domains/communication/communication-transcripts-openapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml
     type: openapi
   - name: transcriptEvents
-    url: ../base/domains/communication/communication-transcripts-events-asyncapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-events-asyncapi.yaml
     type: asyncapi
   # The mock's own routes, to stand in for the adapter's parts and the
   # scheduler. This makes the scenario one to run against the mock.

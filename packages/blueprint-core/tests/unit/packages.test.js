@@ -12,6 +12,10 @@ import { findPackages } from '../../src/packages.js';
 import { readPackage } from '../../src/read-package.js';
 import { discover, packageFiles } from '../../src/discover.js';
 
+/** Where the framework's files sit in a set: discover brings them to every folder that isn't a build. */
+const FRAMEWORK = 'packages/@codeforamerica/blueprint-core/';
+const withoutFramework = (files) => files.filter((f) => !f.relativePath.startsWith(FRAMEWORK));
+
 let root;
 
 /** A package folder; `blueprint`, when given, is written as its blueprint.yaml. */
@@ -257,7 +261,7 @@ describe('discover gives each file the URL of the package it is in', () => {
     mkdirSync(join(dir, path, '..'), { recursive: true });
     writeFileSync(join(dir, path), 'openapi: 3.1.0\ninfo: {title: Permits, version: 1.0.0}\npaths: {}\n');
   };
-  const urls = (dir) => Object.fromEntries(discover(dir).map((f) => [f.relativePath, f.url]));
+  const urls = (dir) => Object.fromEntries(withoutFramework(discover(dir)).map((f) => [f.relativePath, f.url]));
 
   test('an installed package', () => {
     const dir = writePackage(join(root, 'node_modules/@x/permits'), { name: '@x/permits', blueprint: blueprint('permits') });
@@ -330,7 +334,7 @@ describe('discover brings along the contract packages a set uses', () => {
     contract(addresses, 'schemas/address-openapi.yaml');
     return set;
   }
-  const listing = (files) => Object.fromEntries(files.map((f) => [f.relativePath, f.url]));
+  const listing = (files) => Object.fromEntries(withoutFramework(files).map((f) => [f.relativePath, f.url]));
 
   test("from the set's source folder: its own files, then each package's under packages/<name>/", () => {
     const set = intake();
@@ -344,19 +348,60 @@ describe('discover brings along the contract packages a set uses', () => {
   test("a type filter covers the packages' files too", () => {
     const set = intake();
     writeFileSync(join(set, 'node_modules/@x/documents/contracts/documents-rules.yaml'), 'rules: {}\n');
-    assert.deepEqual(discover(join(set, 'contracts'), 'openapi').length, 3);
+    assert.deepEqual(withoutFramework(discover(join(set, 'contracts'), 'openapi')).length, 3);
   });
 
-  test("a folder that isn't a source of its package, such as a build's output, is only its own files", () => {
+  test("a folder that isn't a source of its package brings no packages", () => {
     const set = intake();
-    contract(set, 'build/intake-openapi.yaml');
-    assert.deepEqual(listing(discover(join(set, 'build'))), { 'intake-openapi.yaml': null });
+    contract(set, 'drafts/intake-openapi.yaml');
+    assert.deepEqual(listing(discover(join(set, 'drafts'))), { 'intake-openapi.yaml': null });
   });
 
   test('a set with no blueprint.yaml brings no packages', () => {
     const set = intake();
     rmSync(join(set, 'blueprint.yaml'));
     assert.deepEqual(listing(discover(join(set, 'contracts'))), { 'domains/intake/intake-openapi.yaml': null });
+  });
+});
+
+describe('the framework, and built folders', () => {
+  const contract = (dir, path) => {
+    mkdirSync(join(dir, path, '..'), { recursive: true });
+    writeFileSync(join(dir, path), 'openapi: 3.1.0\ninfo: {title: T, version: 1.0.0}\npaths: {}\n');
+  };
+
+  test("a folder that isn't built brings the framework's files, at the URLs contracts already use", () => {
+    contract(root, 'intake-openapi.yaml');
+    const files = discover(root);
+    const responses = files.find((f) => f.relativePath === `${FRAMEWORK}components/responses.yaml`);
+    assert.equal(responses?.url, 'https://blueprint.codeforamerica.org/base/components/responses.yaml');
+    assert.ok(files.some((f) => f.relativePath === 'intake-openapi.yaml'));
+  });
+
+  test("a built folder is only its own files, each given its URL from the manifest", () => {
+    contract(root, 'packages/@x/documents/documents-openapi.yaml');
+    contract(root, 'intake-openapi.yaml');
+    mkdirSync(join(root, '.blueprint'));
+    writeFileSync(join(root, '.blueprint/manifest.yaml'), [
+      'packages:',
+      '  - { url: "https://example.org/intake/", folder: "." }',
+      '  - { name: "@x/documents", url: "https://example.org/documents/", folder: packages/@x/documents }',
+      '',
+    ].join('\n'));
+    assert.deepEqual(Object.fromEntries(discover(root).map((f) => [f.relativePath, f.url])), {
+      'intake-openapi.yaml': 'https://example.org/intake/intake-openapi.yaml',
+      'packages/@x/documents/documents-openapi.yaml': 'https://example.org/documents/documents-openapi.yaml',
+    });
+  });
+
+  test("a folder holding the framework's files without a manifest is refused, as a build that lost it", () => {
+    contract(root, `${FRAMEWORK}components/responses.yaml`);
+    assert.throws(() => discover(root), /holds the framework's files, as a build does, but has no \.blueprint\/manifest\.yaml/);
+  });
+
+  test('so is one from before the framework was a package, with it under base/', () => {
+    contract(root, 'base/components/responses.yaml');
+    assert.throws(() => discover(root), /has no \.blueprint\/manifest\.yaml/);
   });
 });
 

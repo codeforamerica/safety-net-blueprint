@@ -28,9 +28,14 @@
 import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { extendedDocOf } from './contract-readers.js';
+import { manifestOf, urlFrom } from './manifest.js';
 
-/** Bumped when the layout below changes in a way a reader must notice. */
-export const ARTIFACT_VERSION = 1;
+/**
+ * Bumped when the layout below changes in a way a reader must notice. 2 adds
+ * the manifest, without which a document has no URL, and a page looking a
+ * document up by URL, as release does for the sign-in schemes, finds nothing.
+ */
+export const ARTIFACT_VERSION = 2;
 
 /**
  * Strip a Doc to the data it can be rebuilt from.
@@ -44,6 +49,9 @@ export const ARTIFACT_VERSION = 1;
  * `standalone.html`, so it was publishing a home directory — a username — 38
  * times in a page meant for anyone to open. `relativePath` is the identity
  * every lookup already keys on, and `toDoc` restores `path` from it.
+ *
+ * `url` is left out too: the artifact's manifest gives it back, as a build's
+ * manifest does on disk.
  *
  * @param {import('../types.js').Doc} doc
  * @returns {object}
@@ -61,7 +69,7 @@ function plainDoc(doc) {
  * The documents one or more domains need, and nothing else.
  *
  * A domain filter alone is not enough and fails in a way that only shows up at
- * runtime: `intake`'s specs reference `base/components/parameters.yaml` and
+ * runtime: `intake`'s specs reference the framework's `components/parameters.yaml` and
  * `common/schemas/income.yaml`, which belong to no domain. Dropping those
  * leaves an artifact that parses and then cannot resolve a ref. So the named
  * domains are a starting set, and this follows every `$ref` out of them, and
@@ -150,13 +158,14 @@ function contractDocs(docs) {
  * @param {object} [options]
  * @param {string[]} [options.domains] - Keep only these domains, plus
  *   `platform`, plus whatever they reference. Omit for the whole set.
- * @returns {{ artifactVersion: number, docs: object[] }}
+ * @returns {{ artifactVersion: number, manifest: object, docs: object[] }}
  */
 export function buildArtifact(docs, { domains = null } = {}) {
   const contracts = contractDocs(docs);
   const selected = domains?.length ? domainClosure(contracts, domains) : contracts;
   return {
     artifactVersion: ARTIFACT_VERSION,
+    manifest: manifestOf(selected),
     docs: selected.map(plainDoc),
   };
 }
@@ -192,5 +201,5 @@ export function docsFromArtifact(artifact) {
     throw new Error('extract(artifact, \'docs\'): artifact carries no documents.');
   }
 
-  return artifact.docs.map((doc) => toDoc(doc));
+  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc.relativePath) }));
 }

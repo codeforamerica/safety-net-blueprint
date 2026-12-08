@@ -12,8 +12,8 @@
  *   blueprint schema references, until nothing new is reached. The schema's
  *   count because the set overlays what they point to: the state machine
  *   schema checks actors against the set's roles, and the metrics schema a
- *   metric's collection against the set's collections, both in the set's
- *   `base/schemas/enums.yaml`.
+ *   metric's collection against the set's collections, both in the
+ *   framework's `schemas/enums.yaml`, as the set has it.
  * - **Platform, by use.** Nothing `$ref`s platform: a part of it is needed
  *   because of what the kept documents do. Events travel through the platform
  *   events API, timers through the platform timers document, and registries
@@ -54,12 +54,6 @@ import { buildSchemaIndex } from './indexes.js';
 import { RESERVED_RESOURCES } from './contract-types.js';
 import { apiPart, apiNames } from './select-api.js';
 
-/**
- * Where a canonical ref to the framework's base contracts points within a set
- * the build builds, which places them under `base/` (blueprint-build). Ahead
- * of the write, refs are still canonical, and the closure has to follow them.
- */
-const BASE_URI = 'https://blueprint.codeforamerica.org/base/';
 
 /** The parts of platform, by the API name each goes by (doc.api). */
 const PLATFORM = {
@@ -90,17 +84,17 @@ function usesTimers(doc) {
  * nothing new is reached.
  */
 function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
+  const byUrl = new Map([...positioned.values()].filter((doc) => doc.url).map((doc) => [doc.url, doc]));
   let growing = true;
   while (growing) {
     growing = false;
     for (const relativePath of [...keep]) {
       const doc = positioned.get(relativePath);
       if (!doc) continue;
+      // Ahead of the write, a ref to another package's file is still its URL.
       const found = [...doc.refs().values()]
         .filter((ref) => ref.external && ref.file)
-        .map((ref) => (ref.file.startsWith(BASE_URI)
-          ? positioned.get(`base/${ref.file.slice(BASE_URI.length)}`)
-          : isRemoteRef(ref.file) ? null : followRef(ref.file, byRelativePath, relativePath)));
+        .map((ref) => (isRemoteRef(ref.file) ? byUrl.get(ref.file) : followRef(ref.file, byRelativePath, relativePath)));
       if (doc.type === 'state-machine') found.push(extendedDocOf(doc.content, relativePath, machineDocs));
       // A schema the set has beside the document, named by file
       // (workflow-config.yaml's $schema: workflow-config-schema.yaml).
@@ -109,7 +103,7 @@ function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
       // What the document's own blueprint schema references, in the set.
       const schema = typeof named === 'string' ? named.split('/').pop() : null;
       for (const ref of schema ? schemaRefs(schema) : []) {
-        if (ref.startsWith(BASE_URI)) found.push(positioned.get(`base/${ref.slice(BASE_URI.length).split('#')[0]}`));
+        if (isRemoteRef(ref)) found.push(byUrl.get(ref.split('#')[0]));
       }
       for (const reached of found) {
         if (reached?.relativePath && !keep.has(reached.relativePath)) {
@@ -174,11 +168,19 @@ function asExternal(doc) {
   return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content });
 }
 
-/** The documents a scenario calls, by relative path; null for one that isn't in the set. */
-function sourcesOf(doc, byRelativePath) {
+/**
+ * The documents a scenario calls, by relative path; null for one that isn't in
+ * the set. A source named by a URL no document has, such as the mock's own
+ * routes, is outside the set and left out.
+ */
+function sourcesOf(doc, byRelativePath, byUrl) {
   return (doc.content?.sourceDescriptions ?? [])
-    .filter((source) => typeof source?.url === 'string' && !isRemoteRef(source.url))
-    .map((source) => followRef(source.url, byRelativePath, doc.relativePath)?.relativePath ?? null);
+    .filter((source) => typeof source?.url === 'string')
+    .flatMap((source) => {
+      if (!isRemoteRef(source.url)) return [followRef(source.url, byRelativePath, doc.relativePath)?.relativePath ?? null];
+      const named = byUrl.get(source.url);
+      return named ? [named.relativePath] : [];
+    });
 }
 
 /** The resources the OpenAPI documents among some define, by name. */
@@ -291,6 +293,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
 
   const positioned = new Map(docs.filter((doc) => doc.relativePath).map((doc) => [doc.relativePath, doc]));
   const byRelativePath = indexByRelativePath(docs);
+  const byUrl = new Map(docs.filter((doc) => doc.url).map((doc) => [doc.url, doc]));
   const machineDocs = docs.filter((doc) => doc.type === 'state-machine');
   const scenario = (doc) => doc.type === 'arazzo';
 
@@ -353,7 +356,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
 
   // Scenarios whose every document is kept, and what they reference.
   for (const doc of docs.filter(scenario)) {
-    const sources = sourcesOf(doc, byRelativePath);
+    const sources = sourcesOf(doc, byRelativePath, byUrl);
     // An API kept only as a called contract answers nothing, so a scenario calling it can't run.
     if (sources.length && sources.every((path) => path && keep.has(path) && !external.has(path))) keep.add(doc.relativePath);
   }

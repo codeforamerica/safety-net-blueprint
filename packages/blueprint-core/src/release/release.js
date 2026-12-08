@@ -7,7 +7,7 @@
  *
  *   applyOverlays         the environment's overlay, as Kustomize applies an
  *                         environment's overlay to a base. It changes only how
- *                         callers sign in (base/components/security-schemes.yaml):
+ *                         callers sign in (the framework's components/security-schemes.yaml):
  *                         anything else it touches is refused, since what the
  *                         build generated from a document wouldn't follow it
  *   substituteVariables   the environment's values for every `${VAR}`, in every
@@ -23,7 +23,7 @@
 
 import { applyOverlays } from '../build/overlays.js';
 import { parseEnvFile, substituteVariables } from './variables.js';
-import { requireSignIn, SHARED_PATH } from './security.js';
+import { requireSignIn, sharedDoc, SHARED_URI } from './security.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs - A build: what build wrote
@@ -55,14 +55,15 @@ export function release(docs, { overlays = [], envFile = '', env = {} } = {}) {
 /** Refuse an environment overlay that changed a document other than the sign-in schemes. */
 function refuseBeyondSignIn(before, after) {
   const was = new Map(before.map((doc) => [doc.relativePath, doc]));
+  const sharedPath = sharedDoc(before)?.relativePath;
   const changed = after
-    .filter((doc) => doc.relativePath !== SHARED_PATH)
+    .filter((doc) => doc.relativePath !== sharedPath)
     .filter((doc) => was.get(doc.relativePath) !== doc
       && JSON.stringify(was.get(doc.relativePath)?.content) !== JSON.stringify(doc.content))
     .map((doc) => doc.relativePath);
   if (changed.length) {
     throw new Error(
-      `An environment's overlay changes only how callers sign in (${SHARED_PATH}), but this one changes ${changed.join(', ')}. ` +
+      `An environment's overlay changes only how callers sign in (${sharedPath ?? SHARED_URI}), but this one changes ${changed.join(', ')}. ` +
       'Put that change in a build overlay, or a value that differs by environment in a ${VAR} the environment fills in.'
     );
   }

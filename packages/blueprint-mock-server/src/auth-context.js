@@ -2,7 +2,7 @@
  * Who's calling the mock.
  *
  * The contract set says how callers sign in: the shared schemes in
- * base/components/security-schemes.yaml, as the environment has them, each
+ * the framework's components/security-schemes.yaml, as the environment has them, each
  * naming in `x-caller` where the caller's id, roles and anything else come
  * from. The mock reads each request the way those schemes say (callerReader)
  * before its handler runs (identify), and everything that asks who's calling

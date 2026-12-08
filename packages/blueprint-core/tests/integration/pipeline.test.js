@@ -22,6 +22,7 @@ import yaml from 'js-yaml';
 
 import { discover, load, generate, extract, build, validate } from '../../src/index.js';
 import { release } from '../../src/browser.js';
+import { ownFiles } from '../helpers/own-files.js';
 
 const CONTRACTS = {
   'common/schemas/shared.yaml': {
@@ -160,7 +161,7 @@ before(() => {
     mkdirSync(join(full, '..'), { recursive: true });
     writeFileSync(full, yaml.dump(content));
   }
-  docs = discover(dir).map(load);
+  docs = ownFiles(dir).map(load);
 });
 
 after(() => rmSync(dir, { recursive: true, force: true }));

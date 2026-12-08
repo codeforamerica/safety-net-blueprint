@@ -9,11 +9,10 @@ import { readdirSync, existsSync, realpathSync } from 'fs';
 import { join, relative } from 'path';
 import { detectType, isDeprecated, extractDomain } from './contract-types.js';
 import { readYaml } from './load.js';
+import { MANIFEST_PATH, packageFolder, urlFrom } from './manifest.js';
 import { findPackages } from './packages.js';
+import { baseContractsDir } from './paths.js';
 import { PACKAGE_FILE, packageOf, urlIn } from './read-package.js';
-
-/** Where a contract package's files sit in the set, under their package's name. */
-const PACKAGES_FOLDER = 'packages';
 
 /**
  * Walk a directory tree for contract files, reporting each file's type.
@@ -40,31 +39,65 @@ const PACKAGES_FOLDER = 'packages';
  * that package has no `blueprint.yaml`, or the file is in none of its sources.
  * A package's own `blueprint.yaml` isn't a contract, and is skipped.
  *
- * When `dir` is one of its package's source folders, it holds a contract set's
- * own contracts, and the files of the contract packages the set uses come
- * along (packages.js): each at `packages/<package name>/` followed by its path
- * within its source folder, such as `packages/@x/permits/schemas/fees.yaml`.
- * Any other folder, such as a build's output, is only its own files.
+ * A folder is either built or not. A build has a manifest
+ * (`.blueprint/manifest.yaml`, manifest.js), and is only its own files, each
+ * given back its URL from the manifest. A folder without one is contracts as
+ * someone wrote them, which point at the framework and at the packages they
+ * use, so those come along: the framework's files, from the blueprint-core
+ * that's running, and, when `dir` is one of its package's source folders, the
+ * files of the contract packages the set uses (packages.js). Each sits at
+ * `packages/<package name>/` followed by its path within its source folder,
+ * such as `packages/@x/permits/schemas/fees.yaml`. The framework's own folder
+ * doesn't bring the framework along again.
  *
  * @param {string} dir - Absolute path to the directory to walk
  * @param {string} [type] - Optional contract type to filter by (e.g. 'rules')
  * @returns {{ path: string, relativePath: string, url: string|null, type: string, domain: string|null }[]}
  *   Always this shape, filtered or not
- * @throws {Error} When the set's packages can't be told apart: two installed
+ * @throws {Error} When a folder looks built, holding the framework's files,
+ *   but has no manifest; or when the set's packages can't be told apart: two installed
  *   copies of one package, two packages whose URL prefixes are the same or one
  *   inside another, or two files in a package at the same URL
  */
 export function discover(dir, type) {
   if (!existsSync(dir)) return [];
 
+  const manifestPath = join(dir, MANIFEST_PATH);
+  if (existsSync(manifestPath)) {
+    const manifest = readYaml(manifestPath);
+    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file.relativePath) })), type);
+  }
+
   // Files are matched to the package's sources by real path, as the package's
   // folder is.
   const realDir = realpathSync(dir);
   const pkg = packageOf(realDir);
   const own = walk(dir).map((file) => ({ ...file, url: pkg ? urlIn(pkg, join(realDir, file.relativePath)) : null }));
-  const used = pkg?.sources.includes(realDir) ? packageFiles(pkg, findPackages(pkg.dir)) : [];
 
-  const complete = [...own, ...used].map(({ content, ...file }) => ({
+  const core = framework();
+  if (core.sources.some((source) => realDir === source || realDir.startsWith(`${source}/`))) return describe(own, type);
+  if (existsSync(join(dir, packageFolder(core.name))) || existsSync(join(dir, 'base/components/responses.yaml'))) {
+    throw new Error(
+      `${dir} holds the framework's files, as a build does, but has no ${MANIFEST_PATH}. ` +
+        'Build it again, or copy the build with its .blueprint folder.',
+    );
+  }
+
+  const isSet = pkg?.sources.includes(realDir);
+  const used = (isSet ? findPackages(pkg.dir) : []).filter((other) => other.dir !== core.dir);
+  return describe([...own, ...packageFiles(isSet ? pkg : null, [core, ...used])], type);
+}
+
+/** blueprint-core's own package: the framework's contracts, read once. */
+let frameworkPackage;
+export function framework() {
+  frameworkPackage ??= packageOf(realpathSync(baseContractsDir));
+  return frameworkPackage;
+}
+
+/** The shape discover returns, filtered by type when one is given. */
+function describe(files, type) {
+  const complete = files.map(({ content, ...file }) => ({
     ...file,
     domain: extractDomain(content),
   }));
@@ -123,7 +156,7 @@ export function packageFiles(set, packages) {
           throw new Error(`${pkg.name} has two files at ${url}: ${other} and ${file.path}. Rename one.`);
         }
         taken.set(url, file.path);
-        files.push({ ...file, relativePath: `${PACKAGES_FOLDER}/${pkg.name}/${file.relativePath}`, url });
+        files.push({ ...file, relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`, url });
       }
     }
   }

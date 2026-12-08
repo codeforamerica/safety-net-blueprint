@@ -25,14 +25,14 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: suggestions
-    url: ../base/domains/decision-support/decision-support-suggestions-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-suggestions-openapi.yaml
     type: openapi
   - name: events
-    url: ../base/domains/platform/platform-events-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml
     type: openapi
     x-internal: true
   - name: transcripts
-    url: ../base/domains/communication/communication-transcripts-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml
     type: openapi
     x-internal: true
 components:

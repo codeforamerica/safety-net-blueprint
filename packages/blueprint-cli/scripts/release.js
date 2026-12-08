@@ -47,7 +47,7 @@ Flags:
   --spec=<dir>            The build: a folder blueprint-build wrote (required)
   --out=<dir>             Where to write the release (required; not the build)
   --env-overlay=<file>    The environment's overlay. It changes only how callers
-                          sign in (base/components/security-schemes.yaml);
+                          sign in (the framework's components/security-schemes.yaml);
                           anything else is refused (optional; repeatable)
   --env-variables=<file>  The environment's values for the \${VAR}s, as
                           NAME=value lines; the process environment overrides a

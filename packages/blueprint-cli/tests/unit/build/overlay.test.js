@@ -184,7 +184,7 @@ test('resolve-overlay tests', async (t) => {
   // ===========================================================================
 
 
-  await t.test('resolve rewrites canonical blueprint URIs and copies base contracts to output', async () => {
+  await t.test("resolve rewrites canonical blueprint URIs and writes the framework's contracts to output", async () => {
     const { spawnSync } = await import('child_process');
     const { existsSync } = await import('fs');
 
@@ -223,16 +223,16 @@ test('resolve-overlay tests', async (t) => {
 
       assert.strictEqual(result.status, 0, `resolve failed:\n${result.stderr}`);
 
-      // Blueprint-core base contracts should be copied into out/base/
+      // The framework's contracts are written as a package's are
       assert.ok(
-        existsSync(join(outDir, 'base', 'components', 'parameters.yaml')),
-        'base contracts should be copied to out/base/'
+        existsSync(join(outDir, 'packages/@codeforamerica/blueprint-core/components/parameters.yaml')),
+        "the framework's contracts should be written to out/packages/@codeforamerica/blueprint-core/"
       );
 
       // The spec in out/ should have the canonical URI rewritten to a real relative path
       const outSpec = yaml.load(readFileSync(join(outDir, 'items-openapi.yaml'), 'utf8'));
       const ref = outSpec.paths['/items'].get.parameters[0].$ref;
-      assert.strictEqual(ref, 'base/components/parameters.yaml#/LimitParam');
+      assert.strictEqual(ref, 'packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam');
     } finally {
       rmSync(dir, { recursive: true });
     }

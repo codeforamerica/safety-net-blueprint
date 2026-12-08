@@ -11,7 +11,7 @@ info:
 
 actions:
   - target: "$"
-    files: base/components/security-schemes.yaml
+    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     description: Callers sign in with the identity provider's JWT
     update:
       bearerAuth:
@@ -29,6 +29,6 @@ actions:
           counties: counties
 
   - target: "$.callerId"
-    files: base/components/security-schemes.yaml
+    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     description: Callers sign in instead of naming themselves
     remove: true

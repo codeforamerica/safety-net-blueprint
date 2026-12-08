@@ -74,6 +74,10 @@ describe('the explorer build', () => {
     contentDir = join(root, 'content');
     mkdirSync(contractsDir, { recursive: true });
     writeContracts(contractsDir);
+    // It stands in for a build, which the explorer is given, so it has a
+    // build's manifest.
+    mkdirSync(join(contractsDir, '.blueprint'));
+    writeFileSync(join(contractsDir, '.blueprint/manifest.yaml'), 'packages: []\n');
     writeContent(contentDir);
 
     output = execFileSync(process.execPath, [

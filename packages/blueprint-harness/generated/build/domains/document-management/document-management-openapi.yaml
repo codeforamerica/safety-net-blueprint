@@ -25,10 +25,10 @@ paths:
         - Documents
       summary: List documents
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
-        - $ref: ../../base/components/parameters.yaml#/SortParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A page of documents.
@@ -81,7 +81,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Document"
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
   /documents/{documentId}:
     parameters:
       - name: documentId
@@ -103,7 +103,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Document"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
 components:
   schemas:
     DocumentWritable:

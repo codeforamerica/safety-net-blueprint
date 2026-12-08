@@ -227,9 +227,13 @@ function discoverOverlayFiles(overlaysDir) {
 // Canonical URI rewriting
 // =============================================================================
 
+/** The framework's URL prefix, from blueprint-core's blueprint.yaml. */
+const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
+
 /**
- * Rewrite each `$ref` to a contract file's URL into a relative path to where
- * that file is written, so the build can be read file by file.
+ * Rewrite each `$ref` to a contract file's URL, and each scenario source's
+ * `url` naming one, into a relative path to where that file is written, so
+ * the build can be read file by file.
  *
  * A file's URL is the one its package gives it (`Doc.url`): with the
  * framework's `https://blueprint.codeforamerica.org/base/`,
@@ -247,7 +251,8 @@ function rewriteUrlRefs(spec, specRelativePath, files) {
     if (Array.isArray(node)) return node.map(walk);
     const result = {};
     for (const [key, value] of Object.entries(node)) {
-      const [url, fragment] = key === '$ref' && typeof value === 'string' ? value.split('#') : [];
+      // A $ref, or a scenario's source (sourceDescriptions[].url), naming a file.
+      const [url, fragment] = (key === '$ref' || key === 'url') && typeof value === 'string' ? value.split('#') : [];
       const target = url && files.get(url);
       if (target) {
         const rel = relative(dirname(specRelativePath) || '.', target).replace(/\\/g, '/');
@@ -329,13 +334,16 @@ async function main() {
   // them but are not built — discover reports every file and leaving them
   // out is the caller's decision, not core's.
 
+  // discover brings along what the contracts point at: the framework, and the
+  // contract packages the set's blueprint.yaml says it uses. For a single
+  // file, that's the framework and the file.
   let docs;
   if (specIsFile) {
-    docs = [load({ path: specPath, relativePath: basename(specPath) })];
+    docs = discover(dirname(specPath))
+      .filter((file) => file.path === specPath || file.url?.startsWith(FRAMEWORK_URL))
+      .map(load);
   } else {
-    docs = discover(specPath)
-      .map(load)
-
+    docs = discover(specPath).map(load);
   }
 
   let allWarnings = [];
@@ -370,21 +378,20 @@ async function main() {
     console.log(`Overlay: ${overlayInput} (${count} document(s))`);
   }
 
-  // blueprint-core's base contracts. Shared schemas, components and the
-  // platform domain — infrastructure every set needs — declare no capability
-  // and always come along. Every other framework file declares the capability
-  // it belongs to, and comes along only when the set lists that capability in
-  // `x-capabilities` — so a set takes the framework's transcripts without
-  // anything else the framework adds to communication.
-  if (!existsSync(baseContractsDir)) {
-    console.error(`Error: blueprint-core base-contracts directory not found: ${baseContractsDir}`);
+  // The framework's files. Shared schemas, components and the platform domain
+  // — infrastructure every set needs — declare no capability and always stay.
+  // Every other framework file declares the capability it belongs to, and
+  // stays only when the set lists that capability in `x-capabilities` — so a
+  // set takes the framework's transcripts without anything else the framework
+  // adds to communication.
+  const isFramework = (doc) => doc.url?.startsWith(FRAMEWORK_URL);
+  const frameworkDocs = docs.filter(isFramework);
+  if (frameworkDocs.length === 0) {
+    console.error(`Error: none of blueprint-core's framework contracts were found (looked in ${baseContractsDir}).`);
     console.error('This usually means blueprint-core was installed from an incomplete tarball. Re-install @codeforamerica/blueprint-core.');
     process.exit(1);
   }
-
-  const allBaseDocs = discover(baseContractsDir)
-    .map((file) => load({ ...file, relativePath: `base/${file.relativePath}` }));
-  const available = [...new Set(allBaseDocs.map((doc) => doc.capability).filter(Boolean))].sort();
+  const available = [...new Set(frameworkDocs.map((doc) => doc.capability).filter(Boolean))].sort();
   const wanted = authoredOverlays.map((overlay) => overlay.config?.['x-capabilities']).find(Array.isArray) ?? [];
   const unknown = wanted.filter((name) => !available.includes(name));
   if (unknown.length > 0) {
@@ -392,9 +399,8 @@ async function main() {
     process.exit(1);
   }
 
-  const baseDocs = allBaseDocs.filter((doc) => !doc.capability || wanted.includes(doc.capability));
-  docs.push(...baseDocs);
-  console.log(`Base contracts: ${baseContractsDir} (${baseDocs.length} file(s)${wanted.length ? `; capabilities: ${wanted.join(', ')}` : ''})`);
+  docs = docs.filter((doc) => !isFramework(doc) || !doc.capability || wanted.includes(doc.capability));
+  console.log(`Framework: ${docs.filter(isFramework).length} file(s)${wanted.length ? `; capabilities: ${wanted.join(', ')}` : ''}`);
 
   // Generated documents — the rules API, the events AsyncAPI and the endpoints
   // rulesets, state machines and compositions imply — come from the build, which
@@ -466,8 +472,14 @@ async function main() {
     currentResults.set(relativePath, rewriteUrlRefs(spec, relativePath, files));
   }
 
-  // Write built specs
+  // Write built specs, and the manifest that marks the folder as built and
+  // gives its files back their URLs.
   writeBuiltSpecs(currentResults, outDir);
+  mkdirSync(join(outDir, '.blueprint'), { recursive: true });
+  writeFileSync(
+    join(outDir, '.blueprint/manifest.yaml'),
+    `# Written by blueprint-build. Don't edit.\n${yaml.dump(built.manifest, { lineWidth: -1 })}`,
+  );
 
   // Bundle: dereference all external $refs to produce self-contained specs
   // Done after overlays so that $ref targets reflect overlay changes
@@ -475,7 +487,7 @@ async function main() {
     console.log('\nBundling: inlining external $refs...');
     for (const [relativePath, spec] of currentResults) {
       const filePath = join(outDir, relativePath);
-      const dereferenced = await bundleSpec(filePath, { setDir: outDir });
+      const dereferenced = await bundleSpec(filePath);
       const output = yaml.dump(dereferenced, {
         lineWidth: -1,
         noRefs: true,

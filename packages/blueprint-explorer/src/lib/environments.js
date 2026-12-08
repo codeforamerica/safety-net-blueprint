@@ -11,7 +11,7 @@
  * try-it/environments.js).
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import yaml from 'js-yaml';
 import { discover, load, release } from '@codeforamerica/blueprint-core';
@@ -78,6 +78,9 @@ export function releaseTo(builtDir, environment, outDir) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, yaml.dump(doc.content, { lineWidth: -1, noRefs: true }));
   }
+  // The build's manifest, which marks the release as built and gives its
+  // files back their URLs, as blueprint-release copies it.
+  if (existsSync(join(builtDir, '.blueprint'))) cpSync(join(builtDir, '.blueprint'), join(outDir, '.blueprint'), { recursive: true });
 }
 
 /**

@@ -1,0 +1,5 @@
+# Written by blueprint-build. Don't edit.
+packages:
+  - name: '@codeforamerica/blueprint-core'
+    url: https://blueprint.codeforamerica.org/base/
+    folder: packages/@codeforamerica/blueprint-core

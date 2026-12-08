@@ -15,6 +15,7 @@ import yaml from 'js-yaml';
 
 import { discover, load, generate, extract, build, resolve, validate } from '../../src/index.js';
 import { release } from '../../src/browser.js';
+import { ownFiles } from '../helpers/own-files.js';
 
 /**
  * Write a contract set to a temp directory.
@@ -43,7 +44,7 @@ describe('discover', () => {
   test('reports each file with its position, type and domain', () => {
     const dir = contractsIn({ 'domains/intake/intake-openapi.yaml': openapi() });
     try {
-      const [file] = discover(dir);
+      const [file] = ownFiles(dir);
       assert.equal(file.relativePath, 'domains/intake/intake-openapi.yaml');
       assert.equal(file.type, 'openapi');
       assert.equal(file.domain, 'intake');
@@ -60,7 +61,7 @@ describe('discover', () => {
       'domains/intake/intake-notes.yaml': { anything: true },
     });
     try {
-      const found = discover(dir).find((f) => f.relativePath === 'domains/intake/intake-notes.yaml');
+      const found = ownFiles(dir).find((f) => f.relativePath === 'domains/intake/intake-notes.yaml');
       assert.equal(found.domain, null);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -74,7 +75,7 @@ describe('discover', () => {
       'b-openapi.yaml': openapi({ info: { 'x-status': 'deprecated' } }),
     });
     try {
-      assert.deepEqual(discover(dir).map((f) => f.relativePath), ['a-openapi.yaml']);
+      assert.deepEqual(ownFiles(dir).map((f) => f.relativePath), ['a-openapi.yaml']);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -86,7 +87,7 @@ describe('discover', () => {
       'intake-rules.yaml': { $schema: 'rules-schema.yaml', domain: 'intake', rulesets: {} },
     });
     try {
-      assert.deepEqual(discover(dir, 'rules').map((f) => f.type), ['rules']);
+      assert.deepEqual(ownFiles(dir, 'rules').map((f) => f.type), ['rules']);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -94,10 +95,10 @@ describe('discover', () => {
 });
 
 describe('load', () => {
-  test('discover(dir).map(load) carries position and domain through', () => {
+  test('ownFiles(dir).map(load) carries position and domain through', () => {
     const dir = contractsIn({ 'domains/intake/intake-openapi.yaml': openapi() });
     try {
-      const [doc] = discover(dir).map(load);
+      const [doc] = ownFiles(dir).map(load);
       assert.equal(doc.relativePath, 'domains/intake/intake-openapi.yaml');
       assert.equal(doc.domain, 'intake');
       assert.equal(doc.type, 'openapi');
@@ -139,7 +140,7 @@ describe('load', () => {
       'common/shared.yaml': { $defs: { Base: { type: 'object' } } },
     });
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const spec = docs.find((d) => d.type === 'openapi');
       const siblings = spec.externalRefs(docs);
       assert.deepEqual([...siblings.keys()], ['../../common/shared.yaml']);
@@ -157,7 +158,7 @@ describe('load', () => {
       }),
     });
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       assert.equal(docs[0].externalRefs(docs).size, 0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -170,7 +171,7 @@ describe('load', () => {
       'common/shared.yaml': { $defs: { Base: { type: 'object', title: 'Base' } } },
     });
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const spec = docs.find((d) => d.type === 'openapi');
       const found = spec.resolveRef('common/shared.yaml#/$defs/Base', docs);
       assert.equal(found.title, 'Base');
@@ -197,7 +198,7 @@ describe('load', () => {
     test('a sibling ref', () => {
       const dir = contractsIn(tree);
       try {
-        const docs = discover(dir).map(load);
+        const docs = ownFiles(dir).map(load);
         assert.equal(referrer(docs).resolveRef('./intake-schemas.yaml#/$defs/Member', docs).title, 'Member');
       } finally {
         rmSync(dir, { recursive: true, force: true });
@@ -207,7 +208,7 @@ describe('load', () => {
     test('a sibling ref written without the leading ./', () => {
       const dir = contractsIn(tree);
       try {
-        const docs = discover(dir).map(load);
+        const docs = ownFiles(dir).map(load);
         assert.equal(referrer(docs).resolveRef('intake-schemas.yaml#/$defs/Member', docs).title, 'Member');
       } finally {
         rmSync(dir, { recursive: true, force: true });
@@ -217,7 +218,7 @@ describe('load', () => {
     test('a parent-relative ref still resolves', () => {
       const dir = contractsIn(tree);
       try {
-        const docs = discover(dir).map(load);
+        const docs = ownFiles(dir).map(load);
         assert.equal(referrer(docs).resolveRef('../../common/shared.yaml#/$defs/Base', docs).title, 'Base');
       } finally {
         rmSync(dir, { recursive: true, force: true });
@@ -227,7 +228,7 @@ describe('load', () => {
     test('a ref naming the full path still resolves', () => {
       const dir = contractsIn(tree);
       try {
-        const docs = discover(dir).map(load);
+        const docs = ownFiles(dir).map(load);
         assert.equal(referrer(docs).resolveRef('common/shared.yaml#/$defs/Base', docs).title, 'Base');
       } finally {
         rmSync(dir, { recursive: true, force: true });
@@ -237,7 +238,7 @@ describe('load', () => {
     test('an unresolvable ref returns empty rather than throwing', () => {
       const dir = contractsIn(tree);
       try {
-        const docs = discover(dir).map(load);
+        const docs = ownFiles(dir).map(load);
         assert.deepEqual(referrer(docs).resolveRef('./nowhere.yaml#/$defs/Member', docs), {});
         assert.deepEqual(referrer(docs).resolveRef('./intake-schemas.yaml#/$defs/Missing', docs), {});
       } finally {
@@ -248,7 +249,7 @@ describe('load', () => {
     test('a ref with no fragment returns empty', () => {
       const dir = contractsIn(tree);
       try {
-        const docs = discover(dir).map(load);
+        const docs = ownFiles(dir).map(load);
         assert.deepEqual(referrer(docs).resolveRef('./intake-schemas.yaml', docs), {});
       } finally {
         rmSync(dir, { recursive: true, force: true });
@@ -277,7 +278,7 @@ describe('generate', () => {
       },
     });
     try {
-      const [entry] = generate(discover(dir).map(load), 'graph');
+      const [entry] = generate(ownFiles(dir).map(load), 'graph');
       assert.equal(entry.path, 'intake-expedited-graph.yaml');
       assert.equal(entry.graph.ruleset, 'expedited');
       assert.equal(entry.graph.domain, 'intake');
@@ -305,7 +306,7 @@ describe('generate', () => {
       },
     });
     try {
-      const grouped = extract(discover(dir).map(load), 'examples');
+      const grouped = extract(ownFiles(dir).map(load), 'examples');
       assert.deepEqual(grouped['Application'].map((r) => r.data.id), ['a1']);
       assert.deepEqual(grouped['ApplicationMember'].map((r) => r.data.id), ['m1']);
     } finally {
@@ -316,7 +317,7 @@ describe('generate', () => {
   test('postman produces a collection with a folder per API', () => {
     const dir = contractsIn({ 'intake-openapi.yaml': openapi() });
     try {
-      const collection = generate(discover(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
+      const collection = generate(ownFiles(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
       assert.equal(collection.info.schema, 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json');
       assert.ok(Array.isArray(collection.item));
       assert.ok(collection.variable.some((v) => v.value === 'http://example.test'));
@@ -356,7 +357,7 @@ describe('extract', () => {
       }),
     });
     try {
-      const index = extract(discover(dir).map(load), 'relationships');
+      const index = extract(ownFiles(dir).map(load), 'relationships');
       assert.deepEqual(index.get('state-machine-action:intake:Application:submit'), {
         path: '/applications/{id}/submit',
         method: 'post',
@@ -375,7 +376,7 @@ describe('extract', () => {
       }),
     });
     try {
-      assert.equal(extract(discover(dir).map(load), 'relationships').size, 0);
+      assert.equal(extract(ownFiles(dir).map(load), 'relationships').size, 0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -390,7 +391,7 @@ describe('the pipeline end to end', () => {
       }),
     });
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       const released = release(build(docs).docs, { envFile: 'INTAKE_API_URL=https://api.example.com\n' });
 
       assert.equal(released.docs[0].content.servers.length, 1);
@@ -409,7 +410,7 @@ describe('the pipeline end to end', () => {
   test('resolve, build\'s deprecated former name, builds the same', () => {
     const dir = contractsIn({ 'domains/intake/intake-openapi.yaml': openapi({}) });
     try {
-      const docs = discover(dir).map(load);
+      const docs = ownFiles(dir).map(load);
       assert.deepEqual(resolve(docs).docs.map((doc) => doc.content), build(docs).docs.map((doc) => doc.content));
     } finally {
       rmSync(dir, { recursive: true, force: true });

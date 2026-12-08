@@ -14,6 +14,7 @@ import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
 import { discover, load, extract, validate } from '../../src/index.js';
+import { ownFiles } from '../helpers/own-files.js';
 
 /** Write a contract set to a temp directory and load it. */
 function setOf(files) {
@@ -23,7 +24,7 @@ function setOf(files) {
     mkdirSync(join(full, '..'), { recursive: true });
     writeFileSync(full, yaml.dump(content));
   }
-  return discover(dir).map(load);
+  return ownFiles(dir).map(load);
 }
 
 describe('extract(docs, "sla-types")', () => {
@@ -330,7 +331,7 @@ describe('extends on a library document', () => {
     );
 
     assert.throws(
-      () => extract(discover(dir).map(load), 'state-machines'),
+      () => extract(ownFiles(dir).map(load), 'state-machines'),
       /no state machine is at that path/
     );
   });

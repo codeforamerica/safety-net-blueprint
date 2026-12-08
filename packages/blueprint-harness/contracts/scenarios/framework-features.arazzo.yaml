@@ -44,7 +44,7 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: events
-    url: ../base/domains/platform/platform-events-openapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/platform/platform-events-openapi.yaml
     type: openapi
     x-internal: true
   - name: mock

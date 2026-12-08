@@ -4,9 +4,9 @@
  * An action names a JSONPath target but not, usually, a file. Resolution finds
  * every document where that path exists and then narrows:
  *
- *   files: / file:   explicit — a relative path, or a canonical https:// URI
- *                    matched against the document's $id, so a JSON Schema can
- *                    be addressed without knowing path conventions
+ *   files: / file:   explicit — a relative path, or a file's URL, matched
+ *                    against the document's URL or its $id, so any package's
+ *                    file is named without knowing where the build puts it
  *   target-api:      matches info.x-api-id
  *   target-version:  matches the -vN filename suffix (no suffix means 1)
  *
@@ -16,6 +16,9 @@
  */
 
 import { checkPathExists, formatPath, parsePath } from '../overlay/overlay-resolver.js';
+
+const OLD_FRAMEWORK_FOLDER = 'base/';
+const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
 
 /**
  * @param {object} action
@@ -78,19 +81,26 @@ function matchExplicit(explicit, candidates, target, description) {
 
   const matched = new Map();
   const unmatched = [];
+  const warnings = [];
 
-  for (const wanted of requested) {
+  for (const named of requested) {
+    // The framework's files were at base/ in a set before they were a
+    // package. Its URL names the same file wherever it now sits.
+    const wanted = named.startsWith(OLD_FRAMEWORK_FOLDER) ? FRAMEWORK_URL + named.slice(OLD_FRAMEWORK_FOLDER.length) : named;
+    if (wanted !== named) {
+      warnings.push(`${named} names a framework file by its old path; name it by its URL, ${wanted} (action: "${description}")`);
+    }
     const doc = wanted.startsWith('https://')
-      ? candidates.find((c) => c.content?.$id === wanted)
+      ? candidates.find((c) => c.url === wanted || c.content?.$id === wanted)
       : candidates.find((c) => c.relativePath === wanted);
 
     if (doc) matched.set(doc, true);
-    else unmatched.push(wanted);
+    else unmatched.push(named);
   }
 
-  const warnings = unmatched.length
-    ? [`Target ${target} does not exist in specified file(s): ${unmatched.join(', ')} (action: "${description}")`]
-    : [];
+  if (unmatched.length) {
+    warnings.push(`Target ${target} does not exist in specified file(s): ${unmatched.join(', ')} (action: "${description}")`);
+  }
 
   return { targets: [...matched.keys()], warnings };
 }

@@ -26,6 +26,7 @@ import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
 import { discover, load, validate } from '../../../src/index.js';
+import { ownFiles } from '../../helpers/own-files.js';
 
 function setOf(files) {
   const dir = mkdtempSync(join(tmpdir(), 'core-unresolved-'));
@@ -34,7 +35,7 @@ function setOf(files) {
     mkdirSync(join(full, '..'), { recursive: true });
     writeFileSync(full, yaml.dump(content));
   }
-  return discover(dir).map(load);
+  return ownFiles(dir).map(load);
 }
 
 /** Findings of one rule across the whole set. */

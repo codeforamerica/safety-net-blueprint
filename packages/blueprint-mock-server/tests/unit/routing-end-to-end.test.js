@@ -270,7 +270,8 @@ describe('the mock\'s own routes', () => {
   });
 
   test('cannot be declared by a contract, which is what passing the mock\'s own spec would do', async () => {
-    const own = discover(resolve(packageRoot, 'contracts')).map(load);
+    // Only the mock's own spec, not the framework discover brings along with it.
+    const own = discover(resolve(packageRoot, 'contracts')).filter((file) => !file.relativePath.startsWith('packages/')).map(load);
     const withOwnSpec = generate([...discover(harness).map(load), ...own], 'artifact');
 
     await assert.rejects(
@@ -309,7 +310,7 @@ describe('two contracts declaring one route', () => {
 
     const set = [...discover(harness).map(load), events];
     await assert.rejects(boot({ contracts: generate(set, 'artifact'), seed: false }),
-      /GET \/platform\/events is declared by two contracts: (base\/domains\/platform\/platform-events-openapi\.yaml and domains\/platform\/platform-openapi\.yaml|domains\/platform\/platform-openapi\.yaml and base\/domains\/platform\/platform-events-openapi\.yaml)/);
+      /GET \/platform\/events is declared by two contracts: (packages\/@codeforamerica\/blueprint-core\/domains\/platform\/platform-events-openapi\.yaml and domains\/platform\/platform-openapi\.yaml|domains\/platform\/platform-openapi\.yaml and packages\/@codeforamerica\/blueprint-core\/domains\/platform\/platform-events-openapi\.yaml)/);
   });
 });
 

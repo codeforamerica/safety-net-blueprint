@@ -306,7 +306,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
     const headers = { 'content-type': call.requestBody?.contentType ?? 'application/json' };
     for (const p of given.filter((p) => p.in === 'header')) headers[p.name] = String(p.value);
     // A stored call leaves out the Idempotency-Key its operation requires; the
-    // one making the call supplies it (base/schemas/operations.yaml).
+    // one making the call supplies it (the framework's schemas/operations.yaml).
     const wantsKey = operation.parameters.some((p) => p.in === 'header' && p.name.toLowerCase() === 'idempotency-key');
     if (wantsKey && idempotencyKey && !Object.keys(headers).some((h) => h.toLowerCase() === 'idempotency-key')) {
       headers['Idempotency-Key'] = String(idempotencyKey);

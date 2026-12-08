@@ -38,8 +38,8 @@ export function splitRef(ref) {
  * of the document holding it.
  *
  * `./shared.yaml` from `domains/intake/intake-openapi.yaml` is
- * `domains/intake/shared.yaml`, and `../../base/components/responses.yaml`
- * from the same file is `base/components/responses.yaml`.
+ * `domains/intake/shared.yaml`, and `../../common/responses.yaml`
+ * from the same file is `common/responses.yaml`.
  *
  * @param {string} file - The ref's file part
  * @param {string|null} [fromPath] - relativePath of the referring document

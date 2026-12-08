@@ -50,8 +50,8 @@ function contractSet(capabilities) {
       `    files: ${file}`,
       '    update: { mapping: { outside: External } }',
     ];
-    const transcripts = 'base/domains/communication/communication-transcripts-openapi.yaml';
-    const suggestions = 'base/domains/decision-support/decision-support-suggestions-openapi.yaml';
+    const transcripts = 'https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml';
+    const suggestions = 'https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml';
     writeFileSync(join(dir, 'overlays/subject-types.yaml'), [
       "overlay: '1.0.0'",
       'info: { title: Subject types, version: 1.0.0 }',
@@ -80,9 +80,9 @@ describe('x-capabilities', () => {
     try {
       const { out, status, stderr } = resolveSet(dir);
       assert.equal(status, 0, stderr);
-      assert.ok(existsSync(join(out, 'base/domains/platform/platform-events-openapi.yaml')), 'platform always comes along');
-      assert.ok(!existsSync(join(out, 'base/domains/communication')), 'transcripts were not asked for');
-      assert.ok(!existsSync(join(out, 'base/domains/decision-support')), 'suggestions were not asked for');
+      assert.ok(existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml')), 'platform always comes along');
+      assert.ok(!existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication')), 'transcripts were not asked for');
+      assert.ok(!existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/decision-support')), 'suggestions were not asked for');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -94,9 +94,9 @@ describe('x-capabilities', () => {
       const { out, status, stderr } = resolveSet(dir);
       assert.equal(status, 0, stderr);
       for (const file of ['openapi', 'state-machine', 'config', 'config-schema', 'mock-data', 'registry-transcription-services']) {
-        assert.ok(existsSync(join(out, `base/domains/communication/communication-transcripts-${file}.yaml`)), file);
+        assert.ok(existsSync(join(out, `packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-${file}.yaml`)), file);
       }
-      assert.ok(existsSync(join(out, 'base/domains/communication/communication-transcripts-events-asyncapi.yaml')), 'its generated events come along');
+      assert.ok(existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-events-asyncapi.yaml')), 'its generated events come along');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -108,9 +108,9 @@ describe('x-capabilities', () => {
       const { out, status, stderr } = resolveSet(dir);
       assert.equal(status, 0, stderr);
       for (const file of ['openapi', 'state-machine', 'events-asyncapi']) {
-        assert.ok(existsSync(join(out, `base/domains/decision-support/decision-support-suggestions-${file}.yaml`)), file);
+        assert.ok(existsSync(join(out, `packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-suggestions-${file}.yaml`)), file);
       }
-      assert.ok(!existsSync(join(out, 'base/domains/communication')), 'transcripts were not asked for');
+      assert.ok(!existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication')), 'transcripts were not asked for');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -131,7 +131,7 @@ describe('x-capabilities', () => {
       ].join('\n'));
       const { out, status, stderr } = resolveSet(dir);
       assert.equal(status, 0, stderr);
-      const resolved = readFileSync(join(out, 'base/domains/decision-support/decision-support-suggestions-state-machine.yaml'), 'utf8');
+      const resolved = readFileSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-suggestions-state-machine.yaml'), 'utf8');
       const [machine] = yaml.load(resolved).machines;
       const accept = machine.actions.find((action) => action.id === 'accept');
       assert.deepEqual(accept.guards[0].actors, ['admin']);

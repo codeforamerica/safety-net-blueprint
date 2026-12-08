@@ -213,7 +213,7 @@ export function updateSlaInfo(resource, slaTypes, now, states = {}, resolvedEnti
 }
 
 /**
- * A record's slaDeadline, as SlaDeadline (base/schemas/sla.yaml) defines it:
+ * A record's slaDeadline, as SlaDeadline (the framework's schemas/sla.yaml) defines it:
  * the earliest deadline among its slaInfo entries still running, active or in
  * warning; null when none is.
  *

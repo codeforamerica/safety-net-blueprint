@@ -1,6 +1,6 @@
 # Communication State Machine
 
-Domain: `communication` | API: [communication-transcription-sessions-openapi.yaml](../../../contracts/base/domains/communication/communication-transcription-sessions-openapi.yaml), [communication-transcripts-openapi.yaml](../../../contracts/base/domains/communication/communication-transcripts-openapi.yaml) | State machine: [communication-transcription-sessions-state-machine.yaml](../../../contracts/communication-transcription-sessions-state-machine.yaml)
+Domain: `communication` | API: [communication-transcription-sessions-openapi.yaml](../../../contracts/packages/@codeforamerica/blueprint-core/domains/communication/communication-transcription-sessions-openapi.yaml), [communication-transcripts-openapi.yaml](../../../contracts/packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml) | State machine: [communication-transcription-sessions-state-machine.yaml](../../../contracts/communication-transcription-sessions-state-machine.yaml)
 
 ---
 

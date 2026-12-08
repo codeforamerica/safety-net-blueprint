@@ -4,14 +4,13 @@
  * as it is, since it can't be expanded.
  *
  * Canonical `https://blueprint.codeforamerica.org/...` refs are identifiers,
- * not addresses — nothing is served there. They are read from disk: `base/`
- * from the build's own copy, so its overlays apply, and `schemas/` from
- * the blueprint's schema directory. A config schema's `allOf` names the
- * generic config schema that way.
+ * not addresses — nothing is served there. They are read from disk: `schemas/`
+ * from the blueprint's schema directory, which a config schema's `allOf`
+ * names, and `base/` from the framework's contracts. A build has already
+ * turned each ref to a contract file's URL into a path to its copy, overlays
+ * applied, so only a spec bundled straight from its source meets `base/`.
  *
  * @param {string} specPath - Absolute path to the YAML spec file
- * @param {Object} [options]
- * @param {string} [options.setDir] - The resolved set the spec belongs to; `base/` is read from there
  * @returns {Promise<Object>} The dereferenced spec object with all $refs inlined
  */
 import { readFileSync } from 'fs';
@@ -21,11 +20,11 @@ import { schemasDir, baseContractsDir } from '@codeforamerica/blueprint-core';
 
 const CANONICAL = 'https://blueprint.codeforamerica.org/';
 
-export async function bundleSpec(specPath, { setDir } = {}) {
+export async function bundleSpec(specPath) {
   const local = (url) => {
     const rest = url.slice(CANONICAL.length).split('#')[0];
     if (rest.startsWith('schemas/')) return join(schemasDir, rest.slice('schemas/'.length));
-    if (rest.startsWith('base/')) return join(setDir ? join(setDir, 'base') : baseContractsDir, rest.slice('base/'.length));
+    if (rest.startsWith('base/')) return join(baseContractsDir, rest.slice('base/'.length));
     return null;
   };
   return $RefParser.dereference(specPath, {

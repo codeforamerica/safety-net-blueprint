@@ -16,7 +16,7 @@ info:
 
 actions:
   - target: "$"
-    files: base/components/security-schemes.yaml
+    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     description: Sign in through the environment's sign-in page
     update:
       bearerAuth:
@@ -34,6 +34,6 @@ actions:
           roles: roles
 
   - target: "$.callerId"
-    files: base/components/security-schemes.yaml
+    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     description: Callers sign in instead of naming themselves
     remove: true

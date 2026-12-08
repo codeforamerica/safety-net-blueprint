@@ -927,7 +927,7 @@ $defs:
           What happens when a call to an operation fails: the `do` steps run
           instead of the action's steps, which are discarded, and the action
           ends in `to`. The failure is bound as `as` names it, `error` when it
-          doesn't — a CallError (base/schemas/operations.yaml): its HTTP
+          doesn't — a CallError (the framework's schemas/operations.yaml): its HTTP
           `status` alongside the shared Error shape's `code`, `message` and
           `details`. The action answers with the call's
           failure, the record as it now is in details. Without catch, a failed

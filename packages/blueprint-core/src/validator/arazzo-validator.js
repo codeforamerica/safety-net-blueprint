@@ -33,7 +33,13 @@ export function validateArazzo(doc, operations, docs = null) {
   if (!Array.isArray(c.workflows) || c.workflows.length === 0) err('arazzo-shape', '`workflows` has at least one workflow.', 'workflows');
 
   const sources = new Map((c.sourceDescriptions ?? []).map((source) => [source.name, source]));
-  const outside = (source) => /^https?:\/\//.test(source?.url ?? '');
+  // A source named by URL is a document in the set when one has that URL, as
+  // a package's file does; otherwise, such as the mock's own routes, it's
+  // outside the set.
+  const remote = (source) => /^https?:\/\//.test(source?.url ?? '');
+  const byUrl = (source) => (remote(source) ? docs?.find((d) => d.url === source.url) : undefined);
+  const outside = (source) => remote(source) && !byUrl(source);
+  const fileOf = (source) => byUrl(source)?.relativePath ?? normalizeRefPath(source.url ?? '', doc.relativePath);
 
   // Who takes part (docs/conventions/extensions.yaml, x-actors): listed once
   // under info, then named by id on the steps they act in.
@@ -65,7 +71,7 @@ export function validateArazzo(doc, operations, docs = null) {
     } else if (source.type !== 'arazzo') {
       err('arazzo-shape', `Step "${step.stepId}" runs a workflow from "${qualified[1]}", a source of type ${source.type ?? 'unknown'}; a workflow's source is of type arazzo.`, where);
     } else if (docs && !outside(source)) {
-      const file = normalizeRefPath(source.url ?? '', doc.relativePath);
+      const file = fileOf(source);
       const other = docs.find((d) => d.type === 'arazzo' && d.relativePath === file);
       if (!other) err('unknown-workflow', `Step "${step.stepId}" runs a workflow from ${source.url}, which isn't an Arazzo document in the set.`, where);
       else if (!(other.content?.workflows ?? []).some((w) => w.workflowId === qualified[2])) {
@@ -109,7 +115,7 @@ export function validateArazzo(doc, operations, docs = null) {
           // The operation is looked for in its source's document, not anywhere
           // in the set. A source outside the set — the mock's own routes, by
           // URL — is checked where it is served, not here.
-          const file = normalizeRefPath(source.url ?? '', doc.relativePath);
+          const file = fileOf(source);
           const { candidates } = operations.find(id, { file });
           if (candidates.length === 0) {
             const elsewhere = operations.find(id).candidates;

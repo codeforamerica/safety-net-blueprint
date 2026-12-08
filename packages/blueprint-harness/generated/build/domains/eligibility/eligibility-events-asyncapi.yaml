@@ -120,7 +120,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -135,7 +135,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -145,12 +145,12 @@ components:
                 type: string
                 const: eligibility.determination.updated
               data:
-                $ref: ../../base/schemas/events.yaml#/ResourceUpdatedEvent
+                $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/ResourceUpdatedEvent
     EligibilityDeterminationCompleteEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../base/schemas/events.yaml#/$defs/Event
+          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type

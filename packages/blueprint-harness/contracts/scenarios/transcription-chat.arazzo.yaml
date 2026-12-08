@@ -25,13 +25,12 @@ info:
       name: Scheduler
       description: The platform's scheduler, which sends an event when a timer is due. In this demo, the mock stands in for it with a stub.
 sourceDescriptions:
-  # Relative to the build, where the framework's documents sit
-  # under base/.
+  # The framework's documents, by their URL.
   - name: transcripts
-    url: ../base/domains/communication/communication-transcripts-openapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml
     type: openapi
   - name: transcriptEvents
-    url: ../base/domains/communication/communication-transcripts-events-asyncapi.yaml
+    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-events-asyncapi.yaml
     type: asyncapi
   # The mock's own routes, to stand in for the scheduler. This makes the
   # scenario one to run against the mock.

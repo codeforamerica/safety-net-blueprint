@@ -248,7 +248,9 @@ export interface Graph {
  */
 export interface ContractsArtifact {
   artifactVersion: number;
-  docs: Array<Omit<Doc, 'path' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
+  /** As a build's, so `extract(artifact, 'docs')` gives each document its URL. */
+  manifest: BuildManifest;
+  docs: Array<Omit<Doc, 'path' | 'url' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
 }
 
 /** One example record, as `extract(docs, 'examples')` groups them. */
@@ -308,6 +310,25 @@ export interface BuildResult {
   warnings: string[];
   /** What each pass did, for a caller that reports progress. */
   applied: string[];
+  /**
+   * Which folder of the build holds each package's files, and the URL prefix
+   * they're known by. A caller writing the build saves it as
+   * `.blueprint/manifest.yaml`, which marks the folder as built and lets
+   * `discover` give the built files back their URLs.
+   */
+  manifest: BuildManifest;
+}
+
+/** A build's manifest: one entry for each folder that holds files with a URL. */
+export interface BuildManifest {
+  packages: Array<{
+    /** The package's npm name. Absent for the set's own files, at folder `.`. */
+    name?: string;
+    /** The URL prefix of the folder's files, such as `https://example.org/documents/`. */
+    url: string;
+    /** The folder, from the build's root, such as `packages/@x/documents`. */
+    folder: string;
+  }>;
 }
 
 /** One finding. `rule` identifies the check, for grouping and filtering. */
@@ -509,7 +530,7 @@ export function validateRouting(
  * Release a build for one environment, without building again: the release
  * step of the Twelve-Factor App's build, release, run. Applies the
  * environment's overlay, which may change only how callers sign in
- * (`base/components/security-schemes.yaml`), as Kustomize applies an
+ * (the framework's `components/security-schemes.yaml`), as Kustomize applies an
  * environment's overlay to a base; fills in every `${VAR}` with the values
  * its env file gives, a whole-value placeholder taking its value's type;
  * then makes every domain API require the release's sign-in. Reads no file,

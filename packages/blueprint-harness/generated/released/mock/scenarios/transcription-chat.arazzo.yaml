@@ -23,10 +23,10 @@ info:
       description: The platform's scheduler, which sends an event when a timer is due. In this demo, the mock stands in for it with a stub.
 sourceDescriptions:
   - name: transcripts
-    url: ../base/domains/communication/communication-transcripts-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml
     type: openapi
   - name: transcriptEvents
-    url: ../base/domains/communication/communication-transcripts-events-asyncapi.yaml
+    url: ../packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-events-asyncapi.yaml
     type: asyncapi
   - name: mock
     url: https://blueprint.codeforamerica.org/mock/mock-openapi.yaml
