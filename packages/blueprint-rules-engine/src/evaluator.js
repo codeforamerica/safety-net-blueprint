@@ -132,7 +132,9 @@ function buildInputTypeErrors(graphInputs, inputs) {
     const inner = path.slice(2); // strip '$.'
     const subFieldIdx = inner.indexOf('[].');
     if (subFieldIdx !== -1) {
-      // Sub-field path: e.g. $.household.members[].age
+      // Sub-field path: e.g. $.household.members[].age, or a field deeper in
+      // the item, $.household.members[].personalInformation.dateOfBirth, or in
+      // a list on the item, $.months[].weeks[].hours
       const collRef = inner.slice(0, subFieldIdx);          // household.members
       const fieldName = inner.slice(subFieldIdx + 3);       // age
       const collPath = `$.${collRef}[]`;                    // $.household.members[]
@@ -146,8 +148,8 @@ function buildInputTypeErrors(graphInputs, inputs) {
       }
       if (!Array.isArray(arr)) continue;
       // Check each item's field — null treated as absent, not a type error
-      for (const item of arr) {
-        const val = item[fieldName];
+      const vals = arr.flatMap((item) => valuesBelow(item, fieldName.split('.')));
+      for (const val of vals) {
         if (val != null && !matchesType(val, spec.type)) {
           const actual = Array.isArray(val) ? 'array' : typeof val;
           typeErrors.set(collPath, `expected ${spec.type} for .${fieldName}, got ${actual}`);
@@ -293,17 +295,18 @@ function coerceDeclaredInputs(scope, inputs, graphInputs) {
     }
 
     const collRef = inner.slice(0, subFieldIdx);
-    const field = inner.slice(subFieldIdx + 3);
+    // The field's path below the item: `dateOfBirth`,
+    // `personalInformation.dateOfBirth` for one nested deeper, or
+    // `weeks[].hours` for one in a list on the item.
+    const field = inner.slice(subFieldIdx + 3).split('.');
     const arr = resolveInputPath(`$.${collRef}`, scope);
     if (!Array.isArray(arr)) continue;
 
     let changed = false;
     const next = arr.map((item) => {
-      if (!item) return item;
-      const converted = coerceDeclared(spec, item[field]);
-      if (converted === undefined) return item;
-      changed = true;
-      return { ...item, [field]: converted };
+      const converted = convertBelow(item, field, (value) => coerceDeclared(spec, value));
+      if (converted !== item) changed = true;
+      return converted;
     });
 
     if (changed) setScopePath(scope, inputs, collRef.split('.'), next);
@@ -717,6 +720,47 @@ function chainOf(node) {
 
 function lookupChain(chain, scope) {
   return valueAt(scope, chain.split('.'));
+}
+
+/**
+ * The values at a path below a collection item, reading each list on the way
+ * item by item: `weeks[].hours` is every week's hours. A last segment that
+ * names a list, `weeks[]`, is the list itself.
+ */
+function valuesBelow(value, path) {
+  if (value == null || typeof value !== 'object') return [];
+  const [head, ...rest] = path;
+  if (rest.length === 0) return [value[head.replace(/\[\]$/, '')]];
+  if (head.endsWith('[]')) {
+    const list = value[head.slice(0, -2)];
+    return Array.isArray(list) ? list.flatMap((item) => valuesBelow(item, rest)) : [];
+  }
+  return valuesBelow(value[head], rest);
+}
+
+/**
+ * A copy of a collection item with `convert` applied to the values at a path
+ * below it, as valuesBelow reads them. `convert` returns undefined to leave a
+ * value as it is. What nothing changed in is returned as it was, so the
+ * caller's objects are never mutated.
+ */
+function convertBelow(value, path, convert) {
+  if (value == null || typeof value !== 'object') return value;
+  const [head, ...rest] = path;
+  if (rest.length === 0) {
+    const key = head.replace(/\[\]$/, '');
+    const converted = convert(value[key]);
+    return converted === undefined ? value : { ...value, [key]: converted };
+  }
+  if (head.endsWith('[]')) {
+    const key = head.slice(0, -2);
+    const list = value[key];
+    if (!Array.isArray(list)) return value;
+    const next = list.map((item) => convertBelow(item, rest, convert));
+    return next.some((item, i) => item !== list[i]) ? { ...value, [key]: next } : value;
+  }
+  const child = convertBelow(value[head], rest, convert);
+  return child === value[head] ? value : { ...value, [head]: child };
 }
 
 function valueAt(value, path) {
