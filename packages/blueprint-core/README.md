@@ -59,6 +59,7 @@ Passes run in order, each taking the whole set and returning it.
 | Pass | Description |
 |------|-------------|
 | **Overlay application** | Applies overlay actions to base specs — adding, updating, or removing fields |
+| **Addresses** | Gives every API one server, a placeholder named for its context (`${INTAKE_URL}`), or for its API on an adapter, which release fills in from the environment's env file; servers a contract declares are replaced, with a warning |
 | **Enum injection** | Fills enums declared with `x-enum-source` from the contract that owns the values |
 | **Event type prefixing** | Applies a state's `x-event-type-prefix` to emitted and subscribed event types |
 | **Cross-domain relationships** | Expands foreign key fields into linked or embedded related resources on response schemas |

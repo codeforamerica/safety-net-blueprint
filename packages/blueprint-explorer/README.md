@@ -45,7 +45,7 @@ playground:
       sample: samples/conversation.m4a               # optional audio, relative to config.yaml
 ```
 
-- **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page, in the environment picked in the header, so the session's adapter is whatever that environment's routing names: the harness's Whisper adapter under Mock, or a real service's adapter in another.
+- **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page, in the environment picked in the header, so the session's adapter is whatever that environment's routing names: the harness's Whisper adapter under dev-browser, or a real service's adapter in another.
 - **Typed:** a message box for each speaker the contracts' `Speaker` schema lists, each message added to the transcript as it's sent.
 - **Pause** and **Resume**, the contracts' own commands, take the conversation off the record and back on it, and the transcript marks the stretch. The status line names each state and says what it means, from its description in the contracts.
 - **The profile** the conversation runs under is shown, and its quiet-time limit can be changed before starting, through the profiles API. The page plays the timer service, so a quiet conversation closes itself when the limit runs out.
@@ -103,41 +103,55 @@ featured_links:                # under the tagline
 - **`blueprint_pages: true`** adds the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles) under `authored/`. A site gets none of them otherwise.
 - **`hide`** lists sections the site leaves out, such as `hide: [context-map]` for a developer portal. A hidden section isn't built, the home page has no card for it, and a link to it from another section shows as plain text, or is left out when it only points there, such as a "State machine →" badge. The names are the ones `--only` takes; a name that isn't a section fails the build. Hiding `scenarios` leaves the mock that Try it and the playground run on.
 
-### A site's routing
+### Environments
 
-Name a routing file in `config.yaml`, relative to it, to send some operations to real services, or to code of the site's own, instead of the mock in the page:
+A site switches between environments, as a developer portal switches between a sandbox and production. List each one in `config.yaml`, in the order the header's menu shows them. The first is the default, which the pages use until someone picks another and Scenarios always use, so list the one that runs entirely in the browser first:
 
 ```yaml
-routing: routing.yaml
+environments:
+  # Everything in the browser: the mock in the page answers every call.
+  - name: dev-browser
+    env: ../environments/dev-browser.env
+    routing: { type: mock }
+  # The mock in the page, signing in, with some calls sent out.
+  - name: dev-browser-hybrid
+    overlays: [../environments/dev-browser-hybrid.yaml]
+    env: ../environments/dev-browser-hybrid.env
+    routing: { type: mock, file: routing-hybrid.yaml }
+    sign_in:
+      client_id: my-portal
+  # A server on this machine, such as the mock server (npm run mock:start).
+  - name: dev-localhost
+    env: ../environments/dev-localhost.env
+    routing: { type: env }
+  - name: production
+    overlays: [../environments/production.yaml]
+    env: ../environments/production.env
+    routing: { type: env }
+    sign_in:
+      client_id: my-portal
 ```
 
+Each environment is released from the build, as `blueprint-release` releases it:
+
+- **`overlays`** names its overlay, which changes how callers sign in where that differs. One that signs in as the build does, like `dev-browser` here, has none.
+- **`env`** names its env file, of `NAME=value` lines, as `blueprint-release --env-variables` takes: each context's address (`INTAKE_URL`, which the build gives every API in `intake`) and any other `${VAR}` the contracts carry. Release stops at a value it doesn't have, naming it. The file is written into the site, so it holds nothing secret.
+- **`routing`** says where its calls go:
+  - **`type: mock`:** the mock in the page answers them, acting as the gateway. `file` names a routing file, relative to `config.yaml`, that sends some operations elsewhere instead: to a real service, or to code of the site's own. With no `file`, the mock answers every call.
+  - **`type: env`:** nothing is mocked. Each call goes to its API's address in the environment's release. In the browser that's a call from the site to that address, so the server has to allow it (CORS). The mock server does. When a published site calls `localhost`, Chrome asks the reader's permission first (Local Network Access).
+- **`sign_in`** names the client it signs in as ([Signing in](#signing-in)).
+
+For the addresses of the mock in the page, use paths with no host, `INTAKE_URL=/intake`: the page's mock takes calls at those paths. For `dev-localhost`, give the server's, `INTAKE_URL=http://localhost:1080/intake`.
+
 ```yaml
-# routing.yaml, in the mock server's routing format
+# routing-hybrid.yaml, in the mock server's routing format
 routing:
   - api: communication-transcription-sessions-adapter
     match: { provider: aws-transcribe }
     handler: ./adapters/transcribe.js
 ```
 
-A `handler` is a JavaScript module that exports a handler for each operation it answers, by operationId, as the mock server guide's [handlers](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md#handlers) describes. The build checks the routing against the contracts and fails, listing each problem, when it's wrong. It then bundles the file with the modules it names, and whatever they import, into `site-routing.js`, which every page loads after the site's own script, since a page opened from disk can't import a module.
-
-### Environments
-
-A site can switch between environments, as a developer portal switches between a sandbox and production. List them in `config.yaml` in the order the header's menu shows them. The first is the default, which the pages use until someone picks another and Scenarios always use, so list the mock sandbox first:
-
-```yaml
-environments:
-  - name: Mock
-    routing: routing.yaml
-  - name: Real
-    overlays: [../environments/real.yaml]
-    variables: ../environments/real.env
-    routing: routing-production.yaml
-    sign_in:
-      client_id: my-portal
-```
-
-Each environment is released from the build, as `blueprint-release` releases it. `overlays` names its overlay, which changes how callers sign in where that differs; one that signs in as the build does, like Mock here, has none. `variables` names its env file, of `NAME=value` lines, which fills in the `${VAR}`s; the values are written into the site, so it holds nothing secret. Each environment also has its own routing, and its own sign-in client. A site that lists no environments is released with no overlay and no values.
+A `handler` is a JavaScript module that exports a handler for each operation it answers, by operationId, as the mock server guide's [handlers](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md#handlers) describes. The build checks each routing file against the contracts and fails, listing each problem, when it's wrong. It then bundles the files with the modules they name, and whatever they import, into `site-routing.js`, which every page loads after the site's own script, since a page opened from disk can't import a module.
 
 Build the site from the build, the contracts `blueprint-build` wrote, not a release:
 
@@ -150,15 +164,15 @@ The reference pages show the first environment. With more than one, turning on T
 
 ### Signing in
 
-When the environment's contracts have a security scheme that says how to sign in (OAuth 2.0's implicit or authorization code flow, or OpenID Connect), the Try it panel has Sign in, and a call that requires it asks you to sign in before it's sent, as Swagger UI's Authorize does. Signing in opens the provider's page in a popup, which returns to the site's `sign-in-return.html`. The token is kept for the browser tab and sent with each call that requires it. The site names the client it signs in as with `sign_in`:
+When the environment's contracts have a security scheme that says how to sign in (OAuth 2.0's implicit or authorization code flow, or OpenID Connect), the Try it panel has Sign in, and a call that requires it asks you to sign in before it's sent, as Swagger UI's Authorize does. Signing in opens the provider's page in a popup, which returns to the site's `sign-in-return.html`. The token is kept for the browser tab and sent with each call that requires it. Each environment names the client it signs in as with `sign_in`:
 
 ```yaml
-sign_in:
-  client_id: my-portal
-  scopes: [openid, profile]
+    sign_in:
+      client_id: my-portal
+      scopes: [openid, profile]
 ```
 
-With environments, put `sign_in` on each environment instead. An environment whose scheme is a header, such as the framework's default `X-Caller-Id`, has nothing to sign in to.
+An environment whose scheme is a header, such as the framework's default `X-Caller-Id`, has nothing to sign in to.
 
 ### A site's own script
 
@@ -186,12 +200,12 @@ Output is written to the `--content` directory as static HTML files. The API ref
 
 #### Transcription session adapters
 
-On the API reference, against the mock (the site's first environment, or a site with none), every adapter answers with its contract's example response, so each operation is one request and one response: a session's start returns with the session connecting, and nothing goes further. The Scenarios page shows the rest of the flow. In another environment, its routing answers the adapter, by the profile a session names.
+On the API reference, against the mock (the site's first environment), every adapter answers with its contract's example response, so each operation is one request and one response: a session's start returns with the session connecting, and nothing goes further. The Scenarios page shows the rest of the flow. In another environment, its routing answers the adapter, by the profile a session names.
 
-An adapter is a module of routing handlers, named in the site's [routing](#a-sites-routing). The blueprint's harness site has one, [`packages/blueprint-harness/explorer/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/explorer/adapters/whisper.js), which transcribes in the page with Whisper, with no service or account: the whole adapter, to copy into a site and to write one for another service from. A contract set offers it with a profile naming `whisper` in its config, and a site routes to it:
+An adapter is a module of routing handlers, named in an environment's routing file ([Environments](#environments)). The blueprint's harness site has one, [`packages/blueprint-harness/explorer/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/explorer/adapters/whisper.js), which transcribes in the page with Whisper, with no service or account: the whole adapter, to copy into a site and to write one for another service from. A contract set offers it with a profile naming `whisper` in its config, and a site routes to it:
 
 ```yaml
-# routing.yaml
+# routing.yaml, which dev-browser names: routing: { type: mock, file: routing.yaml }
 routing:
   - api: communication-transcription-sessions-adapter
     match: { provider: whisper }

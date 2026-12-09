@@ -79,13 +79,14 @@ safety-net-blueprint/
 │   │
 │   ├── blueprint-harness/          # Private: sample contract set used to test the tooling
 │   │   ├── contracts/              # common, domains, overlays, scenarios
-│   │   ├── environments/           # Environment overlays (real.yaml)
+│   │   ├── environments/           # Each environment's env file and overlay (dev-browser.env, dev-browser-hybrid.yaml, …)
 │   │   ├── explorer/               # Its explorer's config, adapters and pages
 │   │   └── generated/              # Its build, release, clients and explorer (committed)
 │   │
 │   ├── safety-net-contracts/       # Safety-net domain contracts
 │   │   ├── package.json
 │   │   ├── blueprint.yaml          # Its contracts' folder (src) and URL prefix
+│   │   ├── environments/           # Each environment's env file (dev-browser.env, dev-localhost.env)
 │   │   └── src/
 │   │       ├── common/             # Cross-domain shared components and schemas
 │   │       ├── domains/            # One subdirectory per domain
@@ -114,7 +115,7 @@ safety-net-blueprint/
 │   │
 │   └── generated/                  # Not a package: generated output (gitignored)
 │       ├── build/                  # npm run build
-│       ├── released/local/         # npm run release:local
+│       ├── released/dev-localhost/ # npm run release:local
 │       ├── clients/                # npm run clients:typescript
 │       ├── postman/                # npm run postman:generate
 │       └── mock-data/              # npm run mock:seed
@@ -234,7 +235,7 @@ The root `package.json` names these folders once, in its `config`, and its scrip
 | Path | Purpose | Regenerate with |
 |------|---------|-----------------|
 | `packages/generated/build/` | The build | `npm run build` |
-| `packages/generated/released/local/` | The build released with no environment | `npm run release:local` |
+| `packages/generated/released/dev-localhost/` | The build released for `dev-localhost`, the mock server on this machine | `npm run release:local` |
 | `packages/generated/clients/` | TypeScript clients | `npm run clients:typescript` |
 | `packages/generated/postman/` | Postman collection | `npm run postman:generate` |
 | `packages/generated/mock-data/` | Generated sample records, from the local release | `npm run mock:seed` |

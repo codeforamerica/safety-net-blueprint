@@ -287,7 +287,7 @@ Stubs are checked against [`schemas/stubs-schema.json`](schemas/stubs-schema.jso
 ```js
 import { startMockServer, stopServer } from '@codeforamerica/blueprint-mock-server/server';
 
-await startMockServer(['./released/local'], './seed');
+await startMockServer(['./released/dev-localhost'], './seed');
 // ... run tests ...
 await stopServer();
 ```

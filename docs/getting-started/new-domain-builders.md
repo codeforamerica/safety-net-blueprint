@@ -179,20 +179,28 @@ Once your contracts are in place, build them, once, with your overlays:
 npx blueprint-build --spec ./src --overlay ./overlays/config.yaml --out ./build
 ```
 
-Then release the build. A release is what runs: the mock server, validators, and client generator take it. With no environment, as here, it's the release for local development; see [Build and Release](../architecture/build-and-release.md#7-release) for an environment's release.
+Then release the build for an environment. A release is what runs: the mock server, validators, and client generator take it. An environment's env file gives each context's address, which the build gives every API in it as `${INTAKE_URL}` for `intake`, and any other value that differs by environment. For the mock server on your machine:
 
 ```bash
-npx blueprint-release --spec ./build --out ./released/local
-npx blueprint-validate --spec=./released/local
+# environments/dev-localhost.env
+INTAKE_URL=http://localhost:1080/intake
+PLATFORM_URL=http://localhost:1080/platform
 ```
+
+```bash
+npx blueprint-release --spec ./build --env-variables ./environments/dev-localhost.env --out ./released/dev-localhost
+npx blueprint-validate --spec=./released/dev-localhost
+```
+
+Release names any context the env file is missing. See [Build and Release](../architecture/build-and-release.md#7-release) for an environment's overlay and values.
 
 ## Generating Clients and Collections
 
 From your release, you can generate a typed TypeScript SDK and a Postman collection:
 
 ```bash
-npx blueprint-generate-ts-clients --spec ./released/local --out ./clients
-npx blueprint-generate-postman-collection --spec ./released/local --out ./postman
+npx blueprint-generate-ts-clients --spec ./released/dev-localhost --out ./clients
+npx blueprint-generate-postman-collection --spec ./released/dev-localhost --out ./postman
 ```
 
 The TypeScript clients include typed access to annotations. See [API Clients](../guides/api-clients.md) for how to use them.
@@ -200,7 +208,7 @@ The TypeScript clients include typed access to annotations. See [API Clients](..
 ## Running the Mock Server
 
 ```bash
-npx blueprint-mock --spec ./released/local
+npx blueprint-mock --spec ./released/dev-localhost
 ```
 
 The mock auto-discovers all `*-openapi.yaml` files in the release and creates live CRUD endpoints. RPC endpoints from state machines are included in the release and served automatically.

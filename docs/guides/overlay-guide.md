@@ -35,18 +35,17 @@ Replace enum values, descriptions, or other scalar values:
     - pending_review
 ```
 
-### Set an API's Servers
+### Set Where an API Runs
 
-The contracts' `servers` name example addresses (`https://api.example.com/intake`). Replace them with where your services run, so clients and docs point there: an explorer's control panel lists each server's `description` as a place to send calls ("Production server"), and sends each API to its own server for it.
+Don't overlay `servers`. Where an API runs is an environment's value: the build gives every API in a context one server, named for it (`${INTAKE_URL}` for `intake`), and replaces any `servers` an overlay sets, with a warning. Give the address in each environment's env file:
 
-```yaml
-- target: $.servers[0].url
-  file: communication-transcripts-openapi.yaml
-  description: Where our transcripts API runs
-  update: https://ai.example.gov/communication
+```bash
+# environments/production.env
+INTAKE_URL=https://benefits.example.gov/intake
+COMMUNICATION_URL=https://ai.example.gov/communication
 ```
 
-Each API declares its own servers, so give `file:` for each (see [File Disambiguation](#file-disambiguation)). Keep the `description`s the same across APIs, so one choice covers them all.
+See [Release](../architecture/build-and-release.md#7-release).
 
 ### Add Properties
 
@@ -496,16 +495,14 @@ There are two kinds of overlay, in the same format, applied at different times:
 - **The set's overlays** apply to every environment: a state's changes, how its callers sign in, its sample data. Keep them in the set's `overlays/` folder and pass them with `blueprint-build --overlay`. They're applied at build.
 - **An environment's overlay** changes how callers sign in, where that environment differs: the framework's `components/security-schemes.yaml`, and nothing else. Keep it in `environments/`, named for the environment (`environments/production.yaml`), and pass it with `blueprint-release --env-overlay`. It's applied at release, as Kustomize applies an environment's overlay to a base. An environment that signs in as the build does has none. One that changes any other document is refused: what the build generated from it wouldn't follow.
 
-Write a value that differs by environment, such as an address or a policy threshold, as a `${NAME}` placeholder, in a contract, a set's overlay or an environment's overlay. Give each environment's values in an env file beside its overlay (`environments/production.env`), passed with `blueprint-release --env-variables`. Release fills in every placeholder, in every document, generated ones included; one that is a whole value takes its value's type, such as a number. Everything released is published, so never write a secret in a contract, an overlay or an env file: an adapter holds the credentials for the service it calls, in its own deployment.
+Write a value that differs by environment, such as a policy threshold, as a `${NAME}` placeholder, in a contract, a set's overlay or an environment's overlay. An API's address needs none: the build gives every API one, named for its context (`${INTAKE_URL}`), and replaces any `servers` an overlay sets ([Release](../architecture/build-and-release.md#7-release)). Give each environment's values in an env file beside its overlay (`environments/production.env`), passed with `blueprint-release --env-variables`. Release fills in every placeholder, in every document, generated ones included; one that is a whole value takes its value's type, such as a number. Everything released is published, so never write a secret in a contract, an overlay or an env file: an adapter holds the credentials for the service it calls, in its own deployment.
 
 ```yaml
-# overlays/intake.yaml, a set's overlay
+# overlays/eligibility.yaml, a set's overlay
 actions:
-  - target: "$"
-    files: domains/intake/intake-openapi.yaml
-    update:
-      servers:
-        - url: ${INTAKE_API_URL}
+  - target: "$.rulesets.snapEligibility.constants.incomeLimit"
+    files: domains/eligibility/eligibility-rules.yaml
+    update: ${SNAP_INCOME_LIMIT}
 ```
 
 ```yaml
@@ -519,7 +516,8 @@ actions:
 
 ```bash
 # environments/production.env
-INTAKE_API_URL=https://benefits.example.gov/intake
+INTAKE_URL=https://benefits.example.gov/intake
+SNAP_INCOME_LIMIT=2510
 SIGN_IN_URL=https://login.example.gov/.well-known/openid-configuration
 ```
 

@@ -4,7 +4,7 @@
 
 ```bash
 npm run build               # Build base specs to packages/generated/build/
-npm run release:local       # Release the build to packages/generated/released/local/
+npm run release:local       # Release the build to packages/generated/released/dev-localhost/
 npm run validate              # Validate the release (all layers)
 npm run validate:lint         # Redocly lint only
 npm run validate:patterns     # API design patterns only
@@ -14,7 +14,7 @@ For a description of all validation layers and the tools used, see [Contracts Bu
 
 ## How Validation Works
 
-Validation runs against the **released** output in `packages/generated/released/local/`, not the raw source specs. Source specs name the framework's files by URL (e.g. `https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam`), and the build is what brings those files into the set and turns the URLs into relative paths. Always run `npm run build` and `npm run release:local` before validating.
+Validation runs against the **released** output in `packages/generated/released/dev-localhost/`, not the raw source specs. Source specs name the framework's files by URL (e.g. `https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam`), and the build is what brings those files into the set and turns the URLs into relative paths. Always run `npm run build` and `npm run release:local` before validating.
 
 `npm run validate` runs four layers in sequence:
 

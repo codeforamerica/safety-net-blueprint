@@ -44,6 +44,17 @@ contract_files:
       order. Validation refuses the pair (duplicate-route), and the build refuses
       a hand-written operation that a generated one would replace.
 
+  address_from_environment:
+    rule: Don't write servers in a contract or an overlay. The build gives every API in a context one server, ${CONTEXT_URL} (${INTAKE_URL} for intake), and an adapter one named for its API (${ELIGIBILITY_ADAPTER_URL}); give the value in each environment's env file, as http://localhost:1080/intake for the mock server on your machine, /intake for the mock in the explorer's page, or wherever the environment deploys it.
+    rationale: >
+      Where an API runs differs by environment, so it's a release's value, not
+      the contract's, as the Twelve-Factor App keeps config out of the build.
+      Naming the variable for the context, as Kubernetes names a service's
+      variables after the service, means nobody invents names and every
+      environment's file is predictable. A context's APIs share one address,
+      so two of them can't declare the same route (one_source_per_route).
+      The build replaces servers a contract declares, and warns.
+
   change_by_overlay:
     rule: Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file.
     rationale: >

@@ -39,9 +39,9 @@ npm run test:integration
 
 ### How integration tests work
 
-The integration test suite runs the mock server against `packages/generated/released/local` (the build, with overlays applied, released with no environment):
+The integration test suite runs the mock server against `packages/generated/released/dev-localhost` (the build, with overlays applied, released for `dev-localhost`, the mock server's addresses on this machine):
 
-1. The mock server is started against `packages/generated/released/local` with seed data from the release itself — the `*-mock-data.yaml` documents in it
+1. The mock server is started against `packages/generated/released/dev-localhost` with seed data from the release itself — the `*-mock-data.yaml` documents in it
 2. Tests make HTTP requests and assert on responses — CRUD, state machine RPC, domain events, rule evaluation
 3. A Postman collection is run via Newman for additional coverage
 4. Server is stopped after all tests complete
@@ -92,7 +92,7 @@ Postman RPC tests require a task with `status: pending` (the state machine's `in
 
 ### Fixture files
 
-Seed data lives with the contracts, as `*-mock-data.yaml` beside each domain spec, and is built into `packages/generated/build` and released into `packages/generated/released/local`. It is validated against the schema each collection holds, so a record naming a schema that does not exist is an error rather than a silent skip. The key names in each file match the key names in the corresponding docs example file — this ensures that `$ref` pointers in the spec files (e.g., `"$ref": "./persons-openapi-examples.yaml#/PersonExample1"`) remain valid during fixture dir validation.
+Seed data lives with the contracts, as `*-mock-data.yaml` beside each domain spec, and is built into `packages/generated/build` and released into `packages/generated/released/dev-localhost`. It is validated against the schema each collection holds, so a record naming a schema that does not exist is an error rather than a silent skip. The key names in each file match the key names in the corresponding docs example file — this ensures that `$ref` pointers in the spec files (e.g., `"$ref": "./persons-openapi-examples.yaml#/PersonExample1"`) remain valid during fixture dir validation.
 
 ## Postman/Newman Tests
 

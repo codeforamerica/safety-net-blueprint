@@ -61,10 +61,10 @@ released/
 {
   "scripts": {
     "build": "blueprint-build --spec=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src --overlay=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src/overlays --overlay=./overlays --out=./build",
-    "release:local": "blueprint-release --spec=./build --out=./released/local",
+    "release:local": "blueprint-release --spec=./build --env-variables=./environments/dev-localhost.env --out=./released/dev-localhost",
     "release:prod": "blueprint-release --spec=./build --env-overlay=./environments/production.yaml --env-variables=./environments/production.env --out=./released/production",
-    "validate": "blueprint-validate --spec=./released/local",
-    "mock:start": "blueprint-mock --spec=./released/local",
+    "validate": "blueprint-validate --spec=./released/dev-localhost",
+    "mock:start": "blueprint-mock --spec=./released/dev-localhost",
     "explorer": "blueprint-build-explorer --spec=./build --out=./explorer",
     "verify": "npm run build && npm run release:local && npm run validate"
   }
@@ -134,7 +134,7 @@ jobs:
           npm test
 ```
 
-The mock runs the local release, with no overlay and no values; production's release takes its overlay and its env file. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
+The mock runs the local release, for `dev-localhost`, whose env file gives the mock server's addresses on your machine; production's release takes its overlay and its env file. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
 
 ## Building the Explorer
 

@@ -15,6 +15,8 @@ curl http://localhost:1080/health
 
 ## What gets served
 
+The mock runs a release, never a build: `npm run mock:start` runs `npm run release:local`'s, for `dev-localhost`. Each API is served at its address's path in the release: with `INTAKE_URL=http://localhost:1080/intake` in the environment's env file, intake's `/applications` is at `http://localhost:1080/intake/applications`. The build gives every API in a context the same address (`${INTAKE_URL}`), so a context's APIs share its path; an adapter has an address of its own, `http://localhost:1080` in the mock's.
+
 **REST endpoints** — generated from each OpenAPI spec (`*-openapi.yaml`): list, get, create, update, delete. Requests are validated against schemas — an update's body against its update schema, and the record it leaves against the resource's schema — and errors return the shared error shape. An id in a create or update whose field declares `x-relationship` must name a record the mock holds, in any domain, or the write is refused with a `422` naming the field. Ids marked `External` or `Polymorphic`, and ids into a collection forwarded to a real service, aren't checked.
 
 **RPC endpoints** — generated from state machine files (`*-state-machine.yaml`): one `POST /{domain}/{resource}/:id/{operation}` per transition. The server enforces valid state transitions (409 on invalid), evaluates guards, executes steps, tracks SLA clocks, and fires domain events.

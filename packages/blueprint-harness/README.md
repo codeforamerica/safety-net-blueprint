@@ -13,7 +13,7 @@ A complete sample blueprint project, used as the shared test fixture across all 
 | `contracts/` | Source contract files — the inputs that tooling packages process |
 | `explorer/` | Explorer configuration and authored content (not generated) |
 | `generated/build/` | The build, produced by `blueprint-build` |
-| `generated/released/mock/` | The build released for Mock, with no overlay and no values: what the clients, the Postman collection, the schemas and the mock server's tests come from |
+| `generated/released/dev-localhost/` | The build released for dev-localhost, with no overlay and the mock server's addresses on this machine (`environments/dev-localhost.env`): what the clients, the Postman collection, the schemas and the mock server's tests come from |
 | `generated/bundled/` | Dereferenced specs |
 | `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
 | `generated/explorer/` | Rendered Explorer site |
@@ -157,7 +157,7 @@ Generated outputs are committed to this repo as golden files. Regenerate them wh
 node packages/blueprint-harness/scripts/regenerate.js
 ```
 
-It builds the contracts into `generated/build/`, releases that build with no environment, as the mock runs, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
+It builds the contracts into `generated/build/`, releases that build for `dev-localhost` (`environments/dev-localhost.env`), as the mock server runs it, into `generated/released/dev-localhost/`, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
 
 Review the git diff before committing — a golden update should match an intentional contract or script change.
 

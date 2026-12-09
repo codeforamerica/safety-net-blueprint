@@ -191,6 +191,14 @@ After overlays have been applied, `blueprint-build` generates OpenAPI paths and 
 
 **Rules graphs** — beside each rules file, one compiled graph per ruleset (`intake-interviewFlags-graph.yaml`), which the rules engine evaluates.
 
+**Each API's address** — where an API is deployed differs by environment, so a contract doesn't say: the build gives every OpenAPI document one server, a placeholder its environment's env file fills in at release. It's named for the API's context, upper-cased, with dashes as underscores and `_URL` after, as Kubernetes names a service's variables after the service: every API in `intake` is at `${INTAKE_URL}`, the three in `communication` at `${COMMUNICATION_URL}`. An adapter is a service of its own, so it's named for its API: `${ELIGIBILITY_ADAPTER_URL}`. Servers a contract declares are replaced, with a warning. Until release, the address is still the placeholder, so the API's path isn't known: the route check compares only APIs that share a placeholder, which share an address in every release.
+
+```yaml
+# The build's intake-openapi.yaml
+servers:
+  - url: ${INTAKE_URL}
+```
+
 Generation runs after overlays, so a state's changes to state machines, compositions and rulesets are reflected in everything generated from them: a moved endpoint, a described event, a changed constant. An overlay targets the authored documents, never a generated one. Only the framework applies the endpoints generation implies, inside `build`, so a caller passes only the state's overlays.
 
 ### 5. Relationship Resolution
@@ -229,7 +237,7 @@ blueprint-release --spec=./build --out=./released \
 Release does three things, in order:
 
 1. **The environment's overlay**, if it has one, changes how callers sign in: the framework's `components/security-schemes.yaml`, and nothing else. An environment that signs in as the build does, such as a sandbox, has none. An overlay that changes any other document is refused: what the build generated from that document, such as a ruleset's graph or a state machine's endpoints, wouldn't follow the change.
-2. **The environment's env file**, `NAME=value` lines, fills in every `${NAME}` in every document. A placeholder can be written in a contract, a build overlay or the environment's overlay; the build leaves it as written and carries it into what it generates, so a ruleset's `${INCOME_LIMIT}` is in its graph and its API too, and release fills them all in with the same value. A placeholder that is a whole value takes its value's type, so `default: ${INCOME_LIMIT}` with `INCOME_LIMIT=150` is the number 150. The process environment overrides a value the file declares, and supplies no others. A placeholder with no value stops the release, and nothing is written.
+2. **The environment's env file**, `NAME=value` lines, fills in every `${NAME}` in every document: each context's address, which the build gave its APIs (`INTAKE_URL`), and any other value that differs by environment. A placeholder can be written in a contract, a build overlay or the environment's overlay; the build leaves it as written and carries it into what it generates, so a ruleset's `${INCOME_LIMIT}` is in its graph and its API too, and release fills them all in with the same value. A placeholder that is a whole value takes its value's type, so `default: ${INCOME_LIMIT}` with `INCOME_LIMIT=150` is the number 150. The process environment overrides a value the file declares, and supplies no others. A placeholder with no value stops the release, and nothing is written.
 3. **Every domain API requires the release's sign-in**: a top-level `security` listing each scheme in the framework's `components/security-schemes.yaml`, and a `$ref` to each in `components.securitySchemes`. It's worked out here, once, from the schemes the release has, so the build has none. See [API security declarations](cross-cutting/identity-access.md#api-security-declarations).
 
 Keep the set's overlays apart from an environment's. The set's own overlays apply to every environment: a state's changes, how its callers sign in, its sample data, in its `overlays/` folder, passed to `blueprint-build` with `--overlay`. Each environment has, in `environments/`, named for it, an overlay where its sign-in differs (`production.yaml`) and an env file of its values (`production.env`).
@@ -249,9 +257,13 @@ actions:
 
 ```bash
 # environments/production.env
-INTAKE_API_URL=https://benefits.example.gov/intake
+INTAKE_URL=https://benefits.example.gov/intake
+WORKFLOW_URL=https://benefits.example.gov/workflow
+PLATFORM_URL=https://benefits.example.gov/platform
 SIGN_IN_URL=https://login.example.gov/.well-known/openid-configuration
 ```
+
+The env file names every context in the release, the framework's `platform` included: release stops at the first address it has no value for, and names it. The address can be anywhere, with a path or without (`https://intake.example.gov`), or relative (`/intake`) when the API is served beside whatever calls it, as the explorer's page does.
 
 Everything released is published: the explorer shows it, and clients are generated from it. Never write a secret in a contract, an overlay or an env file. What calls an outside service, such as an adapter, holds that service's credentials in its own deployment.
 
@@ -273,7 +285,7 @@ npm run build
 npm run build -- --bundle
 ```
 
-`npm run release:local` releases the build with no environment into `packages/generated/released/local/`, and that release is consumed by:
+`npm run release:local` releases the build for `dev-localhost`, the mock server on this machine at `localhost:1080` (`packages/safety-net-contracts/environments/dev-localhost.env`), into `packages/generated/released/dev-localhost/`, and that release is consumed by:
 - `npm run validate` — every validation layer
 - `npm run postman:generate` — produces the Postman collection
 - `npm run mock:start` — the mock server relies on `x-relationship` annotations being present to drive expand and links-only behavior at runtime
@@ -286,7 +298,7 @@ The pipeline is driven by `packages/blueprint-cli/scripts/build.js` (bin: `bluep
 | Script | What it does |
 |--------|-------------|
 | `npm run build` | Run the full pipeline; write built specs to `packages/generated/build/` |
-| `npm run release:local` | Release the build with no environment to `packages/generated/released/local/` |
+| `npm run release:local` | Release the build for `dev-localhost` to `packages/generated/released/dev-localhost/` |
 | `npm run postman:generate` | Generate the Postman collection from the local release |
 
 For all flags:
