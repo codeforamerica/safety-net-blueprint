@@ -663,21 +663,25 @@ function buildResourceItemPathMap(apiSpecs) {
 }
 
 /**
- * Build a map from a resource's schema name to its DB collection name.
+ * Build a map, for each domain, from a resource's schema name to its DB
+ * collection name.
  *
  * A composition names a resource by the schema its endpoints return
- * (`ApplicationMember`), as x-relationship does. Each endpoint answering with
- * a record names its schema; the collection is the one the route generator
- * stores that path's records in.
+ * (`ApplicationMember`), as x-relationship does, and finds it in its own
+ * domain: a schema name is unique only within one. Each endpoint answering
+ * with a record names its schema; the collection is the one the route
+ * generator stores that path's records in.
  *
- * e.g. "Child" → "intake/applications/children", "Application" → "intake/applications"
+ * e.g. intake: "Child" → "intake/applications/children", "Application" → "intake/applications"
  *
  * @param {Array} apiSpecs - Array of API metadata objects from loadAllSpecs()
- * @returns {Map<string, string>}
+ * @returns {Map<string, Map<string, string>>} Domain → schema name → collection
  */
 function buildResourceCollectionNameMap(apiSpecs) {
-  const map = new Map();
+  const byDomain = new Map();
   for (const spec of apiSpecs) {
+    if (!byDomain.has(spec.domain)) byDomain.set(spec.domain, new Map());
+    const map = byDomain.get(spec.domain);
     for (const endpoint of (spec.endpoints || [])) {
       const name = endpoint.responseSchemaRef?.match(/^#\/components\/schemas\/(.+)$/)?.[1];
       if (!name || map.has(name)) continue;
@@ -685,7 +689,7 @@ function buildResourceCollectionNameMap(apiSpecs) {
       if (collectionName) map.set(name, collectionName);
     }
   }
-  return map;
+  return byDomain;
 }
 
 /**
@@ -704,8 +708,8 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
   const { store, instance, stepCalls } = deps;
   const registeredEndpoints = [];
   const resourceItemPathMap = buildResourceItemPathMap(apiSpecs);
-  const resourceCollectionNameMap = buildResourceCollectionNameMap(apiSpecs);
-  const editables = editableResources(apiSpecs, resourceCollectionNameMap);
+  const collectionsByDomain = buildResourceCollectionNameMap(apiSpecs);
+  const editablesByDomain = editableResources(apiSpecs, collectionsByDomain);
 
   for (const { domain, doc, filePath, relativePath, api } of compositionFiles) {
     const table = routesFrom(routes, relativePath ?? filePath);
@@ -714,6 +718,9 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
     const apiSpec = loadedFrom(apiSpecs, api);
     const basePath = apiSpec?.serverBasePath ?? '';
     const storageDomain = eventDomainOf(apiSpec ?? { domain });
+    // The resources its compositions can name: its own domain's.
+    const resourceCollectionNameMap = collectionsByDomain.get(domain) ?? new Map();
+    const editables = editablesByDomain.get(domain) ?? new Map();
 
     // Every route this file adds belongs to its domain. Tagged once, after
     // the loop, rather than at each of the many `addRoute` calls in it — the

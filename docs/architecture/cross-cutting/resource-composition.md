@@ -36,7 +36,7 @@ A composition definition:
 compositions:
   {compositionId}:
     compositeType: view            # optional; view (default), sectionView or editable
-    resource: {SchemaName}         # required; by schema name, e.g. ApplicationMember; collection → array, singleton → object
+    resource: {SchemaName}         # required; by schema name in this file's domain, e.g. ApplicationMember; collection → array, singleton → object
     bind: {fieldName}              # optional; field on child matching parent ID; list for compound joins
     filter: "..."                  # optional; CEL expression, always applied
     fields: [field, field as alias]  # optional; field projection; omit for all fields

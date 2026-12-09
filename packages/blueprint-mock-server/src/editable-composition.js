@@ -25,20 +25,23 @@ import {
 } from './handlers/expand-utils.js';
 
 /**
- * What the mock needs about each resource a composition can name, by schema
- * name: where its records are stored, whether it's a singleton, its schema,
- * and the operations that create, update and delete one.
+ * What the mock needs about each resource a composition can name, by domain
+ * and schema name: where its records are stored, whether it's a singleton,
+ * its schema, and the operations that create, update and delete one.
  *
  * @param {object[]} apiSpecs
- * @param {Map<string, string>} collectionOf - Schema name → storage collection
- * @returns {Map<string, object>}
+ * @param {Map<string, Map<string, string>>} collectionsByDomain - Domain → schema name → storage collection
+ * @returns {Map<string, Map<string, object>>} Domain → schema name → resource
  */
-export function editableResources(apiSpecs, collectionOf) {
+export function editableResources(apiSpecs, collectionsByDomain) {
   const byRoute = new Map([...operationsOf(apiSpecs)].map(([id, op]) => [`${op.method} ${op.path}`, { id, ...op }]));
-  const resources = new Map();
+  const byDomain = new Map();
   for (const api of apiSpecs) {
     const model = api.doc?.model?.();
     if (!model) continue;
+    if (!byDomain.has(api.domain)) byDomain.set(api.domain, new Map());
+    const resources = byDomain.get(api.domain);
+    const collectionOf = collectionsByDomain.get(api.domain) ?? new Map();
     const base = api.serverBasePath ?? '';
     for (const top of model.resources) {
       for (const resource of [top, ...top.singletons]) {
@@ -59,7 +62,7 @@ export function editableResources(apiSpecs, collectionOf) {
       }
     }
   }
-  return resources;
+  return byDomain;
 }
 
 /** The key the root record sits under: `application` for `Application`. */

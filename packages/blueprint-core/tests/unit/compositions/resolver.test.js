@@ -99,7 +99,7 @@ const sectionViewComposition = {
 
 const sampleOpenApiSpec = {
   openapi: '3.1.0',
-  info: { title: 'Test', version: '1.0.0' },
+  info: { title: 'Test', version: '1.0.0', 'x-domain': 'test' },
   paths: {
     '/applications/{applicationId}/member-incomes/{id}': {
       parameters: [{ $ref: '#/components/parameters/ApplicationIdParam' }],
@@ -276,33 +276,33 @@ describe('buildResourceSchemaIndex', () => {
     const yamlFiles = [{ relativePath: 'test-openapi.yaml', spec: sampleOpenApiSpec }];
     const index = buildResourceSchemaIndex(yamlFiles);
 
-    assert.ok(index.has('MemberIncome'));
-    assert.ok(index.get('MemberIncome').has('applicationId'));
-    assert.ok(index.get('MemberIncome').has('memberId'));
-    assert.ok(index.get('MemberIncome').has('amount'));
+    assert.ok(index.has('test', 'MemberIncome'));
+    assert.ok(index.get('test', 'MemberIncome').has('applicationId'));
+    assert.ok(index.get('test', 'MemberIncome').has('memberId'));
+    assert.ok(index.get('test', 'MemberIncome').has('amount'));
   });
 
   test('indexes HouseholdInfo (singleton path)', () => {
     const yamlFiles = [{ relativePath: 'test-openapi.yaml', spec: sampleOpenApiSpec }];
     const index = buildResourceSchemaIndex(yamlFiles);
 
-    assert.ok(index.has('HouseholdInfo'));
-    assert.ok(index.get('HouseholdInfo').has('applicationId'));
-    assert.ok(index.get('HouseholdInfo').has('householdSize'));
+    assert.ok(index.has('test', 'HouseholdInfo'));
+    assert.ok(index.get('test', 'HouseholdInfo').has('applicationId'));
+    assert.ok(index.get('test', 'HouseholdInfo').has('householdSize'));
   });
 
   test('indexes ApplicationNote', () => {
     const yamlFiles = [{ relativePath: 'test-openapi.yaml', spec: sampleOpenApiSpec }];
     const index = buildResourceSchemaIndex(yamlFiles);
 
-    assert.ok(index.has('ApplicationNote'));
-    assert.ok(index.get('ApplicationNote').has('applicationId'));
+    assert.ok(index.has('test', 'ApplicationNote'));
+    assert.ok(index.get('test', 'ApplicationNote').has('applicationId'));
   });
 
   test('returns empty map for files without paths', () => {
     const yamlFiles = [{ relativePath: 'no-paths.yaml', spec: { openapi: '3.1.0' } }];
     const index = buildResourceSchemaIndex(yamlFiles);
-    assert.equal(index.size, 0);
+    assert.deepEqual(index.names(null), []);
   });
 
   test('ignores paths without GET operation', () => {
@@ -315,7 +315,7 @@ describe('buildResourceSchemaIndex', () => {
       components: { schemas: {} }
     };
     const index = buildResourceSchemaIndex([{ relativePath: 'test.yaml', spec }]);
-    assert.equal(index.size, 0);
+    assert.deepEqual(index.names(null), []);
   });
 
   test('ignores GET operations without a local schema ref', () => {
@@ -338,7 +338,7 @@ describe('buildResourceSchemaIndex', () => {
       components: { schemas: {} }
     };
     const index = buildResourceSchemaIndex([{ relativePath: 'test.yaml', spec }]);
-    assert.equal(index.size, 0);
+    assert.deepEqual(index.names(null), []);
   });
 });
 
@@ -468,7 +468,7 @@ describe('validateBindFields', () => {
 
   test('reports error path correctly for nested compositions', () => {
     const compositionDoc = {
-      domain: 'intake',
+      domain: 'test',
       doc: {
         compositions: {
           reviewContext: {
@@ -482,7 +482,7 @@ describe('validateBindFields', () => {
     const index = buildResourceSchemaIndex(yamlFiles);
     const errors = validateBindFields(compositionDoc, index);
     assert.equal(errors.length, 1);
-    assert.ok(errors[0].path.includes('intake.compositions.reviewContext.sections.income'));
+    assert.ok(errors[0].path.includes('test.compositions.reviewContext.sections.income'));
   });
 });
 
@@ -492,6 +492,7 @@ describe('validateBindFields', () => {
 
 describe('validateFieldsArrays', () => {
   const sampleSpec = {
+    info: { 'x-domain': 'test' },
     paths: { '/applications/{id}': { get: { responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/Application' } } } } } } } },
     components: { schemas: { Application: { type: 'object', properties: { id: { type: 'string' }, status: { type: 'string' }, programsAppliedFor: { type: 'array' } } } } },
   };
@@ -591,6 +592,7 @@ describe('validateFieldsArrays', () => {
 describe('scenario: field rename in fields: array — overlay renames programsAppliedFor → programs', () => {
   // Built spec after the rename: Application no longer has programsAppliedFor
   const renamedSpec = {
+    info: { 'x-domain': 'intake' },
     paths: {
       '/applications/{id}': {
         get: { responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/Application' } } } } } },
@@ -641,6 +643,7 @@ describe('scenario: field rename in fields: array — overlay renames programsAp
 describe('scenario: field rename in bind: map — overlay renames programsAppliedFor → programs', () => {
   // Same built spec — field renamed in bind: key too
   const renamedSpec = {
+    info: { 'x-domain': 'intake' },
     paths: {
       '/applications/{id}': {
         get: { responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/Application' } } } } } },
@@ -1520,7 +1523,7 @@ describe('overlay-then-generate: explicit overlay on composition YAML flows into
 describe('validateResourceNames', () => {
   const index = buildResourceSchemaIndex([{ relativePath: 'test-openapi.yaml', spec: sampleOpenApiSpec }]);
   const doc = (resource) => ({
-    domain: 'intake',
+    domain: 'test',
     doc: { compositions: { review: { resource: 'HouseholdInfo', include: { incomes: { resource, bind: 'applicationId' } } } } },
   });
 
@@ -1538,16 +1541,43 @@ describe('validateResourceNames', () => {
   });
 });
 
+describe('resources by domain', () => {
+  // A schema name is unique only within a domain, so a composition finds its
+  // resource in its own domain, even when another has one of the same name.
+  const notes = (domain, property) => ({
+    relativePath: `${domain}-openapi.yaml`,
+    spec: {
+      info: { 'x-domain': domain },
+      paths: { '/notes/{id}': { get: { responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/Note' } } } } } } } },
+      components: { schemas: { Note: { type: 'object', properties: { id: { type: 'string' }, [property]: { type: 'string' } } } } },
+    },
+  });
+  const index = buildResourceSchemaIndex([notes('a', 'text'), notes('b', 'body')]);
+  const doc = (domain, field) => ({ domain, doc: { compositions: { review: { resource: 'Note', fields: [field] } } } });
+
+  test("each domain's composition is checked against its own resource", () => {
+    assert.deepEqual(validateFieldsArrays(doc('a', 'text'), index), []);
+    assert.deepEqual(validateFieldsArrays(doc('b', 'body'), index), []);
+    assert.equal(validateFieldsArrays(doc('b', 'text'), index).length, 1);
+  });
+
+  test('a resource only another domain has is reported', () => {
+    const [error] = validateResourceNames(doc('c', 'text'), index);
+    assert.match(error.message, /names no resource in domain "c"/);
+  });
+});
+
 describe('buildResourceSchemaIndex and expanded foreign keys', () => {
   test("binds by the stored key an expand-style x-relationship replaced", () => {
     const spec = {
+      info: { 'x-domain': 'test' },
       paths: { '/members/{id}': { get: { responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/Member' } } } } } } } },
       components: { schemas: { Member: { type: 'object', properties: {
         id: { type: 'string' },
         application: { type: 'object', 'x-relationship': { type: 'fk', resource: 'Application', style: 'expand' } },
       } } } },
     };
-    const props = buildResourceSchemaIndex([{ relativePath: 'test.yaml', spec }]).get('Member');
+    const props = buildResourceSchemaIndex([{ relativePath: 'test.yaml', spec }]).get('test', 'Member');
     assert.ok(props.has('application'));
     assert.ok(props.has('applicationId'));
   });
@@ -1560,6 +1590,7 @@ describe('buildResourceSchemaIndex and expanded foreign keys', () => {
 describe('editable composition generation', () => {
   const ok = (name) => ({ '200': { content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } } } });
   const spec = {
+    info: { 'x-domain': 'intake' },
     paths: {
       '/applications/{applicationId}': { get: { responses: ok('Application') } },
       '/applications/{applicationId}/members': { get: { responses: ok('ApplicationMemberList') }, post: { responses: {} } },
@@ -1613,6 +1644,7 @@ describe('editable composition generation', () => {
 
   test('a record declared in another document is referenced relatively', () => {
     const other = { relativePath: 'domains/intake/members-openapi.yaml', spec: {
+      info: { 'x-domain': 'intake' },
       paths: { '/people/{personId}': { get: { responses: ok('Person') } } },
       components: { schemas: { Person: { type: 'object' } } },
     } };

@@ -20,6 +20,8 @@ import { resolveSchemaRefs, collectTopLevelProperties } from './json-schema/inde
 import { indexByRelativePath } from './ref-lookup.js';
 import { extractPathParams, buildParameterIndex, buildPathEntry, toPascalCase } from './openapi/utils.js';
 import { buildApiModel } from './openapi/model.js';
+import { extractDomain } from './contract-types.js';
+import { schemaIndexOf } from './indexes.js';
 
 const JSON_PATCH_SCHEMA = 'https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/JsonPatch';
 
@@ -104,18 +106,20 @@ export function collectSchemaProperties(schema, specsByFile = new Map()) {
 }
 
 /**
- * Build an index mapping resources, by schema name, to their property names.
+ * Build an index of resources, by domain and schema name, to their property
+ * names.
  *
  * A composition names a resource as x-relationship and a state machine's
  * `object:` do: by the schema its endpoints return, such as `ApplicationMember`.
  * For each OpenAPI file, every GET answering with a local schema ref
- * (`#/components/schemas/Foo`) indexes that schema's properties under `Foo`.
+ * (`#/components/schemas/Foo`) indexes that schema's properties under the
+ * file's domain and `Foo`. A schema name is unique only within a domain.
  *
  * @param {Array<{ relativePath: string, spec: Object }>} yamlFiles
- * @returns {Map<string, Set<string>>} schema name → Set of property names
+ * @returns {import('./indexes.js').SchemaIndex} domain and schema name → Set of property names
  */
 export function buildResourceSchemaIndex(yamlFiles) {
-  const index = new Map();
+  const entries = [];
   const byRelativePath = indexByRelativePath(yamlFiles);
 
   for (const { spec, relativePath } of yamlFiles) {
@@ -129,17 +133,17 @@ export function buildResourceSchemaIndex(yamlFiles) {
       const schemaRef =
         pathItem.get?.responses?.['200']?.content?.['application/json']?.schema?.$ref;
       const name = schemaRef?.match(/^#\/components\/schemas\/(.+)$/)?.[1];
-      if (!name || index.has(name) || !schemas[name]) continue;
+      if (!name || !schemas[name]) continue;
 
       const schema = resolveSchemaRefs(schemas[name], { spec, byRelativePath, fromPath: relativePath });
       const propMap = collectTopLevelProperties(spec, schema);
       if (propMap.size > 0) {
-        index.set(name, new Set([...propMap.keys(), ...storedForeignKeys(schema)]));
+        entries.push([extractDomain(spec), name, new Set([...propMap.keys(), ...storedForeignKeys(schema)])]);
       }
     }
   }
 
-  return index;
+  return schemaIndexOf(entries);
 }
 
 /**
@@ -177,10 +181,11 @@ export function validateEditableKeys(compositionDoc) {
 }
 
 /**
- * Report every composition node whose `resource:` names no resource's schema.
+ * Report every composition node whose `resource:` names no resource's schema
+ * in the composition's domain.
  *
  * @param {Object} compositionDoc - { domain, doc: { compositions } }
- * @param {Map<string, Set<string>>} resourceSchemaIndex
+ * @param {import('./indexes.js').SchemaIndex} resourceSchemaIndex - Resources by domain and name
  * @returns {Array<{ message: string, path: string }>}
  */
 export function validateResourceNames(compositionDoc, resourceSchemaIndex) {
@@ -188,9 +193,9 @@ export function validateResourceNames(compositionDoc, resourceSchemaIndex) {
 
   function checkNode(node, nodePath) {
     if (!node || typeof node !== 'object') return;
-    if (typeof node.resource === 'string' && !resourceSchemaIndex.has(node.resource)) {
+    if (typeof node.resource === 'string' && !resourceSchemaIndex.has(domain, node.resource)) {
       errors.push({
-        message: `resource "${node.resource}" names no resource. Name it by the schema its endpoints return, such as ApplicationMember.`,
+        message: `resource "${node.resource}" names no resource in domain "${domain}". Name it by the schema its endpoints return, such as ApplicationMember.`,
         path: nodePath,
       });
     }
@@ -219,7 +224,7 @@ export function validateResourceNames(compositionDoc, resourceSchemaIndex) {
  * live in a different spec file not loaded at validation time).
  *
  * @param {Object} compositionDoc - { domain, doc: { compositions } }
- * @param {Map<string, Set<string>>} resourceSchemaIndex
+ * @param {import('./indexes.js').SchemaIndex} resourceSchemaIndex - Resources by domain and name
  * @returns {Array<{ message: string, path: string }>}
  */
 export function validateBindFields(compositionDoc, resourceSchemaIndex) {
@@ -230,7 +235,7 @@ export function validateBindFields(compositionDoc, resourceSchemaIndex) {
 
     if (node.bind && node.resource) {
       const binds = Array.isArray(node.bind) ? node.bind : [node.bind];
-      const props = resourceSchemaIndex.get(node.resource);
+      const props = resourceSchemaIndex.get(domain, node.resource);
 
       if (props) {
         for (const bindField of binds) {
@@ -282,7 +287,7 @@ export function validateBindFields(compositionDoc, resourceSchemaIndex) {
  * Validates that each path resolves to a property on the referenced resource schema.
  *
  * @param {Object} compositionDoc - { domain, doc: { compositions } }
- * @param {Map<string, Set<string>>} resourceSchemaIndex
+ * @param {import('./indexes.js').SchemaIndex} resourceSchemaIndex - Resources by domain and name
  * @returns {Array<{ message: string, path: string }>}
  */
 export function validateFieldsArrays(compositionDoc, resourceSchemaIndex) {
@@ -299,7 +304,7 @@ export function validateFieldsArrays(compositionDoc, resourceSchemaIndex) {
     if (!node || typeof node !== 'object') return;
 
     if (node.fields && node.resource) {
-      const props = resourceSchemaIndex.get(node.resource);
+      const props = resourceSchemaIndex.get(domain, node.resource);
       if (props) {
         const fields = Array.isArray(node.fields) ? node.fields : [];
         for (const field of fields) {
@@ -764,23 +769,24 @@ export function buildPathToSchemaMap(yamlFiles) {
 }
 
 /**
- * Every resource a set's OpenAPI documents serve, by schema name: the
- * document that declares it, and whether it's one of a parent's singletons.
+ * Every resource a set's OpenAPI documents serve, by domain and schema name:
+ * the document that declares it, and whether it's one of a parent's
+ * singletons.
  *
  * @param {Array<{ relativePath: string, spec: Object }>} yamlFiles
- * @returns {Map<string, { relativePath: string, singleton: boolean }>}
+ * @returns {import('./indexes.js').SchemaIndex}
  */
 export function indexResourcesByName(yamlFiles) {
-  const byName = new Map();
+  const entries = [];
   for (const { relativePath, spec } of yamlFiles) {
     if (!spec?.paths) continue;
     for (const resource of buildApiModel(spec).resources) {
       for (const each of [resource, ...resource.singletons]) {
-        if (each.name && !byName.has(each.name)) byName.set(each.name, { relativePath, singleton: each.singleton });
+        if (each.name) entries.push([extractDomain(spec), each.name, { relativePath, singleton: each.singleton }]);
       }
     }
   }
-  return byName;
+  return schemaIndexOf(entries);
 }
 
 /**
@@ -799,9 +805,9 @@ export function rootKeyOf(composition) {
  * A ref, from the document at `fromPath`, to the schema a resource's records
  * follow: local when the resource is declared there, relative otherwise.
  */
-function recordRef(name, resources, fromPath) {
+function recordRef(name, resourceOf, fromPath) {
   const pointer = `#/components/schemas/${name}`;
-  const declaredIn = resources.get(name)?.relativePath;
+  const declaredIn = resourceOf(name)?.relativePath;
   if (!declaredIn || !fromPath || declaredIn === fromPath) return { $ref: pointer };
   const fromDir = fromPath.split('/').slice(0, -1);
   const to = declaredIn.split('/');
@@ -816,12 +822,12 @@ function recordRef(name, resources, fromPath) {
  * own key, and each include beside it, keyed by record id, or a singleton as
  * one record or null. Every record is a ref to its resource's own schema.
  */
-function editableResponseSchema(compositionName, composition, resources, fromPath) {
+function editableResponseSchema(compositionName, composition, resourceOf, fromPath) {
   const rootKey = rootKeyOf(composition);
-  const properties = { [rootKey]: recordRef(composition.resource, resources, fromPath) };
+  const properties = { [rootKey]: recordRef(composition.resource, resourceOf, fromPath) };
   for (const [key, include] of Object.entries(composition.include ?? {})) {
-    const record = recordRef(include.resource, resources, fromPath);
-    properties[key] = resources.get(include.resource)?.singleton
+    const record = recordRef(include.resource, resourceOf, fromPath);
+    properties[key] = resourceOf(include.resource)?.singleton
       ? { description: `The ${include.resource}, or null when there isn't one.`, anyOf: [record, { type: 'null' }] }
       : {
         type: 'object',
@@ -906,7 +912,7 @@ function editableUpdateOperation(compositionName, schemaName) {
  * @param {Map<string, string>} paramIndex - from buildParameterIndex
  * @returns {Object|null} Overlay document, or null if no endpoints were declared
  */
-export function generateCompositionOverlay(compositionFile, paramIndex, parentSchemaMap = null, resources = new Map()) {
+export function generateCompositionOverlay(compositionFile, paramIndex, parentSchemaMap = null, resources = schemaIndexOf([])) {
   const { domain, doc, filePath } = compositionFile;
   const apiSpecFile = compositionFile.apiSpecFile ?? `${domain}-openapi.yaml`;
 
@@ -948,7 +954,7 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
 
     // editable compositions: a real response schema, and the PATCH that changes it
     if (composition.compositeType === 'editable') {
-      schemasUpdate[schemaName] = editableResponseSchema(compositionName, composition, resources, compositionFile.apiSpecFile ?? null);
+      schemasUpdate[schemaName] = editableResponseSchema(compositionName, composition, (name) => resources.get(domain, name), compositionFile.apiSpecFile ?? null);
       const marker = { type: 'composition', domain, id: compositionName };
       pathsUpdate[endpointPath].patch = buildPathEntry(endpointPath, 'patch', editableUpdateOperation(compositionName, schemaName), paramIndex, marker).patch;
     }
