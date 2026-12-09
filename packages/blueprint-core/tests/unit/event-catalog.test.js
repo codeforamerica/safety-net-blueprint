@@ -1,5 +1,5 @@
 /**
- * Resolve documents every event an API's resources and their state machines
+ * The build documents every event an API's resources and their state machines
  * send, in an AsyncAPI document it generates beside the API.
  */
 

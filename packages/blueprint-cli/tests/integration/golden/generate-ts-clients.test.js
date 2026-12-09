@@ -1,17 +1,14 @@
 /**
  * Golden file tests for TypeScript client generation.
  *
- * Resolves the harness contracts (compiling rules to a graph, injecting RPC
- * endpoints, etc.), then generates TypeScript clients and compares against
- * committed golden output files in the harness.
+ * Generates TypeScript clients from the harness's Mock release and compares
+ * them against committed golden output files in the harness.
  *
- * Contract inputs:  packages/blueprint-harness/contracts/
+ * Inputs:           packages/blueprint-harness/generated/released/mock/
  * Golden outputs:   packages/blueprint-harness/generated/clients/
  *
  * To regenerate golden outputs:
- *   node packages/blueprint-cli/scripts/generate-ts-clients.js \
- *     --spec=packages/blueprint-harness/generated/resolved \
- *     --out=packages/blueprint-harness/generated/clients
+ *   node packages/blueprint-harness/scripts/regenerate.js
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -22,12 +19,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { contractsDir, clientsDir, localEnvPath } from '../../paths.js';
+import { releaseDir, clientsDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const contracts = contractsDir;
 const golden = clientsDir;
-const resolveScript = join(__dirname, '../../../scripts/resolve.js');
 const clientScript = join(__dirname, '../../../scripts/generate-ts-clients.js');
 const projectRoot = join(__dirname, '../../..');
 
@@ -47,33 +42,19 @@ const GOLDEN_FILES = [
 ];
 
 describe('generate-clients golden', () => {
-  let resolvedDir;
   let outDir;
 
   before(() => {
-    // Step 1: Resolve harness contracts
-    resolvedDir = mkdtempSync(join(tmpdir(), 'snb-clients-resolved-'));
-    const resolveResult = spawnSync(process.execPath, [
-      resolveScript,
-      `--spec=${contracts}`,
-      `--overlay=${join(contracts, 'overlays')}`,
-      `--env-variables=${localEnvPath}`,
-      `--out=${resolvedDir}`,
-    ], { cwd: projectRoot, encoding: 'utf8' });
-    assert.equal(resolveResult.status, 0, `Resolve failed:\n${resolveResult.stderr}`);
-
-    // Step 2: Generate TypeScript clients from the resolved output
     outDir = mkdtempSync(join(tmpdir(), 'snb-clients-golden-'));
     const genResult = spawnSync(process.execPath, [
       clientScript,
-      `--spec=${resolvedDir}`,
+      `--spec=${releaseDir}`,
       `--out=${outDir}`,
     ], { cwd: projectRoot, encoding: 'utf8' });
     assert.equal(genResult.status, 0, `Client generation failed:\n${genResult.stderr}`);
   });
 
   after(() => {
-    rmSync(resolvedDir, { recursive: true, force: true });
     rmSync(outDir, { recursive: true, force: true });
   });
 
@@ -82,7 +63,7 @@ describe('generate-clients golden', () => {
       const actual = readFileSync(join(outDir, file), 'utf8');
       const goldenContent = readFileSync(join(golden, file), 'utf8');
       assert.strictEqual(actual, goldenContent,
-        `${file} differs from golden — regenerate with generate-ts-clients.js against generated/resolved/ and update generated/clients/ if intentional`);
+        `${file} differs from golden — regenerate with blueprint-harness/scripts/regenerate.js if intentional`);
     });
   }
 });

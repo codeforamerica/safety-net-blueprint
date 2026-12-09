@@ -13,6 +13,7 @@
  */
 
 import { withoutEngineFields } from '../sla-engine.js';
+import { sameSender } from '../auth-context.js';
 
 /**
  * The key a route is stored under.
@@ -211,6 +212,9 @@ export function matchRoute(routes, method, pathname) {
  * there is one answer rather than one per handler.
  *
  * @param {Map<string, object>} routes
+ * @param {{ basePath?: string, unmatched?: Function|null, beforeHandling?: (request: Request, entry: object) => Promise<Response|undefined>|undefined }} [options] -
+ *   `beforeHandling` runs before a matched route's handler: it can wait, or
+ *   answer instead with a Response
  * @returns {(request: Request) => Promise<Response>} Same signature as `fetch`
  */
 /**
@@ -232,7 +236,7 @@ async function publicResponse(response) {
   });
 }
 
-export function createDispatcher(routes, { basePath = '', unmatched = null } = {}) {
+export function createDispatcher(routes, { basePath = '', unmatched = null, beforeHandling = null } = {}) {
   // A prefix the route table knows nothing about, stripped before matching.
   // A page served from a subdirectory — GitHub Pages puts a project site at
   // /<repo>/ — resolves `/intake/applications` to `/<repo>/intake/applications`,
@@ -265,6 +269,10 @@ export function createDispatcher(routes, { basePath = '', unmatched = null } = {
     }
 
     try {
+      if (beforeHandling) {
+        const refused = await beforeHandling(forwarded, match.entry);
+        if (refused) return refused;
+      }
       return publicResponse(await match.entry.handler(forwarded, { params: match.params }));
     } catch (error) {
       console.error(`Unhandled error in ${match.key}:`, error);
@@ -299,7 +307,8 @@ function withPathname(request, pathname) {
     init.body = request.body;
     init.duplex = 'half';
   }
-  return new Request(url, init);
+  // Who sent it, as the mock identified them, goes with it (auth-context.js).
+  return sameSender(request, new Request(url, init));
 }
 
 /**

@@ -3,7 +3,7 @@
  *
  * These tests use the generated TypeScript SDK — which has zod response
  * validation built in — to exercise the mock server across all APIs. Any
- * response that doesn't match the resolved spec schema causes the SDK call
+ * response that doesn't match the built spec schema causes the SDK call
  * to throw, making schema/mock mismatches impossible to miss.
  *
  * Run with: npm run test:integration
@@ -259,7 +259,7 @@ describe('Client-side schema validation — income flow', () => {
   it('lists incomes — zod validates each record matches the schema', async () => {
     // This is the Leo reproduction. The SDK call parses the response through
     // zod automatically (validator: true in the hey-api config). If the mock
-    // returns a shape that doesn't match the resolved spec — e.g. an expanded
+    // returns a shape that doesn't match the built spec — e.g. an expanded
     // member object instead of memberId + links, or null on a non-nullable field —
     // this call throws a ZodError and the test fails.
     const res = await listIncome({
@@ -317,7 +317,7 @@ describe('Client-side schema validation — application review composition', () 
     // This is the composition-layer reproduction of Leo's bug. The application review
     // income section composition projects [id, memberId, type, amount, frequency].
     // With a global x-relationship.style: expand overlay (as Colorado uses), the
-    // resolved spec renames memberId → member: $ref: ApplicationMember.
+    // built spec renames memberId → member: $ref: ApplicationMember.
     // The mock must return the correct shape for whichever style is configured.
     // With the blueprint default (links-only), memberId should be a UUID string.
     const res = await getApplicationReviewIncomeSection({ client: intakeClient, path: { applicationId } });

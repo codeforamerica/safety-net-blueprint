@@ -945,7 +945,7 @@ function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = ne
 
   // Surface schema-level cycles in the full-schema expand graph. Mutual
   // forward refs (A.b → B and B.a → A, both expand, neither with `fields`)
-  // produce circular `$ref`s in the resolved spec — valid OpenAPI, but most
+  // produce circular `$ref`s in the built spec — valid OpenAPI, but most
   // code generators and doc tools choke on it. `fields`-subset expansions
   // are bounded by dot-notation depth and don't contribute to this graph.
   const cycles = detectExpandCycles(expandRenames);

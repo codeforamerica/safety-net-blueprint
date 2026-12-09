@@ -210,3 +210,34 @@ borrowed:
   - name: XState and SCXML
     url: https://stately.ai/docs
     use: When you name a state machine concept, use their term before coining one.
+
+  - name: Twelve-Factor App, build, release, run
+    url: https://12factor.net/build-release-run
+    use: >
+      Resolving the contracts and the set's overlays is the build, once, the
+      same for every environment. blueprint-release releases it for one
+      environment without building again, and only a release is run, by the
+      mock, the explorer or an implementation. Keep anything that differs by
+      environment out of the build.
+    exception: >
+      Borrow only this factor. Its config factor puts config in environment
+      variables and advises against named environments, but how callers sign
+      in differs in shape between environments, which a variable can't
+      express, so it's an overlay (Kustomize below). Every other value that
+      differs is a ${VAR} the environment's env file fills in at release.
+    details: docs/architecture/build-and-release.md
+
+  - name: Kustomize bases and overlays, with Flux variable substitution
+    url: https://kubectl.docs.kubernetes.io/references/kustomize/glossary/#overlay
+    use: >
+      Release the build for an environment as Kustomize applies an overlay to
+      a base, then fill in ${VAR}s across the result from the environment's
+      values, as Flux's postBuild substitution does
+      (https://fluxcd.io/flux/components/kustomize/kustomizations/#post-build-variable-substitution).
+      Keep the set's own overlays, which apply to every environment, in its
+      overlays/ folder, passed to blueprint-build with --overlay. Keep each
+      environment's in environments/, named for it: an overlay that changes
+      only how callers sign in (production.yaml, --env-overlay) and an env
+      file of its values (production.env, --env-variables). An environment
+      that signs in as the build does has no overlay.
+    details: docs/guides/overlay-guide.md, docs/architecture/build-and-release.md

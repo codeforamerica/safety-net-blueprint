@@ -12,7 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -20,9 +20,10 @@ import { createMockServer } from '@codeforamerica/blueprint-mock-server/server';
 import { build } from '../../src/try-it/build.js';
 import { buildBrowser } from '../../scripts/build-browser.js';
 import { noticeProblems } from '../../../../scripts/third-party-notices.js';
+import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const resolvedDir = resolve(here, '../../../blueprint-harness/generated/resolved');
+const specDir = buildDir;
 
 const configOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="page-config">([^<]*)<\/script>/)[1]);
 
@@ -36,7 +37,7 @@ const built = await (async () => {
     '  branch: main',
     '  spec_path: contracts',
   ].join('\n'));
-  build({ contentDir, resolvedDir });
+  build({ contentDir, specDir });
   const dir = join(contentDir, 'scenarios');
   return { dir, mockDir: join(contentDir, 'mock'), html: readFileSync(join(dir, 'index.html'), 'utf8') };
 })();
@@ -80,7 +81,7 @@ test('the page knows which API reference pages were built, for steps to link to'
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   mkdirSync(join(contentDir, 'api-reference'));
   for (const name of ['index.html', 'intake.html', 'intake-rules.html']) writeFileSync(join(contentDir, 'api-reference', name), '');
-  build({ contentDir, resolvedDir });
+  build({ contentDir, specDir });
   const { apiPages } = configOf(readFileSync(join(contentDir, 'scenarios', 'index.html'), 'utf8'));
   assert.deepEqual(apiPages.sort(), ['intake', 'intake-rules'], 'every page but the index');
 });

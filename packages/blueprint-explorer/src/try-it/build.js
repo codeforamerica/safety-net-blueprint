@@ -27,7 +27,7 @@ import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { discover, generate, load } from '@codeforamerica/blueprint-core';
 import { loadConfig } from '../lib/config.js';
-import { buildSpecLink } from '../lib/paths.js';
+import { buildSpecLink, specDirOption } from '../lib/paths.js';
 import { breadcrumb } from '../lib/html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -36,9 +36,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const BUNDLE = resolve(__dirname, '../../dist/try-it-mock.js');
 
 /**
- * @param {{ contentDir: string, resolvedDir: string }} opts
+ * @param {{ contentDir: string, specDir: string }} opts
  */
-export function build({ contentDir, resolvedDir }) {
+export function build({ contentDir, specDir, resolvedDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
   if (!existsSync(BUNDLE)) {
     throw new Error(`Scenarios: ${BUNDLE} is missing. Run \`npm run build:browser\` in blueprint-explorer.`);
   }
@@ -48,7 +49,7 @@ export function build({ contentDir, resolvedDir }) {
   for (const dir of [outputDir, mockDir]) rmSync(dir, { recursive: true, force: true });
   mkdirSync(mockDir, { recursive: true });
 
-  const docs = discover(resolvedDir).map(load);
+  const docs = discover(specDir).map(load);
   const artifact = generate(docs, 'artifact');
   const json = JSON.stringify(artifact);
   const version = createHash('sha256').update(json).digest('hex').slice(0, 16);
@@ -93,7 +94,7 @@ export function build({ contentDir, resolvedDir }) {
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
  * @returns {{ path: string, title: string }[]}
  */
-function toursIn(docs) {
+export function toursIn(docs) {
   const fileName = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
   const arazzo = docs.filter((doc) => doc.type === 'arazzo');
   const runIn = new Set(arazzo.flatMap((doc) => (doc.content.sourceDescriptions ?? [])

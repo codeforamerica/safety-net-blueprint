@@ -24,16 +24,17 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync
 import { tmpdir } from 'os';
 import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { dirname, join, resolve, relative, basename, sep } from 'path';
+import { dirname, join, resolve, relative, basename } from 'path';
 import yaml from 'js-yaml';
 import $RefParser from '@apidevtools/json-schema-ref-parser';
 import { contractFileMap } from '../contract-files.js';
+import { scriptFlags } from '../lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const PROJECT_ROOT = resolve(__dirname, '../../..');
-const RESOLVE_SCRIPT = resolve(__dirname, '../../../blueprint-cli/scripts/resolve.js');
+const BUILD_SCRIPT = resolve(__dirname, '../../../blueprint-cli/scripts/build.js');
 
 // ─── Schema helpers ───────────────────────────────────────────────────────────
 
@@ -193,7 +194,7 @@ function emitField(schema, path, entries, visited) {
   }
 
   // x-relationship fields are FK references. Treat as leaf regardless of whether
-  // the resolved spec has inlined the related object (e.g. via style: expand).
+  // the built spec has inlined the related object (e.g. via style: expand).
   // The field inventory describes schema structure, not resolution artifacts.
   if (schema['x-relationship']?.resource) {
     entries.set(path, buildLeaf(schema));
@@ -324,7 +325,7 @@ async function processSpec(specPath, outputPath, ctx = {}) {
   } = ctx;
 
   const specFilename = basename(specPath);
-  const resolvedSpecPath = resolve(specPath);
+  const absoluteSpecPath = resolve(specPath);
 
   let rawPaths = {};
   let spec = null;
@@ -336,27 +337,30 @@ async function processSpec(specPath, outputPath, ctx = {}) {
     // Specs are already resolved — use them directly. $RefParser resolves all
     // $refs (including cross-package refs like ../../../blueprint-core/...) from
     // the real filesystem via the original spec path as base URL.
-    baseUrl = resolvedSpecPath;
-    specContent = readFileSync(resolvedSpecPath, 'utf8');
+    baseUrl = absoluteSpecPath;
+    specContent = readFileSync(absoluteSpecPath, 'utf8');
   } else {
-    // No pre-resolved spec dir — run the resolve pipeline on CONTRACTS_DIR first.
+    // No pre-built spec dir — run the build pipeline on CONTRACTS_DIR first.
     // specDir is the full root so shared components/ and schemas/ are available.
     const specDir = _searchDirStat?.isFile() ? dirname(_searchDir) : _searchDir;
     tempDir = mkdtempSync(join(tmpdir(), 'field-inventory-'));
-    const resolvedSpecDir = join(tempDir, 'resolved');
-    const result = spawnSync(process.execPath, [RESOLVE_SCRIPT, `--spec=${specDir}`, `--out=${resolvedSpecDir}`], {
+    const builtSpecDir = join(tempDir, 'build');
+    const result = spawnSync(process.execPath, [BUILD_SCRIPT, `--spec=${specDir}`, `--out=${builtSpecDir}`], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    if (result.status !== 0) {
-      throw new Error(`resolve failed:\n${result.stderr || result.stdout}`);
+    const relSpecPath = relative(specDir, absoluteSpecPath);
+    const builtSpecFile = join(builtSpecDir, relSpecPath);
+    // The build writes its output even when validation finds errors in the
+    // set, and exits non-zero; the inventory needs only the built spec, so it
+    // fails only when there's none to read.
+    if (result.status !== 0 && !existsSync(builtSpecFile)) {
+      throw new Error(`The build failed:\n${result.stderr || result.stdout}`);
     }
-    const relSpecPath = relative(specDir, resolvedSpecPath);
-    const resolvedSpecFile = join(resolvedSpecDir, relSpecPath);
-    baseUrl = existsSync(resolvedSpecFile) ? resolvedSpecFile : resolvedSpecPath;
-    specContent = existsSync(resolvedSpecFile)
-      ? readFileSync(resolvedSpecFile, 'utf8')
-      : readFileSync(resolvedSpecPath, 'utf8');
+    baseUrl = existsSync(builtSpecFile) ? builtSpecFile : absoluteSpecPath;
+    specContent = existsSync(builtSpecFile)
+      ? readFileSync(builtSpecFile, 'utf8')
+      : readFileSync(absoluteSpecPath, 'utf8');
   }
 
   try {
@@ -585,19 +589,10 @@ export async function generate({ specDir, outDir, domain: domainFilter = null })
 // ─── CLI entry point ──────────────────────────────────────────────────────────
 
 if (process.argv[1] === __filename) {
-  const cliArgs = Object.fromEntries(
-    process.argv.slice(2)
-      .filter(a => a.startsWith('--'))
-      .map(a => {
-        const eq = a.indexOf('=');
-        return eq >= 0 ? [a.slice(2, eq), a.slice(eq + 1)] : [a.slice(2), true];
-      })
-  );
-  const { domain, spec: specArg, out: outArg } = cliArgs;
-  if (!specArg || !outArg) {
-    console.error('Usage: node generate-field-inventory.mjs --spec=<file-or-folder> --out=<file-or-folder> [--domain=<domain>]');
-    process.exit(1);
-  }
-  generate({ specDir: specArg, outDir: outArg, domain: domain || null })
+  const flags = scriptFlags('Usage: node generate-field-inventory.mjs --spec=<file-or-folder> --out=<file-or-folder> [--domain=<domain>]', {
+    options: { out: { type: 'string' }, domain: { type: 'string' } },
+    required: ['spec', 'out'],
+  });
+  generate({ specDir: flags.spec, outDir: flags.out, domain: flags.domain })
     .catch(err => { console.error(err.message); process.exit(1); });
 }

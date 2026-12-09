@@ -12,7 +12,7 @@ import { discover, load } from '@codeforamerica/blueprint-core';
 /**
  * The explorer's config, with the domains the contracts define.
  *
- * @param {string} contractsDir path to the resolved contracts.
+ * @param {string} contractsDir path to the built contracts.
  * @param {string} contentDir path to the content package root.
  * @returns {Object} config.yaml, with `domains` from the contracts
  */

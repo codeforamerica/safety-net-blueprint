@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * Postman Collection Generator
- * Generates a Postman collection from resolved OpenAPI specifications and examples.
+ * Generates a Postman collection from built OpenAPI specifications and examples.
  *
  * Usage:
  *   node scripts/generate-postman.js [--spec=<dir>] [--out=<file>]
  *   npm run postman
  *
  * Flags:
- *   --spec=<dir>   Directory containing resolved OpenAPI specs (default: resolved/)
+ *   --spec=<dir>   Directory containing built OpenAPI specs (default: resolved/)
  *   --out=<path>   Output file or directory (default: generated/postman-collection.json)
  *   -h, --help     Show this help message
  */
@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, realpathSync, statS
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve, basename } from 'path';
 import yaml from 'js-yaml';
+import { parseFlags } from './lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -41,27 +42,12 @@ let contracts = new Map();
 // =============================================================================
 
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const options = {
-    spec: null,
-    out: null,
-    help: false
-  };
-
-  for (const arg of args) {
-    if (arg === '--help' || arg === '-h') {
-      options.help = true;
-    } else if (arg.startsWith('--spec=')) {
-      options.spec = arg.split('=')[1];
-    } else if (arg.startsWith('--out=')) {
-      options.out = arg.split('=')[1];
-    } else {
-      console.error(`Error: Unknown argument: ${arg}`);
-      process.exit(1);
-    }
-  }
-
-  return options;
+  const flags = parseFlags({
+    spec: { type: 'string' },
+    out: { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
+  });
+  return { spec: flags.spec ?? null, out: flags.out ?? null, help: flags.help };
 }
 
 
@@ -79,13 +65,13 @@ async function generatePostmanCollection() {
     console.log(`
 Postman Collection Generator
 
-Generates a Postman collection from resolved OpenAPI specifications.
+Generates a Postman collection from built OpenAPI specifications.
 
 Usage:
   node scripts/generate-postman.js [--spec=<dir>] [--out=<file>]
 
 Flags:
-  --spec=<dir>   Directory containing resolved OpenAPI specs (default: resolved/)
+  --spec=<dir>   Directory containing built OpenAPI specs (default: resolved/)
   --out=<path>   Output file or directory (default: generated/postman-collection.json)
   -h, --help     Show this help message
 `);

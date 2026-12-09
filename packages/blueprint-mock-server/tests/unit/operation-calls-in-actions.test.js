@@ -13,9 +13,10 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discover, load, generate } from '@codeforamerica/blueprint-core';
 import { createMockServer } from '../../src/server.js';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const harness = resolve(packageRoot, '../blueprint-harness/generated/resolved');
+const harness = releaseDir;
 const APPLICATION = '11111111-1111-4111-8111-111111111111';
 
 /** The harness, with the Suggestion machine's actions replaced by `actions` when given. */

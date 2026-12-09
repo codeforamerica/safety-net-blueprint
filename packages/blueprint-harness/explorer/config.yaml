@@ -42,3 +42,25 @@ events:
     publisher: eligibility
     status: implemented
     subscribers: []
+
+# The environments the site switches between, as a developer portal does,
+# the first the default: each one's overlay (../environments/), routing and
+# sign-in. The site is made from the build, and the page releases it for the
+# one picked.
+environments:
+  # The sandbox: everything in the page, and nobody signs in. It differs from
+  # the build in nothing, so it has no overlay. Sessions under the whisper
+  # profile transcribe in it.
+  - name: Mock
+    routing: routing.yaml
+  # A stand-in for a deployment that requires signing in: the contracts
+  # require it (real.yaml), through the stand-in sign-in page in pages/.
+  # Sessions under fake-secured go to a fake service whose credentials need
+  # it.
+  - name: Real
+    overlays: [../environments/real.yaml]
+    routing: routing-production.yaml
+    sign_in:
+      client_id: blueprint-harness
+
+pages: pages

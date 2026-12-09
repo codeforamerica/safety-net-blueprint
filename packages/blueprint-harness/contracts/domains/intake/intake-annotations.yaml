@@ -69,7 +69,7 @@ schema:
     patterns: [external-ref-defs-oneof]
 
   # Named `application`, not `applicationId`: the relationship expands, and
-  # resolve renames the field when it does.
+  # the build renames the field when it does.
   applicationMember.application:
     patterns: [intra-domain-fk]
 

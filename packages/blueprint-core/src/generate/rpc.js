@@ -45,7 +45,7 @@ function buildRequestBody(requestSchema, defs = {}) {
     content: {
       'application/json': {
         // Deep-clone so rewriteLocalDefsRefs does not mutate the source
-        // state machine object (which would corrupt the resolved YAML output).
+        // state machine object (which would corrupt the built YAML output).
         schema: JSON.parse(JSON.stringify(requestSchema))
       }
     }

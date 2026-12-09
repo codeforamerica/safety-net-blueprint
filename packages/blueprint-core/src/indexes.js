@@ -168,23 +168,25 @@ export function buildCollectionPropertyIndex(collectionIndex, schemaIndex) {
 }
 
 /**
- * One OpenAPI document per domain, with the path needed to resolve its refs.
- *
- * Where a domain has several, the first wins — annotations name a resource,
- * not a file, so any document declaring the schema answers the question.
+ * Each domain's OpenAPI documents, with the path needed to resolve their refs.
+ * An annotation names a resource, not a file, so every one of the domain's
+ * documents is searched for the schema it names.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, { spec: object, filePath: string, relativePath: string|null }>}
+ * @returns {Map<string, Array<{ spec: object, filePath: string, relativePath: string|null }>>}
  */
 export function buildSpecsByDomain(docs) {
   const index = new Map();
 
   for (const doc of openapiDocs(docs)) {
     const domain = doc.content?.info?.['x-domain'];
-    if (!domain || index.has(domain)) continue;
+    if (!domain) continue;
+    // Every API of the domain: a domain can have several, such as
+    // communication's transcripts and transcription sessions.
     // relativePath, not a set root: refs now resolve by naming a document in
     // the set rather than by being inside a bounding directory.
-    index.set(domain, { spec: doc.content, filePath: doc.path, relativePath: doc.relativePath });
+    if (!index.has(domain)) index.set(domain, []);
+    index.get(domain).push({ spec: doc.content, filePath: doc.path, relativePath: doc.relativePath });
   }
 
   return index;

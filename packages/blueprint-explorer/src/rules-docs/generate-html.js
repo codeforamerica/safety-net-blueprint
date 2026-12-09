@@ -16,8 +16,8 @@
 
 import { writeFileSync } from 'fs';
 import { join, relative } from 'path';
-import { COLORS, FONT } from '../lib/theme.js';
-import { esc, titleCase, breadcrumb, apiReferenceLink, apiReferenceHref } from '../lib/html.js';
+import { COLORS } from '../lib/theme.js';
+import { esc, apiReferenceLink, apiReferenceHref } from '../lib/html.js';
 import { singleColumnPage } from '../lib/layout.js';
 import { PALETTE, MONOSPACE, box, rawSvgElement } from '../lib/diagram.js';
 

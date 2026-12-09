@@ -91,7 +91,7 @@ options:
 rules:
   - >-
     Declare it in {domain}-compositions.yaml, in the domain that owns the root
-    resource; resolve generates its endpoint and schemas.
+    resource; the build generates its endpoint and schemas.
   - >-
     Name it for what it holds, not for who reads it, so a second reader can use
     it.

@@ -1,5 +1,5 @@
 /**
- * The events each API sends, as an AsyncAPI document resolve writes beside it.
+ * The events each API sends, as an AsyncAPI document the build writes beside it.
  *
  * Nobody writes these. Every resource sends a created, updated and deleted
  * event for the writes its API declares, and every state machine declares the
@@ -300,7 +300,9 @@ export function buildEventCatalogs(positioned) {
       };
       const properties = { type: { type: 'string', const: type } };
       if (data) properties.data = data;
-      schemas[`${name}Event`] = asOpenApi({ allOf: [ENVELOPE, { type: 'object', properties }] });
+      // An event that declares its data always carries it, so a typed client
+      // can read it without checking it's there.
+      schemas[`${name}Event`] = asOpenApi({ allOf: [ENVELOPE, { type: 'object', required: data ? ['type', 'data'] : ['type'], properties }] });
       if (!timer) operations[`send${name}`] = operation('send', type, [name]);
     }
 

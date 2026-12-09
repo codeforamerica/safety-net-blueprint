@@ -1,6 +1,6 @@
 # The domain event log every contract set gets from the framework: the
 # events each domain emits, listed, fetched, streamed and published. A
-# contract set's own platform files sit beside this one; resolve copies it
+# contract set's own platform files sit beside this one; the build copies it
 # into every set under base/.
 #
 # The mock serves `streamEvents` as an SSE stream and `publishEvent` by firing
@@ -232,7 +232,7 @@ components:
       description: >
         Filter by CloudEvents type. Supports prefix matching with a
         trailing wildcard (e.g., `intake.*`). When states apply an
-        x-event-type-prefix overlay, the resolved prefix is prepended
+        x-event-type-prefix overlay, the prefix is prepended
         to all event types (e.g., `org.example.intake.*`).
       schema:
         type: string

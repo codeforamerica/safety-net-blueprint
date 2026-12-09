@@ -5,7 +5,7 @@
  * the mock should replace the FK value (e.g. memberId: uuid) with the related
  * object (e.g. member: { id, applicationId, roles, ... }) in GET responses.
  *
- * The resolver renames memberId → member in the resolved spec schema and
+ * The resolver renames memberId → member in the built spec schema and
  * preserves x-relationship: { fkField: memberId, style: expand } on the new
  * field so the mock can find the original DB field name at request time.
  *

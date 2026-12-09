@@ -8,6 +8,7 @@
     "regenerate": "node scripts/regenerate.js"
   },
   "files": [
+    "paths.js",
     "contracts/",
     "generated/",
     "explorer/"

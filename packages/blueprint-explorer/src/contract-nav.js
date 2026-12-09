@@ -13,8 +13,7 @@
  * node they point at, so nothing here reimplements a pointer walk.
  */
 
-import { readFileSync } from 'fs';
-import { resolve, dirname } from 'path';
+import { resolve } from 'path';
 import yaml from 'js-yaml';
 import { emittedTypes, stateMachineView } from './state-machine-docs/walk.js';
 

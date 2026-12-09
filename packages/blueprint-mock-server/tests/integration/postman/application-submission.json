@@ -44,6 +44,14 @@
     {
       "key": "incomeAId",
       "value": ""
+    },
+    {
+      "key": "determinationId",
+      "value": ""
+    },
+    {
+      "key": "snapDecisionAId",
+      "value": ""
     }
   ],
   "item": [
@@ -369,6 +377,72 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('income for member C created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stub the expedited screening adapter (member A)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"match\": {\"method\": \"POST\", \"url\": \"/evaluate/expedited-screening\"}}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mock/stubs/http",
+              "host": ["{{baseUrl}}"],
+              "path": ["mock", "stubs", "http"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Member A's SNAP Decision calls the eligibility adapter for expedited screening, which the mock answers only with an HTTP stub.",
+                  "pm.test('screening stub for member A registered', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stub the expedited screening adapter (member B)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"match\": {\"method\": \"POST\", \"url\": \"/evaluate/expedited-screening\"}}",
+              "options": {"raw": {"language": "json"}}
+            },
+            "url": {
+              "raw": "{{baseUrl}}/mock/stubs/http",
+              "host": ["{{baseUrl}}"],
+              "path": ["mock", "stubs", "http"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Member B's SNAP Decision calls the eligibility adapter for expedited screening, which the mock answers only with an HTTP stub.",
+                  "pm.test('screening stub for member B registered', () => {",
                   "  pm.response.to.have.status(201);",
                   "});"
                 ]
@@ -1044,32 +1118,24 @@
       "name": "AC 6 — Eligibility decision write-back",
       "item": [
         {
-          "name": "Inject eligibility.decision.completed (member A, snap, approved)",
+          "name": "Find the application's determination",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"specversion\": \"1.0\",\n  \"type\": \"eligibility.decision.completed\",\n  \"source\": \"/test\",\n  \"subject\": \"{{appId}}\",\n  \"data\": {\n    \"memberId\": \"{{memberAId}}\",\n    \"program\": \"snap\",\n    \"status\": \"approved\",\n    \"decidedAt\": \"2026-01-15T10:00:00Z\",\n    \"decisionId\": \"dec-snap-001\",\n    \"determinationId\": \"det-001\",\n    \"applicationId\": \"{{appId}}\"\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/platform/events",
+              "raw": "{{baseUrl}}/eligibility/determinations?applicationId={{appId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "platform",
-                "events"
+                "eligibility",
+                "determinations"
+              ],
+              "query": [
+                {
+                  "key": "applicationId",
+                  "value": "{{appId}}"
+                }
               ]
             }
           },
@@ -1079,7 +1145,106 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('event accepted', () => pm.response.to.have.status(201));"
+                  "pm.test('submission created a determination', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const { items } = pm.response.json();",
+                  "  pm.expect(items.length).to.eql(1);",
+                  "  pm.collectionVariables.set('determinationId', items[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Find member A's SNAP decision",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/determinations/{{determinationId}}/decisions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eligibility",
+                "determinations",
+                "{{determinationId}}",
+                "decisions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('member A has a pending SNAP decision', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const memberAId = pm.collectionVariables.get('memberAId');",
+                  "  const decision = pm.response.json().items.find(d => d.memberId === memberAId && d.program === 'snap');",
+                  "  pm.expect(decision).to.exist;",
+                  "  pm.expect(decision.status).to.eql('pending');",
+                  "  pm.collectionVariables.set('snapDecisionAId', decision.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Approve member A's SNAP decision (emits eligibility.decision.completed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Caller-Id",
+                "value": "system-1"
+              },
+              {
+                "key": "X-Caller-Roles",
+                "value": "system"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"path\": \"auto\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/eligibility/determinations/{{determinationId}}/decisions/{{snapDecisionAId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eligibility",
+                "determinations",
+                "{{determinationId}}",
+                "decisions",
+                "{{snapDecisionAId}}",
+                "approve"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('decision approved', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('approved');",
+                  "});"
                 ]
               }
             }

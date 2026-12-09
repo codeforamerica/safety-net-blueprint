@@ -133,7 +133,7 @@ Field metadata describes context-dependent information about fields — annotati
 
 3. **Annotation consumption** — Consumers iterate over whatever annotation types exist and render them — they don't need to know what any specific annotation type means. Adding a new annotation type is a metadata change, not a code change.
 
-The adapter's role is to serve field metadata to consumers (possibly after resolving state overlays) and to use parts of it for server-side logic (e.g., determining which records to create on submission). See [Extensibility and customization](#extensibility-and-customization) for how annotation types scale.
+The adapter's role is to serve field metadata to consumers (possibly after applying state overlays) and to use parts of it for server-side logic (e.g., determining which records to create on submission). See [Extensibility and customization](#extensibility-and-customization) for how annotation types scale.
 
 #### Standards alignment
 

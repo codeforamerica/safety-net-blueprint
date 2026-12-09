@@ -1,0 +1,470 @@
+openapi: 3.1.0
+info:
+  title: Transcription sessions
+  version: 0.1.0
+  x-domain: communication
+  x-capability: transcripts
+  x-status: alpha
+  x-visibility: internal
+  description: |
+    The transcription software's connection to its transcription service,
+    for one conversation in one app.
+servers:
+  - url: https://api.example.com/communication
+    description: Production server
+  - url: http://localhost:1080/communication
+    description: Local development server
+tags:
+  - name: Transcription sessions
+    description: The transcription software's connection to its transcription service.
+paths:
+  /transcription-sessions:
+    get:
+      summary: List transcription sessions
+      description: |
+        Retrieve a paginated list of sessions. Filter by `status` to find the
+        ones still running, or by `transcriptId` to find a transcript's.
+      operationId: listTranscriptionSessions
+      tags:
+        - Transcription sessions
+      x-sortable:
+        fields:
+          - createdAt
+        default: "-createdAt"
+        tieBreaker: id
+      parameters:
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
+      responses:
+        "200":
+          description: A paginated collection of sessions.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionSessionList"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+    post:
+      summary: Start a transcription session
+      description: |
+        Start keeping track of the software's connection, for a transcript.
+        Name an existing transcript with `transcriptId` to carry on after a
+        session failed; otherwise give what a new transcript is started with
+        — `profileId`, `client` and `startedAt`, and `model` unless the
+        profile's service is `none` — and it's started when the session
+        starts. The session begins in `created`.
+      operationId: createTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranscriptionSessionCreate"
+            example:
+              profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
+              model: whisper-tiny.en
+              client: interview-assistant/0.1.0
+              startedAt: "2026-01-15T14:00:00Z"
+      responses:
+        "201":
+          description: Session started.
+          headers:
+            Location:
+              description: URL of the new session.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionSession"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "409":
+          $ref: ../../components/responses.yaml#/Conflict
+          description: |
+            The session is refused: it names a transcript that doesn't exist,
+            or gives neither a transcript nor what to start one with.
+        "422":
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+  /transcription-sessions/{transcriptionSessionId}:
+    parameters:
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
+    get:
+      summary: Get a transcription session
+      description: Retrieve a session by identifier.
+      operationId: getTranscriptionSession
+      tags:
+        - Transcription sessions
+      responses:
+        "200":
+          description: Session retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionSession"
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+  /transcription-sessions/{transcriptionSessionId}/start:
+    parameters:
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
+    post:
+      summary: Start
+      description: |-
+        Start streaming. A new transcript is started, unless the session names one to carry on.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: startTranscriptionSession
+      tags:
+        - Transcription sessions
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionSession"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "403":
+          $ref: ../../components/responses.yaml#/Forbidden
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/responses.yaml#/Error
+        "422":
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: start
+  /transcription-sessions/{transcriptionSessionId}/pause:
+    parameters:
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
+    post:
+      summary: Pause
+      description: |-
+        Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: pauseTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtRequest"
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionSession"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "403":
+          $ref: ../../components/responses.yaml#/Forbidden
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/responses.yaml#/Error
+        "422":
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: pause
+  /transcription-sessions/{transcriptionSessionId}/resume:
+    parameters:
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
+    post:
+      summary: Resume
+      description: |-
+        Put the conversation back on the record, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: resumeTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtRequest"
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionSession"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "403":
+          $ref: ../../components/responses.yaml#/Forbidden
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/responses.yaml#/Error
+        "422":
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: resume
+  /transcription-sessions/{transcriptionSessionId}/stop:
+    parameters:
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
+    post:
+      summary: Stop
+      description: |-
+        Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: stopTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtRequest"
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionSession"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "403":
+          $ref: ../../components/responses.yaml#/Forbidden
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                $ref: ../../components/responses.yaml#/Error
+        "422":
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: stop
+components:
+  parameters:
+    TranscriptionSessionIdParam:
+      name: transcriptionSessionId
+      in: path
+      required: true
+      description: Unique identifier of the session.
+      schema:
+        type: string
+        format: uuid
+      example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
+  schemas:
+    TranscriptionSessionWritable:
+      type: object
+      description: |
+        Which transcript the session writes to: `transcriptId` for an existing
+        one, or what to start a new one with, which the session passes to
+        `createTranscript` when it starts.
+      properties:
+        transcriptId:
+          type: string
+          format: uuid
+          description: |
+            The transcript the session writes to. Given to carry on a
+            transcript, after a session failed or in a reopened tab; otherwise
+            set when the session starts a new one. To carry on after a reload,
+            the page keeps this id, in sessionStorage for example, and reads
+            the transcript with getTranscript: one still recording or paused
+            can be carried on. A tab opened again has no id kept, and finds
+            the transcript with listTranscripts, by its subject and status:
+            `q=subjectId:{id} status:recording,paused`. A transcript with no
+            subject can't be found that way.
+          x-relationship:
+            resource: Transcript
+            style: links-only
+        profileId:
+          type: string
+          format: uuid
+          description: The profile to start a new transcript under.
+          x-relationship:
+            resource: TranscriptionProfile
+            style: links-only
+        model:
+          type: string
+          description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+          example: scribe_v2
+        client:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+          description: The transcription software, as `name/version`, for a new transcript.
+          example: interview-assistant/0.1.0
+        startedAt:
+          type: string
+          format: date-time
+          description: When the conversation began, by the client's clock, for a new transcript.
+        subjectType:
+          $ref: ./communication-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectType
+        subjectId:
+          $ref: ./communication-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectId
+        links:
+          type: object
+          readOnly: true
+          description: Related resource links.
+          properties:
+            transcript:
+              type: string
+              format: uri-reference
+              description: Link to the related Transcript resource.
+            profile:
+              type: string
+              format: uri-reference
+              description: Link to the related TranscriptionProfile resource.
+    TranscriptionSessionList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - limit
+        - offset
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranscriptionSession"
+        total:
+          type: integer
+          minimum: 0
+          description: Total number of sessions available.
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Maximum number of sessions requested.
+        offset:
+          type: integer
+          minimum: 0
+          description: Number of items skipped before the current page.
+        hasNext:
+          type: boolean
+          description: Whether more sessions are available beyond this page.
+    TranscriptionSession:
+      description: A transcription session, including server-managed fields.
+      unevaluatedProperties: false
+      required:
+        - id
+        - status
+        - createdAt
+        - updatedAt
+      allOf:
+        - $ref: "#/components/schemas/TranscriptionSessionWritable"
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              readOnly: true
+              description: Unique identifier, given when the record was created or else generated by the server.
+            status:
+              type: string
+              readOnly: true
+              description: Where the connection is; see the session's state machine.
+              enum:
+                - created
+                - connecting
+                - connected
+                - disconnected
+                - paused
+                - stopping
+                - closed
+                - failed
+              x-enum-source:
+                source: states[].id
+                machine: TranscriptionSession
+            startedById:
+              type: string
+              readOnly: true
+              description: |
+                The id of the caller who last started or resumed the session,
+                set by start and resume. Its adapter runs for that caller, so
+                the session and the transcript accept the adapter's events
+                only when that caller published them (their `authid`).
+                Absent when the session was started with no caller identified.
+            createdAt:
+              type: string
+              format: date-time
+              readOnly: true
+              description: When the session was started.
+            updatedAt:
+              type: string
+              format: date-time
+              readOnly: true
+              description: When the session last changed.
+    TranscriptionSessionCreate:
+      unevaluatedProperties: false
+      allOf:
+        - $ref: "#/components/schemas/TranscriptionSessionWritable"
+        - $ref: ../../schemas/operations.yaml#/$defs/NewId
+        - type: object
+          description: |
+            Payload to start a session: `transcriptId`, or `profileId`,
+            `client` and `startedAt` for a new transcript. id, status,
+            createdAt and updatedAt are set by the server.
+    AtRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+      example:
+        at: "2026-01-15T14:30:00Z"
+      properties:
+        at:
+          type: string
+          format: date-time
+          description: When it happened, by the client's clock.

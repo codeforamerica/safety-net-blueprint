@@ -2,7 +2,7 @@
 /**
  * Blueprint Evaluate CLI
  *
- * Evaluates a compiled rules graph — one `blueprint-resolve` built from the
+ * Evaluates a compiled rules graph — one `blueprint-build` built from the
  * whole contract set — against inputs, or against each example a rules
  * examples file declares for its ruleset.
  *
@@ -32,35 +32,24 @@
  * ruleset that can't evaluate an example fails rather than passing quietly.
  *
  * Examples:
- *   blueprint-evaluate --spec=resolved/domains/intake/intake-interviewFlags-graph.yaml --input='{...}'
- *   blueprint-evaluate --spec=resolved/domains/intake/intake-interviewFlags-graph.yaml \
+ *   blueprint-evaluate --spec=build/domains/intake/intake-interviewFlags-graph.yaml --input='{...}'
+ *   blueprint-evaluate --spec=build/domains/intake/intake-interviewFlags-graph.yaml \
  *                      --examples=resolved/domains/intake/intake-rules-examples.yaml
  */
 
 import { resolve, basename } from 'path';
 import { load } from '@codeforamerica/blueprint-core';
 import { evaluate } from '@codeforamerica/blueprint-rules-engine';
+import { parseFlags } from './lib/flags.js';
 
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const options = { spec: null, input: null, examples: null, help: false };
-
-  for (const arg of args) {
-    if (arg === '--help' || arg === '-h') {
-      options.help = true;
-    } else if (arg.startsWith('--spec=')) {
-      options.spec = arg.slice('--spec='.length);
-    } else if (arg.startsWith('--input=')) {
-      options.input = arg.slice('--input='.length);
-    } else if (arg.startsWith('--examples=')) {
-      options.examples = arg.slice('--examples='.length);
-    } else {
-      console.error(`Error: Unknown argument: ${arg}`);
-      process.exit(1);
-    }
-  }
-
-  return options;
+  const flags = parseFlags({
+    spec: { type: 'string' },
+    input: { type: 'string' },
+    examples: { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
+  });
+  return { spec: flags.spec ?? null, input: flags.input ?? null, examples: flags.examples ?? null, help: flags.help };
 }
 
 function fail(message) {
@@ -130,7 +119,7 @@ function main() {
 
   const { type, content: graph } = read(options.spec);
   if (type === 'rules' || type === 'rules-examples') {
-    fail(`${options.spec} is a ${type} file, which can't be evaluated on its own. Run blueprint-resolve over the contracts and point --spec at the ruleset's compiled graph (*-graph.yaml)${type === 'rules-examples' ? ', with this file as --examples' : ''}.`);
+    fail(`${options.spec} is a ${type} file, which can't be evaluated on its own. Run blueprint-build over the contracts and point --spec at the ruleset's compiled graph (*-graph.yaml)${type === 'rules-examples' ? ', with this file as --examples' : ''}.`);
   }
   if (type !== 'graph') fail(`${options.spec} is not a compiled rules graph (*-graph.yaml)`);
 

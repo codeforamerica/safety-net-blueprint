@@ -60,8 +60,8 @@ A Postman collection is generated automatically during integration tests. To gen
 # Generate collection from base specs
 npm run postman:generate
 
-# Or generate from resolved specs (with overlay applied)
-npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+# Or generate from built specs (with overlay applied)
+npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 npm run postman:generate
 ```
 
@@ -85,4 +85,4 @@ See the [Testing Guide](../guides/testing.md) for detailed instructions on each.
 |----------|---------------|
 | [Testing Guide](../guides/testing.md) | Test levels, fixture data, fixture IDs, adding tests |
 | [Mock Server Guide](../guides/mock-server.md) | Starting the mock, available endpoints, RPC operations |
-| [Resolve Pipeline](../architecture/resolve-pipeline.md) | How overlays transform base specs into deployment artifacts |
+| [Build and Release](../architecture/build-and-release.md) | How overlays transform base specs into deployment artifacts |

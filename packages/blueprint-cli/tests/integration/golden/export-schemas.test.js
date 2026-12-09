@@ -1,17 +1,15 @@
 /**
  * Golden file tests for blueprint-export-schemas CLI.
  *
- * Runs the export-schemas script against the harness resolved specs and
+ * Runs the export-schemas script against the harness's Mock release and
  * compares every generated JSON Schema file against committed golden outputs
  * in the harness.
  *
- * Resolved inputs:  packages/blueprint-harness/generated/resolved/
+ * Inputs:         packages/blueprint-harness/generated/released/mock/
  * Golden outputs:   packages/blueprint-harness/generated/schemas/
  *
  * To regenerate golden outputs:
- *   node packages/blueprint-cli/scripts/export-schemas.js \
- *     --spec=packages/blueprint-harness/generated/resolved \
- *     --out=packages/blueprint-harness/generated/schemas
+ *   node packages/blueprint-harness/scripts/regenerate.js
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -22,11 +20,12 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { resolvedDir, schemasDir } from '../../paths.js';
+import { releaseDir, schemasDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../../scripts/export-schemas.js');
-const INPUTS = resolvedDir;
+// What runs the contracts takes a release: the harness build released for Mock.
+const INPUTS = releaseDir;
 const GOLDENS = schemasDir;
 const projectRoot = join(__dirname, '../../..');
 
@@ -58,7 +57,7 @@ describe('export-schemas golden', () => {
       const actual = readFileSync(join(outDir, file), 'utf8');
       const golden = readFileSync(join(GOLDENS, file), 'utf8');
       assert.strictEqual(actual, golden,
-        `${file} differs from golden — regenerate with export-schemas.js against generated/resolved/ and update generated/schemas/ if intentional`);
+        `${file} differs from golden — regenerate with export-schemas.js against generated/build/ and update generated/schemas/ if intentional`);
     });
   }
 });

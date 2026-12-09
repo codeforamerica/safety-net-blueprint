@@ -31,7 +31,7 @@ jobs:
         run: npm run validate
 
       - name: Validate all state specs
-        run: npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+        run: npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 ```
 
 ### GitLab CI
@@ -43,7 +43,7 @@ validate:
   script:
     - npm install
     - npm run validate
-    - npm run resolve -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+    - npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 ```
 
 ## Contract Testing Your Backend

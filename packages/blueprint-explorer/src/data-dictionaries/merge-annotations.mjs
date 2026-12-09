@@ -18,35 +18,20 @@
 
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { resolve, dirname, basename } from 'path';
+import { resolve, basename } from 'path';
 import yaml from 'js-yaml';
 import { load as loadDoc } from '@codeforamerica/blueprint-core';
 import { findSpecRelativePaths } from '../contract-nav.js';
+import { scriptFlags } from '../lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
-const rawArgs = process.argv.slice(2).filter(a => a.startsWith('--'));
-const cliArgs = {};
-for (const arg of rawArgs) {
-  const eq = arg.indexOf('=');
-  const key = eq >= 0 ? arg.slice(2, eq) : arg.slice(2);
-  const val = eq >= 0 ? arg.slice(eq + 1) : true;
-  if (key === 'annotations') {
-    if (!cliArgs.annotations) cliArgs.annotations = [];
-    cliArgs.annotations.push(val);
-  } else {
-    cliArgs[key] = val;
-  }
-}
-
-const { input: inputArg, spec: specArg, annotations: annotationArgs, out: outArg } = cliArgs;
-
-if (!inputArg) {
-  console.error('Usage: node merge-annotations.mjs --input=<file> [--spec=<file>] [--annotations=<file>]... [--out=<file>]');
-  process.exit(1);
-}
+const { input: inputArg, spec: specArg, annotations: annotationArgs, out: outArg } = scriptFlags(
+  'Usage: node merge-annotations.mjs --input=<file> [--spec=<file>] [--annotations=<file>]... [--out=<file>]',
+  { options: { input: { type: 'string' }, annotations: { type: 'string', multiple: true }, out: { type: 'string' } }, required: ['input'] },
+);
 
 // ─── Core ─────────────────────────────────────────────────────────────────────
 

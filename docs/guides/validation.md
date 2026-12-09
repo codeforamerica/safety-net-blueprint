@@ -3,8 +3,9 @@
 ## Quick Start
 
 ```bash
-npm run resolve               # Resolve base specs to packages/generated/contracts/
-npm run validate              # Validate resolved specs (all layers)
+npm run build               # Build base specs to packages/generated/build/
+npm run release:local       # Release the build to packages/generated/released/local/
+npm run validate              # Validate the release (all layers)
 npm run validate:lint         # Redocly lint only
 npm run validate:patterns     # API design patterns only
 ```
@@ -13,7 +14,7 @@ For a description of all validation layers and the tools used, see [Contracts Bu
 
 ## How Validation Works
 
-Validation runs against the **resolved** output in `packages/generated/contracts/`, not the raw source specs. Raw specs use `base://` URI references (e.g. `base://components/parameters.yaml#/LimitParam`) that point to `blueprint-core/base-contracts/` — these can't be resolved pre-resolve. Always run `npm run resolve` before validating.
+Validation runs against the **released** output in `packages/generated/released/local/`, not the raw source specs. Raw specs use `base://` URI references (e.g. `base://components/parameters.yaml#/LimitParam`) that point to `blueprint-core/base-contracts/` — these can't be resolved before the build. Always run `npm run build` and `npm run release:local` before validating.
 
 `npm run validate` runs four layers in sequence:
 
@@ -26,7 +27,7 @@ Validation runs against the **resolved** output in `packages/generated/contracts
      through the schema registry rather than by path
    - `x-relationship.resource` names a schema in the set. A value that resolves
      to nothing leaves the relationship inert — no transform is applied and the
-     field stays a bare scalar — so this is an error rather than the resolve-time
+     field stays a bare scalar — so this is an error rather than the build-time
      warning it used to be
    - a writable field named `…Id` that holds a uuid declares `x-relationship`.
      Without it, nothing can follow the link or check the record it names
@@ -39,10 +40,11 @@ Validation runs against the **resolved** output in `packages/generated/contracts
 
 ## State-Specific Validation
 
-When working with state overlays, resolve the overlay first and validate the resolved output:
+When working with state overlays, build with the overlay first, release the build, and validate the release:
 
 ```bash
-npm run resolve -- --spec=packages/safety-net-contracts --overlay=path/to/state/overlay --out=packages/generated/contracts
+npm run build -- --overlay=path/to/state/overlay
+npm run release:local
 npm run validate
 ```
 
@@ -142,13 +144,13 @@ State machine validation runs as part of `npm run validate`. It performs:
 - `$params.field` references in procedures match declared `parameters:`
 - Actor role values are valid `RoleType` enum values
 
-**Cross-artifact checks** (run after `npm run resolve`):
-- Machine `object:` names exist in the resolved spec
+**Cross-artifact checks** (run after `npm run build`):
+- Machine `object:` names exist in the built spec
 - Context `from:` paths resolve to known API endpoints
 - `$variable.field` references in all string values exist on the bound schema
 - String literals in CEL enum comparisons are valid values for the field
 - `set: {field:}` steps target fields that exist on the machine object schema
-- `call: {METHOD: path}` paths exist in the resolved spec
+- `call: {METHOD: path}` paths exist in the built spec
 
 ### Composition Validation
 

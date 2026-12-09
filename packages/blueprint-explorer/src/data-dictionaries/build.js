@@ -16,11 +16,12 @@ import { loadAnnotations } from '../annotations.js';
 import { contractFileMap } from '../contract-files.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
-import { esc as h, titleCase, breadcrumb, headerMetaSubtitle, HEADER_CODE_STYLE, annotationChips } from '../lib/html.js';
+import { esc as h, titleCase, headerMetaSubtitle, annotationChips } from '../lib/html.js';
 import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
-import { resolvedSourcePairs } from '../lib/paths.js';
+import { specSourcePairs, specDirOption } from '../lib/paths.js';
 import { loadConfig } from '../lib/config.js';
 import { generate as generateFieldInventory } from './generate-field-inventory.mjs';
+import { scriptFlags } from '../lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, '../../..');
@@ -29,9 +30,10 @@ const PROJECT_ROOT = resolve(__dirname, '../../..');
 const SOURCE_SUFFIXES = ['openapi', 'annotations'];
 
 /**
- * @param {{ contentDir: string, resolvedDir: string }} opts
+ * @param {{ contentDir: string, specDir: string }} opts
  */
-export async function build({ contentDir, resolvedDir }) {
+export async function build({ contentDir, specDir, resolvedDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
 const outputDir = resolve(contentDir, 'data-dictionaries');
 const hubHref = relative(outputDir, join(contentDir, 'index.html'));
 const { name: projectName, repo } = loadConfig(contentDir);
@@ -42,8 +44,8 @@ readdirSync(outputDir)
   .filter(f => f.endsWith('-field-inventory.yaml'))
   .forEach(f => rmSync(resolve(outputDir, f)));
 
-// Generate field inventories from resolved OpenAPI specs.
-await generateFieldInventory({ specDir: resolvedDir, outDir: outputDir });
+// Generate field inventories from built OpenAPI specs.
+await generateFieldInventory({ specDir: specDir, outDir: outputDir });
 
 // Clean stale HTML pages.
 readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outputDir, f)));
@@ -399,7 +401,7 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
     return `<a href="#${h(id)}" class="nav-link">${h(s.name)} <span class="nav-count">${s.fields.length}</span></a>`;
   }).join('');
 
-  const metaSubtitle = headerMetaSubtitle(domain, resolvedSourcePairs(domain, resolvedDir, { include: SOURCE_SUFFIXES }, repo));
+  const metaSubtitle = headerMetaSubtitle(domain, specSourcePairs(domain, specDir, { include: SOURCE_SUFFIXES }, repo));
 
   const mainHtml = sections.map(s => {
     const id = `sec-${s.name}`;
@@ -452,7 +454,7 @@ function main() {
     return;
   }
 
-  const fileMap = contractFileMap(resolvedDir);
+  const fileMap = contractFileMap(specDir);
 
   // Index openapi files by x-domain for version lookup
   const openApiByDomain = new Map();
@@ -505,14 +507,6 @@ main();
 
 // CLI entry point
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const contentArg  = process.argv.find(a => a.startsWith('--content='));
-  const resolvedArg = process.argv.find(a => a.startsWith('--resolved='));
-  if (!contentArg) {
-    console.error('Usage: node build.js --content=<path> [--resolved=<path>]');
-    process.exit(1);
-  }
-  build({
-    contentDir:  resolve(process.cwd(), contentArg.slice('--content='.length)),
-    resolvedDir: resolvedArg ? resolve(process.cwd(), resolvedArg.slice('--resolved='.length)) : null,
-  }).catch(e => { console.error(e); process.exit(1); });
+  const flags = scriptFlags('Usage: node build.js --content=<path> [--spec=<path>]', { required: ['content'] });
+  build({ contentDir: flags.content, specDir: flags.spec }).catch(e => { console.error(e); process.exit(1); });
 }

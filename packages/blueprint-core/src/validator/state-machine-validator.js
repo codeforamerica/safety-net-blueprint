@@ -2,8 +2,8 @@
  * State Machine Cross-Artifact Validator
  *
  * Exports pure functions for validating state machine YAML documents:
- *   validateWithinFile   — within-file consistency (no resolved specs needed)
- *   validateCrossArtifact — field refs, enum values, endpoints (needs resolved specs)
+ *   validateWithinFile   — within-file consistency (no built specs needed)
+ *   validateCrossArtifact — field refs, enum values, endpoints (needs built specs)
  *
  * Both return an array of { rule, message, path } error objects.
  */
@@ -13,7 +13,7 @@ import { everyStep } from '../steps.js';
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import yaml from 'js-yaml';
-import { resolveSchemaRefs, resolveRef, collectTopLevelProperties, getPropertyAtPath } from '../json-schema/index.js';
+import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
 import { snakeCase } from '../event-names.js';
 
 // Generic base roles. Domain packages (e.g. safety-net) pass their own validRoles
@@ -311,7 +311,7 @@ function readsObject(str) {
 }
 
 // =============================================================================
-// Within-file validation (no resolved specs needed)
+// Within-file validation (no built specs needed)
 // =============================================================================
 
 /**
@@ -575,7 +575,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
 }
 
 // =============================================================================
-// Cross-artifact validation (requires resolved specs)
+// Cross-artifact validation (requires built specs)
 // =============================================================================
 
 /**

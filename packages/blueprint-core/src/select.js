@@ -1,6 +1,6 @@
 /**
  * Part of a contract set, chosen by domain or capability, that stands on its
- * own: what `blueprint-resolve` writes when it's told to keep only some of a
+ * own: what `blueprint-build` writes when it's told to keep only some of a
  * set, so that everything built from the folder after it — the explorer, the
  * bundle, the mock, clients — covers only that part.
  *
@@ -56,7 +56,7 @@ import { apiPart, apiNames } from './select-api.js';
 
 /**
  * Where a canonical ref to the framework's base contracts points within a set
- * resolve builds, which places them under `base/` (blueprint-resolve). Ahead
+ * the build builds, which places them under `base/` (blueprint-build). Ahead
  * of the write, refs are still canonical, and the closure has to follow them.
  */
 const BASE_URI = 'https://blueprint.codeforamerica.org/base/';
@@ -267,7 +267,7 @@ export function choosable(docs) {
  *   Each adds to the others. A document is chosen when it declares one of the
  *   domains or capabilities; an API brings its documents and the parts of
  *   others about its resources (select-api.js). `schemaRefs` gives the refs a blueprint schema
- *   makes, by its file name (resolve.js reads them from core's schemas)
+ *   makes, by its file name (build.js reads them from core's schemas)
  * @returns {import('../types.js').Doc[]} The part, in the set's order, with
  *   left-out types mapped to External
  * @throws {Error} When a name is none the set declares, listing the ones it does

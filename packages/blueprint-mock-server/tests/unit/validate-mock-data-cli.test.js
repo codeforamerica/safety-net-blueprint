@@ -12,10 +12,11 @@ import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CLI = join(__dirname, '../../cli/validate-mock-data.js');
-const HARNESS = join(__dirname, '../../../blueprint-harness/generated/resolved');
+const HARNESS = releaseDir;
 
 test('a record pointing at a config-seeded resource is checked as served', () => {
   const { status, stdout, stderr } = spawnSync(process.execPath, [CLI, `--spec=${HARNESS}`], { encoding: 'utf8' });

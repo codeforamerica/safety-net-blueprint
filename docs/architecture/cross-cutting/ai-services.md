@@ -90,7 +90,7 @@ caseworker's.
 
 | Contract | What it declares | Candidate shape | Status |
 |---|---|---|---|
-| Sign-in | That callers sign in with OpenID Connect, using the authorization-code flow with PKCE, and which scopes they ask for | An `openIdConnect` or `oauth2` security scheme in the OpenAPI documents, with the issuer supplied per environment through an overlay or `${VAR}`; the rules in `docs/conventions/security.yaml` | To define |
+| Sign-in | That callers sign in with OpenID Connect, using the authorization-code flow with PKCE, and which scopes they ask for | An `openIdConnect` or `oauth2` security scheme in the OpenAPI documents, with the issuer supplied per environment in that environment's overlay; the rules in `docs/conventions/security.yaml` | To define |
 | Who may use AI services | The permission to open a provider session, and which roles hold it | A permission in the [identity-access](identity-access.md) model | To define |
 | AI actors | That an assistant acts *for* a person and an agent acts as itself, so events record which | An actor type in the identity-access model, alongside [event actor provenance](identity-access.md#event-actor-provenance) | To define |
 

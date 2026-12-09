@@ -21,7 +21,6 @@ The machine-readable catalog is in [`docs/conventions/`](../conventions/) under 
 | `x-data-classification` | Spec | `*-openapi.yaml` | Schema property (on fields holding regulated data) |
 | `x-derived` | Spec | `*-openapi.yaml` | Schema property (on computed fields) |
 | `x-domain` | Spec | `*-openapi.yaml` | `info` level or operation level |
-| `x-environments` | Spec | Any spec node | `paths`, operations, schemas, or any other node |
 | `x-enum-source` | Spec | `*-openapi.yaml` | Schema property (on string fields with contract-derived enum values) |
 | `x-relationship` | Spec + Config | `*-openapi.yaml`, `overlays/config.yaml` | Schema property (FK fields) or operation level (generated endpoints); or `config:` for default style |
 | `x-sortable` | Spec | `*-openapi.yaml` | List operation level |
@@ -45,7 +44,7 @@ config:
     - transcripts
 ```
 
-A name no framework file declares stops resolve, listing the ones they do. A reference into a capability the set has not listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
+A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set has not listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
 
 ---
 
@@ -151,21 +150,7 @@ A contract set's domains are the ones its OpenAPI, AsyncAPI and rules documents 
 
 ## x-environments
 
-**File type:** Any spec node — `paths`, operations, schemas, or any other YAML node.
-
-Tags a spec section so the resolve pipeline includes it only in specific environments. When resolving with `--env-target=<name>`, nodes whose `x-environments` list does not include the target environment are removed. The `x-environments` key is stripped from nodes that are kept.
-
-```yaml
-paths:
-  /debug/health:
-    x-environments: [development, staging]
-    get:
-      summary: Health check (non-production only)
-```
-
-Without `--env`, all sections are included as-is regardless of `x-environments` annotations.
-
-See [Resolve Pipeline Architecture](resolve-pipeline.md#7-environment-filtering) for how this is applied during the pipeline.
+**Removed.** It kept a node only in the environments it listed. What differs in one environment is now released for it: a value as a `${VAR}` its env file fills in, and how callers sign in in its overlay — see [Release](build-and-release.md#7-release). Validation warns where `x-environments` remains, and the node is kept in every environment.
 
 ---
 
@@ -179,7 +164,7 @@ See [Resolve Pipeline Architecture](resolve-pipeline.md#7-environment-filtering)
 
 **File type:** `*-openapi.yaml` and JSON Schema files — on a string schema property, or on a named string schema such as `$defs.Domain`, whose valid values come from another contract artifact.
 
-Declares that a field's enum values are derived from another contract (state machine, SLA types, a registry, the set's domains) rather than hardcoded in the spec. The resolve pipeline injects the actual enum values at build time, keeping the spec in sync without duplication. The annotation is stripped from the resolved output and replaced with a concrete `enum:` array.
+Declares that a field's enum values are derived from another contract (state machine, SLA types, a registry, the set's domains) rather than hardcoded in the spec. The build pipeline injects the actual enum values at build time, keeping the spec in sync without duplication. The annotation is stripped from the build and replaced with a concrete `enum:` array.
 
 **String form** — for single-machine state files or SLA types:
 
@@ -245,7 +230,7 @@ Domain:
 | `source` | Yes | Collection expression — same syntax as the string form: `states[].id` or `slaTypes[].id` |
 | `machine` | No | Object name of the machine to scope to (matches `machines[].object` in the state machine file). When omitted, all states across all machines are pooled. |
 
-**Why this matters for enum drift:** without `x-enum-source`, state IDs must be duplicated in both the state machine and the OpenAPI `enum:` list. When a state is renamed or added via overlay, the OpenAPI enum silently goes stale — the mismatch only surfaces at runtime. `x-enum-source` eliminates the duplication: the state machine is the single source of truth and the resolved OpenAPI spec stays in sync automatically. See [Cross-Artifact Impact of Field Renames](../guides/overlay-guide.md#cross-artifact-impact-of-field-renames).
+**Why this matters for enum drift:** without `x-enum-source`, state IDs must be duplicated in both the state machine and the OpenAPI `enum:` list. When a state is renamed or added via overlay, the OpenAPI enum silently goes stale — the mismatch only surfaces at runtime. `x-enum-source` eliminates the duplication: the state machine is the single source of truth and the built OpenAPI spec stays in sync automatically. See [Cross-Artifact Impact of Field Renames](../guides/overlay-guide.md#cross-artifact-impact-of-field-renames).
 
 ---
 
@@ -256,9 +241,9 @@ Domain:
 Declares a relationship between a spec element and another contract artifact. Used in two contexts:
 
 - **FK fields** (`type: fk`, the default): annotates a UUID foreign-key field to identify the related resource. Recommended on all fields that end in `Id` and have `format: uuid`.
-- **Generated operations** (`type: state-machine-action | ruleset | composition`): injected by the resolve pipeline to record which contract artifact produced the endpoint. Enables the explorer and other tooling to link endpoints back to their source artifacts bidirectionally. A generated operation documents its source artifact; servers serve it from that artifact — the mock serves a transition from its state machine, a ruleset from its rules document, a composition from its compositions document — never from the operation itself, so each route has one source.
+- **Generated operations** (`type: state-machine-action | ruleset | composition`): injected by the build pipeline to record which contract artifact produced the endpoint. Enables the explorer and other tooling to link endpoints back to their source artifacts bidirectionally. A generated operation documents its source artifact; servers serve it from that artifact — the mock serves a transition from its state machine, a ruleset from its rules document, a composition from its compositions document — never from the operation itself, so each route has one source.
 
-- **APIs and operations answered outside the contracts** (`type: external`): something outside the contract set answers them, such as a state's adapter. At an OpenAPI or AsyncAPI document's root it makes the whole API answered outside the contracts, such as an adapter or the relay one streams to, which core's `doc.adapter` reports. An adapter's OpenAPI document is named `<domain>-adapter-openapi.yaml`, and validation warns when that name and the mark disagree. On a single operation it marks just that one, in an API that otherwise isn't. Servers built from the contracts don't answer it themselves: the mock answers it only with an HTTP stub, or sends it where routing says, and otherwise with 501. `blueprint-resolve --domain` or `--capability` writes it on every operation of an API kept only because a chosen API calls it, so its contract is there and its behavior isn't. It takes `type` and nothing else: the operation's API declares its domain in `info.x-domain`, and there is no artifact to name.
+- **APIs and operations answered outside the contracts** (`type: external`): something outside the contract set answers them, such as a state's adapter. At an OpenAPI or AsyncAPI document's root it makes the whole API answered outside the contracts, such as an adapter, which core's `doc.adapter` reports. An adapter's OpenAPI document is named `<domain>-adapter-openapi.yaml`, and validation warns when that name and the mark disagree. On a single operation it marks just that one, in an API that otherwise isn't. Servers built from the contracts don't answer it themselves: the mock answers it only with an HTTP stub, or sends it where routing says, and otherwise with 501. `blueprint-build --domain` or `--capability` writes it on every operation of an API kept only because a chosen API calls it, so its contract is there and its behavior isn't. It takes `type` and nothing else: the operation's API declares its domain in `info.x-domain`, and there is no artifact to name.
 
 ```yaml
 # An adapter's document: every operation is external

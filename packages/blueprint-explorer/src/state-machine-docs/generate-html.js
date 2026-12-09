@@ -9,32 +9,9 @@
 import { writeFileSync, mkdirSync } from 'fs';
 import path from 'path';
 import { COLORS } from '../lib/theme.js';
-import { esc, titleCase, breadcrumb, apiReferenceLink, apiEndpointSlug, actionAnchor, subscriptionAnchor, eventCatalogHref } from '../lib/html.js';
+import { esc, titleCase, apiReferenceLink, apiEndpointSlug, actionAnchor, subscriptionAnchor } from '../lib/html.js';
 import { singleColumnPage } from '../lib/layout.js';
-import { branchSteps, matchCases, forEachBody } from './walk.js';
-
-// Semantic state coloring
-function stateColor(stateId) {
-  const green  = ['approved', 'completed', 'satisfied', 'waived', 'active'];
-  const red    = ['denied', 'ineligible', 'cannot_verify', 'rejected'];
-  const yellow = ['pending', 'pending_approval', 'escalated', 'inconclusive',
-                  'awaiting_client', 'awaiting_verification', 'pending_review',
-                  'in_progress', 'under_review', 'submitted'];
-  const grey   = ['draft', 'closed', 'withdrawn', 'cancelled'];
-
-  if (green.some(s => stateId.includes(s)))  return { bg: COLORS.lightGreen,  text: COLORS.deepGreen,  border: '#b2e8e2' };
-  if (red.some(s => stateId.includes(s)))    return { bg: COLORS.lightRed,    text: COLORS.richRed,    border: '#f0b0b5' };
-  if (yellow.some(s => stateId.includes(s))) return { bg: COLORS.lightYellow, text: '#8a5a00',         border: '#ffd280' };
-  if (grey.some(s => stateId.includes(s)))   return { bg: COLORS.sandMid,     text: '#5a5050',         border: COLORS.sandDark };
-  return { bg: COLORS.paleBlue, text: COLORS.midBlue, border: COLORS.lightBlue };
-}
-
-function stateBadge(stateId) {
-  const c = stateColor(stateId);
-  return `<span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;` +
-    `padding:2px 8px;border-radius:100px;border:1px solid ${c.border};` +
-    `background:${c.bg};color:${c.text};">${stateId}</span>`;
-}
+import { stateColor, stateBadge, transitionHtml, eventChip, stepsHtml } from './steps-html.js';
 
 // ── Shared HTML shell ─────────────────────────────────────────────────────────
 
@@ -81,122 +58,25 @@ function stripRpcPrefix(desc) {
   return desc.replace(/^(POST|GET|PATCH|PUT|DELETE)\s+\S+\s+[—\-–]+\s*/i, '').trim();
 }
 
-function stripEmitPrefix(desc) {
-  if (!desc) return null;
-  return desc.replace(/^Emit\s+[a-z_]+(?:\.[a-z_]+)*\s*[—\-–]+\s*/i, '').trim();
-}
-
 function humanActors(actors) {
   if (!actors.length) return null;
   if (actors.length === 1 && actors[0] === 'system') return 'System';
   return actors.map(a => titleCase(a)).join(', ');
 }
 
-function humanizeCondition(expr) {
-  expr = String(expr).trim();
-  if (expr.includes(' && ')) return expr.split(' && ').map(humanizeCondition).join(' and ');
-  let m = expr.match(/^\$this\.data\.(\w+)$/);
-  if (m) return m[1];
-  m = expr.match(/^\$\w+\.(\w+)\s*==\s*null$/);
-  if (m) return `${m[1]} is not set`;
-  m = expr.match(/^\$\w+\.(\w+)\s*!=\s*null$/);
-  if (m) return `${m[1]} is set`;
-  m = expr.match(/^\$\w+\.(\w+)\s*==\s*"([^"]+)"$/);
-  if (m) return `${m[1]} is "${m[2]}"`;
-  if (expr.includes('.fields.exists(')) {
-    const fields = [...expr.matchAll(/f\s*==\s*"([^"]+)"/g)].map(x => x[1]);
-    if (fields.length) return fields.join(' or ') + ' was updated';
-  }
-  return expr.replace(/ == /g, ' is ').replace(/ != /g, ' is not ');
-}
-
 function allProcedures(machine, sm) {
   return [...(machine.procedures || []), ...(sm.procedures || [])];
 }
 
-/**
- * A call step without a description, said as what it does: the endpoint or
- * operation it calls and the fields it sends.
- * `{ POST: 'intake/applications/$object.id/entries', requestBody: { payload: { kind, startedAt } } }`
- * → Call `POST intake/applications/$object.id/entries` with kind, startedAt.
- */
-function describeCall(request) {
-  if (!request || typeof request !== 'object') return '';
-  const body = request.requestBody?.payload ?? request.requestBody;
-  const fields = body && typeof body === 'object' ? Object.keys(body) : [];
-  return `Call ${callLink(request)}${fields.length ? ` with ${fields.map(esc).join(', ')}` : ''}`;
-}
-
-/** The endpoint a call step calls, linked to it in the API reference when the set declares it. */
-let targetOf = () => null;
-function callLink(request) {
-  const target = targetOf(request);
-  if (target) return `<a href="${esc(target.href)}"><code style="color:${COLORS.midBlue};">${esc(target.label)}</code></a>`;
-  const method = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].find((m) => request?.[m]);
-  return `<code>${esc(method ? `${method} ${request[method]}` : request?.operationId ?? String(request ?? ''))}</code>`;
-}
-
 // ── Step list renderer (HTML) ─────────────────────────────────────────────────
 
-/** An event type, linked to its entry in the event catalog. */
-const eventChip = (type) => `<a href="${eventCatalogHref(type)}" style="font-family:monospace;font-size:12px;background:${COLORS.sandMid};padding:1px 5px;border-radius:3px;border:1px solid ${COLORS.sandDark};color:${COLORS.midBlue};text-decoration:none;">${esc(type).replaceAll('.', '.<wbr>')}</a>`;
-
-function renderStepsHtml(steps, sm, machine, eventIndex, allStateMachines) {
-  if (!steps?.length) return '';
-  const items = collectStepHtml(steps, sm, machine, eventIndex, allStateMachines);
-  return `<ul style="margin:4px 0 0 16px;font-size:12px;color:${COLORS.textLight};">${items}</ul>`;
+/** An action's or subscription's steps, with the endpoints its calls name linked. */
+function renderStepsHtml(steps, sm, machine) {
+  return stepsHtml(steps, { procedures: allProcedures(machine, sm), callTarget: targetOf });
 }
 
-function collectStepHtml(steps, sm, machine, eventIndex, allStateMachines) {
-  const recurse = (inner) => collectStepHtml(inner, sm, machine, eventIndex, allStateMachines);
-
-  return (steps || []).map(step => {
-    const raw = step.description?.trim().replace(/\n\s*/g, ' ') || '';
-
-    switch (step.kind) {
-      case 'set':
-        return `<li>${raw ? `${raw} ` : ''}<code>sets ${step.field}</code></li>`;
-
-      case 'emit': {
-        const desc = stripEmitPrefix(raw) || raw;
-        return `<li>Emit ${eventChip(step.type)}${desc ? ` — ${desc}` : ''}</li>`;
-      }
-
-      case 'call': {
-        if (step.procedure) {
-          const proc = allProcedures(machine, sm).find(p => p.id === step.procedure);
-          return `<li>${proc?.description?.trim().replace(/\n\s*/g, ' ') || step.procedure}</li>`;
-        }
-        // What the call is for, then the call itself.
-        const said = raw || step.request?.description?.trim().replace(/\n\s*/g, ' ');
-        return `<li>${said ? `${said} ${callLink(step.request)}` : describeCall(step.request)}</li>`;
-      }
-
-      case 'if': {
-        const thenHtml = recurse(branchSteps(step, 'then'));
-        const otherwise = branchSteps(step, 'else');
-        const elseHtml = otherwise.length ? recurse(otherwise) : '';
-        return `<li>If <code>${humanizeCondition(step.condition)}</code>:<ul style="margin:2px 0 0 14px;">${thenHtml}</ul>` +
-          (elseHtml ? `<br>Else:<ul style="margin:2px 0 0 14px;">${elseHtml}</ul>` : '') + '</li>';
-      }
-
-      case 'match': {
-        const branches = matchCases(step).map(([value, caseSteps]) =>
-          `<li>When <code>${value}</code>:<ul style="margin:2px 0 0 14px;">${recurse(caseSteps)}</ul></li>`
-        ).join('');
-        return `<li>Match on <code>${humanizeCondition(step.on)}</code>:<ul style="margin:2px 0 0 14px;">${branches}</ul></li>`;
-      }
-
-      case 'forEach': {
-        const collection = step.in ? ` <code>${step.in}</code>` : '';
-        return `<li>For each${collection}:<ul style="margin:2px 0 0 14px;">${recurse(forEachBody(step))}</ul></li>`;
-      }
-
-      default:
-        return '';
-    }
-  }).join('');
-}
+/** The endpoint a call step calls, in the API reference, when the set declares it. */
+let targetOf = () => null;
 
 // ── Overview page ─────────────────────────────────────────────────────────────
 
@@ -298,11 +178,7 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
       const rows = machine.actions.map(op => {
         const desc = op.description ? stripRpcPrefix(op.description) || op.description : '';
         const actors = humanActors(getActors(op.guards));
-        const froms = Array.isArray(op.transition?.from) ? op.transition.from
-          : op.transition?.from ? [op.transition.from] : [];
-        const transition = op.transition?.to
-          ? `<span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;">${froms.length ? froms.map(f => stateBadge(f)).join('<span style="color:#aaa;font-size:10px;">or</span>') + '<span style="color:#aaa;padding:0 2px;">→</span>' : ''}${stateBadge(op.transition.to)}</span>`
-          : op.transition ? '<span style="color:#999;font-size:11px;">no state change</span>' : '';
+        const transition = transitionHtml(op.transition);
         const steps = renderStepsHtml(op.steps, sm, machine, eventIndex, allStateMachines);
         let apiLinkHtml = '';
         const endpointInfo = endpointIndex?.get(`state-machine-action:${sm.domain}:${machine.object}:${op.id}`);

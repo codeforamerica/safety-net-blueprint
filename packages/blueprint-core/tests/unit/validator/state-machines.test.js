@@ -1001,7 +1001,7 @@ describe('smoke tests — real state machine files', () => {
 // ---------------------------------------------------------------------------
 
 describe('scenario: field rename — overlay renames programsAppliedFor → programs', () => {
-  // Resolved spec after the rename: Application no longer has programsAppliedFor
+  // Built spec after the rename: Application no longer has programsAppliedFor
   const spec = {
     info: { 'x-domain': 'intake' },
     components: {
@@ -1049,7 +1049,7 @@ describe('scenario: field rename — overlay renames programsAppliedFor → prog
 });
 
 describe('scenario: enum value rename — overlay changes "snap" → "calfresh"', () => {
-  // Resolved spec after the rename: programsAppliedFor enum no longer includes "snap"
+  // Built spec after the rename: programsAppliedFor enum no longer includes "snap"
   const spec = {
     info: { 'x-domain': 'intake' },
     components: {
@@ -1099,7 +1099,7 @@ describe('scenario: enum value rename — overlay changes "snap" → "calfresh"'
 });
 
 describe('scenario: endpoint rename — overlay renames intake/applications → intake/intake-submissions', () => {
-  // Resolved spec: endpoint path has changed; old path is gone
+  // Built spec: endpoint path has changed; old path is gone
   const schemaIndex = makeSchemaIndex();
   const updatedEndpointIndex = new Map([
     ['intake/intake-submissions', 'Application'],  // new path
@@ -1135,7 +1135,7 @@ describe('scenario: endpoint rename — overlay renames intake/applications → 
 });
 
 describe('scenario: object rename — overlay renames Application schema → IntakeForm', () => {
-  // Resolved spec: Application schema is gone, replaced by IntakeForm
+  // Built spec: Application schema is gone, replaced by IntakeForm
   const spec = {
     info: { 'x-domain': 'intake' },
     components: {

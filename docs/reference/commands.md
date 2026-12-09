@@ -7,8 +7,8 @@ All available npm scripts in the Safety Net Blueprint toolkit.
 | Command | Description |
 |---------|-------------|
 | `npm start` | Start mock server |
-| `npm run validate` | Validate resolved specs (all layers) |
-| `npm run resolve` | Run the overlay resolve pipeline |
+| `npm run validate` | Validate built specs (all layers) |
+| `npm run build` | Run the overlay build pipeline |
 | `npm run mock:reset` | Reset database to example data |
 | `npm test` | Run all tests |
 | `npm run test:integration` | Run integration tests (includes Postman/newman) |
@@ -19,7 +19,7 @@ All available npm scripts in the Safety Net Blueprint toolkit.
 
 ### `npm run validate`
 
-Runs all validation layers against the resolved specs in `packages/generated/contracts/`:
+Runs all validation layers against the local release in `packages/generated/released/local/`:
 
 - OpenAPI 3.x compliance and example validation
 - Fragment `$ref` reference checks
@@ -30,11 +30,11 @@ Runs all validation layers against the resolved specs in `packages/generated/con
 npm run validate
 ```
 
-Validation runs against resolved output. Run `npm run resolve` first if `packages/generated/contracts/` is missing or stale.
+Validation runs against the release. Run `npm run build` and `npm run release:local` first if `packages/generated/released/local/` is missing or stale.
 
 ### `npm run validate:lint`
 
-Runs Spectral linting against the resolved specs:
+Runs Spectral linting against the built specs:
 
 - Naming conventions (paths, operation IDs, schemas)
 - HTTP method rules (POST → 201, DELETE → 204, GET → 404)
@@ -58,24 +58,24 @@ npm run validate:patterns
 
 ## Overlay Commands
 
-### `npm run resolve`
+### `npm run build`
 
-Runs the overlay pipeline against the base specs, producing resolved output in `packages/generated/contracts/`.
+Runs the overlay pipeline against the base specs, producing the build in `packages/generated/build/`. Release it with `npm run release:local`, which writes `packages/generated/released/local/`.
 
 ```bash
-npm run resolve
+npm run build
 ```
 
 Apply a state overlay:
 
 ```bash
-npm run resolve -- --spec=packages/safety-net-contracts --overlay=path/to/state/overlay --out=packages/generated/contracts
+npm run build -- --overlay=path/to/state/overlay
 ```
 
 See all flags:
 
 ```bash
-npm run resolve -- --help
+npm run build -- --help
 ```
 
 ## Generation Commands
@@ -90,7 +90,7 @@ npm run api:new -- --name "benefits" --resource "Benefit"
 
 ### `npm run clients:typescript`
 
-Generates TypeScript clients from the resolved specs into `packages/generated/clients/`.
+Generates TypeScript clients from the built specs into `packages/generated/clients/`.
 
 ```bash
 npm run clients:typescript
@@ -98,7 +98,7 @@ npm run clients:typescript
 
 ### `npm run postman:generate`
 
-Generates the Postman collection from the resolved specs into `packages/generated/postman/`.
+Generates the Postman collection from the built specs into `packages/generated/postman/`.
 
 ```bash
 npm run postman:generate
@@ -108,7 +108,7 @@ npm run postman:generate
 
 ### `npm start`
 
-Starts the mock server only.
+Starts the mock server on the local release (`npm run release:local`).
 
 ```bash
 npm start
@@ -118,7 +118,7 @@ Default: http://localhost:1080
 
 ### `npm run mock:start`
 
-Starts only the mock server.
+The same as `npm start`.
 
 ```bash
 npm run mock:start
@@ -181,7 +181,7 @@ Runs all checks in sequence — use before creating a PR:
 
 1. All tests (unit, functional, integration across all packages)
 2. Validate (all layers)
-3. Resolve pipeline
+3. Build pipeline
 4. Postman generation
 5. Integration tests (including Postman/Newman)
 
@@ -235,12 +235,12 @@ See [Rules Contracts](../architecture/rules-contracts.md) for the evaluation mod
 Common command combinations:
 
 ```bash
-# Resolve then validate
-npm run resolve && npm run validate
+# Build then validate
+npm run build && npm run validate
 
 # Reset and start
 npm run mock:reset && npm start
 
-# Full pipeline: resolve, generate clients, run all tests
-npm run resolve && npm run clients:typescript && npm test
+# Full pipeline: build, generate clients, run all tests
+npm run build && npm run clients:typescript && npm test
 ```

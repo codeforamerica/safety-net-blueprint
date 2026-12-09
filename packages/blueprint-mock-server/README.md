@@ -17,7 +17,7 @@ npm install @codeforamerica/blueprint-mock-server
 
 ## What It Does
 
-A mock API server that reads resolved OpenAPI specs and state machine definitions and stands up a fully functional API — no backend required. It runs on `node:http`, or as a `fetch` handler with no server at all, including in a browser. Frontend teams can develop and test against real API contracts from day one.
+A mock API server that reads built OpenAPI specs and state machine definitions and stands up a fully functional API — no backend required. It runs on `node:http`, or as a `fetch` handler with no server at all, including in a browser. Frontend teams can develop and test against real API contracts from day one.
 
 - **Auto-discovers specs** — generates all routes from `*-openapi.yaml` files at startup
 - **Database per domain** — each domain gets its own in-memory database with full CRUD support
@@ -37,7 +37,7 @@ See the [Mock Server guide](https://github.com/codeforamerica/safety-net-bluepri
 
 ```json
 "scripts": {
-  "mock": "blueprint-mock --spec=./resolved"
+  "mock": "blueprint-mock --spec=./build"
 }
 ```
 
@@ -45,11 +45,11 @@ See the [Mock Server guide](https://github.com/codeforamerica/safety-net-bluepri
 |---------|------|-------------|
 | `blueprint-mock` | 1080 | Mock API server |
 
-`--spec` takes a directory of resolved contracts, or a single `contracts.json`
+`--spec` takes a directory of built contracts, or a single `contracts.json`
 built by `blueprint-bundle-contracts`:
 
 ```bash
-blueprint-mock --spec=./resolved          # walk a directory
+blueprint-mock --spec=./build          # walk a directory
 blueprint-mock --spec=./contracts.json    # read one file
 ```
 
@@ -58,7 +58,7 @@ whatever is on disk now, and it is the same file a browser boots from.
 
 ## Seeding
 
-Place `*-mock-data.yaml` files alongside your resolved specs, or in the directory `--seed` names. The server loads them on startup and on `POST /mock/reseed`. `POST /mock/reset` empties every collection and clears the stubs, then puts back only the records the contracts' config files define.
+Place `*-mock-data.yaml` files alongside your built specs, or in the directory `--seed` names. The server loads them on startup and on `POST /mock/reseed`. `POST /mock/reset` empties every collection and clears the stubs, then puts back only the records the contracts' config files define.
 
 Each record's key is the name of the schema it's an example of, then `Example` and a number: `ApplicationExample1` is an `Application`. The schema decides which collection the record goes in.
 
@@ -80,8 +80,8 @@ With no files, collections start empty. The server doesn't make up records; `cli
 Resources are held in a store, chosen at startup.
 
 ```bash
-npm run mock:start -- --spec=<dir>                   # sqlite (default)
-npm run mock:start -- --spec=<dir> --store=memory    # in memory
+blueprint-mock --spec=<release>                   # sqlite (default)
+blueprint-mock --spec=<release> --store=memory    # in memory
 MOCK_STORE=memory npm test                           # for a test run
 ```
 
@@ -287,7 +287,7 @@ Stubs are checked against [`schemas/stubs-schema.json`](schemas/stubs-schema.jso
 ```js
 import { startMockServer, stopServer } from '@codeforamerica/blueprint-mock-server/server';
 
-await startMockServer(['./resolved'], './seed');
+await startMockServer(['./released/local'], './seed');
 // ... run tests ...
 await stopServer();
 ```

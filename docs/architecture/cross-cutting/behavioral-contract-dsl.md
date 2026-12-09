@@ -6,7 +6,7 @@ This document is the architecture reference for the behavioral contract DSL — 
 
 ## Overview
 
-The behavioral contract DSL defines the dynamic behavior layer of the blueprint — what domain objects do over their lifetime, who can act on them, and what happens in response to those actions. It is additive to the OpenAPI specs. The OpenAPI specs define the resource model: CRUD endpoints, schema shapes, and query parameters. The state machine declares lifecycle-specific transition endpoints on top of those resources — each transition becomes a `POST /{resource}/{id}/{transitionId}` endpoint that is merged into the OpenAPI spec at resolve time. Each machine attaches to the resource in its domain named for its `object` — the item path whose GET returns that schema — in whichever OpenAPI document declares it, so a domain's machines can govern resources in more than one document. (`apiSpec:`, which named a file, is deprecated and ignored.) Together they form a complete API contract: the OpenAPI spec describes the shape; the state machine describes who can do what, when, and what happens as a result.
+The behavioral contract DSL defines the dynamic behavior layer of the blueprint — what domain objects do over their lifetime, who can act on them, and what happens in response to those actions. It is additive to the OpenAPI specs. The OpenAPI specs define the resource model: CRUD endpoints, schema shapes, and query parameters. The state machine declares lifecycle-specific transition endpoints on top of those resources — each transition becomes a `POST /{resource}/{id}/{transitionId}` endpoint that is merged into the OpenAPI spec at build time. Each machine attaches to the resource in its domain named for its `object` — the item path whose GET returns that schema — in whichever OpenAPI document declares it, so a domain's machines can govern resources in more than one document. (`apiSpec:`, which named a file, is deprecated and ignored.) Together they form a complete API contract: the OpenAPI spec describes the shape; the state machine describes who can do what, when, and what happens as a result.
 
 The DSL appears in three artifact types across all domains:
 
@@ -460,7 +460,7 @@ For example, the `submit` transition on `Application` in `intake-state-machine.y
 POST /intake/applications/{applicationId}/submit
 ```
 
-Transition IDs use kebab-case verbs (`complete-review`, `mark-inconclusive`). This naming is what ties the behavioral contract (what the transition does, who can call it, what state it produces) to the HTTP surface (the generated OpenAPI path). Adapter implementers must implement every transition defined in their domain's state machine. The mock server generates routes from the same definitions. See [Resolve Pipeline Architecture](../resolve-pipeline.md) for how generation works.
+Transition IDs use kebab-case verbs (`complete-review`, `mark-inconclusive`). This naming is what ties the behavioral contract (what the transition does, who can call it, what state it produces) to the HTTP surface (the generated OpenAPI path). Adapter implementers must implement every transition defined in their domain's state machine. The mock server generates routes from the same definitions. See [Build and Release](../build-and-release.md) for how generation works.
 
 ## Key design decisions
 
@@ -676,5 +676,5 @@ Step types: `set` (update fields), `emit` (fire a domain event), `call` (invoke 
 - [W3C SCXML](https://www.w3.org/TR/scxml/)
 - [ISO 8601 Duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations)
 - [Workflow Domain](../domains/workflow.md)
-- [Resolve Pipeline Architecture](../resolve-pipeline.md)
+- [Build and Release](../build-and-release.md)
 - [Inter-Domain Communication](../inter-domain-communication.md)

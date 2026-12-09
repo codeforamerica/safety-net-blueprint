@@ -29,7 +29,7 @@ node --version
 gyp ERR! build error
 ```
 
-**Workaround:** run the mock server without the native module — `npm run mock:start -- --store=memory --spec=<dir>`, or `MOCK_STORE=memory`. Resources are held in memory, so `better-sqlite3` is never loaded. The server behaves identically otherwise; the whole test suite passes against either store. You still need the build tools for anything that installs the package from source.
+**Workaround:** run the mock server without the native module — `npm run mock:start -- --store=memory`, or `MOCK_STORE=memory`. Resources are held in memory, so `better-sqlite3` is never loaded. The server behaves identically otherwise; the whole test suite passes against either store. You still need the build tools for anything that installs the package from source.
 
 **Solution:** Install build tools.
 
@@ -186,7 +186,7 @@ Error: --spec and --out are required
 **Solution:** Provide required arguments.
 
 ```bash
-npm run clients:typescript -- --spec=./resolved --out=./src/api
+npm run clients:typescript -- --spec=./build --out=./src/api
 ```
 
 ### Generation Fails: Dependencies Missing
@@ -207,17 +207,17 @@ npm install
 
 **Cause:** Spec changed but clients weren't regenerated.
 
-**Solution:** Resolve overlay and regenerate clients.
+**Solution:** Build again and regenerate clients.
 
 ```bash
-# Resolve overlay
-blueprint-resolve \
+# Build
+blueprint-build \
   --spec=./node_modules/@codeforamerica/blueprint-safety-net-contracts \
   --overlay=./overlays \
-  --out=./resolved
+  --out=./build
 
 # Regenerate clients
-npm run clients:typescript -- --spec=./resolved --out=./src/api
+npm run clients:typescript -- --spec=./build --out=./src/api
 ```
 
 ### Zod Validation Error at Runtime

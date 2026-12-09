@@ -16,7 +16,7 @@ import yaml from 'js-yaml';
 import { generate, discover, load } from '@codeforamerica/blueprint-core';
 import { evaluate } from '@codeforamerica/blueprint-rules-engine';
 
-import { contractsDir, harnessDir } from '../../paths.js';
+import { contractsDir, buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 /**
  * The compiled graph for one ruleset, the way the pipeline compiles it.
@@ -29,14 +29,14 @@ function graphFor(rulesDoc, rulesetName) {
 }
 
 /**
- * Every graph in the resolved harness, compiled once. Compiled from the whole
+ * Every graph in the harness's build, compiled once. Compiled from the whole
  * set rather than one file, so an input that `$ref`s a shared schema is
  * followed down to its fields — which is what makes a date inside a `$ref`'d
  * household a date.
  */
 let graphs;
 function compiledGraphs() {
-  graphs ??= generate(discover(join(harnessDir, 'generated/resolved')).map(load), 'graph');
+  graphs ??= generate(discover(buildDir).map(load), 'graph');
   return graphs;
 }
 

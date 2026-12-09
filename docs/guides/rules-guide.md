@@ -312,7 +312,7 @@ the inputs in the request body, and nothing would bind a path segment — and
 must not be a route anything else in the set already has. Validation refuses a
 path another ruleset, composition, action or OpenAPI operation claims.
 
-The endpoints are documented in an OpenAPI document that resolve generates
+The endpoints are documented in an OpenAPI document that the build generates
 beside the rules file — `intake-rules-openapi.yaml` beside `intake-rules.yaml` —
 with the server `/{domain}`. Swagger, the API reference and the client
 generators read it like any other API. A rules file is not merged into its
@@ -432,12 +432,12 @@ rulesets:
             monthlyExpenses: 1200
 ```
 
-`blueprint-evaluate` runs a ruleset's examples against the graph resolve
+`blueprint-evaluate` runs a ruleset's examples against the graph the build
 compiled for it, which is how a ruleset gets exercised without writing code:
 
 ```bash
-blueprint-evaluate --spec=resolved/domains/intake/intake-interviewFlags-graph.yaml \
-                   --examples=resolved/domains/intake/intake-rules-examples.yaml
+blueprint-evaluate --spec=build/domains/intake/intake-interviewFlags-graph.yaml \
+                   --examples=build/domains/intake/intake-rules-examples.yaml
 ```
 
 It prints one result per example, and exits 1 naming any fact that came back as

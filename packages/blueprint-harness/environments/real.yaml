@@ -1,0 +1,39 @@
+overlay: '1.0.0'
+info:
+  title: Real
+  version: 1.0.0
+
+# How callers sign in in the Real environment, a stand-in for a deployment
+# that requires signing in. Applied at release, as Kustomize applies an
+# overlay per environment, and it may change nothing else; Mock signs in as
+# the build does, so it has no overlay.
+#
+# Callers sign in with OAuth 2.0. In the harness that's a stand-in page
+# (explorer/pages/fake-sign-in.html) that signs in anyone, by any name and
+# role, so signing in can be tried with nothing running; a state names its
+# identity provider, by its OAuth 2.0 flows or openIdConnectUrl. It replaces
+# the framework's X-Caller-Id header, so every domain API requires it.
+
+actions:
+  - target: "$"
+    files: base/components/security-schemes.yaml
+    description: Sign in through the environment's sign-in page
+    update:
+      bearerAuth:
+        type: oauth2
+        description: >
+          The signed-in caller's token, from the environment's sign-in page.
+        flows:
+          implicit:
+            # Relative: the explorer resolves it against the site it's in.
+            authorizationUrl: pages/fake-sign-in.html
+            scopes: {}
+        # The token's claims that identify the caller.
+        x-caller:
+          id: sub
+          roles: roles
+
+  - target: "$.callerId"
+    files: base/components/security-schemes.yaml
+    description: Callers sign in instead of naming themselves
+    remove: true

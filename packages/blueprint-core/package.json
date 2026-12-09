@@ -49,6 +49,7 @@
     "js-yaml": "^4.1.0"
   },
   "devDependencies": {
-    "@asyncapi/parser": "^3.6.6"
+    "@asyncapi/parser": "^3.6.6",
+    "@codeforamerica/blueprint-harness": "*"
   }
 }

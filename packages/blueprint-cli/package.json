@@ -14,6 +14,8 @@
     "blueprint-export-schemas": "./scripts/export-schemas.js",
     "blueprint-generate-postman-collection": "./scripts/generate-postman-collection.js",
     "blueprint-generate-ts-clients": "./scripts/generate-ts-clients.js",
+    "blueprint-build": "./scripts/build.js",
+    "blueprint-release": "./scripts/release.js",
     "blueprint-resolve": "./scripts/resolve.js",
     "blueprint-scaffold-api": "./scripts/scaffold-api.js",
     "blueprint-bundle-contracts": "./scripts/bundle-contracts.js"

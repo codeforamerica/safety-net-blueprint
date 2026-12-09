@@ -7,7 +7,7 @@ version: "1.0"
 pattern: Overlay customization
 summary: >
   A state changes what the blueprint declares with a separate overlay file
-  that resolve applies on top of the untouched base, so the base can be
+  that the build applies on top of the untouched base, so the base can be
   upgraded underneath the state's changes and every change is reviewable as
   a change.
 
@@ -49,12 +49,12 @@ rules:
     [?(@.id == 'foo')], not by index, so an upgrade that adds items doesn't
     move the target.
   - >-
-    Check the resolved result with the same validation as the base; an overlay
+    Check the built result with the same validation as the base; an overlay
     that breaks a reference or a schema fails there, not when it runs.
 
 example: >
   A state adds a value to an enum the blueprint leaves open, renames a field to
   its own term, and sets x-pagination to cursor in a global config overlay;
-  resolve produces the state's contracts, and validate checks them.
+  the build produces the state's contracts, and validate checks them.
 
 rationale: docs/architecture/architecture-patterns.md

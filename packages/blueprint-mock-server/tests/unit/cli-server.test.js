@@ -12,9 +12,9 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
-import { fileURLToPath } from 'node:url';
+import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
-const contracts = fileURLToPath(new URL('../../../blueprint-harness/generated/contracts.json', import.meta.url));
+const contracts = contractsArtifact;
 const APPLICATION = '11111111-1111-4111-8111-111111111111';
 const INCOME = '11111111-1111-4111-8111-200000000003';
 

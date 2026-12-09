@@ -3,7 +3,7 @@
  * set documents.
  *
  * Every event a machine names in full must be documented: an AsyncAPI channel
- * written by hand, or one resolve generates from the APIs and the machines'
+ * written by hand, or one the build generates from the APIs and the machines'
  * `emits:` declarations. An emit named by id is checked against the machine's
  * own `emits:` (state-machine-validator.js), which is what generates its
  * channel.

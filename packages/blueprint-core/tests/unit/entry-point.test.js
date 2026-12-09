@@ -13,7 +13,8 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
-import { discover, load, generate, extract, resolve, validate } from '../../src/index.js';
+import { discover, load, generate, extract, build, resolve, validate } from '../../src/index.js';
+import { release } from '../../src/browser.js';
 
 /**
  * Write a contract set to a temp directory.
@@ -382,25 +383,34 @@ describe('extract', () => {
 });
 
 describe('the pipeline end to end', () => {
-  test('discover, resolve and validate compose over one contract set', () => {
+  test('discover, build, release and validate compose over one contract set', () => {
     const dir = contractsIn({
       'domains/intake/intake-openapi.yaml': openapi({
-        servers: [{ url: 'https://api.example.com', 'x-environments': ['production'] },
-                  { url: 'https://dev.example.com', 'x-environments': ['dev'] }],
+        servers: [{ url: '${INTAKE_API_URL}' }],
       }),
     });
     try {
       const docs = discover(dir).map(load);
-      const resolved = resolve(docs, { envTarget: 'production' });
+      const released = release(build(docs).docs, { envFile: 'INTAKE_API_URL=https://api.example.com\n' });
 
-      assert.equal(resolved.docs[0].content.servers.length, 1);
-      assert.equal(resolved.docs[0].content.servers[0].url, 'https://api.example.com');
+      assert.equal(released.docs[0].content.servers.length, 1);
+      assert.equal(released.docs[0].content.servers[0].url, 'https://api.example.com');
 
-      // The resolved document reports its own state, not the one it was
+      // The released document reports its own state, not the one it was
       // loaded with — the reason refs() and model() are methods.
-      assert.equal(resolved.docs[0].refs().size, 0);
+      assert.equal(released.docs[0].refs().size, 0);
 
-      assert.equal(typeof validate(resolved.docs).ok, 'boolean');
+      assert.equal(typeof validate(released.docs).ok, 'boolean');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('resolve, build\'s deprecated former name, builds the same', () => {
+    const dir = contractsIn({ 'domains/intake/intake-openapi.yaml': openapi({}) });
+    try {
+      const docs = discover(dir).map(load);
+      assert.deepEqual(resolve(docs).docs.map((doc) => doc.content), build(docs).docs.map((doc) => doc.content));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

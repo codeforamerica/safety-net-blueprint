@@ -17,10 +17,11 @@ import { existsSync, mkdirSync, realpathSync } from 'fs';
 import { join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import pluralizeWord from 'pluralize';
+import { parseFlags } from './lib/flags.js';
 
 // NOTE: Do NOT add a --bundle flag to this generator. Source specs must use
 // $ref so that overlays propagate changes to Create/Update/List schemas.
-// Bundling (inlining $refs) is only for output — use resolve.js --bundle.
+// Bundling (inlining $refs) is only for output — use build.js --bundle.
 
 // The framework's shared parameters and responses, as core's own contracts
 // reference them. --ref points at a local copy instead.
@@ -31,66 +32,25 @@ const BASE_COMPONENTS = 'https://blueprint.codeforamerica.org/base/components';
 // =============================================================================
 
 function parseArgs() {
-  const args = process.argv.slice(2);
-  const options = {
-    name: null,
-    resource: null,
-    domain: null,
-    out: null,
-    ref: null,
-    help: false
-  };
-
-  const positional = [];
-
-  // Accept --name=menu as well as --name menu, as the other blueprint tools do.
-  const expanded = args.flatMap((arg) => {
-    const match = arg.match(/^(--[a-z-]+)=(.*)$/);
-    return match ? [match[1], match[2]] : [arg];
-  });
-  args.splice(0, args.length, ...expanded);
-
-  for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
-      case '--name':
-      case '-n':
-        options.name = args[++i];
-        break;
-      case '--resource':
-      case '-r':
-        options.resource = args[++i];
-        break;
-      case '--domain':
-      case '-d':
-        options.domain = args[++i];
-        break;
-      case '--out':
-      case '-o':
-        options.out = args[++i];
-        break;
-      case '--ref':
-        options.ref = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        options.help = true;
-        break;
-      default:
-        if (!args[i].startsWith('-')) {
-          positional.push(args[i]);
-        } else {
-          console.error(`Error: Unknown argument: ${args[i]}`);
-          process.exit(1);
-        }
-        break;
-    }
-  }
+  const flags = parseFlags({
+    name: { type: 'string', short: 'n' },
+    resource: { type: 'string', short: 'r' },
+    domain: { type: 'string', short: 'd' },
+    out: { type: 'string', short: 'o' },
+    ref: { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
+  }, { positionals: true });
 
   // Fall back to positional args: api:new -- pizza-shop Pizza
-  if (!options.name && positional.length >= 1) options.name = positional[0];
-  if (!options.resource && positional.length >= 2) options.resource = positional[1];
-
-  return options;
+  const [name = null, resource = null] = flags._;
+  return {
+    name: flags.name ?? name,
+    resource: flags.resource ?? resource,
+    domain: flags.domain ?? null,
+    out: flags.out ?? null,
+    ref: flags.ref ?? null,
+    help: flags.help,
+  };
 }
 
 function showHelp() {
@@ -320,7 +280,7 @@ components:
   schemas:
     # Writable base: client-writable fields only. ${resource}, ${resource}Create, and
     # ${resource}Update all extend it via allOf so write payloads never inherit
-    # server-managed fields or resolve-time transformations (e.g. x-relationship expand)
+    # server-managed fields or build-time transformations (e.g. x-relationship expand)
     # declared on the full read schema.
     ${resource}Writable:
       type: object

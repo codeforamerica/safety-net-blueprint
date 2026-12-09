@@ -6,7 +6,7 @@
  * Called by the main build.js as a subprocess.
  *
  * Usage:
- *   node build.js --content=<path> [--resolved=<path>]
+ *   node build.js --content=<path> [--spec=<path>]
  */
 
 import { existsSync, readFileSync, mkdtempSync, rmSync } from 'fs';
@@ -18,14 +18,17 @@ import yaml from 'js-yaml';
 import { resolveConfig } from './resolve-config.js';
 import { loadConfig } from '../lib/config.js';
 import { renderContextMap } from './render.js';
+import { specDirOption } from '../lib/paths.js';
+import { scriptFlags } from '../lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const node = process.execPath;
 
 /**
- * @param {{ contentDir: string, resolvedDir: string }} opts
+ * @param {{ contentDir: string, specDir: string }} opts
  */
-export function build({ contentDir, resolvedDir }) {
+export function build({ contentDir, specDir, resolvedDir }) {
+  specDir = specDirOption(specDir, resolvedDir);
   // The diagram's title and subtitle. A project without the file gets a title
   // from its name.
   const mapConfigPath = resolve(contentDir, 'context-map', 'config', 'config.yaml');
@@ -34,7 +37,7 @@ export function build({ contentDir, resolvedDir }) {
     : { title: `${loadConfig(contentDir).name} — Context Map` };
   const outDir = resolve(contentDir, 'context-map');
 
-  const enrichedConfig = resolveConfig(resolvedDir, contentDir);
+  const enrichedConfig = resolveConfig(specDir, contentDir);
 
   // Render SVG fragments to a temp dir, then build HTML into outDir.
   // Using a temp dir avoids writing intermediate fragments into the content tree.
@@ -52,14 +55,6 @@ export function build({ contentDir, resolvedDir }) {
 
 // CLI entry point
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const contentArg  = process.argv.find(a => a.startsWith('--content='));
-  const resolvedArg = process.argv.find(a => a.startsWith('--resolved='));
-  if (!contentArg) {
-    console.error('Usage: node build.js --content=<path> [--resolved=<path>]');
-    process.exit(1);
-  }
-  build({
-    contentDir:  resolve(process.cwd(), contentArg.slice('--content='.length)),
-    resolvedDir: resolvedArg ? resolve(process.cwd(), resolvedArg.slice('--resolved='.length)) : null,
-  });
+  const flags = scriptFlags('Usage: node build.js --content=<path> [--spec=<path>]', { required: ['content'] });
+  build({ contentDir: flags.content, specDir: flags.spec });
 }

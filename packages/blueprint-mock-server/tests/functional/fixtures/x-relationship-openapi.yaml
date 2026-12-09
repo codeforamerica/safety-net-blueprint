@@ -7,13 +7,13 @@ info:
   x-visibility: internal
   description: |
     Fixture spec for functional testing of x-relationship behavior through the
-    full resolve pipeline. Tests expand (Parent.ownerId → Owner) and links-only
+    full build. Tests expand (Parent.ownerId → Owner) and links-only
     (Child.parentId → Parent) styles.
 
     Uses the Writable schema pattern throughout: {Resource}Writable contains
     client-writable fields; {Resource} adds system fields and x-relationship
     annotations; {Resource}Create and {Resource}Update reference {Resource}Writable
-    so resolve-time transformations on the read schema do not affect write payloads.
+    so build-time transformations on the read schema do not affect write payloads.
 servers:
   - url: /x-relationship
     description: Functional test server (unique prefix avoids collision with other fixture specs)

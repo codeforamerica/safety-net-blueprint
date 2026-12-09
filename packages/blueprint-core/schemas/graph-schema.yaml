@@ -1,5 +1,5 @@
 # JSON Schema for compiled rule graph files ({domain}-graph.yaml).
-# This is the universal intermediate format produced by the resolve pipeline
+# This is the universal intermediate format produced by the build pipeline
 # from *-rules.yaml source files. It is consumed by the evaluator, the mock
 # server, the explorer visualizer, and any downstream translators (e.g., to
 # Fact Graph XML, DMN, or other rules formats).
@@ -50,7 +50,7 @@ $id: "https://blueprint.codeforamerica.org/schemas/graph-schema.yaml"
 title: Rule Graph
 description: >
   Universal intermediate representation of a compiled rule graph.
-  Produced by the resolve pipeline from *-rules.yaml source files.
+  Produced by the build pipeline from *-rules.yaml source files.
   Consumed by the evaluator, mock server, explorer, and downstream
   translators.
 

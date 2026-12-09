@@ -11,17 +11,14 @@ services:
     # FDSH services — routed through the CMS Federal Data Services Hub
 
     # States overlay this file to add endpoint configuration for each service.
-    # Example overlay entry for an FDSH service (FDSH uses mutual TLS — client
-    # certificates, not API keys):
+    # Example overlay entry for an FDSH service. FDSH uses mutual TLS: the
+    # adapter holds the state's client certificate, in its own deployment.
     #
     #   - id: 65b5d4d9-3578-4a58-a4bd-c404ca380e08
     #     endpoint:
     #       url: https://hub.cms.gov/fdsh/ssa
     #       timeoutMs: 30000
     #       apiVersion: "2.0"
-    #       credentialEnvVar: FDSH_CLIENT_CERT_PATH   # path to your state's client cert
-    #
-    # See schemas/common.yaml Endpoint definition for full credential guidance.
 
     - id: 65b5d4d9-3578-4a58-a4bd-c404ca380e08
       name: SSA Composite via FDSH
@@ -115,15 +112,13 @@ services:
 
     # Other federal services
 
-    # USCIS SAVE uses a different auth model from FDSH — states authenticate via
-    # SAVE Web Services credentials (username/password or API key depending on
-    # the access tier). Example overlay:
+    # USCIS SAVE authenticates with SAVE Web Services credentials (a username
+    # and password or an API key, depending on the access tier), which the
+    # adapter holds in its own deployment. Example overlay:
     #
     #   - id: 9efdf5fd-b335-41a5-9393-4c91979a3e9f
     #     endpoint:
     #       url: https://save.uscis.gov/webservices
-    #       apiKeyHeader: Authorization
-    #       credentialEnvVar: SAVE_API_CREDENTIALS
     - id: 9efdf5fd-b335-41a5-9393-4c91979a3e9f
       name: USCIS SAVE
       serviceType: save

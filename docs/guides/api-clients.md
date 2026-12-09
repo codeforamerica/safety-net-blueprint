@@ -2,7 +2,7 @@
 
 Generated TypeScript SDK functions and Zod schemas for type-safe API consumption.
 
-Clients are generated from resolved OpenAPI specs using `@hey-api/openapi-ts`. States generate clients from their resolved specs (base + overlays applied) and consume them locally or publish under their own package name.
+Clients are generated from built OpenAPI specs using `@hey-api/openapi-ts`. States generate clients from their built specs (base + overlays applied) and consume them locally or publish under their own package name.
 
 ## Tooling
 
@@ -25,11 +25,11 @@ This separates static types from runtime validation: type-only imports carry no 
 npm run clients:typescript
 ```
 
-This generates TypeScript clients from `packages/generated/contracts/` into `packages/generated/clients/`.
+This generates TypeScript clients from the local release (`npm run release:local`) into `packages/generated/clients/`.
 
 ### In a state repository
 
-States run the resolve pipeline against their overlay, then generate clients from the resolved output. See the [Setup Guide](../guides/setup-guide.md) for the full setup.
+States run the build pipeline against their overlay, then generate clients from a release of it. See the [Setup Guide](../guides/setup-guide.md) for the full setup.
 
 ## Package Structure
 
@@ -46,6 +46,7 @@ Each domain module provides:
 | SDK functions | `getTask`, `listTasks`, `createApplication`, etc. |
 | Types | `Task`, `Application`, `ApplicationMember`, etc. |
 | Client utilities | `createClient`, `createConfig` |
+| `Events` | The API's events, typed, when it sends any: [Typed events](#typed-events) |
 
 The root export also provides search utilities:
 
@@ -173,6 +174,31 @@ if (result.success) {
 // Strict parse (throws on failure)
 const task = zTask.parse(apiResponse);
 ```
+
+## Typed events
+
+An API that sends events has `Events` beside its SDK functions, generated from the events document the build writes beside it (`*-events-asyncapi.yaml`): a type for each event with its exact `data`, `Events.is` to narrow an event by its type, and `Events.publish` to send one through the platform's `publishEvent`, when the contract set has the platform's events API.
+
+Follow a session's events, with `data` typed once the type is checked:
+
+```typescript
+import { communicationTranscriptionSessions as sessions } from './generated';
+
+if (sessions.Events.is(event, 'communication.transcription_session.line_finished')) {
+  showLine(event.data.key, event.data.text);   // data is the finished line's shape
+}
+```
+
+Publish one, as a session's adapter does, with its data checked against the event's schema:
+
+```typescript
+await sessions.Events.publish('communication.transcription_session.line_finished', {
+  transcriptId, key: 'c1.l3', text: 'My sister and her two kids.', speaker: 'unknown',
+  startedAt, endedAt,
+}, { subject: sessionId });
+```
+
+The subject is the record the event is about, and the partition key, which keeps one subject's events in order, defaults to it. Data missing a required field, or a type the API doesn't send, doesn't compile. Extra fields in `data` are allowed, so a newer publisher can add some without breaking an older reader.
 
 ## Search Query Syntax
 
@@ -415,8 +441,8 @@ package will have an `Annotations` export. Domains without annotations do not ex
 When the base specs (`@codeforamerica/blueprint-safety-net-contracts`) are updated:
 
 1. Update the dependency: `npm install @codeforamerica/blueprint-safety-net-contracts@<new-version>`
-2. Re-resolve overlays: `npm run resolve`
-3. Regenerate clients from the updated resolved specs
+2. Build again: `npm run build`
+3. Regenerate clients from the updated built specs
 4. Check the changelog for breaking changes to schema fields or API endpoints
 
 See [Setup Guide — Updating base specs](../guides/setup-guide.md#updating-base-specs) for the full update workflow.

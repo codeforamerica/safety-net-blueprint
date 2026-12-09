@@ -4,7 +4,7 @@
  * Every case here is a regression test for something that got through the
  * existing suites and was caught only by running the server against the real
  * contract set (#448). That is the finding worth encoding: `tests/fixtures`
- * and `tests/functional/resolved` are already dereferenced, so they cannot
+ * and `tests/functional/build` are already dereferenced, so they cannot
  * exercise ref resolution at all, and passed in every broken state below.
  *
  * So these build their own contract set, deliberately *unresolved* — schemas

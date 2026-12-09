@@ -6,7 +6,7 @@
  *   --unit                Run unit tests (default when no flag given)
  *   --integration         Run integration tests
  *   --all                 Run unit and integration tests
- *   --contracts=<path>    Path to resolved contracts dir (required for integration)
+ *   --contracts=<path>    Path to built contracts dir (required for integration)
  *   --seed=<path>         Path to seed data dir (required for integration)
  *   --stop                Stop the mock server after integration tests complete
  */

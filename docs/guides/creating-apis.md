@@ -32,7 +32,7 @@ npm run api:new -- --name "households" --domain "intake" --resource "Household"
 
 This generates `{name}-openapi.yaml` with full CRUD paths, schemas, an inline example, and all required `info` fields (`x-domain`, `x-status`, `x-visibility`).
 
-A new domain doesn't need an event log or registry endpoints of its own: the [platform domain](../architecture/cross-cutting/platform.md) comes with the framework, and every contract set gets it. Its events are documented for it — resolve generates an events AsyncAPI document beside each API — and the [contract files conventions](../conventions/contract-files.yaml) cover how its files sit beside the framework's.
+A new domain doesn't need an event log or registry endpoints of its own: the [platform domain](../architecture/cross-cutting/platform.md) comes with the framework, and every contract set gets it. Its events are documented for it — the build generates an events AsyncAPI document beside each API — and the [contract files conventions](../conventions/contract-files.yaml) cover how its files sit beside the framework's.
 
 ---
 
@@ -42,7 +42,7 @@ If you need more control or are building a complex API, follow these steps.
 
 ### Step 1: Understand the File Structure
 
-Specs can live anywhere — the tooling takes a `--spec` argument pointing to any directory. The default is `packages/safety-net-contracts/src/`. The `{domain}-openapi.yaml` naming pattern is what matters: validators and the resolve pipeline auto-discover files matching that suffix.
+Specs can live anywhere — the tooling takes a `--spec` argument pointing to any directory. The default is `packages/safety-net-contracts/src/`. The `{domain}-openapi.yaml` naming pattern is what matters: validators and the build pipeline auto-discover files matching that suffix.
 
 ```
 {your-spec-dir}/
@@ -87,7 +87,7 @@ This runs:
 | Schema names | PascalCase | `CaseWorker` |
 | Property names | camelCase | `firstName` |
 
-These are the baseline conventions for base specs. The resolve pipeline can transform output per-state deployment — see [Overlay Guide: Global Config Options](./overlay-guide.md#global-config-options).
+These are the baseline conventions for base specs. The build pipeline can transform output per-state deployment — see [Overlay Guide: Global Config Options](./overlay-guide.md#global-config-options).
 
 ---
 

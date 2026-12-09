@@ -68,7 +68,7 @@ options:
         use_instead: A command, to that domain's operation.
     rules:
       - >-
-        Declare it in the sending machine's emits:; resolve generates the
+        Declare it in the sending machine's emits:; the build generates the
         domain's events AsyncAPI document from it, and the payload schema is
         the contract.
       - >-
