@@ -23,6 +23,7 @@ import { callerHeader, causationOf, callerOf } from './auth-context.js';
 import {
   extractExpandFields, applyExpand, extractLinksFields, applyLinks, extractDerivedFields, applyDerivedFields,
 } from './handlers/expand-utils.js';
+import { eventDomainOf } from './collection-utils.js';
 
 /**
  * What the mock needs about each resource a composition can name, by domain
@@ -76,8 +77,8 @@ function present(record, info, instance) {
   const follow = info.api.resolve?.schema ?? ((x) => x);
   const schema = follow(info.schema);
   const lookup = (c, id) => instance.store.findById(c, id);
-  const expand = extractExpandFields(schema, follow, instance.resources);
-  const links = extractLinksFields(schema, follow, instance.resources);
+  const expand = extractExpandFields(schema, follow, instance.resources, eventDomainOf(info.api));
+  const links = extractLinksFields(schema, follow, instance.resources, eventDomainOf(info.api));
   const derived = extractDerivedFields(schema, follow);
   let out = expand.length > 0 ? applyExpand(record, expand, lookup) : record;
   if (links.length > 0) out = applyLinks(out, links, lookup, instance.resources);

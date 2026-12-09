@@ -154,6 +154,27 @@ export function isReservedResource(resource) {
   return RESERVED_RESOURCES.has(resource);
 }
 
+/**
+ * The resource a polymorphic reference's type value names: its discriminator's
+ * mapping, `{ resource, domain }`, or else the value as a resource name in
+ * snake_case (application_member → ApplicationMember). One with no domain is
+ * in the reference's own. Null when it maps to External, or the mapping isn't
+ * a resource (polymorphic-validator.js reports that).
+ *
+ * @param {object} relationship - The reference's x-relationship
+ * @param {*} value - A value of its type field
+ * @param {string|null} domain - The reference's own domain
+ * @returns {{ resource: string, domain: string|null }|null}
+ */
+export function typeResource(relationship, value, domain) {
+  const mapped = relationship.discriminator?.mapping?.[value];
+  if (mapped === undefined) {
+    return { resource: String(value).split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(''), domain };
+  }
+  if (typeof mapped?.resource !== 'string') return null;
+  return { resource: mapped.resource, domain: mapped.domain ?? domain };
+}
+
 const BY_SCHEMA = new Map(
   Object.entries(CONTRACT_TYPES)
     .filter(([, def]) => def.schema)

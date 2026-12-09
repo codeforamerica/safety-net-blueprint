@@ -20,8 +20,8 @@ import { openTransaction } from './transaction.js';
 import { applyStepsWithCalls, whenReady, caughtEntities } from './state-machine-engine.js';
 import { executeProcedures, resolveContextLayers } from './handlers/procedure-runner.js';
 import { emitEvent, emitEventEnvelope, authContext } from './emit-event.js';
-import { storageName, collectionNamed, buildInlineRules } from './collection-utils.js';
-import { referencesByTarget } from './references.js';
+import { storageName, collectionNamed, buildInlineRules, eventDomainOf } from './collection-utils.js';
+import { referencesByTarget, targetKey } from './references.js';
 
 /**
  * Test whether a CloudEvents type matches the `on:` field value.
@@ -219,12 +219,14 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
     console.log(`  - ${smEntry.domain}/${smEntry.machine.object} onEvent → on: ${entry.type}`);
   }
 
-  // Which resource each event names, and which records name each resource.
+  // Which resource each event names, by its domain and event name
+  // (`intake.application`), and which records name each resource.
   const resourceOfEvent = new Map();
   for (const api of apiSpecs) {
+    const domain = eventDomainOf(api);
     for (const top of api.doc?.model?.()?.resources ?? []) {
       for (const resource of [top, ...top.children, ...top.singletons]) {
-        if (resource.name && resource.eventName) resourceOfEvent.set(resource.eventName, resource.name);
+        if (resource.name && resource.eventName) resourceOfEvent.set(`${domain}.${resource.eventName}`, targetKey(domain, resource.name));
       }
     }
   }
@@ -238,8 +240,9 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
    */
   function relatedRecords(smEntry, event) {
     if (aboutOwnResource(event.type, smEntry.domain, smEntry.resource?.eventName)) return null;
-    const parts = String(event.type ?? '').split('.');
-    const named = resourceOfEvent.get(parts[parts.length - 2]);
+    // The type ends in {domain}.{resource}.{event}, after any prefix.
+    const [domain, resource] = String(event.type ?? '').split('.').slice(-3);
+    const named = resourceOfEvent.get(`${domain}.${resource}`);
     const collection = collectionOf(smEntry);
     const via = (references.get(named) ?? []).filter((reference) => reference.collection === collection);
     if (via.length !== 1) return null;

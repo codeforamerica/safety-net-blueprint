@@ -261,12 +261,12 @@ x-relationship:
 
 Omitting `type` is equivalent to `type: fk` for backward compatibility.
 
-**Polymorphic references** (`resource: Polymorphic`) name a record whose resource is given by a type field beside the id, such as a document link's `subjectType` and `subjectId`. The reference names that field with `discriminator.propertyName`, borrowing OpenAPI's discriminator vocabulary. The type field is an enum, and each value names a resource by its name in snake_case (`application_member` → `ApplicationMember`), as OpenAPI's discriminator takes a value as a schema's name, unless `discriminator.mapping` names a resource for it, or `External` for something outside the contracts. Validation fails for a type field that isn't an enum or a value that names nothing. A framework reference, whose resources only a contract set knows, gets its enum from the set's overlay. A polymorphic reference is then checked on write and reached by `onDelete` like any other.
+**Polymorphic references** (`resource: Polymorphic`) name a record whose resource is given by a type field beside the id, such as a document link's `subjectType` and `subjectId`. The reference names that field with `discriminator.propertyName`, borrowing OpenAPI's discriminator vocabulary. The type field is an enum, and each value names a resource in the reference's own domain by its name in snake_case (`application_member` → `ApplicationMember`), as OpenAPI's discriminator takes a value as a schema's name, unless `discriminator.mapping` names a resource for it, as an FK does (`{ resource, domain }`, with `domain` left out for the reference's own), or `External` for something outside the contracts. Validation fails for a type field that isn't an enum or a value that names nothing. A framework reference, whose resources only a contract set knows, gets its enum from the set's overlay, with a mapping for each value from another domain. A polymorphic reference is then checked on write and reached by `onDelete` like any other.
 
 ```yaml
 subjectType:
   type: string
-  enum: [member, income]
+  enum: [member, income, case]
 subjectId:
   type: string
   format: uuid
@@ -274,7 +274,9 @@ subjectId:
     resource: Polymorphic
     discriminator:
       propertyName: subjectType
-      mapping: { member: ApplicationMember }   # income → Income by name
+      mapping:
+        member: { resource: ApplicationMember }               # income → Income by name
+        case: { resource: Case, domain: case-management }     # another domain's
     onDelete: cascade
 ```
 

@@ -6,6 +6,7 @@ import { executeSearch, PAGINATION_DEFAULTS } from '../search-engine.js';
 import { extractAuthContext } from '../auth-context.js';
 import { extractExpandFields, applyExpand, getItemSchema, extractLinksFields, applyLinks, extractDerivedFields, applyDerivedFields } from './expand-utils.js';
 import { assertFetchShaped, queryOf } from '../http/request.js';
+import { eventDomainOf } from '../collection-utils.js';
 
 /**
  * Extract all string-typed field paths from an OpenAPI schema.
@@ -122,8 +123,8 @@ export function createListHandler(apiMetadata, endpoint, { store, instance } = {
       };
 
       const itemSchema = getItemSchema(endpoint.responseSchema, apiMetadata.schemas, apiMetadata.resolve?.schema);
-      const expandFields = extractExpandFields(itemSchema, apiMetadata.resolve?.schema, instance.resources);
-      const linksFields = extractLinksFields(itemSchema, apiMetadata.resolve?.schema, instance.resources);
+      const expandFields = extractExpandFields(itemSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
+      const linksFields = extractLinksFields(itemSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
       const derivedFields = extractDerivedFields(itemSchema, apiMetadata.resolve?.schema);
       if (expandFields.length > 0 || linksFields.length > 0 || derivedFields.length > 0) {
         safeResult.items = safeResult.items.map(item => {

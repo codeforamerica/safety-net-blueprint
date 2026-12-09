@@ -917,6 +917,9 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
+              mapping:
+                application: { resource: Application, domain: intake }
+                case: { resource: Case, domain: case-management }
         linkedBy:
           type: string
           description: Identity of who created the link. Required for HIPAA chain-of-custody (45 CFR § 164.312).
@@ -956,6 +959,9 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
+              mapping:
+                application: { resource: Application, domain: intake }
+                case: { resource: Case, domain: case-management }
 
     DocumentLinkList:
       type: object

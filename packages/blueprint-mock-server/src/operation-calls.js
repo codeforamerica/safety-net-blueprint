@@ -15,6 +15,7 @@
  */
 
 import { extract } from '@codeforamerica/blueprint-core/browser';
+import { eventDomainOf } from './collection-utils.js';
 
 const OPERATION_CALL = /(^|\/)schemas\/operations\.yaml#\/\$defs\/OperationCall$/;
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
@@ -61,6 +62,7 @@ export function operationsOf(apiSpecs) {
           // What it answers, by status, for checking a routed handler's response.
           responses: operation.responses ?? {},
           relativePath: api.relativePath,
+          domain: eventDomainOf(api),
         });
       }
     }

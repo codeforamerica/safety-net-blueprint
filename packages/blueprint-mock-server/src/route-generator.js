@@ -441,7 +441,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
             ({ items, total } = store.findAll(endpointWithCollection.collectionName, filters, { limit, offset }));
           }
           const itemSchema = getItemSchema(endpoint.responseSchema, apiMetadata.schemas, apiMetadata.resolve?.schema);
-          const expandFields = extractExpandFields(itemSchema, apiMetadata.resolve?.schema, instance.resources);
+          const expandFields = extractExpandFields(itemSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
           const expandedItems = expandFields.length > 0
             ? items.map(item => applyExpand(item, expandFields, (c, id) => store.findById(c, id)))
             : items;

@@ -687,7 +687,7 @@ export function generateStateSchemas(stateConfig, sections = {}) {
         resource: 'Polymorphic',
         discriminator: {
           propertyName: 'section',
-          mapping: Object.fromEntries(Object.entries(sections ?? {}).map(([name, section]) => [name, section.resource])),
+          mapping: Object.fromEntries(Object.entries(sections ?? {}).map(([name, section]) => [name, { resource: section.resource }])),
         },
         onDelete: 'cascade',
       },

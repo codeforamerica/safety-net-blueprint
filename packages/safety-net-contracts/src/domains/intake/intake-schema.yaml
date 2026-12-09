@@ -1299,7 +1299,7 @@ $defs:
           discriminator:
             propertyName: sourceType
             mapping:
-              member: ApplicationMember
+              member: { resource: ApplicationMember }
       sourceType:
         type:
           - string

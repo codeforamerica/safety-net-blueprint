@@ -7,6 +7,7 @@ import { errorsFrom } from './example-validator.js';
 import { extractExpandFields, applyExpand } from './handlers/expand-utils.js';
 import { createAjv, registerDocuments, validatorFor } from './schema-registry.js';
 import { resourceIndex } from './spec-loader.js';
+import { eventDomainOf } from './collection-utils.js';
 
 /**
  * The mock-data documents in a set, with the API each is named after.
@@ -97,7 +98,7 @@ export function validateMockData(docs, apiSpecs, { lookup } = {}) {
       if (declaredIn.has(id)) continue;
       declaredIn.set(id, api.relativePath);
       derivedIn.set(id, derivedProperties(schema));
-      expandIn.set(id, extractExpandFields(schema, api.resolve?.schema, resources));
+      expandIn.set(id, extractExpandFields(schema, api.resolve?.schema, resources, eventDomainOf(api)));
     }
   }
 

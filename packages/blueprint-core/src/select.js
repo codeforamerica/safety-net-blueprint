@@ -38,7 +38,8 @@
  * - **External for what was left out.** A relationship names its resource
  *   by name. A plain one whose resource was left out becomes `resource:
  *   External`, keeping its `domain`; a polymorphic one names resources by type
- *   (a transcript's `subjectType: interview` names intake's Interview), and a
+ *   (a transcript's `subjectType: interview` maps to `{ resource: Interview,
+ *   domain: intake }`), and a
  *   type whose resource was left out is mapped to `External` in its
  *   `discriminator.mapping`. `External` is the reserved resource for a record
  *   outside the contracts (contract-types.js), so the part validates on its
@@ -51,7 +52,7 @@ import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { extendedDocOf } from './contract-readers.js';
 import { buildSchemaIndex } from './indexes.js';
-import { RESERVED_RESOURCES } from './contract-types.js';
+import { RESERVED_RESOURCES, typeResource } from './contract-types.js';
 import { apiPart, apiNames } from './select-api.js';
 
 
@@ -61,8 +62,6 @@ const PLATFORM = {
   timers: 'platform-timers',
   registries: 'platform-registries',
 };
-
-const pascalOf = (value) => String(value).split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
 
 /** Whether a document hears or publishes events: an events document, or a state machine that emits or listens. */
 function usesEvents(doc) {
@@ -183,13 +182,13 @@ function sourcesOf(doc, byRelativePath, byUrl) {
     });
 }
 
-/** The resources the OpenAPI documents among some define, by name. */
+/** The resources the OpenAPI documents among some define, as `domain/name`: a name is unique only within a domain. */
 function resourceNames(docs) {
   const names = new Set();
   for (const doc of docs) {
     if (doc.type !== 'openapi') continue;
     for (const top of doc.model?.()?.resources ?? []) {
-      for (const resource of [top, ...top.singletons]) if (resource.name) names.add(resource.name);
+      for (const resource of [top, ...top.singletons]) if (resource.name) names.add(`${doc.domain}/${resource.name}`);
     }
   }
   return names;
@@ -237,10 +236,10 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
       const typeField = relationship.discriminator?.propertyName;
       const values = local(content, properties[typeField])?.enum;
       if (!Array.isArray(values)) continue;
-      const mapping = relationship.discriminator.mapping ?? {};
       for (const value of values.filter((v) => v !== null)) {
-        const resource = mapping[value] ?? pascalOf(value);
-        if (resource === 'External' || kept.has(resource) || !inSet.has(resource)) continue;
+        const named = typeResource(relationship, value, doc.domain ?? null);
+        const key = named && `${named.domain}/${named.resource}`;
+        if (!named || kept.has(key) || !inSet.has(key)) continue;
         relationship.discriminator.mapping = { ...relationship.discriminator.mapping, [value]: 'External' };
         changed = true;
       }

@@ -63,9 +63,11 @@ export function propertiesOf(schema, follow = (x) => x, seen = new Set()) {
  * @param {object} schema - OpenAPI schema object (resolved, post-overlay)
  * @param {(schema: object) => object} [follow]
  * @param {object} [resources] - Where each resource is kept (spec-loader.js `resourceIndex`)
+ * @param {string|null} [domain] - The schema's domain, where a relationship
+ *   without its own `domain` finds its resource
  * @returns {Array<{ fieldName: string, fkField: string, resource: string, collection: string }>}
  */
-export function extractExpandFields(schema, follow = (x) => x, resources = null) {
+export function extractExpandFields(schema, follow = (x) => x, resources = null, domain = null) {
   if (!schema) return [];
 
   const fields = [];
@@ -83,7 +85,7 @@ export function extractExpandFields(schema, follow = (x) => x, resources = null)
           fieldName,
           fkField,
           resource: rel.resource,
-          collection: resourceToCollection(rel.resource, resources),
+          collection: resourceToCollection(rel.resource, resources, rel.domain ?? domain),
           // The schema keeps the key too when it is writable (the Writable
           // pattern); otherwise the expanded record replaces it.
           keepFk: declared.has(fkField),
@@ -174,15 +176,17 @@ export function getItemSchema(listSchema, schemas, follow = (x) => x) {
 
 /**
  * The collection a resource's records are kept in. One the model names is
- * found there; otherwise the name is converted by convention — ApplicationMember
- * → application-members — which is how it was found before the model said.
+ * found there, in its domain; otherwise the name is converted by convention —
+ * ApplicationMember → application-members — which is how it was found before
+ * the model said.
  *
  * @param {string} resource
- * @param {{ collections: Map<string, string> }} [resources] - The mock's
- *   resource index (spec-loader.js `resourceIndex`)
+ * @param {{ collections: Map<string, Map<string, string>> }} [resources] - The
+ *   mock's resource index (spec-loader.js `resourceIndex`)
+ * @param {string|null} [domain] - The resource's domain
  */
-export function resourceToCollection(resource, resources) {
-  return resources?.collections.get(resource) ?? (resource
+export function resourceToCollection(resource, resources, domain = null) {
+  return resources?.collections.get(domain)?.get(resource) ?? (resource
     .replace(/([A-Z])/g, (_, c, i) => (i === 0 ? c.toLowerCase() : `-${c.toLowerCase()}`))
     + 's');
 }
@@ -200,9 +204,11 @@ export function resourceToCollection(resource, resources) {
  * @param {object} schema - OpenAPI schema object (resolved, post-overlay)
  * @param {(schema: object) => object} [follow]
  * @param {object} resources - Where each resource is kept (spec-loader.js `resourceIndex`)
- * @returns {Array<{ fkField: string, linkName: string, resource: string, collection: string, typeField?: string, mapping?: object } | { within: string, fields: Array }>}
+ * @param {string|null} [domain] - The schema's domain, where a relationship
+ *   without its own `domain` finds its resource
+ * @returns {Array<{ fkField: string, linkName: string, resource: string, domain: string|null, collection: string } | { fkField: string, linkName: string, relationship: object, domain: string|null } | { within: string, fields: Array }>}
  */
-export function extractLinksFields(schema, follow = (x) => x, resources, seen = new Set()) {
+export function extractLinksFields(schema, follow = (x) => x, resources, domain = null, seen = new Set()) {
   if (!resources) throw new TypeError('extractLinksFields needs the mock\'s resource index, to find where each resource is kept');
   if (!schema) return [];
 
@@ -214,8 +220,8 @@ export function extractLinksFields(schema, follow = (x) => x, resources, seen = 
         // Derive the link name by stripping trailing Id (only when > 2 chars remain)
         const linkName = fieldName.length > 2 ? fieldName.replace(/Id$/, '') : fieldName;
         fields.push(rel.resource === 'Polymorphic'
-          ? { fkField: fieldName, linkName, typeField: rel.discriminator?.propertyName, mapping: rel.discriminator?.mapping ?? {} }
-          : { fkField: fieldName, linkName, resource: rel.resource, collection: resourceToCollection(rel.resource, resources) });
+          ? { fkField: fieldName, linkName, relationship: rel, domain }
+          : { fkField: fieldName, linkName, resource: rel.resource, domain: rel.domain ?? domain, collection: resourceToCollection(rel.resource, resources, rel.domain ?? domain) });
         continue;
       }
       const held = follow(propDef)?.items ?? propDef;
@@ -223,7 +229,7 @@ export function extractLinksFields(schema, follow = (x) => x, resources, seen = 
       // Only the schemas above this one are skipped, so a schema that holds
       // itself ends, and two fields holding the same schema both link.
       if (!resolved || typeof resolved !== 'object' || seen.has(resolved)) continue;
-      const inner = extractLinksFields(held, follow, resources, new Set([...seen, resolved]));
+      const inner = extractLinksFields(held, follow, resources, domain, new Set([...seen, resolved]));
       if (inner.length > 0) fields.push({ within: fieldName, fields: inner });
     }
   }
@@ -231,11 +237,26 @@ export function extractLinksFields(schema, follow = (x) => x, resources, seen = 
   return fields;
 }
 
-/** The resource a polymorphic reference's type value names, or null for one outside the contracts. */
-function resourceOfType(type, mapping) {
-  if (typeof type !== 'string' || type === '') return null;
-  const resource = mapping[type] ?? type.split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
-  return resource === 'External' ? null : resource;
+/**
+ * The resource a polymorphic reference's type value names: its
+ * discriminator's mapping, `{ resource, domain }`, or else the value as a
+ * resource name in snake_case (application_member → ApplicationMember). One
+ * with no domain is in the reference's own, as core's validation reads it.
+ * Null for External, or a value that names nothing.
+ *
+ * @param {object} relationship - The reference's x-relationship
+ * @param {*} value - Its type field's value
+ * @param {string|null} domain - The reference's own domain
+ * @returns {{ resource: string, domain: string|null }|null}
+ */
+export function typeResource(relationship, value, domain) {
+  if (typeof value !== 'string' || value === '') return null;
+  const mapped = relationship.discriminator?.mapping?.[value];
+  if (mapped === undefined) {
+    return { resource: value.split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(''), domain };
+  }
+  if (typeof mapped?.resource !== 'string') return null;
+  return { resource: mapped.resource, domain: mapped.domain ?? domain };
 }
 
 /**
@@ -247,15 +268,15 @@ function resourceOfType(type, mapping) {
  * when only one domain's contracts are deployed, or a nested record that isn't
  * here to say who its parent is. A link that can't be right is left out.
  *
- * @param {string} resource
+ * @param {{ resource: string, domain: string|null }} named - The related record's resource, in its domain
  * @param {string} id
  * @param {string} collection
  * @param {(collection: string, id: string) => object|null} lookup
  * @param {object} resources - Where each resource is read
  * @returns {string|null}
  */
-function linkTo(resource, id, collection, lookup, resources) {
-  const item = resources?.itemPaths.get(resource);
+function linkTo(named, id, collection, lookup, resources) {
+  const item = resources?.itemPaths.get(named.domain)?.get(named.resource);
   if (!item) return null;
   let related;
   let unresolved = false;
@@ -302,9 +323,12 @@ export function applyLinks(record, linksFields, lookup, resources) {
     }
     const fkValue = record[field.fkField];
     if (!fkValue) continue;
-    const resource = field.typeField ? resourceOfType(record[field.typeField], field.mapping) : field.resource;
-    if (!resource) continue;
-    const href = linkTo(resource, fkValue, field.typeField ? resourceToCollection(resource, resources) : field.collection, lookup, resources);
+    const named = field.relationship
+      ? typeResource(field.relationship, record[field.relationship.discriminator?.propertyName], field.domain)
+      : { resource: field.resource, domain: field.domain };
+    if (!named) continue;
+    const collection = field.relationship ? resourceToCollection(named.resource, resources, named.domain) : field.collection;
+    const href = linkTo(named, fkValue, collection, lookup, resources);
     if (!href) continue;
     links[field.linkName] = href;
     hasLinks = true;

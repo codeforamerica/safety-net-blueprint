@@ -30,7 +30,7 @@ const TREE = {
       properties: {
         id: { type: 'string' },
         subjectType: { type: 'string', enum: ['interview', 'call'] },
-        subjectId: { type: 'string', 'x-relationship': { resource: 'Polymorphic', discriminator: { propertyName: 'subjectType', mapping: { call: 'External' } } } },
+        subjectId: { type: 'string', 'x-relationship': { resource: 'Polymorphic', discriminator: { propertyName: 'subjectType', mapping: { interview: { resource: 'Interview', domain: 'intake' }, call: 'External' } } } },
         speaker: { $ref: '../../schemas/enums.yaml#/$defs/Speaker' },
       },
     },
@@ -103,7 +103,7 @@ describe('selectDocs', () => {
     assert.deepEqual(mapping, { call: 'External', interview: 'External' });
     assert.equal(polymorphicReferenceErrors(part).size, 0);
     // The set it came from is unchanged.
-    assert.deepEqual(docs.find((doc) => doc.api === 'communication-transcripts').content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator.mapping, { call: 'External' });
+    assert.deepEqual(docs.find((doc) => doc.api === 'communication-transcripts').content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator.mapping, { interview: { resource: 'Interview', domain: 'intake' }, call: 'External' });
   });
 
   test('maps a relationship in an event\'s payload to External too, when its resource was left out', () => {
@@ -132,7 +132,7 @@ describe('selectDocs', () => {
   test('keeps the type as it is when its resource was kept', () => {
     const part = selectDocs(docs, { capabilities: ['transcripts'], domains: ['intake'] });
     const transcripts = part.find((doc) => doc.api === 'communication-transcripts');
-    assert.deepEqual(transcripts.content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator.mapping, { call: 'External' });
+    assert.deepEqual(transcripts.content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator.mapping, { interview: { resource: 'Interview', domain: 'intake' }, call: 'External' });
   });
 
   test('a name the set doesn\'t declare is an error listing the ones it does', () => {

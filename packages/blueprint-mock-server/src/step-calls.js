@@ -193,7 +193,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
   function checkRecord(resolved, stored) {
     const { schema, follow } = schemaOf(resolved);
     if (!schema) return;
-    const record = applyExpand(stored, extractExpandFields(schema, follow, instance.resources), store.findById);
+    const record = applyExpand(stored, extractExpandFields(schema, follow, instance.resources, resolved.api.storedIn), store.findById);
     const source = { relativePath: resolved.api.doc.relativePath, ref: `#/components/schemas/${resolved.resource.name}` };
     const { valid, errors } = instance.schemas.validate(record, schema, `step-call-${resolved.api.domain}-${resolved.resource.name}`, source);
     if (!valid) {

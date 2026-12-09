@@ -406,7 +406,8 @@ components:
             discriminator:
               propertyName: requestingResourceType
               mapping:
-                member: ApplicationMember
+                member: { resource: ApplicationMember, domain: intake }
+                income: { resource: Income, domain: intake }
         requestingResourceType:
           $ref: "#/components/schemas/RequestingResourceType"
         callMode:
@@ -476,7 +477,8 @@ components:
             discriminator:
               propertyName: requestingResourceType
               mapping:
-                member: ApplicationMember
+                member: { resource: ApplicationMember, domain: intake }
+                income: { resource: Income, domain: intake }
         requestingResourceType:
           $ref: "#/components/schemas/RequestingResourceType"
         callMode:

@@ -70,6 +70,11 @@ $defs:
           resource: Polymorphic
           discriminator:
             propertyName: subjectType
+            mapping:
+              application: { resource: Application, domain: intake }
+              case: { resource: Case, domain: case-management }
+              document: { resource: Document, domain: document-management }
+              appointment: { resource: Appointment, domain: scheduling }
       programType:
         $ref: "../../common/components/common.yaml#/Program"
         description: >

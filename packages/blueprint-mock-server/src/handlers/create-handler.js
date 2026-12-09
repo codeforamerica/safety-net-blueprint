@@ -107,7 +107,7 @@ export function createCreateHandler(apiMetadata, endpoint, baseUrl, stateMachine
 
       // An id that names no record is refused, like any other invalid value.
       const missing = missingReferences(requestBody, endpoint.requestSchema, apiMetadata.resolve?.schema, store, {
-        parents: parentsOf(written, params), resources: model?.resources, schemas: apiMetadata.schemas, instance,
+        parents: parentsOf(written, params), resources: model?.resources, schemas: apiMetadata.schemas, domain: eventDomainOf(apiMetadata), instance,
       });
       if (missing.length > 0) {
         return Response.json(createErrorResponse(missing, 422), { status: 422 });
@@ -222,8 +222,8 @@ export function createCreateHandler(apiMetadata, endpoint, baseUrl, stateMachine
       const fresh = store.findById(endpoint.collectionName, resource.id) || resource;
 
       // Apply x-relationship expand, links-only, and x-derived transformations (same as GET handler)
-      const expandFields = extractExpandFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources);
-      const linksFields = extractLinksFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources);
+      const expandFields = extractExpandFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
+      const linksFields = extractLinksFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
       const derivedFields = extractDerivedFields(endpoint.responseSchema, apiMetadata.resolve?.schema);
       let responseBody = expandFields.length > 0 ? applyExpand(fresh, expandFields, store.findById) : fresh;
       if (linksFields.length > 0) responseBody = applyLinks(responseBody, linksFields, (c, id) => store.findById(c, id), instance.resources);

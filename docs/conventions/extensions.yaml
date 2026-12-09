@@ -290,10 +290,13 @@ x_extensions:
         Polymorphic only (resource: Polymorphic), and required there. Name the
         field beside the id that says its type in propertyName, as OpenAPI's
         discriminator does; make that field an enum. Each value names a
-        resource in snake_case (application_member → ApplicationMember); write
-        mapping for a value that doesn't (member: ApplicationMember), or map it
-        to External for something outside the contracts. A framework field
-        leaves the enum to the contract set, which adds it by overlay.
+        resource in this domain in snake_case (application_member →
+        ApplicationMember). Write mapping for a value that doesn't, naming the
+        resource as an FK does (member: { resource: ApplicationMember }), with
+        domain for one in another domain (case: { resource: Case,
+        domain: case-management }), or map it to External for something outside the
+        contracts. A framework field leaves the enum to the contract set, which
+        adds it, and the mapping for each value from another domain, by overlay.
       onDelete: >
         FK only. What deleting the named record does to this one, as OData's
         OnDelete. Write cascade when this record can't outlive the one it names,

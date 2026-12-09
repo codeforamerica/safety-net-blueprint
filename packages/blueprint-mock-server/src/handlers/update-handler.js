@@ -149,7 +149,7 @@ export function createUpdateHandler(apiMetadata, endpoint, stateMachine = null, 
 
       // Only the ids the client sent: one already stored was checked when it was written.
       const missing = missingReferences(requestBody, endpoint.requestSchema, apiMetadata.resolve?.schema, store, {
-        parents: parentsOf(written, params), resources: model?.resources, schemas: apiMetadata.schemas, instance,
+        parents: parentsOf(written, params), resources: model?.resources, schemas: apiMetadata.schemas, domain: eventDomainOf(apiMetadata), instance,
       });
       if (missing.length > 0) {
         return Response.json(createErrorResponse(missing, 422), { status: 422 });
@@ -166,8 +166,8 @@ export function createUpdateHandler(apiMetadata, endpoint, stateMachine = null, 
           Object.entries({ ...existing, ...requestBody }).filter(([k, v]) => v !== null || clientFields.has(k))
         ));
         const follow = apiMetadata.resolve?.schema;
-        const expand = extractExpandFields(endpoint.responseSchema, follow, instance.resources);
-        const links = extractLinksFields(endpoint.responseSchema, follow, instance.resources);
+        const expand = extractExpandFields(endpoint.responseSchema, follow, instance.resources, eventDomainOf(apiMetadata));
+        const links = extractLinksFields(endpoint.responseSchema, follow, instance.resources, eventDomainOf(apiMetadata));
         const derived = extractDerivedFields(endpoint.responseSchema, follow);
         if (expand.length > 0) record = applyExpand(record, expand, store.findById);
         if (links.length > 0) record = applyLinks(record, links, (c, id) => store.findById(c, id), instance.resources);
@@ -215,8 +215,8 @@ export function createUpdateHandler(apiMetadata, endpoint, stateMachine = null, 
         console.error('Failed to emit updated event:', eventError.message);
       }
 
-      const expandFields = extractExpandFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources);
-      const linksFields = extractLinksFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources);
+      const expandFields = extractExpandFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
+      const linksFields = extractLinksFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
       const derivedFields = extractDerivedFields(endpoint.responseSchema, apiMetadata.resolve?.schema);
       let responseBody = expandFields.length > 0 ? applyExpand(updated, expandFields, store.findById) : updated;
       if (linksFields.length > 0) responseBody = applyLinks(responseBody, linksFields, (c, id) => store.findById(c, id), instance.resources);
