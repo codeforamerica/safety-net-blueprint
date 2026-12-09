@@ -200,7 +200,7 @@ describe('routing the events a machine receives', () => {
   });
 
   test('routed, the event goes to the service as a CloudEvent, and eligibility doesn\'t react here', async () => {
-    const mock = await boot({ seed: true, routing: [{ operation: '$apis.eligibility.receiveIntakeApplicationSubmitted', to: `${target}/inbox` }] });
+    const mock = await boot({ seed: true, routing: [{ operation: 'eligibilityReceivesIntakeApplicationSubmitted', to: `${target}/inbox` }] });
     const before = await determinations(mock);
 
     assert.equal((await submit(mock)).status, 200);

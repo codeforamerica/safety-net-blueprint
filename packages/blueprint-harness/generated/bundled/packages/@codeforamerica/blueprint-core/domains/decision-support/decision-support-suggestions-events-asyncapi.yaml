@@ -215,7 +215,7 @@ channels:
                                     operationId:
                                       type: string
                                       description: |
-                                        The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                        The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                       example: updateApplicationMember
                                     parameters:
                                       type: array
@@ -331,7 +331,7 @@ channels:
                                     operationId:
                                       type: string
                                       description: |
-                                        The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                        The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                       example: updateApplicationMember
                                     parameters:
                                       type: array
@@ -843,7 +843,7 @@ channels:
                             operationId:
                               type: string
                               description: |
-                                The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                               example: updateApplicationMember
                             parameters:
                               type: array
@@ -1554,7 +1554,7 @@ operations:
                                       operationId:
                                         type: string
                                         description: |
-                                          The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                          The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                         example: updateApplicationMember
                                       parameters:
                                         type: array
@@ -1670,7 +1670,7 @@ operations:
                                       operationId:
                                         type: string
                                         description: |
-                                          The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                          The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                         example: updateApplicationMember
                                       parameters:
                                         type: array
@@ -2116,7 +2116,7 @@ operations:
                                     operationId:
                                       type: string
                                       description: |
-                                        The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                        The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                       example: updateApplicationMember
                                     parameters:
                                       type: array
@@ -2232,7 +2232,7 @@ operations:
                                     operationId:
                                       type: string
                                       description: |
-                                        The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                        The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                       example: updateApplicationMember
                                     parameters:
                                       type: array
@@ -2878,7 +2878,7 @@ operations:
                               operationId:
                                 type: string
                                 description: |
-                                  The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                  The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                 example: updateApplicationMember
                               parameters:
                                 type: array
@@ -3090,7 +3090,7 @@ operations:
                             operationId:
                               type: string
                               description: |
-                                The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                               example: updateApplicationMember
                             parameters:
                               type: array
@@ -3696,7 +3696,7 @@ operations:
               subject: 00000000-0000-4000-8000-000000000001
               time: "2024-01-01T00:00:00Z"
               datacontenttype: application/json
-  receiveDecisionSupportSuggestionCreated:
+  decisionSupportSuggestionsReceivesDecisionSupportSuggestionCreated:
     action: receive
     channel:
       address: decision-support.suggestion.created
@@ -3907,7 +3907,7 @@ operations:
                                       operationId:
                                         type: string
                                         description: |
-                                          The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                          The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                         example: updateApplicationMember
                                       parameters:
                                         type: array
@@ -4023,7 +4023,7 @@ operations:
                                       operationId:
                                         type: string
                                         description: |
-                                          The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                          The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                         example: updateApplicationMember
                                       parameters:
                                         type: array
@@ -4469,7 +4469,7 @@ operations:
                                     operationId:
                                       type: string
                                       description: |
-                                        The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                        The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                       example: updateApplicationMember
                                     parameters:
                                       type: array
@@ -4585,7 +4585,7 @@ operations:
                                     operationId:
                                       type: string
                                       description: |
-                                        The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                        The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                       example: updateApplicationMember
                                     parameters:
                                       type: array
@@ -4825,7 +4825,7 @@ operations:
               time: "2024-01-01T00:00:00Z"
               datacontenttype: application/json
               data: {}
-  receiveDecisionSupportSuggestionSuggestionExpiry:
+  decisionSupportSuggestionsReceivesDecisionSupportSuggestionSuggestionExpiry:
     action: receive
     channel:
       address: decision-support.suggestion.suggestion_expiry
@@ -5346,7 +5346,7 @@ components:
                                   operationId:
                                     type: string
                                     description: |
-                                      The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                      The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                     example: updateApplicationMember
                                   parameters:
                                     type: array
@@ -5462,7 +5462,7 @@ components:
                                   operationId:
                                     type: string
                                     description: |
-                                      The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                      The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                     example: updateApplicationMember
                                   parameters:
                                     type: array
@@ -5968,7 +5968,7 @@ components:
                           operationId:
                             type: string
                             description: |
-                              The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                              The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                             example: updateApplicationMember
                           parameters:
                             type: array
@@ -6660,7 +6660,7 @@ components:
                               operationId:
                                 type: string
                                 description: |
-                                  The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                  The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                 example: updateApplicationMember
                               parameters:
                                 type: array
@@ -6776,7 +6776,7 @@ components:
                               operationId:
                                 type: string
                                 description: |
-                                  The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                                  The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                                 example: updateApplicationMember
                               parameters:
                                 type: array
@@ -7249,7 +7249,7 @@ components:
                       operationId:
                         type: string
                         description: |
-                          The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+                          The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
                         example: updateApplicationMember
                       parameters:
                         type: array

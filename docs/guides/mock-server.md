@@ -324,7 +324,7 @@ In a page, pass the same entries to `createMockServer({ contracts, routing })`, 
 |---|---|
 | `domain` | Every route the domain's APIs declare, state machine actions included, and every event their state machines receive. Named by its directory under `domains/`, or `*` for every domain, which also answers any request the mock has no route for. |
 | `api` | One API's routes and received events. Named by its OpenAPI file's name without `-openapi.yaml` — `intake`, `communication-transcripts` — which its events AsyncAPI shares. |
-| `operation` | One operation, by its id: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's. Bare when one API declares it; `$apis.<api>.<id>` when more than one does. |
+| `operation` | One operation, by its id, which is unique in the contract set: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's, which the build names for the receiving API and the event (`workflowReceivesIntakeApplicationSubmitted`). |
 | `match` | Only the requests whose JSON body has these values: dot paths into the body, each with the value it must equal, as a [stub's match](#http-stubs) is written. For several implementations of one API: [Several implementations](#several-implementations). Only on an `api` or `operation` entry. |
 | `except` | What stays in the mock, inside the entry: `{ api }` or `{ operation }` on a domain, any of them on `*`, `{ operation }` on an API. Not on an operation entry. |
 | `to` | The service's base URL. For a request, its path is a prefix: `https://host/api` serves `/intake/applications` at `https://host/api/intake/applications`. It may not carry a username or password. |

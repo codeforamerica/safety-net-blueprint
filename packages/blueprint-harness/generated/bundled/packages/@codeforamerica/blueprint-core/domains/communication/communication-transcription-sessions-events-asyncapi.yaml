@@ -5560,7 +5560,7 @@ operations:
               subject: 00000000-0000-4000-8000-000000000001
               time: "2024-01-01T00:00:00Z"
               datacontenttype: application/json
-  receiveCommunicationTranscriptionSessionConnected:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionConnected:
     action: receive
     channel:
       address: communication.transcription_session.connected
@@ -5883,7 +5883,7 @@ operations:
               datacontenttype: application/json
               data:
                 transcriptId: 00000000-0000-4000-8000-000000000001
-  receiveCommunicationTranscriptionSessionDisconnected:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionDisconnected:
     action: receive
     channel:
       address: communication.transcription_session.disconnected
@@ -6188,7 +6188,7 @@ operations:
               datacontenttype: application/json
               data:
                 transcriptId: 00000000-0000-4000-8000-000000000001
-  receiveCommunicationTranscriptionSessionFailed:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionFailed:
     action: receive
     channel:
       address: communication.transcription_session.failed
@@ -6491,7 +6491,7 @@ operations:
               datacontenttype: application/json
               data:
                 transcriptId: 00000000-0000-4000-8000-000000000001
-  receiveCommunicationTranscriptionSessionEnded:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionEnded:
     action: receive
     channel:
       address: communication.transcription_session.ended
@@ -6800,7 +6800,7 @@ operations:
               data:
                 transcriptId: 00000000-0000-4000-8000-000000000001
                 at: "2024-01-01T00:00:00Z"
-  receiveCommunicationTranscriptPaused:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptPaused:
     action: receive
     channel:
       address: communication.transcript.paused
@@ -7065,7 +7065,7 @@ operations:
               subject: 7a1e0c2d-0000-4000-8000-000000000001
               time: "2024-01-01T00:00:00Z"
               datacontenttype: application/json
-  receiveCommunicationTranscriptClosed:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptClosed:
     action: receive
     channel:
       address: communication.transcript.closed

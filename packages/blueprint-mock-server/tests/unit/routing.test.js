@@ -18,18 +18,17 @@ const OPERATIONS = [
   { api: 'intake', id: 'sendIntakeApplicationSubmitted', kind: 'asyncapi', action: 'send', event: 'intake.application.submitted' },
   { api: 'intake-rules', id: 'evaluateFlags', kind: 'openapi', method: 'POST', path: '/intake/rules/flags' },
   { api: 'eligibility', id: 'listDeterminations', kind: 'openapi', method: 'GET', path: '/eligibility/determinations' },
-  { api: 'eligibility', id: 'receiveIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
+  { api: 'eligibility', id: 'eligibilityReceivesIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
   { api: 'workflow', id: 'listTasks', kind: 'openapi', method: 'GET', path: '/workflow/tasks' },
-  { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
+  { api: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
 ];
 const DOMAINS = { intake: 'intake', 'intake-rules': 'intake', eligibility: 'eligibility', workflow: 'workflow' };
 
-/** As extract(docs, 'operations') answers: a bare id one API has, or $apis.<api>.<id>. */
+/** As extract(docs, 'operations') answers: the operation an id names, unique in the set. */
 const operations = {
   all: OPERATIONS,
-  find(ref) {
-    const [, api, id] = /^\$apis\.([^.]+)\.(.+)$/.exec(ref) ?? [null, null, ref];
-    const candidates = OPERATIONS.filter((o) => o.id === id && (!api || o.api === api));
+  find(id) {
+    const candidates = OPERATIONS.filter((o) => o.id === id);
     return { operation: candidates.length === 1 ? candidates[0] : undefined, candidates };
   },
 };
@@ -337,11 +336,15 @@ test('planRouting — refuses a name the contracts don\'t declare, naming the on
   assert.throws(() => plan([{ operation: 'createAplication', to: 'https://x.test' }]), /names no operation the contracts declare/);
 });
 
-test('planRouting — refuses a bare id more than one API declares, naming the qualified forms', () => {
-  assert.throws(
-    () => plan([{ operation: 'receiveIntakeApplicationSubmitted', to: 'https://x.test' }]),
-    /write \$apis\.eligibility\.receiveIntakeApplicationSubmitted or \$apis\.workflow\.receiveIntakeApplicationSubmitted/,
-  );
+test('planRouting — refuses an id two documents declare, naming both', () => {
+  // Which validation reports (duplicate-operation-id).
+  const twice = [
+    { api: 'intake', id: 'search', kind: 'openapi', method: 'GET', path: '/intake/search', file: 'domains/intake/intake-openapi.yaml' },
+    { api: 'workflow', id: 'search', kind: 'openapi', method: 'GET', path: '/workflow/search', file: 'domains/workflow/workflow-openapi.yaml' },
+  ];
+  const shared = { all: [...OPERATIONS, ...twice], find: (id) => ({ candidates: twice.filter((o) => o.id === id) }) };
+  assert.throws(() => planRouting([{ operation: 'search', to: 'https://x.test' }], { routes: table(), operations: shared, domainOfApi }),
+    /"search" names more than one operation \(domains\/intake\/intake-openapi\.yaml, domains\/workflow\/workflow-openapi\.yaml\)/);
 });
 
 test('planRouting — refuses a send operation, which is the API\'s own to send', () => {
@@ -408,10 +411,10 @@ test('planRouting — the narrowest entry answers, whichever is listed first', (
 
 test('planRouting — a domain or API covers the events its machines receive', () => {
   const receives = (routing) => plan(routing).receives.map((r) => `${r.api}#${r.id}`);
-  assert.deepEqual(receives([{ domain: 'workflow', to: 'https://x.test' }]), ['workflow#receiveIntakeApplicationSubmitted']);
-  assert.deepEqual(receives([{ api: 'eligibility', to: 'https://x.test' }]), ['eligibility#receiveIntakeApplicationSubmitted']);
-  assert.deepEqual(receives([{ operation: '$apis.workflow.receiveIntakeApplicationSubmitted', to: 'https://x.test' }]), ['workflow#receiveIntakeApplicationSubmitted']);
-  assert.deepEqual(receives([{ domain: 'workflow', except: [{ operation: '$apis.workflow.receiveIntakeApplicationSubmitted' }], to: 'https://x.test' }]), []);
+  assert.deepEqual(receives([{ domain: 'workflow', to: 'https://x.test' }]), ['workflow#workflowReceivesIntakeApplicationSubmitted']);
+  assert.deepEqual(receives([{ api: 'eligibility', to: 'https://x.test' }]), ['eligibility#eligibilityReceivesIntakeApplicationSubmitted']);
+  assert.deepEqual(receives([{ operation: 'workflowReceivesIntakeApplicationSubmitted', to: 'https://x.test' }]), ['workflow#workflowReceivesIntakeApplicationSubmitted']);
+  assert.deepEqual(receives([{ domain: 'workflow', except: [{ operation: 'workflowReceivesIntakeApplicationSubmitted' }], to: 'https://x.test' }]), []);
   // Routing intake, which sends it, leaves the receivers alone.
   assert.deepEqual(receives([{ domain: 'intake', to: 'https://x.test' }]), []);
 });
@@ -477,7 +480,7 @@ const EVENT = {
 };
 
 test('deliverEvent — POSTs the event to the URL as written, in CloudEvents structured mode', async () => {
-  await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { to: 'https://workflow.example.gov/inbox' } });
+  await deliverEvent(EVENT, { api: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { to: 'https://workflow.example.gov/inbox' } });
 
   const [request] = seen;
   assert.equal(request.url, 'https://workflow.example.gov/inbox');
@@ -488,7 +491,7 @@ test('deliverEvent — POSTs the event to the URL as written, in CloudEvents str
 
 test('deliverEvent — hands a handler the same request', async () => {
   let got;
-  await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { handler: async (request) => { got = request; return new Response(null, { status: 202 }); } } });
+  await deliverEvent(EVENT, { api: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { handler: async (request) => { got = request; return new Response(null, { status: 202 }); } } });
 
   assert.equal(got.method, 'POST');
   assert.equal(got.headers.get('content-type'), 'application/cloudevents+json');
@@ -500,8 +503,8 @@ test('deliverEvent — logs and drops a delivery that fails', async () => {
   const warn = console.warn; const logged = [];
   console.warn = (...args) => logged.push(args.join(' '));
   try {
-    await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { handler: async () => { throw new Error('down'); } } });
-    await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { handler: async () => new Response(null, { status: 500 }) } });
+    await deliverEvent(EVENT, { api: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { handler: async () => { throw new Error('down'); } } });
+    await deliverEvent(EVENT, { api: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { handler: async () => new Response(null, { status: 500 }) } });
   } finally { console.warn = warn; }
 
   assert.match(logged[0], /failed: down; it was not retried/);

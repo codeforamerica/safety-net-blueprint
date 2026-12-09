@@ -39,21 +39,21 @@ naming:
   # Operation IDs: camelCase verb + noun
   # REST example: listPersons, createApplication, getHouseholdById
   # RPC example: claimTask, completeTask, submitApplication
-  # AsyncAPI operations the build generates: send or receive + the message name,
-  # sendIntakeApplicationSubmitted, receiveIntakeApplicationSubmitted.
+  # AsyncAPI operations the build generates: send + the message name, for the
+  # one API that sends it (sendIntakeApplicationSubmitted), and for each API
+  # that receives it, the API's name + Receives + the message name
+  # (workflowReceivesIntakeApplicationSubmitted), so every id is unique.
   # A running adapter's operations: what the resource asks of it, a verb and
   # the work, startStream, pauseStream, stopStream (patterns/adapter.yaml).
   operation_ids: camelCase
 
   # Naming an operation from a state machine call, a suggestion's call or a
-  # routing entry: its bare id when one API declares it. An id is unique only
-  # within its document, so when more than one API declares it — two domains
-  # receiving the same event do — write $apis.<api>.<id>, where <api> is the
-  # OpenAPI file's name without -openapi.yaml, which its events AsyncAPI
-  # shares. An Arazzo step writes $sourceDescriptions.<name>.<id> instead,
-  # as Arazzo requires once it has more than one source.
-  # Example: $apis.workflow.receiveIntakeApplicationSubmitted
-  operation_references: bare id, or $apis.<api>.<id> when more than one API declares it
+  # routing entry: its id, which is unique in the contract set; validation
+  # refuses one two documents declare (duplicate-operation-id). An Arazzo step
+  # writes $sourceDescriptions.<name>.<id>, as Arazzo requires once it has
+  # more than one source.
+  # Example: workflowReceivesIntakeApplicationSubmitted
+  operation_references: the operationId, unique in the set
 
   # Schema/component names: PascalCase
   # Example: Person, ApplicationCreate, HouseholdList

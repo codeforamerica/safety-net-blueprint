@@ -37,7 +37,7 @@ describe('buildApiModel', () => {
   });
 
   test('an address still a placeholder, as in the build, has no path yet', () => {
-    assert.deepEqual(buildApiModel({ ...intake, servers: [{ url: '${INTAKE_URL}' }] }).servers, [{ url: '${INTAKE_URL}', base: null }]);
+    assert.deepEqual(buildApiModel({ ...intake, servers: [{ url: '${INTAKE_URL}' }] }).servers, [{ url: '${INTAKE_URL}', base: '' }]);
   });
 
   test('a resource is named for the schema its item endpoint returns', () => {

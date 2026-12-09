@@ -193,9 +193,9 @@ describe('the operations in a generated event catalog', () => {
     assert.ok(!('sendCaseManagementCaseReviewDue' in cases.content.operations));
   });
 
-  test('has a receive operation for each event its machines react to, on its own channel when the API sends it', () => {
-    assert.equal(cases.content.operations.receiveCaseManagementCaseReviewDue.action, 'receive');
-    assert.deepEqual(cases.content.operations.receiveCaseManagementCaseCreated.channel, { $ref: '#/channels/case-management.case.created' });
+  test('has a receive operation, named for the API and the event, for each event its machines react to, on its own channel when the API sends it', () => {
+    assert.equal(cases.content.operations.caseManagementReceivesCaseManagementCaseReviewDue.action, 'receive');
+    assert.deepEqual(cases.content.operations.caseManagementReceivesCaseManagementCaseCreated.channel, { $ref: '#/channels/case-management.case.created' });
   });
 
   test('lists another document\'s channel by reference, not a copy, for an event sent there', () => {
@@ -203,7 +203,7 @@ describe('the operations in a generated event catalog', () => {
       $ref: '../case-management/case-management-events-asyncapi.yaml#/channels/case-management.case.transferred',
     });
     assert.deepEqual(notices.content.operations, {
-      receiveCaseManagementCaseTransferred: {
+      noticesReceivesCaseManagementCaseTransferred: {
         action: 'receive',
         channel: { $ref: '#/channels/case-management.case.transferred' },
         messages: [{ $ref: '#/channels/case-management.case.transferred/messages/CaseManagementCaseTransferred' }],

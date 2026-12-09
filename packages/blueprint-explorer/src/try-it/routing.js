@@ -144,7 +144,7 @@ export function routingInUse(docs = [], environment = currentEnvironment()) {
  */
 export function entryFor(routing, { operationId, api, domain }) {
   // Asked about a whole API, with no operation, nothing names it by operation.
-  const named = (entry) => Boolean(operationId && entry.operation) && (entry.operation === operationId || entry.operation === `$apis.${api}.${operationId}`);
+  const named = (entry) => Boolean(operationId && entry.operation) && entry.operation === operationId;
   // An entry's except leaves those APIs and operations in the page.
   const covers = (entry) => !(entry.except ?? []).some((left) => left.api === api || named(left));
   return routing.find(named)

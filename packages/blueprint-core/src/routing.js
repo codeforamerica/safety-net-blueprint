@@ -12,7 +12,7 @@
 
 import Ajv from 'ajv/dist/2020.js';
 import schema from '../schemas/routing-schema.json' with { type: 'json' };
-import { readOperations } from './operations.js';
+import { readOperations, ambiguity } from './operations.js';
 
 /** The domain an entry names to route every domain, as a proxy's catch-all is written. */
 export const EVERY_DOMAIN = '*';
@@ -147,7 +147,7 @@ export function validateRouting(document, contracts) {
     const { operation, candidates } = operations?.find(ref) ?? { candidates: [] };
     if (operation) return operation;
     errors.push(candidates.length > 1
-      ? `${name} names an operation more than one API declares; write ${candidates.map((o) => `$apis.${o.api}.${o.id}`).join(' or ')}`
+      ? `${name} is ambiguous: ${ambiguity(ref, candidates)}`
       : `${name} names no operation the contracts declare`);
     return null;
   };

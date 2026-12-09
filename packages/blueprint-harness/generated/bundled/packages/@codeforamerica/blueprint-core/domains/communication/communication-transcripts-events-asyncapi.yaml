@@ -6115,7 +6115,7 @@ operations:
               subject: 7a1e0c2d-0000-4000-8000-000000000001
               time: "2024-01-01T00:00:00Z"
               datacontenttype: application/json
-  receiveCommunicationTranscriptCreated:
+  communicationTranscriptsReceivesCommunicationTranscriptCreated:
     action: receive
     channel:
       address: communication.transcript.created
@@ -6802,7 +6802,7 @@ operations:
                 startedAt: "2026-10-11T14:00:00Z"
                 createdAt: "2026-10-11T14:00:00Z"
                 updatedAt: "2026-10-11T14:00:00Z"
-  receiveCommunicationTranscriptEntryCreated:
+  communicationTranscriptsReceivesCommunicationTranscriptEntryCreated:
     action: receive
     channel:
       address: communication.transcript_entry.created
@@ -7285,7 +7285,7 @@ operations:
                 confidence: 0.96
                 createdAt: "2026-10-11T14:00:10Z"
                 updatedAt: "2026-10-11T14:00:10Z"
-  receiveCommunicationTranscriptionSessionLineFinished:
+  communicationTranscriptsReceivesCommunicationTranscriptionSessionLineFinished:
     action: receive
     channel:
       address: communication.transcription_session.line_finished
@@ -7656,7 +7656,7 @@ operations:
                 endedAt: "2024-01-01T00:00:00Z"
                 text: example
                 speaker: example
-  receiveCommunicationTranscriptionSessionConnected:
+  communicationTranscriptsReceivesCommunicationTranscriptionSessionConnected:
     action: receive
     channel:
       address: communication.transcription_session.connected
@@ -7979,7 +7979,7 @@ operations:
               datacontenttype: application/json
               data:
                 transcriptId: 00000000-0000-4000-8000-000000000001
-  receiveCommunicationTranscriptIdleCheck:
+  communicationTranscriptsReceivesCommunicationTranscriptIdleCheck:
     action: receive
     channel:
       address: communication.transcript.idle_check

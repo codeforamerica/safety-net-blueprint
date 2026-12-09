@@ -148,7 +148,7 @@ function operationsCalled(doc) {
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
     const id = node.call?.operationId;
-    if (typeof id === 'string') called.add(id.startsWith('$apis.') ? id.split('.').pop() : id);
+    if (typeof id === 'string') called.add(id);
     for (const value of Object.values(node)) walk(value);
   };
   walk(doc.content);

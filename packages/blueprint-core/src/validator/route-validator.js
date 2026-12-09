@@ -28,7 +28,8 @@ const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
  */
 const baseOf = (doc) => {
   const [server] = doc.model().servers;
-  return server ? server.base ?? server.url : '';
+  if (!server) return '';
+  return server.url.includes('${') ? server.url : server.base;
 };
 
 const keyOf = (method, path) => `${method.toUpperCase()} ${path.replace(/\{[^}]+\}/g, '{}')}`;

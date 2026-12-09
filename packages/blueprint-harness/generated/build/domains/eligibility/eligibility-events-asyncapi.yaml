@@ -41,7 +41,7 @@ operations:
       $ref: "#/channels/eligibility.determination.complete"
     messages:
       - $ref: "#/channels/eligibility.determination.complete/messages/EligibilityDeterminationComplete"
-  receiveIntakeApplicationSubmitted:
+  eligibilityReceivesIntakeApplicationSubmitted:
     action: receive
     channel:
       $ref: "#/channels/intake.application.submitted"

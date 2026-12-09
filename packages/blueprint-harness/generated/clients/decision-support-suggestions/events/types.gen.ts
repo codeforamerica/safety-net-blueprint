@@ -132,7 +132,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
          */
         call: {
             /**
-             * The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+             * The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
              *
              */
             operationId: string;
@@ -220,7 +220,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
          */
         readonly performed?: {
             /**
-             * The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+             * The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
              *
              */
             operationId: string;
@@ -551,7 +551,7 @@ export type DecisionSupportSuggestionRefusedEvent = {
          */
         call: {
             /**
-             * The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+             * The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
              *
              */
             operationId: string;
@@ -1013,7 +1013,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
          */
         call: {
             /**
-             * The operation's operationId, e.g. `updateApplicationMember`. An id is unique only within the document that declares it, so when more than one API declares it, qualify it by the API's name — its OpenAPI file's name without `-openapi.yaml`, which the events AsyncAPI beside it shares: `$apis.intake.updateApplicationMember`. A bare id more than one API declares names no operation.
+             * The operation's operationId, e.g. `updateApplicationMember`, which is unique in the contract set.
              *
              */
             operationId: string;

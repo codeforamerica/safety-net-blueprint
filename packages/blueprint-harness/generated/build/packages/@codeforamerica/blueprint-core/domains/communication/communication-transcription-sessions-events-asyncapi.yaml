@@ -132,37 +132,37 @@ operations:
       $ref: "#/channels/communication.transcription_session.closed"
     messages:
       - $ref: "#/channels/communication.transcription_session.closed/messages/CommunicationTranscriptionSessionClosed"
-  receiveCommunicationTranscriptionSessionConnected:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionConnected:
     action: receive
     channel:
       $ref: "#/channels/communication.transcription_session.connected"
     messages:
       - $ref: "#/channels/communication.transcription_session.connected/messages/CommunicationTranscriptionSessionConnected"
-  receiveCommunicationTranscriptionSessionDisconnected:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionDisconnected:
     action: receive
     channel:
       $ref: "#/channels/communication.transcription_session.disconnected"
     messages:
       - $ref: "#/channels/communication.transcription_session.disconnected/messages/CommunicationTranscriptionSessionDisconnected"
-  receiveCommunicationTranscriptionSessionFailed:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionFailed:
     action: receive
     channel:
       $ref: "#/channels/communication.transcription_session.failed"
     messages:
       - $ref: "#/channels/communication.transcription_session.failed/messages/CommunicationTranscriptionSessionFailed"
-  receiveCommunicationTranscriptionSessionEnded:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptionSessionEnded:
     action: receive
     channel:
       $ref: "#/channels/communication.transcription_session.ended"
     messages:
       - $ref: "#/channels/communication.transcription_session.ended/messages/CommunicationTranscriptionSessionEnded"
-  receiveCommunicationTranscriptPaused:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptPaused:
     action: receive
     channel:
       $ref: "#/channels/communication.transcript.paused"
     messages:
       - $ref: "#/channels/communication.transcript.paused/messages/CommunicationTranscriptPaused"
-  receiveCommunicationTranscriptClosed:
+  communicationTranscriptionSessionsReceivesCommunicationTranscriptClosed:
     action: receive
     channel:
       $ref: "#/channels/communication.transcript.closed"

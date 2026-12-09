@@ -1,9 +1,9 @@
 /**
  * Every operation a set has, and finding one by what names it.
  *
- * OpenAPI and AsyncAPI make an id unique only within its document, so two APIs
- * may declare the same one. A bare id finds an operation when one API has it;
- * `$apis.<api>.<id>` finds it when several do.
+ * An operationId is unique in the set (duplicate-operation-id), so an id finds
+ * one operation. Two documents declaring it, which validation reports, find
+ * nothing, and say which.
  */
 
 import { test, describe } from 'node:test';
@@ -36,7 +36,7 @@ const events = toDoc({
   content: {
     asyncapi: '3.0.0', info: { title: 'e', version: '1', 'x-domain': 'workflow' },
     channels: { 'intake.application.submitted': { $ref: '../intake/intake-events-asyncapi.yaml#/channels/intake.application.submitted' } },
-    operations: { receiveIntakeApplicationSubmitted: { action: 'receive', channel: { $ref: '#/channels/intake.application.submitted' } } },
+    operations: { workflowReceivesIntakeApplicationSubmitted: { action: 'receive', channel: { $ref: '#/channels/intake.application.submitted' } } },
   },
 });
 
@@ -46,25 +46,23 @@ describe('extract(docs, \'operations\')', () => {
   test('has each OpenAPI and AsyncAPI operation, under the API it belongs to', () => {
     assert.deepEqual(operations.find('listTasks').operation,
       { id: 'listTasks', api: 'workflow', file: 'domains/workflow/workflow-openapi.yaml', kind: 'openapi', method: 'GET', path: '/tasks' });
-    assert.deepEqual(operations.find('receiveIntakeApplicationSubmitted').operation,
-      { id: 'receiveIntakeApplicationSubmitted', api: 'workflow', file: 'domains/workflow/workflow-events-asyncapi.yaml', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' });
+    assert.deepEqual(operations.find('workflowReceivesIntakeApplicationSubmitted').operation,
+      { id: 'workflowReceivesIntakeApplicationSubmitted', api: 'workflow', file: 'domains/workflow/workflow-events-asyncapi.yaml', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' });
   });
 
-  test('a bare id two APIs declare is ambiguous, and qualifying it by API finds one', () => {
-    const bare = operations.find('search');
-    assert.equal(bare.operation, undefined);
-    assert.deepEqual(bare.candidates.map((o) => o.api), ['intake', 'workflow']);
-    assert.equal(operations.find('$apis.workflow.search').operation.file, 'domains/workflow/workflow-openapi.yaml');
+  test('an id two documents declare finds nothing, and lists both', () => {
+    const found = operations.find('search');
+    assert.equal(found.operation, undefined);
+    assert.deepEqual(found.candidates.map((o) => o.file), ['domains/intake/intake-openapi.yaml', 'domains/workflow/workflow-openapi.yaml']);
   });
 
   test('an API\'s events document is under the same name as its OpenAPI document', () => {
-    assert.equal(operations.find('$apis.workflow.receiveIntakeApplicationSubmitted').operation.kind, 'asyncapi');
-    assert.equal(operations.find('$apis.intake.receiveIntakeApplicationSubmitted').operation, undefined);
+    assert.equal(operations.find('workflowReceivesIntakeApplicationSubmitted').operation.api, 'workflow');
   });
 
   test('a document named looks only there, and beside it for the rest of its API', () => {
     assert.equal(operations.find('search', { file: 'domains/intake/intake-openapi.yaml' }).operation.api, 'intake');
-    assert.equal(operations.find('receiveIntakeApplicationSubmitted', { file: 'domains/workflow/workflow-openapi.yaml' }).operation.kind, 'asyncapi');
+    assert.equal(operations.find('workflowReceivesIntakeApplicationSubmitted', { file: 'domains/workflow/workflow-openapi.yaml' }).operation.kind, 'asyncapi');
   });
 
   test('nothing has an id no document declares', () => {
@@ -117,19 +115,14 @@ describe('a state machine\'s call to an operation', () => {
     assert.deepEqual(rules('listTasks'), []);
   });
 
-  test('naming an id two APIs have is an error naming the qualified forms', () => {
+  test('naming an id two documents declare is an error naming both', () => {
     const [error] = rules('search');
     assert.equal(error.rule, 'ambiguous-operation');
-    assert.match(error.message, /write \$apis\.intake\.search or \$apis\.workflow\.search/);
+    assert.equal(error.message, 'call: "search" names more than one operation (domains/intake/intake-openapi.yaml, domains/workflow/workflow-openapi.yaml); give each its own operationId.');
   });
 
-  test('qualifying it by API is fine', () => {
-    assert.deepEqual(rules('$apis.intake.search'), []);
-  });
-
-  test('naming an id nothing has, or an API that hasn\'t it, is an error', () => {
+  test('naming an id nothing has is an error', () => {
     assert.deepEqual(rules('nope').map((e) => e.rule), ['unknown-operation']);
-    assert.deepEqual(rules('$apis.intake.listTasks').map((e) => e.rule), ['unknown-operation']);
   });
 });
 

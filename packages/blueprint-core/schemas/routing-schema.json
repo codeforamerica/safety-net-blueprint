@@ -75,12 +75,12 @@
           ]
         },
         "operation": {
-          "description": "One operation, by id: an OpenAPI operationId, or an AsyncAPI receive operation's. Bare when one API declares it, $apis.<api>.<id> when more than one does. Overrides a domain or API entry for that operation.",
+          "description": "One operation, by id, which is unique in the contract set: an OpenAPI operationId, or an AsyncAPI receive operation's, which the build names for its API and event (workflowReceivesIntakeApplicationSubmitted). Overrides a domain or API entry for that operation.",
           "type": "string",
           "minLength": 1,
           "examples": [
             "createApplication",
-            "$apis.workflow.receiveIntakeApplicationSubmitted"
+            "workflowReceivesIntakeApplicationSubmitted"
           ]
         },
         "match": {

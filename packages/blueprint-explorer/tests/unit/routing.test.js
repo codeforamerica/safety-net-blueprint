@@ -21,11 +21,6 @@ describe('entryFor', () => {
     assert.equal(entryFor([everything], adapter), everything);
   });
 
-  it('takes an operation named with its API', () => {
-    const qualified = { operation: '$apis.communication-transcription-sessions-adapter.requestCredentials', to: 'https://adapter.example' };
-    assert.equal(entryFor([qualified], adapter), qualified);
-  });
-
   it('leaves in the page what an entry excepts', () => {
     const domain = { domain: 'communication', to: 'https://communication.example', except: [{ api: 'communication-transcripts' }] };
     assert.equal(entryFor([domain], transcripts), null);

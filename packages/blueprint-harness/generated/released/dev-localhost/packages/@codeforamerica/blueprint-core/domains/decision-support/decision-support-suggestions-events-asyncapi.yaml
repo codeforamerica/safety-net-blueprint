@@ -67,13 +67,13 @@ operations:
       $ref: "#/channels/decision-support.suggestion.expired"
     messages:
       - $ref: "#/channels/decision-support.suggestion.expired/messages/DecisionSupportSuggestionExpired"
-  receiveDecisionSupportSuggestionCreated:
+  decisionSupportSuggestionsReceivesDecisionSupportSuggestionCreated:
     action: receive
     channel:
       $ref: "#/channels/decision-support.suggestion.created"
     messages:
       - $ref: "#/channels/decision-support.suggestion.created/messages/DecisionSupportSuggestionCreated"
-  receiveDecisionSupportSuggestionSuggestionExpiry:
+  decisionSupportSuggestionsReceivesDecisionSupportSuggestionSuggestionExpiry:
     action: receive
     channel:
       $ref: "#/channels/decision-support.suggestion.suggestion_expiry"

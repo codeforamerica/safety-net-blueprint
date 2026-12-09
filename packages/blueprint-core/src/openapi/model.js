@@ -164,10 +164,12 @@ const unbrace = (segment) => segment.slice(1, -1);
  * and the first is the API's.
  *
  * In the build the address is still a placeholder, `${INTAKE_URL}`, which
- * release fills in, so its path isn't known yet: null.
+ * release fills in, so its path isn't known yet: none, as for an address with
+ * no path. Code that needs to tell the two apart checks whether the url is
+ * still a placeholder.
  *
  * @param {object} content
- * @returns {{ url: string, base: string|null }[]}
+ * @returns {{ url: string, base: string }[]}
  */
 function serversOf(content) {
   return (content?.servers ?? [])
@@ -177,7 +179,7 @@ function serversOf(content) {
 
 /** @param {string} url */
 function basePathOf(url) {
-  if (url.includes('${')) return null;
+  if (url.includes('${')) return '';
   try {
     return new URL(url, 'http://relative.invalid').pathname.replace(/\/$/, '');
   } catch {

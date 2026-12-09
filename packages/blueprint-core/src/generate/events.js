@@ -30,7 +30,7 @@
 
 import { eventType } from '../event-names.js';
 import { readStateMachines } from '../contract-readers.js';
-import { extractDomain, extractCapability } from '../contract-types.js';
+import { extractDomain, extractCapability, apiNameOf } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
 
 const BASE_EVENTS = 'https://blueprint.codeforamerica.org/base/schemas/events.yaml';
@@ -134,6 +134,17 @@ function exampleEvent({ type, kind, dataSchema, timerId }, { domain, record, pro
 
 /** `intake.application_member.created` → `IntakeApplicationMemberCreated`. */
 const pascal = (type) => type.split(/[._-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+
+/**
+ * The id of an API's operation receiving an event, named for the API as well
+ * as the event, since every API that reacts to one receives it:
+ * `workflowReceivesIntakeApplicationSubmitted`. An event has one sender, so
+ * its send operation needs only the event: `sendIntakeApplicationSubmitted`.
+ */
+const receiveId = (api, type) => {
+  const name = pascal(api);
+  return `${name[0].toLowerCase()}${name.slice(1)}Receives${pascal(type)}`;
+};
 
 /** Whether a component schema is the shared CloudEvents envelope. */
 function isEventSchema(schema) {
@@ -344,7 +355,7 @@ export function buildEventCatalogs(positioned) {
       if (!local) {
         channels[key] = { $ref: `${relativeFile(catalog.relativePath, home.relativePath)}#/channels/${home.key}` };
       }
-      operations[`receive${pascal(type)}`] = operation('receive', key, home.messages);
+      operations[receiveId(apiNameOf(catalog.relativePath), type)] = operation('receive', key, home.messages);
     }
     delete catalog.received;
     if (Object.keys(operations).length === 0) delete catalog.content.operations;

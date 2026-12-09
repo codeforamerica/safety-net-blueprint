@@ -302,7 +302,7 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
       console.warn(`  Note: no contract route declares ${overridden.unmatched.join(', ')} — not overridden`);
     }
     for (const key of routed) console.log(`  ROUTE ${key}`);
-    for (const { api, id } of receives) console.log(`  ROUTE $apis.${api}.${id}`);
+    for (const { id } of receives) console.log(`  ROUTE ${id}`);
 
     // The route table is the server. 404 and unhandled-throw live in the
     // dispatcher, so there are no trailing middleware layers to fall through to.

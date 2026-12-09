@@ -178,17 +178,15 @@ test('contractOverrides — registries are served from the contracts, every type
   });
 });
 
-test('an override finds its route by an id one API has, or by $apis.<api>.<id>', () => {
-  // An id is unique only within its document, so two APIs may declare one.
-  const route = (api) => ({ operationId: 'search', api, domain: null, mock: false, handler: () => new Response(api) });
-  const routes = new Map([['GET /intake/search', route('intake')], ['GET /workflow/search', route('workflow')]]);
+test('an override finds its route by operationId, and none when two routes have it', () => {
+  const route = (api, operationId) => ({ operationId, api, domain: null, mock: false, handler: () => new Response(api) });
   const mine = () => new Response('override');
 
-  const bare = overrideByOperationId(routes, { search: mine });
-  assert.deepStrictEqual(bare, { applied: [], unmatched: ['search'] }, 'a bare id two APIs have matches neither');
+  const one = new Map([['GET /intake/search', route('intake', 'searchIntake')], ['GET /workflow/search', route('workflow', 'searchWorkflow')]]);
+  assert.deepStrictEqual(overrideByOperationId(one, { searchWorkflow: mine }), { applied: ['GET /workflow/search'], unmatched: [] });
+  assert.strictEqual(one.get('GET /workflow/search').handler, mine);
 
-  const qualified = overrideByOperationId(routes, { '$apis.workflow.search': mine });
-  assert.deepStrictEqual(qualified, { applied: ['GET /workflow/search'], unmatched: [] });
-  assert.strictEqual(routes.get('GET /workflow/search').handler, mine);
-  assert.notStrictEqual(routes.get('GET /intake/search').handler, mine);
+  // Two documents declaring one id is a validation error; it overrides neither.
+  const two = new Map([['GET /intake/search', route('intake', 'search')], ['GET /workflow/search', route('workflow', 'search')]]);
+  assert.deepStrictEqual(overrideByOperationId(two, { search: mine }), { applied: [], unmatched: ['search'] });
 });

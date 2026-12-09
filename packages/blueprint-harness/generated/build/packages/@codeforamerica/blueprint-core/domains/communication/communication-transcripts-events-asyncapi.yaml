@@ -126,31 +126,31 @@ operations:
       $ref: "#/channels/communication.transcript.closed"
     messages:
       - $ref: "#/channels/communication.transcript.closed/messages/CommunicationTranscriptClosed"
-  receiveCommunicationTranscriptCreated:
+  communicationTranscriptsReceivesCommunicationTranscriptCreated:
     action: receive
     channel:
       $ref: "#/channels/communication.transcript.created"
     messages:
       - $ref: "#/channels/communication.transcript.created/messages/CommunicationTranscriptCreated"
-  receiveCommunicationTranscriptEntryCreated:
+  communicationTranscriptsReceivesCommunicationTranscriptEntryCreated:
     action: receive
     channel:
       $ref: "#/channels/communication.transcript_entry.created"
     messages:
       - $ref: "#/channels/communication.transcript_entry.created/messages/CommunicationTranscriptEntryCreated"
-  receiveCommunicationTranscriptionSessionLineFinished:
+  communicationTranscriptsReceivesCommunicationTranscriptionSessionLineFinished:
     action: receive
     channel:
       $ref: "#/channels/communication.transcription_session.line_finished"
     messages:
       - $ref: "#/channels/communication.transcription_session.line_finished/messages/CommunicationTranscriptionSessionLineFinished"
-  receiveCommunicationTranscriptionSessionConnected:
+  communicationTranscriptsReceivesCommunicationTranscriptionSessionConnected:
     action: receive
     channel:
       $ref: "#/channels/communication.transcription_session.connected"
     messages:
       - $ref: "#/channels/communication.transcription_session.connected/messages/CommunicationTranscriptionSessionConnected"
-  receiveCommunicationTranscriptIdleCheck:
+  communicationTranscriptsReceivesCommunicationTranscriptIdleCheck:
     action: receive
     channel:
       $ref: "#/channels/communication.transcript.idle_check"

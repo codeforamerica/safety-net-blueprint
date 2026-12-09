@@ -8,7 +8,7 @@
  * Both return an array of { rule, message, path } error objects.
  */
 
-import { qualifiedRef } from '../operations.js';
+import { ambiguity } from '../operations.js';
 import { everyStep } from '../steps.js';
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
@@ -756,7 +756,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
         } else if (candidates.length > 1) {
           errors.push({
             rule: 'ambiguous-operation',
-            message: `call: operationId "${ref}" is declared by more than one API; write ${candidates.map(qualifiedRef).join(' or ')}.`,
+            message: `call: ${ambiguity(ref, candidates)}.`,
             path: locationPath,
           });
         }

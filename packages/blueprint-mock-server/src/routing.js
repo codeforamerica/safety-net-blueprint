@@ -512,7 +512,7 @@ function asCallerOf(request, { call, publish, ...rest } = {}) {
  */
 function handlerContext(routes, context) {
   const call = async (operationId, { params = {}, query, body, headers = {} } = {}) => {
-    const found = [...routes].find(([, route]) => route.operationId === operationId || `$apis.${route.api}.${route.operationId}` === operationId);
+    const found = [...routes].find(([, route]) => route.operationId === operationId);
     if (!found) throw new Error(`call: no operation "${operationId}"`);
     const [method, template] = found[0].split(' ');
     const path = template.replace(/\{([^}]+)\}/g, (_, name) => encodeURIComponent(params[name] ?? ''));
@@ -559,12 +559,12 @@ function handlerContext(routes, context) {
  * @param {{ api: string, id: string, entry: object }} receive - From applyRouting
  * @returns {Promise<void>}
  */
-export async function deliverEvent(event, { api, id, entry }) {
+export async function deliverEvent(event, { id, entry }) {
   const headers = new Headers({ 'content-type': 'application/cloudevents+json' });
   if (event.traceparent) headers.set('traceparent', event.traceparent);
   if (event.tracestate) headers.set('tracestate', event.tracestate);
   const request = new Request(entry.to ?? 'http://handler.invalid/', { method: 'POST', headers, body: JSON.stringify(event) });
-  const name = `$apis.${api}.${id}`;
+  const name = id;
   try {
     const response = entry.handler
       ? await entry.handler(request)

@@ -187,19 +187,19 @@ operations:
       $ref: "#/channels/intake.interview.completed"
     messages:
       - $ref: "#/channels/intake.interview.completed/messages/IntakeInterviewCompleted"
-  receiveIntakeApplicationReviewReminder:
+  intakeReceivesIntakeApplicationReviewReminder:
     action: receive
     channel:
       $ref: "#/channels/intake.application.review_reminder"
     messages:
       - $ref: "#/channels/intake.application.review_reminder/messages/IntakeApplicationReviewReminder"
-  receiveIntakeApplicationIncomeCreated:
+  intakeReceivesIntakeApplicationIncomeCreated:
     action: receive
     channel:
       $ref: "#/channels/intake.application_income.created"
     messages:
       - $ref: "#/channels/intake.application_income.created/messages/IntakeApplicationIncomeCreated"
-  receiveIntakeApplicationIncomeUpdated:
+  intakeReceivesIntakeApplicationIncomeUpdated:
     action: receive
     channel:
       $ref: "#/channels/intake.application_income.updated"

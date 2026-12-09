@@ -116,7 +116,7 @@ export interface Doc {
   capability: string | null;
   /**
    * The name of the API an OpenAPI or AsyncAPI document describes, which the
-   * mock's routing and `$apis.<api>.<id>` references use: `intake`,
+   * mock's routing uses: `intake`,
    * `communication-transcripts`. An events AsyncAPI document shares its API's
    * name. Null for every other type.
    */
@@ -165,9 +165,9 @@ export interface ApiModel {
    * Every server the document lists, each with the path it puts the API under
    * (e.g. `/intake`). The build gives every API one, and release fills it in;
    * in the build, while it's still a placeholder (`${INTAKE_URL}`), its path
-   * isn't known: null.
+   * isn't known, so `base` is empty, as for an address with no path.
    */
-  servers: Array<{ url: string; base: string | null }>;
+  servers: Array<{ url: string; base: string }>;
   /** Every resource, nested ones included, parents before children. */
   resources: ApiResource[];
 }
@@ -639,10 +639,10 @@ export interface Operations {
   /** Operations whose id another operation in the same document already has. */
   repeated: Operation[];
   /**
-   * The operation a reference names: a bare id, `$apis.<api>.<id>`, or, with
+   * The operation a reference names: its id, unique in the set, or, with
    * `options.file` naming an Arazzo source's document, its operation there.
-   * `candidates` is empty when nothing has it, and has more than one when a
-   * bare id is in several APIs and has to be qualified.
+   * `candidates` is empty when nothing has it, and has more than one when two
+   * documents declare the id, which validation reports (duplicate-operation-id).
    */
   find(ref: string, options?: { file?: string }): { operation?: Operation; candidates: Operation[] };
 }

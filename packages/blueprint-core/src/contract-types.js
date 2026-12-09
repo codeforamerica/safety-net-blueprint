@@ -352,7 +352,7 @@ export function isAdapter(type, content) {
  * hand-written AsyncAPI document's without `-asyncapi.yaml`.
  *
  * The one place that works it out, read as `doc.api` everywhere else: the
- * mock's routing, `$apis.<api>.<id>` references, the explorer's pages. An API
+ * mock's routing, the explorer's pages. An API
  * declares no name of its own yet; when it does, only this changes.
  *
  * @param {string|null} relativePath - The document's path, or just its file name

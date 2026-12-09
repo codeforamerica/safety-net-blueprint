@@ -352,17 +352,13 @@ export function wrapRoute(routes, key, wrap) {
  * Drift against the real contract set is caught by a test instead.
  *
  * @param {Map<string, object>} routes
- * @param {Record<string, Function>} overrides - operationId, bare or `$apis.<api>.<id>`, → handler
+ * @param {Record<string, Function>} overrides - operationId → handler
  * @returns {{ applied: string[], unmatched: string[] }}
  */
 export function overrideByOperationId(routes, overrides) {
-  // An id is unique only within its document, so a bare one finds a route
-  // only when one API has it; `$apis.<api>.<id>` finds it when several do.
-  const keysOf = (ref) => {
-    const qualified = /^\$apis\.([^.]+)\.(.+)$/.exec(ref);
-    const [api, id] = qualified ? [qualified[1], qualified[2]] : [null, ref];
-    return [...routes].filter(([, entry]) => entry.operationId === id && (!api || entry.api === api)).map(([key]) => key);
-  };
+  // An operationId is unique in the set (core's duplicate-operation-id), so it
+  // finds one route.
+  const keysOf = (id) => [...routes].filter(([, entry]) => entry.operationId === id).map(([key]) => key);
 
   const applied = [];
   const unmatched = [];
