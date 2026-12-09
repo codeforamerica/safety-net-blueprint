@@ -54,27 +54,18 @@ export function specNameOf(path) {
  * @param {{ node: Function, schema: Function }} [resolve] - Bound to this
  *   document and its set. Omitted for an already-flat document, in which case
  *   nothing needs following.
- * @param {{ adapter?: boolean }} [about] - What core knows of the document:
- *   whether it's an adapter's (doc.adapter), so every operation is external
+ * @param {{ adapter?: boolean, serverBasePath?: string }} [about] - What core
+ *   knows of the document: whether it's an adapter's (doc.adapter), so every
+ *   operation is external, and the path it's served under, its server's
+ *   (doc.model().servers[0].base)
  * @returns {Object} Metadata about the API
  */
-export function extractMetadata(spec, resourceName, resolve = null, { adapter = false } = {}) {
+export function extractMetadata(spec, resourceName, resolve = null, { adapter = false, serverBasePath = '' } = {}) {
   // An already-flat document needs no resolution, so callers that have one —
   // the tests, and anything handed a dereferenced spec — can omit the resolver.
   const follow = resolve?.schema ?? ((schema) => schema);
   const paths = spec.paths || {};
 
-  // Extract base path from the localhost server URL (e.g., http://localhost:1080/intake -> /intake)
-  const localhostServer = spec.servers?.find(s => s.url?.includes('localhost'));
-  let serverBasePath = '';
-  if (localhostServer) {
-    try {
-      const url = new URL(localhostServer.url);
-      serverBasePath = url.pathname.replace(/\/$/, ''); // strip trailing slash
-    } catch {
-      // Ignore invalid URLs
-    }
-  }
 
   const metadata = {
     name: resourceName,
@@ -270,7 +261,7 @@ export function apiSpecsFromDocs(docs) {
       // it by; the spec's own name comes from its file and can differ.
       // `doc` is the document itself, so core's answer to what something
       // attaches to (`extract`'s `api`) finds the API loaded from it.
-      const metadata = extractMetadata(doc.content, name, resolve, { adapter: doc.adapter });
+      const metadata = extractMetadata(doc.content, name, resolve, { adapter: doc.adapter, serverBasePath: doc.model().servers[0]?.base ?? '' });
       const domain = doc.domain ?? null;
       markResources(metadata, doc, eventDomainOf({ ...metadata, domain }));
       loaded.push({ ...metadata, resolve, relativePath: doc.relativePath, domain, doc });

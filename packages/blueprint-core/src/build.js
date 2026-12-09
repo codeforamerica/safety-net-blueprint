@@ -27,6 +27,7 @@
 import { applyOverlays } from './build/overlays.js';
 import { injectEnumSources } from './build/enum-sources.js';
 import { prefixEventTypes } from './build/event-prefix.js';
+import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
 import { manifestOf, urlFrom } from './manifest.js';
 import { toDoc } from './doc.js';
@@ -66,6 +67,7 @@ export function build(docs, { overlays = [], apis = [], domains = [], capabiliti
   const pipeline = [
     (set) => applyOverlays(set, overlays),
     (set) => addGenerated(set),
+    (set) => addServers(set),
     (set) => injectEnumSources(set),
     (set) => prefixEventTypes(set, config?.['x-event-type-prefix'] ?? null),
     (set) => resolveRelationshipAnnotations(set, config?.['x-relationship']?.style ?? null),

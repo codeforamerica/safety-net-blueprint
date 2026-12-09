@@ -14,10 +14,7 @@ info:
     session's events with `publishEvent`. Requests extend AdapterRequest, so
     the adapter echoes metadata back unchanged.
 servers:
-  - url: https://adapter.example.com
-    description: Production server
-  - url: http://localhost:1080
-    description: Local development server
+  - url: ${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}
 tags:
   - name: Streaming
     description: The adapter. Starting, pausing and stopping the stream, called by the session.

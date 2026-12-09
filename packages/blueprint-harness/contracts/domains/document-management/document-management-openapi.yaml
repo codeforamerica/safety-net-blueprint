@@ -11,9 +11,6 @@ info:
   version: 1.0.0
   description: Uploading documents and reading back what was stored about them.
   x-domain: document-management
-servers:
-  - url: http://localhost:1080/document-management
-    description: Local development server
 tags:
   - name: Documents
     description: Uploaded documents.

@@ -161,8 +161,13 @@ export interface Doc {
  * operations will land on `collection` and `item`, schemas on the operations.
  */
 export interface ApiModel {
-  /** Every server the document lists, each with the path it puts the API under (e.g. `/intake`). Which to act as is the consumer's choice. */
-  servers: Array<{ url: string; base: string }>;
+  /**
+   * Every server the document lists, each with the path it puts the API under
+   * (e.g. `/intake`). The build gives every API one, and release fills it in;
+   * in the build, while it's still a placeholder (`${INTAKE_URL}`), its path
+   * isn't known: null.
+   */
+  servers: Array<{ url: string; base: string | null }>;
   /** Every resource, nested ones included, parents before children. */
   resources: ApiResource[];
 }

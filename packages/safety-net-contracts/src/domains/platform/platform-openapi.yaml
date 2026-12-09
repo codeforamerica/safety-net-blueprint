@@ -19,12 +19,6 @@ info:
     name: API Support
     email: support@example.com
 
-servers:
-  - url: https://api.example.com/platform
-    description: Production server
-  - url: http://localhost:1080/platform
-    description: Local development server
-
 tags:
   - name: Search
     description: Cross-resource search across all domains.

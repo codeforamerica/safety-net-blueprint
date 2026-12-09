@@ -140,9 +140,9 @@ export function emitEvent({ domain, object, action, resourceId, subject, source,
   const normalizedDomain = domain;
   const normalizedObject = object;
   // An empty domain would produce ".application.created" — a CloudEvents type
-  // with a leading dot and no domain, which nothing can subscribe to. A spec
-  // declaring no localhost server URL has no domain prefix to contribute, so
-  // the segment is left out rather than emitted empty (#448).
+  // with a leading dot and no domain, which nothing can subscribe to. An API
+  // with no context has no domain to contribute, so the segment is left out
+  // rather than emitted empty (#448).
   const type = [normalizedDomain, normalizedObject, action].filter(Boolean).join('.');
 
   const envelope = withoutAbsent({

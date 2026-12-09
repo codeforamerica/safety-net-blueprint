@@ -92,10 +92,7 @@ export function operationIndex(docs) {
   const found = extract((docs ?? []).filter((doc) => doc.relativePath), 'operations');
   for (const doc of docs ?? []) {
     if (doc.type !== 'openapi') continue;
-    const servers = doc.content?.servers ?? [];
-    const local = servers.find((s) => /localhost|127\.0\.0\.1/.test(s.url)) ?? servers[0];
-    let base = '';
-    try { base = new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { /* no base */ }
+    const base = doc.model().servers[0]?.base ?? '';
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
       for (const method of ['get', 'put', 'post', 'patch', 'delete']) {
         const id = item?.[method]?.operationId;

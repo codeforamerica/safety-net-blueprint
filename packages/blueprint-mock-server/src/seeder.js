@@ -43,11 +43,7 @@ function collectionSchemas(docs) {
 
   for (const doc of docs.filter((d) => d.type === 'openapi')) {
     const spec = doc.content ?? {};
-    const server = (spec.servers ?? []).find((s) => s.url?.includes('localhost'));
-    let basePath = '';
-    if (server) {
-      try { basePath = new URL(server.url).pathname.replace(/\/$/, ''); } catch { /* no base path */ }
-    }
+    const basePath = doc.model().servers[0]?.base ?? '';
 
     for (const [path, item] of Object.entries(spec.paths ?? {})) {
       // Skip item endpoints, not every path with a parameter: a

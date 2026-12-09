@@ -36,6 +36,10 @@ describe('buildApiModel', () => {
     assert.deepEqual(buildApiModel({ ...intake, servers: undefined }).servers, []);
   });
 
+  test('an address still a placeholder, as in the build, has no path yet', () => {
+    assert.deepEqual(buildApiModel({ ...intake, servers: [{ url: '${INTAKE_URL}' }] }).servers, [{ url: '${INTAKE_URL}', base: null }]);
+  });
+
   test('a resource is named for the schema its item endpoint returns', () => {
     const model = buildApiModel(intake);
     assert.deepEqual(model.resources.map((r) => r.name), ['Application', 'Verification']);

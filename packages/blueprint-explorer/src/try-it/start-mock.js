@@ -37,10 +37,8 @@ const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 function loggingHandlers(routing, docs, where) {
   const operations = new Map();
   for (const doc of docs) {
-    // Where the page's mock serves the API: its localhost server's path.
-    const local = (Array.isArray(doc.content?.servers) ? doc.content.servers : []).find((server) => /localhost|127\.0\.0\.1/.test(server?.url ?? ''));
-    let base = '';
-    try { base = local ? new URL(local.url).pathname.replace(/\/$/, '') : ''; } catch { /* no base */ }
+    // Where the page's mock serves the API: its server's path.
+    const base = doc.type === 'openapi' ? doc.model().servers[0]?.base ?? '' : '';
     for (const [path, item] of Object.entries(doc.type === 'openapi' ? doc.content?.paths ?? {} : {})) {
       for (const method of METHODS) {
         const id = item?.[method]?.operationId;
@@ -149,7 +147,7 @@ export async function startMock({ contracts, scope, version, seed = true, restor
   const started = performance.now();
   // The site's routing, any server chosen in the page, and what answers each adapter.
   const docs = extract(contracts, 'docs');
-  const routed = routingInUse({ scope }, docs);
+  const routed = routingInUse(docs);
   const site = ask ? signedInHandlers(routed, docs, where, ask) : routed;
   const routing = loggingHandlers(standIn ? answeredFromExamples(site, docs) : site, docs, where);
   const mock = await createMockServer({ contracts, seed, basePath, routing });

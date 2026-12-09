@@ -12,11 +12,6 @@ info:
   contact:
     name: API Support
     email: support@example.com
-servers:
-  - url: https://api.example.com/eligibility
-    description: Production server
-  - url: http://localhost:1080/eligibility
-    description: Local development server
 tags:
   - name: Determinations
     description: Query eligibility determinations and their decisions.

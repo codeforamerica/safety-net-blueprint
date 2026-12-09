@@ -5,7 +5,7 @@ info:
   description: Evaluation endpoints for the intake rulesets, generated from their rules document.
   x-domain: intake
 servers:
-  - url: /intake
+  - url: ${INTAKE_URL}
 paths:
   /applications/evaluate-interview-flags:
     post:

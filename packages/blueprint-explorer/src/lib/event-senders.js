@@ -88,10 +88,7 @@ export function callTargets(apiDocs) {
   const byId = new Map();
   const all = [];
   for (const doc of apiDocs) {
-    const servers = doc.content?.servers ?? [];
-    const local = servers.find((server) => /localhost|127\.0\.0\.1/.test(server.url)) ?? servers[0];
-    let base = '';
-    try { base = new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { /* no base path */ }
+    const base = doc.model().servers[0]?.base ?? '';
     const page = doc.api;
     const writes = new Map([...writeEndpoints([doc]).values()].map((endpoint) => [`${endpoint.method} ${endpoint.path}`, endpoint.type]));
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {

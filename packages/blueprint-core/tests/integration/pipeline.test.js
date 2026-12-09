@@ -139,17 +139,11 @@ const OVERLAY = {
       file: 'domains/intake/intake-openapi.yaml',
       update: { 'x-owner': 'state-team' },
     },
-    {
-      // Its address differs by environment, so the build carries a placeholder.
-      target: '$',
-      file: 'domains/intake/intake-openapi.yaml',
-      update: { servers: [{ url: '${INTAKE_API_URL}' }] },
-    },
   ],
 };
 
 // Production's values.
-const PRODUCTION = 'INTAKE_API_URL=https://api.example.com\n';
+const PRODUCTION = 'INTAKE_URL=https://api.example.com/intake\n';
 
 let dir;
 let docs;
@@ -257,8 +251,8 @@ describe('resolve', () => {
     assert.ok('ca.intake.application.submitted' in events.channels);
   });
 
-  test('the build carries a placeholder as written, and release fills it in', () => {
-    assert.deepEqual(spec().servers, [{ url: 'https://api.example.com' }]);
+  test('the build gives an API its address as a placeholder, and release fills it in', () => {
+    assert.deepEqual(spec().servers, [{ url: 'https://api.example.com/intake' }]);
   });
 
   test('records what each pass did', () => {

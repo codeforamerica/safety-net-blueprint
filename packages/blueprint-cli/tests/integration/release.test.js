@@ -21,14 +21,13 @@ const RELEASE = join(__dirname, '../../scripts/release.js');
 
 const DEMO = 'domains/demo/demo-openapi.yaml';
 
-/** A contract set of one API, with the description and servers given, which may hold placeholders. */
-function contractsWith({ description = 'Demo.', server = 'http://localhost:1080/demo' } = {}) {
+/** A contract set of one API, with the description given, which may hold a placeholder. */
+function contractsWith({ description = 'Demo.' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'release-contracts-'));
   mkdirSync(join(dir, 'domains/demo'), { recursive: true });
   writeFileSync(join(dir, DEMO), yaml.dump({
     openapi: '3.1.0',
     info: { title: 'Demo', version: '1.0.0', 'x-domain': 'demo', description },
-    servers: [{ url: server }],
     paths: {},
   }), 'utf8');
   return dir;
@@ -46,6 +45,11 @@ const SIGN_IN = [
   { target: '$.callerId', files: 'base/components/security-schemes.yaml', remove: true },
 ];
 
+// Where each context is, which every environment's env file gives: the demo
+// API's, and the framework's platform, which every set has.
+const ADDRESSES = 'PLATFORM_URL=http://localhost:1080/platform\n';
+const DEMO_URL = `${ADDRESSES}DEMO_URL=http://localhost:1080/demo\n`;
+
 function envFileWith(contents) {
   const path = join(mkdtempSync(join(tmpdir(), 'release-env-')), 'production.env');
   writeFileSync(path, contents, 'utf8');
@@ -62,12 +66,11 @@ function build(specDir) {
   return out;
 }
 
-/** The build released for an environment. */
-function release(buildDir, { overlay = null, envFile = null, env = {} } = {}) {
+/** The build released for an environment: by default one that gives only the demo API's address. */
+function release(buildDir, { overlay = null, envFile = envFileWith(DEMO_URL), env = {} } = {}) {
   const out = join(mkdtempSync(join(tmpdir(), 'release-out-')), 'released');
-  const args = [`--spec=${buildDir}`, `--out=${out}`];
+  const args = [`--spec=${buildDir}`, `--out=${out}`, `--env-variables=${envFile}`];
   if (overlay) args.push(`--env-overlay=${overlay}`);
-  if (envFile) args.push(`--env-variables=${envFile}`);
   return { ...run(RELEASE, args, env), out };
 }
 
@@ -151,31 +154,37 @@ describe('blueprint-release', () => {
 });
 
 describe('the env file fills in every ${VAR}', () => {
-  test('the build carries one as written, and the release fills it in', () => {
-    const built = build(contractsWith({ server: '${DEMO_API_URL}' }));
-    assert.equal(read(built).servers[0].url, '${DEMO_API_URL}');
+  test('the build gives an API its context\'s address as one, and the release fills it in', () => {
+    const built = build(contractsWith());
+    assert.deepEqual(read(built).servers, [{ url: '${DEMO_URL}' }]);
 
-    const result = release(built, { envFile: envFileWith('DEMO_API_URL=https://api.example.gov/demo\n') });
+    const result = release(built, { envFile: envFileWith(`${ADDRESSES}DEMO_URL=https://api.example.gov/demo\n`) });
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(read(result.out).servers[0].url, 'https://api.example.gov/demo');
+    assert.deepEqual(read(result.out).servers, [{ url: 'https://api.example.gov/demo' }]);
+  });
+
+  test('one the contract carries as written is filled in too', () => {
+    const result = release(build(contractsWith({ description: 'Served by ${OPERATOR}.' })), { envFile: envFileWith(`${DEMO_URL}OPERATOR=the state\n`) });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(read(result.out).info.description, 'Served by the state.');
   });
 
   test('a whole-value ${VAR} takes its value\'s type', () => {
-    const result = release(build(contractsWith({ description: '${LIMIT}' })), { envFile: envFileWith('LIMIT=150\n') });
+    const result = release(build(contractsWith({ description: '${LIMIT}' })), { envFile: envFileWith(`${DEMO_URL}LIMIT=150\n`) });
     assert.equal(result.status, 0, result.stderr);
     assert.equal(read(result.out).info.description, 150);
   });
 
   test('the process environment overrides a value the file declares', () => {
-    const result = release(build(contractsWith({ server: '${DEMO_API_URL}' })), {
-      envFile: envFileWith('DEMO_API_URL=https://from-the-file\n'), env: { DEMO_API_URL: 'https://from-the-environment' },
+    const result = release(build(contractsWith()), {
+      envFile: envFileWith(`${ADDRESSES}DEMO_URL=https://from-the-file\n`), env: { DEMO_URL: 'https://from-the-environment' },
     });
     assert.equal(read(result.out).servers[0].url, 'https://from-the-environment');
   });
 
   test('one with no value stops the release, and nothing is written', () => {
     // A machine's own variable never fills one in: the file declares the names.
-    const result = release(build(contractsWith({ server: '${HOME}' })), { envFile: envFileWith('OTHER=1\n') });
+    const result = release(build(contractsWith({ description: '${HOME}' })), { envFile: envFileWith(`${DEMO_URL}OTHER=1\n`) });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /No value for \$\{HOME\}/);
     assert.equal(existsSync(result.out), false);

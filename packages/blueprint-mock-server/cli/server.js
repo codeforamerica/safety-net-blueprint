@@ -64,8 +64,8 @@ Environment:
                       still matches after a restart (default: generated at start)
 
 Examples:
-  blueprint-mock --spec=./released/local
-  blueprint-mock --spec=./released/local --store=memory --detach
+  blueprint-mock --spec=./released/dev-localhost
+  blueprint-mock --spec=./released/dev-localhost --store=memory --detach
   blueprint-mock --spec=contracts.json
 `);
 }

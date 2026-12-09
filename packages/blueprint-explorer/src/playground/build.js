@@ -28,7 +28,7 @@ import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { discover, load, validate } from '@codeforamerica/blueprint-core';
 import { loadConfig } from '../lib/config.js';
-import { NO_ENVIRONMENT, readEnvironments, releaseFor } from '../lib/environments.js';
+import { readEnvironments, releaseFor } from '../lib/environments.js';
 import { breadcrumb } from '../lib/html.js';
 import { toursIn } from '../try-it/build.js';
 import { specDirOption } from '../lib/paths.js';
@@ -58,12 +58,8 @@ const OPERATIONS = [
   'updateTranscriptionProfile', 'listEvents',
 ];
 
-/** The path an API's paths are served under: its localhost server's, or its first server's. */
-function servedBase(doc) {
-  const servers = doc.content?.servers ?? [];
-  const local = servers.find((server) => /localhost|127\.0\.0\.1/.test(server?.url ?? '')) ?? servers[0];
-  try { return new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { return ''; }
-}
+/** The path an API's paths are served under: its server's, which the build gives it. */
+const servedBase = (doc) => doc.model().servers[0]?.base ?? '';
 
 /** A same-document `$ref`, followed; anything else as it is. */
 const local = (doc, node) => (typeof node?.$ref === 'string' && node.$ref.startsWith('#/')
@@ -164,17 +160,16 @@ function profileChoices(docs) {
 
 /** The services an environment's routing answers in the page: each entry's `match.provider` with a handler. */
 function reachableServices(configDir, environment) {
-  if (!environment?.routing) return [];
-  const routing = yaml.load(readFileSync(resolve(configDir, environment.routing), 'utf8'))?.routing ?? [];
+  if (!environment?.routing?.file) return [];
+  const routing = yaml.load(readFileSync(resolve(configDir, environment.routing.file), 'utf8'))?.routing ?? [];
   return [...new Set(routing.filter((entry) => entry.handler && entry.match?.provider).map((entry) => entry.match.provider))];
 }
 
 /**
  * The services each environment's routing answers in the page, by its name,
- * for the page to read for the one picked; a site with none under ''.
+ * for the page to read for the one picked.
  */
 export function reachableByEnvironment(configDir, environments) {
-  if (!environments.length) return { '': [] };
   return Object.fromEntries(environments.map((environment) => [environment.name, reachableServices(configDir, environment)]));
 }
 
@@ -260,7 +255,7 @@ export function build({ contentDir, specDir, resolvedDir, configDir = contentDir
   // overlay changes only how callers sign in.
   const environments = readEnvironments(configDir);
   const built = discover(specDir).map(load);
-  const releases = (environments.length ? environments : [NO_ENVIRONMENT]).map((environment) => {
+  const releases = environments.map((environment) => {
     const released = releaseFor(built, environment);
     const problems = validate(released).results.flatMap((result) => result.errors.map((error) => `  ${result.path ?? ''}: ${error.message}`));
     if (problems.length) throw new Error(`Playground: the release for ${environment.name} doesn't validate:\n${problems.join('\n')}`);

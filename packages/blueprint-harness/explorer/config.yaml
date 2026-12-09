@@ -55,23 +55,31 @@ events:
     subscribers: []
 
 # The environments the site switches between, as a developer portal does,
-# the first the default: each one's overlay (../environments/), routing and
-# sign-in. The site is made from the build, and the page releases it for the
+# the first the default: each one's overlay and env file (../environments/),
+# routing and sign-in. The site is made from the build, and the page releases it for the
 # one picked.
 environments:
-  # The sandbox: everything in the page, and nobody signs in. It differs from
-  # the build in nothing, so it has no overlay. Sessions under the whisper
-  # profile transcribe in it.
-  - name: Mock
-    routing: routing.yaml
-  # A stand-in for a deployment that requires signing in: the contracts
-  # require it (real.yaml), through the stand-in sign-in page in pages/.
-  # Sessions under fake-secured go to a fake service whose credentials need
-  # it.
-  - name: Real
-    overlays: [../environments/real.yaml]
-    routing: routing-production.yaml
+  # Everything in the browser, and nobody signs in: it signs in as the build
+  # does, so it has no overlay. Sessions under the whisper profile transcribe
+  # in it.
+  - name: dev-browser
+    env: ../environments/dev-browser.env
+    routing: { type: mock, file: routing.yaml }
+  # The browser's mock, as a deployment that requires signing in: the
+  # contracts require it (dev-browser-hybrid.yaml), through the stand-in
+  # sign-in page in pages/. Sessions under fake-secured go to a fake service
+  # whose credentials need it.
+  - name: dev-browser-hybrid
+    overlays: [../environments/dev-browser-hybrid.yaml]
+    env: ../environments/dev-browser-hybrid.env
+    routing: { type: mock, file: routing-hybrid.yaml }
     sign_in:
       client_id: blueprint-harness
+  # A server on this machine at localhost:1080, such as the mock server (npm
+  # run mock:start): nothing is mocked in the page, and each call goes to its
+  # address there.
+  - name: dev-localhost
+    env: ../environments/dev-localhost.env
+    routing: { type: env }
 
 pages: pages

@@ -30,12 +30,6 @@ info:
     name: API Support
     email: support@example.com
 
-servers:
-  - url: https://api.example.com/document-management
-    description: Production server
-  - url: http://localhost:1080/document-management
-    description: Local development server
-
 tags:
   - name: Documents
     description: Document records and file upload.

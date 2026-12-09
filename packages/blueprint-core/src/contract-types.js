@@ -333,6 +333,19 @@ export function fileNameOf(path, suffix) {
 }
 
 /**
+ * Whether a document is an adapter: an API answered outside the contracts,
+ * such as a state's. Its root says x-relationship type external, so every
+ * operation is.
+ *
+ * @param {string} type - The document's contract type
+ * @param {object} content
+ * @returns {boolean}
+ */
+export function isAdapter(type, content) {
+  return (type === 'openapi' || type === 'asyncapi') && content?.['x-relationship']?.type === 'external';
+}
+
+/**
  * The name an API goes by: its OpenAPI document's file name without
  * `-openapi.yaml`, which the events AsyncAPI generated beside it shares
  * (`domains/workflow/workflow-events-asyncapi.yaml` → `workflow`), or a

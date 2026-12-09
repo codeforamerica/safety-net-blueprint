@@ -13,10 +13,7 @@ info:
     Publishing records an event a domain producer emits. It is for systems
     recording what happened, not for requests made on a person's behalf.
 servers:
-  - url: https://api.example.com/platform
-    description: Production server
   - url: http://localhost:1080/platform
-    description: Local development server
 tags:
   - name: Events
     description: Centralized event log across all domains.

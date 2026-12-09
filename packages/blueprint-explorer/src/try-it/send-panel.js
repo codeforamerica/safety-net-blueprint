@@ -41,17 +41,10 @@ const el = (tag, text = '', className = '') => {
 };
 
 /** The server prefix an OpenAPI document's paths hang off, as the mock serves them. */
-const basePathOf = (doc) => {
-  const servers = doc.content?.servers ?? [];
-  const local = servers.find((s) => /localhost|127\.0\.0\.1/.test(s.url)) ?? servers[0];
-  try { return new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { return ''; }
-};
+const basePathOf = (doc) => doc.model().servers[0]?.base ?? '';
 
-/** The server a snippet calls: the contract's own, preferring a local one, as the mock server serves it. */
-const serverOf = (doc) => {
-  const servers = doc.content?.servers ?? [];
-  return ((servers.find((s) => /localhost|127\.0\.0\.1/.test(s.url)) ?? servers[0])?.url ?? '').replace(/\/$/, '');
-};
+/** The server a snippet calls: the API's address in this environment. */
+const serverOf = (doc) => (doc.model().servers[0]?.url ?? '').replace(/\/$/, '');
 
 /** The namespace the generated client exports a document's operations under: its API's name, camelCased. */
 const namespaceOf = (doc) => (doc.api ?? '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
@@ -447,7 +440,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
   // routing sends it to a real service (routing.js).
   const realTags = [];
   const markReal = () => {
-    const routing = routingInUse(records, docs);
+    const routing = routingInUse(docs);
     for (const { tag, op } of realTags) {
       const entry = entryFor(routing, { operationId: op.operation.operationId, api: op.doc.api, domain: op.doc.domain });
       tag.hidden = !entry;

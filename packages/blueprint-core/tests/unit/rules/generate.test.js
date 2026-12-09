@@ -203,7 +203,7 @@ test('generateRulesResults — the endpoints are documented in an API document b
   assert.ok(api, 'named for the rules file, beside it');
 
   assert.equal(api.info['x-domain'], 'eligibility');
-  assert.deepEqual(api.servers, [{ url: '/eligibility' }], 'served under its domain');
+  assert.equal(api.servers, undefined, 'its address is its context\'s, which the build gives it');
 
   assert.strictEqual(api.paths['/assess-expedited-snap'].post.operationId, 'assessExpeditedSnap', 'a declared path is used');
   assert.ok(api.paths['/rules/gross-income'].post, 'each ruleset at the path it declares');

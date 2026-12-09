@@ -21,7 +21,7 @@
 
 import { followRef, indexByRelativePath, resolveRef, isRemoteRef } from './ref-lookup.js';
 import { buildApiModel } from './openapi/model.js';
-import { extractDomain, extractCapability, apiNameOf, protocolsOf } from './contract-types.js';
+import { extractDomain, extractCapability, apiNameOf, protocolsOf, isAdapter } from './contract-types.js';
 
 /**
  * Build a Doc from already-parsed document data.
@@ -56,9 +56,8 @@ export function toDoc({ path, relativePath = null, url = null, domain = null, ty
     api: type === 'openapi' || type === 'asyncapi' ? apiNameOf(relativePath ?? path) : null,
     // What the API is reached over; none for an events document. See protocolsOf.
     protocols: protocolsOf(type, content),
-    // An API answered outside the contracts, such as a state's adapter: its
-    // root says x-relationship type external, so every operation is.
-    adapter: (type === 'openapi' || type === 'asyncapi') && content?.['x-relationship']?.type === 'external',
+    // An API answered outside the contracts, such as a state's adapter; see isAdapter.
+    adapter: isAdapter(type, content),
     type,
     content,
     refs() { return indexRefs(this.content); },

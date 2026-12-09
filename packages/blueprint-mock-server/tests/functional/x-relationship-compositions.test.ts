@@ -36,7 +36,8 @@ import {
   getParentChildrenWithLinks,
 } from './generated/typescript/x-relationship/sdk.gen.js';
 
-const client = createClient({ baseURL: 'http://localhost:1080' });
+// The mock serves each context at its own path (mock.env).
+const client = createClient({ baseURL: 'http://localhost:1080/x-relationship' });
 
 let ownerId: string;
 let parentId: string;

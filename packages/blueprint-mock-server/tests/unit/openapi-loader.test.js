@@ -133,40 +133,34 @@ test('OpenAPI Loader Tests', async (t) => {
     console.log(`  ✓ Deprecated specs excluded (${specs.length} specs discovered)`);
   });
 
-  await t.test('extractMetadata - extracts serverBasePath from localhost URL', () => {
+  // The path an API is served under is the caller's to give: core's model
+  // works it out from the API's one server (spec-loader passes it).
+  await t.test('extractMetadata - keeps the serverBasePath it is given', () => {
     const spec = {
       info: { title: 'Test API', version: '1.0.0' },
-      servers: [
-        { url: 'https://api.example.com/intake', description: 'Production' },
-        { url: 'http://localhost:1080/intake', description: 'Local' }
-      ],
       paths: {
         '/applications': { get: { operationId: 'listApplications', responses: {} } }
       }
     };
 
-    const metadata = extractMetadata(spec, 'applications');
-
-    assert.strictEqual(metadata.serverBasePath, '/intake', 'Should extract /intake from localhost URL');
-    console.log('  ✓ Extracts serverBasePath from localhost URL');
+    assert.strictEqual(extractMetadata(spec, 'applications', null, { serverBasePath: '/intake' }).serverBasePath, '/intake');
+    assert.strictEqual(extractMetadata(spec, 'applications').serverBasePath, '', 'none given, none used');
   });
 
   await t.test('extractMetadata - prefixes endpoint paths with serverBasePath', () => {
     const spec = {
       info: { title: 'Test API', version: '1.0.0' },
-      servers: [{ url: 'http://localhost:1080/intake' }],
       paths: {
         '/applications': { get: { operationId: 'listApplications', responses: {} } },
         '/applications/{applicationId}': { get: { operationId: 'getApplication', responses: {} } }
       }
     };
 
-    const metadata = extractMetadata(spec, 'applications');
+    const metadata = extractMetadata(spec, 'applications', null, { serverBasePath: '/intake' });
     const paths = metadata.endpoints.map(e => e.path);
 
     assert.ok(paths.includes('/intake/applications'), 'Collection path should include /intake prefix');
     assert.ok(paths.includes('/intake/applications/{applicationId}'), 'Item path should include /intake prefix');
-    console.log('  ✓ Endpoint paths prefixed with serverBasePath');
   });
 
   // OpenAPI paths are relative to the server URL, so a path that starts with
@@ -176,20 +170,18 @@ test('OpenAPI Loader Tests', async (t) => {
   await t.test('extractMetadata - prefixes a path that starts with the same word as serverBasePath', () => {
     const orders = extractMetadata({
       info: { title: 'Orders', version: '1.0.0' },
-      servers: [{ url: 'http://localhost:1080/orders' }],
       paths: {
         '/orders': { get: { operationId: 'listOrders', responses: {} } },
         '/orders/{orderId}': { get: { operationId: 'getOrder', responses: {} } }
       }
-    }, 'orders');
+    }, 'orders', null, { serverBasePath: '/orders' });
     assert.deepStrictEqual(orders.endpoints.map(e => e.path), ['/orders/orders', '/orders/orders/{orderId}']);
     assert.strictEqual(orders.baseResource, '/orders/orders');
 
     const menu = extractMetadata({
       info: { title: 'Menu', version: '1.0.0' },
-      servers: [{ url: 'http://localhost:1080/menu' }],
       paths: { '/menu-items': { get: { operationId: 'listMenuItems', responses: {} } } }
-    }, 'menu');
+    }, 'menu', null, { serverBasePath: '/menu' });
     assert.deepStrictEqual(menu.endpoints.map(e => e.path), ['/menu/menu-items']);
     assert.strictEqual(menu.baseResource, '/menu/menu-items');
   });
@@ -197,33 +189,15 @@ test('OpenAPI Loader Tests', async (t) => {
   await t.test('extractMetadata - baseResource includes serverBasePath', () => {
     const spec = {
       info: { title: 'Test API', version: '1.0.0' },
-      servers: [{ url: 'http://localhost:1080/intake' }],
       paths: {
         '/applications': { get: { operationId: 'listApplications', responses: {} } },
         '/applications/{applicationId}': { get: { operationId: 'getApplication', responses: {} } }
       }
     };
 
-    const metadata = extractMetadata(spec, 'applications');
+    const metadata = extractMetadata(spec, 'applications', null, { serverBasePath: '/intake' });
 
     assert.strictEqual(metadata.baseResource, '/intake/applications', 'baseResource should include serverBasePath');
-    console.log('  ✓ baseResource includes serverBasePath');
-  });
-
-  await t.test('extractMetadata - serverBasePath empty when no localhost path', () => {
-    const spec = {
-      info: { title: 'Test API', version: '1.0.0' },
-      servers: [{ url: 'http://localhost:8080' }],
-      paths: {
-        '/tasks': { get: { operationId: 'listTasks', responses: {} } }
-      }
-    };
-
-    const metadata = extractMetadata(spec, 'tasks');
-
-    assert.strictEqual(metadata.serverBasePath, '', 'Should have empty serverBasePath when no path in URL');
-    assert.ok(metadata.endpoints.some(e => e.path === '/tasks'), 'Path should not be prefixed');
-    console.log('  ✓ No serverBasePath when localhost URL has no path');
   });
 
 });

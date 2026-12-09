@@ -56,16 +56,14 @@ describe('the timer service the page plays', () => {
 
 describe('the services the page can reach', () => {
   it("are worked out for every environment, for the page to read for the one picked", () => {
-    // The harness's Mock transcribes in the page with Whisper; Real adds the
-    // fake service that needs the visitor signed in.
+    // The harness's dev-browser transcribes in the page with Whisper;
+    // dev-browser-hybrid adds the fake service that needs the visitor signed
+    // in; dev-localhost mocks nothing in the page.
     assert.deepEqual(reachableByEnvironment(explorerConfigDir, readEnvironments(explorerConfigDir)), {
-      Mock: ['whisper'],
-      Real: ['whisper', 'fake-secured'],
+      'dev-browser': ['whisper'],
+      'dev-browser-hybrid': ['whisper', 'fake-secured'],
+      'dev-localhost': [],
     });
-  });
-
-  it('are none for a site that lists no environments', () => {
-    assert.deepEqual(reachableByEnvironment(explorerConfigDir, []), { '': [] });
   });
 });
 

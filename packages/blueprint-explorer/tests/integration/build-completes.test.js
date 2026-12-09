@@ -49,6 +49,9 @@ function writeContent(dir) {
     'repo:',
     '  url: "https://example.test/fixture"',
     'domains: []',
+    'environments:',
+    '  - name: Mock',
+    '    routing: { type: mock }',
     '',
   ].join('\n'));
   writeFileSync(join(dir, 'context-map', 'config', 'config.yaml'), 'title: "Fixture map"\nsubtitle: "x"\n');

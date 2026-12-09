@@ -12,7 +12,8 @@
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve, sep } from 'path';
-import { readdirSync, existsSync } from 'fs';
+import { readdirSync, existsSync, mkdtempSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
 import { startMockServer, stopServer, isServerRunning } from '../cli/server.js';
 import { setupFunctional, startFunctionalServer, stopFunctionalServer } from './functional/setup.js';
 
@@ -75,10 +76,12 @@ if (args.includes('--list')) {
 
 const contractsArg    = args.find(a => a.startsWith('--contracts='));
 const rawContractsArg = args.find(a => a.startsWith('--raw-contracts='));
+const envArg          = args.find(a => a.startsWith('--env-variables='));
 const seedArg         = args.find(a => a.startsWith('--seed='));
 const fixturesArg     = args.find(a => a.startsWith('--fixtures='));
 const contractsDir    = contractsArg    ? resolve(process.cwd(), contractsArg.slice('--contracts='.length))       : null;
 const rawContractsDir = rawContractsArg ? resolve(process.cwd(), rawContractsArg.slice('--raw-contracts='.length)) : null;
+const envFile         = envArg          ? resolve(process.cwd(), envArg.slice('--env-variables='.length))          : null;
 // Unit tests always use tests/fixtures as the default seed and fixtures dir
 const defaultUnitFixturesDir = join(__dirname, 'fixtures');
 const seedDir         = seedArg         ? resolve(process.cwd(), seedArg.slice('--seed='.length))         : defaultUnitFixturesDir;
@@ -162,23 +165,34 @@ async function runPostmanCollection(collectionFile) {
 }
 
 const resolveScript = resolve(__dirname, '..', '..', 'blueprint-cli', 'scripts', 'build.js');
+const releaseScript = resolve(__dirname, '..', '..', 'blueprint-cli', 'scripts', 'release.js');
+
+/** Run a CLI script, rejecting when it fails. */
+const runScript = (script, scriptArgs) => new Promise((res, rej) => {
+  const proc = spawn('node', [script, ...scriptArgs], { stdio: 'inherit', shell: false });
+  proc.on('close', code => code === 0 ? res() : rej(new Error(`${script} failed with exit code ${code}`)));
+  proc.on('error', rej);
+});
 
 /**
- * Run the main contracts build pipeline (base specs + overlay → packages/generated).
+ * Build the raw contracts and release the build into --contracts, with the
+ * env file --env-variables names, as `npm run build` and `npm run release:local`
+ * do: the mock runs a release, never a build.
  */
 async function resolveContracts() {
-  console.log('Resolving contracts...');
-  await new Promise((res, rej) => {
-    // --raw-contracts names a contract set, the same as --contracts. Callers
-    // point it at src/ rather than the package root, which is the root
-    // `npm run build` uses: the package root would sweep the package's
-    // tests/ into the set, where they are validated as contracts and fail.
-    const specDir = rawContractsDir;
-    const overlayDir = join(specDir, 'overlays');
-    const proc = spawn('node', [resolveScript, `--spec=${specDir}`, `--overlay=${overlayDir}`, `--out=${contractsDir}`], { stdio: 'inherit', shell: false });
-    proc.on('close', code => code === 0 ? res() : rej(new Error(`resolve failed with exit code ${code}`)));
-    proc.on('error', rej);
-  });
+  console.log('Building and releasing contracts...');
+  // --raw-contracts names a contract set, the same as --contracts. Callers
+  // point it at src/ rather than the package root, which is the root
+  // `npm run build` uses: the package root would sweep the package's
+  // tests/ into the set, where they are validated as contracts and fail.
+  const specDir = rawContractsDir;
+  const buildDir = mkdtempSync(join(tmpdir(), 'mock-integration-build-'));
+  try {
+    await runScript(resolveScript, [`--spec=${specDir}`, `--overlay=${join(specDir, 'overlays')}`, `--out=${buildDir}`]);
+    await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${contractsDir}`, ...(envFile ? [`--env-variables=${envFile}`] : [])]);
+  } finally {
+    rmSync(buildDir, { recursive: true, force: true });
+  }
 }
 
 async function runAllTests() {

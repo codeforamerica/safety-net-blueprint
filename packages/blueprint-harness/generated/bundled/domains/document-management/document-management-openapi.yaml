@@ -5,8 +5,7 @@ info:
   description: Uploading documents and reading back what was stored about them.
   x-domain: document-management
 servers:
-  - url: http://localhost:1080/document-management
-    description: Local development server
+  - url: ${DOCUMENT_MANAGEMENT_URL}
 tags:
   - name: Documents
     description: Uploaded documents.

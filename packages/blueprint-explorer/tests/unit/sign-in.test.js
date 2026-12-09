@@ -8,11 +8,12 @@ import { schemeFor, anyScheme } from '../../src/try-it/sign-in.js';
 import { buildDir, environmentsDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 // The harness's contracts, which identify callers by X-Caller-Id, and its
-// Real environment applied, as the explorer applies it when it's picked:
+// dev-browser-hybrid environment applied, as the explorer applies it when it's picked:
 // OAuth 2.0, through its stand-in sign-in page.
 const local = discover(buildDir).map(load);
 const docs = release(local, {
-  overlays: [yaml.load(readFileSync(join(environmentsDir, 'real.yaml'), 'utf8'))],
+  overlays: [yaml.load(readFileSync(join(environmentsDir, 'dev-browser-hybrid.yaml'), 'utf8'))],
+  envFile: readFileSync(join(environmentsDir, 'dev-browser-hybrid.env'), 'utf8'),
 }).docs;
 const adapter = docs.find((d) => d.type === 'openapi' && d.api === 'communication-transcription-sessions-adapter');
 const operation = (id) => Object.values(adapter.content.paths).flatMap((item) => Object.values(item)).find((o) => o?.operationId === id);

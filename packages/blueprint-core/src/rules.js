@@ -453,7 +453,6 @@ export function generateRulesApi(domain, rulesDoc, paramIndex = new Map()) {
       description: `Evaluation endpoints for the ${domain} rulesets, generated from their rules document.`,
       'x-domain': domain,
     },
-    servers: [{ url: `/${domain}` }],
     paths,
     components: { schemas },
   };

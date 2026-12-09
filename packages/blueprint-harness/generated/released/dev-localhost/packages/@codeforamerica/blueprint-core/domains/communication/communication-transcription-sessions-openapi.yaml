@@ -10,10 +10,7 @@ info:
     The transcription software's connection to its transcription service,
     for one conversation in one app.
 servers:
-  - url: https://api.example.com/communication
-    description: Production server
   - url: http://localhost:1080/communication
-    description: Local development server
 tags:
   - name: Transcription sessions
     description: The transcription software's connection to its transcription service.

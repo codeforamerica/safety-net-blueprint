@@ -7,7 +7,6 @@ info:
   x-visibility: internal
 servers:
   - url: http://localhost:1080/eligibility
-    description: Local development server
 paths:
   /determinations:
     get:

@@ -23,18 +23,10 @@ import { extract } from '@codeforamerica/blueprint-core/browser';
 import { currentEnvironment } from './environments.js';
 
 /**
- * The site's sign_in settings: the picked environment's, for a site that
- * lists environments (environments.js); otherwise from the page. Null when it
+ * The picked environment's sign_in settings (environments.js). Null when it
  * has none.
  */
-export function signInSettings() {
-  const environment = currentEnvironment();
-  if (environment) return environment.sign_in ?? null;
-  try {
-    const node = document.getElementById('blueprint-sign-in');
-    return node ? JSON.parse(node.textContent) : null;
-  } catch { return null; }
-}
+export const signInSettings = () => currentEnvironment()?.sign_in ?? null;
 
 /** Who is signed in, for the tab: `{ accessToken, name, expiresAt }`, or null. */
 export function signedIn({ scope }) {
@@ -119,7 +111,7 @@ const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, 
  */
 export async function signIn(scheme, where) {
   const settings = signInSettings();
-  if (!settings?.client_id) throw new Error('this site has no sign_in in its config.yaml');
+  if (!settings?.client_id) throw new Error('this environment has no sign_in in config.yaml');
   const site = new URL('../', where.scope);
   const returnTo = new URL('sign-in-return.html', site).href;
   // The popup opens now, while the click still counts, and is pointed at the provider once it's known.

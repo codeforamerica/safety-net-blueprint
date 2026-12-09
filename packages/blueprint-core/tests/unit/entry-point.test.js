@@ -386,16 +386,13 @@ describe('extract', () => {
 describe('the pipeline end to end', () => {
   test('discover, build, release and validate compose over one contract set', () => {
     const dir = contractsIn({
-      'domains/intake/intake-openapi.yaml': openapi({
-        servers: [{ url: '${INTAKE_API_URL}' }],
-      }),
+      'domains/intake/intake-openapi.yaml': openapi(),
     });
     try {
       const docs = ownFiles(dir).map(load);
-      const released = release(build(docs).docs, { envFile: 'INTAKE_API_URL=https://api.example.com\n' });
+      const released = release(build(docs).docs, { envFile: 'INTAKE_URL=https://api.example.com/intake\n' });
 
-      assert.equal(released.docs[0].content.servers.length, 1);
-      assert.equal(released.docs[0].content.servers[0].url, 'https://api.example.com');
+      assert.deepEqual(released.docs[0].content.servers, [{ url: 'https://api.example.com/intake' }]);
 
       // The released document reports its own state, not the one it was
       // loaded with — the reason refs() and model() are methods.

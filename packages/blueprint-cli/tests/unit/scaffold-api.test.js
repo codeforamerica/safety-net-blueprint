@@ -286,9 +286,10 @@ test('generate-api tests', async (t) => {
     assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"'));
   });
 
-  await t.test('generateApiSpec - serves under the domain', () => {
+  await t.test('generateApiSpec - names its context and leaves its address to the environment', () => {
     const spec = generateApiSpec('menu', 'MenuItem');
-    assert.ok(spec.includes('url: http://localhost:1080/menu'));
+    assert.ok(spec.includes('x-domain: menu'));
+    assert.ok(!spec.includes('servers:'), 'the build gives it ${MENU_URL}');
     assert.ok(spec.includes('"/menu-items"'));
     assert.ok(spec.includes('operationId: listMenuItems'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/MenuItem"'));

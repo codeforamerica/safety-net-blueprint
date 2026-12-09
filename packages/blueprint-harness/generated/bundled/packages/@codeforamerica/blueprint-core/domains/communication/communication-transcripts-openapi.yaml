@@ -10,10 +10,7 @@ info:
     The written record of a conversation, and the profiles that say which
     transcription service and languages to use for each kind of conversation.
 servers:
-  - url: https://api.example.com/communication
-    description: Production server
-  - url: http://localhost:1080/communication
-    description: Local development server
+  - url: ${COMMUNICATION_URL}
 tags:
   - name: Transcripts
     description: The written record of a conversation.

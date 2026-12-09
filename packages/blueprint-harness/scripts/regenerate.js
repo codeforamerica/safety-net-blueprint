@@ -10,7 +10,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import {
-  contractsDir, contractOverlaysDir, explorerConfigDir, buildDir, bundledDir, releaseDir,
+  contractsDir, contractOverlaysDir, environmentsDir, explorerConfigDir, buildDir, bundledDir, releaseDir,
   contractsArtifact, clientsDir, postmanDir, schemasDir, explorerDir,
 } from '../paths.js';
 
@@ -27,12 +27,13 @@ console.log('Regenerating blueprint-harness golden outputs...');
 console.log('  [1/8] Building contracts...');
 run(join(CLI, 'build.js'), [`--spec=${contractsDir}`, `--overlay=${contractOverlaysDir}`, `--out=${buildDir}`]);
 
-console.log('  [2/8] Releasing the build for Mock...');
-// What runs the contracts takes a release, never the build: Mock's, which has
-// no overlay and no values. The clients, the Postman collection, the schemas
-// and the artifact the mock server's tests boot from come from it, and the
-// tests that run the contracts read it.
-run(join(CLI, 'release.js'), [`--spec=${buildDir}`, `--out=${releaseDir}`]);
+console.log('  [2/8] Releasing the build for dev-localhost...');
+// What runs the contracts takes a release, never the build: dev-localhost's,
+// which has no overlay, and its addresses from environments/dev-localhost.env,
+// the mock server's on this machine. The clients, the Postman collection, the
+// schemas and the artifact the mock server's tests boot from come from it,
+// and the tests that run the contracts read it.
+run(join(CLI, 'release.js'), [`--spec=${buildDir}`, `--out=${releaseDir}`, `--env-variables=${join(environmentsDir, 'dev-localhost.env')}`]);
 
 console.log('  [3/8] Bundling contracts...');
 run(join(CLI, 'build.js'), [`--spec=${contractsDir}`, `--overlay=${contractOverlaysDir}`, `--out=${bundledDir}`, '--bundle']);

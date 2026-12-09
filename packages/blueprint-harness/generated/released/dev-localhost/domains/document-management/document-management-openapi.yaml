@@ -6,7 +6,6 @@ info:
   x-domain: document-management
 servers:
   - url: http://localhost:1080/document-management
-    description: Local development server
 tags:
   - name: Documents
     description: Uploaded documents.

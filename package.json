@@ -15,7 +15,7 @@
   ],
   "config": {
     "build": "packages/generated/build",
-    "release": "packages/generated/released/local",
+    "release": "packages/generated/released/dev-localhost",
     "clients": "packages/generated/clients",
     "postman": "packages/generated/postman",
     "mockData": "packages/generated/mock-data"
@@ -26,7 +26,7 @@
     "api:new": "node packages/blueprint-cli/scripts/scaffold-api.js",
     "api:update": "node packages/blueprint-cli/scripts/add-api-resource.js",
     "build": "node packages/blueprint-cli/scripts/build.js --spec=packages/safety-net-contracts/src --overlay=packages/safety-net-contracts/src/overlays --out=$npm_package_config_build",
-    "release:local": "node packages/blueprint-cli/scripts/release.js --spec=$npm_package_config_build --out=$npm_package_config_release",
+    "release:local": "node packages/blueprint-cli/scripts/release.js --spec=$npm_package_config_build --out=$npm_package_config_release --env-variables=packages/safety-net-contracts/environments/dev-localhost.env",
     "clients:typescript": "node packages/blueprint-cli/scripts/generate-ts-clients.js --spec=$npm_package_config_release --out=$npm_package_config_clients",
     "postman:generate": "node packages/blueprint-cli/scripts/generate-postman-collection.js --spec=$npm_package_config_release --out=$npm_package_config_postman",
     "explorer:build": "node packages/blueprint-explorer/build.js --content=packages/safety-net-explorer --spec=$npm_package_config_build",
@@ -42,7 +42,7 @@
     "test:unit": "node packages/blueprint-mock-server/tests/run-tests.js --unit",
     "test:integration": "npm run test:mock-server && npm run test:contracts",
     "test:functional": "node packages/blueprint-mock-server/tests/run-tests.js --functional",
-    "test:mock-server": "node packages/blueprint-mock-server/tests/run-tests.js --integration --contracts=$npm_package_config_release --raw-contracts=packages/safety-net-contracts/src --stop",
+    "test:mock-server": "node packages/blueprint-mock-server/tests/run-tests.js --integration --contracts=$npm_package_config_release --raw-contracts=packages/safety-net-contracts/src --env-variables=packages/safety-net-contracts/environments/dev-localhost.env --stop",
     "test:contracts": "node packages/safety-net-contracts/tests/run-tests.js --integration --contracts=$npm_package_config_release --seed=$npm_package_config_release --clients=$npm_package_config_clients --stop",
     "preflight": "bash scripts/preflight.sh",
     "setup:hooks": "git config core.hooksPath scripts/hooks && echo 'Git hooks installed. Pre-push hook will run preflight before every push. Use git push --no-verify to skip.'",

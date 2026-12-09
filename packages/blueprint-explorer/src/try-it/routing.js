@@ -1,6 +1,6 @@
 /**
- * Where the mock in a page sends its calls: the site's routing, and what a
- * server chosen in the control panel adds.
+ * Where the mock in a page sends its calls: the picked environment's routing,
+ * or with `type: env`, every API to its address.
  *
  * The site's routing is what BlueprintExplorer.routing holds, in the mock
  * server's routing format: the routing file config.yaml names, bundled with
@@ -14,10 +14,10 @@
 import { currentEnvironment } from './environments.js';
 
 /**
- * The site's routing entries: the picked environment's, for a site that lists
- * environments (environments.js); otherwise as its script set them.
+ * The site's routing entries: the picked environment's (environments.js), or
+ * before one is applied, as the site's script set them.
  */
-export const siteRouting = () => currentEnvironment()?.routing ?? globalThis.BlueprintExplorer?.routing ?? [];
+export const siteRouting = () => currentEnvironment()?.routing?.entries ?? globalThis.BlueprintExplorer?.routing ?? [];
 
 /**
  * What an entry covers, in routing's own terms: an operation, an API, or a
@@ -41,51 +41,14 @@ export const matchText = (entry) => Object.entries(entry.match ?? {})
  */
 export const HANDLER_FILE = Symbol.for('blueprint-explorer.handler-file');
 
-// ── A server chosen in the page ──────────────────────────────────────────────
+// ── An environment with nothing mocked ───────────────────────────────────────
 //
-// As Swagger's server list does, the reader can send calls out of the page:
-// to a URL they type, which takes every call (a `*` entry: a local mock
-// server, a staging host serving every API), or to an environment the
-// contracts' `servers` name by description ("Production server"), which sends
-// each API to its own server for it. The site's own entries are narrower or
-// left as they are, so they still win. Kept for the tab, and forgotten on a
-// reload, as the records are.
+// An environment whose routing is `type: env` mocks nothing: every call goes
+// to its API's address in the environment's release, the server its env file
+// gives it, with the page's path for the API taken off.
 
-const serverKeyFor = (scope) => `blueprint-mock-server:${scope}`;
-
-/** Marks an entry the chosen server added, with where it goes, in words. */
-const CHOSEN = Symbol('chosen server');
-
-/**
- * The server chosen in the page, if any.
- *
- * @param {{ scope: string }} where
- * @returns {{ url: string } | { environment: string, variables?: Record<string, string> } | null}
- */
-export function chosenServer({ scope }) {
-  try { return JSON.parse(sessionStorage.getItem(serverKeyFor(scope)) ?? 'null'); } catch { return null; }
-}
-
-/**
- * Choose a server for the page's calls, or the page itself with null. The mock
- * takes it when it next starts.
- */
-export function chooseServer({ scope }, choice) {
-  try {
-    if (choice) sessionStorage.setItem(serverKeyFor(scope), JSON.stringify(choice));
-    else sessionStorage.removeItem(serverKeyFor(scope));
-  } catch { /* the choice lasts this page only */ }
-}
-
-/** Where the page's mock serves an API: its localhost server's path. */
-const localBaseOf = (doc) => {
-  const local = (doc.content?.servers ?? []).find((server) => /localhost|127\.0\.0\.1/.test(server?.url ?? ''));
-  try { return local ? new URL(local.url).pathname.replace(/\/$/, '') : ''; } catch { return ''; }
-};
-
-/** A server URL with its variables filled in: the ones given, else each one's default. */
-export const expandServer = (server, given = {}) => String(server.url ?? '')
-  .replace(/\{([^}]+)\}/g, (_, name) => given[name] ?? server.variables?.[name]?.default ?? `{${name}}`);
+/** Marks an entry that sends calls to an API's address, with the address. */
+const ADDRESS = Symbol('address');
 
 const METHODS = ['get', 'put', 'post', 'patch', 'delete', 'head', 'options'];
 
@@ -120,35 +83,13 @@ export function declaredHeaders(doc, docs) {
 }
 
 /**
- * The environments the contracts' servers name, each with every API that has
- * a server for it, and the variables those servers take.
- *
- * @param {object[]} docs
- * @returns {Array<{ description: string, apis: Array<{ api: string, domain: string|null, server: object, localBase: string, headers: Set<string> }>, variables: Record<string, object> }>}
+ * A handler sending one API's calls to its address, with the page's path for
+ * it taken off, and only the headers its contract declares.
  */
-export function environmentsOf(docs) {
-  const byDescription = new Map();
-  for (const doc of docs.filter((d) => d.type === 'openapi' && d.api)) {
-    for (const server of doc.content?.servers ?? []) {
-      if (!server?.description || !server.url) continue;
-      if (!byDescription.has(server.description)) byDescription.set(server.description, { description: server.description, apis: [], variables: {} });
-      const environment = byDescription.get(server.description);
-      if (environment.apis.some((a) => a.api === doc.api)) continue;
-      environment.apis.push({ api: doc.api, domain: doc.domain ?? null, server, localBase: localBaseOf(doc), headers: declaredHeaders(doc, docs) });
-      Object.assign(environment.variables, server.variables ?? {});
-    }
-  }
-  return [...byDescription.values()];
-}
-
-/**
- * A handler sending one API's calls to its server for an environment, with
- * the page's path for it taken off, and only the headers its contract declares.
- */
-const toServer = ({ server, localBase, headers: declared }, variables) => async (request) => {
+const toAddress = ({ url, base, headers: declared }) => async (request) => {
   const incoming = new URL(request.url);
-  const rest = incoming.pathname.startsWith(localBase) ? incoming.pathname.slice(localBase.length) : incoming.pathname;
-  const target = `${expandServer(server, variables).replace(/\/$/, '')}${rest}${incoming.search}`;
+  const rest = incoming.pathname.startsWith(base) ? incoming.pathname.slice(base.length) : incoming.pathname;
+  const target = `${url.replace(/\/$/, '')}${rest}${incoming.search}`;
   // Read first: a request's stream as a body needs HTTP/2 in Chrome.
   const body = ['GET', 'HEAD'].includes(request.method) ? undefined : await request.arrayBuffer();
   try {
@@ -164,35 +105,32 @@ const toServer = ({ server, localBase, headers: declared }, variables) => async 
 };
 
 /**
- * The routing the mock takes: the site's, and what the server chosen in the
- * page adds.
+ * An entry for each API with an address, sending its calls there.
  *
- * @param {{ scope: string }} where
- * @param {object[]} [docs] - The contract set, which a chosen server needs
+ * @param {object[]} docs - The contract set, released for the environment
  * @returns {object[]}
  */
-export function routingInUse(where, docs = []) {
-  const site = siteRouting();
-  const choice = chosenServer(where);
-  if (!choice) return site;
-  const narrower = site.filter((entry) => entry.domain !== '*');
-  if (choice.url) {
-    // Every call the site's narrower entries leave.
-    const everything = { domain: '*', to: choice.url };
-    everything[CHOSEN] = choice.url;
-    return [...narrower, everything];
-  }
-  const environment = environmentsOf(docs).find((e) => e.description === choice.environment);
-  if (!environment) return site;
-  const added = environment.apis
-    // An API the site routes stays as the site has it.
-    .filter((a) => !entryFor(narrower, { api: a.api, domain: a.domain }))
-    .map((a) => {
-      const entry = { api: a.api, handler: toServer(a, choice.variables) };
-      entry[CHOSEN] = expandServer(a.server, choice.variables);
-      return entry;
-    });
-  return [...site, ...added];
+function toAddresses(docs) {
+  return docs.filter((doc) => doc.type === 'openapi' && doc.api).flatMap((doc) => {
+    const server = doc.model().servers[0];
+    if (!server?.url) return [];
+    const entry = { api: doc.api, handler: toAddress({ url: server.url, base: server.base, headers: declaredHeaders(doc, docs) }) };
+    entry[ADDRESS] = server.url;
+    return [entry];
+  });
+}
+
+/**
+ * The routing the mock takes: the picked environment's, or with `type: env`,
+ * every API to its address.
+ *
+ * @param {object[]} [docs] - The contract set, which `type: env` needs
+ * @param {object|null} [environment] - The picked one
+ * @returns {object[]}
+ */
+export function routingInUse(docs = [], environment = currentEnvironment()) {
+  if (environment?.routing?.type === 'env') return toAddresses(docs);
+  return siteRouting();
 }
 
 /**
@@ -217,26 +155,23 @@ export function entryFor(routing, { operationId, api, domain }) {
 }
 
 /** Where an entry sends its calls, in words. */
-export const destinationOf = (entry) => entry[CHOSEN] ?? entry.to ?? entry[HANDLER_FILE] ?? 'a handler in the site\'s script';
-
-/** Whether an entry is one the server chosen in the page added. */
-export const fromChosenServer = (entry) => Boolean(entry?.[CHOSEN]);
+export const destinationOf = (entry) => entry[ADDRESS] ?? entry.to ?? entry[HANDLER_FILE] ?? 'a handler in the site\'s script';
 
 /** Whether a URL is this machine's: calls to it change nothing anyone else sees. */
 export const isLocal = (url) => { try { return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname); } catch { return false; } };
 
 /**
- * Where the server chosen in the page sends calls, when that isn't this
- * machine: what to name before a scenario runs many calls there, creating
- * and changing records. Null with no server chosen, or a local one.
+ * Where an environment with nothing mocked sends calls, when that isn't this
+ * machine: what to name before a scenario runs many calls there, creating and
+ * changing records. Null when every call stays here.
  *
- * @param {{ scope: string }} where
  * @param {object[]} docs
+ * @param {object|null} [environment] - The picked one
  * @returns {string|null}
  */
-export function awayFrom(where, docs) {
+export function awayFrom(docs, environment = currentEnvironment()) {
   // Each host once: APIs on one host are one place to the reader.
   const origin = (url) => { try { return new URL(url).origin; } catch { return url; } };
-  const away = routingInUse(where, docs).filter(fromChosenServer).map(destinationOf).filter((url) => !isLocal(url)).map(origin);
+  const away = routingInUse(docs, environment).map((entry) => entry[ADDRESS]).filter(Boolean).filter((url) => !isLocal(url)).map(origin);
   return away.length ? [...new Set(away)].join(', ') : null;
 }

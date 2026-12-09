@@ -396,12 +396,8 @@ const loadContracts = async () => {
 
 const openapiDocs = () => docs.filter((doc) => doc.type === 'openapi');
 
-/** The server prefix an OpenAPI document's paths hang off. */
-const prefixOf = (doc) => {
-  const [server] = doc.content?.servers ?? [];
-  if (!server?.url) return '';
-  try { return new URL(server.url).pathname.replace(/\/$/, ''); } catch { return server.url; }
-};
+/** The server prefix an OpenAPI document's paths hang off: its server's, which the build gives it. */
+const prefixOf = (doc) => doc.model().servers[0]?.base ?? '';
 
 /**
  * Every operation the loaded documents declare, with where it came from.
@@ -1100,7 +1096,7 @@ const allowedAway = new Set();
  * step creates and changes what's there.
  */
 const mayRun = () => {
-  const away = awayFrom(records, docs);
+  const away = awayFrom(docs);
   if (!away || allowedAway.has(away)) return true;
   const ok = confirm(`This scenario's calls will go to ${away}, as the control panel says, and create and change records there. Run it?`);
   if (ok) allowedAway.add(away);

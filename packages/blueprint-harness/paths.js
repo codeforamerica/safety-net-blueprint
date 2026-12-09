@@ -4,7 +4,8 @@
  * folder moves in one place.
  *
  * The build is what blueprint-build wrote; the release is that build
- * released for Mock, with no overlay and no values, as the mock runs it. A
+ * released for dev-localhost, with no overlay and the mock server's addresses
+ * on this machine, as the mock runs it. A
  * test of the build reads the build; a test that runs the contracts reads
  * the release.
  */
@@ -22,8 +23,8 @@ export const explorerConfigDir = join(harnessDir, 'explorer');
 export const buildDir = join(harnessDir, 'generated/build');
 /** The build with every $ref inlined. */
 export const bundledDir = join(harnessDir, 'generated/bundled');
-/** The build released for Mock. */
-export const releaseDir = join(harnessDir, 'generated/released/mock');
+/** The build released for dev-localhost. */
+export const releaseDir = join(harnessDir, 'generated/released/dev-localhost');
 /** The release as one artifact, which a page or the mock boots from. */
 export const contractsArtifact = join(harnessDir, 'generated/contracts.json');
 export const clientsDir = join(harnessDir, 'generated/clients');

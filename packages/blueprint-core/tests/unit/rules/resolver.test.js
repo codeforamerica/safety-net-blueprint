@@ -490,11 +490,11 @@ test('generateRulesApi', async (t) => {
     assert.equal(result, null);
   });
 
-  await t.test('is an OpenAPI document of its own, in the domain, served under it', () => {
+  await t.test('is an OpenAPI document of its own, in the domain, its address left to the build', () => {
     const api = generateRulesApi('eligibility', rulesDoc);
     assert.equal(api.openapi, '3.1.0');
     assert.equal(api.info['x-domain'], 'eligibility');
-    assert.deepEqual(api.servers, [{ url: '/eligibility' }]);
+    assert.equal(api.servers, undefined);
   });
 
   await t.test('adds POST endpoint at declared path with inferred tag', () => {

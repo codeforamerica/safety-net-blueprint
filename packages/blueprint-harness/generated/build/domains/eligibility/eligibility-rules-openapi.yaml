@@ -5,7 +5,7 @@ info:
   description: Evaluation endpoints for the eligibility rulesets, generated from their rules document.
   x-domain: eligibility
 servers:
-  - url: /eligibility
+  - url: ${ELIGIBILITY_URL}
 paths:
   /determinations/evaluate-expedited-snap:
     post:

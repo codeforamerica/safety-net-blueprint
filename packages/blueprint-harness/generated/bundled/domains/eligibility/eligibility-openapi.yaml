@@ -6,8 +6,7 @@ info:
   x-status: stable
   x-visibility: internal
 servers:
-  - url: http://localhost:1080/eligibility
-    description: Local development server
+  - url: ${ELIGIBILITY_URL}
 paths:
   /determinations:
     get:

@@ -52,8 +52,9 @@ function runScript(scriptPath, args) {
 /**
  * Build all *-openapi.yaml fixtures, release the build, and generate
  * TypeScript clients. Builds the entire fixtures directory in one pass (so
- * build.js cleans and rewrites buildDir in one go), releases it with no
- * environment, as the mock runs, then generates clients from the release.
+ * build.js cleans and rewrites buildDir in one go), releases it with the
+ * fixtures' addresses (mock.env), as the mock runs, then generates clients
+ * from the release.
  * @returns {Promise<void>}
  */
 export async function setupFunctional() {
@@ -83,7 +84,7 @@ export async function setupFunctional() {
   await runScript(buildScript, [`--spec=${fixturesDir}`, `--overlay=${overlayDir}`, `--out=${buildDir}`]);
 
   console.log('\nReleasing the build...');
-  await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${releasedDir}`]);
+  await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${releasedDir}`, `--env-variables=${join(__dirname, 'mock.env')}`]);
 
   // Generate TypeScript clients from the release the server runs
   console.log('\nGenerating TypeScript clients...');

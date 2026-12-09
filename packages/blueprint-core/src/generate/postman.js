@@ -152,15 +152,8 @@ function apiMetadataOf(doc, docs) {
     return external && Object.keys(external).length ? external : param;
   };
 
-  const localhost = spec.servers?.find((s) => s.url?.includes('localhost'));
-  let base = '';
-  if (localhost) {
-    try {
-      base = new URL(localhost.url).pathname.replace(/\/$/, '');
-    } catch {
-      // A malformed server URL just means no base path.
-    }
-  }
+  // The path the API is under, from the address the build gave it.
+  const base = doc.model().servers[0]?.base ?? '';
 
   const responseOf = (operation, method) =>
     operation?.responses?.[method === 'post' ? '201' : '200']?.content?.['application/json']?.schema ?? null;

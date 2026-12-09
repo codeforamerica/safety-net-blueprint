@@ -32,7 +32,8 @@ import {
   zChildUpdate,
 } from './generated/typescript/x-relationship/zod.gen.js';
 
-const client = createClient({ baseURL: 'http://localhost:1080' });
+// The mock serves each context at its own path (mock.env).
+const client = createClient({ baseURL: 'http://localhost:1080/x-relationship' });
 
 let fullOwnerId: string;
 let minOwnerId: string;

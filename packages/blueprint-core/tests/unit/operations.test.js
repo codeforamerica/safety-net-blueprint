@@ -134,7 +134,7 @@ describe('a state machine\'s call to an operation', () => {
 });
 
 describe('two OpenAPI documents declaring one route', () => {
-  test('is a route-collision error on the second, naming the first', async () => {
+  test('is a duplicate-route error on each, naming both', async () => {
     const { validate } = await import('../../src/validate.js');
     const adapter = (name) => toDoc({
       path: `/set/domains/eligibility/${name}-openapi.yaml`,
@@ -147,9 +147,9 @@ describe('two OpenAPI documents declaring one route', () => {
       },
     });
     const errors = validate([adapter('eligibility-adapter'), adapter('other-adapter')]).results
-      .flatMap((r) => r.errors).filter((e) => e.rule === 'route-collision');
-    assert.equal(errors.length, 1);
-    assert.match(errors[0].message, /POST \/evaluate\/determination is also declared by domains\/eligibility\/eligibility-adapter-openapi\.yaml/);
+      .flatMap((r) => r.errors).filter((e) => e.rule === 'duplicate-route');
+    assert.equal(errors.length, 2);
+    assert.match(errors[0].message, /POST \/evaluate\/determination is claimed by domains\/eligibility\/eligibility-adapter-openapi\.yaml and domains\/eligibility\/other-adapter-openapi\.yaml/);
   });
 });
 

@@ -1,12 +1,12 @@
 overlay: '1.0.0'
 info:
-  title: Real
+  title: dev-browser-hybrid
   version: 1.0.0
 
-# How callers sign in in the Real environment, a stand-in for a deployment
-# that requires signing in. Applied at release, as Kustomize applies an
-# overlay per environment, and it may change nothing else; Mock signs in as
-# the build does, so it has no overlay.
+# How callers sign in in dev-browser-hybrid, a stand-in for a deployment that
+# requires signing in. Applied at release, as Kustomize applies an overlay per
+# environment, and it may change nothing else; dev-browser and dev-localhost
+# sign in as the build does, so they have no overlay.
 #
 # Callers sign in with OAuth 2.0. In the harness that's a stand-in page
 # (explorer/pages/fake-sign-in.html) that signs in anyone, by any name and

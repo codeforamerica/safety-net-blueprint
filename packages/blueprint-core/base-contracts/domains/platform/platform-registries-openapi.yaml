@@ -18,12 +18,6 @@ info:
     policies, sources, design patterns — readable by type. Entries carry a
     description and whatever fields their type defines.
 
-servers:
-  - url: https://api.example.com/platform
-    description: Production server
-  - url: http://localhost:1080/platform
-    description: Local development server
-
 tags:
   - name: Registries
     description: Entries the contracts declare in registry files, by type.
