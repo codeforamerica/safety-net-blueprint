@@ -43,6 +43,7 @@ import { resolverMap } from './paths.js';
 import { governedResource } from './attachment.js';
 import { readConfigs, CONFIG_METADATA_KEYS } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
+import { duplicateResources } from './validator/resource-validator.js';
 import { polymorphicReferenceErrors } from './validator/polymorphic-validator.js';
 import { validateArazzo } from './validator/arazzo-validator.js';
 import { readOperations } from './operations.js';
@@ -115,6 +116,7 @@ export function validate(docs) {
     schemaConformance: schemaConformanceByPath(yamlFiles),
     channels: events.channels,
     generatedEvents: events.generated,
+    generatedDocs: events.generatedDocs,
     // For checking event names, which start with one of them.
     domains: new Set(docs.map((doc) => doc.domain).filter(Boolean)),
     annotations: {
@@ -128,11 +130,13 @@ export function validate(docs) {
   };
 
   const routeErrors = duplicateRoutes(docs);
+  const resourceErrors = duplicateResources(docs);
   const polymorphicErrors = polymorphicReferenceErrors(docs);
 
   const results = docs.map((doc) => {
     const { errors, warnings } = validateDoc(doc, context);
     errors.push(...(routeErrors.get(doc.path) ?? []));
+    errors.push(...(resourceErrors.get(doc.path) ?? []));
     errors.push(...(polymorphicErrors.get(doc.path) ?? []));
     return {
       path: doc.path,
@@ -707,7 +711,7 @@ function removedEnvironmentMarkers(doc) {
  * been resolved yet.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {{ channels: { bySpec: Map<string, Set<string>>, all: Set<string> }, generated: Map<string, string> }}
+ * @returns {{ channels: { bySpec: Map<string, Set<string>>, all: Set<string> }, generated: Map<string, string>, generatedDocs: Set<string> }}
  *   `generated`: each generated event's type, to the path of the document it is generated into
  */
 function eventIndex(docs) {
@@ -719,6 +723,7 @@ function eventIndex(docs) {
   } catch {
     // The set does not generate; that is reported where it fails.
   }
+  const generatedDocs = new Set(catalogs.map((catalog) => catalog.relativePath));
   for (const catalog of catalogs) {
     for (const [type, channel] of Object.entries(catalog.content.channels)) {
       // A reference to the channel another document generates, for an event
@@ -728,7 +733,7 @@ function eventIndex(docs) {
       channels.all.add(type);
     }
   }
-  return { channels, generated };
+  return { channels, generated, generatedDocs };
 }
 
 /**
@@ -739,10 +744,12 @@ function eventIndex(docs) {
  *
  * @param {import('../types.js').Doc} doc - An AsyncAPI document
  * @param {Map<string, string>} generated - From eventIndex
+ * @param {Set<string>} [generatedDocs] - The documents the build generates, whose channels are none written by hand
  * @returns {object[]}
  */
-function channelsGenerated(doc, generated) {
+function channelsGenerated(doc, generated, generatedDocs = new Set()) {
   const errors = [];
+  if (generatedDocs.has(doc.relativePath)) return errors;
   for (const [type, channel] of Object.entries(doc.content?.channels ?? {})) {
     const into = generated?.get(type);
     // A reference to the generated channel describes nothing a second time.
@@ -897,7 +904,7 @@ function validateDoc(doc, context) {
     }
 
     case 'asyncapi':
-      errors.push(...channelsGenerated(doc, context.generatedEvents));
+      errors.push(...channelsGenerated(doc, context.generatedEvents, context.generatedDocs));
       errors.push(...channelNameErrors(doc, context.domains));
       break;
 

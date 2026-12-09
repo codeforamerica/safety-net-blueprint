@@ -44,6 +44,17 @@ contract_files:
       order. Validation refuses the pair (duplicate-route), and the build refuses
       a hand-written operation that a generated one would replace.
 
+  one_resource_per_name:
+    rule: Give each resource a name no other resource in its context has, across every file and package that declares the context. A resource's name is the schema its item endpoint returns (Application for /applications/{applicationId}).
+    rationale: >
+      A context can span files and packages, but a state machine finds the
+      resource it governs by its context and name, and the build names the
+      resource's events for them (intake.application.created). Two resources
+      of one name in a context would leave which one a machine governs, and
+      whose events are whose, to load order. Validation refuses the pair
+      (duplicate-resource), naming both files; rename one, or move it to a
+      context of its own. The same name in two contexts is no conflict.
+
   address_from_environment:
     rule: Don't write servers in a contract or an overlay. The build gives every API in a context one server, ${CONTEXT_URL} (${INTAKE_URL} for intake), and an adapter one named for its API (${ELIGIBILITY_ADAPTER_URL}); give the value in each environment's env file, as http://localhost:1080/intake for the mock server on your machine, /intake for the mock in the explorer's page, or wherever the environment deploys it.
     rationale: >
