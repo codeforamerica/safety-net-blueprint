@@ -6,17 +6,21 @@ export type ClientOptions = {
 
 export type RegistryType = {
     /**
+     * The domain that owns the registry, as its files declare it.
+     */
+    domain: string;
+    /**
      * The registry type, as its files declare it.
      */
     type: string;
     /**
-     * How many entries it has, across every file of the type.
+     * How many entries it has, across every file of it.
      */
     total: number;
 };
 
 /**
- * Paginated list of registry types.
+ * Paginated list of registries.
  */
 export type RegistryTypeList = {
     /**
@@ -38,11 +42,15 @@ export type RegistryTypeList = {
 } & {
     items: Array<{
         /**
+         * The domain that owns the registry, as its files declare it.
+         */
+        domain: string;
+        /**
          * The registry type, as its files declare it.
          */
         type: string;
         /**
-         * How many entries it has, across every file of the type.
+         * How many entries it has, across every file of it.
          */
         total: number;
     }>;
@@ -106,7 +114,12 @@ export type RegistryEntryList = {
 };
 
 /**
- * A registry type the contracts declare, e.g. `policies`.
+ * The domain that owns the registry, e.g. `platform`.
+ */
+export type RegistryDomainParam = string;
+
+/**
+ * A registry type the domain declares, e.g. `policies`.
  */
 export type RegistryTypeParam = string;
 
@@ -273,7 +286,7 @@ export type ListRegistryTypesError = ListRegistryTypesErrors[keyof ListRegistryT
 
 export type ListRegistryTypesResponses = {
     /**
-     * Paginated list of registry types.
+     * Paginated list of registries.
      */
     200: {
         /**
@@ -295,11 +308,15 @@ export type ListRegistryTypesResponses = {
     } & {
         items: Array<{
             /**
+             * The domain that owns the registry, as its files declare it.
+             */
+            domain: string;
+            /**
              * The registry type, as its files declare it.
              */
             type: string;
             /**
-             * How many entries it has, across every file of the type.
+             * How many entries it has, across every file of it.
              */
             total: number;
         }>;
@@ -312,7 +329,11 @@ export type ListRegistryEntriesData = {
     body?: never;
     path: {
         /**
-         * A registry type the contracts declare, e.g. `policies`.
+         * The domain that owns the registry, e.g. `platform`.
+         */
+        domain: string;
+        /**
+         * A registry type the domain declares, e.g. `policies`.
          */
         type: string;
     };
@@ -447,7 +468,7 @@ export type ListRegistryEntriesData = {
          */
         sort?: string;
     };
-    url: '/registry/{type}';
+    url: '/registry/{domain}/{type}';
 };
 
 export type ListRegistryEntriesErrors = {
@@ -539,7 +560,11 @@ export type GetRegistryEntryData = {
     body?: never;
     path: {
         /**
-         * A registry type the contracts declare, e.g. `policies`.
+         * The domain that owns the registry, e.g. `platform`.
+         */
+        domain: string;
+        /**
+         * A registry type the domain declares, e.g. `policies`.
          */
         type: string;
         /**
@@ -548,7 +573,7 @@ export type GetRegistryEntryData = {
         entryId: string;
     };
     query?: never;
-    url: '/registry/{type}/{entryId}';
+    url: '/registry/{domain}/{type}/{entryId}';
 };
 
 export type GetRegistryEntryErrors = {

@@ -18,10 +18,11 @@
  *   because of what the kept documents do. Events travel through the platform
  *   events API, timers through the platform timers document, and registries
  *   are served by the platform registries API. Without the events API, a
- *   scenario can't hear an event at all. Registries are named by their type:
- *   by annotations' entries (`patterns: [read-only-field]`) and by a field's
- *   `x-enum-source: { registry: … }`, so a registry of a type a kept document
- *   names comes along too. These rules are
+ *   scenario can't hear an event at all. Registries are named by their
+ *   domain and type: by annotations' entries (`patterns: [read-only-field]`,
+ *   platform's when their `registryDomains` says so) and by a field's
+ *   `x-enum-source: { registry: … }`, in its own domain, so a registry a kept
+ *   document names comes along too. These rules are
  *   the blueprint's own.
  * - **The contract of an API a kept one calls or references.** A state
  *   machine step can call another API's operation (`call: { operationId:
@@ -52,7 +53,7 @@ import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { extendedDocOf } from './contract-readers.js';
 import { buildSchemaIndex } from './indexes.js';
-import { RESERVED_RESOURCES, typeResource } from './contract-types.js';
+import { RESERVED_RESOURCES, typeResource, citedRegistryDomain } from './contract-types.js';
 import { apiPart, apiNames } from './select-api.js';
 
 
@@ -114,30 +115,37 @@ function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
   }
 }
 
-/** The registry types a document's fields take their values from: x-enum-source.registry. */
+/** The registries a document's fields take their values from, as `domain/type`: x-enum-source.registry, in its own domain. */
 function enumRegistriesNamed(doc) {
   const types = new Set();
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
     const registry = node['x-enum-source']?.registry;
-    if (typeof registry === 'string') types.add(registry);
+    if (typeof registry === 'string') types.add(`${doc.domain}/${registry}`);
     for (const value of Object.values(node)) walk(value);
   };
   walk(doc.content);
   return types;
 }
 
-/** The registry types an annotations document names entries of: the keys whose values are lists of names. */
+/**
+ * The registries an annotations document names entries of, as `domain/type`:
+ * the keys whose values are lists of names, each in the domain its
+ * registryDomains says, or its own.
+ */
 function registryTypesNamed(doc) {
   const types = new Set();
   const walk = (node) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
     for (const [key, value] of Object.entries(node)) {
-      if (Array.isArray(value) && value.every((item) => typeof item === 'string')) types.add(key);
-      else walk(value);
+      if (Array.isArray(value) && value.every((item) => typeof item === 'string')) {
+        types.add(`${citedRegistryDomain(doc.content, key, doc.domain)}/${key}`);
+      } else walk(value);
     }
   };
-  walk(doc.content);
+  // Its registryDomains are lists of types, not citations.
+  const { registryDomains: _registryDomains, ...cited } = doc.content ?? {};
+  walk(cited);
   return types;
 }
 
@@ -318,7 +326,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
     ...kept().filter((doc) => doc.type === 'annotations').flatMap((doc) => [...registryTypesNamed(doc)]),
     ...kept().flatMap((doc) => [...enumRegistriesNamed(doc)]),
   ]);
-  const registries = docs.filter((doc) => doc.type === 'registry' && named.has(doc.content?.type));
+  const registries = docs.filter((doc) => doc.type === 'registry' && named.has(`${doc.domain}/${doc.content?.type}`));
   needed.push(...registries);
   if (registries.length) needed.push(platformApi(PLATFORM.registries));
   for (const doc of needed) if (doc?.relativePath) keep.add(doc.relativePath);

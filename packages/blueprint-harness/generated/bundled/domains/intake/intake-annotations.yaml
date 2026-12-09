@@ -1,6 +1,10 @@
 $schema: annotations-schema.yaml
 version: "1.0"
 domain: intake
+registryDomains:
+  platform:
+    - policies
+    - patterns
 schema:
   application:
     patterns:

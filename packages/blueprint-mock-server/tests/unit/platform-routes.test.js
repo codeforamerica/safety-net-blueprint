@@ -138,11 +138,16 @@ test('Platform routes', async (t) => {
   });
 });
 
-test('contractOverrides — registries are served from the contracts, every type', async (t) => {
+test('contractOverrides — registries are served from the contracts, by domain and type', async (t) => {
   const { contractOverrides } = await import('../../src/platform-routes.js');
+  // Two domains each have a terms list.
   const registries = {
-    policies: { 'snap-clock': { description: 'SNAP processing clock' }, 'chip-age': { description: 'CHIP age limit' } },
-    sources: { a: { description: 'FNS-1104' } },
+    platform: {
+      policies: { 'snap-clock': { description: 'SNAP processing clock' }, 'chip-age': { description: 'CHIP age limit' } },
+      sources: { a: { description: 'FNS-1104' } },
+    },
+    communication: { terms: { utterance: { description: 'One thing said' } } },
+    intake: { terms: { utterance: { description: 'Something else' } } },
   };
   const handlers = contractOverrides({ store: {}, registries });
   const call = async (operationId, url, params = {}) => {
@@ -150,31 +155,42 @@ test('contractOverrides — registries are served from the contracts, every type
     return { status: response.status, body: await response.json() };
   };
 
-  await t.test('lists every registry type, with its entry count', async () => {
+  await t.test('lists every registry, with its domain and entry count, by domain and then type', async () => {
     const { body } = await call('listRegistryTypes', '/platform/registry');
-    assert.deepStrictEqual(body.items, [{ type: 'policies', total: 2 }, { type: 'sources', total: 1 }]);
+    assert.deepStrictEqual(body.items, [
+      { domain: 'communication', type: 'terms', total: 1 },
+      { domain: 'intake', type: 'terms', total: 1 },
+      { domain: 'platform', type: 'policies', total: 2 },
+      { domain: 'platform', type: 'sources', total: 1 },
+    ]);
   });
 
-  await t.test('lists a type\'s entries in id order, paged', async () => {
-    const { body } = await call('listRegistryEntries', '/platform/registry/policies?limit=1', { type: 'policies' });
+  await t.test('lists a registry\'s entries in id order, paged', async () => {
+    const { body } = await call('listRegistryEntries', '/platform/registry/platform/policies?limit=1', { domain: 'platform', type: 'policies' });
     assert.deepStrictEqual(body.items, [{ id: 'chip-age', description: 'CHIP age limit' }]);
     assert.strictEqual(body.total, 2);
     assert.strictEqual(body.hasNext, true);
   });
 
+  await t.test('two domains\' registries of one type are apart', async () => {
+    const { body } = await call('getRegistryEntry', '/platform/registry/intake/terms/utterance', { domain: 'intake', type: 'terms', entryId: 'utterance' });
+    assert.deepStrictEqual(body, { id: 'utterance', description: 'Something else' });
+  });
+
   await t.test('q matches an id or a description', async () => {
-    const { body } = await call('listRegistryEntries', '/platform/registry/policies?q=processing', { type: 'policies' });
+    const { body } = await call('listRegistryEntries', '/platform/registry/platform/policies?q=processing', { domain: 'platform', type: 'policies' });
     assert.deepStrictEqual(body.items.map((e) => e.id), ['snap-clock']);
   });
 
   await t.test('returns one entry, with its id', async () => {
-    const { body } = await call('getRegistryEntry', '/platform/registry/sources/a', { type: 'sources', entryId: 'a' });
+    const { body } = await call('getRegistryEntry', '/platform/registry/platform/sources/a', { domain: 'platform', type: 'sources', entryId: 'a' });
     assert.deepStrictEqual(body, { id: 'a', description: 'FNS-1104' });
   });
 
-  await t.test('an unknown type or entry is 404', async () => {
-    assert.strictEqual((await call('listRegistryEntries', '/platform/registry/nope', { type: 'nope' })).status, 404);
-    assert.strictEqual((await call('getRegistryEntry', '/platform/registry/sources/z', { type: 'sources', entryId: 'z' })).status, 404);
+  await t.test('an unknown domain, type or entry is 404', async () => {
+    assert.strictEqual((await call('listRegistryEntries', '/platform/registry/platform/nope', { domain: 'platform', type: 'nope' })).status, 404);
+    assert.strictEqual((await call('listRegistryEntries', '/platform/registry/intake/policies', { domain: 'intake', type: 'policies' })).status, 404);
+    assert.strictEqual((await call('getRegistryEntry', '/platform/registry/platform/sources/z', { domain: 'platform', type: 'sources', entryId: 'z' })).status, 404);
   });
 });
 

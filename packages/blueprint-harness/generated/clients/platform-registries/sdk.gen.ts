@@ -20,10 +20,12 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
- * List registry types
+ * List registries
  *
- * Every registry type the contracts declare, with how many entries each
- * has, in name order. `q` matches a type's name.
+ * Every registry the contracts declare: the domain that owns it, its
+ * type and how many entries it has, by domain and then type. A registry
+ * is a domain's list, so two domains can each have one of a type. `q`
+ * matches a domain or a type.
  *
  */
 export const listRegistryTypes = <ThrowOnError extends boolean = false>(options?: Options<ListRegistryTypesData, ThrowOnError>) => (options?.client ?? client).get<ListRegistryTypesResponses, ListRegistryTypesErrors, ThrowOnError>({
@@ -38,8 +40,8 @@ export const listRegistryTypes = <ThrowOnError extends boolean = false>(options?
 /**
  * List a registry's entries
  *
- * Every entry of one registry type, from every file of that type, in id
- * order. `q` matches an entry's id or description.
+ * Every entry of one domain's registry of a type, from every file of it,
+ * in id order. `q` matches an entry's id or description.
  *
  */
 export const listRegistryEntries = <ThrowOnError extends boolean = false>(options: Options<ListRegistryEntriesData, ThrowOnError>) => (options.client ?? client).get<ListRegistryEntriesResponses, ListRegistryEntriesErrors, ThrowOnError>({
@@ -47,20 +49,20 @@ export const listRegistryEntries = <ThrowOnError extends boolean = false>(option
     responseType: 'json',
     responseValidator: async (data) => await zListRegistryEntriesResponse.parseAsync(data),
     security: [{ name: 'X-Caller-Id', type: 'apiKey' }],
-    url: '/registry/{type}',
+    url: '/registry/{domain}/{type}',
     ...options
 });
 
 /**
  * Get a registry entry
  *
- * One entry of a registry type, by its id.
+ * One entry of a domain's registry, by its id.
  */
 export const getRegistryEntry = <ThrowOnError extends boolean = false>(options: Options<GetRegistryEntryData, ThrowOnError>) => (options.client ?? client).get<GetRegistryEntryResponses, GetRegistryEntryErrors, ThrowOnError>({
     requestValidator: async (data) => await zGetRegistryEntryData.parseAsync(data),
     responseType: 'json',
     responseValidator: async (data) => await zGetRegistryEntryResponse.parseAsync(data),
     security: [{ name: 'X-Caller-Id', type: 'apiKey' }],
-    url: '/registry/{type}/{entryId}',
+    url: '/registry/{domain}/{type}/{entryId}',
     ...options
 });

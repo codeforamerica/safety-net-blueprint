@@ -7,27 +7,31 @@ info:
   x-visibility: internal
   description: |
     Named, citable entries the contracts declare in registry files — regulatory
-    policies, sources, design patterns — readable by type. Entries carry a
-    description and whatever fields their type defines.
+    policies, sources, design patterns — readable by the domain that owns each
+    registry and its type. Entries carry a description and whatever fields
+    their type defines.
 servers:
   - url: http://localhost:1080/platform
 tags:
   - name: Registries
-    description: Entries the contracts declare in registry files, by type.
+    description: Entries the contracts declare in registry files, by the domain that owns each registry and its type.
 paths:
   /registry:
     get:
-      summary: List registry types
+      summary: List registries
       description: |
-        Every registry type the contracts declare, with how many entries each
-        has, in name order. `q` matches a type's name.
+        Every registry the contracts declare: the domain that owns it, its
+        type and how many entries it has, by domain and then type. A registry
+        is a domain's list, so two domains can each have one of a type. `q`
+        matches a domain or a type.
       operationId: listRegistryTypes
       tags:
         - Registries
       x-sortable:
         fields:
+          - domain
           - type
-        default: type
+        default: domain
         tieBreaker: type
       parameters:
         - $ref: ../../components/parameters.yaml#/SearchQueryParam
@@ -36,21 +40,22 @@ paths:
         - $ref: ../../components/parameters.yaml#/SortParam
       responses:
         "200":
-          description: The registry types, in name order.
+          description: The registries, by domain and then type.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/RegistryTypeList"
         "500":
           $ref: ../../components/responses.yaml#/InternalError
-  /registry/{type}:
+  /registry/{domain}/{type}:
     parameters:
+      - $ref: "#/components/parameters/RegistryDomainParam"
       - $ref: "#/components/parameters/RegistryTypeParam"
     get:
       summary: List a registry's entries
       description: |
-        Every entry of one registry type, from every file of that type, in id
-        order. `q` matches an entry's id or description.
+        Every entry of one domain's registry of a type, from every file of it,
+        in id order. `q` matches an entry's id or description.
       operationId: listRegistryEntries
       tags:
         - Registries
@@ -75,8 +80,9 @@ paths:
           $ref: ../../components/responses.yaml#/NotFound
         "500":
           $ref: ../../components/responses.yaml#/InternalError
-  /registry/{type}/{entryId}:
+  /registry/{domain}/{type}/{entryId}:
     parameters:
+      - $ref: "#/components/parameters/RegistryDomainParam"
       - $ref: "#/components/parameters/RegistryTypeParam"
       - name: entryId
         in: path
@@ -86,7 +92,7 @@ paths:
           type: string
     get:
       summary: Get a registry entry
-      description: One entry of a registry type, by its id.
+      description: One entry of a domain's registry, by its id.
       operationId: getRegistryEntry
       tags:
         - Registries
@@ -103,28 +109,39 @@ paths:
           $ref: ../../components/responses.yaml#/InternalError
 components:
   parameters:
+    RegistryDomainParam:
+      name: domain
+      in: path
+      required: true
+      description: The domain that owns the registry, e.g. `platform`.
+      schema:
+        type: string
     RegistryTypeParam:
       name: type
       in: path
       required: true
-      description: A registry type the contracts declare, e.g. `policies`.
+      description: A registry type the domain declares, e.g. `policies`.
       schema:
         type: string
   schemas:
     RegistryType:
       type: object
       required:
+        - domain
         - type
         - total
       properties:
+        domain:
+          type: string
+          description: The domain that owns the registry, as its files declare it.
         type:
           type: string
           description: The registry type, as its files declare it.
         total:
           type: integer
-          description: How many entries it has, across every file of the type.
+          description: How many entries it has, across every file of it.
     RegistryTypeList:
-      description: Paginated list of registry types.
+      description: Paginated list of registries.
       allOf:
         - $ref: ../../components/pagination.yaml#/Pagination
         - type: object

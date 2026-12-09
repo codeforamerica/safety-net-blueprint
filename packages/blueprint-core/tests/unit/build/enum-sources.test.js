@@ -320,7 +320,7 @@ describe('injectEnumSources — registry source', () => {
   );
 
   const api = doc(
-    { components: { schemas: { TranscriptWritable: { properties: { provider: { type: 'string', 'x-enum-source': { registry: 'transcription-services' } } } } } } },
+    { info: { 'x-domain': 'communication' }, components: { schemas: { TranscriptWritable: { properties: { provider: { type: 'string', 'x-enum-source': { registry: 'transcription-services' } } } } } } },
     { relativePath: 'base/domains/communication/communication-transcripts-openapi.yaml', type: 'openapi' }
   );
 
@@ -343,6 +343,19 @@ describe('injectEnumSources — registry source', () => {
     const result = injectEnumSources([
       registry('a-registry-transcription-services.yaml', 'transcription-services', ['aws-transcribe']),
       registry('a-registry-policies.yaml', 'policies', ['snap-clock']),
+      api,
+    ]);
+    assert.deepEqual(providers(result).enum, ['aws-transcribe']);
+  });
+
+  test('another domain\'s registry of the type is not this one\'s', () => {
+    const intake = doc(
+      { type: 'transcription-services', domain: 'intake', entries: { 'intake-only': { description: 'x' } } },
+      { relativePath: 'domains/intake/intake-registry-transcription-services.yaml', type: 'registry' }
+    );
+    const result = injectEnumSources([
+      registry('a-registry-transcription-services.yaml', 'transcription-services', ['aws-transcribe']),
+      intake,
       api,
     ]);
     assert.deepEqual(providers(result).enum, ['aws-transcribe']);

@@ -17,7 +17,7 @@ import { createRequire } from 'module';
 import { load } from 'js-yaml';
 import { discover, extract, load as loadDoc } from '@codeforamerica/blueprint-core';
 import { contractFileMap } from '../contract-files.js';
-import { registryAnnotationTypes } from '../annotations.js';
+import { citedRegistries } from '../annotations.js';
 import { generateRulesetHtml, generateIndexHtml } from './generate-html.js';
 import { specDirOption } from '../lib/paths.js';
 import { scriptFlags } from '../lib/flags.js';
@@ -52,8 +52,9 @@ if (!graphFiles.length) {
   return { skipped: 'no rule graphs in the contract set' };
 }
 
-// ── Load registries, keyed by type then entry id ──────────────────────────────
-// Any registry type is picked up; nothing here names one.
+// ── Load registries, keyed by domain, then type, then entry id ───────────────
+// Any registry type is picked up; nothing here names one. A registry is a
+// domain's list, so two domains can each have one of a type.
 
 const registries = {};
 const registryFiles = readdirSync(specDir, { recursive: true })
@@ -62,8 +63,9 @@ const registryFiles = readdirSync(specDir, { recursive: true })
 for (const rf of registryFiles) {
   let doc;
   try { doc = load(readFileSync(rf, 'utf8')); } catch { continue; }
-  if (!doc?.type || typeof doc.entries !== 'object') continue;
-  registries[doc.type] = { ...(registries[doc.type] ?? {}), ...doc.entries };
+  if (!doc?.type || !doc.domain || typeof doc.entries !== 'object') continue;
+  const byType = (registries[doc.domain] ??= {});
+  byType[doc.type] = { ...(byType[doc.type] ?? {}), ...doc.entries };
 }
 
 // ── Load ruleset input schemas (for placeholder detection) ────────────────────
@@ -132,7 +134,7 @@ const apiPageFor = (domain, { path, method }) => {
     d.content?.info?.['x-domain'] === domain && d.content?.paths?.[path]?.[method]);
   return doc ? doc.api : domain;
 };
-const registryTypes = registryAnnotationTypes(contractFileMap(specDir));
+const fileMap = contractFileMap(specDir);
 
 // ── Copy browser bundle ───────────────────────────────────────────────────────
 
@@ -165,7 +167,10 @@ for (const graphFile of graphFiles) {
   const slug = `${domain}-${rulesetName}`;
   const endpoint = endpointIndex.get(`ruleset:${domain}:${rulesetName}`);
   const endpointInfo = endpoint && { ...endpoint, page: apiPageFor(domain, endpoint) };
-  const html = generateRulesetHtml(graph, annotations, registries, examples, rulesetInputs, { hubHref, outputDir, endpointInfo, registryTypes });
+  // The registries this domain's annotations cite, each its own domain's.
+  const cited = citedRegistries(domain, fileMap);
+  const citedEntries = Object.fromEntries([...cited].map(([field, from]) => [field, registries[from]?.[field] ?? {}]));
+  const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { hubHref, outputDir, endpointInfo, registryDomains: cited });
   writeFileSync(join(outputDir, `${slug}.html`), html);
   allRulesets.push({ domain, rulesetName, slug });
   console.log(`  ✓ ${domain}/${rulesetName}`);

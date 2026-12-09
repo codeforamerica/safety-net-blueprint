@@ -1,6 +1,6 @@
 $schema: https://blueprint.codeforamerica.org/schemas/registry-schema.yaml
 version: 1.0.0
-domain: intake
+domain: decision-support
 type: suggestion-categories
 entries:
   name-mismatch:

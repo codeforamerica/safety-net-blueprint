@@ -1,17 +1,22 @@
 {
   "type": "object",
   "required": [
+    "domain",
     "type",
     "total"
   ],
   "properties": {
+    "domain": {
+      "type": "string",
+      "description": "The domain that owns the registry, as its files declare it."
+    },
     "type": {
       "type": "string",
       "description": "The registry type, as its files declare it."
     },
     "total": {
       "type": "integer",
-      "description": "How many entries it has, across every file of the type."
+      "description": "How many entries it has, across every file of it."
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

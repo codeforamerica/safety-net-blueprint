@@ -339,10 +339,11 @@ describe('extends on a library document', () => {
 
 describe('extract(docs, "registries")', () => {
 
-  test('groups entries by the type each registry claims', () => {
+  test('groups entries by the domain that owns each registry, then its type', () => {
     const docs = setOf({
       'registries/policies.yaml': {
         $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'platform',
         type: 'policies',
         entries: {
           'snap-gross-income': { title: 'SNAP gross income limit' },
@@ -351,35 +352,59 @@ describe('extract(docs, "registries")', () => {
       },
       'registries/queues.yaml': {
         $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'workflow',
         type: 'taskQueues',
         entries: { intake: { title: 'Intake queue' } },
       },
     });
 
     const registries = extract(docs, 'registries');
-    assert.deepEqual(Object.keys(registries).sort(), ['policies', 'taskQueues']);
-    assert.equal(Object.keys(registries.policies).length, 2);
-    assert.equal(registries.policies['snap-gross-income'].title, 'SNAP gross income limit');
-    assert.equal(registries.taskQueues.intake.title, 'Intake queue');
+    assert.deepEqual(Object.keys(registries).sort(), ['platform', 'workflow']);
+    assert.equal(Object.keys(registries.platform.policies).length, 2);
+    assert.equal(registries.platform.policies['snap-gross-income'].title, 'SNAP gross income limit');
+    assert.equal(registries.workflow.taskQueues.intake.title, 'Intake queue');
   });
 
-  test('combines entries declared across documents of a type', () => {
-    // How a state adds to a registry it did not author: a file of its own.
+  test('combines entries declared across documents of a domain\'s type', () => {
+    // How a system fills a list a package left open: a file of its own.
     const docs = setOf({
       'registries/a-policies.yaml': {
         $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'platform',
         type: 'policies',
         entries: { onlyA: { title: 'a' } },
       },
       'registries/b-policies.yaml': {
         $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'platform',
         type: 'policies',
         entries: { onlyB: { title: 'b' } },
       },
     });
 
-    const { policies } = extract(docs, 'registries');
+    const { platform: { policies } } = extract(docs, 'registries');
     assert.deepEqual(Object.keys(policies).sort(), ['onlyA', 'onlyB']);
+  });
+
+  test('keeps two domains\' registries of one type apart', () => {
+    const docs = setOf({
+      'registries/communication-terms.yaml': {
+        $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'communication',
+        type: 'terms',
+        entries: { utterance: { title: 'One thing said' } },
+      },
+      'registries/intake-terms.yaml': {
+        $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'intake',
+        type: 'terms',
+        entries: { utterance: { title: 'Something different' } },
+      },
+    });
+
+    const registries = extract(docs, 'registries');
+    assert.equal(registries.communication.terms.utterance.title, 'One thing said');
+    assert.equal(registries.intake.terms.utterance.title, 'Something different');
   });
 
   test('refuses an entry id two documents of a type define, naming both', () => {
@@ -388,39 +413,28 @@ describe('extract(docs, "registries")', () => {
     const docs = setOf({
       'registries/a-policies.yaml': {
         $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'platform',
         type: 'policies',
         entries: { shared: { title: 'from a' } },
       },
       'registries/b-policies.yaml': {
         $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'platform',
         type: 'policies',
         entries: { shared: { title: 'from b' } },
       },
     });
 
     assert.throws(() => extract(docs, 'registries'),
-      /"shared" of type "policies" is defined in both registries\/a-policies\.yaml and registries\/b-policies\.yaml/);
-  });
-
-  test('does not require a domain, since platform registries are cross-domain', () => {
-    // The other readers filter on `content.domain`. Policies and task queues
-    // belong to the platform rather than to one domain, so requiring it would
-    // silently drop every registry that prompted this reader.
-    const docs = setOf({
-      'registries/policies.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
-        type: 'policies',
-        entries: { x: { title: 'X' } },
-      },
-    });
-    assert.equal(Object.keys(extract(docs, 'registries').policies).length, 1);
+      /"shared" of platform's "policies" is defined in both registries\/a-policies\.yaml and registries\/b-policies\.yaml/);
   });
 
   describe('skips what it cannot key', () => {
     const cases = [
-      ['a registry with no type', { entries: { x: {} } }],
-      ['a registry with an empty type', { type: '', entries: { x: {} } }],
-      ['a registry with a non-string type', { type: 42, entries: { x: {} } }],
+      ['a registry with no type', { domain: 'platform', entries: { x: {} } }],
+      ['a registry with an empty type', { domain: 'platform', type: '', entries: { x: {} } }],
+      ['a registry with a non-string type', { domain: 'platform', type: 42, entries: { x: {} } }],
+      ['a registry with no domain', { type: 'policies', entries: { x: {} } }],
     ];
     for (const [name, extra] of cases) {
       test(name, () => {
@@ -439,10 +453,11 @@ describe('extract(docs, "registries")', () => {
     const docs = setOf({
       'registries/empty.yaml': {
         $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        domain: 'platform',
         type: 'policies',
       },
     });
-    assert.deepEqual(extract(docs, 'registries'), { policies: {} });
+    assert.deepEqual(extract(docs, 'registries'), { platform: { policies: {} } });
   });
 
   test('an empty set reads as no registries', () => {

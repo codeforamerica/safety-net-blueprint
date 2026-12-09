@@ -14,19 +14,34 @@ import yaml from 'js-yaml';
  * @returns {{ schema: Record<string, object>, operations: Record<string, object>, events: Record<string, object>, facts: Record<string, object> }}
  */
 /**
- * Return the set of annotation field names that are backed by a registry or policy file.
- * These fields contain entry IDs that can be linked to the annotations explorer.
- * Fields NOT in this set contain free-form text (e.g. interviewQuestions, reason).
+ * The annotation fields a domain's annotations cite registry entries in, each
+ * with the domain whose registry it is. A registry is a domain's list: a
+ * field is the domain's own registry of that type, or the one its
+ * annotations' `registryDomains` lists it under. Fields not here hold
+ * free-form text (e.g. interviewQuestions, reason).
  *
+ * @param {string} domain - The annotations' domain
  * @param {Map} fileMap - fileMap returned by contractFileMap
- * @returns {Set<string>}
+ * @returns {Map<string, string>} Field (registry type) to the registry's domain
  */
-export function registryAnnotationTypes(fileMap) {
-  const types = new Set();
+export function citedRegistries(domain, fileMap) {
+  const declared = new Set();
+  const listed = new Map();
   for (const { content, type } of fileMap.values()) {
-    if (type === 'registry' && content?.type) types.add(content.type);
+    if (type === 'registry' && content?.type && content.domain) declared.add(`${content.domain}/${content.type}`);
+    if (type === 'annotations' && content?.domain === domain) {
+      for (const [from, types] of Object.entries(content.registryDomains ?? {})) {
+        for (const field of Array.isArray(types) ? types : []) listed.set(field, from);
+      }
+    }
   }
-  return types;
+  const cited = new Map();
+  for (const key of declared) {
+    const [from, field] = [key.slice(0, key.indexOf('/')), key.slice(key.indexOf('/') + 1)];
+    if (from === domain && !listed.has(field)) cited.set(field, from);
+  }
+  for (const [field, from] of listed) if (declared.has(`${from}/${field}`)) cited.set(field, from);
+  return cited;
 }
 
 /**
@@ -36,19 +51,20 @@ export function registryAnnotationTypes(fileMap) {
  * When a fileMap is provided, annotation files are identified by their `domain` field
  * rather than by filename, so directory structure does not matter.
  *
- * When a fileMap is provided, the result also includes `registryTypes` — the set of
- * annotation field names backed by a registry or policy file (e.g. 'programs', 'policies').
+ * When a fileMap is provided, the result also includes `registries` — the
+ * annotation fields backed by a registry, each with the domain whose registry
+ * it is (citedRegistries).
  *
  * @param {string} domain - Domain name (e.g. 'intake')
  * @param {string|Map} dirOrFileMap - Directory path or fileMap from contractFileMap
- * @returns {{ schema, operations, events, facts, registryTypes: Set<string> }}
+ * @returns {{ schema, operations, events, facts, registries: Map<string, string> }}
  */
 export function loadAnnotations(domain, dirOrFileMap) {
-  const merged = { schema: {}, operations: {}, events: {}, facts: {}, registryTypes: new Set() };
+  const merged = { schema: {}, operations: {}, events: {}, facts: {}, registries: new Map() };
 
   let contents = [];
   if (dirOrFileMap instanceof Map) {
-    merged.registryTypes = registryAnnotationTypes(dirOrFileMap);
+    merged.registries = citedRegistries(domain, dirOrFileMap);
     for (const { content, type } of dirOrFileMap.values()) {
       if (type === 'annotations' && content?.domain === domain) {
         contents.push(content);

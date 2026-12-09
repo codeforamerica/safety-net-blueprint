@@ -53,12 +53,16 @@ This allows splitting large files without changing how any tooling consumes them
 ## Annotation file format
 
 Each domain has one or more annotation files (`{domain}-annotations.yaml`). The file is organized
-into three sections, each corresponding to a category of contract artifact:
+into three sections, each corresponding to a category of contract artifact. A field named for a
+registry type cites entries of that registry: the domain's own, or another domain's that
+`registryDomains` lists it under, as intake's cite platform's policies here:
 
 ```yaml
 $schema: "./schemas/annotations-schema.yaml"
 version: "1.0"
 domain: intake
+registryDomains:
+  platform: [policies]
 
 schema:
   application.members[].personalInformation.ssn:
@@ -231,13 +235,14 @@ or needs fresh data after overlay changes. They come with the framework, in ever
 read the registry files themselves, so a new registry type is served with nothing added:
 
 ```
-GET /platform/registry                      the registry types, with their entry counts
-GET /platform/registry/{type}               a type's entries — /platform/registry/policies
-GET /platform/registry/{type}/{entryId}     one entry
+GET /platform/registry                              the registries, by domain and type, with their entry counts
+GET /platform/registry/{domain}/{type}              a registry's entries — /platform/registry/platform/policies
+GET /platform/registry/{domain}/{type}/{entryId}    one entry
 ```
 
-Every file of a type contributes, so a state adds entries with a file of its own; an entry id two
-files define is an error. See the framework's `platform-registries-openapi.yaml` for the schema. An
+A registry is the list of the domain that owns it, so two domains can each have one of a type.
+Every file of a domain's type contributes, so a state adds entries with a file of its own that
+declares that domain; an entry id two files define is an error. See the framework's `platform-registries-openapi.yaml` for the schema. An
 entry has its `id`, its `description`, and whatever fields its type defines — for a policy,
 `citation`, `citationUrl` and `programs`.
 

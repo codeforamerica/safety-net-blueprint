@@ -281,10 +281,9 @@ export function buildGraphIndex(docs) {
 }
 
 /**
- * Entry IDs declared by each registry type.
- *
- * Keyed by type, because an annotation cites entries using the registry type
- * as the field name.
+ * Entry IDs of each registry, by domain and type (`platform/policies`): a
+ * registry is a domain's list, and an annotation cites its entries using the
+ * registry type as the field name.
  *
  * @param {import('../types.js').Doc[]} docs
  * @returns {Map<string, Set<string>>}
@@ -294,10 +293,11 @@ export function buildRegistryEntryIndex(docs) {
 
   for (const doc of docs) {
     if (doc.type !== 'registry' || typeof doc.content?.type !== 'string') continue;
-
-    const ids = index.get(doc.content.type) ?? new Set();
+    const domain = doc.domain ?? extractDomain(doc.content);
+    const key = `${domain}/${doc.content.type}`;
+    const ids = index.get(key) ?? new Set();
     for (const id of Object.keys(doc.content.entries ?? {})) ids.add(id);
-    index.set(doc.content.type, ids);
+    index.set(key, ids);
   }
 
   return index;

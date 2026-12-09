@@ -125,8 +125,9 @@ export function apiEndpointSlug(method, path) {
 }
 
 /** URL to an annotations-explorer entry. */
-export function annotationsExplorerHref(field, entryId, base = '../annotations-explorer') {
-  const typeSlug = field.replace(/[^a-z0-9]/gi, '-').toLowerCase();
+export function annotationsExplorerHref(field, entryId, base = '../annotations-explorer', registryDomain = null) {
+  // A registry's page is its domain's and type's: two domains can each have one of a type.
+  const typeSlug = (registryDomain ? `${registryDomain}-${field}` : field).replace(/[^a-z0-9]/gi, '-').toLowerCase();
   const entrySlug = String(entryId).replace(/[^a-z0-9]/gi, '-').toLowerCase();
   return `${base}/${typeSlug}.html#entry--${entrySlug}`;
 }
@@ -241,9 +242,9 @@ export function usageChip(section, key, href) {
  * @param {string} explorerBase - relative URL to the annotations-explorer directory
  * @param {function} [labelFn] - optional label transform, defaults to identity
  */
-export function annotationChips(field, values, explorerBase, labelFn = v => String(v)) {
+export function annotationChips(field, values, explorerBase, labelFn = v => String(v), registryDomain = null) {
   return values.map(v => {
-    const href = annotationsExplorerHref(field, String(v), explorerBase);
+    const href = annotationsExplorerHref(field, String(v), explorerBase, registryDomain);
     return `<a href="${esc(href)}" class="ann-chip">${esc(labelFn(v))}</a>`;
   }).join('');
 }

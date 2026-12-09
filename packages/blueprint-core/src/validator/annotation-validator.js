@@ -11,6 +11,7 @@
  */
 
 import { resolveSchemaRefs, resolveRef, collectTopLevelProperties, getPropertyAtPath } from '../json-schema/index.js';
+import { citedRegistryDomain } from '../contract-types.js';
 
 /**
  * @param {import('../../types.js').Doc} doc - An annotations document
@@ -253,26 +254,70 @@ function factError(key, graphs, domain) {
  * Registry references that name no entry.
  *
  * An annotation cites entries by ID using the registry type as the field name,
- * so `policies: [snap-processing-clock]` must resolve in the policies registry.
+ * so `policies: [snap-processing-clock]` must resolve in a policies registry.
+ * A registry is a domain's list: the one cited is the document's own domain's,
+ * unless its `registryDomains` lists the type under another domain. A field
+ * naming another domain's registry type that the document doesn't list is
+ * refused, naming that domain, rather than read as a field of its own.
  *
  * @param {import('../../types.js').Doc} doc
- * @param {Map<string, Set<string>>} registryEntryIds
+ * @param {Map<string, Set<string>>} registryEntryIds - By `domain/type`
  * @returns {{ rule: string, message: string, path: string }[]}
  */
 function citationErrors(doc, registryEntryIds) {
   const errors = [];
+  const own = doc.domain ?? doc.content?.domain ?? null;
+  const domainsOf = new Map();
+  for (const key of registryEntryIds.keys()) {
+    const at = key.indexOf('/');
+    const type = key.slice(at + 1);
+    if (!domainsOf.has(type)) domainsOf.set(type, []);
+    domainsOf.get(type).push(key.slice(0, at));
+  }
+
+  const listedUnder = new Map();
+  for (const [from, types] of Object.entries(doc.content?.registryDomains ?? {})) {
+    for (const type of Array.isArray(types) ? types : []) {
+      if (listedUnder.has(type)) {
+        errors.push({
+          rule: 'registry-domains',
+          message: `registryDomains lists "${type}" under both ${listedUnder.get(type)} and ${from}. A type is cited from one domain.`,
+          path: `registryDomains.${from}`,
+        });
+      } else if (!registryEntryIds.has(`${from}/${type}`)) {
+        errors.push({
+          rule: 'registry-domains',
+          message: `registryDomains lists "${type}" under ${from}, but ${from} has no ${type} registry.`,
+          path: `registryDomains.${from}`,
+        });
+      }
+      listedUnder.set(type, from);
+    }
+  }
 
   for (const section of ['schema', 'operations', 'events', 'facts']) {
     for (const [key, annotation] of Object.entries(doc.content?.[section] ?? {})) {
       for (const [field, value] of Object.entries(annotation ?? {})) {
-        const ids = registryEntryIds.get(field);
-        if (!ids || !Array.isArray(value)) continue;
+        if (!Array.isArray(value)) continue;
+        const domain = citedRegistryDomain(doc.content, field, own);
+        const ids = registryEntryIds.get(`${domain}/${field}`);
+        if (!ids) {
+          const elsewhere = domainsOf.get(field);
+          if (elsewhere && !listedUnder.has(field)) {
+            errors.push({
+              rule: 'unknown-registry-citation',
+              message: `${field}: ${domain} has no ${field} registry; ${elsewhere.join(' and ')} ${elsewhere.length > 1 ? 'have' : 'has'} one. Cite it with registryDomains: { ${elsewhere[0]}: [${field}] }.`,
+              path: `${section}.${key}.${field}`,
+            });
+          }
+          continue;
+        }
 
         for (const id of value) {
           if (ids.has(id)) continue;
           errors.push({
             rule: 'unknown-registry-citation',
-            message: `${field}: "${id}" is not an entry in the ${field} registry.`,
+            message: `${field}: "${id}" is not an entry in ${domain}'s ${field} registry.`,
             path: `${section}.${key}.${field}`,
           });
         }

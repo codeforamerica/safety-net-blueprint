@@ -302,7 +302,7 @@ function legendHtml() {
 // ── Per-ruleset page ──────────────────────────────────────────────────────────
 
 export function generateRulesetHtml(graph, annotations, registries, examples, rulesetInputs, opts) {
-  const { hubHref, endpointInfo, registryTypes = new Set() } = opts;
+  const { hubHref, endpointInfo, registryDomains = new Map() } = opts;
   const rulesetName = graph.ruleset;
   const domainBadge = `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;background:#E6EBF9;color:#2B1A78;border:1px solid #C2C0E8;margin-left:8px;">${esc(graph.domain)}</span>`;
 
@@ -331,7 +331,7 @@ export function generateRulesetHtml(graph, annotations, registries, examples, ru
   const registriesJson = JSON.stringify(registries);
   const examplesJson = JSON.stringify(examples);
   const rulesetInputsJson = JSON.stringify(rulesetInputs);
-  const registryFieldsJson = JSON.stringify([...registryTypes]);
+  const registryFieldsJson = JSON.stringify(Object.fromEntries(registryDomains));
 
   const body = `
 <div style="margin-bottom:1.5rem">
@@ -370,7 +370,8 @@ const ANNOTATIONS = ${annotJson};
 const REGISTRIES = ${registriesJson};
 const EXAMPLES = ${examplesJson};
 const RULESET_INPUTS = ${rulesetInputsJson};
-const REGISTRY_FIELDS = new Set(${registryFieldsJson});
+// Each annotation field backed by a registry, with the domain whose registry it is.
+const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
 let exampleIndex = 0;
 let isExperimentMode = !EXAMPLES.length; // start unlocked when no examples
 
@@ -532,7 +533,8 @@ function renderAnnotFields(annot) {
     const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
     html += '<div style="' + ANN_LABEL_STYLE + '">' + escHtml(label) + '</div>';
     if (REGISTRY_FIELDS.has(key) && Array.isArray(val)) {
-      const typeSlug = key.replace(/[^a-z0-9]/gi, '-').toLowerCase();
+      // A registry's page is its domain's and type's.
+      const typeSlug = (REGISTRY_FIELDS.get(key) + '-' + key).replace(/[^a-z0-9]/gi, '-').toLowerCase();
       html += '<div style="margin-bottom:10px;">' + val.map(id => {
         const entrySlug = String(id).replace(/[^a-z0-9]/gi, '-').toLowerCase();
         const href = ANN_EXPLORER + '/' + typeSlug + '.html#entry--' + entrySlug;

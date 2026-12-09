@@ -163,28 +163,28 @@
       <div id="sidebar-nav">
         <div class="nav-section">
     <div class="nav-section-label nav-resource"><span></span>/<wbr><span>registry</span></div>
-    <a href="#op-get-registry" class="nav-link nav-op" title="List registry types">
+    <a href="#op-get-registry" class="nav-link nav-op" title="List registries">
       <span class="nav-method nav-method-get">GET</span>
       <span class="nav-op-path"><span></span></span>
-    </a><a href="#op-get-registry-type" class="nav-link nav-op" title="List a registry's entries">
+    </a><a href="#op-get-registry-domain-type" class="nav-link nav-op" title="List a registry's entries">
       <span class="nav-method nav-method-get">GET</span>
-      <span class="nav-op-path"><span></span>/<wbr><span>{type}</span></span>
-    </a><a href="#op-get-registry-type-entryId" class="nav-link nav-op" title="Get a registry entry">
+      <span class="nav-op-path"><span></span>/<wbr><span>{domain}</span>/<wbr><span>{type}</span></span>
+    </a><a href="#op-get-registry-domain-type-entryId" class="nav-link nav-op" title="Get a registry entry">
       <span class="nav-method nav-method-get">GET</span>
-      <span class="nav-op-path"><span></span>/<wbr><span>{type}</span>/<wbr><span>{entryId}</span></span>
+      <span class="nav-op-path"><span></span>/<wbr><span>{domain}</span>/<wbr><span>{type}</span>/<wbr><span>{entryId}</span></span>
     </a>
   </div>
       </div>
     </nav>
     <main id="content">
       <div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #E9CCBE;">
-      <div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Named, citable entries the contracts declare in registry files — regulatory policies, sources, design patterns — readable by type. Entries carry a description and whatever fields their type defines.</p></div></div>
+      <div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Named, citable entries the contracts declare in registry files — regulatory policies, sources, design patterns — readable by the domain that owns each registry and its type. Entries carry a description and whatever fields their type defines.</p></div></div>
       
       
     </div><section id="section-registries" style="margin-bottom:2.5rem;">
       <div style="margin-bottom:1rem;">
         <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Registries</h2>
-        <p style="font-size:12px;color:#666;">Entries the contracts declare in registry files, by type.</p>
+        <p style="font-size:12px;color:#666;">Entries the contracts declare in registry files, by the domain that owns each registry and its type.</p>
       </div>
       <div id="op-get-registry" class="content-item op-get" data-try-op="listRegistryTypes" data-try-file="packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
@@ -195,7 +195,7 @@
         <code class="op-path"><span></span>/<wbr><span>registry</span></code>
       </span>
       <span class="op-meta">
-        <span class="op-name">List registry types</span>
+        <span class="op-name">List registries</span>
         <code class="op-id" title="operationId">listRegistryTypes</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
@@ -206,7 +206,7 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Every registry type the contracts declare, with how many entries each has, in name order. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">q</code> matches a type's name.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Every registry the contracts declare: the domain that owns it, its type and how many entries it has, by domain and then type. A registry is a domain's list, so two domains can each have one of a type. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">q</code> matches a domain or a type.</p></div></div>
         <div class="op-returns">Returns <span class="schema-name">RegistryTypeList</span></div>
         <div class="op-section params-section">
       <h4 class="op-h">Query parameters</h4>
@@ -254,7 +254,7 @@
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">500</button></div>
     <div class="resp-panel" data-resp="0">
-      <div class="fdesc">The registry types, in name order. <span class="schema-name">RegistryTypeList</span> <span class="pill">application/json</span></div>
+      <div class="fdesc">The registries, by domain and then type. <span class="schema-name">RegistryTypeList</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">total</span>
@@ -298,13 +298,22 @@
               <span class="chevron">&#x25B6;</span>
               <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">items</span>
               <span class="ftype">array[RegistryType]</span>
-              <span class="fpreview">{ total, type }</span>
+              <span class="fpreview">{ domain, total, type }</span>
               <span class="freq">required</span>
               
             </span>
             
           </summary>
           <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">domain</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The domain that owns the registry, as its files declare it.</div>
+      
+    </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">type</span>
         <span class="ftype">string</span>
@@ -320,7 +329,7 @@
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">How many entries it has, across every file of the type.</div>
+      <div class="fdesc">How many entries it has, across every file of it.</div>
       
     </div></div>
         </details>
@@ -359,13 +368,13 @@
   </div></aside>
     </div>
   </details>
-</div><div id="op-get-registry-type" class="content-item op-get" data-try-op="listRegistryEntries" data-try-file="packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-get-registry-domain-type" class="content-item op-get" data-try-op="listRegistryEntries" data-try-file="packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
         <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
-        <code class="op-path"><span></span>/<wbr><span>registry</span>/<wbr><span>{type}</span></code>
+        <code class="op-path"><span></span>/<wbr><span>registry</span>/<wbr><span>{domain}</span>/<wbr><span>{type}</span></code>
       </span>
       <span class="op-meta">
         <span class="op-name">List a registry's entries</span>
@@ -373,23 +382,32 @@
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
         
-          <a href="#op-get-registry-type" class="permalink" title="Link to this endpoint">#</a>
+          <a href="#op-get-registry-domain-type" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Every entry of one registry type, from every file of that type, in id order. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">q</code> matches an entry's id or description.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Every entry of one domain's registry of a type, from every file of it, in id order. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">q</code> matches an entry's id or description.</p></div></div>
         <div class="op-returns">Returns <span class="schema-name">RegistryEntryList</span></div>
         <div class="op-section params-section">
       <h4 class="op-h">Path parameters</h4>
-      <div class="param" data-param="type" data-in="path" data-required>
+      <div class="param" data-param="domain" data-in="path" data-required>
+      <div class="field-head">
+        <code class="fname">domain</code>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+      </div>
+      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">The domain that owns the registry, e.g. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">platform</code>.</p></div></div>
+      
+      
+    </div><div class="param" data-param="type" data-in="path" data-required>
       <div class="field-head">
         <code class="fname">type</code>
         <span class="ftype">string</span>
         <span class="freq">required</span>
       </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">A registry type the contracts declare, e.g. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">policies</code>.</p></div></div>
+      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">A registry type the domain declares, e.g. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">policies</code>.</p></div></div>
       
       
     </div>
@@ -583,13 +601,13 @@
   </div></aside>
     </div>
   </details>
-</div><div id="op-get-registry-type-entryId" class="content-item op-get" data-try-op="getRegistryEntry" data-try-file="packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-get-registry-domain-type-entryId" class="content-item op-get" data-try-op="getRegistryEntry" data-try-file="packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
         <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
-        <code class="op-path"><span></span>/<wbr><span>registry</span>/<wbr><span>{type}</span>/<wbr><span>{entryId}</span></code>
+        <code class="op-path"><span></span>/<wbr><span>registry</span>/<wbr><span>{domain}</span>/<wbr><span>{type}</span>/<wbr><span>{entryId}</span></code>
       </span>
       <span class="op-meta">
         <span class="op-name">Get a registry entry</span>
@@ -597,23 +615,32 @@
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
         
-          <a href="#op-get-registry-type-entryId" class="permalink" title="Link to this endpoint">#</a>
+          <a href="#op-get-registry-domain-type-entryId" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">One entry of a registry type, by its id.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">One entry of a domain's registry, by its id.</p></div></div>
         <div class="op-returns">Returns <span class="schema-name">RegistryEntry</span></div>
         <div class="op-section params-section">
       <h4 class="op-h">Path parameters</h4>
-      <div class="param" data-param="type" data-in="path" data-required>
+      <div class="param" data-param="domain" data-in="path" data-required>
+      <div class="field-head">
+        <code class="fname">domain</code>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+      </div>
+      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">The domain that owns the registry, e.g. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">platform</code>.</p></div></div>
+      
+      
+    </div><div class="param" data-param="type" data-in="path" data-required>
       <div class="field-head">
         <code class="fname">type</code>
         <span class="ftype">string</span>
         <span class="freq">required</span>
       </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">A registry type the contracts declare, e.g. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">policies</code>.</p></div></div>
+      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">A registry type the domain declares, e.g. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">policies</code>.</p></div></div>
       
       
     </div><div class="param" data-param="entryId" data-in="path" data-required>

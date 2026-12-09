@@ -3,12 +3,13 @@
 import { z } from 'zod';
 
 export const zRegistryType = z.object({
+    domain: z.string(),
     type: z.string(),
     total: z.int()
 });
 
 /**
- * Paginated list of registry types.
+ * Paginated list of registries.
  */
 export const zRegistryTypeList = z.object({
     total: z.int().gte(0),
@@ -17,6 +18,7 @@ export const zRegistryTypeList = z.object({
     hasNext: z.optional(z.boolean())
 }).and(z.object({
     items: z.array(z.object({
+        domain: z.string(),
         type: z.string(),
         total: z.int()
     }))
@@ -48,7 +50,12 @@ export const zRegistryEntryList = z.object({
 }));
 
 /**
- * A registry type the contracts declare, e.g. `policies`.
+ * The domain that owns the registry, e.g. `platform`.
+ */
+export const zRegistryDomainParam = z.string();
+
+/**
+ * A registry type the domain declares, e.g. `policies`.
  */
 export const zRegistryTypeParam = z.string();
 
@@ -64,7 +71,7 @@ export const zListRegistryTypesData = z.object({
 });
 
 /**
- * Paginated list of registry types.
+ * Paginated list of registries.
  */
 export const zListRegistryTypesResponse = z.object({
     total: z.int().gte(0),
@@ -73,6 +80,7 @@ export const zListRegistryTypesResponse = z.object({
     hasNext: z.optional(z.boolean())
 }).and(z.object({
     items: z.array(z.object({
+        domain: z.string(),
         type: z.string(),
         total: z.int()
     }))
@@ -81,6 +89,7 @@ export const zListRegistryTypesResponse = z.object({
 export const zListRegistryEntriesData = z.object({
     body: z.optional(z.never()),
     path: z.object({
+        domain: z.string(),
         type: z.string()
     }),
     query: z.optional(z.object({
@@ -110,6 +119,7 @@ export const zListRegistryEntriesResponse = z.object({
 export const zGetRegistryEntryData = z.object({
     body: z.optional(z.never()),
     path: z.object({
+        domain: z.string(),
         type: z.string(),
         entryId: z.string()
     }),

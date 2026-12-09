@@ -7853,16 +7853,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/platform/registry/{{type}}",
+              "raw": "{{baseUrl}}/platform/registry/{{domain}}/{{type}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "platform",
                 "registry",
+                "{{domain}}",
                 "{{type}}"
               ],
               "variables": [
+                "domain",
                 "type"
               ],
               "query": [
@@ -7911,16 +7913,18 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/platform/registry/{{type}}",
+              "raw": "{{baseUrl}}/platform/registry/{{domain}}/{{type}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "platform",
                 "registry",
+                "{{domain}}",
                 "{{type}}"
               ],
               "variables": [
+                "domain",
                 "type"
               ],
               "query": [
@@ -7964,28 +7968,85 @@
           ]
         },
         {
-          "name": "Filter by type",
+          "name": "Filter by domain",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/platform/registry/{{type}}",
+              "raw": "{{baseUrl}}/platform/registry/{{domain}}/{{type}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "platform",
                 "registry",
+                "{{domain}}",
                 "{{type}}"
               ],
               "variables": [
+                "domain",
+                "type"
+              ],
+              "query": [
+                {
+                  "key": "domain",
+                  "value": "example",
+                  "description": "The domain that owns the registry, e.g. `platform`."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Response has required list properties\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('items');",
+                  "    pm.expect(jsonData).to.have.property('total');",
+                  "    pm.expect(jsonData).to.have.property('limit');",
+                  "    pm.expect(jsonData).to.have.property('offset');",
+                  "    pm.expect(jsonData.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by type",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/platform/registry/{{domain}}/{{type}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "platform",
+                "registry",
+                "{{domain}}",
+                "{{type}}"
+              ],
+              "variables": [
+                "domain",
                 "type"
               ],
               "query": [
                 {
                   "key": "type",
                   "value": "example",
-                  "description": "A registry type the contracts declare, e.g. `policies`."
+                  "description": "A registry type the domain declares, e.g. `policies`."
                 }
               ]
             }
@@ -8022,17 +8083,19 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/platform/registry/{{type}}/00000000-0000-0000-0000-000000000000",
+              "raw": "{{baseUrl}}/platform/registry/{{domain}}/{{type}}/00000000-0000-0000-0000-000000000000",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "platform",
                 "registry",
+                "{{domain}}",
                 "{{type}}",
                 "00000000-0000-0000-0000-000000000000"
               ],
               "variables": [
+                "domain",
                 "type",
                 "entryId"
               ]

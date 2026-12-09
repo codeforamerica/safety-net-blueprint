@@ -1,9 +1,10 @@
-# The kinds of thing an informing suggestion can point out about an intake
-# record. Fictional, for exercising suggestions: a program's own domains
-# declare theirs, each with a file of this type, and the entries combine.
+# The kinds of thing an informing suggestion can point out about a record.
+# Fictional, for exercising suggestions. The list is decision-support's: the
+# framework leaves it open for the system to fill, and files of this type in
+# decision-support combine.
 $schema: https://blueprint.codeforamerica.org/schemas/registry-schema.yaml
 version: "1.0.0"
-domain: intake
+domain: decision-support
 type: suggestion-categories
 
 entries:

@@ -25,9 +25,10 @@ the platform is what is left when every domain is taken away.
    Anyone can read it, narrow it to one record or one causal chain, or follow it
    as it happens. An event from outside the contracts — an adapter reporting a
    result — can be published to it.
-2. Every registry the contracts declare can be read by type: which types there
-   are, the entries of one, and a single entry. A new registry type is readable
-   the moment a file declares it, with no endpoint written for it.
+2. Every registry the contracts declare can be read by the domain that owns it
+   and its type: which registries there are, the entries of one, and a single
+   entry. A new registry is readable the moment a file declares it, with no
+   endpoint written for it.
 3. Any state machine can ask for a time-based callback — a deadline, a
    reminder, an expiry — and cancel one, whatever domains the set includes. The
    request and the cancellation are events; the timer service that answers
@@ -51,6 +52,12 @@ description and whatever fields its type defines. Entries live in registry
 files; the platform serves them and never stores them, so the contracts are the
 only place an entry is written and the only place one changes.
 
+A registry is a domain's list: the domain that owns it publishes it, and anyone
+can read it. Its type is a name in that domain, so two domains can each have a
+`terms` registry that means different things. Annotations cite their own
+domain's registries, or another domain's that they list in `registryDomains`
+(`platform: [policies]`).
+
 ## Domain events
 
 The platform sends none of its own. Publishing an event to the log is the event:
@@ -63,7 +70,7 @@ All in `blueprint-core/base-contracts/domains/platform/`.
 | Artifact | File |
 |---|---|
 | API — the event log | `platform-events-openapi.yaml` |
-| API — registries, read by type | `platform-registries-openapi.yaml` |
+| API — registries, read by domain and type | `platform-registries-openapi.yaml` |
 | Events — requesting and cancelling a timer | `platform-timers-asyncapi.yaml` |
 
 A set's own registry files — `*-registry-{type}.yaml`, in any domain — are what
@@ -111,8 +118,9 @@ an API written for it.
 
 **Options:**
 - **(A)** An API, and a stored collection, per registry type.
-- **(B) ✓** One generic API reading every registry file by type. Files of one type
-  combine, and an entry id declared twice fails at boot.
+- **(B) ✓** One generic API reading every registry file by the domain that owns
+  it and its type. Files of one domain's type combine, and an entry id declared
+  twice fails at boot.
 
 ### Decision 3: The platform is infrastructure only
 
@@ -171,8 +179,10 @@ everyone else's.
 
 ### Registries
 
-A set adds a registry type, or entries to an existing one, with a registry file
-of its own, in whichever domain the entries belong to.
+A set adds a registry, or entries to an existing one, with a registry file of
+its own that declares the domain whose list it is: its own domain's for a new
+one, or a package's domain to fill a list the package left open, as the harness
+adds a provider to communication's `transcription-services`.
 
 ### Capabilities
 

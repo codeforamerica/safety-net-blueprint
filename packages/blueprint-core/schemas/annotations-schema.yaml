@@ -50,6 +50,20 @@ properties:
       own files declare one; a contract set includes them by listing the
       capability in x-capabilities.
 
+  registryDomains:
+    type: object
+    description: >
+      The registry types this document cites from other domains, by domain:
+      a registry is a domain's list, and one not listed here is this
+      document's own domain's (e.g., platform: [policies, patterns]).
+    propertyNames:
+      $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Domain"
+    additionalProperties:
+      type: array
+      items:
+        type: string
+      minItems: 1
+
   schema:
     description: >
       Annotations for data model fields, keyed by JSON path notation.

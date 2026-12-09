@@ -155,6 +155,24 @@ export function isReservedResource(resource) {
 }
 
 /**
+ * The domain whose registry an annotations document cites by a type: the one
+ * its `registryDomains` lists the type under, or else the document's own.
+ * A registry is a domain's list, so `policies` in intake's annotations is
+ * intake's unless they say it's platform's.
+ *
+ * @param {object} content - The annotations document's content
+ * @param {string} type - A registry type it cites
+ * @param {string|null} domain - The document's own domain
+ * @returns {string|null}
+ */
+export function citedRegistryDomain(content, type, domain) {
+  for (const [from, types] of Object.entries(content?.registryDomains ?? {})) {
+    if (Array.isArray(types) && types.includes(type)) return from;
+  }
+  return domain;
+}
+
+/**
  * The resource a polymorphic reference's type value names: its discriminator's
  * mapping, `{ resource, domain }`, or else the value as a resource name in
  * snake_case (application_member → ApplicationMember). One with no domain is

@@ -163,7 +163,7 @@ function badge(text) {
   return `<span class="badge">${h(text.toUpperCase())}</span>`;
 }
 
-function renderFieldCard(path, meta, ann, allowedAnnotations, registryTypes = new Set()) {
+function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new Map()) {
   const type = displayType(meta);
   const typeBadge = type ? `<span class="type-badge">${h(type)}</span>` : '';
   const relBadge = (meta?.relationship && meta?.type !== 'uuid') ? `<span class="rel-badge">→ ${h(String(meta.relationship))}</span>` : '';
@@ -188,8 +188,8 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registryTypes = ne
       if (!show(field)) continue;
       const label = field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
       if (Array.isArray(value) && value.length > 0) {
-        if (registryTypes.has(field)) {
-          const items = annotationChips(field, value, '../annotations-explorer');
+        if (registries.has(field)) {
+          const items = annotationChips(field, value, '../annotations-explorer', undefined, registries.get(field));
           parts.push(`<div class="ann-row"><span class="ann-label">${h(label)}</span>${items}</div>`);
         } else if (value.length === 1) {
           parts.push(`<p class="ann-reason"><span class="ann-label">${h(label)}</span>${h(String(value[0]).replace(/\s+/g, ' ').trim())}</p>`);
@@ -392,7 +392,7 @@ function buildIndexPage(domains) {
   });
 }
 
-function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, registryTypes = new Set()) {
+function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, registries = new Map()) {
   const label = domainLabel(domain);
   const totalFields = sections.reduce((n, s) => n + s.fields.length, 0);
 
@@ -405,7 +405,7 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
 
   const mainHtml = sections.map(s => {
     const id = `sec-${s.name}`;
-    const cards = s.fields.map(f => renderFieldCard(f.path, f.meta, resolveAnn(f.path), allowedAnnotations, registryTypes)).join('');
+    const cards = s.fields.map(f => renderFieldCard(f.path, f.meta, resolveAnn(f.path), allowedAnnotations, registries)).join('');
 
     return `<section class="dict-section" id="${h(id)}">
       <h2 class="section-title">${h(s.name)}</h2>
@@ -470,16 +470,16 @@ function main() {
 
     console.log(`  Processing ${domain}...`);
 
-    let ann = { schema: {}, registryTypes: new Set() };
+    let ann = { schema: {}, registries: new Map() };
     try { ann = loadAnnotations(domain, fileMap); } catch { /* run without annotations if missing */ }
     const domainSpec = openApiByDomain.get(domain) ?? null;
     const resolveAnn = buildAnnotationResolver(ann.schema, domainSpec);
     const sections = parseDataModel(dataModelPath);
-    const { registryTypes } = ann;
+    const { registries } = ann;
 
     const version = domainSpec?.content?.info?.version ?? null;
 
-    domains.push({ domain, sections, version, resolveAnn, allowedAnnotations, registryTypes });
+    domains.push({ domain, sections, version, resolveAnn, allowedAnnotations, registries });
   }
 
   for (const legacy of ['data-explorer.html', 'data-dictionary.html']) {
@@ -494,7 +494,7 @@ function main() {
   console.log(`  Written: index.html`);
 
   for (const d of domains) {
-    const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registryTypes);
+    const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registries);
     writeFileSync(resolve(outputDir, `${d.domain}.html`), pageHtml, 'utf8');
     console.log(`  Written: ${d.domain}.html`);
   }

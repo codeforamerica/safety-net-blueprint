@@ -23,7 +23,7 @@ The mock runs a release, never a build: `npm run mock:start` runs `npm run relea
 
 **Metrics endpoints** — generated from metrics files (`*-metrics.yaml`): `GET /{domain}/metrics` and `GET /{domain}/metrics/{id}`, computed on-the-fly from live data.
 
-**Registry endpoints** — `GET /platform/registry` lists the registry types the contracts declare, and `GET /platform/registry/{type}` and `/platform/registry/{type}/{entryId}` read their entries, straight from the `*-registry-{type}.yaml` files. Files of one type combine; an entry id two of them define stops the mock from starting.
+**Registry endpoints** — `GET /platform/registry` lists the registries the contracts declare, by the domain that owns each and its type, and `GET /platform/registry/{domain}/{type}` and `/platform/registry/{domain}/{type}/{entryId}` read their entries, straight from the `*-registry-{type}.yaml` files. Files of one domain's type combine; an entry id two of them define stops the mock from starting.
 
 **Rules endpoints** — one `POST` per ruleset, at `/{domain}` and the path the ruleset declares. See the [rules guide](rules-guide.md#endpoints).
 

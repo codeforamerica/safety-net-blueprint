@@ -3,11 +3,15 @@
  *
  * Generates the annotation explorer (mirrors rules-docs pattern):
  *   index.html      — landing page listing all annotation types
- *   {type}.html     — per-type twoColumnPage: entries in left nav, usages on right
+ *   {type}.html     — per-type twoColumnPage: entries in left nav, usages on right;
+ *                     a registry's is {domain}-{type}.html, since a registry is a
+ *                     domain's list and two domains can each have one of a type
  *
  * Two kinds of annotation field values:
  *   - Array  (patterns, policies, programs, dataClassification): each array item is an entry.
- *     Registry-backed types are enriched with descriptions from the registry.
+ *     Registry-backed types are enriched with descriptions from the registry
+ *     the annotations cite: their own domain's, or the one their
+ *     registryDomains lists the type under.
  *   - String (reason, modeling): each annotation key is listed with its text value,
  *     grouped by domain.
  */
@@ -26,12 +30,12 @@ import { scriptFlags } from '../lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const ANNOTATION_METADATA_FIELDS = new Set(['$schema', 'version', 'domain', 'capability']);
+const ANNOTATION_METADATA_FIELDS = new Set(['$schema', 'version', 'domain', 'capability', 'registryDomains']);
 
 // ── Registry loading ───────────────────────────────────────────────────────────
 
 /**
- * Returns: Map<type, { entries: Map<id, entryData>, domain: string }>
+ * Returns: Map<`${domain}/${type}`, { entries: Map<id, entryData>, domain: string, type: string }>
  */
 function loadRegistries(specDir) {
   const registries = new Map();
@@ -42,10 +46,11 @@ function loadRegistries(specDir) {
 
     const domain = file.domain;
     const type = doc.type;
-    if (!type || typeof doc.entries !== 'object') continue;
-    if (!registries.has(type)) registries.set(type, { entries: new Map(), domain });
+    if (!type || !domain || typeof doc.entries !== 'object') continue;
+    const key = `${domain}/${type}`;
+    if (!registries.has(key)) registries.set(key, { entries: new Map(), domain, type });
     for (const [id, entry] of Object.entries(doc.entries ?? {})) {
-      registries.get(type).entries.set(id, entry ?? {});
+      registries.get(key).entries.set(id, entry ?? {});
     }
   }
 
@@ -55,6 +60,9 @@ function loadRegistries(specDir) {
 // ── Annotation scanning ────────────────────────────────────────────────────────
 
 /**
+ * Keyed by the annotation field, or for a field citing a registry, by that
+ * registry's `domain/type`.
+ *
  * Returns: Map<type, {
  *   isArray: boolean,
  *   data:
@@ -62,7 +70,7 @@ function loadRegistries(specDir) {
  *     isArray=false → Map<domain, Array<{section, key, value}>>
  * }>
  */
-function scanAnnotations(specDir) {
+function scanAnnotations(specDir, registries) {
   const byType = new Map();
 
   function recordArray(type, entryId, domain, section, key) {
@@ -86,6 +94,11 @@ function scanAnnotations(specDir) {
     if (!doc || typeof doc !== 'object') continue;
 
     const domain = file.domain;
+    // The registry a field cites: the one registryDomains lists it under, or this domain's own.
+    const registryOf = (field) => {
+      const from = Object.entries(doc.registryDomains ?? {}).find(([, types]) => Array.isArray(types) && types.includes(field))?.[0] ?? domain;
+      return registries.has(`${from}/${field}`) ? `${from}/${field}` : field;
+    };
 
     for (const [sectionName, section] of Object.entries(doc)) {
       if (ANNOTATION_METADATA_FIELDS.has(sectionName)) continue;
@@ -97,7 +110,7 @@ function scanAnnotations(specDir) {
         for (const [fieldName, fieldValue] of Object.entries(entry)) {
           if (Array.isArray(fieldValue)) {
             for (const item of fieldValue) {
-              if (typeof item === 'string') recordArray(fieldName, item, domain, sectionName, key);
+              if (typeof item === 'string') recordArray(registryOf(fieldName), item, domain, sectionName, key);
             }
           } else if (typeof fieldValue === 'string') {
             recordString(fieldName, domain, sectionName, key, fieldValue);
@@ -315,6 +328,7 @@ function generateIndexHtml(annotationTypes, registries, outputDir, hubHref, proj
     const slug = slugify(type);
     const isRegistry = registries.has(type);
     const registry = registries.get(type);
+    const label = registry?.type ?? type;
 
     let entryCount, usageCount;
     if (isArray) {
@@ -336,7 +350,7 @@ function generateIndexHtml(annotationTypes, registries, outputDir, hubHref, proj
       : '';
 
     return `<a href="${esc(slug)}.html" style="display:flex;align-items:center;gap:0.6rem;padding:0.7rem 1rem;border:1px solid ${COLORS.sandDark};border-radius:6px;text-decoration:none;background:#fff;color:${COLORS.text};" onmouseover="this.style.background='#f5f7fb'" onmouseout="this.style.background='#fff'">
-      <code style="font-size:12px;font-weight:700;color:${COLORS.midBlue};">${esc(type)}</code>
+      <code style="font-size:12px;font-weight:700;color:${COLORS.midBlue};">${esc(label)}</code>
       ${registryBadge}
       ${domainChip}
       <span style="margin-left:auto;font-size:11px;color:#888;">${entryCount} entr${entryCount === 1 ? 'y' : 'ies'} · ${usageCount} usage${usageCount === 1 ? '' : 's'}</span>
@@ -364,9 +378,11 @@ function generateIndexHtml(annotationTypes, registries, outputDir, hubHref, proj
 
 // ── Per-type page ──────────────────────────────────────────────────────────────
 
-function generateTypePage(type, typeData, registry, outputDir, hubHref, indexHref, projectName, clientData = {}) {
+function generateTypePage(key, typeData, registry, outputDir, hubHref, indexHref, projectName, clientData = {}) {
   const { isArray, data } = typeData;
-  const slug = slugify(type);
+  // The annotation field; a registry's page is named for its domain and type.
+  const type = registry?.type ?? key;
+  const slug = slugify(key);
 
   let navHtml, mainHtml;
 
@@ -523,12 +539,12 @@ export function build({ contentDir, specDir, resolvedDir }) {
     .forEach(f => rmSync(join(outputDir, f)));
 
   const registries = loadRegistries(specDir);
-  const allAnnotationTypes = scanAnnotations(specDir);
+  const allAnnotationTypes = scanAnnotations(specDir, registries);
   const clientData = loadClientAnnotations(specDir);
 
   // Filter to allowed annotation types if configured
   const annotationTypes = allowedAnnotations
-    ? new Map([...allAnnotationTypes].filter(([type]) => allowedAnnotations.has(type)))
+    ? new Map([...allAnnotationTypes].filter(([type]) => allowedAnnotations.has(registries.get(type)?.type ?? type)))
     : allAnnotationTypes;
 
   if (annotationTypes.size === 0) {
