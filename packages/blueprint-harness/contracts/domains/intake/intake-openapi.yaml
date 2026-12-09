@@ -660,7 +660,12 @@ components:
               type: array
               readOnly: true
               items:
-                $ref: 'https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo'
+                allOf:
+                  - $ref: 'https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo'
+                  # One of intake's own SLA types.
+                  - properties:
+                      slaTypeCode:
+                        x-enum-source: "slaTypes[].id"
               description: >
                 Engine-managed SLA tracking entries. Populated on create and updated
                 on every transition. Read by the sla_breach_rate metric.

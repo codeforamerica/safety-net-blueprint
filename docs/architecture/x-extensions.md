@@ -164,7 +164,9 @@ A contract set's domains are the ones its OpenAPI, AsyncAPI and rules documents 
 
 **File type:** `*-openapi.yaml` and JSON Schema files — on a string schema property, or on a named string schema such as `$defs.Domain`, whose valid values come from another contract artifact.
 
-Declares that a field's enum values are derived from another contract (state machine, SLA types, a registry, the set's domains) rather than hardcoded in the spec. The build pipeline injects the actual enum values at build time, keeping the spec in sync without duplication. The annotation is stripped from the build and replaced with a concrete `enum:` array.
+Declares that a field's enum values are derived from another contract (state machine, SLA types, a registry, the set's domains) rather than hardcoded in the spec. The build writes the values as the field's `enum`, keeping the spec in sync without duplication, and keeps the annotation beside them, so the build still says where they come from.
+
+States and SLA types come from the annotated document's own domain: a machine's name is unique only within its domain, and a domain with none of its own gets no enum and a warning. A schema that belongs to no domain, such as the framework's shared SLA schema, leaves the field open, and each domain that uses it lists its own values where it does. Registries and `domains` come from the whole set.
 
 **String form** — for single-machine state files or SLA types:
 
@@ -175,14 +177,18 @@ status:
   x-enum-source: states[].id
   description: Current lifecycle state. Valid values injected from workflow-state-machine.yaml.
 
-# components/sla.yaml
-slaTypeCode:
-  type: string
-  x-enum-source: slaTypes[].id
-  description: Identifies which SLA type applies. Valid values injected from workflow-sla-types.yaml.
+# workflow-openapi.yaml: the framework's SlaInfo, narrowed to workflow's own SLA types
+slaInfo:
+  type: array
+  items:
+    allOf:
+      - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+      - properties:
+          slaTypeCode:
+            x-enum-source: slaTypes[].id
 ```
 
-**Object form** — when the state machine file defines multiple machines and you need to scope enum values to a specific one:
+**Object form** — when the domain has several machines and you need to scope enum values to one of them:
 
 ```yaml
 # intake-openapi.yaml (Application machine in intake-state-machine.yaml)

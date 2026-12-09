@@ -51,6 +51,7 @@ import { schemasDir } from './paths.js';
  *   parts of the documents beside them about their resources, likewise
  * @returns {import('../types.js').BuildResult}
  * @throws {Error} When a domain or capability is none the set declares
+ * @throws {Error} When an `x-enum-source` names no values, listing every one that doesn't
  */
 export function build(docs, { overlays = [], apis = [], domains = [], capabilities = [] } = {}) {
   // Cross-cutting settings a state declares in the `config:` block of its

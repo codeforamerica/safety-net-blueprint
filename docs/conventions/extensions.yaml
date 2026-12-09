@@ -172,8 +172,12 @@ x_extensions:
       (registry: <type>) whose values are the entry ids of every registry of that
       type in the set, pooled and sorted, and the named source domains — the
       domains the set's OpenAPI, AsyncAPI and rules documents declare, sorted. The build
-      pipeline injects the actual enum values at build time and strips the annotation,
-      keeping the OpenAPI spec in sync with behavioral contracts without duplication.
+      pipeline writes the values as the field's enum and keeps the annotation beside
+      them, keeping the OpenAPI spec in sync with behavioral contracts without
+      duplication. States and SLA types come from the annotated document's own domain;
+      a domain with none of its own gets no enum and a warning. In a schema that
+      belongs to no domain, leave the field open, and list the values in each domain
+      that uses it, as an allOf beside the $ref (see the slaInfo example).
     location: schema property level (on string fields whose valid values come from another artifact), or on a named string schema such as $defs.Domain
     type: string | object
     fields:
@@ -181,8 +185,9 @@ x_extensions:
         (object form only) Collection expression — states[].id or slaTypes[].id.
       machine: >
         (object form only, optional) The object name of the machine to scope to
-        (matches machines[].object in the state machine file). When omitted, all
-        states across all machines are pooled.
+        (matches machines[].object in a state machine of the document's own
+        domain). When omitted, the states of every machine in that domain are
+        pooled.
     example: |
       # String form — single-machine state files or SLA types
       status:
@@ -190,10 +195,16 @@ x_extensions:
         x-enum-source: states[].id
         description: Current lifecycle state.
 
-      slaTypeCode:
-        type: string
-        x-enum-source: slaTypes[].id
-        description: SLA type code.
+      # A schema of no domain, narrowed in a domain that uses it: the
+      # framework's SlaInfo, to this domain's own SLA types
+      slaInfo:
+        type: array
+        items:
+          allOf:
+            - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+            - properties:
+                slaTypeCode:
+                  x-enum-source: slaTypes[].id
 
       # Object form — multi-machine state files, scoped to a specific machine
       status:

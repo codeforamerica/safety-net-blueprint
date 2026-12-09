@@ -560,7 +560,12 @@ components:
                 on every transition. Read-only — use slaInfo on TaskCreate to specify
                 which SLA types to track.
               items:
-                $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+                allOf:
+                  - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+                  # One of workflow's own SLA types.
+                  - properties:
+                      slaTypeCode:
+                        x-enum-source: slaTypes[].id
               readOnly: true
             slaDeadline:
               $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaDeadline"
@@ -595,7 +600,12 @@ components:
                 merged with any types auto-assigned by autoAssignWhen evaluation —
                 both apply. Engine populates status, clockStartedAt, and deadline.
               items:
-                $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfoCreate"
+                allOf:
+                  - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfoCreate"
+                  # One of workflow's own SLA types.
+                  - properties:
+                      slaTypeCode:
+                        x-enum-source: slaTypes[].id
 
     TaskList:
       description: Paginated list of tasks.

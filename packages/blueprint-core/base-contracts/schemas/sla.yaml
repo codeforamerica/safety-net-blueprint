@@ -21,10 +21,10 @@ $defs:
     properties:
       slaTypeCode:
         type: string
-        x-enum-source: slaTypes[].id
         description: >
-          Identifies which SLA type applies. Valid values are injected at build
-          time from the domain's *-sla-types.yaml.
+          Identifies which SLA type applies: one of the domain's own. This
+          schema belongs to no domain, so a domain that uses it lists its SLA
+          types where it does, with x-enum-source: slaTypes[].id.
       status:
         type: string
         enum:
@@ -63,10 +63,10 @@ $defs:
     properties:
       slaTypeCode:
         type: string
-        x-enum-source: slaTypes[].id
         description: >
-          Identifies which SLA type to track. Valid values are injected at build
-          time from the domain's *-sla-types.yaml.
+          Identifies which SLA type to track: one of the domain's own. This
+          schema belongs to no domain, so a domain that uses it lists its SLA
+          types where it does, with x-enum-source: slaTypes[].id.
 
   SlaDeadline:
     type:

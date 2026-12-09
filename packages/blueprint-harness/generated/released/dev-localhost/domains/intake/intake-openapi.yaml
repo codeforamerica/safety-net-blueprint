@@ -1282,7 +1282,14 @@ components:
               type: array
               readOnly: true
               items:
-                $ref: ../../packages/@codeforamerica/blueprint-core/components/sla.yaml#/SlaInfo
+                allOf:
+                  - $ref: ../../packages/@codeforamerica/blueprint-core/components/sla.yaml#/SlaInfo
+                  - properties:
+                      slaTypeCode:
+                        enum:
+                          - snap_standard
+                          - medicaid_standard
+                        x-enum-source: slaTypes[].id
               description: |
                 Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
             members:

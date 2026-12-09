@@ -288,10 +288,10 @@ export type Application = {
      */
     readonly slaInfo?: Array<{
         /**
-         * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+         * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
          *
          */
-        slaTypeCode: 'snap_standard' | 'medicaid_standard';
+        slaTypeCode: string;
         /**
          * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
          *
@@ -306,6 +306,8 @@ export type Application = {
          *
          */
         readonly deadline: string;
+    } & {
+        slaTypeCode?: 'snap_standard' | 'medicaid_standard';
     }>;
     /**
      * A household member on a benefit application.
@@ -1366,10 +1368,10 @@ export type ApplicationList = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -1384,6 +1386,8 @@ export type ApplicationList = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -2761,10 +2765,10 @@ export type ApplicationDetailsResponse = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -2779,6 +2783,8 @@ export type ApplicationDetailsResponse = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -5406,10 +5412,10 @@ export type ListApplicationsResponses = {
              */
             readonly slaInfo?: Array<{
                 /**
-                 * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+                 * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
                  *
                  */
-                slaTypeCode: 'snap_standard' | 'medicaid_standard';
+                slaTypeCode: string;
                 /**
                  * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
                  *
@@ -5424,6 +5430,8 @@ export type ListApplicationsResponses = {
                  *
                  */
                 readonly deadline: string;
+            } & {
+                slaTypeCode?: 'snap_standard' | 'medicaid_standard';
             }>;
             /**
              * A household member on a benefit application.
@@ -6081,10 +6089,10 @@ export type CreateApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -6099,6 +6107,8 @@ export type CreateApplicationResponses = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -6702,10 +6712,10 @@ export type GetApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -6720,6 +6730,8 @@ export type GetApplicationResponses = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -7360,10 +7372,10 @@ export type UpdateApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -7378,6 +7390,8 @@ export type UpdateApplicationResponses = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -11051,10 +11065,10 @@ export type SubmitApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -11069,6 +11083,8 @@ export type SubmitApplicationResponses = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -11646,10 +11662,10 @@ export type OpenApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -11664,6 +11680,8 @@ export type OpenApplicationResponses = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -12269,10 +12287,10 @@ export type CloseApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -12287,6 +12305,8 @@ export type CloseApplicationResponses = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -12864,10 +12884,10 @@ export type WithdrawApplicationResponses = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -12882,6 +12902,8 @@ export type WithdrawApplicationResponses = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.
@@ -15249,10 +15271,10 @@ export type GetApplicationDetailsResponses = {
              */
             readonly slaInfo?: Array<{
                 /**
-                 * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+                 * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
                  *
                  */
-                slaTypeCode: 'snap_standard' | 'medicaid_standard';
+                slaTypeCode: string;
                 /**
                  * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
                  *
@@ -15267,6 +15289,8 @@ export type GetApplicationDetailsResponses = {
                  *
                  */
                 readonly deadline: string;
+            } & {
+                slaTypeCode?: 'snap_standard' | 'medicaid_standard';
             }>;
             /**
              * A household member on a benefit application.
@@ -16122,10 +16146,10 @@ export type UpdateApplicationDetailsResponses = {
              */
             readonly slaInfo?: Array<{
                 /**
-                 * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+                 * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
                  *
                  */
-                slaTypeCode: 'snap_standard' | 'medicaid_standard';
+                slaTypeCode: string;
                 /**
                  * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
                  *
@@ -16140,6 +16164,8 @@ export type UpdateApplicationDetailsResponses = {
                  *
                  */
                 readonly deadline: string;
+            } & {
+                slaTypeCode?: 'snap_standard' | 'medicaid_standard';
             }>;
             /**
              * A household member on a benefit application.

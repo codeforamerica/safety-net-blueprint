@@ -408,7 +408,12 @@ export function generate(
  */
 export function generate(docs: Doc[], type: 'artifact'): ContractsArtifact;
 
-/** The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it. */
+/**
+ * The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.
+ *
+ * @throws When a domain, capability or API chosen is none the set declares.
+ * @throws When an `x-enum-source` names no values, listing every one that doesn't.
+ */
 export function build(docs: Doc[], options?: BuildOptions): BuildResult;
 
 /** @deprecated Use `build`. `resolve` will be removed in a future minor version. */

@@ -157,7 +157,7 @@ export const zApplication = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -167,7 +167,9 @@ export const zApplication = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -774,7 +776,7 @@ export const zApplicationList = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -784,7 +786,9 @@ export const zApplicationList = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -1572,7 +1576,7 @@ export const zApplicationDetailsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -1582,7 +1586,9 @@ export const zApplicationDetailsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -2973,7 +2979,7 @@ export const zListApplicationsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -2983,7 +2989,9 @@ export const zListApplicationsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -3291,7 +3299,7 @@ export const zCreateApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -3301,7 +3309,9 @@ export const zCreateApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -3581,7 +3591,7 @@ export const zGetApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -3591,7 +3601,9 @@ export const zGetApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -3894,7 +3906,7 @@ export const zUpdateApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -3904,7 +3916,9 @@ export const zUpdateApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -5197,7 +5211,7 @@ export const zSubmitApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -5207,7 +5221,9 @@ export const zSubmitApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -5474,7 +5490,7 @@ export const zOpenApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -5484,7 +5500,9 @@ export const zOpenApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -5754,7 +5772,7 @@ export const zCloseApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -5764,7 +5782,9 @@ export const zCloseApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -6031,7 +6051,7 @@ export const zWithdrawApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -6041,7 +6061,9 @@ export const zWithdrawApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -6702,7 +6724,7 @@ export const zGetApplicationDetailsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -6712,7 +6734,9 @@ export const zGetApplicationDetailsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -7117,7 +7141,7 @@ export const zUpdateApplicationDetailsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -7127,7 +7151,9 @@ export const zUpdateApplicationDetailsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),

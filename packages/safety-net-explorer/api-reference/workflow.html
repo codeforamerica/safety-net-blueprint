@@ -1635,13 +1635,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -1649,16 +1649,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -1688,6 +1689,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -2003,13 +2013,13 @@
       </div>
       <div class="fdesc">The new record's id, a UUID (RFC 9562).</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfoCreate]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ slaTypeCode }</span>
               
               
@@ -2017,15 +2027,25 @@
             <span class="fdesc">Optional SLA types to track for this task. Client-provided types are merged with any types auto-assigned by autoAssignWhen evaluation — both apply. Engine populates status, clockStartedAt, and deadline.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Identifies which SLA type to track: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+</div>
+      
+    </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
         <span class="ftype">enum</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type to track. Valid values are injected at build time from the domain's *-sla-types.yaml.
-</div>
+      
       <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
@@ -2219,13 +2239,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -2233,16 +2253,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -2272,6 +2293,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -2657,13 +2687,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -2671,16 +2701,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -2710,6 +2741,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -3216,13 +3256,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -3230,16 +3270,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -3269,6 +3310,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -3791,13 +3841,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -3805,16 +3855,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -3844,6 +3895,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -4294,13 +4354,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -4308,16 +4368,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -4347,6 +4408,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -4809,13 +4879,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -4823,16 +4893,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -4862,6 +4933,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -5324,13 +5404,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -5338,16 +5418,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -5377,6 +5458,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -5839,13 +5929,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -5853,16 +5943,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -5892,6 +5983,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -6354,13 +6454,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -6368,16 +6468,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -6407,6 +6508,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -6869,13 +6979,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -6883,16 +6993,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -6922,6 +7033,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -7384,13 +7504,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -7398,16 +7518,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -7437,6 +7558,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -7899,13 +8029,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -7913,16 +8043,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -7952,6 +8083,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -8397,13 +8537,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -8411,16 +8551,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -8450,6 +8591,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -8883,13 +9033,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -8897,16 +9047,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -8936,6 +9087,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -9398,13 +9558,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -9412,16 +9572,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -9451,6 +9612,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -9896,13 +10066,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -9910,16 +10080,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -9949,6 +10120,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -10364,13 +10544,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -10378,16 +10558,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -10417,6 +10598,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -10858,13 +11048,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -10872,16 +11062,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -10911,6 +11102,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -11373,13 +11573,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -11387,16 +11587,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -11426,6 +11627,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -11897,13 +12107,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -11911,16 +12121,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -11950,6 +12161,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -12421,13 +12641,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -12435,16 +12655,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -12474,6 +12695,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
