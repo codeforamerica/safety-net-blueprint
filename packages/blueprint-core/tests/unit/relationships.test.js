@@ -3,6 +3,7 @@
  */
 
 import { test } from 'node:test';
+import { schemaIndexOf } from '../../src/indexes.js';
 import assert from 'node:assert';
 import {
   discoverRelationships,
@@ -131,9 +132,10 @@ test('relationship-resolver tests', async (t) => {
   // buildSchemaIndex
   // ===========================================================================
 
-  await t.test('buildSchemaIndex - indexes schemas across multiple specs', () => {
+  await t.test('buildSchemaIndex - indexes schemas across multiple specs, by context', () => {
     const specs = new Map([
       ['workflow-openapi.yaml', {
+        info: { 'x-domain': 'workflow' },
         components: {
           schemas: {
             Task: { type: 'object' },
@@ -142,6 +144,7 @@ test('relationship-resolver tests', async (t) => {
         }
       }],
       ['users-openapi.yaml', {
+        info: { 'x-domain': 'identity-access' },
         components: {
           schemas: {
             User: { type: 'object' }
@@ -151,10 +154,28 @@ test('relationship-resolver tests', async (t) => {
     ]);
 
     const index = buildSchemaIndex(specs);
-    assert.strictEqual(index.size, 3);
-    assert.strictEqual(index.get('Task').specFile, 'workflow-openapi.yaml');
-    assert.strictEqual(index.get('User').specFile, 'users-openapi.yaml');
-    assert.strictEqual(index.has('NonExistent'), false);
+    assert.deepStrictEqual(index.names('workflow'), ['Task', 'Queue']);
+    assert.strictEqual(index.get('workflow', 'Task').specFile, 'workflow-openapi.yaml');
+    assert.strictEqual(index.get('identity-access', 'User').specFile, 'users-openapi.yaml');
+    assert.strictEqual(index.has('workflow', 'User'), false, 'one context does not see another\'s schemas');
+    assert.strictEqual(index.has('workflow', 'NonExistent'), false);
+  });
+
+  await t.test('resolveRelationships expand - copies the schema of the context the relationship names', () => {
+    // Two contexts each have a Note; a Task in c relates to a's.
+    const note = (domain, property) => ({
+      info: { 'x-domain': domain },
+      components: { schemas: { Note: { type: 'object', properties: { [property]: { type: 'string' } } } } },
+    });
+    const task = {
+      info: { 'x-domain': 'c' },
+      components: { schemas: { Task: { type: 'object', properties: {
+        noteId: { type: 'string', 'x-relationship': { resource: 'Note', domain: 'a', style: 'expand' } },
+      } } } },
+    };
+    const specs = new Map([['a-openapi.yaml', note('a', 'textFromA')], ['b-openapi.yaml', note('b', 'titleFromB')], ['c-openapi.yaml', task]]);
+    const { result } = resolveRelationships(task, 'links-only', buildSchemaIndex(specs), specs);
+    assert.deepStrictEqual(Object.keys(result.components.schemas.Note.properties), ['textFromA']);
   });
 
   await t.test('buildSchemaIndex - handles specs with no schemas', () => {
@@ -164,8 +185,8 @@ test('relationship-resolver tests', async (t) => {
     ]);
 
     const index = buildSchemaIndex(specs);
-    assert.strictEqual(index.size, 1);
-    assert.strictEqual(index.get('Foo').specFile, 'has-schemas.yaml');
+    assert.deepStrictEqual(index.names(null), ['Foo']);
+    assert.strictEqual(index.get(null, 'Foo').specFile, 'has-schemas.yaml');
   });
 
   // ===========================================================================
@@ -525,9 +546,10 @@ test('relationship-resolver tests', async (t) => {
       }
     };
 
-    const schemaIndex = new Map([
-      ['User', { spec: {}, specFile: 'users-openapi.yaml' }],
-      ['Case', { spec: {}, specFile: 'case-management-openapi.yaml' }]
+    // The spec names no context, so its relationships' resources are found in none.
+    const schemaIndex = schemaIndexOf([
+      [null, 'User', { spec: {}, specFile: 'users-openapi.yaml' }],
+      [null, 'Case', { spec: {}, specFile: 'case-management-openapi.yaml' }]
     ]);
 
     const { result, warnings } = resolveRelationships(spec, 'links-only', schemaIndex);

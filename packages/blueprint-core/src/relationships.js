@@ -35,6 +35,10 @@
  */
 
 import { isReservedResource } from './contract-types.js';
+import { schemaIndexOf } from './indexes.js';
+
+/** The context a document belongs to: its `info.x-domain`. */
+const contextOf = (spec) => spec?.info?.['x-domain'] ?? null;
 
 // =============================================================================
 // Discovery
@@ -192,7 +196,7 @@ function findSchemaRefs(node) {
  * @param {string} schemaName - Schema to copy
  * @param {object} sourceSpec - Spec where schemaName is defined
  * @param {object} targetSpec - Spec to copy into
- * @param {Map<string, { spec: object, specFile: string }>} schemaIndex - Cross-spec schema index
+ * @param {import('./indexes.js').SchemaIndex} schemaIndex - Schemas by context and name
  * @param {Set<string>} [visited] - Cycle guard (schema names already processed)
  */
 function copySchemaWithDependencies(schemaName, sourceSpec, targetSpec, schemaIndex, visited = new Set()) {
@@ -217,7 +221,10 @@ function copySchemaWithDependencies(schemaName, sourceSpec, targetSpec, schemaIn
       visited.add(depName);
       continue;
     }
-    const depSource = schemaIndex.get(depName);
+    // A dependency is the source document's own, or another of its context's.
+    const depSource = sourceSpec.components?.schemas?.[depName]
+      ? { spec: sourceSpec }
+      : schemaIndex.get(contextOf(sourceSpec), depName);
     if (!depSource) continue;
     copySchemaWithDependencies(depName, depSource.spec, targetSpec, schemaIndex, visited);
   }
@@ -228,26 +235,22 @@ function copySchemaWithDependencies(schemaName, sourceSpec, targetSpec, schemaIn
 // =============================================================================
 
 /**
- * Build an index mapping schema name → { spec, specFile } across all specs.
- * Used for cross-spec $ref resolution when expand style needs schema details.
+ * Every schema across the specs, by context and name (indexes.js
+ * schemaIndexOf): where each is declared, for copying it when a relationship
+ * expands to it. One name can be two contexts' schemas, so a relationship's
+ * resource is found in its own context, or the one its `domain` names.
  *
  * @param {Map<string, object>|Array<[string, object]>} allSpecs - Map or entries of specFile → spec
- * @returns {Map<string, { spec: object, specFile: string }>}
+ * @returns {import('./indexes.js').SchemaIndex}
  */
 function buildSchemaIndex(allSpecs) {
-  const index = new Map();
-  const entries = allSpecs instanceof Map ? allSpecs.entries() : allSpecs;
-
-  for (const [specFile, spec] of entries) {
-    const schemas = spec?.components?.schemas;
-    if (!schemas) continue;
-
-    for (const schemaName of Object.keys(schemas)) {
-      index.set(schemaName, { spec, specFile });
+  const entries = [];
+  for (const [specFile, spec] of allSpecs instanceof Map ? allSpecs.entries() : allSpecs) {
+    for (const schemaName of Object.keys(spec?.components?.schemas ?? {})) {
+      entries.push([contextOf(spec), schemaName, { spec, specFile }]);
     }
   }
-
-  return index;
+  return schemaIndexOf(entries);
 }
 
 // =============================================================================
@@ -500,18 +503,20 @@ function applyLinksOnly(schema, fields) {
  * @param {string} schemaName - Name of the schema being transformed (for warnings)
  * @param {object} schema - The schema object (mutated in place)
  * @param {Array<{ propertyName: string, relationship: object }>} fields - Annotated FK fields
- * @param {Map} schemaIndex - Schema index for cross-spec resolution
+ * @param {import('./indexes.js').SchemaIndex} schemaIndex - Schemas by context and name
  * @param {string[]} warnings - Warning accumulator
  * @param {object} spec - The full target spec (needed to copy schemas for cross-spec refs)
  */
 function applyExpand(schemaName, schema, fields, schemaIndex, warnings, spec) {
   for (const { propertyName, relationship, sourceSchema } of fields) {
+    // The resource is in this document's context, or the one its domain names.
+    const context = relationship.domain ?? contextOf(spec);
     // Build the expanded schema
     let expandedSchema;
     if (relationship.fields && Array.isArray(relationship.fields)) {
       // Inline subset: pick specific fields from the target schema
       const subsetProperties = buildSubsetProperties(
-        relationship.resource, relationship.fields, schemaIndex, warnings
+        relationship.resource, context, relationship.fields, schemaIndex, warnings
       );
       expandedSchema = {
         type: 'object',
@@ -520,7 +525,7 @@ function applyExpand(schemaName, schema, fields, schemaIndex, warnings, spec) {
       };
     } else {
       // Full $ref to target schema — copy schema and all transitive deps into this spec
-      const targetInfo = schemaIndex.get(relationship.resource);
+      const targetInfo = schemaIndex.get(context, relationship.resource);
       if (targetInfo) {
         copySchemaWithDependencies(relationship.resource, targetInfo.spec, spec, schemaIndex);
         expandedSchema = { $ref: `#/components/schemas/${relationship.resource}` };
@@ -585,13 +590,14 @@ function applyExpand(schemaName, schema, fields, schemaIndex, warnings, spec) {
  *
  * @param {string} resourceName - Schema to pick fields from
  * @param {string[]} fields - Field names or dot paths (e.g., ['id', 'case.application.name'])
- * @param {Map} schemaIndex - Schema index for cross-spec resolution
+ * @param {string|null} context - The context the resource is in
+ * @param {import('./indexes.js').SchemaIndex} schemaIndex - Schemas by context and name
  * @param {string[]} warnings - Warning accumulator
  * @returns {object} Properties object suitable for use in an inline object schema
  */
-function buildSubsetProperties(resourceName, fields, schemaIndex, warnings) {
+function buildSubsetProperties(resourceName, context, fields, schemaIndex, warnings) {
   const properties = {};
-  const targetInfo = schemaIndex.get(resourceName);
+  const targetInfo = schemaIndex.get(context, resourceName);
   const targetSchema = targetInfo?.spec.components?.schemas?.[resourceName];
   const targetProperties = targetSchema ? gatherAllProperties(targetSchema, targetInfo.spec) : {};
 
@@ -639,7 +645,9 @@ function buildSubsetProperties(resourceName, fields, schemaIndex, warnings) {
 
     const [, fkPropDef] = fkEntry;
     const nestedResource = fkPropDef['x-relationship'].resource;
-    const subsetProperties = buildSubsetProperties(nestedResource, subpaths, schemaIndex, warnings);
+    // In the context the nested relationship names, or the resource's own.
+    const nestedContext = fkPropDef['x-relationship'].domain ?? contextOf(targetInfo?.spec);
+    const subsetProperties = buildSubsetProperties(nestedResource, nestedContext, subpaths, schemaIndex, warnings);
 
     properties[head] = {
       type: 'object',
@@ -757,7 +765,7 @@ const PLANNED_STYLES = ['include', 'embed'];
  *   decisions: per-schema record of how each annotated FK was treated, suitable for
  *     verbose summary reporting via summarizeResolverDecisions
  */
-function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = new Map(), currentResults = new Map()) {
+function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = schemaIndexOf([]), currentResults = new Map()) {
   const warnings = [];
   const expandRenames = [];
   const linksData = [];
@@ -786,7 +794,7 @@ function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = ne
     if (
       relationship.resource &&
       !isReservedResource(relationship.resource) &&
-      !schemaIndex.has(relationship.resource)
+      !schemaIndex.has(relationship.domain ?? contextOf(spec), relationship.resource)
     ) {
       warnings.push(
         `${schemaName}.${propertyName}: resource "${relationship.resource}" not found in any loaded spec`
