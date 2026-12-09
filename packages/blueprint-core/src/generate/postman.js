@@ -70,7 +70,9 @@ function seededRecords(docs) {
   for (const [context, bySchema] of Object.entries(buildExamples(docs))) {
     byContext[context] = {};
     for (const [schema, examples] of Object.entries(bySchema)) {
-      if (examples.length) byContext[context][schema] = examples.map(({ name, data }) => ({ name, data }));
+      // Only mock data is stored; an inline example only illustrates.
+      const stored = examples.filter((example) => example.source === 'mock-data');
+      if (stored.length) byContext[context][schema] = stored.map(({ name, data }) => ({ name, data }));
     }
   }
   for (const config of readConfigs(docs)) {

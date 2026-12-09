@@ -424,6 +424,41 @@ test('Database Seeder Tests', async (t) => {
     }
   });
 
+  // An API's inline examples only illustrate: they may name records the set
+  // doesn't have, so only mock data is stored.
+  await t.test('seedAllDatabases - stores mock data, not an API\'s inline examples', async () => {
+    const { writeFileSync, mkdtempSync, rmSync } = await import('fs');
+    const { join: pathJoin } = await import('path');
+    const { tmpdir } = await import('os');
+    const yaml = (await import('js-yaml')).default;
+
+    const dir = mkdtempSync(pathJoin(tmpdir(), 'snb-inline-'));
+    const api = {
+      openapi: '3.1.0',
+      info: { title: 'Notes', version: '1.0.0', 'x-domain': 'c' },
+      paths: {
+        '/notes': { get: { responses: { 200: { description: 'ok', content: { 'application/json': {
+          schema: { $ref: '#/components/schemas/NoteList' } } } } } } },
+        '/notes/{noteId}': { get: {} },
+      },
+      components: {
+        schemas: {
+          Note: { type: 'object' },
+          NoteList: { type: 'object', properties: { items: { type: 'array', items: { $ref: '#/components/schemas/Note' } } } },
+        },
+        examples: { NoteExample1: { value: { id: 'illustrated', text: 'About a record this set may not have' } } },
+      },
+    };
+    try {
+      writeFileSync(pathJoin(dir, 'c-openapi.yaml'), yaml.dump(api));
+      seedAllDatabases(loadDocs(dir, dir), store);
+      assert.deepStrictEqual(store.findAll('c/notes', {}).items, []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      store.clearAll('c/notes');
+    }
+  });
+
 });
 
 // Cleanup after all tests

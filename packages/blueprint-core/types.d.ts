@@ -266,6 +266,12 @@ export interface ExampleRecord {
   name: string;
   /** The record itself. */
   data: Record<string, unknown>;
+  /**
+   * Where it's written: a mock-data file, which the mock stores as a record,
+   * or the API's inline `components.examples`, which only illustrate — a
+   * package's examples may name records a system using it doesn't have.
+   */
+  source: 'mock-data' | 'inline';
 }
 
 /** An OpenAPI Overlay document. */
@@ -601,7 +607,9 @@ export function extract(
  * Keyed by context first because a schema name is unique only within one.
  * Then by schema name — `Application`, `ApplicationMember` — not by
  * collection. Naming a collection is the mock server's concern; a schema is
- * something the document declares.
+ * something the document declares. Each record's `source` says whether it's
+ * mock data, which the mock stores, or an API's inline example, which only
+ * illustrates.
  *
  * Was `generate(docs, 'examples')`. It groups records the documents already
  * declare rather than producing anything they do not contain, which makes it

@@ -18,6 +18,11 @@
  *
  * Grouped by context first because a schema name is unique only within one:
  * two packages may each have a `Note`, and each one's records fit its own.
+ *
+ * Each record says where it's written (`source`): a mock-data file, which the
+ * mock stores as a record, or the API's inline `components.examples`, which
+ * only illustrate — a package's examples may name records a system using it
+ * doesn't have.
  */
 
 import { extractDomain, fileNameOf } from './contract-types.js';
@@ -25,7 +30,7 @@ import { extractIndividualResources } from './openapi/utils.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
- * @returns {Record<string, Record<string, Array<{ key: string, name: string, data: object }>>>}
+ * @returns {Record<string, Record<string, Array<{ key: string, name: string, data: object, source: 'mock-data'|'inline' }>>>}
  *   Context, then schema name, to its individual resource examples
  */
 export function buildExamples(docs) {
@@ -37,11 +42,11 @@ export function buildExamples(docs) {
     if (!context) continue;
     const name = fileNameOf(doc.path, '-openapi.yaml');
     const schemas = Object.keys(doc.content?.components?.schemas ?? {});
-    const examples = examplesOf(docs, name, context, doc.content);
+    const { examples, source } = examplesOf(docs, name, context, doc.content);
     const bySchema = (byContext[context] ??= {});
 
     for (const schema of schemas) {
-      const records = examplesForSchema(examples, schema, schemas);
+      const records = examplesForSchema(examples, schema, schemas).map((record) => ({ ...record, source }));
       if (records.length || !(schema in bySchema)) bySchema[schema] = records;
     }
   }
@@ -83,17 +88,18 @@ export function examplesForSchema(examples, schema, schemas) {
  * `components.examples` the spec declares inline. Mock data is pooled across
  * the context rather than read per API, because an example key names its
  * schema, not its file — a record for `application-members` may sit in any of
- * the context's files.
+ * the context's files. The first two are mock data; the inline ones only
+ * illustrate.
  *
  * @param {import('../../types.js').Doc[]} docs
  * @param {string} name - API name, the spec's filename stem
  * @param {string} context - The API's context
  * @param {object} spec
- * @returns {Record<string, unknown>}
+ * @returns {{ examples: Record<string, unknown>, source: 'mock-data'|'inline' }}
  */
 function examplesOf(docs, name, context, spec) {
   const seed = docs.find((doc) => fileNameOf(doc.path) === `${name}.yaml`);
-  if (seed) return seed.content ?? {};
+  if (seed) return { examples: seed.content ?? {}, source: 'mock-data' };
 
   const pooled = {};
   for (const doc of docs.filter((d) => d.type === 'mock-data' && (d.domain ?? extractDomain(d.content)) === context)) {
@@ -101,10 +107,11 @@ function examplesOf(docs, name, context, spec) {
     const { domain: _domain, capability: _capability, ...records } = doc.content ?? {};
     Object.assign(pooled, records);
   }
-  if (Object.keys(pooled).length > 0) return pooled;
+  if (Object.keys(pooled).length > 0) return { examples: pooled, source: 'mock-data' };
 
   const inline = spec?.components?.examples ?? {};
-  return Object.fromEntries(
-    Object.entries(inline).filter(([, ex]) => ex?.value).map(([key, ex]) => [key, ex.value])
-  );
+  return {
+    examples: Object.fromEntries(Object.entries(inline).filter(([, ex]) => ex?.value).map(([key, ex]) => [key, ex.value])),
+    source: 'inline',
+  };
 }

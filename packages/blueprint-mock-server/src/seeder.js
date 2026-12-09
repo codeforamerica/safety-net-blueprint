@@ -75,7 +75,8 @@ function collectionSchemas(docs) {
  * 'examples')` — the same call the rest of the pipeline makes — so the server
  * seeds exactly what the pipeline says belongs where. Any *-mock-data.yaml
  * under seedDir joins the pool regardless of its location or name; an example
- * key names its schema, not its file.
+ * key names its schema, not its file. Only mock data is stored: an API's
+ * inline examples only illustrate, and may name records this set doesn't have.
  *
  * @param {Array} apiSpecs - Array of API specification objects, for the set of
  *   collections to clear and report on
@@ -101,7 +102,7 @@ export function seedAllDatabases(docs, store, { seeded = true } = {}) {
   const byCollection = Object.fromEntries(
     collections.map((name) => {
       const { context, schema } = schemaOf.get(name);
-      return [name, byContext[context]?.[schema] ?? []];
+      return [name, (byContext[context]?.[schema] ?? []).filter((record) => record.source === 'mock-data')];
     })
   );
 

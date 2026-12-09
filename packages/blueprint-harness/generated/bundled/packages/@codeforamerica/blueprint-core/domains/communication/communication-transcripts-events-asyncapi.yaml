@@ -157,6 +157,9 @@ channels:
                                 discriminator:
                                   propertyName: subjectType
                                   mapping:
+                                    interview:
+                                      resource: Interview
+                                      domain: intake
                                     chat: External
                                 onDelete: cascade
                             model:
@@ -2536,6 +2539,9 @@ operations:
                                   discriminator:
                                     propertyName: subjectType
                                     mapping:
+                                      interview:
+                                        resource: Interview
+                                        domain: intake
                                       chat: External
                                   onDelete: cascade
                               model:
@@ -2877,6 +2883,9 @@ operations:
                                 discriminator:
                                   propertyName: subjectType
                                   mapping:
+                                    interview:
+                                      resource: Interview
+                                      domain: intake
                                     chat: External
                                 onDelete: cascade
                             model:
@@ -6268,6 +6277,9 @@ operations:
                                   discriminator:
                                     propertyName: subjectType
                                     mapping:
+                                      interview:
+                                        resource: Interview
+                                        domain: intake
                                       chat: External
                                   onDelete: cascade
                               model:
@@ -6609,6 +6621,9 @@ operations:
                                 discriminator:
                                   propertyName: subjectType
                                   mapping:
+                                    interview:
+                                      resource: Interview
+                                      domain: intake
                                     chat: External
                                 onDelete: cascade
                             model:
@@ -8442,6 +8457,9 @@ components:
                               discriminator:
                                 propertyName: subjectType
                                 mapping:
+                                  interview:
+                                    resource: Interview
+                                    domain: intake
                                   chat: External
                               onDelete: cascade
                           model:
@@ -10433,6 +10451,9 @@ components:
                           discriminator:
                             propertyName: subjectType
                             mapping:
+                              interview:
+                                resource: Interview
+                                domain: intake
                               chat: External
                           onDelete: cascade
                       model:

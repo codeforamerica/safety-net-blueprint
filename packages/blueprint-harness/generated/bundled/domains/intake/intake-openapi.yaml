@@ -13772,8 +13772,10 @@ paths:
                                 discriminator:
                                   propertyName: section
                                   mapping:
-                                    demographics: ApplicationMember
-                                    contact: Application
+                                    demographics:
+                                      resource: ApplicationMember
+                                    contact:
+                                      resource: Application
                                 onDelete: cascade
                             createdAt:
                               type: string
@@ -13911,8 +13913,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14082,8 +14086,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14264,8 +14270,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14389,8 +14397,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14560,8 +14570,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -21318,8 +21330,10 @@ components:
                 discriminator:
                   propertyName: section
                   mapping:
-                    demographics: ApplicationMember
-                    contact: Application
+                    demographics:
+                      resource: ApplicationMember
+                    contact:
+                      resource: Application
                 onDelete: cascade
             createdAt:
               type: string
@@ -21379,8 +21393,10 @@ components:
                       discriminator:
                         propertyName: section
                         mapping:
-                          demographics: ApplicationMember
-                          contact: Application
+                          demographics:
+                            resource: ApplicationMember
+                          contact:
+                            resource: Application
                       onDelete: cascade
                   createdAt:
                     type: string

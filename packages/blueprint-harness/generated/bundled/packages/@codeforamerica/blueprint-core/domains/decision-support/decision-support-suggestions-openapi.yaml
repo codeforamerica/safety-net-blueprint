@@ -270,6 +270,10 @@ paths:
                                           resource: Polymorphic
                                           discriminator:
                                             propertyName: sourceType
+                                            mapping:
+                                              transcript_entry:
+                                                resource: TranscriptEntry
+                                                domain: communication
                                           onDelete: cascade
                                           style: links-only
                                       path:
@@ -509,6 +513,10 @@ paths:
                                           resource: Polymorphic
                                           discriminator:
                                             propertyName: sourceType
+                                            mapping:
+                                              transcript_entry:
+                                                resource: TranscriptEntry
+                                                domain: communication
                                           onDelete: cascade
                                           style: links-only
                                       path:
@@ -572,6 +580,13 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: subjectType
+                                      mapping:
+                                        application_member:
+                                          resource: ApplicationMember
+                                          domain: intake
+                                        application_income:
+                                          resource: ApplicationIncome
+                                          domain: intake
                                     onDelete: cascade
                                 path:
                                   type: string
@@ -804,6 +819,10 @@ paths:
                                   resource: Polymorphic
                                   discriminator:
                                     propertyName: sourceType
+                                    mapping:
+                                      transcript_entry:
+                                        resource: TranscriptEntry
+                                        domain: communication
                                   onDelete: cascade
                                   style: links-only
                               path:
@@ -934,6 +953,10 @@ paths:
                                   resource: Polymorphic
                                   discriminator:
                                     propertyName: sourceType
+                                    mapping:
+                                      transcript_entry:
+                                        resource: TranscriptEntry
+                                        domain: communication
                                   onDelete: cascade
                                   style: links-only
                               path:
@@ -1005,6 +1028,13 @@ paths:
                             resource: Polymorphic
                             discriminator:
                               propertyName: subjectType
+                              mapping:
+                                application_member:
+                                  resource: ApplicationMember
+                                  domain: intake
+                                application_income:
+                                  resource: ApplicationIncome
+                                  domain: intake
                             onDelete: cascade
                         path:
                           type: string
@@ -1079,6 +1109,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -1318,6 +1352,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -1381,6 +1419,13 @@ paths:
                               resource: Polymorphic
                               discriminator:
                                 propertyName: subjectType
+                                mapping:
+                                  application_member:
+                                    resource: ApplicationMember
+                                    domain: intake
+                                  application_income:
+                                    resource: ApplicationIncome
+                                    domain: intake
                               onDelete: cascade
                           path:
                             type: string
@@ -1622,6 +1667,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -1861,6 +1910,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -1924,6 +1977,13 @@ paths:
                               resource: Polymorphic
                               discriminator:
                                 propertyName: subjectType
+                                mapping:
+                                  application_member:
+                                    resource: ApplicationMember
+                                    domain: intake
+                                  application_income:
+                                    resource: ApplicationIncome
+                                    domain: intake
                               onDelete: cascade
                           path:
                             type: string
@@ -2207,6 +2267,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -2446,6 +2510,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -2509,6 +2577,13 @@ paths:
                               resource: Polymorphic
                               discriminator:
                                 propertyName: subjectType
+                                mapping:
+                                  application_member:
+                                    resource: ApplicationMember
+                                    domain: intake
+                                  application_income:
+                                    resource: ApplicationIncome
+                                    domain: intake
                               onDelete: cascade
                           path:
                             type: string
@@ -2815,6 +2890,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -3054,6 +3133,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -3117,6 +3200,13 @@ paths:
                               resource: Polymorphic
                               discriminator:
                                 propertyName: subjectType
+                                mapping:
+                                  application_member:
+                                    resource: ApplicationMember
+                                    domain: intake
+                                  application_income:
+                                    resource: ApplicationIncome
+                                    domain: intake
                               onDelete: cascade
                           path:
                             type: string
@@ -3409,6 +3499,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -3648,6 +3742,10 @@ paths:
                                     resource: Polymorphic
                                     discriminator:
                                       propertyName: sourceType
+                                      mapping:
+                                        transcript_entry:
+                                          resource: TranscriptEntry
+                                          domain: communication
                                     onDelete: cascade
                                     style: links-only
                                 path:
@@ -3711,6 +3809,13 @@ paths:
                               resource: Polymorphic
                               discriminator:
                                 propertyName: subjectType
+                                mapping:
+                                  application_member:
+                                    resource: ApplicationMember
+                                    domain: intake
+                                  application_income:
+                                    resource: ApplicationIncome
+                                    domain: intake
                               onDelete: cascade
                           path:
                             type: string
@@ -3976,6 +4081,10 @@ components:
                   resource: Polymorphic
                   discriminator:
                     propertyName: sourceType
+                    mapping:
+                      transcript_entry:
+                        resource: TranscriptEntry
+                        domain: communication
                   onDelete: cascade
                   style: links-only
               path:
@@ -4097,6 +4206,13 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
+              mapping:
+                application_member:
+                  resource: ApplicationMember
+                  domain: intake
+                application_income:
+                  resource: ApplicationIncome
+                  domain: intake
             onDelete: cascade
         path:
           type: string
@@ -4211,6 +4327,10 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: sourceType
+              mapping:
+                transcript_entry:
+                  resource: TranscriptEntry
+                  domain: communication
             onDelete: cascade
             style: links-only
         path:
@@ -4264,6 +4384,10 @@ components:
                           resource: Polymorphic
                           discriminator:
                             propertyName: sourceType
+                            mapping:
+                              transcript_entry:
+                                resource: TranscriptEntry
+                                domain: communication
                           onDelete: cascade
                           style: links-only
                       path:
@@ -4394,6 +4518,10 @@ components:
                           resource: Polymorphic
                           discriminator:
                             propertyName: sourceType
+                            mapping:
+                              transcript_entry:
+                                resource: TranscriptEntry
+                                domain: communication
                           onDelete: cascade
                           style: links-only
                       path:
@@ -4465,6 +4593,13 @@ components:
                     resource: Polymorphic
                     discriminator:
                       propertyName: subjectType
+                      mapping:
+                        application_member:
+                          resource: ApplicationMember
+                          domain: intake
+                        application_income:
+                          resource: ApplicationIncome
+                          domain: intake
                     onDelete: cascade
                 path:
                   type: string
@@ -4527,6 +4662,10 @@ components:
                       resource: Polymorphic
                       discriminator:
                         propertyName: sourceType
+                        mapping:
+                          transcript_entry:
+                            resource: TranscriptEntry
+                            domain: communication
                       onDelete: cascade
                       style: links-only
                   path:
@@ -4658,6 +4797,10 @@ components:
                       resource: Polymorphic
                       discriminator:
                         propertyName: sourceType
+                        mapping:
+                          transcript_entry:
+                            resource: TranscriptEntry
+                            domain: communication
                       onDelete: cascade
                       style: links-only
                   path:
@@ -4729,6 +4872,13 @@ components:
                 resource: Polymorphic
                 discriminator:
                   propertyName: subjectType
+                  mapping:
+                    application_member:
+                      resource: ApplicationMember
+                      domain: intake
+                    application_income:
+                      resource: ApplicationIncome
+                      domain: intake
                 onDelete: cascade
             path:
               type: string
@@ -4787,6 +4937,10 @@ components:
                           resource: Polymorphic
                           discriminator:
                             propertyName: sourceType
+                            mapping:
+                              transcript_entry:
+                                resource: TranscriptEntry
+                                domain: communication
                           onDelete: cascade
                           style: links-only
                       path:
@@ -5026,6 +5180,10 @@ components:
                           resource: Polymorphic
                           discriminator:
                             propertyName: sourceType
+                            mapping:
+                              transcript_entry:
+                                resource: TranscriptEntry
+                                domain: communication
                           onDelete: cascade
                           style: links-only
                       path:
@@ -5089,6 +5247,13 @@ components:
                     resource: Polymorphic
                     discriminator:
                       propertyName: subjectType
+                      mapping:
+                        application_member:
+                          resource: ApplicationMember
+                          domain: intake
+                        application_income:
+                          resource: ApplicationIncome
+                          domain: intake
                     onDelete: cascade
                 path:
                   type: string
@@ -5216,6 +5381,10 @@ components:
                       resource: Polymorphic
                       discriminator:
                         propertyName: sourceType
+                        mapping:
+                          transcript_entry:
+                            resource: TranscriptEntry
+                            domain: communication
                       onDelete: cascade
                       style: links-only
                   path:
@@ -5456,6 +5625,10 @@ components:
                       resource: Polymorphic
                       discriminator:
                         propertyName: sourceType
+                        mapping:
+                          transcript_entry:
+                            resource: TranscriptEntry
+                            domain: communication
                       onDelete: cascade
                       style: links-only
                   path:
@@ -5519,6 +5692,13 @@ components:
                 resource: Polymorphic
                 discriminator:
                   propertyName: subjectType
+                  mapping:
+                    application_member:
+                      resource: ApplicationMember
+                      domain: intake
+                    application_income:
+                      resource: ApplicationIncome
+                      domain: intake
                 onDelete: cascade
             path:
               type: string
@@ -5653,6 +5833,10 @@ components:
                                 resource: Polymorphic
                                 discriminator:
                                   propertyName: sourceType
+                                  mapping:
+                                    transcript_entry:
+                                      resource: TranscriptEntry
+                                      domain: communication
                                 onDelete: cascade
                                 style: links-only
                             path:
@@ -5892,6 +6076,10 @@ components:
                                 resource: Polymorphic
                                 discriminator:
                                   propertyName: sourceType
+                                  mapping:
+                                    transcript_entry:
+                                      resource: TranscriptEntry
+                                      domain: communication
                                 onDelete: cascade
                                 style: links-only
                             path:
@@ -5955,6 +6143,13 @@ components:
                           resource: Polymorphic
                           discriminator:
                             propertyName: subjectType
+                            mapping:
+                              application_member:
+                                resource: ApplicationMember
+                                domain: intake
+                              application_income:
+                                resource: ApplicationIncome
+                                domain: intake
                           onDelete: cascade
                       path:
                         type: string

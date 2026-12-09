@@ -625,6 +625,9 @@ components:
             discriminator:
               propertyName: subjectType
               mapping:
+                interview:
+                  resource: Interview
+                  domain: intake
                 chat: External
             onDelete: cascade
         model:
