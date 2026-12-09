@@ -53,7 +53,7 @@ test('Mock Data Validator Tests', async (t) => {
       },
       components: { schemas: { Event: event } },
     }));
-    writeFileSync(join(dir, 'platform-mock-data.yaml'), yaml.dump(mockData));
+    writeFileSync(join(dir, 'platform-mock-data.yaml'), yaml.dump({ domain: 'platform', ...mockData }));
     const docs = discover(dir).map(load);
     return { dir, docs, apiSpecs: apiSpecsFromDocs(docs) };
   }

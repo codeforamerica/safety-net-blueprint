@@ -261,7 +261,7 @@ test('Database Seeder Tests', async (t) => {
     const { tmpdir } = await import('os');
     const tmpSeedDir = mkdtempSync(pathJoin(tmpdir(), 'snb-test-'));
     const yaml = (await import('js-yaml')).default;
-    writeFileSync(pathJoin(tmpSeedDir, 'intake-mock-data.yaml'), yaml.dump(examples));
+    writeFileSync(pathJoin(tmpSeedDir, 'intake-mock-data.yaml'), yaml.dump({ domain: 'intake', ...examples }));
 
     // The seeder groups by the collections a spec declares, so the temp set
     // carries the spec these records belong to as well as the records.
@@ -307,7 +307,7 @@ test('Database Seeder Tests', async (t) => {
     // Verifies that passing a separate seedDir causes seed data to be loaded
     // from that directory rather than from specsDir. This is the behaviour that
     // --seed=<dir> in setup.js exposes on the CLI.
-    store.clearAll('widgets');
+    store.clearAll('widgets/widgets');
 
     const { writeFileSync, mkdtempSync } = await import('fs');
     const { join: pathJoin } = await import('path');
@@ -316,6 +316,7 @@ test('Database Seeder Tests', async (t) => {
 
     const tmpSeedDir = mkdtempSync(pathJoin(tmpdir(), 'snb-seed-test-'));
     writeFileSync(pathJoin(tmpSeedDir, 'widgets-mock-data.yaml'), yaml.dump({
+      domain: 'widgets',
       WidgetExample1: {
         id: 'f0000001-0000-4000-8000-000000000001',
         name: 'Test Widget',
@@ -327,11 +328,11 @@ test('Database Seeder Tests', async (t) => {
     // — which is what lets a browser seed from the contracts artifact (#448).
     seedAllDatabases(loadDocs(fixtureSpecDir, tmpSeedDir), store);
 
-    const found = store.findAll('widgets', { id: 'f0000001-0000-4000-8000-000000000001' });
-    assert.strictEqual(found.total, 1, 'record from custom seedDir should be present in widgets');
+    const found = store.findAll('widgets/widgets', { id: 'f0000001-0000-4000-8000-000000000001' });
+    assert.strictEqual(found.total, 1, 'record from custom seedDir should be present in widgets/widgets');
     console.log('  ✓ seedDir correctly overrides specsDir for seed loading');
 
-    store.clearAll('widgets');
+    store.clearAll('widgets/widgets');
   });
 
   // A record can hold a list of its own — a basket and the things in it —
@@ -360,6 +361,7 @@ test('Database Seeder Tests', async (t) => {
         } },
       }));
       writeFileSync(pathJoin(dir, 'shop-mock-data.yaml'), yaml.dump({
+        domain: 'shop',
         BasketExample1: { id: 'b1', label: 'two apples', items: [{ name: 'apple', quantity: 2 }] },
         BasketExample2: { id: 'b2', label: 'no items field' },
         BasketListExample: { items: [{ id: 'b3' }], total: 1, limit: 25, offset: 0 },
@@ -380,6 +382,45 @@ test('Database Seeder Tests', async (t) => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
       store.clearAll('shop/baskets');
+    }
+  });
+
+  // A schema name is unique only within a context, so two contexts may each
+  // have a Note. Each collection gets its own context's records.
+  await t.test('seedAllDatabases - seeds each context with its own records of a shared schema name', async () => {
+    const { writeFileSync, mkdtempSync, rmSync } = await import('fs');
+    const { join: pathJoin } = await import('path');
+    const { tmpdir } = await import('os');
+    const yaml = (await import('js-yaml')).default;
+
+    const dir = mkdtempSync(pathJoin(tmpdir(), 'snb-contexts-'));
+    const notes = (domain) => ({
+      openapi: '3.1.0',
+      info: { title: domain, version: '1.0.0', 'x-domain': domain },
+      paths: {
+        '/notes': { get: { responses: { 200: { description: 'ok', content: { 'application/json': {
+          schema: { $ref: '#/components/schemas/NoteList' } } } } } } },
+        '/notes/{noteId}': { get: {} },
+      },
+      components: { schemas: {
+        Note: { type: 'object' },
+        NoteList: { type: 'object', properties: { items: { type: 'array', items: { $ref: '#/components/schemas/Note' } } } },
+      } },
+    });
+    try {
+      writeFileSync(pathJoin(dir, 'a-openapi.yaml'), yaml.dump(notes('a')));
+      writeFileSync(pathJoin(dir, 'b-openapi.yaml'), yaml.dump(notes('b')));
+      writeFileSync(pathJoin(dir, 'a-mock-data.yaml'), yaml.dump({ domain: 'a', NoteExample1: { id: 'a-note', text: 'Call back Tuesday' } }));
+      writeFileSync(pathJoin(dir, 'b-mock-data.yaml'), yaml.dump({ domain: 'b', NoteExample1: { id: 'b-note', body: 'Missing pay stub' } }));
+
+      seedAllDatabases(loadDocs(dir, dir), store);
+
+      assert.deepStrictEqual(store.findAll('a/notes', {}).items.map((n) => n.id), ['a-note']);
+      assert.deepStrictEqual(store.findAll('b/notes', {}).items.map((n) => n.id), ['b-note']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      store.clearAll('a/notes');
+      store.clearAll('b/notes');
     }
   });
 

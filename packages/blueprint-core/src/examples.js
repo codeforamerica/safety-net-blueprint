@@ -1,5 +1,6 @@
 /**
- * Group a contract set's example data by the schema each record exemplifies.
+ * Group a contract set's example data by context, then by the schema each
+ * record exemplifies.
  *
  * An example key names its schema — `ApplicationMemberExample1` is an
  * `ApplicationMember` — so grouping is a prefix match against the schemas the
@@ -14,23 +15,30 @@
  * seeder matched longest-prefix while Postman took the first match and
  * assigned nested records to their parent as well. A schema is something the
  * document declares, so nothing has to agree about anything.
+ *
+ * Grouped by context first because a schema name is unique only within one:
+ * two packages may each have a `Note`, and each one's records fit its own.
  */
 
-import { fileNameOf } from './contract-types.js';
+import { extractDomain, fileNameOf } from './contract-types.js';
 import { extractIndividualResources } from './openapi/utils.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
- * @returns {Record<string, Array<{ key: string, name: string, data: object }>>}
- *   Schema name to its individual resource examples
+ * @returns {Record<string, Record<string, Array<{ key: string, name: string, data: object }>>>}
+ *   Context, then schema name, to its individual resource examples
  */
 export function buildExamples(docs) {
-  const bySchema = {};
+  const byContext = {};
 
   for (const doc of docs.filter((d) => d.type === 'openapi')) {
+    const context = doc.domain ?? extractDomain(doc.content);
+    // Validation refuses an API that declares no context.
+    if (!context) continue;
     const name = fileNameOf(doc.path, '-openapi.yaml');
     const schemas = Object.keys(doc.content?.components?.schemas ?? {});
-    const examples = examplesOf(docs, name, doc.content);
+    const examples = examplesOf(docs, name, context, doc.content);
+    const bySchema = (byContext[context] ??= {});
 
     for (const schema of schemas) {
       const records = examplesForSchema(examples, schema, schemas);
@@ -38,7 +46,7 @@ export function buildExamples(docs) {
     }
   }
 
-  return bySchema;
+  return byContext;
 }
 
 /**
@@ -71,22 +79,24 @@ export function examplesForSchema(examples, schema, schemas) {
  * Every example available to match against a collection.
  *
  * Three sources, in precedence order: a seed document named after the API,
- * then the pooled `mock-data` documents, then the `components.examples` the
- * spec declares inline. Mock data is pooled across the whole set rather than
- * read per API, because an example key names its schema, not its file — a
- * record for `application-members` may sit in any of them.
+ * then the pooled `mock-data` documents of the API's context, then the
+ * `components.examples` the spec declares inline. Mock data is pooled across
+ * the context rather than read per API, because an example key names its
+ * schema, not its file — a record for `application-members` may sit in any of
+ * the context's files.
  *
  * @param {import('../../types.js').Doc[]} docs
  * @param {string} name - API name, the spec's filename stem
+ * @param {string} context - The API's context
  * @param {object} spec
  * @returns {Record<string, unknown>}
  */
-function examplesOf(docs, name, spec) {
+function examplesOf(docs, name, context, spec) {
   const seed = docs.find((doc) => fileNameOf(doc.path) === `${name}.yaml`);
   if (seed) return seed.content ?? {};
 
   const pooled = {};
-  for (const doc of docs.filter((d) => d.type === 'mock-data')) {
+  for (const doc of docs.filter((d) => d.type === 'mock-data' && (d.domain ?? extractDomain(d.content)) === context)) {
     // `domain` and `capability` are the document's own declarations, not records.
     const { domain: _domain, capability: _capability, ...records } = doc.content ?? {};
     Object.assign(pooled, records);

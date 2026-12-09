@@ -36,7 +36,8 @@ function itemSchemaName(listSchema) {
  * unvalidated.
  *
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
- * @returns {Map<string, string>} Collection name to schema name
+ * @returns {Map<string, { context: string, schema: string }>} Collection name
+ *   to its API's context and the schema it holds
  */
 function collectionSchemas(docs) {
   const byCollection = new Map();
@@ -60,7 +61,7 @@ function collectionSchemas(docs) {
       // Every collection is recorded even when no schema can be found for it,
       // because the set is also what gets cleared on boot. A collection left
       // out here would keep stale rows from the previous run.
-      byCollection.set(collection, itemSchemaName(spec.components?.schemas?.[listName]));
+      byCollection.set(collection, { context: doc.domain, schema: itemSchemaName(spec.components?.schemas?.[listName]) });
     }
   }
 
@@ -94,11 +95,14 @@ export function seedAllDatabases(docs, store, { seeded = true } = {}) {
   // response names the schema its records are. So the naming rule lives here
   // only, in collection-utils, where routing needs it regardless.
 
-  const bySchema = extract(docs, 'examples');
+  const byContext = extract(docs, 'examples');
   const schemaOf = collectionSchemas(docs);
   const collections = [...schemaOf.keys()];
   const byCollection = Object.fromEntries(
-    collections.map((name) => [name, bySchema[schemaOf.get(name)] ?? []])
+    collections.map((name) => {
+      const { context, schema } = schemaOf.get(name);
+      return [name, byContext[context]?.[schema] ?? []];
+    })
   );
 
   for (const name of collections) store.clearAll(name);

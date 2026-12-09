@@ -298,7 +298,7 @@ export function buildEventCatalogs(positioned) {
       if (messages[name] && messages[name].name !== type) {
         throw new Error(`${api.relativePath}: events "${messages[name].name}" and "${type}" would both be documented as ${name}. Rename one.`);
       }
-      const record = samples[example.object]?.[0]?.data ?? null;
+      const record = samples[domain]?.[example.object]?.[0]?.data ?? null;
       const payload = exampleEvent({ type, ...example }, {
         domain, record, properties: propertiesOf({ $ref: `#/components/schemas/${example.object}` }, apiSchemas),
       });

@@ -204,7 +204,7 @@
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000000&quot;,
   &quot;source&quot;: &quot;/decision-support&quot;,
   &quot;type&quot;: &quot;decision-support.suggestion.accepted&quot;,
-  &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;subject&quot;: &quot;3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;
 }</pre></aside>
@@ -231,10 +231,49 @@
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000000&quot;,
   &quot;source&quot;: &quot;/decision-support&quot;,
   &quot;type&quot;: &quot;decision-support.suggestion.created&quot;,
-  &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;subject&quot;: &quot;3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;,
-  &quot;data&quot;: {}
+  &quot;data&quot;: {
+    &quot;id&quot;: &quot;3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;,
+    &quot;kind&quot;: &quot;operation&quot;,
+    &quot;call&quot;: {
+      &quot;operationId&quot;: &quot;updateApplicationMember&quot;,
+      &quot;parameters&quot;: [
+        {
+          &quot;name&quot;: &quot;applicationId&quot;,
+          &quot;in&quot;: &quot;path&quot;,
+          &quot;value&quot;: &quot;6a0c3e2b-1f4d-4b8a-9c7e-5d2f1a0b3c84&quot;
+        },
+        {
+          &quot;name&quot;: &quot;memberId&quot;,
+          &quot;in&quot;: &quot;path&quot;,
+          &quot;value&quot;: &quot;1b7d9e3f-2a4c-4e6b-8d0f-3c5e7a9b1d26&quot;
+        }
+      ],
+      &quot;requestBody&quot;: {
+        &quot;payload&quot;: {
+          &quot;firstName&quot;: &quot;Rosa&quot;
+        }
+      }
+    },
+    &quot;evidence&quot;: [
+      {
+        &quot;sourceType&quot;: &quot;transcript_entry&quot;,
+        &quot;sourceId&quot;: &quot;9c2e4a10-7b1d-4f3e-8a62-1d5c0b7e9f24&quot;
+      }
+    ],
+    &quot;confidence&quot;: 0.82,
+    &quot;metadata&quot;: {
+      &quot;intake&quot;: {
+        &quot;interviewId&quot;: &quot;5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c&quot;
+      }
+    },
+    &quot;expiresAt&quot;: &quot;2026-10-12T14:05:00Z&quot;,
+    &quot;status&quot;: &quot;proposed&quot;,
+    &quot;createdAt&quot;: &quot;2026-10-11T14:05:00Z&quot;,
+    &quot;updatedAt&quot;: &quot;2026-10-11T14:05:00Z&quot;
+  }
 }</pre></aside>
     </div>
   </details>
@@ -259,7 +298,7 @@
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000000&quot;,
   &quot;source&quot;: &quot;/decision-support&quot;,
   &quot;type&quot;: &quot;decision-support.suggestion.dismissed&quot;,
-  &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;subject&quot;: &quot;3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;
 }</pre></aside>
@@ -286,7 +325,7 @@
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000000&quot;,
   &quot;source&quot;: &quot;/decision-support&quot;,
   &quot;type&quot;: &quot;decision-support.suggestion.expired&quot;,
-  &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;subject&quot;: &quot;3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;
 }</pre></aside>
@@ -313,11 +352,30 @@
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000000&quot;,
   &quot;source&quot;: &quot;/decision-support&quot;,
   &quot;type&quot;: &quot;decision-support.suggestion.refused&quot;,
-  &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;subject&quot;: &quot;3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;,
   &quot;data&quot;: {
-    &quot;call&quot;: {},
+    &quot;call&quot;: {
+      &quot;operationId&quot;: &quot;updateApplicationMember&quot;,
+      &quot;parameters&quot;: [
+        {
+          &quot;name&quot;: &quot;applicationId&quot;,
+          &quot;in&quot;: &quot;path&quot;,
+          &quot;value&quot;: &quot;6a0c3e2b-1f4d-4b8a-9c7e-5d2f1a0b3c84&quot;
+        },
+        {
+          &quot;name&quot;: &quot;memberId&quot;,
+          &quot;in&quot;: &quot;path&quot;,
+          &quot;value&quot;: &quot;1b7d9e3f-2a4c-4e6b-8d0f-3c5e7a9b1d26&quot;
+        }
+      ],
+      &quot;requestBody&quot;: {
+        &quot;payload&quot;: {
+          &quot;firstName&quot;: &quot;Rosa&quot;
+        }
+      }
+    },
     &quot;error&quot;: {}
   }
 }</pre></aside>
@@ -344,11 +402,11 @@
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000000&quot;,
   &quot;source&quot;: &quot;/decision-support&quot;,
   &quot;type&quot;: &quot;decision-support.suggestion.suggestion_expiry&quot;,
-  &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;subject&quot;: &quot;3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;,
   &quot;data&quot;: {
-    &quot;timerId&quot;: &quot;decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001&quot;
+    &quot;timerId&quot;: &quot;decision-support.suggestion_expiry.3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69&quot;
   }
 }</pre></aside>
     </div>

@@ -595,9 +595,11 @@ export function extract(
   type: 'registries'
 ): Record<string, Record<string, Record<string, unknown>>>;
 /**
- * Example records grouped by the schema each exemplifies.
+ * Example records grouped by context, then by the schema each exemplifies:
+ * `result.intake.Application`.
  *
- * Keyed by schema name — `Application`, `ApplicationMember` — not by
+ * Keyed by context first because a schema name is unique only within one.
+ * Then by schema name — `Application`, `ApplicationMember` — not by
  * collection. Naming a collection is the mock server's concern; a schema is
  * something the document declares.
  *
@@ -605,7 +607,7 @@ export function extract(
  * declare rather than producing anything they do not contain, which makes it
  * a readout by `extract`'s own definition.
  */
-export function extract(docs: Doc[], type: 'examples'): Record<string, ExampleRecord[]>;
+export function extract(docs: Doc[], type: 'examples'): Record<string, Record<string, ExampleRecord[]>>;
 /**
  * The contract set inside an artifact, with each document's methods rebuilt.
  *

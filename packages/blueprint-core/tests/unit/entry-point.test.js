@@ -287,7 +287,7 @@ describe('generate', () => {
     }
   });
 
-  test('examples group by the schema each record exemplifies', () => {
+  test('examples group by the schema each record exemplifies, within its context', () => {
     // Prefixes nest: ApplicationMember1 must not also land under Application.
     // Grouping is by schema, not by collection — naming a collection is the
     // mock server's business, and core holding that rule too is what let the
@@ -307,8 +307,32 @@ describe('generate', () => {
     });
     try {
       const grouped = extract(ownFiles(dir).map(load), 'examples');
-      assert.deepEqual(grouped['Application'].map((r) => r.data.id), ['a1']);
-      assert.deepEqual(grouped['ApplicationMember'].map((r) => r.data.id), ['m1']);
+      assert.deepEqual(grouped.intake.Application.map((r) => r.data.id), ['a1']);
+      assert.deepEqual(grouped.intake.ApplicationMember.map((r) => r.data.id), ['m1']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('examples group by context first: each context gets its own mock data', () => {
+    // A schema name is unique only within a context, so two contexts may each
+    // have a Note, and each one's records fit its own.
+    const notes = (domain) => ({
+      openapi: '3.1.0',
+      info: { title: domain, version: '1.0.0', 'x-domain': domain },
+      paths: { '/notes': { get: {} } },
+      components: { schemas: { Note: { type: 'object' } } },
+    });
+    const dir = contractsIn({
+      'a-openapi.yaml': notes('a'),
+      'b-openapi.yaml': notes('b'),
+      'a-mock-data.yaml': { domain: 'a', NoteExample1: { id: 'a-note', text: 'Call back Tuesday' } },
+      'b-mock-data.yaml': { domain: 'b', NoteExample1: { id: 'b-note', body: 'Missing pay stub' } },
+    });
+    try {
+      const grouped = extract(ownFiles(dir).map(load), 'examples');
+      assert.deepEqual(grouped.a.Note.map((r) => r.data.id), ['a-note']);
+      assert.deepEqual(grouped.b.Note.map((r) => r.data.id), ['b-note']);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

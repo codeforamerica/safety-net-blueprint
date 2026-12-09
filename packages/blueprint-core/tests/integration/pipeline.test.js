@@ -195,7 +195,7 @@ describe('generate', () => {
 
   test('examples group by the schema each record exemplifies', () => {
     const grouped = extract(docs, 'examples');
-    assert.deepEqual(grouped['Application'].map((r) => r.data.id).sort(), ['a1', 'a2']);
+    assert.deepEqual(grouped.intake.Application.map((r) => r.data.id).sort(), ['a1', 'a2']);
   });
 
   test('what a contract set generates for itself is not a public artifact', () => {

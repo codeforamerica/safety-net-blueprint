@@ -12,7 +12,7 @@
  * examples, state machines — is in the set it is given.
  */
 
-import { fileNameOf } from '../contract-types.js';
+import { extractDomain, fileNameOf } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
 import { readConfigs } from '../contract-readers.js';
 
@@ -46,32 +46,36 @@ export function buildPostman(docs, { baseUrl = 'http://localhost:1080', collecti
 }
 
 /**
- * The records a mock server seeds from the set, by the schema each one is.
+ * The records a mock server seeds from the set, by context and then by the
+ * schema each one is.
  *
  * The same two sources the mock seeds from: example records, grouped by the
  * schema their key names — the grouping the seeder uses — and config catalog
- * entries, which name their resource. A request built from one names a record
- * the mock holds, in the shape its API takes. Catalog entries are marked
+ * entries, which name their resource in their own context. A request built
+ * from one names a record the mock holds, in the shape its API takes. Catalog entries are marked
  * `system`: the mock refuses to delete them.
  *
  * Module-level for the same reason as `contracts`.
  *
- * @type {Record<string, Array<{ name: string, data: object, system?: boolean }>>}
+ * @type {Record<string, Record<string, Array<{ name: string, data: object, system?: boolean }>>>}
  */
 let records = {};
 
 /**
  * @param {import('../../types.js').Doc[]} docs
- * @returns {Record<string, Array<{ name: string, data: object, system?: boolean }>>}
+ * @returns {Record<string, Record<string, Array<{ name: string, data: object, system?: boolean }>>>}
  */
 function seededRecords(docs) {
-  const bySchema = {};
-  for (const [schema, examples] of Object.entries(buildExamples(docs))) {
-    if (examples.length) bySchema[schema] = examples.map(({ name, data }) => ({ name, data }));
+  const byContext = {};
+  for (const [context, bySchema] of Object.entries(buildExamples(docs))) {
+    byContext[context] = {};
+    for (const [schema, examples] of Object.entries(bySchema)) {
+      if (examples.length) byContext[context][schema] = examples.map(({ name, data }) => ({ name, data }));
+    }
   }
   for (const config of readConfigs(docs)) {
     for (const { resourceName, entries } of Object.values(config.catalogs)) {
-      const seeded = (bySchema[resourceName] ??= []);
+      const seeded = ((byContext[config.domain] ??= {})[resourceName] ??= []);
       for (const entry of entries.filter((e) => e?.id)) {
         // The mock keeps a seeded record of the same id, but still treats it
         // as config-managed.
@@ -89,7 +93,7 @@ function seededRecords(docs) {
       }
     }
   }
-  return bySchema;
+  return byContext;
 }
 
 /**
@@ -197,7 +201,7 @@ function apiMetadataOf(doc, docs) {
     }
   }
 
-  return { name, title: spec.info?.title ?? name, endpoints };
+  return { name, title: spec.info?.title ?? name, context: doc.domain ?? extractDomain(spec), endpoints };
 }
 
 /**
@@ -243,7 +247,7 @@ function assembleCollection(apiSpecs, { baseUrl, collectionId }) {
 
       // Add resource ID variables
       const schema = api.endpoints.find((e) => e.resource === resourceName && e.schema)?.schema;
-      const examples = records[schema] ?? [];
+      const examples = records[api.context]?.[schema] ?? [];
       if (examples.length > 0) {
         const varName = `${singularize(resourceName)}Id`;
         collection.variable.push({
@@ -1081,7 +1085,7 @@ function generateApiRequests(apiMetadata) {
     const isRpc = endpoint.method === 'POST' && isItem && !endsWithPluralNoun;
 
     // The records of the schema this endpoint returns or acts on
-    const examples = records[endpoint.schema] ?? [];
+    const examples = records[apiMetadata.context]?.[endpoint.schema] ?? [];
 
     let requests = [];
 
@@ -1116,7 +1120,7 @@ function generateApiRequests(apiMetadata) {
     const rpcBySchema = Map.groupBy(group.rpcEndpoints, (ep) => ep.schema);
     for (const [schema, rpcEndpoints] of rpcBySchema) {
       const stateMachine = loadStateMachine(apiMetadata.name, schema);
-      const rpcExamples = records[schema] ?? [];
+      const rpcExamples = records[apiMetadata.context]?.[schema] ?? [];
       if (stateMachine) {
         const result = generateOrderedRpcRequests(displayMeta, rpcEndpoints, rpcExamples, stateMachine);
         group.items.push(...result.requests);

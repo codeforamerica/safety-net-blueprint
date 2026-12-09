@@ -299,9 +299,11 @@ const startingBodies = (docs, examples, op) => {
   const fields = fieldsOf(op.doc, json.schema);
   if (op.method === 'PATCH' || op.method === 'PUT') return [{ name: 'The record', fromRecord: true, fields }];
   const resource = resourceOf(op);
+  // A resource name is unique only within its context.
+  const context = op.doc.content?.info?.['x-domain'];
   const samples = [
-    ...(examples.records[resource] ?? []).map((example) => ({ name: example.key, value: example.data })),
-    ...(examples.config[resource] ?? []).map((entry) => ({ name: entry.name ?? entry.id, value: entry })),
+    ...(examples.records[context]?.[resource] ?? []).map((example) => ({ name: example.key, value: example.data })),
+    ...(examples.config[context]?.[resource] ?? []).map((entry) => ({ name: entry.name ?? entry.id, value: entry })),
   ].map((sample) => ({ ...sample, value: trimmed(sample.value, fields) }))
     .filter((sample) => Object.keys(sample.value).length > 0);
   if (samples.length) return samples;
@@ -383,9 +385,9 @@ export async function mountSendPanels({ contracts, version, scope }) {
 
   const docs = extract(contracts, 'docs');
   const examples = { records: extract(docs, 'examples'), config: {} };
-  for (const { catalogs } of extract(docs, 'config')) {
+  for (const { domain, catalogs } of extract(docs, 'config')) {
     for (const { resourceName, entries } of Object.values(catalogs ?? {})) {
-      (examples.config[resourceName] ??= []).push(...(entries ?? []));
+      ((examples.config[domain] ??= {})[resourceName] ??= []).push(...(entries ?? []));
     }
   }
   const records = { scope, version };
