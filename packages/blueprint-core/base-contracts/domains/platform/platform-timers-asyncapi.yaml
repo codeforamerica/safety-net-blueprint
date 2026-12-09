@@ -2,7 +2,7 @@
 # machine asks for a time-based callback, and cancels one. Whatever provides
 # scheduling — each state's own infrastructure — answers them
 # (docs/architecture/cross-cutting/timers.md). The payloads are in
-# base/schemas/events.yaml.
+# the framework's schemas/events.yaml.
 asyncapi: 3.0.0
 info:
   title: Platform Timer Events

@@ -44,6 +44,7 @@ import { governedResource } from './attachment.js';
 import { readConfigs, CONFIG_METADATA_KEYS } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
 import { duplicateResources } from './validator/resource-validator.js';
+import { duplicateChannels } from './validator/channel-validator.js';
 import { polymorphicReferenceErrors } from './validator/polymorphic-validator.js';
 import { validateArazzo } from './validator/arazzo-validator.js';
 import { readOperations } from './operations.js';
@@ -131,12 +132,14 @@ export function validate(docs) {
 
   const routeErrors = duplicateRoutes(docs);
   const resourceErrors = duplicateResources(docs);
+  const channelErrors = duplicateChannels(docs, events.generatedDocs);
   const polymorphicErrors = polymorphicReferenceErrors(docs);
 
   const results = docs.map((doc) => {
     const { errors, warnings } = validateDoc(doc, context);
     errors.push(...(routeErrors.get(doc.path) ?? []));
     errors.push(...(resourceErrors.get(doc.path) ?? []));
+    errors.push(...(channelErrors.get(doc.path) ?? []));
     errors.push(...(polymorphicErrors.get(doc.path) ?? []));
     return {
       path: doc.path,

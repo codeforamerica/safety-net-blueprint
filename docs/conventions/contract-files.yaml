@@ -55,6 +55,15 @@ contract_files:
       (duplicate-resource), naming both files; rename one, or move it to a
       context of its own. The same name in two contexts is no conflict.
 
+  one_source_per_event:
+    rule: Declare each event type once. Don't write a channel for an event the contracts generate — a resource's created, updated and deleted, or what a state machine declares in emits; write an AsyncAPI document by hand only for an event nothing backs yet, and refer to a channel another document declares with $ref.
+    rationale: >
+      Two descriptions of one event can drift from what is sent. Validation
+      refuses a hand-written channel for a generated event (channel-generated),
+      so a hand-written one has to go once a resource or state machine backs
+      it, and refuses one event type declared by two hand-written documents,
+      in two files or two packages (duplicate-channel), naming both.
+
   address_from_environment:
     rule: Don't write servers in a contract or an overlay. The build gives every API in a context one server, ${CONTEXT_URL} (${INTAKE_URL} for intake), and an adapter one named for its API (${ELIGIBILITY_ADAPTER_URL}); give the value in each environment's env file, as http://localhost:1080/intake for the mock server on your machine, /intake for the mock in the explorer's page, or wherever the environment deploys it.
     rationale: >
