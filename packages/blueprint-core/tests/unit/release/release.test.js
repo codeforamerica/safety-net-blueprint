@@ -39,6 +39,14 @@ describe('release', () => {
     assert.throws(() => release([schemes, api], servers), /changes only how callers sign in.*domains\/intake\/intake-openapi\.yaml/);
   });
 
+  test('refuses an overlay action that doesn\'t apply, naming it', () => {
+    // A typo in its file would otherwise leave the build's sign-in in place.
+    const typo = { overlays: [{ overlay: '1.0.0', actions: [
+      { target: '$', files: 'base/components/security-scheme.yaml', update: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
+    ] }] };
+    assert.throws(() => release([schemes, api], typo), /overlay didn't apply: .*security-scheme\.yaml/);
+  });
+
   test('fills in every ${VAR} with its values, in the overlay and the build', () => {
     const placed = doc({ ...api.content, servers: [{ url: '${INTAKE_API_URL}' }] }, { relativePath: api.relativePath });
     const provider = { overlays: [signIn({ bearerAuth: { type: 'openIdConnect', openIdConnectUrl: '${SIGN_IN_URL}' } })],

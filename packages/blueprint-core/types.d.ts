@@ -498,8 +498,8 @@ export function validateRouting(
  * then makes every domain API require the release's sign-in. Reads no file,
  * so it runs in a browser too.
  *
- * @throws When the overlay changes anything but how callers sign in, or a
- *   `${VAR}` has no value
+ * @throws When the overlay changes anything but how callers sign in, an
+ *   action of it doesn't apply, or a `${VAR}` has no value
  */
 export function release(
   docs: Doc[],
