@@ -31,6 +31,7 @@ import {
   getPropertyAtPath,
   resolveRef,
 } from '../../../src/json-schema/index.js';
+import { schemaIndexOf } from '../../../src/indexes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -121,15 +122,12 @@ function makeSchemaIndex(extra = {}) {
     },
   };
 
-  const index = new Map();
-  for (const [name, schema] of Object.entries(applicationSpec.components.schemas)) {
-    index.set(name, {
-      spec: applicationSpec,
-      schema,
-      properties: collectTopLevelProperties(applicationSpec, schema),
-    });
-  }
-  return index;
+  // The machines here are intake's, so their schemas are too.
+  return schemaIndexOf(Object.entries(applicationSpec.components.schemas).map(([name, schema]) => ['intake', name, {
+    spec: applicationSpec,
+    schema,
+    properties: collectTopLevelProperties(applicationSpec, schema),
+  }]));
 }
 
 function makeEndpointIndex(extra = {}) {
@@ -1017,7 +1015,7 @@ describe('scenario: field rename — overlay renames programsAppliedFor → prog
       },
     },
   };
-  const schemaIndex = new Map([['Application', {
+  const schemaIndex = schemaIndexOf([['intake', 'Application', {
     spec,
     schema: spec.components.schemas.Application,
     properties: collectTopLevelProperties(spec, spec.components.schemas.Application),
@@ -1067,7 +1065,7 @@ describe('scenario: enum value rename — overlay changes "snap" → "calfresh"'
       },
     },
   };
-  const schemaIndex = new Map([['Application', {
+  const schemaIndex = schemaIndexOf([['intake', 'Application', {
     spec,
     schema: spec.components.schemas.Application,
     properties: collectTopLevelProperties(spec, spec.components.schemas.Application),
@@ -1151,7 +1149,7 @@ describe('scenario: object rename — overlay renames Application schema → Int
       },
     },
   };
-  const schemaIndex = new Map([['IntakeForm', {
+  const schemaIndex = schemaIndexOf([['intake', 'IntakeForm', {
     spec,
     schema: spec.components.schemas.IntakeForm,
     properties: collectTopLevelProperties(spec, spec.components.schemas.IntakeForm),
@@ -1227,5 +1225,31 @@ describe('catch on a call that cannot report a failure', () => {
     const refused = errors.filter((e) => e.rule === 'bind-never-binds');
     assert.equal(refused.length, 1, JSON.stringify(errors));
     assert.match(refused[0].message, /POST intake\/assessments/);
+  });
+});
+
+describe('validateCrossArtifact — a schema of the same name in another context', () => {
+  // Two contexts can each have a Note; a machine's object is its own context's.
+  const entry = (properties) => {
+    const spec = { components: { schemas: { Note: { type: 'object', properties } } } };
+    return { spec, schema: spec.components.schemas.Note, properties: collectTopLevelProperties(spec, spec.components.schemas.Note) };
+  };
+  const schemaIndex = schemaIndexOf([
+    ['a', 'Note', entry({ text: { type: 'string' } })],
+    ['b', 'Note', entry({ status: { type: 'string' } })],
+  ]);
+  const machine = (field) => ({
+    domain: 'b',
+    machines: [{ object: 'Note', states: [{ id: 'open' }], initialState: 'open', actions: [{ id: 'close', steps: [{ set: { field, value: 'x' } }] }] }],
+  });
+  const unknown = (field) => validateCrossArtifact('/b.yaml', machine(field), schemaIndex, new Map())
+    .filter((e) => e.rule === 'unknown-set-field').map((e) => e.message);
+
+  test('is checked against its own context\'s schema', () => {
+    assert.deepEqual(unknown('status'), []);
+  });
+
+  test('and not the other context\'s', () => {
+    assert.equal(unknown('text').length, 1);
   });
 });

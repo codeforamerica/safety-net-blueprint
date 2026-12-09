@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { toDoc } from '../../src/doc.js';
 import { extract } from '../../src/index.js';
 import { validateCrossArtifact } from '../../src/validator/state-machine-validator.js';
+import { schemaIndexOf } from '../../src/indexes.js';
 
 const ok = { 200: { description: 'OK' } };
 const api = (domain, paths, name = domain) => toDoc({
@@ -108,7 +109,7 @@ describe('a state machine\'s call to an operation', () => {
     // No object, so nothing but the call is checked against the set.
     machines: [{ states: [{ id: 'open' }], initialState: 'open', actions: [{ id: 'go', steps: [{ call: { operationId } }] }] }],
   });
-  const rules = (operationId) => validateCrossArtifact('m.yaml', machine(operationId), new Map(), new Map(), {}, operations)
+  const rules = (operationId) => validateCrossArtifact('m.yaml', machine(operationId), schemaIndexOf([]), new Map(), {}, operations)
     .filter((e) => e.rule.endsWith('-operation'));
 
   test('naming an id one API has is fine', () => {

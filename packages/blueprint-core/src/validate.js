@@ -302,7 +302,7 @@ function brokenExternalRefs(doc, byRelativePath) {
  * being reported.
  *
  * @param {import('../types.js').Doc} doc
- * @param {Map<string, *>} schemaIndex - Schemas by name
+ * @param {import('./indexes.js').SchemaIndex} schemaIndex - Schemas by context and name
  * @returns {{ rule: string, message: string, path: string }[]}
  */
 function unresolvedRelationshipResources(doc, schemaIndex) {
@@ -316,11 +316,13 @@ function unresolvedRelationshipResources(doc, schemaIndex) {
     }
 
     const resource = node['x-relationship']?.resource;
-    if (resource && !isReservedResource(resource) && !schemaIndex.has(resource)) {
+    // A relationship names its resource's context when it's another's.
+    const context = node['x-relationship']?.domain ?? doc.domain ?? null;
+    if (resource && !isReservedResource(resource) && !schemaIndex.has(context, resource)) {
       findings.push({
         rule: 'unresolved-relationship-resource',
         message:
-          `x-relationship.resource "${resource}" names no schema in the contract set, ` +
+          `x-relationship.resource "${resource}" names no schema in ${context ?? 'the contract set'}, ` +
           `so the relationship is inert. Use the schema name in PascalCase; ` +
           `cross-domain references name the domain separately.`,
         path,
@@ -633,7 +635,7 @@ function configCatalogs(doc, docs, schemaIndex) {
       });
       continue;
     }
-    if (!schemaIndex.get(catalog.resourceName)?.properties?.has('source')) {
+    if (!schemaIndex.get(config.domain ?? null, catalog.resourceName)?.properties?.has('source')) {
       errors.push({
         rule: 'config-resource-without-source',
         message: `${catalog.resourceName} is seeded by catalog "${key}" but does not declare \`source\`. ` +

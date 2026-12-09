@@ -29,7 +29,7 @@ machines:
               description: The worker who claimed the task.
               x-relationship:
                 resource: User
-                domain: platform
+                domain: identity-access
       - id: completed
         description: Records the completion and its outcome.
         schema:
@@ -140,7 +140,7 @@ machines:
               description: The worker the task was assigned to.
               x-relationship:
                 resource: User
-                domain: platform
+                domain: identity-access
             queueId:
               type: string
               format: uuid

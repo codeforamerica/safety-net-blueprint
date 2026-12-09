@@ -112,7 +112,7 @@ describe('selectDocs', () => {
       ...TREE,
       [events]: {
         ...TREE[events],
-        components: { schemas: { TranscriptCreated: { type: 'object', properties: { interviewId: { type: 'string', 'x-relationship': { resource: 'Interview' } } } } } },
+        components: { schemas: { TranscriptCreated: { type: 'object', properties: { interviewId: { type: 'string', 'x-relationship': { domain: 'intake', resource: 'Interview' } } } } } },
       },
     });
     const part = selectDocs(withLink, { capabilities: ['transcripts'] });

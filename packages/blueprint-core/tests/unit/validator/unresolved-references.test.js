@@ -167,7 +167,7 @@ describe('unresolved-relationship-resource', () => {
   test('a resource naming no schema is an error', () => {
     const found = findings(withRelationship('Absent'), 'unresolved-relationship-resource');
     assert.equal(found.length, 1);
-    assert.match(found[0].message, /names no schema in the contract set/);
+    assert.match(found[0].message, /names no schema in intake,/);
   });
 
   test('a domain/collection path is an error — the shape of #447', () => {

@@ -222,10 +222,11 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
   if (!doc.content || typeof doc.content !== 'object') return doc;
   const content = structuredClone(doc.content);
   let changed = false;
-  // A plain relationship, named by its schema as the validator checks it.
+  // A plain relationship, named by its schema in its context as the validator checks it.
   for (const relationship of relationships(content)) {
     const { resource } = relationship;
-    if (typeof resource !== 'string' || RESERVED_RESOURCES.has(resource) || keptSchemas.has(resource) || !setSchemas.has(resource)) continue;
+    const context = relationship.domain ?? doc.domain ?? null;
+    if (typeof resource !== 'string' || RESERVED_RESOURCES.has(resource) || keptSchemas.has(context, resource) || !setSchemas.has(context, resource)) continue;
     relationship.resource = 'External';
     changed = true;
   }

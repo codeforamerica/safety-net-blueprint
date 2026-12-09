@@ -582,7 +582,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
  * Validate cross-artifact field references in a state machine document.
  * @param {string} filePath - Path to the file (for error messages)
  * @param {object} doc - Parsed YAML document
- * @param {Map} schemaIndex - From buildSchemaIndex() in indexes.js
+ * @param {import('../indexes.js').SchemaIndex} schemaIndex - From buildSchemaIndex() in indexes.js
  * @param {Map} endpointIndex - From buildCollectionIndex()
  * @param {Object} [exceptions]
  * @param {ReturnType<import('../operations.js').readOperations>} [operations] - The
@@ -600,7 +600,8 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
     const ctx = `machines[${machine.object ?? '?'}]`;
 
     // Machine object: name must exist as a schema
-    const objectEntry = machine.object ? schemaIndex.get(machine.object) : null;
+    // The machine's object is a resource of its own context.
+    const objectEntry = machine.object ? schemaIndex.get(doc.domain ?? null, machine.object) : null;
     if (machine.object && !objectEntry) {
       errors.push({ rule: 'unknown-object', message: `Machine object "${machine.object}" not found in any OpenAPI spec`, path: `${ctx}.object` });
       continue;
@@ -619,8 +620,9 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
         if (!endpointIndex.has(fromPath)) {
           errors.push({ rule: 'unknown-endpoint', message: `Context "${varName}" from: "${fromPath}" does not resolve to a known endpoint`, path: locationPath });
         }
+        // A collection is named `{context}/{path}`, so its schema is that context's.
         const schemaName = endpointIndex.get(fromPath);
-        const schemaEntry = schemaName ? schemaIndex.get(schemaName) : null;
+        const schemaEntry = schemaName ? schemaIndex.get(fromPath.split('/')[0], schemaName) : null;
         allContextEntries.set(varName, { fromPath, schemaEntry });
       }
     }
@@ -643,8 +645,9 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
         if (!event.transition || aboutOwnResource(event.type, doc.domain, machine.object)) continue;
         const parts = String(event.type ?? '').split('.');
         if (parts.length < 3) continue;
+        // An event is `{context}.{resource}.{action}`, so its resource is that context's.
         const eventObject = parts[parts.length - 2];
-        const named = [...schemaIndex.keys()].find((name) => snakeCase(name) === eventObject);
+        const named = schemaIndex.names(parts[parts.length - 3]).find((name) => snakeCase(name) === eventObject);
         const relating = [...objectEntry.properties]
           .filter(([, property]) => named && property?.['x-relationship']?.resource === named)
           .map(([field]) => field);
@@ -796,7 +799,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
 
       const pushSchemaName = endpointIndex.get(endpointKey);
       if (!pushSchemaName) continue;
-      const pushSchemaEntry = schemaIndex.get(pushSchemaName);
+      const pushSchemaEntry = schemaIndex.get(parts[0], pushSchemaName);
       if (!pushSchemaEntry) continue;
 
       const arrayFieldSchema = getPropertyAtPath(pushSchemaEntry.spec, pushSchemaEntry.schema, bodyField);
