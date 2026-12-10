@@ -43,22 +43,7 @@ import { storageName, eventDomainOf, extractPrimaryParam } from './collection-ut
 import { editableResources, assembleEditable, createEditablePatchHandler, registerEditableOperation } from './editable-composition.js';
 import { PAGINATION_DEFAULTS, STATE_RECORDS_LIMIT_MAX, sortItems, filterItems } from './search-engine.js';
 import { extractCallerRoles, callerHeader, traceparentOf, callerOf } from './auth-context.js';
-
-/**
- * SLA types declared for one domain.
- *
- * Moved here from `sla-loader.js`, which is gone: discovering and parsing the
- * SLA contracts is now `extract(docs, 'sla-types')` in blueprint-core, and
- * this is the only thing the old module did that was not discovery. This file
- * is its only caller.
- *
- * @param {{ domain: string, slaTypes: object[] }[]} allSlaTypes - From extract
- * @param {string} domain
- * @returns {object[]} The domain's SLA types, or empty when it declares none
- */
-function findSlaTypes(allSlaTypes, domain) {
-  return (allSlaTypes ?? []).find((entry) => entry.domain === domain)?.slaTypes ?? [];
-}
+import { slaTypesOfDomain } from './sla-engine.js';
 
 function internalError(res, error) {
   res.status(500).json({ code: 'INTERNAL_ERROR', message: 'An unexpected error occurred', details: [{ message: error.message }] });
@@ -367,7 +352,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         const smEntry = machineFor(stateMachines, resource, apiMetadata.doc);
         const smForEndpoint = smEntry?.stateMachine || null;
         const machineForEndpoint = smEntry?.machine || null;
-        const domainSlaTypes = smForEndpoint ? findSlaTypes(slaTypes, smForEndpoint.domain) : [];
+        const domainSlaTypes = smForEndpoint ? slaTypesOfDomain(slaTypes, smForEndpoint.domain) : [];
         const requiredDefaults = extractRequiredDefaults(endpoint.responseSchema, apiMetadata.resolve?.schema);
         if (machineForEndpoint?.initialState) requiredDefaults.status = machineForEndpoint.initialState;
         if (Object.keys(requiredDefaults).length > 0) store.registerCollectionDefaults(collectionName, requiredDefaults);
@@ -451,7 +436,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         const subSmEntry = machineFor(stateMachines, resource, apiMetadata.doc);
         const subSmForEndpoint = subSmEntry?.stateMachine || null;
         const subMachineForEndpoint = subSmEntry?.machine || null;
-        const subDomainSlaTypes = subSmForEndpoint ? findSlaTypes(slaTypes, subSmForEndpoint.domain) : [];
+        const subDomainSlaTypes = subSmForEndpoint ? slaTypesOfDomain(slaTypes, subSmForEndpoint.domain) : [];
         const subRequiredDefaults = extractRequiredDefaults(endpoint.responseSchema, apiMetadata.resolve?.schema);
         if (subMachineForEndpoint?.initialState) subRequiredDefaults.status = subMachineForEndpoint.initialState;
         if (Object.keys(subRequiredDefaults).length > 0) store.registerCollectionDefaults(collectionName, subRequiredDefaults);
@@ -1063,7 +1048,7 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
       const rpcPath = `${basePath}/${entry.id}`;
       const expressPath = convertPathFormat(rpcPath);
 
-      const domainSlaTypes = findSlaTypes(slaTypes, sm.domain);
+      const domainSlaTypes = slaTypesOfDomain(slaTypes, sm.domain);
       const handler = createTransitionHandler(
         collectionName,
         sm.stateMachine,

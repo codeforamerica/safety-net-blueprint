@@ -6,6 +6,19 @@
 import { evaluateCEL } from '@codeforamerica/blueprint-core/cel';
 
 /**
+ * A domain's SLA types: every one its SLA types files define. A domain can
+ * have several, such as a package's and a system's own, and validation
+ * refuses an id two of them define.
+ *
+ * @param {{ domain: string, slaTypes: object[] }[]} allSlaTypes - From `extract(docs, 'sla-types')`, one per file
+ * @param {string} domain
+ * @returns {object[]} The domain's SLA types, or empty when it declares none
+ */
+export function slaTypesOfDomain(allSlaTypes, domain) {
+  return (allSlaTypes ?? []).filter((entry) => entry.domain === domain).flatMap((entry) => entry.slaTypes ?? []);
+}
+
+/**
  * Add a duration to a base ISO datetime string.
  * @param {string} baseIso - Base datetime (ISO 8601)
  * @param {{ amount: number, unit: string }} duration - Duration to add

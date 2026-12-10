@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { initializeSlaInfo, updateSlaInfo, earliestDeadline } from '../../src/sla-engine.js';
+import { initializeSlaInfo, updateSlaInfo, earliestDeadline, slaTypesOfDomain } from '../../src/sla-engine.js';
 
 // =============================================================================
 // Helpers
@@ -219,4 +219,14 @@ test('slaDeadline is the earliest deadline still running, and null while none is
   assert.strictEqual(earliestDeadline([entry('paused', '2026-01-15T00:00:00.000Z')]), null, 'a paused clock is not running');
   assert.strictEqual(earliestDeadline([]), null);
   assert.strictEqual(earliestDeadline(undefined), null);
+});
+
+test('a domain\'s SLA types are every one its files define, and no other domain\'s', () => {
+  const files = [
+    { domain: 'workflow', slaTypes: [{ id: 'snap_expedited' }] },
+    { domain: 'intake', slaTypes: [{ id: 'intake_review' }] },
+    { domain: 'workflow', slaTypes: [{ id: 'medicaid_standard' }] },
+  ];
+  assert.deepStrictEqual(slaTypesOfDomain(files, 'workflow').map((t) => t.id), ['snap_expedited', 'medicaid_standard']);
+  assert.deepStrictEqual(slaTypesOfDomain(files, 'scheduling'), []);
 });

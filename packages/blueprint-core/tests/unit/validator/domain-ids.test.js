@@ -1,0 +1,51 @@
+/**
+ * A domain's SLA types and metrics are every one its files define, so an id
+ * is defined once in the domain, whichever file it is in.
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { toDoc } from '../../../src/doc.js';
+import { validate } from '../../../src/validate.js';
+
+const slaTypes = (domain, file, ids) => toDoc({
+  path: `/set/domains/${domain}/${file}`,
+  relativePath: `domains/${domain}/${file}`,
+  type: 'sla-types',
+  content: { version: '1.0', domain, slaTypes: ids.map((id) => ({ id, name: id, duration: { amount: 30, unit: 'days' } })) },
+});
+
+const metrics = (domain, file, ids) => toDoc({
+  path: `/set/domains/${domain}/${file}`,
+  relativePath: `domains/${domain}/${file}`,
+  type: 'metrics',
+  content: { version: '1.0', domain, metrics: ids.map((id) => ({ id, name: id, description: id, aggregate: 'count', source: { collection: 'events' } })) },
+});
+
+const findings = (docs) => validate(docs).results
+  .flatMap((r) => r.errors)
+  .filter((e) => ['duplicate-sla-type', 'duplicate-metric'].includes(e.rule));
+
+test('an SLA type id two files of one domain define is reported against both', () => {
+  const errors = findings([
+    slaTypes('workflow', 'workflow-sla-types.yaml', ['snap_expedited']),
+    slaTypes('workflow', 'workflow-sla-types-state.yaml', ['snap_expedited', 'medicaid']),
+  ]);
+  assert.equal(errors.length, 2);
+  assert.equal(errors[0].message,
+    'workflow defines the SLA type "snap_expedited" 2 times: domains/workflow/workflow-sla-types.yaml, domains/workflow/workflow-sla-types-state.yaml. '
+    + 'Each SLA type id is defined once in its domain; to change one a package defines, use an overlay.');
+});
+
+test('one SLA type id in two domains is two SLA types', () => {
+  assert.deepEqual(findings([
+    slaTypes('workflow', 'workflow-sla-types.yaml', ['standard']),
+    slaTypes('intake', 'intake-sla-types.yaml', ['standard']),
+  ]), []);
+});
+
+test('a metric id defined twice in one file is reported', () => {
+  const [error] = findings([metrics('workflow', 'workflow-metrics.yaml', ['tasks_in_queue', 'tasks_in_queue'])]);
+  assert.equal(error.rule, 'duplicate-metric');
+  assert.match(error.message, /^workflow defines the metric "tasks_in_queue" 2 times/);
+});

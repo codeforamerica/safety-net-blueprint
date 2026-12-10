@@ -24,7 +24,7 @@ import { extractExpandFields, applyExpand, propertiesOf } from './handlers/expan
 import { operationsOf } from './operation-calls.js';
 import { fitToSchema } from './payload-fit.js';
 import { resolverFor } from './schema-refs.js';
-import { startSlaClocks, earliestDeadline } from './sla-engine.js';
+import { startSlaClocks, earliestDeadline, slaTypesOfDomain } from './sla-engine.js';
 import { causedBy, asSystem, areSystemRoles } from './auth-context.js';
 
 /**
@@ -421,7 +421,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
   const serve = (fetch) => { fetchHere = fetch; };
 
   /** A domain's SLA types, for running one of its actions. */
-  const slaTypesFor = (domain) => slaTypes.filter((s) => s.domain === domain).flatMap((s) => s.slaTypes ?? []);
+  const slaTypesFor = (domain) => slaTypesOfDomain(slaTypes, domain);
 
   return { resolve, apply, perform, schemasFor, settleCreated, startClocksAt, serve, slaTypesFor };
 }

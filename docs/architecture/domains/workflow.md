@@ -571,11 +571,11 @@ The `assignToQueue` and `setPriority` procedures are the primary overlay targets
 
 ### SLA types
 
-States replace or extend `workflow-sla-types.yaml` entirely. Baseline types are illustrative — SNAP and Medicaid deadline values may differ by state based on regulatory interpretation and program waivers. See [Decision 12](#decision-12-sla-type-definitions-are-independently-replaceable).
+States replace or extend `workflow-sla-types.yaml` entirely, with an overlay or an SLA types file of their own in the workflow domain; a domain's SLA types are every one its files define, and an id two of them define is refused. Baseline types are illustrative — SNAP and Medicaid deadline values may differ by state based on regulatory interpretation and program waivers. See [Decision 12](#decision-12-sla-type-definitions-are-independently-replaceable).
 
 ### Metrics
 
-States replace or extend `workflow-metrics.yaml`. `targets` values can be overridden to reflect state-specific performance goals without changing metric definitions.
+States replace or extend `workflow-metrics.yaml`, with an overlay or a metrics file of their own in the workflow domain; a metric id two of them define is refused. `targets` values can be overridden to reflect state-specific performance goals without changing metric definitions.
 
 ## Out of scope
 

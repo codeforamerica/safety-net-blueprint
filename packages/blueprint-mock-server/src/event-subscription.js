@@ -16,6 +16,7 @@ import { arrivedThrough } from './routed-events.js';
 import { theSystem } from './auth-context.js';
 import { busyWith, takeTurn } from './record-turns.js';
 import { executeTransition, performerFor, makePathCalls, checkGuardClauses } from './state-machine-runner.js';
+import { slaTypesOfDomain } from './sla-engine.js';
 import { openTransaction } from './transaction.js';
 import { applyStepsWithCalls, whenReady, caughtEntities } from './state-machine-engine.js';
 import { executeProcedures, resolveContextLayers } from './handlers/procedure-runner.js';
@@ -92,7 +93,7 @@ async function executePendingOperation({ path, body }, now, allStateMachines, al
       callerRoles: caller?.roles || ['system'],
       stateMachine: smEntry.stateMachine,
       machine: smEntry.machine,
-      slaTypes: allSlaTypes,
+      slaTypes: slaTypesOfDomain(allSlaTypes, domain),
       requestBody: body || {},
       traceparent,
       causationid,
