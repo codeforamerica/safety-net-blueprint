@@ -432,28 +432,50 @@ const operations = () => {
   return found;
 };
 
-/** The state machine actions the loaded documents declare, by endpoint path. */
-const actions = () => {
-  const byPath = new Map();
-  for (const doc of docs.filter((d) => d.type === 'state-machine')) {
-    for (const machine of doc.content?.machines ?? []) {
-      for (const action of machine.actions ?? []) {
-        const from = action.transition?.from;
-        byPath.set(action.id, {
-          id: action.id,
-          object: machine.object,
-          from: Array.isArray(from) ? from : String(from ?? '').split(',').map((s) => s.trim()),
-          to: action.transition?.to,
-          // What the move does on the way through, which is how one
-          // transition differs from the next. Without these every move in a
-          // lifecycle has the same thing said about it.
-          steps: action.steps ?? [],
-          doc: doc.relativePath,
-        });
-      }
-    }
+/** The context a document belongs to. */
+const contextOf = (doc) => doc.domain ?? doc.content?.domain ?? doc.content?.info?.['x-domain'];
+
+/**
+ * A context's state machine documents, and the documents they `extend`, whose
+ * guards and procedures they inherit: what a step in that context can name.
+ */
+const machineDocsOf = (context) => {
+  const own = docs.filter((d) => d.type === 'state-machine' && contextOf(d) === context);
+  const extended = own
+    .filter((d) => typeof d.content?.extends === 'string')
+    .map((d) => docs.find((e) => e.relativePath === resolveRelative(d.relativePath, d.content.extends)))
+    .filter(Boolean);
+  return [...new Set([...own, ...extended])];
+};
+
+/**
+ * The state machine action an operation is, from the marker the build puts on
+ * it: the action's context, the resource its machine governs, and its id. Two
+ * machines, or two contexts, can each have a `submit`.
+ */
+const actionOf = (operation) => {
+  const marker = operation?.['x-relationship'];
+  if (marker?.type !== 'state-machine-action') return null;
+  for (const doc of docs.filter((d) => d.type === 'state-machine' && contextOf(d) === marker.domain)) {
+    const machine = (doc.content?.machines ?? []).find((one) => one.object === marker.resource);
+    const action = (machine?.actions ?? []).find((one) => one.id === marker.id);
+    if (!action) continue;
+    const from = action.transition?.from;
+    return {
+      id: action.id,
+      object: machine.object,
+      from: Array.isArray(from) ? from : String(from ?? '').split(',').map((s) => s.trim()),
+      to: action.transition?.to,
+      // What the move does on the way through, which is how one
+      // transition differs from the next. Without these every move in a
+      // lifecycle has the same thing said about it.
+      steps: action.steps ?? [],
+      doc: doc.relativePath,
+      declared: action,
+      machine,
+    };
   }
-  return byPath;
+  return null;
 };
 
 /**
@@ -465,41 +487,45 @@ const actions = () => {
  * is supposed to avoid.
  */
 const compositionPaths = () => {
+  // Keyed by context and path: two contexts can each serve `/applications/{applicationId}/review`.
   const owned = new Map();
   for (const doc of docs.filter((d) => d.type === 'compositions')) {
+    const own = (path, entry) => owned.set(`${contextOf(doc)} ${path}`, entry);
     for (const [name, declared] of Object.entries(doc.content?.compositions ?? {})) {
       const base = declared.endpoint?.path;
       if (!base) continue;
-      owned.set(base, { name, doc: doc.relativePath });
+      own(base, { name, doc: doc.relativePath });
       // A sectioned composition serves a panel per section and a progress
       // resource alongside it; both hang off the same declared path.
       for (const suffix of ['/{section}', '/{section}/{itemId}']) {
-        owned.set(base + suffix, { name, doc: doc.relativePath });
+        own(base + suffix, { name, doc: doc.relativePath });
       }
       const progress = base.replace(/\/[^/]+$/, '/review-progress');
       for (const suffix of ['/{section}', '/{section}/{itemId}']) {
-        owned.set(progress + suffix, { name, doc: doc.relativePath });
+        own(progress + suffix, { name, doc: doc.relativePath });
       }
       for (const section of Object.keys(declared.sections ?? {})) {
-        owned.set(`${base}/${section}`, { name, doc: doc.relativePath });
+        own(`${base}/${section}`, { name, doc: doc.relativePath });
       }
     }
   }
   return owned;
 };
 
-/** The rulesets the loaded documents declare, and the examples for each. */
+/** The rulesets the loaded documents declare, with their context, and the examples for each. */
 const rulesets = () => {
+  // A ruleset's name is a name in its context, so its examples are its context's.
   const examples = new Map();
   for (const doc of docs.filter((d) => d.type === 'rules-examples')) {
     for (const [name, declared] of Object.entries(doc.content?.rulesets ?? {})) {
-      examples.set(name, declared.examples ?? []);
+      examples.set(`${contextOf(doc)}/${name}`, declared.examples ?? []);
     }
   }
   const found = [];
   for (const doc of docs.filter((d) => d.type === 'rules')) {
+    const domain = contextOf(doc);
     for (const [name, declared] of Object.entries(doc.content?.rulesets ?? {})) {
-      found.push({ name, ruleset: declared, doc: doc.relativePath, examples: examples.get(name) ?? [] });
+      found.push({ name, domain, ruleset: declared, doc: doc.relativePath, examples: examples.get(`${domain}/${name}`) ?? [] });
     }
   }
   return found;
@@ -513,15 +539,14 @@ const rulesets = () => {
  * because a state machine declares an action whose endpoint this is.
  */
 const classify = (op) => {
-  const last = op.template.split('/').filter(Boolean).pop() ?? '';
-  const act = actions().get(last);
-  if (op.method === 'POST' && act) return { kind: 'transition', action: act };
-  if (op.method === 'POST' && /\/evaluate-/.test(op.template)) {
-    const name = last.replace(/^evaluate-/, '');
-    const found = rulesets().find((r) => r.name.toLowerCase() === name.replace(/-/g, '').toLowerCase());
-    return { kind: 'rules', ruleset: found ?? rulesets()[0] ?? null };
+  // What the build marked the operation as: an action, or a ruleset's endpoint.
+  const marker = op.operation?.['x-relationship'];
+  const act = op.method === 'POST' ? actionOf(op.operation) : null;
+  if (act) return { kind: 'transition', action: act };
+  if (op.method === 'POST' && marker?.type === 'ruleset') {
+    return { kind: 'rules', ruleset: rulesets().find((r) => r.domain === marker.domain && r.name === marker.id) ?? null };
   }
-  const composed = compositionPaths().get(op.template);
+  const composed = compositionPaths().get(`${op.domain} ${op.template}`);
   if (composed) return { kind: 'composition', composition: composed };
   if (op.operation.requestBody?.content?.['multipart/form-data']) return { kind: 'upload' };
   if (/\/stream$/.test(op.template)) return { kind: 'stream' };
@@ -1992,32 +2017,31 @@ const locate = (token, op) => {
   // by name, the states it joins, or whichever of its steps mentions the
   // token — which is how `intake.application.review_reminder` leads to the `timerId` it
   // was assembled from rather than to nothing at all.
-  const move = op.action ?? (op.timer ? { id: op.timer.action } : null);
-  if (move) {
-    for (const candidate of docs.filter((d) => d.type === 'state-machine')) {
-      for (const machine of candidate.content?.machines ?? []) {
-        const declared = (machine.actions ?? []).find((one) => one.id === move.id);
-        if (!declared) continue;
-        const at = candidate.relativePath;
-        if (token === declared.id || token.includes('→')) {
-          return { path: at, yaml: asList(essential({ ...declared, steps: undefined })) };
-        }
-        // Against the declaration rather than the prose around it: every one
-        // of these steps carries a sentence explaining itself, and matching
-        // inside those turns a number quoted in a note into a false lead.
-        for (const step of declared.steps ?? []) {
-          const bare = essential(step);
-          // Or as the notes write a `set`: `set: openedAt = $now`.
-          const written = bare.set ? `set: ${bare.set.field} = ${bare.set.value}` : null;
-          if (written === token || JSON.stringify(bare).includes(token)) return { path: at, yaml: asList(bare) };
-        }
-      }
+  if (op.action) {
+    const { declared, doc: at } = op.action;
+    if (token === declared.id || token.includes('→')) {
+      return { path: at, yaml: asList(essential({ ...declared, steps: undefined })) };
+    }
+    // Against the declaration rather than the prose around it: every one
+    // of these steps carries a sentence explaining itself, and matching
+    // inside those turns a number quoted in a note into a false lead.
+    for (const step of declared.steps ?? []) {
+      const bare = essential(step);
+      // Or as the notes write a `set`: `set: openedAt = $now`.
+      const written = bare.set ? `set: ${bare.set.field} = ${bare.set.value}` : null;
+      if (written === token || JSON.stringify(bare).includes(token)) return { path: at, yaml: asList(bare) };
     }
   }
 
+  // The rest a step or a note can name is this operation's context's, or
+  // inherited from a document its state machines extend: another context's
+  // procedure, composition or ruleset of the same name is never the one meant.
+  const machineDocs = machineDocsOf(op.domain);
+  const ownRulesets = rulesets().filter((r) => r.domain === op.domain);
+
   // A composition, reached from one of its own parts: the path it serves, or
   // a flag on the endpoint it declares.
-  for (const candidate of docs.filter((d) => d.type === 'compositions')) {
+  for (const candidate of docs.filter((d) => d.type === 'compositions' && contextOf(d) === op.domain)) {
     for (const [name, declared] of Object.entries(candidate.content?.compositions ?? {})) {
       const endpoint = declared.endpoint ?? {};
       // A field it selects, as written (`interviewDate as asOf`) or by its
@@ -2058,8 +2082,15 @@ const locate = (token, op) => {
     return { path: op.ruleset.doc, yaml: snippet(name, declared, { prose: true }) };
   }
 
-  // A procedure, by its id: what an action's `call: suggestFlags` runs.
-  for (const candidate of docs.filter((d) => d.type === 'state-machine')) {
+  // A procedure, by its id: what an action's `call: suggestFlags` runs. An
+  // action's machine's own come first, then its document's, then those it
+  // inherits, as a call resolves them.
+  const ownMachine = op.action?.machine;
+  if (ownMachine) {
+    const procedure = (ownMachine.procedures ?? []).find((one) => one.id === token);
+    if (procedure) return { path: op.action.doc, yaml: asList(essential(procedure)) };
+  }
+  for (const candidate of machineDocs) {
     const procedures = [
       ...(candidate.content?.procedures ?? []),
       ...(candidate.content?.machines ?? []).flatMap((machine) => machine.procedures ?? []),
@@ -2070,7 +2101,7 @@ const locate = (token, op) => {
 
   // An action, by its id, from a step that isn't that action: the scheduler's
   // stand-in names the `submit` that asks for a timer.
-  for (const candidate of docs.filter((d) => d.type === 'state-machine')) {
+  for (const candidate of machineDocs) {
     for (const machine of candidate.content?.machines ?? []) {
       const action = (machine.actions ?? []).find((one) => one.id === token);
       if (action) return { path: candidate.relativePath, yaml: asList(essential({ ...action, steps: undefined })) };
@@ -2089,7 +2120,7 @@ const locate = (token, op) => {
   }
 
   // A reaction, by the event it reacts to: `on: intake.application_income.updated`.
-  for (const candidate of docs.filter((d) => d.type === 'state-machine')) {
+  for (const candidate of machineDocs) {
     for (const machine of candidate.content?.machines ?? []) {
       const reaction = (machine.on ?? []).find((one) => one.type === token);
       if (reaction) return { path: candidate.relativePath, yaml: snippet(`${machine.object} on`, [essential(reaction)]) };
@@ -2098,7 +2129,7 @@ const locate = (token, op) => {
 
   // A ruleset, by its name: what it takes and what it gives back. Its facts
   // are found one at a time below.
-  for (const { name, ruleset, doc: at } of rulesets()) {
+  for (const { name, ruleset, doc: at } of ownRulesets) {
     if (name !== token) continue;
     return {
       path: at,
@@ -2109,7 +2140,7 @@ const locate = (token, op) => {
   // A fact in any ruleset, by its path, for an operation that isn't a rules
   // endpoint itself: a state machine evaluates one and acts on what it says.
   if (!op.ruleset) {
-    for (const { ruleset, doc: at } of rulesets()) {
+    for (const { ruleset, doc: at } of ownRulesets) {
       const fact = (ruleset.facts ?? []).find((one) => one.path === factPath);
       if (fact) return { path: at, yaml: asList(essential(fact)) };
     }
@@ -2151,11 +2182,12 @@ const locate = (token, op) => {
 
   // Something a state machine declares under an id of its own: a guard — the
   // condition a refusal names — a procedure it calls, or a timer it asks for.
-  // The machines of this operation's domain are looked at first, since guard
-  // ids are a machine's own and another domain may reuse one. A machine's
-  // own come before the file's, which every machine in it shares.
-  const machines = docs.filter((d) => d.type === 'state-machine')
-    .sort((a, b) => (b.domain === op.domain) - (a.domain === op.domain));
+  // An action's own machine is looked at first; then its context's, and what
+  // they inherit. A machine's own come before the file's, which every machine
+  // in it shares.
+  const machines = op.action?.machine
+    ? [{ content: { machines: [op.action.machine] }, relativePath: op.action.doc }, ...machineDocs]
+    : machineDocs;
   for (const candidate of machines) {
     for (const holder of [...(candidate.content?.machines ?? []), candidate.content ?? {}]) {
       for (const list of ['guards', 'procedures', 'timers']) {
@@ -2173,8 +2205,8 @@ const locate = (token, op) => {
     }
   }
 
-  // An annotation, keyed by the object and field it is about.
-  for (const candidate of docs.filter((d) => d.type === 'annotations')) {
+  // An annotation, keyed by the object and field it is about, in this context.
+  for (const candidate of docs.filter((d) => d.type === 'annotations' && contextOf(d) === op.domain)) {
     const declared = candidate.content?.schema?.[token]
       ?? candidate.content?.facts?.[token]
       ?? candidate.content?.operations?.[token];

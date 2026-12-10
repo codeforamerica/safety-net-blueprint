@@ -60,7 +60,9 @@ const senderOf = eventSenders(eventIndex, apiDocs);
 
 // What each procedure emits — platform's requestTimer emits
 // platform.timer.requested — so a machine calling one is seen to publish it.
-// A shared one is keyed by its id; a machine's own, by domain, object and id.
+// Keyed by the calling machine's domain and object, and the id, as a call
+// resolves it: the machine's own, else its document's, else the one its
+// document extends.
 const procedureEmits = new Map();
 const emitsOf = (node, found = []) => {
   if (Array.isArray(node)) node.forEach((item) => emitsOf(item, found));
@@ -70,18 +72,16 @@ const emitsOf = (node, found = []) => {
   }
   return found;
 };
-for (const doc of stateMachines) {
-  for (const procedure of doc.content?.procedures ?? []) procedureEmits.set(procedure.id, emitsOf(procedure));
-  for (const machine of doc.content?.machines ?? []) {
-    for (const procedure of machine.procedures ?? []) procedureEmits.set(`${doc.domain}:${machine.object}:${procedure.id}`, emitsOf(procedure));
-  }
+for (const { domain, object, stateMachine, machine } of entries) {
+  const callable = [...(stateMachine._platformProcedures ?? []), ...(stateMachine.procedures ?? []), ...(machine.procedures ?? [])];
+  for (const procedure of callable) procedureEmits.set(`${domain}:${object}:${procedure.id}`, emitsOf(procedure));
 }
 
 // What steps publish themselves: their emits, and the procedures they call.
 const ownEmits = (steps, domain, object) => (steps ?? []).flatMap((step) => [
   ...(step.kind === 'emit' && step.type ? [step.type] : []),
   ...(step.kind === 'call' && step.procedure
-    ? procedureEmits.get(`${domain}:${object}:${step.procedure}`) ?? procedureEmits.get(step.procedure) ?? [] : []),
+    ? procedureEmits.get(`${domain}:${object}:${step.procedure}`) ?? [] : []),
   ...ownEmits(step.children, domain, object),
 ]);
 const actionEmits = new Map();
