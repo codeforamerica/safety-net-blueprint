@@ -142,8 +142,37 @@ describe('a step that runs a workflow', () => {
     assert.deepEqual(rules('nowhere'), ['unknown-workflow']);
     assert.deepEqual(rules('$sourceDescriptions.shared.connect'), []);
     assert.deepEqual(rules('$sourceDescriptions.shared.reconnect'), ['unknown-workflow']);
-    assert.deepEqual(rules('$sourceDescriptions.shared.connect', 'arazzo', []), ['unknown-workflow']);
+    assert.deepEqual(rules('$sourceDescriptions.shared.connect', 'arazzo', []), ['unknown-source', 'unknown-workflow']);
     assert.deepEqual(rules('$sourceDescriptions.shared.connect', 'openapi'), ['arazzo-shape']);
     assert.deepEqual(rules('$sourceDescriptions.nope.connect'), ['arazzo-shape']);
+  });
+});
+
+describe('a source', () => {
+  const withSource = (url) => ({
+    type: 'arazzo', path: '/s/scenarios/s.arazzo.yaml', relativePath: 'scenarios/s.arazzo.yaml',
+    content: {
+      arazzo: '1.1.0', info: { title: 'S', version: '1' },
+      sourceDescriptions: [{ name: 'documents', url, type: 'openapi' }],
+      workflows: [{ workflowId: 'w', steps: [{ stepId: 'a', operationId: 'createFile' }] }],
+    },
+  });
+  const api = { type: 'openapi', relativePath: 'packages/@x/documents/documents-openapi.yaml', url: 'https://example.org/documents/documents-openapi.yaml', content: {} };
+  const messages = (url) => validateArazzo(withSource(url), null, [api]).filter((e) => e.rule === 'unknown-source').map((e) => e.message);
+
+  test('names a document in the set by its URL or its path from the scenario', () => {
+    assert.deepEqual(messages('https://example.org/documents/documents-openapi.yaml'), []);
+    assert.deepEqual(messages('../packages/@x/documents/documents-openapi.yaml'), []);
+  });
+
+  test('or the mock\'s own routes, which are no contract', () => {
+    assert.deepEqual(messages('https://blueprint.codeforamerica.org/mock/mock-openapi.yaml'), []);
+  });
+
+  test('naming nothing in the set is an error, as a package that isn\'t there', () => {
+    assert.deepEqual(messages('https://example.org/nowhere/documents-openapi.yaml'), [
+      'Source "documents" names https://example.org/nowhere/documents-openapi.yaml, which no file in the contract set or the packages it uses has.',
+    ]);
+    assert.equal(messages('../domains/nope-openapi.yaml').length, 1);
   });
 });

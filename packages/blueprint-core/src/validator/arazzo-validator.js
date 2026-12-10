@@ -12,6 +12,13 @@
 import { normalizeRefPath } from '../ref-lookup.js';
 
 /**
+ * The routes the mock server serves itself (blueprint-mock-server's
+ * contracts/mock-openapi.yaml): the one API a scenario calls that's no
+ * contract in the set.
+ */
+const MOCK_ROUTES = 'https://blueprint.codeforamerica.org/mock/mock-openapi.yaml';
+
+/**
  * @param {import('../types.js').Doc} doc - An Arazzo document
  * @param {ReturnType<import('../operations.js').readOperations>} operations - The
  *   set's, from extract(docs, 'operations'); null skips checking that steps' operations exist
@@ -34,12 +41,24 @@ export function validateArazzo(doc, operations, docs = null) {
 
   const sources = new Map((c.sourceDescriptions ?? []).map((source) => [source.name, source]));
   // A source named by URL is a document in the set when one has that URL, as
-  // a package's file does; otherwise, such as the mock's own routes, it's
-  // outside the set.
+  // a package's file does; the mock's own routes are outside the set.
   const remote = (source) => /^https?:\/\//.test(source?.url ?? '');
   const byUrl = (source) => (remote(source) ? docs?.find((d) => d.url === source.url) : undefined);
   const outside = (source) => remote(source) && !byUrl(source);
   const fileOf = (source) => byUrl(source)?.relativePath ?? normalizeRefPath(source.url ?? '', doc.relativePath);
+
+  // Each source names a document in the set, by its URL or its path from this
+  // one, or the mock's own routes. One naming nothing would leave its steps
+  // found by operationId alone, wherever that is.
+  if (docs) {
+    for (const [i, source] of (c.sourceDescriptions ?? []).entries()) {
+      if (typeof source?.url !== 'string' || source.url === MOCK_ROUTES) continue;
+      const found = remote(source) ? byUrl(source) : docs.some((d) => d.relativePath === fileOf(source));
+      if (!found) {
+        err('unknown-source', `Source "${source.name}" names ${source.url}, which no file in the contract set or the packages it uses has.`, `sourceDescriptions[${i}]`);
+      }
+    }
+  }
 
   // Who takes part (docs/conventions/extensions.yaml, x-actors): listed once
   // under info, then named by id on the steps they act in.
