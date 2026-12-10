@@ -25,6 +25,7 @@
  */
 
 import { writeFileSync, mkdirSync, readdirSync, statSync, realpathSync } from 'fs';
+import { isDeepStrictEqual } from 'util';
 import { join, dirname, basename } from 'path';
 import { fileURLToPath } from 'url';
 import $RefParser from '@apidevtools/json-schema-ref-parser';
@@ -186,6 +187,9 @@ async function main() {
   mkdirSync(args.out, { recursive: true });
 
   let totalSchemasWritten = 0;
+  // Each schema written, by domain and name, with the file it came from: a
+  // schema name means one thing in its domain, whichever of its files declares it.
+  const declared = new Map();
 
   for (const { path: specPath, fileSlug } of specs) {
     console.log(`Processing ${fileSlug}-openapi.yaml...`);
@@ -196,12 +200,30 @@ async function main() {
       continue;
     }
 
-    const domainName = openApiSpec.info?.['x-domain'] ?? fileSlug;
-    const schemas = extractSchemas(openApiSpec, fileSlug);
+    const domainName = openApiSpec.info?.['x-domain'];
+    if (!domainName) {
+      console.error(`Error: ${fileSlug}-openapi.yaml declares no domain (info.x-domain).`);
+      process.exit(1);
+    }
+    const extracted = extractSchemas(openApiSpec, fileSlug);
+    // A schema another of the domain's files declared is written once; one it
+    // declared differently is an error naming both.
+    const schemas = {};
+    for (const [name, schema] of Object.entries(extracted)) {
+      const key = `${domainName}/${name}`;
+      const earlier = declared.get(key);
+      if (!earlier) {
+        declared.set(key, { file: specPath, schema });
+        schemas[name] = schema;
+      } else if (!isDeepStrictEqual(earlier.schema, schema)) {
+        console.error(`Error: ${domainName} declares the schema ${name} differently in ${earlier.file} and ${specPath}. A schema name means one thing in its domain.`);
+        process.exit(1);
+      }
+    }
     const schemaCount = Object.keys(schemas).length;
 
     if (schemaCount === 0) {
-      console.log(`  No schemas found\n`);
+      console.log(Object.keys(extracted).length ? `  Its schemas were written from another of ${domainName}'s files\n` : `  No schemas found\n`);
       continue;
     }
 

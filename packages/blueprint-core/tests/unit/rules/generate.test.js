@@ -321,3 +321,9 @@ describe('generateRulesResults — $ref in inputs', () => {
     assert.deepStrictEqual(graph.inputs, { '$.household.members[]': { type: 'array' } });
   });
 });
+
+test('generateRulesResults — a ruleset two rules files of one domain define is refused, not compiled over the first', () => {
+  const file = (relativePath) => ({ relativePath, doc: { domain: 'intake', rulesets: { flags: { inputs: {}, outputs: {}, facts: [{ path: 'a', expression: 'true' }] } } } });
+  assert.throws(() => generateRulesResults([file('domains/intake/intake-rules.yaml'), file('domains/intake/intake-rules-state.yaml')]),
+    /intake defines the ruleset "flags" twice, so its compiled graph domains\/intake\/intake-flags-graph\.yaml would be written twice/);
+});

@@ -477,7 +477,11 @@ export function generateRulesResults(rulesFiles, resolve = () => null) {
 
     for (const [rulesetName, ruleset] of Object.entries(doc.rulesets)) {
       const graph = compileRuleset(domain, rulesetName, ruleset, (ref) => resolve(ref, doc));
-      graphs.set(`${dir}${domain}-${rulesetName}-graph.yaml`, graph);
+      const at = `${dir}${domain}-${rulesetName}-graph.yaml`;
+      // A ruleset's name is a name in its domain (duplicate-ruleset): two
+      // would be written to one graph, the second over the first.
+      if (graphs.has(at)) throw new Error(`${domain} defines the ruleset "${rulesetName}" twice, so its compiled graph ${at} would be written twice. Each ruleset is defined once in its domain.`);
+      graphs.set(at, graph);
     }
 
     // Beside the rules document, named for it: intake-rules.yaml documents
