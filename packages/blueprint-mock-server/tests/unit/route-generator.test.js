@@ -350,7 +350,7 @@ test('Route Generator Tests', async (t) => {
       }
     ];
 
-    const allEndpoints = registerAllRoutes(table, apiSpecs, 'http://localhost:1080', [], [], [], DEPS);
+    const allEndpoints = registerAllRoutes(table, apiSpecs, 'http://localhost:1080', [], [], DEPS);
     const routes = listRoutes(table);
 
     assert.strictEqual(routes.length, 4, 'Should register all 4 endpoints');
@@ -369,7 +369,7 @@ test('Route Generator Tests', async (t) => {
       ])
     ];
 
-    const allEndpoints = registerAllRoutes(table, apiSpecs, 'http://localhost:1080', [], [], [], DEPS);
+    const allEndpoints = registerAllRoutes(table, apiSpecs, 'http://localhost:1080', [], [], DEPS);
 
     assert.ok(Array.isArray(allEndpoints));
     assert.strictEqual(allEndpoints[0].apiName, 'test-api');
@@ -382,7 +382,7 @@ test('Route Generator Tests', async (t) => {
   await t.test('registerAllRoutes - handles empty specs array', () => {
     const table = new Map();
 
-    const allEndpoints = registerAllRoutes(table, [], 'http://localhost:1080', [], [], [], DEPS);
+    const allEndpoints = registerAllRoutes(table, [], 'http://localhost:1080', [], [], DEPS);
 
     assert.strictEqual(allEndpoints.length, 0);
     assert.strictEqual(listRoutes(table).length, 0);

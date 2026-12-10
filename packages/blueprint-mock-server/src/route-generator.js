@@ -15,7 +15,6 @@ import { createUpdateHandler, buildChanges } from './handlers/update-handler.js'
 import { createDeleteHandler } from './handlers/delete-handler.js';
 import { createTransitionHandler } from './handlers/transition-handler.js';
 import { createSearchHandler } from './handlers/search-handler.js';
-import { createMetricsListHandler, createMetricsGetHandler } from './handlers/metrics-handler.js';
 import { createDocumentUploadHandler, createDocumentVersionUploadHandler } from './handlers/document-upload-handler.js';
 import { createDocumentContentHandler } from './handlers/document-content-handler.js';
 import { evaluate } from '@codeforamerica/blueprint-rules-engine';
@@ -587,7 +586,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
  * @param {Array} stateMachines - Array from discoverStateMachines()
  * @returns {Array} Array of all registered endpoints grouped by API
  */
-export function registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines = [], slaTypes = [], metrics = [], deps = {}) {
+export function registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines = [], slaTypes = [], deps = {}) {
   console.log('\nRegistering API routes...');
 
   // Every operation in the set, for checking a call a write carries, and
@@ -595,18 +594,6 @@ export function registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines = [],
   deps = { ...deps, operations: operationsOf(apiSpecs), referencesTo: referencesByTarget(apiSpecs, deps.instance.resources) };
 
   const allEndpoints = [];
-
-  // Register custom metrics routes FIRST so they take priority over standard CRUD handlers
-  // for the /workflow/metrics paths declared in workflow-openapi.yaml.
-  if (metrics.length > 0) {
-    console.log('  Registering metrics routes...');
-    // The paths are fixed, so the domain is whichever contract is served there.
-    const domain = apiSpecs.find((s) => s.serverBasePath === '/workflow')?.domain ?? null;
-    addRoute(routes, 'GET', '/workflow/metrics', createMetricsListHandler(metrics, deps), { domain });
-    addRoute(routes, 'GET', '/workflow/metrics/:metricId', createMetricsGetHandler(metrics, deps), { domain });
-    console.log('    GET    /workflow/metrics - List computed metrics');
-    console.log('    GET    /workflow/metrics/:metricId - Get computed metric');
-  }
 
   for (const apiSpec of apiSpecs) {
     // Pass all state machines for this domain — there may be more than one (e.g., Application + ApplicationDocument).

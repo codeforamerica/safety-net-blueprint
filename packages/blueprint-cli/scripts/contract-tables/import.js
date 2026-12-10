@@ -470,7 +470,8 @@ function importMetrics(csvData, existingDoc) {
   const doc = { ...existingDoc };
 
   // Support both old format (5 columns: name, description, sourceType, sourceDetails, targets)
-  // and new format (14 columns: id, name, description, aggregate, source.*, total.*, from.*, to.*, pairBy, targets)
+  // and new format (id, name, description, aggregate, source.*, total.*, from.*, to.*, pairBy, targets,
+  // then dimensions, last so a file written before it had that column still reads)
   const isNewFormat = csvData.data.length > 0 && csvData.data[0].length >= 6;
 
   const metrics = csvData.data.map(row => {
@@ -481,7 +482,7 @@ function importMetrics(csvData, existingDoc) {
         totalCollection, totalFilter,
         fromCollection, fromFilter,
         toCollection, toFilter,
-        pairBy, targetStr
+        pairBy, targetStr, dimensionStr
       ] = row;
 
       const parseSource = (collection, filter) => {
@@ -520,6 +521,7 @@ function importMetrics(csvData, existingDoc) {
       const to = parseSource(toCollection, toFilter);
       if (to) metric.to = to;
       if (pairBy) metric.pairBy = pairBy;
+      if (dimensionStr) metric.dimensions = dimensionStr.split('; ').map(d => d.trim()).filter(Boolean);
       if (targets.length > 0) metric.targets = targets;
 
       return metric;

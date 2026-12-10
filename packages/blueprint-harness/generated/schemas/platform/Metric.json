@@ -1,0 +1,133 @@
+{
+  "type": "object",
+  "description": "A metric's definition and its value, computed when requested.",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "id",
+    "name",
+    "aggregate",
+    "dimensions",
+    "value",
+    "computedAt"
+  ],
+  "properties": {
+    "domain": {
+      "type": "string",
+      "description": "The domain that declares the metric, as its metrics file declares it.",
+      "readOnly": true
+    },
+    "id": {
+      "type": "string",
+      "description": "The metric's id within its domain.",
+      "readOnly": true
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable metric name.",
+      "readOnly": true
+    },
+    "aggregate": {
+      "type": "string",
+      "enum": [
+        "count",
+        "ratio",
+        "duration"
+      ],
+      "description": "Aggregation function used to compute the value.",
+      "readOnly": true
+    },
+    "dimensions": {
+      "type": "array",
+      "description": "The fields the metric can be filtered by (`q`) and grouped by (`groupBy`). Empty when it has none.",
+      "items": {
+        "type": "string"
+      },
+      "readOnly": true
+    },
+    "value": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.\n",
+      "readOnly": true
+    },
+    "breakdown": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.\n",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "readOnly": true
+    },
+    "targets": {
+      "type": "array",
+      "description": "Thresholds and goals from the metric definition.",
+      "items": {
+        "type": "object",
+        "description": "A threshold or goal for the metric.",
+        "additionalProperties": false,
+        "properties": {
+          "stat": {
+            "type": "string",
+            "description": "Statistic type (e.g., p50, ratio, trend)."
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "<",
+              "<=",
+              ">",
+              ">=",
+              "=="
+            ],
+            "description": "Comparison operator for evaluating the target."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Machine-readable threshold value."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "hours",
+              "minutes",
+              "days",
+              "percent",
+              "count"
+            ],
+            "description": "Unit for the amount field."
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable target label (e.g., \"4h\", \"10%\")."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "Desired trend direction (for trend-type targets)."
+          }
+        }
+      },
+      "readOnly": true
+    },
+    "computedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when the value was computed.",
+      "readOnly": true
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "#/components/schemas/Metric"
+}

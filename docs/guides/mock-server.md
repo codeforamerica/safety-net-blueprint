@@ -21,7 +21,7 @@ The mock runs a release, never a build: `npm run mock:start` runs `npm run relea
 
 **RPC endpoints** — generated from state machine files (`*-state-machine.yaml`): one `POST /{domain}/{resource}/:id/{operation}` per transition. The server enforces valid state transitions (409 on invalid), evaluates guards, executes steps, tracks SLA clocks, and fires domain events.
 
-**Metrics endpoints** — generated from metrics files (`*-metrics.yaml`): `GET /{domain}/metrics` and `GET /{domain}/metrics/{id}`, computed on-the-fly from live data.
+**Metrics endpoints** — `GET /platform/metrics` lists every metric the metrics files (`*-metrics.yaml`) declare, each with the domain that declares it, and `GET /platform/metrics/{domain}/{metricId}` gets one. Values are computed from the records the mock holds when requested. One metric's `q` filters the records it counts and `groupBy` groups them, both only by the fields the metric lists in `dimensions`; any other field is refused with 400: `GET /platform/metrics/workflow/tasks_in_queue?q=programType:snap&groupBy=queueId`.
 
 **Registry endpoints** — `GET /platform/registry` lists the registries the contracts declare, by the domain that owns each and its type, and `GET /platform/registry/{domain}/{type}` and `/platform/registry/{domain}/{type}/{entryId}` read their entries, straight from the `*-registry-{type}.yaml` files. Files of one domain's type combine; an entry id two of them define stops the mock from starting.
 

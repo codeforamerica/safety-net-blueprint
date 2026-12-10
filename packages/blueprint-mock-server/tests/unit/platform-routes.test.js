@@ -104,7 +104,7 @@ test('Platform routes', async (t) => {
     const instance = createInstance({ store });
     const routes = new Map();
     const specs = await quiet(() => loadAllSpecs({ specsDir: contractsDir }));
-    await quiet(() => registerAllRoutes(routes, specs, 'http://x', [], [], [], { store, instance }));
+    await quiet(() => registerAllRoutes(routes, specs, 'http://x', [], [], { store, instance }));
 
     const overrides = contractOverrides({ store, instance });
     const { applied, unmatched } = overrideByOperationId(routes, overrides);
@@ -123,7 +123,7 @@ test('Platform routes', async (t) => {
     const instance = createInstance({ store });
     const routes = new Map();
     const specs = await quiet(() => loadAllSpecs({ specsDir: contractsDir }));
-    await quiet(() => registerAllRoutes(routes, specs, 'http://x', [], [], [], { store, instance }));
+    await quiet(() => registerAllRoutes(routes, specs, 'http://x', [], [], { store, instance }));
     overrideByOperationId(routes, contractOverrides({ store, instance }));
 
     const controller = new AbortController();

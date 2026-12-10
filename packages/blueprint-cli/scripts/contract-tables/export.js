@@ -430,7 +430,7 @@ function renderMetrics(doc) {
     'total.collection', 'total.filter',
     'from.collection', 'from.filter',
     'to.collection', 'to.filter',
-    'pairBy', 'targets'
+    'pairBy', 'targets', 'dimensions'
   ];
   const rows = [];
   for (const m of doc.metrics || []) {
@@ -456,7 +456,8 @@ function renderMetrics(doc) {
       m.to?.collection || '',
       m.to?.filter ?? '',
       m.pairBy || '',
-      targets
+      targets,
+      (m.dimensions || []).join('; ')
     ]);
   }
   return csvTable(headers, rows);
@@ -1021,10 +1022,10 @@ function renderOverview(smDoc, rulesDoc, slaTypesDoc = null, metricsDoc = null) 
     lines.push('');
     lines.push('## Metrics');
     lines.push('');
-    lines.push(`Metrics are computed on demand from the collections each one names. Values are available at \`GET /${metricsDoc.domain}/metrics\`.`);
+    lines.push(`Metrics are computed on demand from the collections each one names. Values are available at \`GET /platform/metrics/${metricsDoc.domain}/{metricId}\`.`);
     lines.push('');
-    lines.push('| ID | Name | Aggregate | Target |');
-    lines.push('|----|------|-----------|--------|');
+    lines.push('| ID | Name | Aggregate | Dimensions | Target |');
+    lines.push('|----|------|-----------|------------|--------|');
     for (const m of metricsDoc.metrics) {
       const target = (m.targets || []).map(t => {
         const parts = [t.stat];
@@ -1034,7 +1035,8 @@ function renderOverview(smDoc, rulesDoc, slaTypesDoc = null, metricsDoc = null) 
         if (t.direction) parts.push(t.direction);
         return parts.join(' ');
       }).join('; ');
-      lines.push(`| \`${mdCell(m.id)}\` | ${mdCell(m.name)} | ${mdCell(m.aggregate)} | ${mdCell(target || '—')} |`);
+      const dimensions = (m.dimensions || []).map(d => `\`${mdCell(d)}\``).join(', ');
+      lines.push(`| \`${mdCell(m.id)}\` | ${mdCell(m.name)} | ${mdCell(m.aggregate)} | ${dimensions || '—'} | ${mdCell(target || '—')} |`);
     }
     lines.push('');
   }

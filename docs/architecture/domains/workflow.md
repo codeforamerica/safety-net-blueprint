@@ -82,7 +82,7 @@ Baseline SLA types derived from federal regulations:
 
 ### Metrics
 
-Operational metrics give supervisors visibility into queue health, team performance, and compliance risk. Each metric is defined declaratively as a YAML contract artifact — specifying what data to query, how to aggregate it, and what performance target to evaluate against. See [Decision 16](#decision-16-metrics-as-yaml-contract-artifacts).
+Operational metrics give supervisors visibility into queue health, team performance, and compliance risk. Each metric is defined declaratively as a YAML contract artifact — specifying what data to query, how to aggregate it, what performance target to evaluate against, and which fields it can be filtered and grouped by. Workflow's task metrics list a task's `queueId` and `programType` as their dimensions, so a supervisor can read one queue's or one program's. The platform's metrics API serves them, at `/platform/metrics/workflow/{metricId}`. See [Decision 16](#decision-16-metrics-as-yaml-contract-artifacts) and [Platform](../cross-cutting/platform.md#metric).
 
 ## Task lifecycle
 
@@ -147,7 +147,7 @@ Every state machine transition emits an immutable domain event. Events are the a
 
 | Artifact | File |
 |---|---|
-| OpenAPI spec | `workflow-openapi.yaml` — Tasks, Queues, Events, Metrics |
+| OpenAPI spec | `workflow-openapi.yaml` — Tasks, Queues, Events |
 | State machine | `workflow-state-machine.yaml` — States, transitions, guards, steps |
 | Rules | `workflow-rules.yaml` — Assignment and priority procedures |
 | SLA types | `workflow-sla-types.yaml` — Baseline SLA types for SNAP and Medicaid |

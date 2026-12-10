@@ -8,5 +8,6 @@ export * as communicationTranscriptionSessions from './communication-transcripti
 export * as communicationTranscripts from './communication-transcripts/index.js';
 export * as decisionSupportSuggestions from './decision-support-suggestions/index.js';
 export * as platformEvents from './platform-events/index.js';
+export * as platformMetrics from './platform-metrics/index.js';
 export * as platformRegistries from './platform-registries/index.js';
 export { q, search } from './search-helpers.js';

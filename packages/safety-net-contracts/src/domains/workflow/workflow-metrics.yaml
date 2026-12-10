@@ -25,6 +25,7 @@ metrics:
     source:
       collection: tasks
       filter: item.status == "pending"
+    dimensions: [queueId, programType]
     targets:
       - stat: trend
         direction: down
@@ -54,6 +55,7 @@ metrics:
       filter: item.slaInfo.exists(entry, entry.status == "breached")
     total:
       collection: tasks
+    dimensions: [queueId, programType]
     targets:
       - stat: ratio
         operator: <

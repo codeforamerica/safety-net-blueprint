@@ -15,6 +15,7 @@
  */
 
 import { createSseHandler } from './handlers/sse-handler.js';
+import { metricsHandlers } from './handlers/metrics-handler.js';
 import { emitEventEnvelope, authContext } from './emit-event.js';
 import { callerOf } from './auth-context.js';
 import { fireWaitingTimer } from './mock-stub-engine.js';
@@ -195,17 +196,23 @@ export const CONTROL_OPERATIONS = {
  * override naming an operationId the contract no longer has fails at boot
  * rather than leaving a route quietly served by the generated handler.
  *
- * @param {{ store: object, instance: object, registries?: Record<string, Record<string, Record<string, object>>> }} deps
+ * @param {{ store: object, instance: object, registries?: Record<string, Record<string, Record<string, object>>>, metrics?: object[], apiSpecs?: object[] }} deps
  *   `registries` is `extract(docs, 'registries')`: each domain's registries by
- *   type, every file of one combined
+ *   type, every file of one combined. `metrics` is `extract(docs, 'metrics')`,
+ *   and `apiSpecs` gives listMetrics' x-sortable.
  * @returns {Record<string, Function>}
  */
-export function contractOverrides({ store, instance, registries = {} }) {
+export function contractOverrides({ store, instance, registries = {}, metrics = [], apiSpecs = [] }) {
+  const listMetrics = apiSpecs.flatMap((spec) => spec.endpoints ?? []).find((endpoint) => endpoint.operationId === 'listMetrics');
   return {
     // Registries are read from the contracts themselves, never stored: a
     // registry is part of what the contracts declare, so a reset has nothing
     // to restore and a new registry needs no handler.
     ...registryHandlers(registries),
+
+    // Metrics are computed from their definitions and the records the store
+    // holds when they're requested.
+    ...metricsHandlers(metrics, { store, sortable: listMetrics?.sortable }),
 
     // A stream, not a collection read.
     streamEvents: createSseHandler({ store, instance }),

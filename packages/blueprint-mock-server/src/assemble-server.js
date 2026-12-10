@@ -89,7 +89,7 @@ export function assembleServer(
   registerPlatformRoutes(routes, { store, instance, apiNames: apiSpecs.map((a) => a.name), readDocs, configs, seeded });
   if (compositions.length > 0) registerCompositionRoutes(routes, compositions, apiSpecs, { store, instance, stepCalls });
   if (rulesFiles.length > 0) registerRulesRoutes(routes, rulesFiles, apiSpecs, graphs);
-  const endpoints = registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines, slaTypes, metrics, { store, instance });
+  const endpoints = registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines, slaTypes, { store, instance });
   const rpcEndpoints = registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaTypes, { store, instance, stepCalls });
 
   // Each route a contract's operation declares, tagged with the operation and
@@ -106,7 +106,7 @@ export function assembleServer(
   // A few contract-declared endpoints cannot be served by generated CRUD.
   // Matched by operationId, so adding a platform endpoint to the contract
   // needs no code here, and an override that stops matching is reported.
-  const overridden = overrideByOperationId(routes, contractOverrides({ store, instance, registries }));
+  const overridden = overrideByOperationId(routes, contractOverrides({ store, instance, registries, metrics, apiSpecs }));
 
   // Service-call creation is enriched with catalog-derived fields: serviceType
   // and callMode come from the referenced ExternalService, and status starts

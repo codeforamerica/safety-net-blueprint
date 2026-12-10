@@ -1,6 +1,6 @@
 /**
- * Check the fields SLA type conditions and metric filters read against real
- * schemas, that composition filters read their records as `item`, and that
+ * Check the fields SLA type conditions and metric filters read, and the fields
+ * a metric lists as its dimensions, against real schemas, that composition filters read their records as `item`, and that
  * an `x-derived` field reads its record as `object`.
  *
  * All three are CEL over one record, read through a variable as CEL's hosts
@@ -91,6 +91,21 @@ export function validateMetricFields(doc, propertiesByCollection) {
       // schema to check against — a metric over the runtime event stream, say.
       const properties = propertiesByCollection.get(qualify(doc, clause.collection));
       errors.push(...checkExpression(clause.filter, properties, clause.collection, `metrics[${metric.id}].${key}.filter`, 'item'));
+    }
+
+    // A dimension filters and groups every collection the metric counts, so
+    // each of them has to have it.
+    const collections = new Set(['source', 'total', 'from', 'to'].map((key) => metric[key]?.collection).filter(Boolean));
+    for (const dimension of metric.dimensions ?? []) {
+      for (const collection of collections) {
+        const properties = propertiesByCollection.get(qualify(doc, collection));
+        if (!properties || properties.has(dimension)) continue;
+        errors.push({
+          rule: 'unknown-metric-dimension',
+          message: `Metric ${metric.id} lists dimension "${dimension}", and ${dimension} is not a field of the ${collection} resource it counts.`,
+          path: `metrics[${metric.id}].dimensions`,
+        });
+      }
     }
   }
 

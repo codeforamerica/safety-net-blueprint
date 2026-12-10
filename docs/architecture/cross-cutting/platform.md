@@ -13,7 +13,8 @@ for how framework files sit beside a set's own.
 The platform domain is the infrastructure every contract set shares, whatever
 its programs and domains: one log of every event every domain sends, the
 named, citable entries — regulatory policies, design patterns — the contracts
-declare, and the events that ask for a timer. It owns no business process and
+declare, the measures they define over each domain's records, and the events
+that ask for a timer. It owns no business process and
 no lifecycle. Everything else the framework provides belongs to a business
 domain — transcripts to communication,
 suggestions to decision support — and comes as a capability a set opts into;
@@ -29,7 +30,11 @@ the platform is what is left when every domain is taken away.
    and its type: which registries there are, the entries of one, and a single
    entry. A new registry is readable the moment a file declares it, with no
    endpoint written for it.
-3. Any state machine can ask for a time-based callback — a deadline, a
+3. Every metric the contracts declare is computed when it's read, by the domain
+   that declares it and its id, from that domain's records. A metric lists its
+   dimensions, the fields it can be filtered and grouped by, and a request
+   naming any other field is refused.
+4. Any state machine can ask for a time-based callback — a deadline, a
    reminder, an expiry — and cancel one, whatever domains the set includes. The
    request and the cancellation are events; the timer service that answers
    them is the state's own. See [Timers](timers.md).
@@ -58,6 +63,20 @@ can read it. Its type is a name in that domain, so two domains can each have a
 domain's registries, or another domain's that they list in `registryDomains`
 (`platform: [policies]`).
 
+### Metric
+
+A measure a domain declares in a metrics file — a count, a ratio of two counts,
+or the median time between two events — with its targets. The platform computes
+it from the records it counts when it's read, and stores nothing. A metric's id
+is a name in its domain, as a registry's type is.
+
+A metric's `dimensions` are the fields of the records it counts that a caller
+can filter it by (`q`) and group it by (`groupBy`), such as a task's `queueId`
+and `programType`. dbt's MetricFlow, Cube and Looker declare the dimensions a
+measure can be sliced by in the same way, and refuse a query naming any other
+field; validation checks that each is a field of every collection the metric
+counts.
+
 ## Domain events
 
 The platform sends none of its own. Publishing an event to the log is the event:
@@ -71,10 +90,12 @@ All in `blueprint-core/base-contracts/domains/platform/`.
 |---|---|
 | API — the event log | `platform-events-openapi.yaml` |
 | API — registries, read by domain and type | `platform-registries-openapi.yaml` |
+| API — metrics, read by domain and id | `platform-metrics-openapi.yaml` |
 | Events — requesting and cancelling a timer | `platform-timers-asyncapi.yaml` |
 
 A set's own registry files — `*-registry-{type}.yaml`, in any domain — are what
-the registries API serves.
+the registries API serves, and its metrics files — `*-metrics.yaml` — are what
+the metrics API computes.
 
 ## Key design decisions
 
@@ -83,6 +104,7 @@ the registries API serves.
 | 1 | [The event log belongs to the framework](#decision-1-the-event-log-belongs-to-the-framework) | Every set gets it; no set declares its own |
 | 2 | [Registries are served from their files](#decision-2-registries-are-served-from-their-files) | One generic API for every registry type, nothing stored |
 | 3 | [The platform is infrastructure only](#decision-3-the-platform-is-infrastructure-only) | The framework's other contracts belong to business domains, and a set opts into them one capability at a time |
+| 4 | [Metrics are served by the platform](#decision-4-metrics-are-served-by-the-platform) | One generic API computing every domain's metrics, filtered and grouped by each metric's declared dimensions |
 
 ### Decision 1: The event log belongs to the framework
 
@@ -164,12 +186,36 @@ domain's does, so a misspelled one is caught by nothing declaring it. What one
 capability needs from another is not listed: a reference to a capability the
 set has not included fails validation, naming the capability it belongs to.
 
+### Decision 4: Metrics are served by the platform
+
+**Status:** Decided: B
+
+**What's being decided:** Every domain can declare metrics, so where they are
+read from decides whether each domain's API has to declare metric endpoints,
+and what a caller can filter them by.
+
+**Considerations:**
+- Metrics are added by any domain, as registries are; endpoints in each
+  domain's API would repeat the same paths and schemas, and drift.
+- A filter a metrics API names for itself — a queue, a program — is one
+  domain's field, and means nothing for another domain's metrics.
+- Prometheus, OpenTelemetry and Datadog label or tag a measure with the
+  attributes it can be filtered and grouped by; dbt's MetricFlow, Cube and
+  Looker call them dimensions and declare them with the measure.
+
+**Options:**
+- **(A)** Each domain's API declares metric endpoints, with whatever filters its
+  metrics need.
+- **(B) ✓** One generic API computing every domain's metrics by domain and id.
+  Each metric declares its dimensions; `q` and `groupBy` take only those.
+
 ## Customization
 
 | Element | Reason | Decision |
 |---|---|---|
 | One event log for every domain | Following a causal chain across domains depends on it | [Decision 1](#decision-1-the-event-log-belongs-to-the-framework) |
 | Registries read from their files | An entry has one source; a stored copy would drift | [Decision 2](#decision-2-registries-are-served-from-their-files) |
+| Metrics computed by one API | Each domain's API would repeat the same endpoints | [Decision 4](#decision-4-metrics-are-served-by-the-platform) |
 
 ### Event types
 
@@ -183,6 +229,12 @@ A set adds a registry, or entries to an existing one, with a registry file of
 its own that declares the domain whose list it is: its own domain's for a new
 one, or a package's domain to fill a list the package left open, as the harness
 adds a provider to communication's `transcription-services`.
+
+### Metrics
+
+A set adds metrics with a metrics file in the domain whose records they count,
+and lists each one's dimensions. It changes a package's metrics with overlays,
+targeting a metric by its id.
 
 ### Capabilities
 
@@ -205,6 +257,7 @@ domain's. See [Decision 3](#decision-3-the-platform-is-infrastructure-only).
 |---|---|---|
 | A cross-domain event log | Event stores and audit trails in case management platforms | partial — read, narrowed, streamed and published; retention is the implementation's |
 | Reference data by type | Lookup tables and reference data services | partial — read-only, from the contracts |
+| Operational metrics | Semantic layers (dbt MetricFlow, Cube) and monitoring tools | partial — computed on request from the records held; no stored history |
 
 ## References
 

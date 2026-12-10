@@ -69,6 +69,26 @@ test('a metric filter reading a field bare is refused, with the form to write', 
   assert.match(error.message, /reads "status" bare; the record is `item`\. Write `item\.status`, and `has\(item\.status\)`/);
 });
 
+const withDimensions = (dimensions) => toDoc({
+  path: '/set/domains/workflow/workflow-metrics.yaml',
+  relativePath: 'domains/workflow/workflow-metrics.yaml',
+  type: 'metrics',
+  content: { version: '1.0', domain: 'workflow', metrics: [{ id: 'm', name: 'm', description: 'd', aggregate: 'count', source: { collection: 'tasks' }, dimensions }] },
+});
+const dimensionErrors = (d) => validate([api, d]).results
+  .flatMap((r) => r.errors)
+  .filter((e) => e.rule === 'unknown-metric-dimension');
+
+test('a metric dimension that is a field of the collection it counts is clean', () => {
+  assert.deepEqual(dimensionErrors(withDimensions(['status'])), []);
+});
+
+test('a metric dimension the collection it counts lacks names it', () => {
+  const [error] = dimensionErrors(withDimensions(['status', 'queueId']));
+  assert.equal(error.message, 'Metric m lists dimension "queueId", and queueId is not a field of the tasks resource it counts.');
+  assert.equal(error.path, 'metrics[m].dimensions');
+});
+
 test('an SLA condition reads its record as object', () => {
   assert.deepEqual(findings(slaType('object.status in ["awaiting_client"]')), []);
   const [bare] = findings(slaType('status in ["awaiting_client"]'));
