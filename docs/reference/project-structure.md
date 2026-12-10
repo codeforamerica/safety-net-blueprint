@@ -45,8 +45,7 @@ safety-net-blueprint/
 │   │   │   ├── scaffold-api.js     # New API scaffolding
 │   │   │   ├── add-api-resource.js # Add resource to existing API
 │   │   │   ├── generate-ts-clients.js          # TypeScript client generation
-│   │   │   ├── generate-postman-collection.js  # Postman collection generation
-│   │   │   └── contract-tables/    # Export and import contract tables
+│   │   │   └── generate-postman-collection.js  # Postman collection generation
 │   │   └── tests/
 │   │
 │   ├── blueprint-mock-server/      # Mock API server (domain-agnostic)
