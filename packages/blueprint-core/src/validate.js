@@ -12,7 +12,7 @@
  */
 
 import { validateSpec as validateApiPatterns } from './validator/pattern-validator.js';
-import { validateWithinFile, validateCrossArtifact } from './validator/state-machine-validator.js';
+import { validateWithinFile, validateCrossArtifact, evaluateErrors } from './validator/state-machine-validator.js';
 import { validateRulesDoc } from './validator/rules-validator.js';
 import {
   buildResourceSchemaIndex,
@@ -939,6 +939,8 @@ function validateDoc(doc, context) {
       warnings.push(...deprecatedCallBodies(doc));
       warnings.push(...pathCallsAcrossDomains(doc));
       warnings.push(...deprecatedResponseSchemas(doc));
+      // Needs no role vocabulary, so it's checked whether or not there is one.
+      errors.push(...evaluateErrors(doc, context.annotations.graphs));
       if (context.validRoles === null) {
         errors.push({
           rule: 'missing-role-vocabulary',

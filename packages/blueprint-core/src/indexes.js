@@ -248,7 +248,9 @@ export function buildActionIndex(docs) {
 }
 
 /**
- * Facts each ruleset declares, with the domain that owns it.
+ * Facts each ruleset declares, by the domain that owns it and its name
+ * (`intake/interviewFlags`): a ruleset's name is a name in its domain, so two
+ * domains can each have one of a name.
  *
  * Read from the rules documents, which declare the facts, and from compiled
  * graphs for a set that has only those. It used to read graphs alone, and
@@ -256,7 +258,7 @@ export function buildActionIndex(docs) {
  * passed resolve and failed later, in a separate validate run.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, { domain: string, facts: Set<string> }>}
+ * @returns {Map<string, { domain: string, ruleset: string, facts: Set<string> }>}
  */
 export function buildGraphIndex(docs) {
   const index = new Map();
@@ -264,20 +266,34 @@ export function buildGraphIndex(docs) {
   for (const doc of docs) {
     if (doc.type === 'rules') {
       for (const [ruleset, { facts = [] } = {}] of Object.entries(doc.content?.rulesets ?? {})) {
-        index.set(ruleset, {
+        index.set(`${doc.content.domain}/${ruleset}`, {
           domain: doc.content.domain,
+          ruleset,
           facts: new Set(facts.map((fact) => fact?.path).filter(Boolean)),
         });
       }
-    } else if (doc.type === 'graph' && doc.content?.ruleset && !index.has(doc.content.ruleset)) {
-      index.set(doc.content.ruleset, {
-        domain: doc.content.domain,
-        facts: new Set(Object.keys(doc.content.facts ?? {})),
-      });
+    }
+  }
+  for (const doc of docs) {
+    const { domain, ruleset } = doc.content ?? {};
+    if (doc.type === 'graph' && ruleset && !index.has(`${domain}/${ruleset}`)) {
+      index.set(`${domain}/${ruleset}`, { domain, ruleset, facts: new Set(Object.keys(doc.content.facts ?? {})) });
     }
   }
 
   return index;
+}
+
+/**
+ * The domains that have a ruleset of a name, for saying where one is when
+ * it was looked for in the wrong domain.
+ *
+ * @param {Map<string, { domain: string, ruleset: string }>} graphs - From buildGraphIndex
+ * @param {string} ruleset
+ * @returns {string[]}
+ */
+export function domainsWithRuleset(graphs, ruleset) {
+  return [...graphs.values()].filter((entry) => entry.ruleset === ruleset).map((entry) => entry.domain);
 }
 
 /**

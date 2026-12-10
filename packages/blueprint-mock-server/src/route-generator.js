@@ -1094,17 +1094,18 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
  * @returns {Array<{ method: string, path: string, description: string }>}
  */
 /**
- * Index compiled decision graphs by the ruleset each came from.
+ * Index compiled decision graphs by the domain and ruleset each came from
+ * (`intake/interviewFlags`): a ruleset's name is a name in its domain.
  *
  * Takes the graphs themselves, which is what setup.js produces from
- * `generate(docs, 'graph')`. A compiled graph names its own ruleset, so
- * nothing needs to carry it alongside.
+ * `generate(docs, 'graph')`. A compiled graph names its own domain and
+ * ruleset, so nothing needs to carry them alongside.
  *
  * @param {Array<Object>} graphs - Compiled graphs
- * @returns {Record<string, Object>} Ruleset name to its graph
+ * @returns {Record<string, Object>} `domain/ruleset` to its graph
  */
 export function buildRulesIndex(graphs = []) {
-  return Object.fromEntries(graphs.map((graph) => [graph.ruleset, graph]));
+  return Object.fromEntries(graphs.map((graph) => [`${graph.domain}/${graph.ruleset}`, graph]));
 }
 
 export function registerRulesRoutes(routes, rulesFiles = [], apiSpecs = [], graphs = []) {
@@ -1116,7 +1117,7 @@ export function registerRulesRoutes(routes, rulesFiles = [], apiSpecs = [], grap
     // Where core says each ruleset is evaluated: /{domain} and its endpoint
     // path, or /{domain}/rules/{ruleset-name} when it declares none.
     for (const { name: rulesetName, path: fullPath } of rulesets) {
-      const graph = byRuleset[rulesetName];
+      const graph = byRuleset[`${domain}/${rulesetName}`];
       if (!graph) continue;
 
       addRoute(table, 'POST', fullPath, async (request) => {

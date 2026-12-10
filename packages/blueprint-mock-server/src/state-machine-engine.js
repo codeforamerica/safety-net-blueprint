@@ -662,12 +662,12 @@ function* walkSteps(steps, resource, context, store, pending) {
       const data = context.schemas?.event(step.emit.type, filled) ?? filled;
       pendingEvents.push({ type: step.emit.type, data, subject: step.emit.subject ? resolveValue(step.emit.subject, context) : undefined, causationid: step.emit.causationid ? resolveValue(step.emit.causationid, context) : undefined });
     } else if (step.evaluate) {
-      // The mock's rulesets by name (instance.js), compiled from the decision
-      // graphs when it was assembled.
-      const graph = context.instance?.rulesIndex[step.evaluate];
+      // The machine's own domain's ruleset (instance.js), compiled from the
+      // decision graphs when the mock was assembled. Validation refuses a step
+      // naming one the domain doesn't have, so a missing one is an error.
+      const graph = context.instance?.rulesIndex[`${context.domain}/${step.evaluate}`];
       if (!graph) {
-        console.warn(`evaluate: ruleset "${step.evaluate}" not found in rules index — skipping`);
-        continue;
+        throw new Error(`evaluate: "${step.evaluate}" names no ruleset of ${context.domain}.`);
       }
       // An input may be an object of value expressions, resolved as a call's
       // body is — a household assembled from the records it's read from.

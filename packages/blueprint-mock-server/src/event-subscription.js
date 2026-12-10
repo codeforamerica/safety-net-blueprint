@@ -359,7 +359,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
       }
       // The schemas the steps' values go into, so a null one doesn't accept is
       // left out (step-calls.js, schemasFor).
-      const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(smEntry.machine), instance };
+      const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(smEntry.machine), instance, domain: smEntry.domain };
 
       // The reaction's guards are clauses, as an action's are: it runs when
       // any clause passes, and the event is ignored otherwise.

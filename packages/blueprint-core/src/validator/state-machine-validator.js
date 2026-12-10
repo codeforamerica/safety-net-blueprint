@@ -15,6 +15,7 @@ import { join, dirname } from 'path';
 import yaml from 'js-yaml';
 import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
 import { snakeCase } from '../event-names.js';
+import { domainsWithRuleset } from '../indexes.js';
 
 // Generic base roles. Domain packages (e.g. safety-net) pass their own validRoles
 // to validateWithinFile to extend or replace this set.
@@ -195,6 +196,45 @@ function* walkOperationCalls(steps) {
     }
     if (step.forEach?.do) yield* walkOperationCalls(step.forEach.do);
   }
+}
+
+/**
+ * `evaluate:` steps that name no ruleset of the machine's own domain.
+ *
+ * A ruleset's name is a name in its domain, and a step evaluates its own
+ * domain's: the mock looks it up there, so one that isn't would do nothing.
+ * One another domain has is named, so the mistake is plain.
+ *
+ * @param {import('../../types.js').Doc} doc - A state machine document
+ * @param {Map<string, { domain: string, ruleset: string }>} graphs - From buildGraphIndex, by `domain/ruleset`
+ * @returns {{ rule: string, message: string, path: string }[]}
+ */
+export function evaluateErrors(doc, graphs) {
+  const domain = doc.content?.domain;
+  const errors = [];
+  for (const machine of doc.content?.machines ?? []) {
+    const ctx = `machines[${machine.object ?? '?'}]`;
+    const places = [
+      ...(machine.actions ?? []).map((action) => [action.steps, `${ctx}.actions[${action.id}].steps`]),
+      ...(machine.on ?? []).map((event) => [event.steps, `${ctx}.on[${event.type}].steps`]),
+      ...(machine.procedures ?? []).map((proc) => [[...(proc.steps ?? []), ...(proc.then ?? [])], `${ctx}.procedures[${proc.id}]`]),
+    ];
+    for (const [steps, path] of places) {
+      const named = [...everyStep(steps ?? [])].map((step) => step.evaluate).filter((name) => typeof name === 'string');
+      for (const ruleset of new Set(named)) {
+        if (graphs.has(`${domain}/${ruleset}`)) continue;
+        const elsewhere = domainsWithRuleset(graphs, ruleset);
+        errors.push({
+          rule: 'unknown-ruleset',
+          message: elsewhere.length > 0
+            ? `evaluate: "${ruleset}" is not a ruleset of ${domain}; ${elsewhere.join(' and ')} has one. A step evaluates its own domain's rulesets.`
+            : `evaluate: "${ruleset}" names no ruleset of ${domain}.`,
+          path,
+        });
+      }
+    }
+  }
+  return errors;
 }
 
 function* walkSetFields(steps) {

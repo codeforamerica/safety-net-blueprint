@@ -1,6 +1,6 @@
 /**
- * A domain's SLA types and metrics are every one its files define, so an id
- * is defined once in the domain, whichever file it is in.
+ * A domain's SLA types, metrics and rulesets are every one its files define,
+ * so each is defined once in the domain, whichever file it is in.
  */
 
 import { test } from 'node:test';
@@ -24,7 +24,7 @@ const metrics = (domain, file, ids) => toDoc({
 
 const findings = (docs) => validate(docs).results
   .flatMap((r) => r.errors)
-  .filter((e) => ['duplicate-sla-type', 'duplicate-metric'].includes(e.rule));
+  .filter((e) => ['duplicate-sla-type', 'duplicate-metric', 'duplicate-ruleset'].includes(e.rule));
 
 test('an SLA type id two files of one domain define is reported against both', () => {
   const errors = findings([
@@ -34,7 +34,7 @@ test('an SLA type id two files of one domain define is reported against both', (
   assert.equal(errors.length, 2);
   assert.equal(errors[0].message,
     'workflow defines the SLA type "snap_expedited" 2 times: domains/workflow/workflow-sla-types.yaml, domains/workflow/workflow-sla-types-state.yaml. '
-    + 'Each SLA type id is defined once in its domain; to change one a package defines, use an overlay.');
+    + 'Each SLA type is defined once in its domain; to change one a package defines, use an overlay.');
 });
 
 test('one SLA type id in two domains is two SLA types', () => {
@@ -48,4 +48,21 @@ test('a metric id defined twice in one file is reported', () => {
   const [error] = findings([metrics('workflow', 'workflow-metrics.yaml', ['tasks_in_queue', 'tasks_in_queue'])]);
   assert.equal(error.rule, 'duplicate-metric');
   assert.match(error.message, /^workflow defines the metric "tasks_in_queue" 2 times/);
+});
+
+const rules = (domain, file, names) => toDoc({
+  path: `/set/domains/${domain}/${file}`,
+  relativePath: `domains/${domain}/${file}`,
+  type: 'rules',
+  content: { domain, rulesets: Object.fromEntries(names.map((name) => [name, { facts: [] }])) },
+});
+
+test('a ruleset two rules files of one domain define is reported, and one in two domains is not', () => {
+  const [error] = findings([
+    rules('intake', 'intake-rules.yaml', ['interviewFlags']),
+    rules('intake', 'intake-rules-state.yaml', ['interviewFlags']),
+    rules('eligibility', 'eligibility-rules.yaml', ['interviewFlags']),
+  ]);
+  assert.equal(error.rule, 'duplicate-ruleset');
+  assert.match(error.message, /^intake defines the ruleset "interviewFlags" 2 times: domains\/intake\/intake-rules\.yaml, domains\/intake\/intake-rules-state\.yaml\./);
 });

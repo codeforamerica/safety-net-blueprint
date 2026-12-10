@@ -217,7 +217,7 @@ async function transitionRecord({
   }
   // The schemas the steps' values go into, so a null one doesn't accept is
   // left out (step-calls.js, schemasFor).
-  const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(machine), instance };
+  const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(machine), instance, domain: stateMachine.domain };
 
   const checkBody = () => {
     if (!operation?.schema?.request) return null;

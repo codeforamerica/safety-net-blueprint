@@ -77,7 +77,7 @@ Every ruleset has a standalone HTTP endpoint under its domain, at the path it de
 
 Three invocation modes, one evaluation contract:
 
-1. **State machine `evaluate:` step** — Evaluation embedded in a workflow. The step references a ruleset, maps context data to input paths, and binds the result for use in subsequent steps and guards.
+1. **State machine `evaluate:` step** — Evaluation embedded in a workflow. The step references a ruleset of the machine's own domain by name, maps context data to input paths, and binds the result for use in subsequent steps and guards. A ruleset's name is a name in its domain, so two domains can each have one of a name; a step naming one its domain doesn't have fails validation, naming the domain that has it.
 
 2. **Standalone endpoint** — Every ruleset is evaluated at a POST endpoint under its domain, documented in the OpenAPI document the build generates from its rules file. See the [rules guide](../guides/rules-guide.md#endpoints) for where it is and how to move or remove it. Useful for direct integration from a frontend or adapter, or for testing with curl.
 
