@@ -1852,43 +1852,6 @@ export const zApplicationDetailsResponse = z.object({
     })))
 });
 
-export const zDocument = z.object({
-    documentTypeId: z.string(),
-    title: z.string(),
-    documentDate: z.optional(z.union([
-        z.iso.date(),
-        z.null()
-    ]))
-}).and(z.object({
-    id: z.uuid().readonly(),
-    lifecycleState: z.enum([
-        'active',
-        'superseded',
-        'disposed'
-    ]),
-    legalHold: z.optional(z.boolean().readonly()),
-    latestVersionId: z.uuid().readonly(),
-    retentionDeadline: z.optional(z.union([
-        z.iso.datetime({ offset: true }).readonly(),
-        z.null()
-    ]).readonly()),
-    metadata: z.optional(z.record(z.string(), z.unknown())),
-    createdAt: z.iso.datetime({ offset: true }).readonly(),
-    updatedAt: z.iso.datetime({ offset: true }).readonly(),
-    links: z.optional(z.object({
-        latestVersion: z.optional(z.string())
-    }).readonly())
-}));
-
-export const zDocumentWritable = z.object({
-    documentTypeId: z.string(),
-    title: z.string(),
-    documentDate: z.optional(z.union([
-        z.iso.date(),
-        z.null()
-    ]))
-});
-
 /**
  * Input data for interviewFlags evaluation. All fields are optional — partial inputs trigger partial evaluation.
  */
@@ -3432,17 +3395,6 @@ export const zApplicationDetailsResponseWritable = z.object({
         amountVaries: z.optional(z.boolean())
     }))
 });
-
-export const zDocumentWritable2 = z.object({
-    documentTypeId: z.string(),
-    title: z.string(),
-    documentDate: z.optional(z.union([
-        z.iso.date(),
-        z.null()
-    ]))
-}).and(z.object({
-    metadata: z.optional(z.record(z.string(), z.unknown()))
-}));
 
 /**
  * Unique identifier of the application.

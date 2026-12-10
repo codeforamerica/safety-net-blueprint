@@ -43,7 +43,7 @@ export function resolveRelationshipAnnotations(docs, style = null) {
     const found = discoverRelationships(doc.content, specsByPath);
     if (found.length === 0) return doc;
 
-    const result = resolveRelationships(doc.content, style, schemaIndex, specsByPath);
+    const result = resolveRelationships(doc.content, style, schemaIndex, specsByPath, doc.relativePath ?? doc.path);
     warnings.push(...result.warnings);
     renames.push(...result.expandRenames);
 

@@ -174,3 +174,13 @@ export function resolveRef(ref, docs, fromPath = null) {
   const found = followRef(ref, indexByRelativePath(docs), fromPath);
   return found?.node ?? {};
 }
+
+/** `a/b/c.yaml` → `a/d/e.yaml` as a relative reference: `../d/e.yaml`. */
+export function relativeFile(from, to) {
+  const fromDir = from.split('/').slice(0, -1);
+  const target = to.split('/');
+  let shared = 0;
+  while (shared < fromDir.length && shared < target.length - 1 && fromDir[shared] === target[shared]) shared++;
+  const up = fromDir.slice(shared).map(() => '..');
+  return [...(up.length ? up : ['.']), ...target.slice(shared)].join('/');
+}

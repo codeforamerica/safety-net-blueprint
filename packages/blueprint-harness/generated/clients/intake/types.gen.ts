@@ -3258,71 +3258,6 @@ export type ApplicationDetailsResponse = {
     };
 };
 
-export type Document = {
-    /**
-     * What kind of document this is.
-     */
-    documentTypeId: string;
-    /**
-     * A human-readable name for the document.
-     */
-    title: string;
-    /**
-     * The date the document itself bears, which is not the date it arrived.
-     */
-    documentDate?: string | null;
-} & {
-    readonly id: string;
-    /**
-     * Where this document is in its retention lifecycle.
-     */
-    lifecycleState: 'active' | 'superseded' | 'disposed';
-    /**
-     * Whether disposition is suspended pending litigation.
-     */
-    readonly legalHold?: boolean;
-    /**
-     * The most recent version, which is what describes the file.
-     */
-    readonly latestVersionId: string;
-    /**
-     * When this document becomes eligible for disposition.
-     */
-    readonly retentionDeadline?: string | null;
-    /**
-     * Arbitrary key-value metadata supplied at upload.
-     */
-    metadata?: {
-        [key: string]: unknown;
-    };
-    readonly createdAt: string;
-    readonly updatedAt: string;
-    /**
-     * Related resource links.
-     */
-    readonly links?: {
-        /**
-         * Link to the related DocumentVersion resource.
-         */
-        latestVersion?: string;
-    };
-};
-
-export type DocumentWritable = {
-    /**
-     * What kind of document this is.
-     */
-    documentTypeId: string;
-    /**
-     * A human-readable name for the document.
-     */
-    title: string;
-    /**
-     * The date the document itself bears, which is not the date it arrived.
-     */
-    documentDate?: string | null;
-};
-
 /**
  * Input data for interviewFlags evaluation. All fields are optional — partial inputs trigger partial evaluation.
  */
@@ -5852,28 +5787,6 @@ export type ApplicationDetailsResponseWritable = {
              */
             amountVaries?: boolean;
         };
-    };
-};
-
-export type DocumentWritable2 = {
-    /**
-     * What kind of document this is.
-     */
-    documentTypeId: string;
-    /**
-     * A human-readable name for the document.
-     */
-    title: string;
-    /**
-     * The date the document itself bears, which is not the date it arrived.
-     */
-    documentDate?: string | null;
-} & {
-    /**
-     * Arbitrary key-value metadata supplied at upload.
-     */
-    metadata?: {
-        [key: string]: unknown;
     };
 };
 

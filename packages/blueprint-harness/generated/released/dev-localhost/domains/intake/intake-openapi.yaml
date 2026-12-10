@@ -1308,7 +1308,7 @@ components:
               readOnly: true
               description: Timestamp when the application was last updated.
             proofOfIncomeDocument:
-              $ref: "#/components/schemas/Document"
+              $ref: ../document-management/document-management-openapi.yaml#/components/schemas/Document
               x-relationship:
                 type: fk
                 domain: document-management
@@ -2115,89 +2115,6 @@ components:
             format: uuid
           additionalProperties:
             $ref: "#/components/schemas/ApplicationIncome"
-    Document:
-      allOf:
-        - $ref: "#/components/schemas/DocumentWritable"
-        - type: object
-          required:
-            - id
-            - lifecycleState
-            - latestVersionId
-            - createdAt
-            - updatedAt
-          properties:
-            id:
-              type: string
-              format: uuid
-              readOnly: true
-            lifecycleState:
-              type: string
-              enum:
-                - active
-                - superseded
-                - disposed
-              readOnly: true
-              description: Where this document is in its retention lifecycle.
-            legalHold:
-              type: boolean
-              readOnly: true
-              description: Whether disposition is suspended pending litigation.
-            latestVersionId:
-              type: string
-              format: uuid
-              readOnly: true
-              description: The most recent version, which is what describes the file.
-              x-relationship:
-                type: fk
-                domain: document-management
-                resource: DocumentVersion
-                style: links-only
-            retentionDeadline:
-              type:
-                - string
-                - "null"
-              format: date-time
-              readOnly: true
-              description: When this document becomes eligible for disposition.
-            metadata:
-              type: object
-              additionalProperties: true
-              description: Arbitrary key-value metadata supplied at upload.
-            createdAt:
-              type: string
-              format: date-time
-              readOnly: true
-            updatedAt:
-              type: string
-              format: date-time
-              readOnly: true
-            links:
-              type: object
-              readOnly: true
-              description: Related resource links.
-              properties:
-                latestVersion:
-                  type: string
-                  format: uri-reference
-                  description: Link to the related DocumentVersion resource.
-    DocumentWritable:
-      type: object
-      required:
-        - documentTypeId
-        - title
-      properties:
-        documentTypeId:
-          type: string
-          description: What kind of document this is.
-        title:
-          type: string
-          description: A human-readable name for the document.
-        documentDate:
-          type:
-            - string
-            - "null"
-          format: date
-          description: The date the document itself bears, which is not the date it arrived.
   securitySchemes:
     callerId:
       $ref: ../../packages/@codeforamerica/blueprint-core/components/security-schemes.yaml#/callerId

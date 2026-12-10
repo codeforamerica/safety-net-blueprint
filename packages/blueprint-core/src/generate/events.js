@@ -37,6 +37,7 @@ import { eventType } from '../event-names.js';
 import { readStateMachines } from '../contract-readers.js';
 import { extractDomain, extractCapability, extractApi } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
+import { relativeFile } from '../ref-lookup.js';
 
 const BASE_EVENTS = 'https://blueprint.codeforamerica.org/base/schemas/events.yaml';
 
@@ -229,16 +230,6 @@ function eventsOf(api, machines) {
 /** The event types the machines react to, each once, in the order first declared. */
 function receivedBy(machines) {
   return [...new Set(machines.flatMap((entry) => (entry.machine.on ?? []).map((reaction) => reaction.type).filter(Boolean)))];
-}
-
-/** `a/b/c.yaml` → `a/d/e.yaml` as a relative reference: `../d/e.yaml`. */
-function relativeFile(from, to) {
-  const fromDir = from.split('/').slice(0, -1);
-  const target = to.split('/');
-  let shared = 0;
-  while (shared < fromDir.length && shared < target.length - 1 && fromDir[shared] === target[shared]) shared++;
-  const up = fromDir.slice(shared).map(() => '..');
-  return [...(up.length ? up : ['.']), ...target.slice(shared)].join('/');
 }
 
 /**

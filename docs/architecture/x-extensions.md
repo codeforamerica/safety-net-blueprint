@@ -374,7 +374,7 @@ get:
 | `fields` | FK only | Subset of fields to include when `style: expand`. Supports dot notation. Must be non-empty when specified. |
 | `id` | Generated operations only | Identifier of the artifact within its domain contract. For `state-machine-action`: the action `id`. For `ruleset`: the ruleset name. For `composition`: the composition name. |
 
-`links-only` style adds a `links` navigation object alongside the FK field without expanding it. `expand` style adds the related resource's schema beside the FK field, named without its `Id` suffix, so whatever reads the record, a state machine step among them, finds the id under the same name whatever the style. Omitting `style` leaves the field untouched — `x-relationship` is purely a metadata annotation in that case, used by tooling (field inventory, diagram generation) but not by the resolver.
+`links-only` style adds a `links` navigation object alongside the FK field without expanding it. `expand` style adds the related resource's schema beside the FK field, named without its `Id` suffix, as a `$ref` to the schema where it's declared (another document's by the relative path to it), so whatever reads the record, a state machine step among them, finds the id under the same name whatever the style. Omitting `style` leaves the field untouched — `x-relationship` is purely a metadata annotation in that case, used by tooling (field inventory, diagram generation) but not by the resolver.
 
 ---
 

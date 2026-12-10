@@ -366,17 +366,24 @@ Task:
           format: uri
 ```
 
-**expand** replaces the FK field with the related object, resolved at build time. The field is renamed (dropping the `Id` suffix) and the response shape is static — no query parameters needed.
+**expand** adds the related object beside the FK field, resolved at build time. The new field is named for the FK without its `Id` suffix, the FK stays, and the response shape is static — no query parameters needed.
 
-Without `fields` — the full related schema is included and example data is recursively expanded. If the related schema has its own `x-relationship` annotations, those FK fields are also expanded (in both schema and example data). Unannotated FK fields on the related schema remain as plain IDs.
+Without `fields` — the field is a `$ref` to the related schema where it's declared, and example data is recursively expanded. A schema in another document, such as another domain's, is referred to by the relative path to that document, not copied into this one. If the related schema has its own `x-relationship` annotations, those FK fields are also expanded (in both schema and example data). Unannotated FK fields on the related schema remain as plain IDs.
 
 ```yaml
 # x-relationship: { resource: User, style: expand }
 # Schema result:
 Task:
   properties:
+    assignedToId:
+      type: string
+      format: uuid
     assignedTo:
       $ref: '#/components/schemas/User'
+
+# With User in identity's document instead, x-relationship: { resource: User, domain: identity, style: expand }:
+#   assignedTo:
+#     $ref: '../identity/identity-openapi.yaml#/components/schemas/User'
 
 # Example data result (assuming User.teamId has x-relationship: { resource: Team, style: expand }):
 # TaskExample1.assignedTo:
