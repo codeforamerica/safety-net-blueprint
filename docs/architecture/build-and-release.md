@@ -7,8 +7,8 @@ The build pipeline transforms base OpenAPI specifications and state-specific ove
 ## Overview
 
 ```
-contract set (--spec)                  overlay directory (--overlay)
-  blueprint.yaml   ← its URL prefix      modifications.yaml
+contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
+  blueprint.yaml   ← sources, URL prefix modifications.yaml
   package.json     ← packages it uses    config.yaml  ← x-casing, x-relationship, etc.
   domains/*/                             (any structure)
     *-openapi.yaml                       │
@@ -99,11 +99,11 @@ Filename patterns are only used in two places where no parsed spec is available:
 
 A contract set's files aren't only its own. The build starts with `discover`, which finds:
 
-- **The set's own files**, in the folders its `blueprint.yaml` lists as `sources` (the whole folder when it has none).
+- **The set's own files.** A set that uses contract packages is given as its `blueprint.yaml` (`--spec=path/to/blueprint.yaml`), and its files are those in the folders it lists as `sources` (the whole folder when it has none). A set given as a folder is that folder's files, and uses no packages, even when the folder is inside one.
 - **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `config.yaml` lists that capability in `x-capabilities`.
-- **Each contract package the set uses.** A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in its `package.json`, and a package that depends on another brings that one too.
+- **Each contract package the set uses,** when it's given as its `blueprint.yaml`. A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in the `package.json` beside its `blueprint.yaml`, and a package that depends on another brings that one too.
 
-Each file is known by a URL: its package's prefix (`url` in its `blueprint.yaml`) followed by its path within its source folder. The framework's prefix is `https://blueprint.codeforamerica.org/base/`. A contract names a file in another package by that URL, so it doesn't depend on where the package is installed:
+Each file is known by a URL: its package's prefix (`url` in its `blueprint.yaml`) followed by its path within its source folder. The framework's prefix is `https://blueprint.codeforamerica.org/base/`. A package others use must give a prefix; a set nobody refers to can leave it out, and its files have no URL. A contract names a file in another package by that URL, so it doesn't depend on where the package is installed. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
 
 ```yaml
 # In source spec (intake-openapi.yaml)

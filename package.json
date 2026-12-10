@@ -25,7 +25,7 @@
     "validate": "node packages/blueprint-cli/scripts/validate.js --spec=$npm_package_config_release",
     "api:new": "node packages/blueprint-cli/scripts/scaffold-api.js",
     "api:update": "node packages/blueprint-cli/scripts/add-api-resource.js",
-    "build": "node packages/blueprint-cli/scripts/build.js --spec=packages/safety-net-contracts/src --overlay=packages/safety-net-contracts/src/overlays --out=$npm_package_config_build",
+    "build": "node packages/blueprint-cli/scripts/build.js --spec=packages/safety-net-contracts/blueprint.yaml --overlay=packages/safety-net-contracts/src/overlays --out=$npm_package_config_build",
     "release:local": "node packages/blueprint-cli/scripts/release.js --spec=$npm_package_config_build --out=$npm_package_config_release --env-variables=packages/safety-net-contracts/environments/dev-localhost.env",
     "clients:typescript": "node packages/blueprint-cli/scripts/generate-ts-clients.js --spec=$npm_package_config_release --out=$npm_package_config_clients",
     "postman:generate": "node packages/blueprint-cli/scripts/generate-postman-collection.js --spec=$npm_package_config_release --out=$npm_package_config_postman",

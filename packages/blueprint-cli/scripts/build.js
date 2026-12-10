@@ -19,7 +19,8 @@
  *   blueprint-build --spec=./my-spec.yaml --overlay=./my-overlay.yaml --out=./build
  *
  * Flags:
- *   --spec       Path to base spec file or directory (required)
+ *   --spec       A spec file, a contract set's directory, or the blueprint.yaml of
+ *                a set that uses contract packages (required)
  *   --overlay    Path to overlay file or directory (optional; omit to copy base specs unchanged)
  *   --out        Output directory for built specs (required)
  */
@@ -102,7 +103,9 @@ Usage:
   blueprint-build --spec=<path> --out=<dir> [<flags>]
 
 Flags:
-  --spec=<path>      The contracts: a spec file or directory (required)
+  --spec=<path>      The contracts: a spec file, a directory, or the
+                     blueprint.yaml of a set that uses contract packages,
+                     which brings those packages along (required)
   --overlay=<path>   Path to overlay file or directory (optional; repeatable,
                      applied in the order given)
   --out=<dir>        Where to write the build (required)
@@ -135,7 +138,8 @@ covers only what was chosen.
 Examples:
   blueprint-build --spec=./src --overlay=./overlays --out=./build
   blueprint-build --spec=eligibility-openapi.yaml --overlay=my-overlay.yaml --out=./build
-  blueprint-build --spec=<package>/src --overlay=<package>/src/overlays --overlay=./overlays --out=./build
+  blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
+  blueprint-build --spec=<package>/blueprint.yaml --overlay=<package>/src/overlays --overlay=./overlays --out=./build
   blueprint-build --spec=./src --overlay=./overlays --bundle --out=./bundled
   blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
 `);
@@ -320,7 +324,8 @@ async function main() {
     process.exit(1);
   }
 
-  const specIsFile = statSync(specPath).isFile();
+  // A blueprint.yaml is a set that uses packages, not a single spec.
+  const specIsFile = statSync(specPath).isFile() && basename(specPath) !== 'blueprint.yaml';
 
   // Clean and recreate output directory (skip when resolving in place)
   if (resolve(specPath) !== resolve(outDir)) {
@@ -337,9 +342,9 @@ async function main() {
   // them but are not built — discover reports every file and leaving them
   // out is the caller's decision, not core's.
 
-  // discover brings along what the contracts point at: the framework, and the
-  // contract packages the set's blueprint.yaml says it uses. For a single
-  // file, that's the framework and the file.
+  // discover brings along what the contracts point at: the framework, and,
+  // when --spec is the set's blueprint.yaml, the contract packages it uses.
+  // For a single file, that's the framework and the file.
   let docs;
   if (specIsFile) {
     docs = discover(dirname(specPath))

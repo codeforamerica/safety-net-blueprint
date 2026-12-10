@@ -38,7 +38,7 @@ const { ok, report } = validate(released.docs);
 
 | Function | Description |
 |----------|-------------|
-| `discover(dir, type?)` | Find contract files on disk, each with its type, domain and URL. Optionally filtered to one type. For a folder that isn't built, that's its own files, the framework's, and those of the contract packages its `blueprint.yaml` and `package.json` say it uses; for a build (a folder with `.blueprint/manifest.yaml`), only the build's files |
+| `discover(path, type?)` | Find contract files on disk, each with its type, domain and URL. Optionally filtered to one type. For a set's `blueprint.yaml`, that's the files in its `sources`, the framework's, and those of the contract packages its `package.json` says it uses; for any other folder that isn't built, its own files and the framework's; for a build (a folder with `.blueprint/manifest.yaml`), only the build's files |
 | `load(file)` | Parse what `discover` returned into a `Doc` |
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
 | `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `sla-types`, `metrics`, `config`, `registries`, `examples` |

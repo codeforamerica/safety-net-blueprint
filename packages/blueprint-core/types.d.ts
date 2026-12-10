@@ -359,9 +359,10 @@ export interface ValidationResult {
 /**
  * Find contract files, optionally of one type.
  *
- * The only function that reads a directory.
+ * The only function that reads a directory. `path` is a folder, or a set's
+ * `blueprint.yaml`, which brings the contract packages the set uses.
  */
-export function discover(dir: string, type?: ContractType): DiscoveredFile[];
+export function discover(path: string, type?: ContractType): DiscoveredFile[];
 
 /**
  * Read one contract file.

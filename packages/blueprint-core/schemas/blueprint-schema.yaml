@@ -7,11 +7,12 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml"
 title: Blueprint package
 description: >
-  Marks a package as holding contracts. discover finds a set's contract
-  packages by looking for this file at the root of each of its dependencies.
+  Marks a package as holding contracts, or a contract set as using contract
+  packages. discover finds a set's contract packages by looking for this file
+  at the root of each of its dependencies. A set that uses packages is built
+  from this file (`--spec=path/to/blueprint.yaml`); given its folder instead,
+  it's read as a set using no packages.
 type: object
-required:
-  - url
 additionalProperties: false
 
 properties:
@@ -51,6 +52,8 @@ properties:
       these URLs in a $ref. A URL is an identifier, not an address: nothing is
       fetched from it, and the file is read from the installed package.
       Use a domain the package's owner controls, and end the prefix with "/".
+      Required for a package other sets use; a set nobody refers to can leave
+      it out, and its files have no URL.
       No two packages in a contract set may share a prefix, or have one inside
       another's (`.../x/` and `.../x/y/`), since a URL could then mean a file
       in either.

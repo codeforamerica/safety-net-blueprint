@@ -71,12 +71,17 @@ describe('readPackage', () => {
     assert.throws(() => readPackage(dir), /sources lists \.\.\/elsewhere, which is outside the package/);
   });
 
-  for (const url of ['example.org/p/', 'https://example.org/p', '/p/', undefined]) {
+  for (const url of ['example.org/p/', 'https://example.org/p', '/p/']) {
     test(`a URL of ${JSON.stringify(url)} is refused`, () => {
       const dir = writePackage(join(root, 'p'), { name: 'p', blueprint: { sources: ['contracts'], url } });
-      assert.throws(() => readPackage(dir), /blueprint\.yaml doesn't match blueprint-schema\.yaml: (url must match pattern|\(top level\) must have required property 'url')/);
+      assert.throws(() => readPackage(dir), /blueprint\.yaml doesn't match blueprint-schema\.yaml: url must match pattern/);
     });
   }
+
+  test('a set nobody refers to may give no URL', () => {
+    const dir = writePackage(join(root, 'p'), { name: 'p', blueprint: { sources: ['contracts'] } });
+    assert.equal(readPackage(dir).url, null);
+  });
 });
 
 describe('findPackages', () => {
@@ -247,6 +252,13 @@ describe('packageFiles', () => {
     );
   });
 
+  test('a package the set uses must give a URL, which its files are referred to by', () => {
+    assert.throws(
+      () => packageFiles(null, [pkg('a', join(root, 'a'), ['.'], null)]),
+      /a is a contract package the set uses, and its blueprint\.yaml gives no url/,
+    );
+  });
+
   test('two installed copies of one package are refused, naming both', () => {
     assert.throws(
       () => packageFiles(null, [pkg('a', join(root, 'one/a'), ['.'], 'https://example.org/a/'), pkg('a', join(root, 'two/a'), ['.'], 'https://example.org/a/')]),
@@ -255,18 +267,19 @@ describe('packageFiles', () => {
   });
 });
 
-describe('discover gives each file the URL of the package it is in', () => {
+describe("discover reads a package through its blueprint.yaml, and a folder as a set using no packages", () => {
   /** A contract file at `path`, inside `dir`. */
   const contract = (dir, path) => {
     mkdirSync(join(dir, path, '..'), { recursive: true });
     writeFileSync(join(dir, path), 'openapi: 3.1.0\ninfo: {title: Permits, version: 1.0.0}\npaths: {}\n');
   };
-  const urls = (dir) => Object.fromEntries(withoutFramework(discover(dir)).map((f) => [f.relativePath, f.url]));
+  const urls = (path) => Object.fromEntries(withoutFramework(discover(path)).map((f) => [f.relativePath, f.url]));
 
-  test('an installed package', () => {
-    const dir = writePackage(join(root, 'node_modules/@x/permits'), { name: '@x/permits', blueprint: blueprint('permits') });
+  test("from its blueprint.yaml, each file in its sources, at its path and URL within its source folder", () => {
+    const dir = writePackage(join(root, 'permits'), { name: 'permits', blueprint: blueprint('permits') });
     contract(dir, 'contracts/permits-openapi.yaml');
-    assert.deepEqual(urls(join(dir, 'contracts')), { 'permits-openapi.yaml': 'https://example.org/permits/permits-openapi.yaml' });
+    contract(dir, 'tests/fixture-openapi.yaml');
+    assert.deepEqual(urls(join(dir, 'blueprint.yaml')), { 'permits-openapi.yaml': 'https://example.org/permits/permits-openapi.yaml' });
   });
 
   test('a workspace package reached through its link in node_modules', () => {
@@ -274,37 +287,27 @@ describe('discover gives each file the URL of the package it is in', () => {
     contract(dir, 'contracts/permits-openapi.yaml');
     mkdirSync(join(root, 'node_modules'));
     symlinkSync(dir, join(root, 'node_modules/permits'));
-    assert.deepEqual(urls(join(root, 'node_modules/permits/contracts')), { 'permits-openapi.yaml': 'https://example.org/permits/permits-openapi.yaml' });
+    assert.deepEqual(urls(join(root, 'node_modules/permits/blueprint.yaml')), { 'permits-openapi.yaml': 'https://example.org/permits/permits-openapi.yaml' });
   });
 
-  test('a folder with no package.json of its own belongs to the package above it', () => {
-    const dir = writePackage(join(root, 'harness'), { name: 'harness' });
+  test('a set that gives no URL has files without one', () => {
+    const dir = writePackage(join(root, 'permits'), { name: 'permits', blueprint: { sources: ['contracts'] } });
+    contract(dir, 'contracts/permits-openapi.yaml');
+    assert.deepEqual(urls(join(dir, 'blueprint.yaml')), { 'permits-openapi.yaml': null });
+  });
+
+  test('two of its files at the same path, from two source folders, are refused, naming both', () => {
+    const dir = writePackage(join(root, 'permits'), { name: 'permits', blueprint: { sources: ['contracts', 'overlays'], url: 'https://example.org/permits/' } });
+    contract(dir, 'contracts/permits-openapi.yaml');
+    contract(dir, 'overlays/permits-openapi.yaml');
+    assert.throws(() => discover(join(dir, 'blueprint.yaml')), /permits has two files at https:\/\/example\.org\/permits\/permits-openapi\.yaml/);
+  });
+
+  test("a folder inside a package, its source folder or its root, is read as a set using no packages: no URLs", () => {
+    const dir = writePackage(join(root, 'permits'), { name: 'permits', blueprint: blueprint('permits') });
     contract(dir, 'contracts/permits-openapi.yaml');
     assert.deepEqual(urls(join(dir, 'contracts')), { 'permits-openapi.yaml': null });
-  });
-
-  test("from the package's root, files outside its sources have no URL, and blueprint.yaml isn't a contract", () => {
-    const dir = writePackage(join(root, 'permits'), { name: 'permits', blueprint: blueprint('permits') });
-    contract(dir, 'contracts/permits-openapi.yaml');
-    contract(dir, 'tests/fixture-openapi.yaml');
-    assert.deepEqual(urls(dir), {
-      'contracts/permits-openapi.yaml': 'https://example.org/permits/permits-openapi.yaml',
-      'tests/fixture-openapi.yaml': null,
-    });
-  });
-
-  test("an installed package without blueprint.yaml doesn't take the URLs of the project it's in", () => {
-    const project = writePackage(join(root, 'project'), { name: 'project', blueprint: { url: 'https://example.org/project/' } });
-    const dir = writePackage(join(project, 'node_modules/plain'), { name: 'plain' });
-    contract(dir, 'permits-openapi.yaml');
-    assert.deepEqual(urls(dir), { 'permits-openapi.yaml': null });
-  });
-
-  test('a package.json partway up ends the search there, as it does for Node', () => {
-    const dir = writePackage(join(root, 'permits'), { name: 'permits', blueprint: blueprint('permits') });
-    writePackage(join(dir, 'contracts/esm'), { type: 'module' });
-    contract(dir, 'contracts/esm/permits-openapi.yaml');
-    assert.deepEqual(urls(join(dir, 'contracts/esm')), { 'permits-openapi.yaml': null });
+    assert.deepEqual(urls(dir), { 'contracts/permits-openapi.yaml': null });
   });
 
   test('a folder in no package has no URLs', () => {
@@ -319,9 +322,9 @@ describe('discover brings along the contract packages a set uses', () => {
     writeFileSync(join(dir, path), `openapi: 3.1.0\ninfo: {title: ${title}, version: 1.0.0}\npaths: {}\n`);
   };
   /** A set using @x/documents, which uses @x/addresses. */
-  function intake() {
+  function intake(own = { sources: ['contracts'], url: 'https://example.org/intake/' }) {
     const set = writePackage(join(root, 'intake'), {
-      name: 'intake', dependencies: { '@x/documents': '1.0.0' }, blueprint: { sources: ['contracts'], url: 'https://example.org/intake/' },
+      name: 'intake', dependencies: { '@x/documents': '1.0.0' }, blueprint: own,
     });
     contract(set, 'contracts/domains/intake/intake-openapi.yaml');
     const documents = writePackage(join(set, 'node_modules/@x/documents'), {
@@ -336,10 +339,19 @@ describe('discover brings along the contract packages a set uses', () => {
   }
   const listing = (files) => Object.fromEntries(withoutFramework(files).map((f) => [f.relativePath, f.url]));
 
-  test("from the set's source folder: its own files, then each package's under packages/<name>/", () => {
+  test("from the set's blueprint.yaml: its own files, then each package's under packages/<name>/", () => {
     const set = intake();
-    assert.deepEqual(listing(discover(join(set, 'contracts'))), {
+    assert.deepEqual(listing(discover(join(set, 'blueprint.yaml'))), {
       'domains/intake/intake-openapi.yaml': 'https://example.org/intake/domains/intake/intake-openapi.yaml',
+      'packages/@x/addresses/schemas/address-openapi.yaml': 'https://example.org/addresses/schemas/address-openapi.yaml',
+      'packages/@x/documents/documents-openapi.yaml': 'https://example.org/documents/documents-openapi.yaml',
+    });
+  });
+
+  test('a set that gives no URL of its own still uses packages', () => {
+    const set = intake({ sources: ['contracts'] });
+    assert.deepEqual(listing(discover(join(set, 'blueprint.yaml'))), {
+      'domains/intake/intake-openapi.yaml': null,
       'packages/@x/addresses/schemas/address-openapi.yaml': 'https://example.org/addresses/schemas/address-openapi.yaml',
       'packages/@x/documents/documents-openapi.yaml': 'https://example.org/documents/documents-openapi.yaml',
     });
@@ -348,18 +360,11 @@ describe('discover brings along the contract packages a set uses', () => {
   test("a type filter covers the packages' files too", () => {
     const set = intake();
     writeFileSync(join(set, 'node_modules/@x/documents/contracts/documents-rules.yaml'), 'rules: {}\n');
-    assert.deepEqual(withoutFramework(discover(join(set, 'contracts'), 'openapi')).length, 3);
+    assert.deepEqual(withoutFramework(discover(join(set, 'blueprint.yaml'), 'openapi')).length, 3);
   });
 
-  test("a folder that isn't a source of its package brings no packages", () => {
+  test('a folder brings no packages, even its source folder', () => {
     const set = intake();
-    contract(set, 'drafts/intake-openapi.yaml');
-    assert.deepEqual(listing(discover(join(set, 'drafts'))), { 'intake-openapi.yaml': null });
-  });
-
-  test('a set with no blueprint.yaml brings no packages', () => {
-    const set = intake();
-    rmSync(join(set, 'blueprint.yaml'));
     assert.deepEqual(listing(discover(join(set, 'contracts'))), { 'domains/intake/intake-openapi.yaml': null });
   });
 });

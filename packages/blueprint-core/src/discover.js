@@ -6,13 +6,13 @@
  */
 
 import { readdirSync, existsSync, realpathSync } from 'fs';
-import { join, relative } from 'path';
+import { basename, dirname, join, relative } from 'path';
 import { detectType, isDeprecated, extractDomain } from './contract-types.js';
 import { readYaml } from './load.js';
 import { MANIFEST_PATH, packageFolder, urlFrom } from './manifest.js';
 import { findPackages } from './packages.js';
 import { baseContractsDir } from './paths.js';
-import { PACKAGE_FILE, packageOf, urlIn } from './read-package.js';
+import { PACKAGE_FILE, packageOf, readPackage, urlIn } from './read-package.js';
 
 /**
  * Walk a directory tree for contract files, reporting each file's type.
@@ -33,49 +33,62 @@ import { PACKAGE_FILE, packageOf, urlIn } from './read-package.js';
  *
  * `domain` is what the file declares, and null where it declares none.
  *
- * `url` is what other contracts call the file in a $ref: the URL prefix in the
- * `blueprint.yaml` of the package `dir` is in, followed by the file's path
- * within the package's source folder holding it (read-package.js). Null when
- * that package has no `blueprint.yaml`, or the file is in none of its sources.
- * A package's own `blueprint.yaml` isn't a contract, and is skipped.
+ * `url` is what other contracts call the file in a $ref: the URL prefix in a
+ * package's `blueprint.yaml`, followed by the file's path within the source
+ * folder holding it. Null for a file in no package, or in a set whose
+ * `blueprint.yaml` gives no prefix.
  *
- * A folder is either built or not. A build has a manifest
- * (`.blueprint/manifest.yaml`, manifest.js), and is only its own files, each
- * given back its URL from the manifest. A folder without one is contracts as
- * someone wrote them, which point at the framework and at the packages they
- * use, so those come along: the framework's files, from the blueprint-core
- * that's running, and, when `dir` is one of its package's source folders, the
- * files of the contract packages the set uses (packages.js). Each sits at
- * `packages/<package name>/` followed by its path within its source folder,
- * such as `packages/@x/permits/schemas/fees.yaml`. The framework's own folder
- * doesn't bring the framework along again.
+ * What `path` names decides what's read:
  *
- * @param {string} dir - Absolute path to the directory to walk
+ * - A `blueprint.yaml`: a contract package, or a set that uses packages. Its
+ *   files are those in the folders its `sources` lists, each at its path
+ *   within its source folder, followed by the framework's files and the files
+ *   of the contract packages it uses (packages.js), each at
+ *   `packages/<package name>/` and its path within its source folder, such as
+ *   `packages/@x/permits/schemas/fees.yaml`.
+ * - A built folder, one with a manifest (`.blueprint/manifest.yaml`,
+ *   manifest.js): only its own files, each given back its URL from the
+ *   manifest.
+ * - Any other folder: a contract set as someone wrote it, using no packages.
+ *   Its files come with the framework's, from the blueprint-core that's
+ *   running, and have no URL, even when the folder is inside a package: a
+ *   package is read through its `blueprint.yaml`. A $ref to a package's URL
+ *   from such a set is reported by validation. The framework's own folder
+ *   doesn't bring the framework along again.
+ *
+ * @param {string} path - Absolute path to a folder, or to a `blueprint.yaml`
  * @param {string} [type] - Optional contract type to filter by (e.g. 'rules')
  * @returns {{ path: string, relativePath: string, url: string|null, type: string, domain: string|null }[]}
  *   Always this shape, filtered or not
  * @throws {Error} When a folder looks built, holding the framework's files,
  *   but has no manifest; or when the set's packages can't be told apart: two installed
  *   copies of one package, two packages whose URL prefixes are the same or one
- *   inside another, or two files in a package at the same URL
+ *   inside another, or two files in a package at the same path
  */
-export function discover(dir, type) {
-  if (!existsSync(dir)) return [];
+export function discover(path, type) {
+  if (!existsSync(path)) return [];
+  const core = framework();
 
+  if (basename(path) === PACKAGE_FILE) {
+    const pkg = readPackage(realpathSync(dirname(path)));
+    const used = findPackages(pkg.dir).filter((other) => other.dir !== core.dir);
+    const own = sourceFiles(pkg).map((file) => ({ ...file, url: pkg.url ? pkg.url + file.relativePath : null }));
+    return describe([...own, ...packageFiles(pkg, pkg.dir === core.dir ? used : [core, ...used])], type);
+  }
+
+  const dir = path;
   const manifestPath = join(dir, MANIFEST_PATH);
   if (existsSync(manifestPath)) {
     const manifest = readYaml(manifestPath);
     return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file.relativePath) })), type);
   }
 
-  // Files are matched to the package's sources by real path, as the package's
-  // folder is.
+  // The framework's own folder, whose files keep their URLs. Matched by real
+  // path, as the package's folder is.
   const realDir = realpathSync(dir);
-  const pkg = packageOf(realDir);
-  const own = walk(dir).map((file) => ({ ...file, url: pkg ? urlIn(pkg, join(realDir, file.relativePath)) : null }));
-
-  const core = framework();
-  if (core.sources.some((source) => realDir === source || realDir.startsWith(`${source}/`))) return describe(own, type);
+  if (core.sources.some((source) => realDir === source || realDir.startsWith(`${source}/`))) {
+    return describe(walk(dir).map((file) => ({ ...file, url: urlIn(core, join(realDir, file.relativePath)) })), type);
+  }
   if (existsSync(join(dir, packageFolder(core.name))) || existsSync(join(dir, 'base/components/responses.yaml'))) {
     throw new Error(
       `${dir} holds the framework's files, as a build does, but has no ${MANIFEST_PATH}. ` +
@@ -83,9 +96,8 @@ export function discover(dir, type) {
     );
   }
 
-  const isSet = pkg?.sources.includes(realDir);
-  const used = (isSet ? findPackages(pkg.dir) : []).filter((other) => other.dir !== core.dir);
-  return describe([...own, ...packageFiles(isSet ? pkg : null, [core, ...used])], type);
+  const own = walk(dir).map((file) => ({ ...file, url: null }));
+  return describe([...own, ...packageFiles(null, [core])], type);
 }
 
 /** blueprint-core's own package: the framework's contracts, read once. */
@@ -115,7 +127,8 @@ function describe(files, type) {
  *   URL prefix mustn't overlap theirs either
  * @param {{ name: string, dir: string, sources: string[], url: string }[]} packages - From findPackages
  * @returns {{ path: string, relativePath: string, type: string, content: *, url: string }[]}
- * @throws {Error} When two copies of one package are installed; when one
+ * @throws {Error} When two copies of one package are installed; when a
+ *   package gives no URL prefix; when one
  *   package's prefix is the same as another's, or contains it, so a URL could
  *   mean a file in either; or when two files in one package come out at the
  *   same URL, from two source folders
@@ -129,9 +142,15 @@ export function packageFiles(set, packages) {
           'packages it uses as peerDependencies, so that the set installs one copy.',
       );
     }
+    if (!a.url) {
+      throw new Error(
+        `${a.name} is a contract package the set uses, and its blueprint.yaml gives no url. Its files are ` +
+          'referred to by that URL prefix; add one.',
+      );
+    }
   }
 
-  const all = set ? [set, ...packages] : packages;
+  const all = set?.url ? [set, ...packages] : packages;
   for (const a of all) {
     for (const b of all) {
       if (a !== b && b.url.startsWith(a.url) && (a.url !== b.url || a.name < b.name)) {
@@ -144,20 +163,33 @@ export function packageFiles(set, packages) {
     }
   }
 
+  return packages.flatMap((pkg) => sourceFiles(pkg).map((file) => ({
+    ...file,
+    relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`,
+    url: pkg.url + file.relativePath,
+  })));
+}
+
+/**
+ * A package's files, from each of its source folders, each with its path
+ * within the folder holding it.
+ *
+ * @throws {Error} When two files come out at the same path, from two source
+ *   folders, so they'd have the same URL
+ */
+function sourceFiles(pkg) {
   const files = [];
   const taken = new Map();
-  for (const pkg of packages) {
-    for (const source of pkg.sources) {
-      for (const file of walk(source)) {
-        const url = pkg.url + file.relativePath;
-        const other = taken.get(url);
-        if (other === file.path) continue; // one source folder inside another
-        if (other) {
-          throw new Error(`${pkg.name} has two files at ${url}: ${other} and ${file.path}. Rename one.`);
-        }
-        taken.set(url, file.path);
-        files.push({ ...file, relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`, url });
+  for (const source of pkg.sources) {
+    for (const file of walk(source)) {
+      const other = taken.get(file.relativePath);
+      if (other === file.path) continue; // one source folder inside another
+      if (other) {
+        const at = pkg.url ? pkg.url + file.relativePath : file.relativePath;
+        throw new Error(`${pkg.name ?? pkg.dir} has two files at ${at}: ${other} and ${file.path}. Rename one.`);
       }
+      taken.set(file.relativePath, file.path);
+      files.push(file);
     }
   }
   return files;

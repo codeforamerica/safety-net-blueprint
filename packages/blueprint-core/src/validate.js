@@ -28,7 +28,7 @@ import { jsonLogicExpressions } from './validator/json-logic-validator.js';
 import { validateAnnotations } from './validator/annotation-validator.js';
 import { validateSchemas } from './validator/json-schema-validator.js';
 import { stemOf, isDeprecated, isReservedResource, requiresDomain, definedDomains, CONTRACT_TYPES } from './contract-types.js';
-import { indexByRelativePath, followRef, isRemoteRef } from './ref-lookup.js';
+import { indexByRelativePath, followRef, isRemoteRef, pointerInto, splitRef } from './ref-lookup.js';
 import {
   buildSchemaIndex,
   buildCollectionIndex,
@@ -39,7 +39,7 @@ import {
   buildGraphIndex,
   buildRegistryEntryIndex,
 } from './indexes.js';
-import { resolverMap } from './paths.js';
+import { resolverMap, schemasDir } from './paths.js';
 import { governedResource } from './attachment.js';
 import { readConfigs, CONFIG_METADATA_KEYS } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
@@ -52,6 +52,9 @@ import { validateArazzo } from './validator/arazzo-validator.js';
 import { readOperations } from './operations.js';
 import { eventsAsyncapis } from './generate.js';
 import { unlistedCapabilityNames, withCapability } from './capabilities.js';
+import { readYaml } from './load.js';
+import { readdirSync } from 'fs';
+import { join } from 'path';
 
 /**
  * Contract types with no validator of their own.
@@ -107,6 +110,13 @@ export function validate(docs) {
     operations: readOperations(docs),
     definedDomains: definedDomains(docs),
     byRelativePath,
+    // A $ref to a URL names the file a package gives that URL, or a schema
+    // in the set or shipped with core by its $id, as JSON Schema resolves one.
+    byUrl: new Map([
+      ...shippedSchemas(),
+      ...docs.filter((doc) => typeof doc.content?.$id === 'string').map((doc) => [doc.content.$id, doc.content]),
+      ...docs.filter((doc) => doc.url).map((doc) => [doc.url, doc.content]),
+    ]),
     schemaIndex,
     collectionIndex,
     collectionProperties: buildCollectionPropertyIndex(collectionIndex, schemaIndex),
@@ -174,6 +184,17 @@ export function validate(docs) {
     results,
     report: formatReport(results),
   };
+}
+
+/** The JSON Schemas core ships, `schemas/`, by their $id. Read once. */
+let shipped;
+function shippedSchemas() {
+  shipped ??= readdirSync(schemasDir)
+    .filter((name) => name.endsWith('.yaml'))
+    .map((name) => readYaml(join(schemasDir, name)))
+    .filter((schema) => typeof schema?.$id === 'string')
+    .map((schema) => [schema.$id, schema]);
+  return shipped;
 }
 
 /**
@@ -262,30 +283,44 @@ function brokenFragmentRefs(doc) {
  * so. Fifty-six such refs sat in this repo's AsyncAPI documents unnoticed
  * because no pass ever followed a ref in an AsyncAPI file.
  *
- * Canonical `https://` refs are skipped: they resolve through the schema
- * registry against the directories core ships, not by path within the set.
+ * A `$ref` to an `https://` URL names the file a package gives that URL — the
+ * framework's, or one of the packages the set uses — or a schema with that
+ * `$id`. A URL no file has means a package isn't installed, or the set was
+ * given as a folder rather than its `blueprint.yaml`, so its packages weren't
+ * read.
  *
  * Overlays are exempt for the same reason as fragment refs — they reference
  * their target spec by design and are not self-contained.
  *
  * @param {import('../types.js').Doc} doc
  * @param {Map<string, *>} byRelativePath - The set
+ * @param {Map<string, *>} byUrl - The set's documents by their URL
  * @returns {{ rule: string, message: string, path: string }[]}
  */
-function brokenExternalRefs(doc, byRelativePath) {
+function brokenExternalRefs(doc, byRelativePath, byUrl) {
   if (doc.type === 'overlay') return [];
 
-  return [...doc.refs()]
-    .filter(([, ref]) => ref.external && ref.file && !isRemoteRef(ref.file))
-    .filter(([literal]) => followRef(literal, byRelativePath, doc.relativePath) === null)
-    .map(([literal, ref]) => ({
-      rule: 'unresolved-external-ref',
+  const errors = [];
+  for (const [literal, ref] of doc.refs()) {
+    if (!ref.external || !ref.file) continue;
+    const hash = literal.indexOf('#');
+    let missing;
+    if (isRemoteRef(ref.file)) {
+      const content = byUrl.get(ref.file);
+      if (content === undefined) {
+        missing = `$ref "${literal}" names no file in the contract set or the packages it uses.`;
+      } else if (pointerInto(content, splitRef(literal).pointer) === undefined) {
+        missing = `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(hash)}.`;
+      }
+    } else if (followRef(literal, byRelativePath, doc.relativePath) === null) {
       // The document may be there with nothing at the part after #.
-      message: followRef(ref.file, byRelativePath, doc.relativePath) === null
+      missing = followRef(ref.file, byRelativePath, doc.relativePath) === null
         ? `$ref "${literal}" names no document in the contract set. Check the path — it is resolved relative to this document's directory.`
-        : `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(literal.indexOf('#'))}.`,
-      path: ref.pointer || (doc.relativePath ?? doc.path),
-    }));
+        : `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(hash)}.`;
+    }
+    if (missing) errors.push({ rule: 'unresolved-external-ref', message: missing, path: ref.pointer || (doc.relativePath ?? doc.path) });
+  }
+  return errors;
 }
 
 /**
@@ -904,7 +939,7 @@ function validateDoc(doc, context) {
   errors.push(...idNotUrl(doc));
   errors.push(...undefinedDomain(doc, context.definedDomains));
   errors.push(...brokenFragmentRefs(doc));
-  errors.push(...brokenExternalRefs(doc, context.byRelativePath));
+  errors.push(...brokenExternalRefs(doc, context.byRelativePath, context.byUrl));
   errors.push(...unresolvedRelationshipResources(doc, context.schemaIndex));
   errors.push(...undeclaredRelationships(doc));
   errors.push(...removedNullable(doc));

@@ -25,9 +25,9 @@ export const PACKAGE_FILE = 'blueprint.yaml';
  * Read a package's `blueprint.yaml`.
  *
  * @param {string} packageDir - Absolute path to the package's folder
- * @returns {{ name: string, version: string, dir: string, sources: string[], url: string }|null}
+ * @returns {{ name: string, version: string, dir: string, sources: string[], url: string|null }|null}
  *   The package, with `sources` as absolute paths, or null when it has no
- *   `blueprint.yaml`
+ *   `blueprint.yaml`. `url` is null for a set that gives its files none.
  * @throws {Error} When the file doesn't match `schemas/blueprint-schema.yaml`,
  *   or lists a source folder outside the package
  */
@@ -54,7 +54,7 @@ export function readPackage(packageDir) {
     return absolute;
   });
 
-  return { name, version, dir: packageDir, sources, url: config.url };
+  return { name, version, dir: packageDir, sources, url: config.url ?? null };
 }
 
 /**

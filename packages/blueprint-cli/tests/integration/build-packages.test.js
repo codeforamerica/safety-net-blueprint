@@ -79,8 +79,9 @@ describe('blueprint-build with contract packages', () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  const build = (out, ...args) =>
-    spawnSync(process.execPath, [BUILD, `--spec=${join(set, 'contracts')}`, `--out=${out}`, ...args], { encoding: 'utf8' });
+  const buildFrom = (spec, out, ...args) =>
+    spawnSync(process.execPath, [BUILD, `--spec=${spec}`, `--out=${out}`, ...args], { encoding: 'utf8' });
+  const build = (out, ...args) => buildFrom(join(set, 'blueprint.yaml'), out, ...args);
   const read = (out, path) => yaml.load(readFileSync(join(out, path), 'utf8'));
   const urlsLeft = (out) =>
     readdirSync(out, { recursive: true })
@@ -114,5 +115,13 @@ describe('blueprint-build with contract packages', () => {
     const schema = read(out, 'intake-openapi.yaml').paths['/documents/{documentId}'].get.responses['200'].content['application/json'].schema;
     assert.deepEqual(schema.properties.mailedTo, { type: 'object', properties: { city: { type: 'string' } } });
     assert.deepEqual(urlsLeft(out), []);
+  });
+
+  test('given its folder instead, the set uses no packages, and its $ref to one fails, naming the URL', () => {
+    for (const spec of [join(set, 'contracts'), set]) {
+      const { status, stdout } = buildFrom(spec, join(dir, 'out-folder'));
+      assert.equal(status, 1, spec);
+      assert.match(stdout, /\$ref "https:\/\/example\.org\/documents\/schemas\/document\.yaml#\/Document" names no file in the contract set or the packages it uses\./);
+    }
   });
 });
