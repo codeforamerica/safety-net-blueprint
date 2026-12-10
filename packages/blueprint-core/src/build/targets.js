@@ -7,12 +7,14 @@
  *   files: / file:   explicit — a relative path, or a file's URL, matched
  *                    against the document's URL or its $id, so any package's
  *                    file is named without knowing where the build puts it
- *   target-api:      matches info.x-api-id
+ *   target-api:      matches info.x-api, the API declared within a domain
  *   target-version:  matches the -vN filename suffix (no suffix means 1)
  *
  * An action that resolves to no document, or to several without a
- * disambiguator, applies to nothing and says why. Silently patching an
- * arbitrary one of several matches would be worse than not patching at all.
+ * disambiguator, is an error saying why: patching an arbitrary one of several
+ * matches would be worse than not patching at all, and an action that stops
+ * applying, because a package added a document with the same path, must not
+ * pass with only a warning.
  */
 
 import { checkPathExists, formatPath, parsePath } from '../overlay/overlay-resolver.js';
@@ -23,10 +25,10 @@ const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
 /**
  * @param {object} action
  * @param {import('../../types.js').Doc[]} docs
- * @returns {{ targets: import('../../types.js').Doc[], warnings: string[] }}
+ * @returns {{ targets: import('../../types.js').Doc[], warnings: string[], errors: string[] }}
  */
 export function resolveActionTargets(action, docs) {
-  if (!action?.target) return { targets: [], warnings: [] };
+  if (!action?.target) return { targets: [], warnings: [], errors: [] };
 
   const description = action.description || action.target;
   const candidates = docsContaining(docs, checkTargetFor(action));
@@ -51,7 +53,9 @@ function checkTargetFor(action) {
   if (action.add === undefined) return action.target;
 
   const tokens = parsePath(action.target);
-  if (tokens.length <= 1) return action.target;
+  if (tokens.length === 0) return action.target;
+  // A top-level key's parent is the whole document, `$`.
+  if (tokens.length === 1) return '$';
 
   return formatPath(tokens.slice(0, -1));
 }
@@ -82,6 +86,7 @@ function matchExplicit(explicit, candidates, target, description) {
   const matched = new Map();
   const unmatched = [];
   const warnings = [];
+  const errors = [];
 
   for (const named of requested) {
     // The framework's files were at base/ in a set before they were a
@@ -99,10 +104,10 @@ function matchExplicit(explicit, candidates, target, description) {
   }
 
   if (unmatched.length) {
-    warnings.push(`Target ${target} does not exist in specified file(s): ${unmatched.join(', ')} (action: "${description}")`);
+    errors.push(`Target ${target} does not exist in specified file(s): ${unmatched.join(', ')} (action: "${description}")`);
   }
 
-  return { targets: [...matched.keys()], warnings };
+  return { targets: [...matched.keys()], warnings, errors };
 }
 
 /**
@@ -111,7 +116,7 @@ function matchExplicit(explicit, candidates, target, description) {
  * @param {object} action
  * @param {import('../../types.js').Doc[]} candidates
  * @param {string} description
- * @returns {{ targets: import('../../types.js').Doc[], warnings: string[] }}
+ * @returns {{ targets: import('../../types.js').Doc[], warnings: string[], errors: string[] }}
  */
 function matchByFilters(action, candidates, description) {
   const targetApi = action['target-api'];
@@ -119,19 +124,20 @@ function matchByFilters(action, candidates, description) {
 
   let filtered = candidates;
   if (targetApi) {
-    filtered = filtered.filter((doc) => doc.content?.info?.['x-api-id'] === targetApi);
+    filtered = filtered.filter((doc) => doc.content?.info?.['x-api'] === targetApi);
   }
   if (targetVersion !== undefined && targetVersion !== null) {
     const wanted = parseInt(targetVersion, 10);
     filtered = filtered.filter((doc) => versionOf(doc) === wanted);
   }
 
-  if (filtered.length === 1) return { targets: filtered, warnings: [] };
+  if (filtered.length === 1) return { targets: filtered, warnings: [], errors: [] };
 
   if (filtered.length === 0) {
     return {
       targets: [],
-      warnings: [
+      warnings: [],
+      errors: [
         candidates.length === 0
           ? `Target ${action.target} does not exist in any file (action: "${description}")`
           : `Target ${action.target} matched ${candidates.length} file(s) but none passed ` +
@@ -143,7 +149,8 @@ function matchByFilters(action, candidates, description) {
   const names = filtered.map((doc) => doc.relativePath ?? doc.path).join(', ');
   return {
     targets: [],
-    warnings: [
+    warnings: [],
+    errors: [
       `Target ${action.target} exists in multiple files (${names}). ` +
       `Use file, target-api, or target-version to disambiguate (action: "${description}")`,
     ],

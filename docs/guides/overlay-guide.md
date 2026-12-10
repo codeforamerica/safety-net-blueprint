@@ -525,7 +525,7 @@ See [Release](../architecture/build-and-release.md#7-release) and [API security 
 
 ### File Disambiguation
 
-When the same schema name appears in multiple files, use `file:` to specify which one. Without it, the resolver warns and skips ambiguous matches. `files:` is the same field and also takes a list.
+When the same schema name appears in multiple files, use `file:` to specify which one. Without it, an ambiguous match stops the build. `files:` is the same field and also takes a list.
 
 Name one of the set's own files by its path in the set, such as `components/common.yaml`. Name a file from the framework or a contract package by its URL, such as `https://blueprint.codeforamerica.org/base/components/security-schemes.yaml`: it matches the document with that URL or `$id`, wherever the build puts the file.
 
@@ -548,12 +548,14 @@ When multiple API versions exist (e.g., `applications.yaml` and `applications-v2
   target-version: 2
   description: Add field only to v2 spec
 
-- target: $.components.schemas.Application
-  target-api: applications
-  description: Target a specific API by its x-domain value
+- target: $.components.schemas.TranscriptionSession
+  target-api: transcription-sessions
+  description: Target the documents of an API declared within a domain
 ```
 
-`target-api` matches the spec's `info.x-api-id` value. `target-version` matches the filename version suffix (no suffix = 1, `-v2` = 2).
+`target-api` matches a document's `info.x-api`, the API it declares within its domain ([x-extensions](../architecture/x-extensions.md#x-api)). `target-version` matches the filename version suffix (no suffix = 1, `-v2` = 2).
+
+An action that matches no document, or several without `files`, `target-api` or `target-version` saying which, stops the build, listing every such action. It doesn't apply to nothing with a warning: an action that stops applying, because a package added a document with the same path, has to be noticed.
 
 ## Creating a New Overlay
 

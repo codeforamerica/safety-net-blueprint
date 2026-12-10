@@ -16,21 +16,27 @@ import { isAuthored } from '../contract-types.js';
  * @param {import('../../types.js').Doc[]} docs
  * @param {object[]} overlays - Overlay documents, applied in order
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
+ * @throws {Error} When an action applies to no document, or to several without saying which
  */
 export function applyOverlays(docs, overlays) {
   const warnings = [];
   const applied = [];
+  const errors = [];
 
   const resolved = overlays.reduce(
     (set, overlay) => {
       const result = applyOne(set, overlay);
       warnings.push(...result.warnings);
       applied.push(...result.applied);
+      errors.push(...result.errors);
       return result.docs;
     },
     docs
   );
 
+  // An action that applies to nothing, or can't tell which of several
+  // documents it means, stops the build, every one listed.
+  if (errors.length) throw new Error(`An overlay action applies to no document:\n  - ${errors.join('\n  - ')}`);
   return { docs: resolved, warnings, applied };
 }
 
@@ -44,16 +50,18 @@ export function applyOverlays(docs, overlays) {
 function applyOne(docs, overlay) {
   const warnings = [];
   const applied = [];
+  const errors = [];
 
   if (!Array.isArray(overlay?.actions)) {
-    return { docs, warnings, applied };
+    return { docs, warnings, applied, errors };
   }
 
   let current = docs;
 
   for (const action of overlay.actions) {
-    const { targets, warnings: targetWarnings } = resolveActionTargets(action, current);
+    const { targets, warnings: targetWarnings, errors: targetErrors } = resolveActionTargets(action, current);
     warnings.push(...targetWarnings);
+    errors.push(...targetErrors);
 
     if (targets.length === 0) continue;
 
@@ -74,7 +82,7 @@ function applyOne(docs, overlay) {
     });
   }
 
-  return { docs: current, warnings, applied };
+  return { docs: current, warnings, applied, errors };
 }
 
 /**

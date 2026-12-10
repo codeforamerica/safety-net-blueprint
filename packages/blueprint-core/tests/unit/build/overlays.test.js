@@ -65,14 +65,19 @@ describe('applyOverlays', () => {
     assert.equal(result.applied.length, 2);
   });
 
-  test('an action targeting nothing applies nowhere and warns', () => {
+  test('an action targeting nothing stops the build', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml');
 
-    const result = applyOverlays([intake], [{ actions: [{ target: '$.webhooks', update: {} }] }]);
+    assert.throws(() => applyOverlays([intake], [{ actions: [{ target: '$.webhooks', update: {} }] }]),
+      /An overlay action applies to no document:\n  - Target \$\.webhooks does not exist in any file/);
+  });
 
-    assert.equal(result.docs[0], intake);
-    assert.equal(result.warnings.length, 1);
-    assert.deepEqual(result.applied, []);
+  test('an add of a top-level key applies where the key is absent', () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml');
+
+    const result = applyOverlays([intake], [{ actions: [{ target: '$.webhooks', add: { ping: {} } }] }]);
+
+    assert.deepEqual(result.docs[0].content.webhooks, { ping: {} });
   });
 
   // ---------------------------------------------------------------------------

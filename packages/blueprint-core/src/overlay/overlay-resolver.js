@@ -522,8 +522,10 @@ export function applyOverlay(spec, overlay, options = {}) {
       continue;
     }
 
-    // Check if this file has the root schema (e.g., Person, transitions, slaTypes)
-    if (!rootExists(result, target)) {
+    // Check if this file has the root schema (e.g., Person, transitions, slaTypes).
+    // An add of a top-level key creates that root, so it needn't be there.
+    const createsRoot = add !== undefined && parsePath(target).length === 1;
+    if (!createsRoot && !rootExists(result, target)) {
       continue;
     }
 

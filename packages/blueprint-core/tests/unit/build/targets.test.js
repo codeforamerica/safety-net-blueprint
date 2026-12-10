@@ -13,17 +13,18 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveActionTargets } from '../../../src/build/targets.js';
+import { applyOverlays } from '../../../src/build/overlays.js';
 import { doc } from '../../helpers/docs.js';
 
 /**
  * @param {string} relativePath
  * @param {object} [options]
- * @param {string} [options.apiId] - info.x-api-id
+ * @param {string} [options.apiId] - info.x-api, the API it declares within its domain
  * @param {object} [options.paths] - paths object
  * @returns {import('../../../types.js').Doc}
  */
 const apiSpec = (relativePath, { apiId, paths = { '/items': { get: {} } } } = {}) => doc(
-  { openapi: '3.1.0', info: { title: 'Test', version: '1.0.0', ...(apiId ? { 'x-api-id': apiId } : {}) }, paths },
+  { openapi: '3.1.0', info: { title: 'Test', version: '1.0.0', ...(apiId ? { 'x-api': apiId } : {}) }, paths },
   { relativePath, type: 'openapi' }
 );
 
@@ -56,17 +57,17 @@ describe('resolveActionTargets — explicit files', () => {
     assert.deepEqual(targets, [schema]);
   });
 
-  test('warns when a named file does not contain the target', () => {
+  test('is an error when a named file does not contain the target', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml');
 
-    const { targets, warnings } = resolveActionTargets(
+    const { targets, errors } = resolveActionTargets(
       { target: '$.webhooks', file: 'domains/intake/intake-openapi.yaml', update: {} },
       [intake]
     );
 
     assert.deepEqual(targets, []);
-    assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /does not exist in specified file/);
+    assert.equal(errors.length, 1);
+    assert.match(errors[0], /does not exist in specified file/);
   });
 
   test('accepts a list of files', () => {
@@ -87,7 +88,7 @@ describe('resolveActionTargets — explicit files', () => {
 });
 
 describe('resolveActionTargets — target-api', () => {
-  test('matches the spec carrying that x-api-id', () => {
+  test('matches the spec declaring that x-api', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml', { apiId: 'intake' });
     const eligibility = apiSpec('domains/eligibility/eligibility-openapi.yaml', { apiId: 'eligibility' });
 
@@ -100,16 +101,16 @@ describe('resolveActionTargets — target-api', () => {
     assert.deepEqual(warnings, []);
   });
 
-  test('warns when no spec carries that x-api-id', () => {
+  test('is an error when no spec declares that x-api', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml', { apiId: 'intake' });
 
-    const { targets, warnings } = resolveActionTargets(
+    const { targets, errors } = resolveActionTargets(
       { target: '$.paths', 'target-api': 'nonexistent', update: {} },
       [intake]
     );
 
     assert.deepEqual(targets, []);
-    assert.match(warnings[0], /none passed target-api\/target-version filters/);
+    assert.match(errors[0], /none passed target-api\/target-version filters/);
   });
 });
 
@@ -149,25 +150,25 @@ describe('resolveActionTargets — ambiguity', () => {
     assert.deepEqual(warnings, []);
   });
 
-  test('several matches without a disambiguator applies to nothing and names them', () => {
+  test('several matches without a disambiguator is an error naming them', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml');
     const eligibility = apiSpec('domains/eligibility/eligibility-openapi.yaml');
 
-    const { targets, warnings } = resolveActionTargets({ target: '$.paths', update: {} }, [intake, eligibility]);
+    const { targets, errors } = resolveActionTargets({ target: '$.paths', update: {} }, [intake, eligibility]);
 
     assert.deepEqual(targets, []);
-    assert.match(warnings[0], /exists in multiple files/);
-    assert.match(warnings[0], /intake-openapi\.yaml/);
-    assert.match(warnings[0], /eligibility-openapi\.yaml/);
+    assert.match(errors[0], /exists in multiple files/);
+    assert.match(errors[0], /intake-openapi\.yaml/);
+    assert.match(errors[0], /eligibility-openapi\.yaml/);
   });
 
-  test('no match at all warns that the target exists nowhere', () => {
+  test('no match at all is an error saying the target exists nowhere', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml');
 
-    const { targets, warnings } = resolveActionTargets({ target: '$.webhooks', update: {} }, [intake]);
+    const { targets, errors } = resolveActionTargets({ target: '$.webhooks', update: {} }, [intake]);
 
     assert.deepEqual(targets, []);
-    assert.match(warnings[0], /does not exist in any file/);
+    assert.match(errors[0], /does not exist in any file/);
   });
 
   test('an action with no target resolves to nothing, silently', () => {
@@ -191,16 +192,16 @@ describe('resolveActionTargets — add actions', () => {
     assert.deepEqual(warnings, []);
   });
 
-  test('an add warns when the parent path is missing from the named file', () => {
+  test('an add is an error when the parent path is missing from the named file', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml');
 
-    const { targets, warnings } = resolveActionTargets(
+    const { targets, errors } = resolveActionTargets(
       { target: '$.webhooks.onItemApproved', add: {}, file: 'domains/intake/intake-openapi.yaml' },
       [intake]
     );
 
     assert.deepEqual(targets, []);
-    assert.match(warnings[0], /does not exist in specified file/);
+    assert.match(errors[0], /does not exist in specified file/);
   });
 
   test('`$`, the whole document, is in every document', () => {
@@ -234,5 +235,19 @@ describe('naming a file by its URL', () => {
     assert.deepEqual(targets, [schemes]);
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /base\/components\/security-schemes\.yaml names a framework file by its old path; name it by its URL, https:\/\/blueprint\.codeforamerica\.org\/base\/components\/security-schemes\.yaml/);
+  });
+});
+
+describe('applyOverlays — an action that applies to nothing', () => {
+  test('stops the build, listing every such action', () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml');
+    const eligibility = apiSpec('domains/eligibility/eligibility-openapi.yaml');
+    const overlay = { overlay: '1.0.0', actions: [
+      { target: '$.paths', update: {}, description: 'both have paths' },
+      { target: '$.webhooks', update: {}, description: 'none has webhooks' },
+    ] };
+    assert.throws(() => applyOverlays([intake, eligibility], [overlay]),
+      (error) => /An overlay action applies to no document/.test(error.message)
+        && /exists in multiple files/.test(error.message) && /does not exist in any file/.test(error.message));
   });
 });
