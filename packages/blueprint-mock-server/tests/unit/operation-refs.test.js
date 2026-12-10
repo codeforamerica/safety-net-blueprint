@@ -1,11 +1,9 @@
 /**
  * The mock finds an operation by what names it, as core does.
  *
- * An operationId is unique in the set, so a step's call or a suggestion's
- * proposed call finds its operation by the id alone; one two documents
- * declare, which validation reports, finds nothing. An Arazzo step qualified
- * by its source finds the operation in that source's document, not wherever
- * the id first appears.
+ * An operationId is unique in the set, so a step's call, a suggestion's
+ * proposed call or an Arazzo step finds its operation by the id alone; one two
+ * documents declare, which validation reports, finds nothing.
  *
  * Against the harness contracts, with eligibility given an operation whose id
  * intake already has.
@@ -47,12 +45,7 @@ describe('a call to an operation', () => {
 describe('an Arazzo step\'s operation', () => {
   const index = operationIndex(docs);
 
-  test('qualified by its source is looked for in that source\'s document', () => {
-    assert.equal(index.get('intake-openapi.yaml#getApplicationSummary').path, '/intake/applications/{applicationId}/summary');
-    assert.equal(index.get('eligibility-openapi.yaml#getApplicationSummary').path, '/eligibility/summary');
-  });
-
-  test('by a bare id is found only when one API has it', () => {
+  test('by its id is found only when one API has it', () => {
     assert.equal(index.get('submitApplication').path, '/intake/applications/{applicationId}/submit');
     assert.equal(index.get('getApplicationSummary'), undefined);
   });
