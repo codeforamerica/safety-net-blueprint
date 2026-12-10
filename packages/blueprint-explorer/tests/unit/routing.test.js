@@ -2,8 +2,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { entryFor, entryName, matchText, routingInUse, destinationOf, awayFrom } from '../../src/try-it/routing.js';
 
-const adapter = { operationId: 'requestCredentials', api: 'communication-transcription-sessions-adapter', domain: 'communication' };
-const transcripts = { operationId: 'createTranscript', api: 'communication-transcripts', domain: 'communication' };
+// The session adapter's operation is in the sessions API declared within communication; a transcript's, in communication's own.
+const adapter = { operationId: 'requestCredentials', api: 'transcription-sessions', domain: 'communication' };
+const transcripts = { operationId: 'createTranscript', api: null, domain: 'communication' };
 
 describe('entryFor', () => {
   it('finds no entry when nothing is routed', () => {
@@ -13,7 +14,7 @@ describe('entryFor', () => {
   it('picks the narrowest entry: an operation over an API, an API over a domain, a domain over *', () => {
     const everything = { domain: '*', to: 'https://staging.example' };
     const domain = { domain: 'communication', to: 'https://communication.example' };
-    const api = { api: 'communication-transcription-sessions-adapter', handler: () => {} };
+    const api = { domain: 'communication', api: 'transcription-sessions', handler: () => {} };
     const operation = { operation: 'requestCredentials', to: 'https://adapter.example' };
     assert.equal(entryFor([everything, domain, api, operation], adapter), operation);
     assert.equal(entryFor([everything, domain, api], adapter), api);
@@ -22,15 +23,25 @@ describe('entryFor', () => {
   });
 
   it('leaves in the page what an entry excepts', () => {
-    const domain = { domain: 'communication', to: 'https://communication.example', except: [{ api: 'communication-transcripts' }] };
-    assert.equal(entryFor([domain], transcripts), null);
-    assert.equal(entryFor([domain], adapter), domain);
+    const domain = { domain: 'communication', to: 'https://communication.example', except: [{ domain: 'communication', api: 'transcription-sessions' }] };
+    assert.equal(entryFor([domain], adapter), null);
+    assert.equal(entryFor([domain], transcripts), domain);
+    const operations = { domain: '*', to: 'https://staging.example', except: [{ operation: 'requestCredentials' }, { domain: 'intake' }] };
+    assert.equal(entryFor([operations], adapter), null);
+    assert.equal(entryFor([operations], transcripts), operations);
+  });
+
+  it('finds an entry naming several operations by any of them', () => {
+    const several = { operation: ['startStream', 'requestCredentials'], to: 'https://adapter.example' };
+    assert.equal(entryFor([several], adapter), several);
+    assert.equal(entryFor([several], transcripts), null);
   });
 });
 
 describe('entryName', () => {
   it('names an entry by what it covers', () => {
-    assert.equal(entryName({ api: 'intake' }), 'intake');
+    assert.equal(entryName({ domain: 'communication', api: 'transcription-sessions' }), 'transcription-sessions');
+    assert.equal(entryName({ operation: ['startStream', 'stopStream'] }), 'startStream, stopStream');
     assert.equal(entryName({ operation: 'claimTask' }), 'claimTask');
     assert.equal(entryName({ domain: '*' }), '*');
   });
@@ -40,20 +51,22 @@ describe('an environment with nothing mocked', () => {
   const env = { name: 'Production', routing: { type: 'env', entries: [] } };
   const mock = { name: 'dev-browser', routing: { type: 'mock', entries: [] } };
   // An API released for the environment: its one server, and the path it puts the API under.
-  const api = (name, domain, url, base, content = {}) => ({
-    type: 'openapi', api: name, domain, protocols: ['http'], content: { servers: [{ url }], ...content },
+  // A document released for the environment: its one server, the path it puts the API under, and its operations.
+  const api = (id, domain, url, base, content = {}) => ({
+    type: 'openapi', domain, protocols: ['http'],
+    content: { servers: [{ url }], paths: { [`/${id}`]: { post: { operationId: id } } }, ...content },
     model: () => ({ servers: [{ url, base }] }),
   });
   const docs = [
-    api('intake', 'intake', 'https://gateway.example.org/benefits/intake', '/benefits/intake'),
-    api('communication-transcription-sessions-adapter', 'communication', 'https://adapter.example.org', ''),
+    api('createApplication', 'intake', 'https://gateway.example.org/benefits/intake', '/benefits/intake'),
+    api('startStream', 'communication', 'https://adapter.example.org', ''),
   ];
 
-  it('sends each API to its address in the environment\'s release', () => {
+  it('sends each document\'s operations to its address in the environment\'s release', () => {
     const routing = routingInUse(docs, env);
-    assert.deepEqual(routing.map((entry) => [entry.api, destinationOf(entry), typeof entry.handler]), [
-      ['intake', 'https://gateway.example.org/benefits/intake', 'function'],
-      ['communication-transcription-sessions-adapter', 'https://adapter.example.org', 'function'],
+    assert.deepEqual(routing.map((entry) => [entry.operation, destinationOf(entry), typeof entry.handler]), [
+      [['createApplication'], 'https://gateway.example.org/benefits/intake', 'function'],
+      [['startStream'], 'https://adapter.example.org', 'function'],
     ]);
     assert.equal(awayFrom(docs, env), 'https://gateway.example.org, https://adapter.example.org');
   });
@@ -65,12 +78,12 @@ describe('an environment with nothing mocked', () => {
   });
 
   it('names nothing away when the addresses are this machine', () => {
-    assert.equal(awayFrom([api('intake', 'intake', 'http://localhost:1080/intake', '/intake')], env), null);
+    assert.equal(awayFrom([api('createApplication', 'intake', 'http://localhost:1080/intake', '/intake')], env), null);
   });
 
   it('takes the page\'s path for the API off, and sends only the headers the contract declares', async () => {
-    const declaring = api('cases', 'cases', 'https://gateway.example.org/benefits/cases', '/benefits/cases', {
-      paths: { '/cases': { post: { parameters: [{ $ref: '#/components/parameters/Key' }] } } },
+    const declaring = api('createCase', 'cases', 'https://gateway.example.org/benefits/cases', '/benefits/cases', {
+      paths: { '/cases': { post: { operationId: 'createCase', parameters: [{ $ref: '#/components/parameters/Key' }] } } },
       components: {
         parameters: { Key: { name: 'Idempotency-Key', in: 'header' } },
         securitySchemes: { bearer: { type: 'http', scheme: 'bearer' }, key: { type: 'apiKey', in: 'header', name: 'X-API-Key' } },

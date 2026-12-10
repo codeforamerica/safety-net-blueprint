@@ -4,9 +4,11 @@ $schema: https://blueprint.codeforamerica.org/schemas/routing-schema.yaml
 # under fake-secured go to a fake service whose credentials need the caller
 # signed in (adapters/fake-secured.js). A state routes to its own services.
 routing:
-  - api: communication-transcription-sessions-adapter
+  # The sessions' adapter: its operations, routed by name.
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: whisper }
     handler: ./adapters/whisper.js
-  - api: communication-transcription-sessions-adapter
+  # The sessions' adapter: its operations, routed by name.
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: fake-secured }
     handler: ./adapters/fake-secured.js

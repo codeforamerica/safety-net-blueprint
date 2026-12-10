@@ -68,7 +68,7 @@ describe('duplicate resources', () => {
       creating('domains/intake/screening-openapi.yaml', '/screening-applications'),
       creating('domains/intake/applying-openapi.yaml', '/applying-applications'),
     ]).docs;
-    assert.equal(built.filter((d) => /events-asyncapi/.test(d.relativePath)).length, 2, 'both generate their events');
+    assert.equal(built.filter((d) => /events-asyncapi/.test(d.relativePath)).length, 1, 'one events document, for the domain\'s own API');
     const { results } = validate(built);
     const rules = results.flatMap((r) => r.errors.map((e) => e.rule));
     assert.equal(rules.filter((rule) => rule === 'duplicate-resource').length, 2);

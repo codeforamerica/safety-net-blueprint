@@ -42,18 +42,27 @@ export function arrivedThrough(instance, event) {
  * that a machine here reacts to.
  *
  * @param {object[]} stateMachines
- * @param {Array<{ api: string, event: string, entry: object }>} sends - routed send operations (planRouting)
- * @param {Array<{ api: string, event: string }>} receives - routed receive operations
- * @param {Map<string, string>} apiOfFile
+ * @param {Array<{ domain: string, api: string|null, event: string, entry: object }>} sends - routed send operations (planRouting)
+ * @param {Array<{ domain: string, api: string|null, event: string }>} receives - routed receive operations
  * @returns {Map<object, Set<string>>}
  */
-export function eventsToFollow(stateMachines, sends, receives, apiOfFile) {
+/**
+ * Whether a routed receive operation is the API a state machine is in: its
+ * domain's own, or the one its document declares within the domain.
+ *
+ * @param {{ domain: string, api: string|null }} receive
+ * @param {{ domain: string, api: object|null }} smEntry - From extract(docs, 'state-machines'); `api` is its OpenAPI document
+ */
+export function isApiOf(receive, smEntry) {
+  return receive.domain === smEntry.domain && (receive.api ?? null) === (smEntry.api?.api ?? null);
+}
+
+export function eventsToFollow(stateMachines, sends, receives) {
   const wanted = new Map();
   for (const smEntry of stateMachines) {
-    const api = apiOfFile.get(smEntry.api?.relativePath);
     for (const on of smEntry.machine?.on ?? []) {
-      // A reaction whose receive is routed runs over there, not here.
-      if (receives.some((receive) => receive.api === api && receive.event === on.type)) continue;
+      // A reaction whose API's receive is routed runs over there, not here.
+      if (receives.some((receive) => isApiOf(receive, smEntry) && receive.event === on.type)) continue;
       for (const send of sends) {
         if (send.event !== on.type) continue;
         if (!wanted.has(send.entry)) wanted.set(send.entry, new Set());

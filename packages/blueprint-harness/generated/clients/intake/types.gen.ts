@@ -3323,6 +3323,876 @@ export type DocumentWritable = {
     documentDate?: string | null;
 };
 
+/**
+ * Input data for interviewFlags evaluation. All fields are optional — partial inputs trigger partial evaluation.
+ */
+export type InterviewFlagsRequest = {
+    /**
+     * A household's circumstances at one point in time.
+     */
+    current?: {
+        /**
+         * The number of people who buy and prepare food together, as the household states it.
+         */
+        size?: number;
+        /**
+         * Whether the household says its utilities are included in the rent.
+         */
+        utilitiesIncludedInRent?: boolean;
+        /**
+         * Total monthly income, as the household states it.
+         */
+        monthlyIncome?: number;
+        /**
+         * Total monthly expenses, as the household states them.
+         */
+        monthlyExpenses?: number;
+        members?: Array<{
+            /**
+             * The member's key within the household.
+             */
+            id: string;
+            dateOfBirth?: string;
+            /**
+             * Whether the member is disabled.
+             */
+            isDisabled?: boolean;
+        }>;
+        jobs?: Array<{
+            /**
+             * The job's key within the household.
+             */
+            id: string;
+            /**
+             * The member who holds the job.
+             */
+            memberId: string;
+            employer?: string;
+        }>;
+        incomes?: Array<{
+            /**
+             * The income's key within the household.
+             */
+            id: string;
+            /**
+             * The member who receives it.
+             */
+            memberId: string;
+            /**
+             * The job it's paid for, when it's earned.
+             */
+            jobId?: string;
+            source: 'earned' | 'self_employment' | 'unearned';
+            /**
+             * The amount received each time it's paid, in dollars.
+             */
+            amount: number;
+            /**
+             * How often it's paid.
+             */
+            frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'irregular';
+            paidInCash?: boolean;
+            /**
+             * Whether the amount changes from one payment to the next, as with irregular hours or tips.
+             */
+            amountVaries?: boolean;
+        }>;
+        expenses?: Array<{
+            type: 'rent' | 'mortgage' | 'utilities' | 'dependent_care' | 'medical' | 'child_support';
+            amount: number;
+            frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
+        }>;
+    };
+    /**
+     * A household's circumstances at one point in time.
+     */
+    previous?: {
+        /**
+         * The number of people who buy and prepare food together, as the household states it.
+         */
+        size?: number;
+        /**
+         * Whether the household says its utilities are included in the rent.
+         */
+        utilitiesIncludedInRent?: boolean;
+        /**
+         * Total monthly income, as the household states it.
+         */
+        monthlyIncome?: number;
+        /**
+         * Total monthly expenses, as the household states them.
+         */
+        monthlyExpenses?: number;
+        members?: Array<{
+            /**
+             * The member's key within the household.
+             */
+            id: string;
+            dateOfBirth?: string;
+            /**
+             * Whether the member is disabled.
+             */
+            isDisabled?: boolean;
+        }>;
+        jobs?: Array<{
+            /**
+             * The job's key within the household.
+             */
+            id: string;
+            /**
+             * The member who holds the job.
+             */
+            memberId: string;
+            employer?: string;
+        }>;
+        incomes?: Array<{
+            /**
+             * The income's key within the household.
+             */
+            id: string;
+            /**
+             * The member who receives it.
+             */
+            memberId: string;
+            /**
+             * The job it's paid for, when it's earned.
+             */
+            jobId?: string;
+            source: 'earned' | 'self_employment' | 'unearned';
+            /**
+             * The amount received each time it's paid, in dollars.
+             */
+            amount: number;
+            /**
+             * How often it's paid.
+             */
+            frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'irregular';
+            paidInCash?: boolean;
+            /**
+             * Whether the amount changes from one payment to the next, as with irregular hours or tips.
+             */
+            amountVaries?: boolean;
+        }>;
+        expenses?: Array<{
+            type: 'rent' | 'mortgage' | 'utilities' | 'dependent_care' | 'medical' | 'child_support';
+            amount: number;
+            frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
+        }>;
+    };
+    /**
+     * What outside records show for this application.
+     */
+    verified?: Array<{
+        /**
+         * Where the figure comes from: state wage records or IEVS, reported by quarter; or a pay stub the household provided and the worker verified.
+         *
+         */
+        kind?: 'wage_record' | 'pay_stub';
+        /**
+         * The member it's about, by their key in the household.
+         */
+        memberId?: string;
+        /**
+         * For a pay stub, the income it's for, by its key in the household.
+         */
+        incomeId?: string;
+        /**
+         * For a wage record, the quarter it covers, as 2026-Q3; for a pay stub, the pay date.
+         */
+        period?: string;
+        /**
+         * Gross wages for the quarter, or gross pay on the stub.
+         */
+        amount?: number;
+        /**
+         * For a pay stub, how often the pay it shows is paid.
+         */
+        frequency?: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
+    }>;
+    /**
+     * The date ages are measured from — the interview date.
+     */
+    asOf?: string;
+    /**
+     * The programs the household applied for.
+     */
+    programsAppliedFor?: Array<string>;
+};
+
+/**
+ * Evaluation result for interviewFlags.
+ */
+export type InterviewFlagsResponse = {
+    [key: string]: {
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    };
+} & {
+    'flagged.earnedIncomeVaries': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: Array<string> | null;
+    };
+    'flagged.cashOrSelfEmploymentIncome': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: Array<string> | null;
+    };
+    'flagged.incomeDiffersFromPayStub': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: Array<{
+            id?: string;
+            amount?: number;
+            frequency?: string;
+        }> | null;
+    };
+    'risks.earnedIncomeVaries': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'risks.cashOrSelfEmploymentIncome': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'risks.incomeChangedSincePrevious': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'risks.householdChangedSincePrevious': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'risks.shelterCostsCarriedOver': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'risks.elderlyOrDisabledWithoutMedicalCosts': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'risks.childrenAndEarnersWithoutDependentCare': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'risks.multipleProgramsApplied': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'inconsistencies.incomeBelowExpenses': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'inconsistencies.wagesDifferFromWageRecords': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'inconsistencies.incomeDiffersFromPayStub': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'inconsistencies.householdSizeDiffersFromMembers': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'inconsistencies.jobWithoutEarnedIncome': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'inconsistencies.earnedIncomeWithoutJob': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+    'inconsistencies.utilitiesIncludedButBilled': ({
+        state: 'complete';
+        /**
+         * The computed value.
+         */
+        value: unknown;
+    } | {
+        state: 'placeholder';
+        /**
+         * The computed value, derived using one or more schema defaults.
+         */
+        value: unknown;
+    } | {
+        state: 'missing';
+        /**
+         * Always null — there is no value yet.
+         */
+        value?: null;
+        /**
+         * Input paths required to resolve this fact.
+         */
+        missing: Array<string>;
+    } | {
+        state: 'error';
+        /**
+         * Always null — the fact could not be computed.
+         */
+        value?: null;
+        /**
+         * The reason evaluation failed.
+         */
+        message: string;
+    }) & {
+        value?: boolean | null;
+    };
+};
+
 export type ApplicationWritableWritable = {
     /**
      * Benefit programs the household is applying for.
@@ -16641,3 +17511,925 @@ export type UpdateApplicationDetailsResponses = {
 };
 
 export type UpdateApplicationDetailsResponse = UpdateApplicationDetailsResponses[keyof UpdateApplicationDetailsResponses];
+
+export type EvaluateInterviewFlagsData = {
+    /**
+     * Input data for interviewFlags evaluation. All fields are optional — partial inputs trigger partial evaluation.
+     */
+    body: {
+        /**
+         * A household's circumstances at one point in time.
+         */
+        current?: {
+            /**
+             * The number of people who buy and prepare food together, as the household states it.
+             */
+            size?: number;
+            /**
+             * Whether the household says its utilities are included in the rent.
+             */
+            utilitiesIncludedInRent?: boolean;
+            /**
+             * Total monthly income, as the household states it.
+             */
+            monthlyIncome?: number;
+            /**
+             * Total monthly expenses, as the household states them.
+             */
+            monthlyExpenses?: number;
+            members?: Array<{
+                /**
+                 * The member's key within the household.
+                 */
+                id: string;
+                dateOfBirth?: string;
+                /**
+                 * Whether the member is disabled.
+                 */
+                isDisabled?: boolean;
+            }>;
+            jobs?: Array<{
+                /**
+                 * The job's key within the household.
+                 */
+                id: string;
+                /**
+                 * The member who holds the job.
+                 */
+                memberId: string;
+                employer?: string;
+            }>;
+            incomes?: Array<{
+                /**
+                 * The income's key within the household.
+                 */
+                id: string;
+                /**
+                 * The member who receives it.
+                 */
+                memberId: string;
+                /**
+                 * The job it's paid for, when it's earned.
+                 */
+                jobId?: string;
+                source: 'earned' | 'self_employment' | 'unearned';
+                /**
+                 * The amount received each time it's paid, in dollars.
+                 */
+                amount: number;
+                /**
+                 * How often it's paid.
+                 */
+                frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'irregular';
+                paidInCash?: boolean;
+                /**
+                 * Whether the amount changes from one payment to the next, as with irregular hours or tips.
+                 */
+                amountVaries?: boolean;
+            }>;
+            expenses?: Array<{
+                type: 'rent' | 'mortgage' | 'utilities' | 'dependent_care' | 'medical' | 'child_support';
+                amount: number;
+                frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
+            }>;
+        };
+        /**
+         * A household's circumstances at one point in time.
+         */
+        previous?: {
+            /**
+             * The number of people who buy and prepare food together, as the household states it.
+             */
+            size?: number;
+            /**
+             * Whether the household says its utilities are included in the rent.
+             */
+            utilitiesIncludedInRent?: boolean;
+            /**
+             * Total monthly income, as the household states it.
+             */
+            monthlyIncome?: number;
+            /**
+             * Total monthly expenses, as the household states them.
+             */
+            monthlyExpenses?: number;
+            members?: Array<{
+                /**
+                 * The member's key within the household.
+                 */
+                id: string;
+                dateOfBirth?: string;
+                /**
+                 * Whether the member is disabled.
+                 */
+                isDisabled?: boolean;
+            }>;
+            jobs?: Array<{
+                /**
+                 * The job's key within the household.
+                 */
+                id: string;
+                /**
+                 * The member who holds the job.
+                 */
+                memberId: string;
+                employer?: string;
+            }>;
+            incomes?: Array<{
+                /**
+                 * The income's key within the household.
+                 */
+                id: string;
+                /**
+                 * The member who receives it.
+                 */
+                memberId: string;
+                /**
+                 * The job it's paid for, when it's earned.
+                 */
+                jobId?: string;
+                source: 'earned' | 'self_employment' | 'unearned';
+                /**
+                 * The amount received each time it's paid, in dollars.
+                 */
+                amount: number;
+                /**
+                 * How often it's paid.
+                 */
+                frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'irregular';
+                paidInCash?: boolean;
+                /**
+                 * Whether the amount changes from one payment to the next, as with irregular hours or tips.
+                 */
+                amountVaries?: boolean;
+            }>;
+            expenses?: Array<{
+                type: 'rent' | 'mortgage' | 'utilities' | 'dependent_care' | 'medical' | 'child_support';
+                amount: number;
+                frequency: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
+            }>;
+        };
+        /**
+         * What outside records show for this application.
+         */
+        verified?: Array<{
+            /**
+             * Where the figure comes from: state wage records or IEVS, reported by quarter; or a pay stub the household provided and the worker verified.
+             *
+             */
+            kind?: 'wage_record' | 'pay_stub';
+            /**
+             * The member it's about, by their key in the household.
+             */
+            memberId?: string;
+            /**
+             * For a pay stub, the income it's for, by its key in the household.
+             */
+            incomeId?: string;
+            /**
+             * For a wage record, the quarter it covers, as 2026-Q3; for a pay stub, the pay date.
+             */
+            period?: string;
+            /**
+             * Gross wages for the quarter, or gross pay on the stub.
+             */
+            amount?: number;
+            /**
+             * For a pay stub, how often the pay it shows is paid.
+             */
+            frequency?: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
+        }>;
+        /**
+         * The date ages are measured from — the interview date.
+         */
+        asOf?: string;
+        /**
+         * The programs the household applied for.
+         */
+        programsAppliedFor?: Array<string>;
+    };
+    path?: never;
+    query?: never;
+    url: '/applications/evaluate-interview-flags';
+};
+
+export type EvaluateInterviewFlagsErrors = {
+    /**
+     * The request is malformed or contains invalid parameters.
+     */
+    400: {
+        /**
+         * Machine-readable error code.
+         */
+        code: string;
+        /**
+         * Human-readable error description.
+         */
+        message: string;
+        /**
+         * Additional error details.
+         */
+        details?: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+    /**
+     * An unexpected error occurred on the server.
+     */
+    500: {
+        /**
+         * Machine-readable error code.
+         */
+        code: string;
+        /**
+         * Human-readable error description.
+         */
+        message: string;
+        /**
+         * Additional error details.
+         */
+        details?: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+};
+
+export type EvaluateInterviewFlagsError = EvaluateInterviewFlagsErrors[keyof EvaluateInterviewFlagsErrors];
+
+export type EvaluateInterviewFlagsResponses = {
+    /**
+     * Evaluation result for interviewFlags.
+     */
+    200: {
+        [key: string]: {
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        };
+    } & {
+        'flagged.earnedIncomeVaries': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: Array<string> | null;
+        };
+        'flagged.cashOrSelfEmploymentIncome': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: Array<string> | null;
+        };
+        'flagged.incomeDiffersFromPayStub': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: Array<{
+                id?: string;
+                amount?: number;
+                frequency?: string;
+            }> | null;
+        };
+        'risks.earnedIncomeVaries': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'risks.cashOrSelfEmploymentIncome': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'risks.incomeChangedSincePrevious': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'risks.householdChangedSincePrevious': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'risks.shelterCostsCarriedOver': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'risks.elderlyOrDisabledWithoutMedicalCosts': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'risks.childrenAndEarnersWithoutDependentCare': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'risks.multipleProgramsApplied': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'inconsistencies.incomeBelowExpenses': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'inconsistencies.wagesDifferFromWageRecords': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'inconsistencies.incomeDiffersFromPayStub': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'inconsistencies.householdSizeDiffersFromMembers': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'inconsistencies.jobWithoutEarnedIncome': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'inconsistencies.earnedIncomeWithoutJob': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+        'inconsistencies.utilitiesIncludedButBilled': ({
+            state: 'complete';
+            /**
+             * The computed value.
+             */
+            value: unknown;
+        } | {
+            state: 'placeholder';
+            /**
+             * The computed value, derived using one or more schema defaults.
+             */
+            value: unknown;
+        } | {
+            state: 'missing';
+            /**
+             * Always null — there is no value yet.
+             */
+            value?: null;
+            /**
+             * Input paths required to resolve this fact.
+             */
+            missing: Array<string>;
+        } | {
+            state: 'error';
+            /**
+             * Always null — the fact could not be computed.
+             */
+            value?: null;
+            /**
+             * The reason evaluation failed.
+             */
+            message: string;
+        }) & {
+            value?: boolean | null;
+        };
+    };
+};
+
+export type EvaluateInterviewFlagsResponse = EvaluateInterviewFlagsResponses[keyof EvaluateInterviewFlagsResponses];

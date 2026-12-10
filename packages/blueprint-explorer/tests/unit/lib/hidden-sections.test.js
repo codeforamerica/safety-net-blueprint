@@ -68,8 +68,8 @@ describe('buildSite with sections hidden', () => {
       }
       const intake = readFileSync(join(outDir, 'api-reference', 'intake.html'), 'utf8');
       assert.doesNotMatch(intake, /State machine →/, 'a badge into a hidden section is gone, text and all');
-      assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'communication-transcripts.html'), 'utf8'), /See it work/);
-      assert.match(readFileSync(join(outDir, 'api-reference', 'communication-transcripts.html'), 'utf8'),
+      assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'communication.html'), 'utf8'), /See it work/);
+      assert.match(readFileSync(join(outDir, 'api-reference', 'communication.html'), 'utf8'),
         /id="blueprint-hidden-sections">\["state-machine-docs","scenarios"\]/, 'a page that runs the mock knows which are hidden');
       await assert.rejects(buildSite({ builtDir: buildDir, outDir, configDir, only: 'scenarios' }), /scenarios is hidden in config\.yaml/);
     } finally {

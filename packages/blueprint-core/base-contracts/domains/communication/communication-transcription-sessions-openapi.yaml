@@ -14,6 +14,9 @@ info:
   title: Transcription sessions
   version: 0.1.0
   x-domain: communication
+  # An API of its own in communication: the session runs where the
+  # microphone is, in the page, apart from the transcripts it fills.
+  x-api: transcription-sessions
   x-capability: transcripts
   x-status: alpha
   x-visibility: internal

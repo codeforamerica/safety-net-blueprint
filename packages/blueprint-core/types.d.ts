@@ -115,10 +115,9 @@ export interface Doc {
    */
   capability: string | null;
   /**
-   * The name of the API an OpenAPI or AsyncAPI document describes, which the
-   * mock's routing uses: `intake`,
-   * `communication-transcripts`. An events AsyncAPI document shares its API's
-   * name. Null for every other type.
+   * The API within its domain an OpenAPI or AsyncAPI document belongs to, as
+   * its `info.x-api` declares: null for the domain's own API, which is every
+   * document of the domain that declares none.
    */
   api: string | null;
   /**
@@ -304,15 +303,6 @@ export interface BuildOptions {
   domains?: string[];
   /** Keep only documents declaring these capabilities (`x-capability`), likewise. */
   capabilities?: string[];
-  /**
-   * Keep only these APIs (`doc.api`), likewise: each one's OpenAPI and events
-   * documents, and the parts of the documents beside them about its
-   * resources, followed by name — the state machines of its resources, the
-   * rulesets and compositions they use, and the annotations, sample records,
-   * metrics and SLA types about them. A document covering other resources too
-   * is cut to the entries about these.
-   */
-  apis?: string[];
 }
 
 export interface BuildResult {
@@ -502,14 +492,19 @@ export interface RulesEntry {
   rulesets: Array<{ name: string; path: string }>;
 }
 
-/** One route: a domain, API or operation, and who answers it (schemas/routing-schema.yaml). */
+/**
+ * One route: a domain or operations, and who answers it
+ * (schemas/routing-schema.yaml). A domain's own API is named by the domain;
+ * one declared within it, by `domain` and `api`.
+ */
 export interface Route {
+  /** A domain, or `*` for every one. */
   domain?: string;
-  api?: string;
-  operation?: string;
+  /** An operation by id, which is unique in the set, or several. */
+  operation?: string | string[];
   /** Only the requests whose JSON body has these values, by dot path: one of several implementations, chosen per request. */
   match?: Record<string, string | number | boolean>;
-  except?: Array<{ api: string } | { operation: string }>;
+  except?: Array<{ domain: string } | { operation: string }>;
   to?: string;
   /**
    * Code that answers: in a file, a module's path; in code, a function
@@ -634,8 +629,10 @@ export function extract(artifact: ContractsArtifact, type: 'docs'): Doc[];
 export interface Operation {
   /** The operationId, or the AsyncAPI operation's key. */
   id: string;
-  /** The API's name: its OpenAPI file's name without `-openapi.yaml`, which its events AsyncAPI shares. */
-  api: string;
+  /** The domain it's in: its own API, or one declared within it (`api`). */
+  domain: string | null;
+  /** The API within the domain it's in, as its document's `info.x-api` declares; null for the domain's own. */
+  api: string | null;
   /** The relative path of the document that declares it. */
   file: string;
   kind: 'openapi' | 'asyncapi';

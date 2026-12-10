@@ -5,6 +5,7 @@ info:
   title: Transcription session adapter
   version: 0.1.0
   x-domain: communication
+  x-api: transcription-sessions
   x-capability: transcripts
   x-status: alpha
   description: |

@@ -185,7 +185,7 @@ const client = await createMockClient({
   routing: [{
     domain: '*',
     to: 'https://api.example.gov',
-    except: [{ api: 'communication-transcription-sessions' }],
+    except: [{ domain: 'communication', api: 'transcription-sessions' }],
     includeHeaders: ['Authorization'],
   }],
 });

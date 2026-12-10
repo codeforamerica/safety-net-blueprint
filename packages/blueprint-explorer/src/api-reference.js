@@ -7,8 +7,9 @@
  * fully dereference external $refs before rendering.
  *
  * Output:
- *   tools/api-reference/index.html   — landing page, one card per domain
- *   tools/api-reference/{slug}.html  — full API reference per spec
+ *   tools/api-reference/index.html     — landing page, one card per domain
+ *   tools/api-reference/{domain}.html  — full API reference per domain: a
+ *     domain's page has all of its APIs: its own, and any declared within it
  *
  * Usage: node build.js
  */
@@ -116,8 +117,8 @@ const specs = (
       .sort((a, b) => a.path.localeCompare(b.path))
       .map(async (doc) => {
         const absPath = doc.path;
-        // A page per API, named for it.
-        const slug = doc.api;
+        // The document's own name, to find its source files by. Its page is its domain's.
+        const slug = doc.relativePath.split('/').pop().replace(/-openapi\.yaml$/, '');
         try {
           const raw  = doc.content;
           const spec = await $RefParser.dereference(absPath);
@@ -125,7 +126,7 @@ const specs = (
           // The Doc answers for its own refs; the set is the pool it
           // resolves them against.
           const fileMap = doc.externalRefs(docs);
-          return { slug, spec, raw, fileMap, doc };
+          return { slug, domain: doc.domain ?? spec.info?.['x-domain'], spec, raw, fileMap, doc };
         } catch {
           return null;
         }
@@ -865,35 +866,39 @@ function readDictionary(inventoryPath) {
   return { fields, prefixOf };
 }
 
-function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
-  // Which document the page's operations are sent from, in the mock.
-  const tryFile = doc ? doc.relativePath : null;
+/**
+ * A domain's page, with every one of its documents — its own API's, any API
+ * declared within it, and its adapter's — each
+ * operation sent from the document that declares it.
+ *
+ * @param {string} domain
+ * @param {Array<{ slug: string, spec: object, raw: object, fileMap: Map, doc: object|null }>} entries - Its documents
+ */
+function buildDomainPage(domain, entries) {
+  // The domain's own API first, then any declared within it, then adapters.
+  const rank = (e) => (e.doc?.adapter ? 2 : e.doc?.api ? 1 : 0);
+  entries = [...entries].sort((a, b) => rank(a) - rank(b));
+  const primary = entries[0];
+  const slug = domain;
   // Only where there is one to link to. A data dictionary is built from a
   // domain's annotations, so a domain with none gets no page — and every
   // field on this page pointed into it regardless, which is hundreds of
   // dead links per domain. Data dictionaries are built before this tool, so
   // the answer is on disk by now.
-  //
-  // A dictionary is per domain and this page is per document, so it's found
-  // by the document's domain: platform-events and platform-registries both
-  // read the platform dictionary.
-  const dictSlug = spec.info?.['x-domain'] ?? slug;
+  const dictSlug = domain;
   const dataDictFile = resolve(contentDir, 'data-dictionaries', `${dictSlug}.html`);
   const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${dictSlug}.html` : null;
   const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${dictSlug}-field-inventory.yaml`));
-  const metaSubtitle = headerMetaSubtitle(slug, specSourcePairs(slug, specDir, { include: SOURCE_SUFFIXES }, repo));
+  const metaSubtitle = headerMetaSubtitle(domain, entries.flatMap((e) => specSourcePairs(e.slug, specDir, { include: SOURCE_SUFFIXES }, repo)));
 
-  const info       = spec.info ?? {};
-  const paths      = spec.paths ?? {};
-  const tags       = spec.tags ?? [];
-  const tagMap     = new Map(tags.map(t => [t.name, t.description ?? '']));
-  // Raw (pre-dereference) component schemas — used to detect named $ref chips in renderProps.
-  const rawSchemas = raw?.components?.schemas ?? null;
+  // One document's title and description; the page's own when it has one document.
+  const info       = entries.length === 1 ? (primary.spec.info ?? {}) : { ...(primary.spec.info ?? {}), title: titleCase(domain), description: null };
+  const tagMap     = new Map(entries.flatMap((e) => (e.spec.tags ?? []).map(t => [t.name, t.description ?? ''])));
 
   // Merge spec-local and shared (external file) component parameters.
   // sharedParams covers SearchQueryParam, LimitParam, OffsetParam, SortParam which
   // are referenced via ./components/parameters.yaml#/Name and never bundled into components.parameters.
-  const allComponentParams = { ...sharedParams, ...(spec.components?.parameters ?? {}) };
+  const allComponentParams = { ...sharedParams, ...Object.assign({}, ...entries.map((e) => e.spec.components?.parameters ?? {})) };
 
   // Reverse map: "name:in" → component parameter name.
   const paramNameByKey = new Map();
@@ -901,10 +906,12 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     if (pDef?.name && pDef?.in) paramNameByKey.set(`${pDef.name}:${pDef.in}`, pName);
   }
 
-  // Collect all operations grouped by tag
-  const byTag = new Map(); // tag → [{path, method, op}]
+  // Collect all operations grouped by tag, each with the document it's in.
+  const byTag = new Map(); // tag → [{path, method, op, rawOp, entry}]
 
-  for (const [path, pathItem] of Object.entries(paths)) {
+  for (const entry of entries) {
+  const { spec, raw } = entry;
+  for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
     if (!pathItem || typeof pathItem !== 'object') continue;
     // Path-level parameters inherited by all operations
     const pathParams = pathItem.parameters ?? [];
@@ -947,9 +954,10 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
       const opTags = op.tags?.length ? op.tags : [inferredTag];
       for (const tag of opTags) {
         if (!byTag.has(tag)) byTag.set(tag, []);
-        byTag.get(tag).push({ path, method, op: opWithParams, rawOp });
+        byTag.get(tag).push({ path, method, op: opWithParams, rawOp, entry });
       }
     }
+  }
   }
 
   // Count total endpoints
@@ -962,7 +970,7 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     return segs.length > 2 ? '/' + segs.slice(-2).join('/') : p;
   }
 
-  const schemaNames   = Object.keys(spec.components?.schemas ?? {});
+  const schemaNames   = entries.flatMap((e) => Object.keys(e.spec.components?.schemas ?? {}));
   const paramNames    = Object.keys(allComponentParams);
   const responseNames = Object.keys(sharedResponses);
 
@@ -1003,7 +1011,9 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
   // Main content sections — nav links point to tag sections; endpoint cards are content-items within
   const sections = [...byTag.entries()].map(([tag, ops]) => {
     const tagDesc = tagMap.get(tag) ?? '';
-    const endpoints = ops.map(({ path, method, op, rawOp }) => renderEndpoint(path, method, op, rawOp, paramNameByKey, rawSchemas, fileMap, dataDictHref, dictionary.fields, slug, dictionary.prefixOf, tryFile)).join('');
+    const endpoints = ops.map(({ path, method, op, rawOp, entry }) => renderEndpoint(path, method, op, rawOp, paramNameByKey,
+      entry.raw?.components?.schemas ?? null, entry.fileMap ?? new Map(), dataDictHref, dictionary.fields, slug, dictionary.prefixOf,
+      entry.doc ? entry.doc.relativePath : null)).join('');
     return `<section id="${sectionId(tag)}" style="margin-bottom:2.5rem;">
       <div style="margin-bottom:1rem;">
         <h2 style="font-size:1rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.25rem;">${esc(tag)}</h2>
@@ -1013,7 +1023,9 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     </section>`;
   }).join('');
 
-  const serverUrl = spec.servers?.[0]?.url ?? '';
+  const serverUrl = primary.spec.servers?.[0]?.url ?? '';
+  // Operations are sent from the documents they're in, where the page has them.
+  const tryFile = entries.some((e) => e.doc) ? true : null;
 
   const headerHtml = `<div style="background:${COLORS.darkBlue};color:${COLORS.white};">
     <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -1031,18 +1043,25 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     ? `<div style="margin-top:10px;font-size:11px;color:#888;">Base URL: <code style="font-size:11px;color:#555;background:#f0f0f0;padding:1px 5px;border-radius:3px;">${esc(serverUrl)}</code></div>`
     : '';
   // Links to the scenarios that call this API, to see it work.
-  const scenarios = doc ? (scenariosByFile.get(fileOf(doc.relativePath)) ?? []) : [];
+  const scenarios = [...new Map(entries.filter((e) => e.doc)
+    .flatMap((e) => scenariosByFile.get(fileOf(e.doc.relativePath)) ?? [])
+    .map((tour) => [tour.path, tour])).values()];
   // And to the playground's conversation, for the APIs of the capability it's
   // part of (playground/build.js), to try it live.
-  const tryLive = conversationCapability && doc?.capability === conversationCapability && !doc.adapter
+  const tryLive = conversationCapability && entries.some((e) => e.doc?.capability === conversationCapability && !e.doc.adapter)
     ? ` <a ${POINTER} href="../playground/conversation.html">Try it live in the playground</a>`
     : '';
   const scenarioLinks = scenarios.length || tryLive
     ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
     : '';
-  const intro = info.description || baseUrl || scenarioLinks
+  // Each document's description, under its title when the page has several.
+  const described = entries.filter((e) => e.spec.info?.description);
+  const descriptions = described.map((e) => (entries.length === 1
+    ? `<div style="max-width:720px;">${renderMarkdown(e.spec.info.description)}</div>`
+    : `<div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.25rem;">${esc(e.spec.info.title ?? e.slug)}</h3>${renderMarkdown(e.spec.info.description)}</div>`)).join('');
+  const intro = descriptions || baseUrl || scenarioLinks
     ? `<div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid ${COLORS.sandDark};">
-      ${info.description ? `<div style="max-width:720px;">${renderMarkdown(info.description)}</div>` : ''}
+      ${descriptions}
       ${scenarioLinks}
       ${baseUrl}
     </div>`
@@ -1063,7 +1082,7 @@ function buildDomainPage({ slug, spec, raw, fileMap = new Map(), doc = null }) {
     navSearch: true,
     extraStyle: OPERATION_STYLE,
   });
-  const withNav = markedAdapter(page, doc).replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
+  const withNav = (entries.every((e) => e.doc?.adapter) ? markedAdapter(page, primary.doc) : page).replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
   if (!tryFile) return withNav;
   // The mock loads after the page has rendered, so reading never waits on it.
   return withNav.replace('</body>', () => `${MOUNT_SEND_PANELS}\n</body>`);
@@ -1121,7 +1140,7 @@ function buildIndexPage(entries) {
       const apiTitle = spec.info?.title ?? slug;
       const version  = spec.info?.version ?? '';
       const badge    = statusBadge(spec.info?.['x-status']);
-      return `<a href="${esc(slug)}.html" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:${COLORS.text};" onmouseover="this.style.background='${COLORS.paleBlue}'" onmouseout="this.style.background=''">
+      return `<a href="${esc(domain)}.html" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:${COLORS.text};" onmouseover="this.style.background='${COLORS.paleBlue}'" onmouseout="this.style.background=''">
         <span style="font-size:12px;font-weight:600;color:${COLORS.midBlue};flex:1;">${esc(apiTitle)}</span>
         <span style="font-size:10px;font-family:monospace;color:#aaa;flex-shrink:0;">v${esc(version)}</span>
         ${badge}
@@ -1179,10 +1198,16 @@ function buildIndexPage(entries) {
 
 // ── Main ──────────────────────────────────────────────────────────────────
 
+// A page per domain, with all of its APIs.
+const byDomainPage = new Map();
 for (const entry of specs) {
-  const html = buildDomainPage(entry);
-  writeFileSync(resolve(outDir, `${entry.slug}.html`), html, 'utf8');
-  console.log(`  Written: ${entry.slug}.html`);
+  if (!byDomainPage.has(entry.domain)) byDomainPage.set(entry.domain, []);
+  byDomainPage.get(entry.domain).push(entry);
+}
+for (const [domain, entries] of byDomainPage) {
+  const html = buildDomainPage(domain, entries);
+  writeFileSync(resolve(outDir, `${domain}.html`), html, 'utf8');
+  console.log(`  Written: ${domain}.html`);
 }
 
 const indexHtml = buildIndexPage(specs);

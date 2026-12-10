@@ -74,7 +74,7 @@ export function refuseOwnRouteCollisions(routes, apiSpecs) {
  * @param {object} deps
  * @param {object} deps.store
  * @param {object} deps.instance - The mock they belong to (instance.js): its stubs, its events
- * @param {string[]} deps.apiNames - Reported by /health
+ * @param {string[]} deps.domains - Reported by /health: the domains served
  * @param {() => import('@codeforamerica/blueprint-core').Doc[]} deps.readDocs -
  *   Supplies the documents /mock/reseed seeds from. A function, not a value, so
  *   Node can re-read the directory on each call while a page returns the
@@ -82,11 +82,11 @@ export function refuseOwnRouteCollisions(routes, apiSpecs) {
  * @param {object[]} deps.configs - Config catalogs restored by /mock/reset
  * @param {boolean} [deps.seeded] - Whether seed data was supplied at boot
  */
-function registerOwnRoutes(routes, { store, instance, apiNames = [], readDocs, configs = [], seeded = true }) {
+function registerOwnRoutes(routes, { store, instance, domains = [], readDocs, configs = [], seeded = true }) {
   const { stubs } = instance;
   // Health check endpoint
   addRoute(routes, 'GET', '/health', () =>
-    Response.json({ status: 'ok', apis: apiNames }));
+    Response.json({ status: 'ok', domains }));
 
   // Event stub registry — pre-program event responses for integration tests.
   addRoute(routes, 'POST', '/mock/stubs/events', async (request) => {

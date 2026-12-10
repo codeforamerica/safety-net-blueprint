@@ -63,6 +63,19 @@ function contractSet(capabilities) {
       ] : []),
       '',
     ].join('\n'));
+    // The framework leaves a suggestion's categories open, for the set to fill.
+    if (capabilities.includes('suggestions')) {
+      mkdirSync(join(dir, 'domains/decision-support'), { recursive: true });
+      writeFileSync(join(dir, 'domains/decision-support/decision-support-registry-suggestion-categories.yaml'), [
+        '$schema: https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+        'version: "1.0.0"',
+        'domain: decision-support',
+        'type: suggestion-categories',
+        'entries:',
+        '  missing-income: { description: Income was mentioned that the record does not have. }',
+        '',
+      ].join('\n'));
+    }
   }
   return dir;
 }
@@ -96,7 +109,7 @@ describe('x-capabilities', () => {
       for (const file of ['openapi', 'state-machine', 'config', 'config-schema', 'mock-data', 'registry-transcription-services']) {
         assert.ok(existsSync(join(out, `packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-${file}.yaml`)), file);
       }
-      assert.ok(existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-events-asyncapi.yaml')), 'its generated events come along');
+      assert.ok(existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication/communication-events-asyncapi.yaml')), 'its generated events come along, as communication\'s API\'s');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -107,9 +120,10 @@ describe('x-capabilities', () => {
     try {
       const { out, status, stderr } = resolveSet(dir);
       assert.equal(status, 0, stderr);
-      for (const file of ['openapi', 'state-machine', 'events-asyncapi']) {
+      for (const file of ['openapi', 'state-machine']) {
         assert.ok(existsSync(join(out, `packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-suggestions-${file}.yaml`)), file);
       }
+      assert.ok(existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-events-asyncapi.yaml')), 'its generated events, as decision-support\'s API\'s');
       assert.ok(!existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication')), 'transcripts were not asked for');
     } finally {
       rmSync(dir, { recursive: true, force: true });

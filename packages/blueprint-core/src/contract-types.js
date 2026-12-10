@@ -89,6 +89,19 @@ export function extractDomain(content) {
 }
 
 /**
+ * The API within its domain an OpenAPI or AsyncAPI document belongs to:
+ * `info.x-api`, or null for the domain's own API. A domain's documents are
+ * its own API, whatever their files are named; one deployed apart from the rest, such as communication's
+ * transcription sessions, which run in the page, declares an API of its own.
+ *
+ * @param {object} content - Parsed YAML content
+ * @returns {string|null}
+ */
+export function extractApi(content) {
+  return content?.info?.['x-api'] ?? null;
+}
+
+/**
  * The framework capability a document belongs to: `info['x-capability']` on
  * OpenAPI, AsyncAPI and Arazzo, `capability` on everything else.
  *
@@ -382,24 +395,6 @@ export function fileNameOf(path, suffix) {
  */
 export function isAdapter(type, content) {
   return (type === 'openapi' || type === 'asyncapi') && content?.['x-relationship']?.type === 'external';
-}
-
-/**
- * The name an API goes by: its OpenAPI document's file name without
- * `-openapi.yaml`, which the events AsyncAPI generated beside it shares
- * (`domains/workflow/workflow-events-asyncapi.yaml` → `workflow`), or a
- * hand-written AsyncAPI document's without `-asyncapi.yaml`.
- *
- * The one place that works it out, read as `doc.api` everywhere else: the
- * mock's routing, the explorer's pages. An API
- * declares no name of its own yet; when it does, only this changes.
- *
- * @param {string|null} relativePath - The document's path, or just its file name
- * @returns {string}
- */
-export function apiNameOf(relativePath) {
-  const file = (relativePath ?? '').split('/').pop();
-  return file.replace(/-events-asyncapi\.yaml$|-openapi\.yaml$|-asyncapi\.yaml$/, '');
 }
 
 /**

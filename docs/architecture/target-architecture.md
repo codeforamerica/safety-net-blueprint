@@ -31,7 +31,7 @@ A *contract set* is one system's solution space, written down: its own contexts'
 
 - **Versions are pinned,** so a system gets the same contracts every time it's built, until someone upgrades.
 - **A system can take some contexts from a package and leave the rest.**
-- **Every context's and API's name is unique in the contract set,** and every event type begins with its context's name, so names from different packages can't clash. If two packages declare the same name, the contract set picks one of them; otherwise it's an error.
+- **Every context's name is unique in the contract set, and a context's documents are its API,** named by the context. A part of a context deployed apart from the rest can declare an API of its own within it (`info.x-api`), named uniquely within the context. Every event type begins with its context's name, so names from different packages can't clash. If two packages declare the same name, the contract set picks one of them; otherwise it's an error.
 - **Packages in one repository stay independent.** Framework packages never depend on a package of contexts, and a package of contexts depends only on the framework and on other contexts' published contracts.
 
 These rules follow how established contract tools handle the same problems: Buf (for Protocol Buffers), Smithy, TypeSpec and Gradle. [Sources](#sources) links each one.

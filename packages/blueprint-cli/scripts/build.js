@@ -51,6 +51,7 @@ const FLAGS = {
   spec: { type: 'string', multiple: true, default: [] },
   overlay: { type: 'string', multiple: true, default: [] },
   out: { type: 'string' },
+  // Refused: what's built is chosen by domain or capability.
   api: { type: 'string', multiple: true, default: [] },
   domain: { type: 'string', multiple: true, default: [] },
   capability: { type: 'string', multiple: true, default: [] },
@@ -67,6 +68,10 @@ function parseOptions() {
   if (flags.resolve) {
     console.warn('--resolve is no longer needed, and is ignored: blueprint-build always builds. It will be removed in a future minor version.');
   }
+  if (flags.api.length > 0) {
+    console.error('Error: --api is no longer taken. Choose with --domain or --capability.');
+    process.exit(1);
+  }
   // One contract set. A second --spec used to replace the first without a word.
   if (flags.spec.length > 1) {
     console.error('Error: --spec is given more than once; blueprint-build takes one contract set');
@@ -78,7 +83,6 @@ function parseOptions() {
     spec: flags.spec[0] ?? null,
     overlays: flags.overlay,
     out: flags.out ?? null,
-    apis: flags.api,
     domains: flags.domain,
     capabilities: flags.capability,
     bundle: flags.bundle,
@@ -104,10 +108,9 @@ Flags:
   --out=<dir>        Where to write the build (required)
   --bundle           Replace every $ref, internal or external, with what it
                      points to, so each spec stands alone (a circular one stays)
-  --api=<name>       Keep only this API (its file name without -openapi.yaml),
-                     with what it needs to stand on its own. Repeatable, and
-                     adds to --domain and --capability.
-  --domain=<name>    Keep only this domain, likewise
+  --domain=<name>    Keep only this domain, with what it needs to stand on its
+                     own: its own API and any it declares within it.
+                     Repeatable, and adds to --capability.
   --capability=<name>  Keep only this capability (x-capability), likewise
   --verbose          Print a per-schema relationship-resolution summary
   -h, --help         Show this help message
@@ -122,7 +125,7 @@ build, release, run puts it (https://12factor.net/build-release-run). A \${VAR}
 is left as written, and carried into what's generated from its document.
 Release the build for each environment with blueprint-release, without building
 again: it applies the environment's overlay and fills in the \${VAR}s.
-With --api, --domain or --capability, only what's chosen is written: the documents
+With --domain or --capability, only what's chosen is written: the documents
 declaring it, everything they $ref or extend, the parts of platform they use
 (events, timers, registries), and the scenarios whose every document is kept.
 A type whose resource is left out, such as a transcript's interview, is mapped
@@ -408,7 +411,6 @@ async function main() {
   // overlaid (#500).
   const built = coreBuild(docs, {
     overlays: authoredOverlays,
-    apis: options.apis,
     domains: options.domains,
     capabilities: options.capabilities,
   });

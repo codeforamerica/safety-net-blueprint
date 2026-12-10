@@ -1,7 +1,9 @@
 /**
- * Adapters in Try it. An adapter is an API answered outside the contracts
+ * Adapters in Try it. An adapter is operations answered outside the contracts
  * (x-relationship external), which a resource's state machine calls, as a
- * transcription session calls its adapter's startStream.
+ * transcription session calls its adapter's startStream. They're part of an
+ * API of their domain, with its other operations, so routing names them by
+ * their operations.
  *
  * On an API reference page in the mock, every adapter answers with its
  * contract's example response, so each operation is one request and one
@@ -26,7 +28,10 @@ const adapterDocs = (docs) => docs.filter((doc) => doc.type === 'openapi' && doc
 export function answeredFromExamples(routing, docs) {
   let result = routing;
   for (const doc of adapterDocs(docs)) {
-    result = [...result.filter((entry) => entry.api !== doc.api), { api: doc.api, handler: exampleHandlers(doc, docs) }];
+    const handler = exampleHandlers(doc, docs);
+    const ids = Object.keys(handler);
+    const ofAdapter = (entry) => entry.operation !== undefined && [entry.operation].flat().some((id) => ids.includes(id));
+    result = [...result.filter((entry) => !ofAdapter(entry)), { operation: ids, handler }];
   }
   return result;
 }

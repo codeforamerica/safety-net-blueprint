@@ -529,6 +529,21 @@ function missingDomain(doc) {
 }
 
 /**
+ * An `info.x-api` that isn't a name: the API within its domain is named the
+ * way a domain is, lower case with dashes, and only an OpenAPI or AsyncAPI
+ * document belongs to an API.
+ */
+function badApiName(doc) {
+  const declared = doc.content?.info?.['x-api'];
+  if (declared === undefined) return [];
+  if (doc.type !== 'openapi' && doc.type !== 'asyncapi') {
+    return [{ rule: 'invalid-api-name', message: `Only an OpenAPI or AsyncAPI document belongs to an API; a ${doc.type} document declares no \`info.x-api\`.`, path: doc.path }];
+  }
+  if (typeof declared === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(declared)) return [];
+  return [{ rule: 'invalid-api-name', message: `\`info.x-api\` names an API within its domain, in lower case with dashes, like \`transcription-sessions\`; ${JSON.stringify(declared)} isn't one.`, path: doc.path }];
+}
+
+/**
  * A document attaching to a domain that nothing defines.
  *
  * A domain exists because an OpenAPI, AsyncAPI or rules document declares it;
@@ -866,6 +881,7 @@ function validateDoc(doc, context) {
   const warnings = [];
 
   errors.push(...missingDomain(doc));
+  errors.push(...badApiName(doc));
   errors.push(...undefinedDomain(doc, context.definedDomains));
   errors.push(...brokenFragmentRefs(doc));
   errors.push(...brokenExternalRefs(doc, context.byRelativePath));

@@ -26,7 +26,6 @@ import {
   siblingPath,
   isAuthored,
   isDeprecated,
-  apiNameOf,
   protocolsOf,
 } from '../../src/contract-types.js';
 import { toDoc } from '../../src/doc.js';
@@ -270,21 +269,15 @@ describe('isAuthored and isDeprecated', () => {
   });
 });
 
-describe('apiNameOf', () => {
-  test('an OpenAPI document is named for its file, without -openapi.yaml', () => {
-    assert.equal(apiNameOf('domains/communication/communication-transcripts-openapi.yaml'), 'communication-transcripts');
+describe('a document\'s API', () => {
+  test('is its domain\'s, whatever its file is named', () => {
+    const api = toDoc({ relativePath: 'domains/intake/intake-rules-openapi.yaml', type: 'openapi', content: { info: { 'x-domain': 'intake' } } });
+    assert.equal(api.domain, 'intake');
+    assert.equal(api.api, null);
   });
-  test('an events AsyncAPI document shares its API\'s name', () => {
-    assert.equal(apiNameOf('domains/workflow/workflow-events-asyncapi.yaml'), 'workflow');
-  });
-  test('a hand-written AsyncAPI document is named without -asyncapi.yaml', () => {
-    assert.equal(apiNameOf('base/domains/communication/communication-transcripts-socket-asyncapi.yaml'), 'communication-transcripts-socket');
-  });
-  test('a Doc carries it as api, and only an OpenAPI or AsyncAPI document', () => {
-    const api = toDoc({ relativePath: 'domains/intake/intake-openapi.yaml', type: 'openapi', content: { info: { 'x-domain': 'intake' } } });
-    const machine = toDoc({ relativePath: 'domains/intake/intake-state-machine.yaml', type: 'state-machine', content: { domain: 'intake' } });
-    assert.equal(api.api, 'intake');
-    assert.equal(machine.api, null);
+  test('is one of its own in its domain when it declares x-api', () => {
+    const api = toDoc({ relativePath: 'domains/communication/sessions-openapi.yaml', type: 'openapi', content: { info: { 'x-domain': 'communication', 'x-api': 'transcription-sessions' } } });
+    assert.equal(api.api, 'transcription-sessions');
   });
 });
 

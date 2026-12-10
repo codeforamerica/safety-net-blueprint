@@ -10,59 +10,83 @@ import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 const harness = releaseDir;
 const docs = discover(harness).map(load);
 const check = (...routing) => validateRouting({ routing }, docs);
-const ADAPTER = 'communication-transcription-sessions-adapter';
+// The communication adapter's operations: answered outside the contracts, routed by naming them.
+const ADAPTER = ['startStream', 'stopStream', 'pauseStream', 'requestCredentials'];
 
-test('an adapter routed to a module for one provider passes', () => {
-  const { errors, warnings } = check({ api: ADAPTER, match: { provider: 'whisper' }, handler: './whisper.js' });
+test('an adapter\'s operations routed to a module for one provider pass', () => {
+  const { errors, warnings } = check({ operation: ADAPTER, match: { provider: 'whisper' }, handler: './whisper.js' });
   assert.deepEqual({ errors, warnings }, { errors: [], warnings: [] });
 });
 
 test('two implementations of one adapter, by match, pass; the same match twice does not', () => {
-  assert.deepEqual(check({ api: ADAPTER, match: { provider: 'whisper' }, handler: './w.js' }, { api: ADAPTER, match: { provider: 'aws-transcribe' }, handler: './t.js' }).errors, []);
-  assert.match(check({ api: ADAPTER, match: { provider: 'whisper' }, handler: './w.js' }, { api: ADAPTER, match: { provider: 'whisper' }, handler: './x.js' }).errors[0], /configured more than once/);
+  assert.deepEqual(check({ operation: ADAPTER, match: { provider: 'whisper' }, handler: './w.js' }, { operation: ADAPTER, match: { provider: 'aws-transcribe' }, handler: './t.js' }).errors, []);
+  assert.match(check({ operation: ADAPTER, match: { provider: 'whisper' }, handler: './w.js' }, { operation: [...ADAPTER].reverse(), match: { provider: 'whisper' }, handler: './x.js' }).errors[0], /configured more than once/);
 });
 
 test('a match value the field does not allow is an error, listing what it does', () => {
-  assert.match(check({ api: ADAPTER, match: { provider: 'whispr' }, handler: './w.js' }).errors[0], /matches provider "whispr", which provider doesn't allow\. It allows: .*whisper/);
+  assert.match(check({ operation: ADAPTER, match: { provider: 'whispr' }, handler: './w.js' }).errors[0], /matches provider "whispr", which provider doesn't allow\. It allows: .*whisper/);
 });
 
 test('a match on a domain is an error', () => {
   assert.deepEqual(check({ domain: 'communication', match: { provider: 'whisper' }, to: 'https://x.example' }).errors,
-    ['Routed domain "communication" has a match, so it routes an API or an operation, not a domain']);
+    ['Routed domain "communication" has a match, so it routes operations, not a domain']);
 });
 
 test('a match on a field no request it routes has is an error', () => {
-  assert.match(check({ api: 'intake', match: { provider: 'whisper' }, to: 'https://x.example' }).errors[0], /matches "provider", which no request it routes has/);
+  assert.match(check({ operation: 'createTranscript', match: { provider: 'whisper' }, to: 'https://x.example' }).errors[0], /matches "provider", which no request it routes has/);
 });
 
 test('a route takes exactly one of to and handler', () => {
-  assert.match(check({ api: 'communication-transcripts', to: 'https://x.example', handler: './a.js' }).errors[0], /exactly one of "to" or "handler"/);
-  assert.match(check({ api: 'communication-transcripts' }).errors[0], /needs exactly one of "to" or "handler"/);
+  assert.match(check({ domain: 'communication', to: 'https://x.example', handler: './a.js' }).errors[0], /exactly one of "to" or "handler"/);
+  assert.match(check({ domain: 'communication' }).errors[0], /needs exactly one of "to" or "handler"/);
 });
 
 test('a handler in a file is a JavaScript module', () => {
-  assert.match(check({ api: ADAPTER, handler: './whisper.ts' }).errors[0], /handler, in a file, is a JavaScript module/);
+  assert.match(check({ operation: ADAPTER, handler: './whisper.ts' }).errors[0], /handler, in a file, is a JavaScript module/);
+});
+
+test('an API declared within a domain is routed with its domain; a domain\'s own API is the domain', () => {
+  assert.deepEqual(check({ domain: 'communication', api: 'transcription-sessions', to: 'https://x.example' }).errors, []);
+  assert.deepEqual(check({ api: 'transcription-sessions', to: 'https://x.example' }).errors,
+    ['Routed API "transcription-sessions" names an API without its domain: an API is declared within a domain, and named with it']);
+  assert.deepEqual(check({ domain: 'communication', api: 'transcripts', to: 'https://x.example' }).errors,
+    ['Routed API "transcripts" of communication: communication declares no API "transcripts". APIs declared within it: transcription-sessions']);
+  assert.match(check({ domain: 'communication', operation: 'createTranscript', to: 'https://x.example' }).errors[0], /needs exactly one of "domain" or "operation"/);
+});
+
+test('an except can keep an API declared within the domain', () => {
+  assert.deepEqual(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'communication', api: 'transcription-sessions' }] }).errors, []);
+  assert.deepEqual(check({ domain: 'communication', to: 'https://x.example', except: [{ domain: 'communication', api: 'transcription-sessions' }] }).errors, []);
+  assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'communication', api: 'transcription-sessions' }] }).errors[0], /which isn't inside it/);
 });
 
 test('naming something the contracts do not declare is an error, listing what they do', () => {
-  assert.match(check({ api: 'communication-transcript', to: 'https://x.example' }).errors[0], /is no API the contracts declare\. APIs: .*communication-transcripts/);
+  assert.match(check({ domain: 'comunication', to: 'https://x.example' }).errors[0], /declares no APIs\. Domains the contracts declare: .*communication/);
   assert.match(check({ operation: 'createTranscrip', to: 'https://x.example' }).errors[0], /names no operation the contracts declare/);
+  assert.match(check({ operation: ['startStream', 'startStreem'], to: 'https://x.example' }).errors[0], /"startStreem" names no operation the contracts declare/);
 });
 
 test('every problem is listed, not only the first', () => {
-  assert.equal(check({ api: 'nope', to: 'https://x.example' }, { operation: 'nada', to: 'https://x.example' }).errors.length, 2);
+  assert.equal(check({ domain: 'nope', to: 'https://x.example' }, { operation: 'nada', to: 'https://x.example' }).errors.length, 2);
 });
 
-test('a single operation routed apart from its API warns; an external one does not', () => {
+test('an except names a domain on *, and an operation in the entry\'s domain', () => {
+  assert.deepEqual(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'communication' }] }).errors, []);
+  assert.deepEqual(check({ domain: 'communication', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors, []);
+  assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'communication' }] }).errors[0], /excepts domain "communication", which isn't inside it/);
+  assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors[0], /excepts "createTranscript", which isn't inside it/);
+});
+
+test('an operation routed apart from its domain warns; an external one does not', () => {
   const apart = check({ operation: 'createTranscript', to: 'https://x.example' });
   assert.deepEqual(apart.errors, []);
-  assert.match(apart.warnings[0], /routed apart from the rest of communication-transcripts/);
+  assert.match(apart.warnings[0], /routed apart from the rest of communication/);
   assert.deepEqual(check({ operation: 'requestCredentials', to: 'https://x.example' }).warnings, []);
-  // Its API routed too: nothing is split.
-  assert.deepEqual(check({ api: 'communication-transcripts', to: 'https://a.example' }, { operation: 'createTranscript', to: 'https://b.example' }).warnings, []);
+  // Its domain routed too: nothing is split.
+  assert.deepEqual(check({ domain: 'communication', to: 'https://a.example' }, { operation: 'createTranscript', to: 'https://b.example' }).warnings, []);
 });
 
 test('a routing file can name its schema, for an editor', () => {
-  const { errors } = validateRouting({ $schema: 'https://blueprint.codeforamerica.org/schemas/routing-schema.yaml', routing: [{ api: 'communication-transcripts', to: 'https://x.example' }] }, docs);
+  const { errors } = validateRouting({ $schema: 'https://blueprint.codeforamerica.org/schemas/routing-schema.yaml', routing: [{ domain: 'communication', to: 'https://x.example' }] }, docs);
   assert.deepEqual(errors, []);
 });

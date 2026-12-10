@@ -1,6 +1,9 @@
 /**
- * Checking routing: where each domain, API and operation is answered
- * in one deployment (schemas/routing-schema.yaml). Routing is configuration,
+ * Checking routing: where each domain and operation is answered
+ * in one deployment (schemas/routing-schema.yaml). A domain's documents are
+ * its API, but for those declaring one of their own within it (info.x-api),
+ * which routing names with the domain; any other part of a domain is routed
+ * by its operations. Routing is configuration,
  * not a contract, but it's checked like one: against its schema, and against
  * the contracts it routes, so a typo fails before anything runs rather than
  * on a call. The runtime that reads routing (the mock server, the explorer,
@@ -27,10 +30,11 @@ const schemaCheck = () => {
 export function entryName(entry, index) {
   const matching = entry?.match && typeof entry.match === 'object'
     ? ` matching ${Object.entries(entry.match).map(([path, value]) => `${path}=${value}`).join(', ')}` : '';
+  if (typeof entry?.api === 'string') return `Routed API "${entry.api}"${typeof entry.domain === 'string' ? ` of ${entry.domain}` : ''}${matching}`;
   if (entry?.domain === EVERY_DOMAIN) return 'The routing entry for every domain';
   if (typeof entry?.domain === 'string') return `Routed domain "${entry.domain}"`;
-  if (typeof entry?.api === 'string') return `Routed API "${entry.api}"${matching}`;
   if (typeof entry?.operation === 'string') return `Routed operation "${entry.operation}"${matching}`;
+  if (Array.isArray(entry?.operation)) return `Routed operations "${entry.operation.join(', ')}"${matching}`;
   return `Routing entry #${index + 1}`;
 }
 
@@ -51,33 +55,38 @@ function schemaProblems(document) {
       const field = rest.split('/').slice(1).join('.');
       const under = field ? `${field}.` : '';
       if (/\/properties\/handler\//.test(error.schemaPath)) return `${subject}'s handler, in a file, is a JavaScript module: a path ending .js or .mjs`;
-      if (error.schemaPath.includes('/then/') || error.keyword === 'if') return `${subject} has a match, so it routes an API or an operation, not a domain`;
-      if (error.keyword === 'oneOf' && !field) return `${subject} needs exactly one of "domain", "api" or "operation"`;
+      if (error.schemaPath.includes('/then/') || error.keyword === 'if') return `${subject} has a match, so it routes operations, not a domain`;
+      // An API without its domain says so on its own (dependentRequired).
+      if (error.keyword === 'oneOf' && !field && entries[Number(index)]?.api !== undefined && entries[Number(index)]?.domain === undefined) return null;
+      if (error.keyword === 'oneOf' && !field) return `${subject} needs exactly one of "domain" or "operation"`;
+      if (error.keyword === 'dependentRequired') return `${subject} names an API without its domain: an API is declared within a domain, and named with it`;
       if (error.keyword === 'anyOf' && !field) return `${subject} needs exactly one of "to" or "handler"`;
       if (error.keyword === 'additionalProperties') return `${subject} has an unknown key "${under}${error.params.additionalProperty}"`;
       if (error.keyword === 'required') return `${subject} needs "${under}${error.params.missingProperty}"`;
       return field ? `${subject} "${field}" ${error.message}` : `${subject} ${error.message}`;
-    });
+    })
+    .filter(Boolean);
   return [...new Set(problems)];
 }
 
 /**
- * What the contracts declare that routing names: operations, which API is in
- * which domain, each operation's request fields, and which operations
- * something outside the contracts answers.
+ * What the contracts declare that routing names: operations, each with its
+ * domain, each operation's request fields, and which operations something
+ * outside the contracts answers.
  *
  * @param {import('../types.js').Doc[]} docs
  */
 export function routingFacts(docs) {
   const operations = readOperations(docs);
-  const domainOfFile = new Map(docs.map((doc) => [doc.relativePath, doc.domain ?? doc.content?.domain ?? doc.content?.info?.['x-domain']]));
-  const domainOfApi = new Map((operations?.all ?? []).map((operation) => [operation.api, domainOfFile.get(operation.file)]).filter(([, domain]) => domain));
   const { requestFields, external } = operationFacts(docs);
-  return { operations, domainOfApi, requestFields, external };
+  return { operations, requestFields, external };
 }
 
+/** The key an operation's facts are kept under: its document and id. */
+const factKey = (file, id) => `${file}#${id}`;
+
 /**
- * Per operation, keyed `api#operationId`: its request body's top-level fields,
+ * Per operation, keyed by its document and id (factKey): its request body's top-level fields,
  * each with the values it allows when it lists them (enum), and whether
  * something outside the contracts answers it (x-relationship external, on it
  * or at its document's root).
@@ -93,7 +102,7 @@ function operationFacts(docs) {
     for (const item of Object.values(doc.content?.paths ?? {})) {
       for (const operation of Object.values(item ?? {})) {
         if (!operation?.operationId) continue;
-        const key = `${doc.api}#${operation.operationId}`;
+        const key = factKey(doc.relativePath, operation.operationId);
         if (wholeApi || operation['x-relationship']?.type === 'external') external.add(key);
         const json = operation.requestBody?.content?.['application/json']?.schema;
         const fields = new Map();
@@ -126,36 +135,58 @@ function collectFields(schema, root, fields, seen = new Set()) {
  * looks configured and does nothing.
  *
  * Warnings are what routing allows and the routing pattern advises against:
- * a single operation routed apart from its resource's other operations, which
- * splits the resource's data between two places.
+ * operations routed apart from the rest of their domain, which splits the
+ * domain's data between two places.
  *
  * @param {unknown} document - A routing file's content: `{ routing: [...] }`
  * @param {import('../types.js').Doc[] | ReturnType<typeof routingFacts>} contracts - The contract set, or its facts
- * @returns {{ errors: string[], warnings: string[], entries: Array<{ entry: object, name: string, operation: object|null, except: object[] }> }}
- *   `entries` is for a runtime applying the routing
+ * @returns {{ errors: string[], warnings: string[], entries: Array<{ entry: object, name: string, operations: object[], except: object[] }> }}
+ *   `entries` is for a runtime applying the routing: `operations` holds the
+ *   operations an operation entry names, empty for a domain entry
  */
 export function validateRouting(document, contracts) {
   const errors = schemaProblems(document);
   const warnings = [];
   if (errors.length) return { errors, warnings, entries: [] };
-  const { operations, domainOfApi, requestFields = new Map(), external = new Set() } = Array.isArray(contracts) ? routingFacts(contracts) : contracts;
-  const apis = new Set(domainOfApi.keys());
-  const domains = new Set(domainOfApi.values());
+  const { operations, requestFields = new Map(), external = new Set() } = Array.isArray(contracts) ? routingFacts(contracts) : contracts;
+  const domains = new Set((operations?.all ?? []).map((operation) => operation.domain).filter(Boolean));
   const routing = document.routing;
+  const listed = [...domains].sort().join(', ');
+  // The APIs declared within each domain (info.x-api).
+  const declared = new Map();
+  for (const operation of operations?.all ?? []) {
+    if (!operation.domain || !operation.api) continue;
+    if (!declared.has(operation.domain)) declared.set(operation.domain, new Set());
+    declared.get(operation.domain).add(operation.api);
+  }
+  const apiNamed = (domain, api) => `${api} of ${domain}`;
+  const declaredIn = (domain) => [...(declared.get(domain) ?? [])].sort().join(', ') || 'none';
+  const inApi = (operation, domain, api) => operation.domain === domain && operation.api === api;
+  // An API names must be declared within its domain.
+  const checkApi = (domain, api, subject) => {
+    if (domain === EVERY_DOMAIN) {
+      errors.push(`${subject} names API "${api}" of every domain; an API is declared within one domain.`);
+    } else if (!domains.has(domain)) {
+      errors.push(`${subject}: domain "${domain}" declares no APIs. Domains the contracts declare: ${listed}`);
+    } else if (!declared.get(domain)?.has(api)) {
+      errors.push(`${subject}: ${domain} declares no API "${api}". APIs declared within it: ${declaredIn(domain)}`);
+    }
+  };
 
   const find = (ref, name) => {
     const { operation, candidates } = operations?.find(ref) ?? { candidates: [] };
     if (operation) return operation;
     errors.push(candidates.length > 1
       ? `${name} is ambiguous: ${ambiguity(ref, candidates)}`
-      : `${name} names no operation the contracts declare`);
+      : `${name} names no operation the contracts declare${ref === name ? '' : `: "${ref}"`}`);
     return null;
   };
 
   const seen = new Set();
   const entries = routing.map((entry, index) => {
     const name = entryName(entry, index);
-    const id = `${entry.domain ? `domain ${entry.domain}` : entry.api ? `api ${entry.api}` : `operation ${entry.operation}`}${entry.match ? ` match ${JSON.stringify(entry.match)}` : ''}`;
+    const ids = entry.operation === undefined ? [] : [entry.operation].flat();
+    const id = `${entry.api ? `api ${apiNamed(entry.domain, entry.api)}` : entry.domain ? `domain ${entry.domain}` : `operation ${[...ids].sort().join(',')}`}${entry.match ? ` match ${JSON.stringify(entry.match)}` : ''}`;
     if (seen.has(id)) errors.push(`${name} is configured more than once`);
     seen.add(id);
     const answers = ['to', 'handler'].filter((key) => entry[key] !== undefined);
@@ -164,29 +195,26 @@ export function validateRouting(document, contracts) {
       errors.push(`${name}'s handler is a module's path in a file; in code, a function, (request) => response, or a module`);
     }
 
-    let operation = null;
-    if (entry.domain && entry.domain !== EVERY_DOMAIN && !domains.has(entry.domain)) {
-      errors.push(`${name} declares no APIs. Domains the contracts declare: ${[...domains].sort().join(', ')}`);
+    if (entry.api) {
+      checkApi(entry.domain, entry.api, name);
+    } else if (entry.domain && entry.domain !== EVERY_DOMAIN && !domains.has(entry.domain)) {
+      errors.push(`${name} declares no APIs. Domains the contracts declare: ${listed}`);
     }
-    if (entry.api && !apis.has(entry.api)) {
-      errors.push(`${name} is no API the contracts declare. APIs: ${[...apis].sort().join(', ')}`);
-    }
-    if (entry.operation) {
-      operation = find(entry.operation, name);
-      if (operation?.kind === 'asyncapi' && operation.action !== 'receive') {
-        errors.push(`${name} is a send operation; an API sends its own events. Route the receive operation that hears it instead.`);
+    const named = ids.map((ref) => find(ref, ids.length > 1 ? `${name}'s "${ref}"` : name)).filter(Boolean);
+    for (const operation of named) {
+      if (operation.kind === 'asyncapi' && operation.action !== 'receive') {
+        errors.push(`${name}: "${operation.id}" is a send operation; an API sends its own events. Route the receive operation that hears it instead.`);
       }
-      if (entry.except) errors.push(`${name} is one operation, so it takes no except`);
     }
+    if (ids.length && entry.except) errors.push(`${name} is operations, so it takes no except`);
 
     if (entry.match) {
       // Each field a match names is in the body of a request the entry
       // covers, and its value is one that field allows.
-      const covered = (operations?.all ?? []).filter((o) => o.kind === 'openapi'
-        && (operation ? o === operation : o.api === entry.api));
+      const covered = named.filter((o) => o.kind === 'openapi');
       for (const [path, value] of Object.entries(entry.match)) {
         const field = path.split('.')[0];
-        const declaring = covered.map((o) => requestFields.get(`${o.api}#${o.id}`)).filter((fields) => fields?.has(field));
+        const declaring = covered.map((o) => requestFields.get(factKey(o.file, o.id))).filter((fields) => fields?.has(field));
         if (covered.length && !declaring.length) {
           errors.push(`${name} matches "${path}", which no request it routes has`);
           continue;
@@ -200,33 +228,45 @@ export function validateRouting(document, contracts) {
 
     const except = (entry.except ?? []).map((item) => {
       if (item.api) {
-        if (entry.domain === EVERY_DOMAIN && !apis.has(item.api)) {
-          errors.push(`${name} excepts API "${item.api}", which the contracts don't declare. APIs: ${[...apis].sort().join(', ')}`);
-        } else if (entry.domain !== EVERY_DOMAIN && (!entry.domain || domainOfApi.get(item.api) !== entry.domain)) {
-          errors.push(`${name} excepts API "${item.api}", which isn't inside it. An except names an API in the entry's domain, or an operation in the entry's domain or API.`);
+        checkApi(item.domain, item.api, `${name}'s except`);
+        if (entry.api || (entry.domain !== EVERY_DOMAIN && item.domain !== entry.domain)) {
+          errors.push(`${name} excepts API "${apiNamed(item.domain, item.api)}", which isn't inside it. An except names an API on * or on its domain's entry.`);
         }
-        return { api: item.api };
+        return { domain: item.domain, api: item.api };
+      }
+      if (item.domain) {
+        if (entry.domain !== EVERY_DOMAIN) {
+          errors.push(`${name} excepts domain "${item.domain}", which isn't inside it. An except names a domain only on *.`);
+        } else if (!domains.has(item.domain)) {
+          errors.push(`${name} excepts domain "${item.domain}", which declares no APIs. Domains the contracts declare: ${listed}`);
+        }
+        return { domain: item.domain };
       }
       const excepted = find(item.operation, `${name}'s except`);
-      if (excepted) {
-        const inside = entry.api ? excepted.api === entry.api
-          : entry.domain === EVERY_DOMAIN || domainOfApi.get(excepted.api) === entry.domain;
-        if (!inside) errors.push(`${name} excepts "${item.operation}", which isn't inside it.`);
-      }
+      const inside = !excepted || entry.domain === EVERY_DOMAIN
+        || (entry.api ? inApi(excepted, entry.domain, entry.api) : excepted.domain === entry.domain);
+      if (!inside) errors.push(`${name} excepts "${item.operation}", which isn't inside it.`);
       return { operation: excepted };
-    }).filter((item) => item.api || item.operation);
-    return { entry, name, operation, except };
+    }).filter((item) => item.domain || item.operation);
+    return { entry, name, operations: named, except };
   });
 
-  // A single operation routed on its own, when no match chooses it per request
-  // and something other than the contracts doesn't answer it anyway, splits
-  // its API's data: what one place creates, the other doesn't have.
-  for (const { entry, name, operation } of entries) {
-    if (!operation || operation.kind !== 'openapi' || entry.match || external.has(`${operation.api}#${operation.id}`)) continue;
-    const apiRouted = entries.some((other) => other.entry !== entry && (other.entry.api === operation.api
-      || other.entry.domain === EVERY_DOMAIN || (other.entry.domain && other.entry.domain === domainOfApi.get(operation.api))));
-    if (!apiRouted) {
-      warnings.push(`${name} is routed apart from the rest of ${operation.api}. If it reads or writes that API's records, the two places will disagree about what exists; route the API instead. Routing one operation fits when something outside the contracts answers it, or it keeps no data of its own.`);
+  // Operations routed on their own, when no match chooses them per request
+  // and something other than the contracts doesn't answer them anyway, split
+  // their domain's data: what one place creates, the other doesn't have.
+  for (const { entry, name, operations: named } of entries) {
+    if (entry.match) continue;
+    const apart = named.filter((o) => o.kind === 'openapi' && !external.has(factKey(o.file, o.id)));
+    // By the API each is in: its domain's own, or one declared within it.
+    const apis = new Map(apart.map((o) => [`${o.domain}\u0000${o.api ?? ''}`, o]));
+    for (const { domain, api } of apis.values()) {
+      const apiRouted = entries.some(({ entry: other }) => other !== entry && (other.domain === EVERY_DOMAIN
+        // A domain's entry covers the APIs declared within it too.
+        || (other.api ? other.domain === domain && other.api === api : other.domain === domain)));
+      if (!apiRouted) {
+        const whole = api ? `API ${apiNamed(domain, api)}` : domain;
+        warnings.push(`${name} is routed apart from the rest of ${whole}. If it reads or writes its records, the two places will disagree about what exists; route ${api ? 'the API' : 'the domain'} instead. Routing operations fits when something outside the contracts answers them, or they keep no data of their own.`);
+      }
     }
   }
   return { errors, warnings, entries };

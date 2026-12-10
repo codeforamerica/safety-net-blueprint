@@ -5,7 +5,13 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { runScenario } from '../../src/arazzo.js';
+import { runScenario as runLoaded } from '../../src/arazzo.js';
+
+/**
+ * Runs a scenario's content as if loaded from scenarios/t.arazzo.yaml: the
+ * runner takes the document as core loads it, which knows where it is.
+ */
+const runScenario = (content, options) => runLoaded({ relativePath: 'scenarios/t.arazzo.yaml', content }, options);
 
 const operations = new Map([
   ['createThing', { method: 'POST', path: '/demo/things' }],
@@ -149,10 +155,10 @@ const messaging = new Map([
   ...operations,
   ['streamEvents', { method: 'GET', path: '/platform/events/stream' }],
   ['publishEvent', { method: 'POST', path: '/platform/events' }],
-  ['things-events-asyncapi.yaml#sendThingCreated', { async: true, action: 'send', address: 'demo.thing.created', reached: 'events' }],
-  ['things-events-asyncapi.yaml#receiveThingNoticed', { async: true, action: 'receive', address: 'demo.thing.noticed', reached: 'events' }],
-  ['things-events-asyncapi.yaml#/channels/demo.thing.created', { async: true, address: 'demo.thing.created', reached: 'events' }],
-  ['socket-asyncapi.yaml#/channels/audio', { async: true, address: 'audio', reached: 'servers', document: 'socket-asyncapi.yaml' }],
+  ['sendThingCreated', { async: true, action: 'send', address: 'demo.thing.created', reached: 'events' }],
+  ['receiveThingNoticed', { async: true, action: 'receive', address: 'demo.thing.noticed', reached: 'events' }],
+  ['scenarios/things-events-asyncapi.yaml#/channels/demo.thing.created', { async: true, address: 'demo.thing.created', reached: 'events' }],
+  ['scenarios/socket-asyncapi.yaml#/channels/audio', { async: true, address: 'audio', reached: 'servers', document: 'socket-asyncapi.yaml' }],
 ]);
 
 /**

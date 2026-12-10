@@ -939,13 +939,13 @@ const scenarioOperations = () => new Map([...operationIndex(docs), ...controlOpe
 
 /** The page's own reading of the operation a step calls, for its group, schemas and links. */
 /**
- * Where an operation is on the API reference: its document's page, at the
- * operation. The page is named after the OpenAPI file and the anchor after the
- * method and declared path, the way api-reference.js names them. Null when
- * the explorer built no page for that document.
+ * Where an operation is on the API reference: its domain's page, at the
+ * operation, since a domain's page has all of its APIs. The anchor is named after
+ * the method and declared path, the way api-reference.js names them. Null when
+ * the explorer built no page for that domain.
  */
 const apiReferenceHref = (op) => {
-  const slug = fileNameOf(op.doc?.relativePath).replace(/-openapi\.ya?ml$/, '');
+  const slug = op.domain;
   if (!(pageConfig.apiPages ?? []).includes(slug)) return null;
   const anchor = `op-${op.method.toLowerCase()}-${op.template.replace(/\//g, '-').replace(/[{}]/g, '').replace(/--+/g, '-').replace(/^-|-$/g, '')}`;
   return `../api-reference/${slug}.html#${anchor}`;
@@ -1036,7 +1036,7 @@ const runnerFor = (doc) => {
     // A branched scenario runs one branch's workflows, from where the run
     // started; another runs every workflow no step runs.
     const workflows = isBranched(doc) ? (tourScope ?? workflowsOf(doc).map((workflow) => workflow.workflowId)) : undefined;
-    tourRunner = startScenario(doc.content, { fetch: fetchHere, operations: scenarioOperations(), documents: arazzoDocs(), workflows });
+    tourRunner = startScenario(doc, { fetch: fetchHere, operations: scenarioOperations(), documents: arazzoDocs(), workflows });
     tourLast = null;
   }
   return tourRunner;

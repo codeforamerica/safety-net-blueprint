@@ -73,34 +73,33 @@ export function assembleServer(
   rememberMachineFiles(stateMachines);
   const stepCalls = createStepCalls({ apiSpecs, stateMachines, slaTypes, store, instance, docs });
   // Every operation the set has, as core finds them: the events documents'
-  // receive operations included, which routing a domain or API covers.
+  // receive operations included, which routing a domain or operation covers.
   const operations = extract(docs, 'operations');
-  const domainOfFile = new Map(docs.map((doc) => [doc.relativePath, doc.domain]));
-  const apiOfFile = new Map((operations?.all ?? []).map((operation) => [operation.file, operation.api]));
   // Filled in once routing is applied, below, before the first request: the
   // received events that go elsewhere, so the reactions to them don't run here.
-  const routedEvents = { receives: [], apiOfFile };
+  const routedEvents = { receives: [] };
   registerEventSubscriptions(stateMachines, slaTypes, apiSpecs, instance, stepCalls, routedEvents);
   // The rulesets a state machine's `evaluate:` step runs.
   instance.rulesIndex = buildRulesIndex(graphs);
 
   // Registration order is priority: addRoute keeps the first entry for a key.
   const routes = new Map();
-  registerPlatformRoutes(routes, { store, instance, apiNames: apiSpecs.map((a) => a.name), readDocs, configs, seeded });
+  registerPlatformRoutes(routes, { store, instance, domains: [...new Set(apiSpecs.map((a) => a.domain).filter(Boolean))].sort(), readDocs, configs, seeded });
   if (compositions.length > 0) registerCompositionRoutes(routes, compositions, apiSpecs, { store, instance, stepCalls });
   if (rulesFiles.length > 0) registerRulesRoutes(routes, rulesFiles, apiSpecs, graphs);
   const endpoints = registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines, slaTypes, { store, instance });
   const rpcEndpoints = registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaTypes, { store, instance, stepCalls });
 
   // Each route a contract's operation declares, tagged with the operation and
-  // the API it belongs to, wherever it was registered from — routing and the
-  // overrides below find routes by them.
+  // its API, wherever it was registered from — routing and the overrides below
+  // find routes by them.
   const details = [...operationsOf(apiSpecs)].map(([, operation]) => operation);
   for (const operation of details) {
     const route = routes.get(routeKey(operation.method, operation.path));
     if (!route || route.mock) continue;
-    route.api = operation.api ?? null;
     route.operationId ??= operation.id;
+    // The API within its domain the route is in: null for the domain's own.
+    route.api = operation.api ?? null;
   }
 
   // A few contract-declared endpoints cannot be served by generated CRUD.
@@ -134,31 +133,30 @@ export function assembleServer(
   // dispatcher is built, so the first request is already answered the way
   // the configuration says (#283, #520).
   refuseOwnRouteCollisions(routes, apiSpecs);
-  const domainOfApi = new Map((operations?.all ?? []).map((operation) => [operation.api, domainOfFile.get(operation.file)]));
-  const byApiAndId = new Map(details.map((operation) => [`${operation.api}#${operation.id}`, operation]));
+  // By id, which is unique in the set.
+  const byId = new Map(details.map((operation) => [operation.id, operation]));
   // A routed handler's calls go through the mock's own dispatcher, routing
   // included, once it exists.
   let dispatcher = null;
   const { routed, receives, sends, unmatched } = applyRouting(routes, routing, {
     instance,
     operations,
-    domainOfApi,
     docs,
     dispatch: () => dispatcher,
     // What a routed handler's answer is checked against.
     responseSchema: (route, status) => {
-      const operation = byApiAndId.get(`${route.api}#${route.operationId}`);
+      const operation = byId.get(route.operationId);
       const response = operation && operation.follow(operation.responses?.[status] ?? operation.responses?.default);
       const schema = response?.content?.['application/json']?.schema;
       if (!schema) return null;
       // Where the schema was declared, so its refs into other files resolve.
       const source = typeof schema.$ref === 'string' ? { relativePath: operation.relativePath, ref: schema.$ref } : null;
-      return { schema: operation.follow(schema), key: `${operation.api}-${operation.id}-response-${status}`, source };
+      return { schema: operation.follow(schema), key: `${operation.domain}-${operation.id}-response-${status}`, source };
     },
   });
   routedEvents.receives = receives;
   // The events routed services send that reactions here need, read from them.
-  const following = followRoutedEvents(eventsToFollow(stateMachines, sends, receives, apiOfFile), { instance });
+  const following = followRoutedEvents(eventsToFollow(stateMachines, sends, receives), { instance });
 
   // Who's calling: read each request the way the environment's shared
   // schemes say (auth-context.js).

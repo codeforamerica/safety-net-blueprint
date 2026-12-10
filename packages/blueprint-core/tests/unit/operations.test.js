@@ -44,11 +44,11 @@ const events = toDoc({
 describe('extract(docs, \'operations\')', () => {
   const operations = extract([intake, workflow, events], 'operations');
 
-  test('has each OpenAPI and AsyncAPI operation, under the API it belongs to', () => {
+  test('has each OpenAPI and AsyncAPI operation, under the domain whose API it is in', () => {
     assert.deepEqual(operations.find('listTasks').operation,
-      { id: 'listTasks', api: 'workflow', file: 'domains/workflow/workflow-openapi.yaml', kind: 'openapi', method: 'GET', path: '/tasks' });
+      { id: 'listTasks', domain: 'workflow', api: null, file: 'domains/workflow/workflow-openapi.yaml', kind: 'openapi', method: 'GET', path: '/tasks' });
     assert.deepEqual(operations.find('workflowReceivesIntakeApplicationSubmitted').operation,
-      { id: 'workflowReceivesIntakeApplicationSubmitted', api: 'workflow', file: 'domains/workflow/workflow-events-asyncapi.yaml', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' });
+      { id: 'workflowReceivesIntakeApplicationSubmitted', domain: 'workflow', api: null, file: 'domains/workflow/workflow-events-asyncapi.yaml', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' });
   });
 
   test('an id two documents declare finds nothing, and lists both', () => {
@@ -57,12 +57,12 @@ describe('extract(docs, \'operations\')', () => {
     assert.deepEqual(found.candidates.map((o) => o.file), ['domains/intake/intake-openapi.yaml', 'domains/workflow/workflow-openapi.yaml']);
   });
 
-  test('an API\'s events document is under the same name as its OpenAPI document', () => {
-    assert.equal(operations.find('workflowReceivesIntakeApplicationSubmitted').operation.api, 'workflow');
+  test('an events document\'s operations are in its domain\'s API', () => {
+    assert.equal(operations.find('workflowReceivesIntakeApplicationSubmitted').operation.domain, 'workflow');
   });
 
-  test('a document named looks only there, and beside it for the rest of its API', () => {
-    assert.equal(operations.find('search', { file: 'domains/intake/intake-openapi.yaml' }).operation.api, 'intake');
+  test('a document named looks only there, and in the rest of its domain\'s API', () => {
+    assert.equal(operations.find('search', { file: 'domains/intake/intake-openapi.yaml' }).operation.domain, 'intake');
     assert.equal(operations.find('workflowReceivesIntakeApplicationSubmitted', { file: 'domains/workflow/workflow-openapi.yaml' }).operation.kind, 'asyncapi');
   });
 

@@ -46,8 +46,8 @@ const basePathOf = (doc) => doc.model().servers[0]?.base ?? '';
 /** The server a snippet calls: the API's address in this environment. */
 const serverOf = (doc) => (doc.model().servers[0]?.url ?? '').replace(/\/$/, '');
 
-/** The namespace the generated client exports a document's operations under: its API's name, camelCased. */
-const namespaceOf = (doc) => (doc.api ?? '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+/** The namespace the generated client exports a document's operations under: its domain's, camelCased, since a domain has one client with all of its APIs. */
+const namespaceOf = (doc) => (doc.domain ?? '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
 /** TypeScript to write as it is, not as a value: a variable's name. */
 class Code { constructor(code) { this.code = code; } }

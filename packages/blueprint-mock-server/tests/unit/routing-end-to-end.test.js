@@ -228,7 +228,7 @@ describe('routing every domain', () => {
 
   test('everything goes there but what its except keeps, and a request the mock has no route for goes too', async () => {
     const seen = [];
-    const mock = await boot({ routing: [{ domain: '*', handler: answering('server', seen), except: [{ api: 'eligibility' }] }] });
+    const mock = await boot({ routing: [{ domain: '*', handler: answering('server', seen), except: [{ domain: 'eligibility' }] }] });
 
     const routed = await mock.fetch(new Request('http://mock.test/intake/applications'));
     assert.equal(await routed.text(), 'server');
@@ -253,10 +253,10 @@ describe('routing every domain', () => {
     mock.stopFollowing();
   });
 
-  test('its except names an API or operation the contracts declare', async () => {
+  test('its except names a domain, API or operation the contracts declare', async () => {
     await assert.rejects(
-      boot({ routing: [{ domain: '*', to: 'https://server.test', except: [{ api: 'no-such-api' }] }] }),
-      /The routing entry for every domain excepts API "no-such-api", which the contracts don't declare/,
+      boot({ routing: [{ domain: '*', to: 'https://server.test', except: [{ domain: 'no-such-domain' }] }] }),
+      /The routing entry for every domain excepts domain "no-such-domain", which declares no APIs/,
     );
   });
 });

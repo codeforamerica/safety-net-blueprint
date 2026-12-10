@@ -10,7 +10,7 @@ npm run mock:start    # Start server (port 1080)
 
 ```bash
 curl http://localhost:1080/health
-# → { "status": "ok", "apis": ["intake", "workflow", ...] }
+# → { "status": "ok", "domains": ["intake", "workflow", ...] }
 ```
 
 ## What gets served
@@ -298,7 +298,7 @@ curl -X DELETE http://localhost:1080/mock/stubs/http                            
 
 ## Routing to a real service
 
-Routing hands a domain, an API or a single operation to something other than the mock — a real service at a URL, or code — while everything else stays mocked. Routing is configuration, not part of the contracts; why, and how the same rules carry over to a state's own gateway, is in [routing](../architecture/cross-cutting/routing.md). It is how a state connects its backend one domain at a time without leaving the mock environment, and how a page with no backend answers an operation itself.
+Routing hands a domain, an API declared within one, or operations to something other than the mock — a real service at a URL, or code — while everything else stays mocked. Routing is configuration, not part of the contracts; why, and how the same rules carry over to a state's own gateway, is in [routing](../architecture/cross-cutting/routing.md). It is how a state connects its backend one domain at a time without leaving the mock environment, and how a page with no backend answers an operation itself.
 
 ```yaml
 # routing.yaml — per environment; keep it out of the contracts directory
@@ -306,11 +306,11 @@ routing:
   - domain: intake
     to: https://intake.state.example.gov
     includeHeaders: [Authorization]
-  - api: intake-rules
+  - operation: evaluateInterviewFlags
     to: http://localhost:4000
     timeoutMs: 5000
   - domain: communication
-    except: [{ api: communication-transcripts }]
+    except: [{ domain: communication, api: transcription-sessions }]
     to: https://communication.state.example.gov
 ```
 
@@ -322,19 +322,19 @@ In a page, pass the same entries to `createMockServer({ contracts, routing })`, 
 
 | Field | |
 |---|---|
-| `domain` | Every route the domain's APIs declare, state machine actions included, and every event their state machines receive. Named by its directory under `domains/`, or `*` for every domain, which also answers any request the mock has no route for. |
-| `api` | One API's routes and received events. Named by its OpenAPI file's name without `-openapi.yaml` — `intake`, `communication-transcripts` — which its events AsyncAPI shares. |
-| `operation` | One operation, by its id, which is unique in the contract set: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's, which the build names for the receiving API and the event (`workflowReceivesIntakeApplicationSubmitted`). |
-| `match` | Only the requests whose JSON body has these values: dot paths into the body, each with the value it must equal, as a [stub's match](#http-stubs) is written. For several implementations of one API: [Several implementations](#several-implementations). Only on an `api` or `operation` entry. |
-| `except` | What stays in the mock, inside the entry: `{ api }` or `{ operation }` on a domain, any of them on `*`, `{ operation }` on an API. Not on an operation entry. |
+| `domain` | Every route the domain's API declares, state machine actions included, and every event its state machines receive, including any API declared within it. Named by its directory under `domains/`, or `*` for every domain, which also answers any request the mock has no route for. |
+| `api` | An API declared within the `domain` beside it, by the name its documents give it in `info.x-api` — `transcription-sessions` — with its routes and received events. A domain's documents are its API, so its own API is routed by naming the domain, and a part of it with no API of its own, such as an adapter, by naming its operations. |
+| `operation` | An operation by its id, or a list of them; an id is unique in the contract set: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's, which the build names for the receiving API and the event (`workflowReceivesIntakeApplicationSubmitted`). |
+| `match` | Only the requests whose JSON body has these values: dot paths into the body, each with the value it must equal, as a [stub's match](#http-stubs) is written. For several implementations of the same operations: [Several implementations](#several-implementations). Only on an `operation` entry. |
+| `except` | What stays in the mock, inside the entry: `{ domain, api }` or `{ operation }` on a domain, `{ domain }` too on `*`, `{ operation }` on an API. Not on an operation entry. |
 | `to` | The service's base URL. For a request, its path is a prefix: `https://host/api` serves `/intake/applications` at `https://host/api/intake/applications`. It may not carry a username or password. |
 | `handler` | Code that answers instead. In a file, the path of a JavaScript module, relative to the file, that exports a handler for each operation it answers, by operationId. In code, a function, `(request, context) => response` — `fetch`'s signature, as an [MSW](https://mswjs.io/) resolver has — answering every operation the entry covers, or such a module itself. [Handlers](#handlers). |
 | `includeHeaders` | Headers to pass along beyond the defaults, below. |
 | `timeoutMs` | How long to wait before answering `504`. Defaults to 10000. |
 
-Each entry names exactly one of `domain`, `api` or `operation`, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one API declares without qualifying it, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `blueprint-validate --spec=<contracts> --routing=<file>` runs the same checks without starting anything.
+Each entry names a domain, an API by its `domain` and `api`, or operations, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one document declares, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `blueprint-validate --spec=<contracts> --routing=<file>` runs the same checks without starting anything.
 
-**Prefer a domain to an operation.** A routed operation answers from the real service's data while the rest of its domain answers from the mock's, so a record the real service creates is invisible to the mocked reads beside it. Routing the whole domain keeps them together. The server warns about an operation routed apart from the rest of its API, unless something outside the contracts answers it anyway, as an adapter's operations are.
+**Prefer a domain to an operation.** A routed operation answers from the real service's data while the rest of its domain answers from the mock's, so a record the real service creates is invisible to the mocked reads beside it. Routing the whole domain keeps them together. The server warns about operations routed apart from the rest of their API, unless something outside the contracts answers it anyway, as an adapter's operations are.
 
 ### Handlers
 
@@ -342,7 +342,7 @@ A handler gets the request and a context: `params`, the request's path parameter
 
 ```yaml
 routing:
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     handler: ./adapters/transcribe.js
 ```
 
@@ -359,14 +359,14 @@ export async function startStream(request, { publish, call }) {
 
 ### Several implementations
 
-When more than one implementation answers the same API — one session adapter per transcription service — give each entry a `match`. The first whose match the request's body meets answers it:
+When more than one implementation answers the same operations — one session adapter per transcription service — give each entry a `match`. The first whose match the request's body meets answers it:
 
 ```yaml
 routing:
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: whisper }
     handler: ./adapters/whisper.js
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: aws-transcribe }
     handler: ./adapters/transcribe.js
 ```

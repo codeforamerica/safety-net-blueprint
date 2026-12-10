@@ -53,15 +53,18 @@ import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { extendedDocOf } from './contract-readers.js';
 import { buildSchemaIndex } from './indexes.js';
-import { RESERVED_RESOURCES, typeResource, citedRegistryDomain } from './contract-types.js';
-import { apiPart, apiNames } from './select-api.js';
+import { RESERVED_RESOURCES, typeResource, citedRegistryDomain, fileNameOf } from './contract-types.js';
 
 
-/** The parts of platform, by the API name each goes by (doc.api). */
+/**
+ * The parts of platform a selection brings, by the framework's own file for
+ * each: platform is one domain, and these are the documents of it a chosen
+ * document can need on its own.
+ */
 const PLATFORM = {
-  events: 'platform-events',
-  timers: 'platform-timers',
-  registries: 'platform-registries',
+  events: 'platform-events-openapi.yaml',
+  timers: 'platform-timers-asyncapi.yaml',
+  registries: 'platform-registries-openapi.yaml',
 };
 
 /** Whether a document hears or publishes events: an events document, or a state machine that emits or listens. */
@@ -262,7 +265,6 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
  */
 export function choosable(docs) {
   return {
-    apis: apiNames(docs),
     domains: [...new Set(docs.map((doc) => doc.domain).filter(Boolean))].sort(),
     capabilities: [...new Set(docs.map((doc) => doc.capability).filter(Boolean))].sort(),
   };
@@ -273,31 +275,24 @@ export function choosable(docs) {
  * stand on their own.
  *
  * @param {import('../types.js').Doc[]} docs - The whole set, after overlays
- * @param {{ apis?: string[], domains?: string[], capabilities?: string[], schemaRefs?: (schema: string) => string[] }} choice -
- *   Each adds to the others. A document is chosen when it declares one of the
- *   domains or capabilities; an API brings its documents and the parts of
- *   others about its resources (select-api.js). `schemaRefs` gives the refs a blueprint schema
+ * @param {{ domains?: string[], capabilities?: string[], schemaRefs?: (schema: string) => string[] }} choice -
+ *   Each adds to the other. A document is chosen when it declares one of the
+ *   domains or capabilities. `schemaRefs` gives the refs a blueprint schema
  *   makes, by its file name (build.js reads them from core's schemas)
  * @returns {import('../types.js').Doc[]} The part, in the set's order, with
  *   left-out types mapped to External
  * @throws {Error} When a name is none the set declares, listing the ones it does
  */
-export function selectDocs(given, { apis = [], domains = [], capabilities = [], schemaRefs = () => [] } = {}) {
-  const known = choosable(given);
-  for (const [kind, names, flag] of [['API', apis, 'apis'], ['domain', domains, 'domains'], ['capability', capabilities, 'capabilities']]) {
+export function selectDocs(docs, { domains = [], capabilities = [], schemaRefs = () => [] } = {}) {
+  const known = choosable(docs);
+  for (const [kind, names, flag] of [['domain', domains, 'domains'], ['capability', capabilities, 'capabilities']]) {
     const unknown = names.filter((name) => !known[flag].includes(name));
     if (unknown.length) {
-      throw new Error(`No document declares the ${kind} ${unknown.join(', ')}. The set's ${flag === 'apis' ? 'APIs' : flag}: ${known[flag].join(', ') || 'none'}`);
+      throw new Error(`No document declares the ${kind} ${unknown.join(', ')}. The set's ${flag}: ${known[flag].join(', ') || 'none'}`);
     }
   }
 
-  // An API's documents, and the documents beside it cut to its resources
-  // (select-api.js), stand in for those documents from here on.
-  // A document a domain or capability chooses whole stays whole.
   const whole = (doc) => domains.includes(doc.domain) || capabilities.includes(doc.capability);
-  const ofApis = apis.length ? apiPart(given, apis) : [];
-  const cutTo = new Map(ofApis.map((doc) => [doc.relativePath, doc]));
-  const docs = given.map((doc) => (whole(doc) ? doc : cutTo.get(doc.relativePath) ?? doc));
 
   const positioned = new Map(docs.filter((doc) => doc.relativePath).map((doc) => [doc.relativePath, doc]));
   const byRelativePath = indexByRelativePath(docs);
@@ -307,7 +302,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
 
   const keep = new Set(docs
     .filter((doc) => doc.relativePath && !scenario(doc))
-    .filter((doc) => whole(doc) || cutTo.has(doc.relativePath))
+    .filter((doc) => whole(doc))
     .map((doc) => doc.relativePath));
   // The APIs chosen, which the mock answers; any other comes as its contract.
   const chosenApis = new Set([...keep].filter((path) => positioned.get(path)?.type === 'openapi'));
@@ -315,7 +310,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
 
   // Platform, by what the kept documents do.
   const kept = () => [...keep].map((path) => positioned.get(path)).filter(Boolean);
-  const platformApi = (name) => docs.find((doc) => doc.api === name);
+  const platformApi = (file) => docs.find((doc) => doc.domain === 'platform' && fileNameOf(doc.relativePath) === file);
   const needed = [];
   if (kept().some(usesEvents)) needed.push(platformApi(PLATFORM.events));
   if (kept().some(usesTimers)) needed.push(platformApi(PLATFORM.timers));

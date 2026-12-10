@@ -94,8 +94,9 @@ function loggingHandlers(routing, docs, where) {
  * @param {(call: { operationId: string, scheme: object }) => Promise<object|null>} ask - Resolves to the token, or null
  */
 function signedInHandlers(routing, docs, where, ask) {
-  const operationIn = (api, operationId) => {
-    for (const doc of docs.filter((d) => d.type === 'openapi' && d.api === api)) {
+  // An operation id is unique in the set.
+  const operationIn = (operationId) => {
+    for (const doc of docs.filter((d) => d.type === 'openapi')) {
       for (const item of Object.values(doc.content?.paths ?? {})) {
         for (const method of METHODS) {
           if (item?.[method]?.operationId === operationId) return { doc, operation: item[method] };
@@ -112,9 +113,9 @@ function signedInHandlers(routing, docs, where, ask) {
     return handler(new Request(request, { headers }), context);
   };
   return routing.map((entry) => {
-    if (!entry.api || !entry.handler || typeof entry.handler !== 'object') return entry;
+    if (!entry.handler || typeof entry.handler !== 'object') return entry;
     const handler = Object.fromEntries(Object.entries(entry.handler).map(([name, value]) => {
-      const found = typeof value === 'function' ? operationIn(entry.api, name) : null;
+      const found = typeof value === 'function' ? operationIn(name) : null;
       const scheme = found ? schemeFor(found.doc, found.operation, docs) : null;
       return [name, scheme ? signingIn(value, name, scheme) : value];
     }));

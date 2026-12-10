@@ -21,7 +21,7 @@
 
 import { followRef, indexByRelativePath, resolveRef, isRemoteRef } from './ref-lookup.js';
 import { buildApiModel } from './openapi/model.js';
-import { extractDomain, extractCapability, apiNameOf, protocolsOf, isAdapter } from './contract-types.js';
+import { extractDomain, extractCapability, extractApi, protocolsOf, isAdapter } from './contract-types.js';
 
 /**
  * Build a Doc from already-parsed document data.
@@ -52,8 +52,8 @@ export function toDoc({ path, relativePath = null, url = null, domain = null, ty
     domain: domain ?? extractDomain(content),
     // A framework file's capability, null for anything else; see extractCapability.
     capability: extractCapability(content),
-    // The API an OpenAPI or AsyncAPI document describes; see apiNameOf.
-    api: type === 'openapi' || type === 'asyncapi' ? apiNameOf(relativePath ?? path) : null,
+    // The API within its domain, when it declares one; see extractApi.
+    api: type === 'openapi' || type === 'asyncapi' ? extractApi(content) : null,
     // What the API is reached over; none for an events document. See protocolsOf.
     protocols: protocolsOf(type, content),
     // An API answered outside the contracts, such as a state's adapter; see isAdapter.

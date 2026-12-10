@@ -31,7 +31,7 @@ function platformTable(store) {
   registerPlatformRoutes(routes, {
     store,
     instance: createInstance({ store }),
-    apiNames: ['intake'],
+    domains: ['intake'],
     readDocs: () => [],
     configs: [],
     policies: {},

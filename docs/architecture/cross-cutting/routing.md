@@ -33,9 +33,9 @@ service mesh — and the rules carry over. The same routes, for a gateway:
 
 | Routing file | Gateway |
 |---|---|
-| `api: communication-transcripts`, `to: https://api.example.gov/communication` | Send the transcripts API's paths to the transcripts service |
-| `domain: '*'`, `except: [{ api: communication-transcription-sessions }]` | Everything to the state's services, but the sessions API, which the page answers |
-| `api: …-adapter`, `match: { provider: aws-transcribe }`, `to: https://…` | A rule on the request body, or a small service in front that reads `provider` and forwards |
+| `domain: communication`, `to: https://api.example.gov/communication` | Send communication's paths to its service |
+| `domain: '*'`, `except: [{ domain: communication, api: transcription-sessions }]` | Everything to the state's services, but the sessions API declared within communication, which the page answers |
+| `operation: [startStream, …]`, `match: { provider: aws-transcribe }`, `to: https://…` | A rule on the request body, or a small service in front that reads `provider` and forwards |
 
 ## Code that answers
 

@@ -15,6 +15,7 @@ The machine-readable catalog is in [`docs/conventions/`](../conventions/) under 
 
 | Extension | Category | File type(s) | Location within file |
 |---|---|---|---|
+| `x-api` | Spec | `*-openapi.yaml`, `*-asyncapi.yaml` | `info` level |
 | `x-capabilities` | Config | `overlays/config.yaml` | `config:` section |
 | `x-casing` | Config | `overlays/config.yaml` | `config:` section |
 | `x-pagination` | Config | `overlays/config.yaml` | `config:` section |
@@ -145,6 +146,28 @@ info:
 ```
 
 A contract set's domains are the ones its OpenAPI, AsyncAPI and rules documents declare; there is no separate list. Every other document attaches to one of those domains, and one naming a domain none of them declare fails validation.
+
+A domain's documents are its own API, whatever their files are named: intake's OpenAPI document and its rules document are both intake's API. A domain can also declare more APIs within it ([`x-api`](#x-api)). The domain has one address, `${INTAKE_URL}`, one client and one API reference page with all of its APIs, and routing names its own API by the domain.
+
+---
+
+## x-api
+
+**File type:** `*-openapi.yaml` and `*-asyncapi.yaml` — `info` level. Optional.
+
+An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: communication's transcription sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: transcription-sessions`.
+
+```yaml
+# communication-transcription-sessions-openapi.yaml
+info:
+  title: Transcription sessions
+  x-domain: communication
+  x-api: transcription-sessions
+```
+
+An API declared within a domain gets its own events document (`communication-transcription-sessions-events-asyncapi.yaml`) and receive operations (`communicationTranscriptionSessionsReceives…`), and routing names it with its domain: `domain: communication`, `api: transcription-sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
+
+The name is lower case with dashes, unique within its domain; validation refuses any other (`invalid-api-name`).
 
 ---
 

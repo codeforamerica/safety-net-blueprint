@@ -5,8 +5,8 @@
  * routing entry each name an operation by id. OpenAPI and AsyncAPI make an id
  * unique only within its document; a contract set makes it unique in the set
  * (duplicate-operation-id), so an id alone names one operation. The ids the
- * build generates are too: an API's operation receiving an event is named for
- * the API as well as the event (`workflowReceivesIntakeApplicationSubmitted`).
+ * build generates are too: a domain's operation receiving an event is named for
+ * the domain as well as the event (`workflowReceivesIntakeApplicationSubmitted`).
  *
  * A reference is one of:
  *
@@ -19,7 +19,7 @@
  */
 
 import { generatedOverlays, rulesApis, eventsAsyncapis } from './generate.js';
-import { apiNameOf } from './contract-types.js';
+import { extractDomain, extractApi } from './contract-types.js';
 
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 const QUALIFIED = /^\$sourceDescriptions\.([^.]+)\.(.+)$/;
@@ -28,7 +28,8 @@ const QUALIFIED = /^\$sourceDescriptions\.([^.]+)\.(.+)$/;
 /**
  * @typedef {object} Operation
  * @property {string} id - The operationId, or the AsyncAPI operation's key
- * @property {string} api - The name of the API it belongs to
+ * @property {string|null} domain - The domain it's in: its own API, or one declared within it
+ * @property {string|null} api - The API within the domain, as its document's info.x-api declares; null for the domain's own
  * @property {string} file - The relative path of the document that declares it
  * @property {'openapi'|'asyncapi'} kind
  * @property {string} [method] - An OpenAPI operation's, upper case
@@ -57,6 +58,11 @@ export function readOperations(docs) {
   // A resolved set already has what the build generates; a document it wrote
   // is read once.
   const have = new Set(positioned.map((d) => d.relativePath));
+  const sources = [...positioned, ...generatedDocs.filter((d) => !have.has(d.relativePath))];
+  const domainOfFile = new Map(sources.map((d) => [d.relativePath, d.domain ?? extractDomain(d.content)]));
+  const apiOfFile = new Map(sources.map((d) => [d.relativePath, extractApi(d.content)]));
+  const domainOf = (file) => domainOfFile.get(file) ?? null;
+  const apiOf = (file) => apiOfFile.get(file) ?? null;
   const all = [];
   const repeated = [];
   const inFile = new Map();
@@ -76,12 +82,12 @@ export function readOperations(docs) {
     for (const [path, item] of Object.entries(paths ?? {})) {
       for (const method of METHODS) {
         const id = item?.[method]?.operationId;
-        if (id) add({ id, api: apiNameOf(file), file, kind: 'openapi', method: method.toUpperCase(), path });
+        if (id) add({ id, domain: domainOf(file), api: apiOf(file), file, kind: 'openapi', method: method.toUpperCase(), path });
       }
     }
   };
 
-  for (const doc of [...positioned, ...generatedDocs.filter((d) => !have.has(d.relativePath))]) {
+  for (const doc of sources) {
     if (doc.type === 'openapi') fromPaths(doc.content?.paths, doc.relativePath);
     if (doc.type === 'asyncapi') {
       for (const [id, operation] of Object.entries(doc.content?.operations ?? {})) {
@@ -90,7 +96,7 @@ export function readOperations(docs) {
         const key = /^#\/channels\/([^/]+)$/.exec(operation?.channel?.$ref ?? '')?.[1];
         const channel = key ? doc.content?.channels?.[key] : null;
         const event = channel?.address ?? key ?? null;
-        add({ id, api: apiNameOf(doc.relativePath), file: doc.relativePath, kind: 'asyncapi', action: operation?.action, event });
+        add({ id, domain: domainOf(doc.relativePath), api: apiOf(doc.relativePath), file: doc.relativePath, kind: 'asyncapi', action: operation?.action, event });
       }
     }
   }
@@ -100,7 +106,7 @@ export function readOperations(docs) {
     }
   }
 
-  return { all, repeated, find: (ref, options) => findIn(all, ref, options) };
+  return { all, repeated, find: (ref, options) => findIn(all, ref, { ...options, domainOf }) };
 }
 
 /**
@@ -116,15 +122,14 @@ export function readOperations(docs) {
  * @param {string} ref
  * @param {{ file?: string }} [options]
  */
-function findIn(all, ref, { file } = {}) {
+function findIn(all, ref, { file, domainOf = () => null } = {}) {
   const qualified = QUALIFIED.exec(ref ?? '');
   const id = qualified ? qualified[2] : ref;
   let candidates = all.filter((operation) => operation.id === id);
   if (file) {
-    // The document named, or the other half of its API, beside it.
-    const dir = (path) => path.split('/').slice(0, -1).join('/');
-    candidates = candidates.filter((operation) => operation.file === file
-      || (operation.api === apiNameOf(file) && dir(operation.file) === dir(file)));
+    // The document named, or another part of its domain's API.
+    const domain = domainOf(file);
+    candidates = candidates.filter((operation) => operation.file === file || (domain && operation.domain === domain));
   }
   return { operation: candidates.length === 1 ? candidates[0] : undefined, candidates };
 }

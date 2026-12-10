@@ -111,7 +111,7 @@ export function buildRelationshipIndex(docs) {
         if (!rel.domain || !rel.id) continue;
 
         const key = [rel.type, rel.domain, rel.resource, rel.id].filter(Boolean).join(':');
-        if (!index.has(key)) index.set(key, { path, method, file: doc.relativePath ?? null, api: doc.api });
+        if (!index.has(key)) index.set(key, { path, method, file: doc.relativePath ?? null, domain: doc.domain ?? null });
       }
     }
   }

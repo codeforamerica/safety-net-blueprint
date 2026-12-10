@@ -1,6 +1,6 @@
-// Generated from the events document beside this API. Do not edit.
+// Generated from the events documents of this domain's API. Do not edit.
 import type { IntakeApplicationCreatedEvent, IntakeApplicationUpdatedEvent, IntakeApplicationDeletedEvent, IntakeIncomeVerificationCreatedEvent, IntakeApplicationIncomeCreatedEvent, IntakeApplicationIncomeUpdatedEvent, IntakeInterviewCreatedEvent, IntakeApplicationMemberCreatedEvent, IntakeApplicationMemberUpdatedEvent, IntakeApplicationMemberDeletedEvent, IntakeApplicationSubmittedEvent, IntakeApplicationClosedEvent, IntakeApplicationWithdrawnEvent, IntakeApplicationReviewOverdueEvent, IntakeApplicationReviewReminderEvent, IntakeInterviewStartedEvent, IntakeInterviewCompletedEvent } from './events/types.gen.js';
-import { publishEvent } from '../platform-events/index.js';
+import { publishEvent } from '../platform/index.js';
 
 /** Every event this API sends. */
 export type Event =

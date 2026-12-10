@@ -23,7 +23,7 @@ export const siteRouting = () => currentEnvironment()?.routing?.entries ?? globa
  * What an entry covers, in routing's own terms: an operation, an API, or a
  * domain, `*` being every domain. Each entry names exactly one.
  */
-export const entryName = (entry) => entry.operation ?? entry.api ?? entry.domain;
+export const entryName = (entry) => (entry.operation !== undefined ? [entry.operation].flat().join(', ') : entry.api ?? entry.domain);
 
 /**
  * An entry's match, in words: `provider: whisper`. Entries for the same API
@@ -111,10 +111,15 @@ const toAddress = ({ url, base, headers: declared }) => async (request) => {
  * @returns {object[]}
  */
 function toAddresses(docs) {
-  return docs.filter((doc) => doc.type === 'openapi' && doc.api).flatMap((doc) => {
+  return docs.filter((doc) => doc.type === 'openapi').flatMap((doc) => {
     const server = doc.model().servers[0];
     if (!server?.url) return [];
-    const entry = { api: doc.api, handler: toAddress({ url: server.url, base: server.base, headers: declaredHeaders(doc, docs) }) };
+    // By the document's operations: a domain's APIs share an address, but an
+    // adapter's are at an address of their own.
+    const operation = Object.values(doc.content?.paths ?? {})
+      .flatMap((item) => Object.values(item ?? {}).map((op) => op?.operationId)).filter(Boolean);
+    if (!operation.length) return [];
+    const entry = { operation, handler: toAddress({ url: server.url, base: server.base, headers: declaredHeaders(doc, docs) }) };
     entry[ADDRESS] = server.url;
     return [entry];
   });
@@ -144,11 +149,13 @@ export function routingInUse(docs = [], environment = currentEnvironment()) {
  */
 export function entryFor(routing, { operationId, api, domain }) {
   // Asked about a whole API, with no operation, nothing names it by operation.
-  const named = (entry) => Boolean(operationId && entry.operation) && entry.operation === operationId;
-  // An entry's except leaves those APIs and operations in the page.
-  const covers = (entry) => !(entry.except ?? []).some((left) => left.api === api || named(left));
+  const named = (entry) => Boolean(operationId && entry.operation) && [entry.operation].flat().includes(operationId);
+  // An API declared within a domain is named with its domain.
+  const isApi = (item) => Boolean(item.api) && item.api === api && item.domain === domain;
+  // An entry's except leaves those domains, APIs and operations in the page.
+  const covers = (entry) => !(entry.except ?? []).some((left) => isApi(left) || (!left.api && left.domain && left.domain === domain) || named(left));
   return routing.find(named)
-    ?? routing.find((entry) => !entry.operation && entry.api && entry.api === api && covers(entry))
+    ?? routing.find((entry) => !entry.operation && isApi(entry) && covers(entry))
     ?? routing.find((entry) => entry.domain && entry.domain !== '*' && entry.domain === domain && covers(entry))
     ?? routing.find((entry) => entry.domain === '*' && covers(entry))
     ?? null;

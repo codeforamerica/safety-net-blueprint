@@ -21,7 +21,7 @@ paths:
     get:
       operationId: getHealth
       tags: [Health]
-      summary: Whether the mock is up, and which APIs it serves
+      summary: Whether the mock is up, and which domains it serves
       responses:
         '200':
           description: Up.
@@ -29,10 +29,10 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status, apis]
+                required: [status, domains]
                 properties:
                   status: { type: string, const: ok }
-                  apis: { type: array, items: { type: string } }
+                  domains: { type: array, items: { type: string } }
 
   /mock/stubs/events:
     post:

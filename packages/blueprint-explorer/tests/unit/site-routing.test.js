@@ -44,7 +44,7 @@ function bundledEnvironments(dir) {
 }
 
 test('an environment\'s routing file and its module are bundled into one script', async () => {
-  const dir = site('routing:\n  - api: communication-transcription-sessions-adapter\n    match: { provider: whisper }\n    handler: ./whisper.js\n');
+  const dir = site('routing:\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./whisper.js\n');
   await bundleSiteRouting({ configDir: dir, outDir: dir, specDir });
   const [mock] = bundledEnvironments(dir);
   assert.equal(mock.name, 'dev-browser');
@@ -62,8 +62,8 @@ test('an environment with type env has no routing of its own: the page sends cal
 });
 
 test('routing the contracts refuse fails the build, naming each problem', async () => {
-  const dir = site('routing:\n  - api: communication-transcriptz\n    to: https://x.example\n  - api: communication-transcription-sessions-adapter\n    match: { provider: whisper }\n    handler: ./missing.js\n');
+  const dir = site('routing:\n  - domain: communication\n    api: transcriptz\n    to: https://x.example\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./missing.js\n');
   await assert.rejects(bundleSiteRouting({ configDir: dir, outDir: dir, specDir }),
-    (error) => /communication-transcriptz" is no API/.test(error.message) && /handler \.\/missing\.js, which doesn't exist/.test(error.message));
+    (error) => /communication declares no API "transcriptz"/.test(error.message) && /handler \.\/missing\.js, which doesn't exist/.test(error.message));
   assert.equal(existsSync(join(dir, 'site-routing.js')), false);
 });

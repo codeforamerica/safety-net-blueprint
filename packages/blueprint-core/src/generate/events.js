@@ -1,5 +1,9 @@
 /**
- * The events each API sends, as an AsyncAPI document the build writes beside it.
+ * The events each API sends, as an AsyncAPI document the build writes beside
+ * its OpenAPI documents. A domain's documents are its API, except those that
+ * declare an API of their own within it (`info.x-api`), so a domain has an
+ * events document for its own API and one for each it declares, and each API
+ * receives an event once.
  *
  * Nobody writes these. Every resource sends a created, updated and deleted
  * event for the writes its API declares, and every state machine declares the
@@ -19,9 +23,10 @@
  * an event log — and writing one sends nothing more. A POST to a path that is
  * no resource's collection is a call, not a create, and sends nothing.
  *
- * Each document is written beside the OpenAPI document whose resources send
- * the events, as `<name>-events-asyncapi.yaml`, the way a rules file's
- * endpoints are documented in an OpenAPI document generated beside it.
+ * Each document is written beside the API's first OpenAPI document, by path,
+ * as `<domain>-events-asyncapi.yaml`, or `<domain>-<api>-events-asyncapi.yaml`
+ * for an API declared within the domain, the way a rules file's endpoints are
+ * documented in an OpenAPI document generated beside it.
  *
  * Each message carries one example, a whole CloudEvent, so a reader or a
  * tool can send it as it is. Its data comes from the resource's first sample
@@ -30,7 +35,7 @@
 
 import { eventType } from '../event-names.js';
 import { readStateMachines } from '../contract-readers.js';
-import { extractDomain, extractCapability, apiNameOf } from '../contract-types.js';
+import { extractDomain, extractCapability, extractApi } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
 
 const BASE_EVENTS = 'https://blueprint.codeforamerica.org/base/schemas/events.yaml';
@@ -137,12 +142,14 @@ const pascal = (type) => type.split(/[._-]/).filter(Boolean).map((w) => w[0].toU
 
 /**
  * The id of an API's operation receiving an event, named for the API as well
- * as the event, since every API that reacts to one receives it:
- * `workflowReceivesIntakeApplicationSubmitted`. An event has one sender, so
- * its send operation needs only the event: `sendIntakeApplicationSubmitted`.
+ * as the event, since every API that reacts to one receives it: a domain's own
+ * by the domain, `workflowReceivesIntakeApplicationSubmitted`, and one declared
+ * within it by both, `communicationTranscriptionSessionsReceives…`. An event
+ * has one sender, so its send operation needs only the event:
+ * `sendIntakeApplicationSubmitted`.
  */
-const receiveId = (api, type) => {
-  const name = pascal(api);
+const receiveId = (domain, api, type) => {
+  const name = pascal(api ? `${domain}-${api}` : domain);
   return `${name[0].toLowerCase()}${name.slice(1)}Receives${pascal(type)}`;
 };
 
@@ -278,59 +285,79 @@ export function buildEventCatalogs(positioned) {
     // A machine that cannot attach is reported where attachment is decided.
   }
 
-  const catalogs = [];
+  // Each API's OpenAPI documents, in path order: a domain's own, and each it
+  // declares within it.
+  const byApi = new Map();
   for (const api of positioned.filter((d) => d.type === 'openapi' && d.relativePath?.endsWith('-openapi.yaml'))) {
-    const attached = machines.filter((m) => m.api?.relativePath === api.relativePath);
-    const events = eventsOf(api, attached);
-    const received = receivedBy(attached);
-    if (events.length === 0 && received.length === 0) continue;
+    const domain = api.domain ?? extractDomain(api.content);
+    if (!domain) continue;
+    const declared = extractApi(api.content);
+    const key = `${domain}\u0000${declared ?? ''}`;
+    if (!byApi.has(key)) byApi.set(key, { domain, declared, apis: [] });
+    byApi.get(key).apis.push(api);
+  }
 
+  const catalogs = [];
+  for (const { domain, declared, apis } of byApi.values()) {
+    apis.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
     const channels = {};
     const messages = {};
     const schemas = {};
     const operations = {};
-    const domain = api.domain ?? extractDomain(api.content);
-    const apiSchemas = api.content?.components?.schemas ?? {};
-    for (const { type, summary, data, timer, example } of events) {
-      const name = pascal(type);
-      // Two events whose names differ only in their separators would share a
-      // message, and the second would replace the first without a word.
-      if (messages[name] && messages[name].name !== type) {
-        throw new Error(`${api.relativePath}: events "${messages[name].name}" and "${type}" would both be documented as ${name}. Rename one.`);
+    const sent = [];
+    const received = new Set();
+    for (const api of apis) {
+      const attached = machines.filter((m) => m.api?.relativePath === api.relativePath);
+      for (const type of receivedBy(attached)) received.add(type);
+      const apiSchemas = api.content?.components?.schemas ?? {};
+      for (const { type, summary, data, timer, example } of eventsOf(api, attached)) {
+        const name = pascal(type);
+        // Two events whose names differ only in their separators would share a
+        // message, and the second would replace the first without a word.
+        if (messages[name] && messages[name].name !== type) {
+          throw new Error(`${api.relativePath}: events "${messages[name].name}" and "${type}" would both be documented as ${name}. Rename one.`);
+        }
+        const record = samples[domain]?.[example.object]?.[0]?.data ?? null;
+        const payload = exampleEvent({ type, ...example }, {
+          domain, record, properties: propertiesOf({ $ref: `#/components/schemas/${example.object}` }, apiSchemas),
+        });
+        channels[type] = { address: type, messages: { [name]: { $ref: `#/components/messages/${name}` } } };
+        messages[name] = {
+          name: type,
+          summary,
+          payload: asOpenApi({ $ref: `#/components/schemas/${name}Event` }),
+          examples: [{ name: 'Example', summary: `An example ${type} event.`, payload }],
+        };
+        const properties = { type: { type: 'string', const: type } };
+        if (data) properties.data = data;
+        // An event that declares its data always carries it, so a typed client
+        // can read it without checking it's there.
+        schemas[`${name}Event`] = asOpenApi({ allOf: [ENVELOPE, { type: 'object', required: data ? ['type', 'data'] : ['type'], properties }] });
+        if (!timer) operations[`send${name}`] = operation('send', type, [name]);
+        sent.push(type);
       }
-      const record = samples[domain]?.[example.object]?.[0]?.data ?? null;
-      const payload = exampleEvent({ type, ...example }, {
-        domain, record, properties: propertiesOf({ $ref: `#/components/schemas/${example.object}` }, apiSchemas),
-      });
-      channels[type] = { address: type, messages: { [name]: { $ref: `#/components/messages/${name}` } } };
-      messages[name] = {
-        name: type,
-        summary,
-        payload: asOpenApi({ $ref: `#/components/schemas/${name}Event` }),
-        examples: [{ name: 'Example', summary: `An example ${type} event.`, payload }],
-      };
-      const properties = { type: { type: 'string', const: type } };
-      if (data) properties.data = data;
-      // An event that declares its data always carries it, so a typed client
-      // can read it without checking it's there.
-      schemas[`${name}Event`] = asOpenApi({ allOf: [ENVELOPE, { type: 'object', required: data ? ['type', 'data'] : ['type'], properties }] });
-      if (!timer) operations[`send${name}`] = operation('send', type, [name]);
     }
+    if (sent.length === 0 && received.size === 0) continue;
 
-    const relativePath = api.relativePath.replace(/-openapi\.yaml$/, '-events-asyncapi.yaml');
+    const first = apis[0];
+    const dir = first.relativePath.slice(0, first.relativePath.lastIndexOf('/') + 1);
+    // A framework domain's events belong to its capability, when its documents share one.
+    const capabilities = new Set(apis.map((api) => extractCapability(api.content)));
+    const capability = capabilities.size === 1 ? [...capabilities][0] : null;
+    const named = declared ? `${domain}-${declared}` : domain;
     catalogs.push({
-      relativePath,
-      received,
-      events: events.map((e) => e.type),
+      relativePath: `${dir}${named}-events-asyncapi.yaml`,
+      received: [...received],
+      events: sent,
       content: {
         asyncapi: '3.0.0',
         info: {
-          title: `${api.content?.info?.title ?? 'API'} events`,
-          version: api.content?.info?.version ?? '0.0.0',
-          'x-domain': api.domain ?? extractDomain(api.content),
-          // A framework API's events belong to its capability, like the API.
-          ...(extractCapability(api.content) ? { 'x-capability': extractCapability(api.content) } : {}),
-          description: `The events ${api.relativePath.split('/').pop()} and the state machines attached to its resources send, and the events those machines receive. Generated by resolve; not edited by hand.`,
+          title: `${named} events`,
+          version: first.content?.info?.version ?? '0.0.0',
+          'x-domain': domain,
+          ...(declared ? { 'x-api': declared } : {}),
+          ...(capability ? { 'x-capability': capability } : {}),
+          description: `The events ${declared ? `${domain}'s ${declared} API` : `${domain}'s API`} and the state machines attached to its resources send, and the events those machines receive. Generated by resolve; not edited by hand.`,
         },
         channels,
         operations,
@@ -355,7 +382,7 @@ export function buildEventCatalogs(positioned) {
       if (!local) {
         channels[key] = { $ref: `${relativeFile(catalog.relativePath, home.relativePath)}#/channels/${home.key}` };
       }
-      operations[receiveId(apiNameOf(catalog.relativePath), type)] = operation('receive', key, home.messages);
+      operations[receiveId(catalog.content.info['x-domain'], catalog.content.info['x-api'], type)] = operation('receive', key, home.messages);
     }
     delete catalog.received;
     if (Object.keys(operations).length === 0) delete catalog.content.operations;

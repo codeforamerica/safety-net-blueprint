@@ -12,7 +12,7 @@
  */
 
 import { deliverEvent } from './routing.js';
-import { arrivedThrough } from './routed-events.js';
+import { arrivedThrough, isApiOf } from './routed-events.js';
 import { theSystem } from './auth-context.js';
 import { busyWith, takeTurn } from './record-turns.js';
 import { executeTransition, performerFor, makePathCalls, checkGuardClauses } from './state-machine-runner.js';
@@ -184,11 +184,11 @@ function aboutOwnResource(type, domain, eventName) {
  * @param {object|null} [stepCalls] - What a step's call means, read against
  *   the API (step-calls.js); without it, calls fall back to reading the path
  *   by convention, which cannot create a nested record
- * @param {{ receives: Array<{ api: string, event: string, id: string, entry: object }>, apiOfFile: Map<string, string> }} [routedEvents]
+ * @param {{ receives: Array<{ domain: string, api: string|null, event: string, id: string, entry: object }> }} [routedEvents]
  *   The received events routing sends elsewhere (routing.js); read when an
  *   event fires, so it can be filled in after this registers.
  */
-export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], apiSpecs = [], instance, stepCalls = null, routedEvents = { receives: [], apiOfFile: new Map() }) {
+export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], apiSpecs = [], instance, stepCalls = null, routedEvents = { receives: [] }) {
   const { store, reactions } = instance;
   // Replace rather than accumulate, for a mock rebuilt from an edited
   // contract set: otherwise the first set of handlers stays attached, and
@@ -264,8 +264,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
     for (const receive of routed) if (receive.entry !== from) deliverEvent(event, receive);
     for (const { smEntry, entry } of machineEventSubs) {
       if (!eventTypeMatches(event.type, entry.type)) continue;
-      const api = routedEvents.apiOfFile.get(smEntry.api?.relativePath);
-      if (routed.some((receive) => receive.api === api)) continue;
+      if (routed.some((receive) => isApiOf(receive, smEntry))) continue;
       // A transition on an event about another resource applies to this
       // machine's records that name it, through their declared relationship.
       const related = entry.transition ? relatedRecords(smEntry, event) : null;

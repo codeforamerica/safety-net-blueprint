@@ -63,6 +63,8 @@ export function operationsOf(apiSpecs) {
           responses: operation.responses ?? {},
           relativePath: api.relativePath,
           domain: eventDomainOf(api),
+          // The API within its domain, as the document declares (info.x-api); null for the domain's own.
+          api: api.doc?.api ?? null,
         });
       }
     }

@@ -31,7 +31,7 @@ before(async () => {
           reached.push({ path: new URL(request.url).pathname, method: request.method, authorization: request.headers.get('authorization') });
           return server.fetch(request);
         },
-        except: [{ api: 'communication-transcription-sessions' }],
+        except: [{ domain: 'communication', api: 'transcription-sessions' }],
       }],
     });
   } finally { console.log = log; console.warn = warn; }

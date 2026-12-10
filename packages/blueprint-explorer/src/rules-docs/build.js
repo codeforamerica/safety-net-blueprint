@@ -126,14 +126,9 @@ for (const af of annotationFiles) {
 const openapiDocs = discover(specDir, 'openapi').map(loadDoc);
 const endpointIndex = extract(openapiDocs, 'relationships');
 
-// The API reference has a page per API, and a ruleset's endpoint is in the
-// rules API, not the domain's own — so the page is found, not assumed from
-// the domain.
-const apiPageFor = (domain, { path, method }) => {
-  const doc = openapiDocs.find((d) =>
-    d.content?.info?.['x-domain'] === domain && d.content?.paths?.[path]?.[method]);
-  return doc ? doc.api : domain;
-};
+// The API reference has a page per domain, with all of its documents, the
+// rules document among them.
+const apiPageFor = (domain) => domain;
 const fileMap = contractFileMap(specDir);
 
 // ── Copy browser bundle ───────────────────────────────────────────────────────

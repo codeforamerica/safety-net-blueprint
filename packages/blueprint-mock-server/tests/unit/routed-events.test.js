@@ -109,7 +109,12 @@ test('an id the log doesn\'t have is answered 410', async () => {
 async function pageWithSession(serve) {
   const asked = [];
   const mock = await boot({
-    routing: [{ api: 'communication-transcripts', handler: async (request) => { asked.push(request); return serve(request); } }],
+    // Communication's own API, the transcripts, elsewhere; the sessions, an API declared within it, here.
+    routing: [{
+      domain: 'communication',
+      except: [{ domain: 'communication', api: 'transcription-sessions' }],
+      handler: async (request) => { asked.push(request); return serve(request); },
+    }],
   });
   const created = await call(mock, 'POST', '/communication/transcription-sessions', {
     profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',

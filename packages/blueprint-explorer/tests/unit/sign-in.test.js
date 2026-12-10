@@ -15,7 +15,7 @@ const docs = release(local, {
   overlays: [yaml.load(readFileSync(join(environmentsDir, 'dev-browser-hybrid.yaml'), 'utf8'))],
   envFile: readFileSync(join(environmentsDir, 'dev-browser-hybrid.env'), 'utf8'),
 }).docs;
-const adapter = docs.find((d) => d.type === 'openapi' && d.api === 'communication-transcription-sessions-adapter');
+const adapter = docs.find((d) => d.type === 'openapi' && d.api === 'transcription-sessions' && d.adapter);
 const operation = (id) => Object.values(adapter.content.paths).flatMap((item) => Object.values(item)).find((o) => o?.operationId === id);
 
 describe('which calls need signing in', () => {

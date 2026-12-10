@@ -146,7 +146,7 @@ For the addresses of the mock in the page, use paths with no host, `INTAKE_URL=/
 ```yaml
 # routing-hybrid.yaml, in the mock server's routing format
 routing:
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: aws-transcribe }
     handler: ./adapters/transcribe.js
 ```
@@ -187,7 +187,7 @@ The script can send some APIs to real services by setting `BlueprintExplorer.rou
 ```js
 // portal.js
 BlueprintExplorer.routing = [{
-  api: 'communication-transcription-sessions-adapter',
+  operation: ['startStream', 'pauseStream', 'stopStream', 'requestCredentials'],
   handler: async (request) => { /* add the token, then forward the call */ },
 }];
 ```
@@ -207,7 +207,7 @@ An adapter is a module of routing handlers, named in an environment's routing fi
 ```yaml
 # routing.yaml, which dev-browser names: routing: { type: mock, file: routing.yaml }
 routing:
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: whisper }
     handler: ./adapters/whisper.js
 ```
