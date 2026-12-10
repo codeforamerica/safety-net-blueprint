@@ -15,6 +15,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { validateSchemas } from '../../../src/validator/json-schema-validator.js';
 import { load } from '../../../src/index.js';
+import { toDoc } from '../../../src/doc.js';
+import { validate } from '../../../src/validate.js';
 
 const PERMITS = 'https://example.org/permits/';
 
@@ -101,5 +103,31 @@ describe('load', () => {
 
   test('a document outside a package has none', () => {
     assert.equal(load(join(dir, 'shared.yaml')).url, null);
+  });
+});
+
+describe('a file\'s own $id', () => {
+  const doc = ({ id, url }) => toDoc({
+    path: '/set/permits/schemas/shared.yaml',
+    relativePath: 'permits/schemas/shared.yaml',
+    url,
+    type: 'schema',
+    content: { ...(id === undefined ? {} : { $id: id }), $defs: {} },
+  });
+  const messages = (d) => validate([d]).results.flatMap((r) => r.errors).filter((e) => e.rule === 'id-not-url').map((e) => e.message);
+
+  test('passes when it is the file\'s URL, or the file declares none', () => {
+    assert.deepEqual(messages(doc({ id: `${PERMITS}schemas/shared.yaml`, url: `${PERMITS}schemas/shared.yaml` })), []);
+    assert.deepEqual(messages(doc({ id: undefined, url: `${PERMITS}schemas/shared.yaml` })), []);
+  });
+
+  test('is an error when it is any other URL', () => {
+    assert.deepEqual(messages(doc({ id: `${PERMITS}elsewhere.yaml`, url: `${PERMITS}schemas/shared.yaml` })), [
+      `$id ${PERMITS}elsewhere.yaml isn't the file's URL, ${PERMITS}schemas/shared.yaml: a package's file is known by its package's URL and its path.`,
+    ]);
+  });
+
+  test('isn\'t checked outside a package', () => {
+    assert.deepEqual(messages(doc({ id: 'https://example.org/anything.yaml', url: null })), []);
   });
 });
