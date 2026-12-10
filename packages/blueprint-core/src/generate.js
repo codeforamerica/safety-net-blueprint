@@ -153,7 +153,7 @@ function buildOverlays(positioned) {
  * @returns {import('../types.js').Doc[]}
  */
 function buildRulesApis(positioned) {
-  const { apis } = rulesArtifacts(positioned, specsOf(positioned));
+  const { apis } = rulesArtifacts(positioned);
   return [...apis].map(([relativePath, content]) => toDoc({ path: relativePath, relativePath, type: 'openapi', content }));
 }
 
@@ -167,7 +167,7 @@ function buildRulesApis(positioned) {
  * @returns {{ path: string, graph: object }[]}
  */
 function buildGraphs(positioned) {
-  const { graphs } = rulesArtifacts(positioned, specsOf(positioned));
+  const { graphs } = rulesArtifacts(positioned);
   return [...graphs].map(([path, graph]) => ({ path, graph }));
 }
 
@@ -321,10 +321,9 @@ function compositionOverlays(docs, inputFiles) {
 
 /**
  * @param {import('../types.js').Doc[]} docs
- * @param {{ relativePath: string, spec: object }[]} inputFiles
  * @returns {{ graphs: Map<string, object>, apis: Map<string, object> }}
  */
-function rulesArtifacts(docs, inputFiles) {
+function rulesArtifacts(docs) {
   const rulesFiles = docs
     .filter((doc) => doc.type === 'rules' && doc.content?.rulesets)
     .map((doc) => ({ relativePath: doc.relativePath, doc: doc.content }));
@@ -364,7 +363,7 @@ function rulesArtifacts(docs, inputFiles) {
   };
   const byPath = indexByRelativePath(docs);
 
-  return generateRulesResults(rulesFiles, inputFiles, resolve);
+  return generateRulesResults(rulesFiles, resolve);
 }
 
 /**

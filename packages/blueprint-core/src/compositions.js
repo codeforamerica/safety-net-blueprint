@@ -1090,12 +1090,15 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
  * @returns {Array<{ overlay: Object, domain: string }>}
  */
 export function generateCompositionOverlays(compositionFiles, yamlFiles) {
-  const paramIndex = buildParameterIndex(yamlFiles);
   const parentSchemaMap = buildPathToSchemaMap(yamlFiles);
   const resources = indexResourcesByName(yamlFiles);
   const result = [];
 
   for (const compositionFile of compositionFiles) {
+    // A generated `#/components/parameters/...` ref points into the document
+    // the overlay patches, so only that document's parameters can be named.
+    const target = yamlFiles.filter(({ relativePath }) => relativePath === compositionFile.apiSpecFile);
+    const paramIndex = buildParameterIndex(target);
     const overlay = generateCompositionOverlay(compositionFile, paramIndex, parentSchemaMap, resources);
     if (overlay) {
       result.push({ overlay, domain: compositionFile.domain, target: compositionFile.apiSpecFile ?? null });

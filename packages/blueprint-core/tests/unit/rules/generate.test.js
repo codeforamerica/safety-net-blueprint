@@ -214,6 +214,25 @@ test('generateRulesResults — the endpoints are documented in an API document b
   assert.strictEqual(responseSchema.allOf[0].$ref, 'https://blueprint.codeforamerica.org/base/schemas/rules-evaluation.yaml#/EvaluationResult');
 });
 
+test('generateRulesResults — a path parameter is written inline, since the rules API defines no parameters', () => {
+  const { apis } = generateRulesResults([{
+    relativePath: 'intake-rules.yaml',
+    doc: {
+      domain: 'intake',
+      rulesets: {
+        flags: {
+          endpoint: { path: '/applications/{applicationId}/flags' },
+          inputs: {}, outputs: {}, facts: [{ path: 'a', expression: 'true' }],
+        },
+      },
+    },
+  }]);
+  const api = apis.get('intake-rules-openapi.yaml');
+  assert.deepStrictEqual(api.paths['/applications/{applicationId}/flags'].parameters, [
+    { name: 'applicationId', in: 'path', required: true, schema: { type: 'string' } },
+  ]);
+});
+
 test('generateRulesResults — a rules file declaring no paths documents nothing', () => {
   const { apis } = generateRulesResults([{
     relativePath: 'x-rules.yaml',

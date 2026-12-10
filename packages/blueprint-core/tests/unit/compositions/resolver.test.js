@@ -895,14 +895,29 @@ describe('generateCompositionOverlays', () => {
     assert.equal(overlays[0].domain, 'intake');
   });
 
-  test('uses parameter refs from the loaded spec', () => {
-    const yamlFiles = [{ relativePath: 'intake-openapi.yaml', spec: sampleOpenApiSpec }];
-    const overlays = generateCompositionOverlays(compositionFilesFor(sectionViewComposition), yamlFiles);
+  const reviewParameters = (yamlFiles) => {
+    const [file] = compositionFilesFor(sectionViewComposition);
+    const [{ overlay }] = generateCompositionOverlays([{ ...file, apiSpecFile: 'intake-openapi.yaml' }], yamlFiles);
+    return overlay.actions.find(a => a.target === '$.paths').update['/applications/{applicationId}/review'].parameters;
+  };
 
-    const { overlay } = overlays[0];
-    const pathsAction = overlay.actions.find(a => a.target === '$.paths');
-    const pathEntry = pathsAction.update['/applications/{applicationId}/review'];
-    assert.ok(pathEntry.parameters.some(p => p.$ref === '#/components/parameters/ApplicationIdParam'));
+  test('uses parameter refs from the document the overlay patches', () => {
+    const parameters = reviewParameters([{ relativePath: 'intake-openapi.yaml', spec: sampleOpenApiSpec }]);
+    assert.deepEqual(parameters, [{ $ref: '#/components/parameters/ApplicationIdParam' }]);
+  });
+
+  test('never refers to a parameter only another document defines', () => {
+    const elsewhere = {
+      openapi: '3.1.0',
+      components: { parameters: { AppParam: { name: 'applicationId', in: 'path', required: true, schema: { type: 'string' } } } },
+    };
+    const { components, ...withoutParameters } = sampleOpenApiSpec;
+    const intake = { ...withoutParameters, components: { ...components, parameters: {} } };
+    const parameters = reviewParameters([
+      { relativePath: 'case-management-openapi.yaml', spec: elsewhere },
+      { relativePath: 'intake-openapi.yaml', spec: intake },
+    ]);
+    assert.deepEqual(parameters, [{ name: 'applicationId', in: 'path', required: true, schema: { type: 'string' } }]);
   });
 
   test('skips composition files with no endpoint declarations', () => {
