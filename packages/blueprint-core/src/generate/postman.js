@@ -17,15 +17,27 @@ import { buildExamples } from '../examples.js';
 import { readConfigs } from '../contract-readers.js';
 
 /**
- * The contract set, keyed by filename, for the duration of one build.
+ * The set's state machine documents, for the duration of one build.
  *
  * Module-level rather than threaded through every helper: the lookups happen
  * several layers down and passing it would add a parameter to a dozen
  * functions that otherwise have nothing to do with it.
  *
- * @type {Map<string, object>}
+ * @type {object[]}
  */
-let contracts = new Map();
+let stateMachines = [];
+
+/**
+ * Path parameter variables: whether a request's URL leaves it in, and a seeded
+ * record's value for it, if one filled it anywhere: `intake.applicationId` →
+ * `a1`. Each one a URL leaves in is declared, so a request never names a
+ * variable the collection lacks.
+ *
+ * Module-level for the same reason as `stateMachines`.
+ *
+ * @type {Map<string, { used: boolean, value: string|null }>}
+ */
+let pathVariables = new Map();
 
 /**
  * @param {import('../../types.js').Doc[]} docs
@@ -35,8 +47,9 @@ let contracts = new Map();
  * @returns {object} A Postman v2.1 collection
  */
 export function buildPostman(docs, { baseUrl = 'http://localhost:1080', collectionId = null } = {}) {
-  contracts = new Map(docs.map((doc) => [fileNameOf(doc.path), doc.content]));
+  stateMachines = docs.filter((doc) => doc.type === 'state-machine').map((doc) => doc.content ?? {});
   records = seededRecords(docs);
+  pathVariables = new Map();
 
   const apiSpecs = docs
     .filter((doc) => doc.type === 'openapi')
@@ -172,6 +185,7 @@ function apiMetadataOf(doc, docs) {
     return recordSchemaOf(spec, responseOf(item?.get, 'get')) ?? recordSchemaOf(spec, responseOf(item?.patch, 'patch'));
   };
 
+  const context = doc.domain ?? extractDomain(spec);
   const endpoints = [];
   for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
     const pathParameters = pathItem?.parameters ?? [];
@@ -182,6 +196,7 @@ function apiMetadataOf(doc, docs) {
 
       const success = method === 'post' ? '201' : '200';
       endpoints.push({
+        context,
         path: base && !path.startsWith(base) ? `${base}${path}` : path,
         // The resource is the spec's own top-level path, not the URL's: the
         // base path every endpoint in the API shares is not a resource.
@@ -203,13 +218,20 @@ function apiMetadataOf(doc, docs) {
     }
   }
 
-  return { name, title: spec.info?.title ?? name, context: doc.domain ?? extractDomain(spec), endpoints };
+  return { name, title: spec.info?.title ?? name, context, endpoints };
 }
 
 /**
- * Assemble the collection: one folder per API, plus its variables.
+ * Assemble the collection: a folder per context, holding a folder per
+ * resource, plus the variables.
  *
- * @param {{ name: string, title: string }[]} apiSpecs
+ * A context's APIs share its resource folders, since a context's routes are
+ * one namespace: the intake API's applications and the intake rules API's
+ * evaluate endpoint under `/applications` are one folder. Two contexts' are
+ * two, as are their variables, which are named with the context:
+ * `{{intake.applicationId}}`.
+ *
+ * @param {{ name: string, title: string, context: string }[]} apiSpecs
  * @param {{ baseUrl: string, collectionId: string|null }} options
  * @returns {object}
  */
@@ -231,46 +253,59 @@ function assembleCollection(apiSpecs, { baseUrl, collectionId }) {
     ]
   };
 
-  // Add folder for each resource (multi-resource specs get multiple folders)
+  // context → its folder, and resource → its folder within it
+  const contextFolders = new Map();
+  const resourceFolders = new Map();
+  const variables = new Map();
+
   console.log('\nGenerating requests...');
   for (const api of apiSpecs) {
     console.log(`  Processing ${api.title}...`);
     const { folders, callerId } = generateApiRequests(api);
 
+    if (!contextFolders.has(api.context)) {
+      const folder = { name: api.context, item: [] };
+      contextFolders.set(api.context, folder);
+      collection.item.push(folder);
+    }
+
     for (const { resourceName, items: requests } of folders) {
       const folderName = capitalize(resourceName);
-      console.log(`    Generated ${requests.length} requests → ${folderName}`);
+      console.log(`    Generated ${requests.length} requests → ${api.context} / ${folderName}`);
 
-      collection.item.push({
-        name: folderName,
-        item: requests,
-        description: api.title
-      });
-
-      // Add resource ID variables
-      const schema = api.endpoints.find((e) => e.resource === resourceName && e.schema)?.schema;
-      const examples = records[api.context]?.[schema] ?? [];
-      if (examples.length > 0) {
-        const varName = `${singularize(resourceName)}Id`;
-        collection.variable.push({
-          key: varName,
-          value: examples[0].data.id,
-          type: 'string'
-        });
+      const key = `${api.context}/${resourceName}`;
+      if (!resourceFolders.has(key)) {
+        const folder = { name: folderName, item: [], description: api.title };
+        resourceFolders.set(key, folder);
+        contextFolders.get(api.context).item.push(folder);
       }
+      resourceFolders.get(key).item.push(...requests);
     }
 
     // Add callerId variable if this API has state machine transitions
-    if (callerId) {
-      collection.variable.push({
-        key: 'callerId',
-        value: callerId,
-        type: 'string'
-      });
+    const callerVar = variableOf(api.context, 'callerId');
+    if (callerId && !variables.has(callerVar)) {
+      variables.set(callerVar, callerId);
     }
   }
 
+  const used = [...pathVariables].filter(([, v]) => v.used).map(([key, v]) => [key, v.value]);
+  for (const [key, value] of [...used, ...variables]) {
+    collection.variable.push({ key, value: value ?? '', type: 'string' });
+  }
+
   return collection;
+}
+
+/**
+ * A collection variable's name: the context's, then the variable's own.
+ *
+ * @param {string} context
+ * @param {string} name
+ * @returns {string}
+ */
+function variableOf(context, name) {
+  return `${context}.${name}`;
 }
 
 /**
@@ -291,19 +326,18 @@ function uuid() {
 // =============================================================================
 
 /**
- * Load and normalize the state machine an API declares for an object (if one
- * exists). A document can declare one machine per object — an application and
- * its verifications — so the object picks which.
+ * The state machine a context declares for an object, normalized, or null.
+ * A context can declare one machine per object — an application and its
+ * verifications — so the object picks which.
  * Returns a flat object with domain, object, initialState, actions, guards.
  *
- * @param {string} apiName
+ * @param {string} context
  * @param {string|null} object - The schema the transitions act on
  */
-function loadStateMachine(apiName, object) {
-  const doc = contracts.get(`${apiName}-state-machine.yaml`);
-  if (!doc) return null;
-  try {
-    const machine = Array.isArray(doc.machines) ? doc.machines.find((m) => m.object === object) : null;
+function loadStateMachine(context, object) {
+  for (const doc of stateMachines) {
+    if (doc.domain !== context || !Array.isArray(doc.machines)) continue;
+    const machine = doc.machines.find((m) => m.object === object);
     if (machine) {
       return {
         domain: doc.domain,
@@ -313,10 +347,8 @@ function loadStateMachine(apiName, object) {
         guards: [...(doc.guards || []), ...(machine.guards || [])],
       };
     }
-    return null;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 function actionFromStates(action) {
@@ -531,9 +563,15 @@ function createRequest(method, url, body = null, description = '') {
 }
 
 /**
- * Parse URL with Postman variable syntax
+ * An endpoint's URL, its path parameters as the context's variables:
+ * `/applications/{applicationId}` in intake is
+ * `{{baseUrl}}/applications/{{intake.applicationId}}`.
+ *
+ * `variables` lists the path parameters' own names, in order.
+ *
+ * @param {{ path: string, context: string }} endpoint
  */
-function createPostmanUrl(path, baseUrl = '{{baseUrl}}') {
+function createPostmanUrl({ path, context }, baseUrl = '{{baseUrl}}') {
   const segments = path.split('/').filter(s => s);
   const pathSegments = [];
   const variables = [];
@@ -541,7 +579,7 @@ function createPostmanUrl(path, baseUrl = '{{baseUrl}}') {
   for (const segment of segments) {
     if (segment.startsWith('{') && segment.endsWith('}')) {
       const varName = segment.slice(1, -1);
-      pathSegments.push(`{{${varName}}}`);
+      pathSegments.push(`{{${variableOf(context, varName)}}}`);
       variables.push(varName);
     } else {
       pathSegments.push(segment);
@@ -552,7 +590,7 @@ function createPostmanUrl(path, baseUrl = '{{baseUrl}}') {
     raw: `${baseUrl}/${pathSegments.join('/')}`,
     host: [baseUrl],
     path: pathSegments,
-    variables
+    variables,
   };
 }
 
@@ -562,20 +600,33 @@ function createPostmanUrl(path, baseUrl = '{{baseUrl}}') {
  * On an item path the last parameter is the record's id. A parent parameter
  * is the record's own field of that name — an entry's `transcriptId` — so a
  * nested record is addressed under the parent it belongs to. A parameter the
- * record doesn't carry stays a variable.
+ * record doesn't carry stays a variable, which the collection then declares.
  *
  * @param {object} url - From createPostmanUrl
  * @param {object|undefined} record
- * @param {{ item?: boolean }} [options] - `item: false` for a collection path,
- *   whose parameters are all parents
+ * @param {{ item?: boolean, seeded?: boolean }} [options] - `item: false` for a
+ *   collection path, whose parameters are all parents; `seeded: false` for a
+ *   record that isn't one the mock holds, whose values no variable takes
  */
-function fillPath(url, record, { item = true } = {}) {
-  const values = Object.fromEntries(url.variables.map((name) => [name, record?.[name]]));
-  if (item && url.variables.length > 0) values[url.variables.at(-1)] = record?.id;
+function fillPath(url, record, { item = true, seeded = true } = {}) {
+  const values = url.variables.map((name) => record?.[name]);
+  if (item && values.length > 0) values[values.length - 1] = record?.id;
 
+  // The variable segments, in order, are the path parameters `variables` names.
+  let next = 0;
   const fill = (segment) => {
-    const name = segment.match(/^\{\{(.+)\}\}$/)?.[1];
-    return name && values[name] != null ? String(values[name]) : segment;
+    const variable = segment.match(/^\{\{(.+)\}\}$/)?.[1];
+    if (!variable) return segment;
+    const value = values[next++];
+    const entry = pathVariables.get(variable) ?? { used: false, value: null };
+    pathVariables.set(variable, entry);
+    if (value == null) {
+      entry.used = true;
+      return segment;
+    }
+    // The variable takes the first seeded record's value for it.
+    if (seeded && entry.value == null) entry.value = String(value);
+    return String(value);
   };
   const path = url.path.map(fill);
   return { ...url, raw: `${url.host[0]}/${path.join('/')}`, path };
@@ -604,7 +655,7 @@ function singularize(str) {
  */
 function generateListRequests(apiMetadata, endpoint, examples) {
   const requests = [];
-  const url = fillPath(createPostmanUrl(endpoint.path), examples[0]?.data, { item: false });
+  const url = fillPath(createPostmanUrl(endpoint), examples[0]?.data, { item: false });
 
   // 1. List all (default pagination)
   requests.push({
@@ -715,7 +766,7 @@ function generateGetByIdRequests(apiMetadata, endpoint, examples) {
 
   // Create one request per example
   for (const example of examples) {
-    const urlWithId = fillPath(createPostmanUrl(endpoint.path), example.data);
+    const urlWithId = fillPath(createPostmanUrl(endpoint), example.data);
 
     requests.push({
       name: `Get ${example.name}`,
@@ -730,8 +781,8 @@ function generateGetByIdRequests(apiMetadata, endpoint, examples) {
   }
 
   // Add 404 test example
-  const notFoundUrl = fillPath(createPostmanUrl(endpoint.path),
-    { ...examples[0]?.data, id: '00000000-0000-0000-0000-000000000000' });
+  const notFoundUrl = fillPath(createPostmanUrl(endpoint),
+    { ...examples[0]?.data, id: '00000000-0000-0000-0000-000000000000' }, { seeded: false });
 
   requests.push({
     name: `Get Non-Existent ${capitalize(singularize(apiMetadata.name))} (404)`,
@@ -762,7 +813,7 @@ function generateGetByIdRequests(apiMetadata, endpoint, examples) {
  */
 function generateCreateRequests(apiMetadata, endpoint, examples) {
   const requests = [];
-  const url = fillPath(createPostmanUrl(endpoint.path), examples[0]?.data, { item: false });
+  const url = fillPath(createPostmanUrl(endpoint), examples[0]?.data, { item: false });
 
   if (examples.length === 0) {
     return requests;
@@ -820,7 +871,7 @@ function generateUpdateRequests(apiMetadata, endpoint, examples) {
   }
 
   const example = examples[0];
-  const urlWithId = fillPath(createPostmanUrl(endpoint.path), example.data);
+  const urlWithId = fillPath(createPostmanUrl(endpoint), example.data);
 
   // 1. Update single field
   const singleFieldUpdate = {};
@@ -910,7 +961,7 @@ function generateDeleteRequests(apiMetadata, endpoint, examples) {
   }
 
   const example = deletable[deletable.length - 1]; // Use last example for delete
-  const urlWithId = fillPath(createPostmanUrl(endpoint.path), example.data);
+  const urlWithId = fillPath(createPostmanUrl(endpoint), example.data);
 
   requests.push({
     name: `Delete ${capitalize(singularize(apiMetadata.name))}`,
@@ -966,10 +1017,10 @@ function generateRpcRequest(apiMetadata, endpoint, rpcContext, { expectConflict 
   const triggerName = pathSegments[pathSegments.length - 1];
   const displayName = `${capitalize(triggerName)} ${capitalize(singularize(apiMetadata.name))}`;
 
-  const url = createPostmanUrl(endpoint.path);
+  const url = createPostmanUrl(endpoint);
 
   // Substitute the chosen example's ID into the path parameter
-  const urlWithId = rpcContext.example ? fillPath(url, rpcContext.example.data) : url;
+  const urlWithId = fillPath(url, rpcContext.example?.data);
 
   const body = generateExampleBody(endpoint.requestSchema);
 
@@ -979,7 +1030,7 @@ function generateRpcRequest(apiMetadata, endpoint, rpcContext, { expectConflict 
   // Add X-Caller-Id header with the planned caller ID
   request.header.push({
     key: 'X-Caller-Id',
-    value: '{{callerId}}',
+    value: `{{${variableOf(endpoint.context, 'callerId')}}}`,
     type: 'text'
   });
 
@@ -1121,14 +1172,15 @@ function generateApiRequests(apiMetadata) {
     // resource's, each walked with its own machine and records.
     const rpcBySchema = Map.groupBy(group.rpcEndpoints, (ep) => ep.schema);
     for (const [schema, rpcEndpoints] of rpcBySchema) {
-      const stateMachine = loadStateMachine(apiMetadata.name, schema);
+      const stateMachine = loadStateMachine(apiMetadata.context, schema);
       const rpcExamples = records[apiMetadata.context]?.[schema] ?? [];
       if (stateMachine) {
         const result = generateOrderedRpcRequests(displayMeta, rpcEndpoints, rpcExamples, stateMachine);
         group.items.push(...result.requests);
-        callerId = result.callerId;
+        callerId ??= result.callerId;
       } else {
         const rpcContext = { example: rpcExamples[0], callerId: 'postman-test-user' };
+        callerId ??= rpcContext.callerId;
         for (const ep of rpcEndpoints) {
           group.items.push(generateRpcRequest(displayMeta, ep, rpcContext));
         }
