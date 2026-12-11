@@ -231,7 +231,7 @@ status:
   description: Current status of the verification obligation.
 ```
 
-**Registry form** — the entry ids of every registry of a type in the set, pooled and sorted, so a list several files contribute to is written nowhere as one:
+**Registry form** — the entry ids of the field's own domain's registry of a type, from every file of it, sorted, so a list several files contribute to, such as a package's and the set's, is written nowhere as one:
 
 ```yaml
 # communication-transcripts-openapi.yaml

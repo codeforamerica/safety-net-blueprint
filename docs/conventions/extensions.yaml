@@ -169,8 +169,9 @@ x_extensions:
       a string form (path expression, e.g. states[].id or slaTypes[].id), an
       object form with an optional machine: property to scope to a specific state
       machine when a state machine file defines multiple machines, a registry form
-      (registry: <type>) whose values are the entry ids of every registry of that
-      type in the set, pooled and sorted, and the named source domains — the
+      (registry: <type>) whose values are the entry ids of the field's own
+      domain's registry of that type, from every file of it, sorted, and the
+      named source domains — the
       domains the set's OpenAPI, AsyncAPI and rules documents declare, sorted. The build
       pipeline writes the values as the field's enum and keeps the annotation beside
       them, keeping the OpenAPI spec in sync with behavioral contracts without
