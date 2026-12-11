@@ -68,7 +68,8 @@ const inform = (category) => send('POST', '/decision-support/suggestions', {
 const suggestions = async () => (await send('GET', '/decision-support/suggestions?limit=100')).body.items;
 const events = async (type) => (await send('GET', `/platform/events?type=${type}`)).body.items;
 // A reaction runs after the response that caused it; let its calls finish.
-const settle = () => new Promise((done) => setTimeout(done, 20));
+// Until the reactions the requests set off are done.
+const settle = () => mock.whenIdle();
 
 // Propose one more suggestion about the same member, through the operation,
 // as the worker who ran the action.

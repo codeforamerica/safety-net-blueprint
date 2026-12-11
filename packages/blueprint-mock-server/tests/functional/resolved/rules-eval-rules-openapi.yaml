@@ -1,0 +1,67 @@
+openapi: 3.1.0
+info:
+  title: Test rules
+  version: 1.0.0
+  description: Evaluation endpoints for the test rulesets, generated from their rules document.
+  x-domain: test
+servers:
+  - url: /test
+paths:
+  /assess-snap-eligibility:
+    post:
+      summary: Evaluate snapEligibility
+      operationId: assessSnapEligibility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapEligibilityRequest"
+      responses:
+        "200":
+          description: snapEligibility evaluation result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SnapEligibilityResponse"
+        "400":
+          $ref: base/components/responses.yaml#/BadRequest
+        "500":
+          $ref: base/components/responses.yaml#/InternalError
+      tags:
+        - Assess Snap Eligibility
+      x-relationship:
+        type: ruleset
+        domain: test
+        id: snapEligibility
+components:
+  schemas:
+    SnapEligibilityRequest:
+      type: object
+      description: Input data for snapEligibility evaluation. All fields are optional — partial inputs trigger partial evaluation.
+      properties:
+        household:
+          type: object
+          properties:
+            monthlyIncome:
+              type: number
+              description: Total reported monthly income
+            size:
+              type: integer
+              description: Number of people in household
+    SnapEligibilityResponse:
+      allOf:
+        - $ref: base/schemas/rules-evaluation.yaml#/EvaluationResult
+        - type: object
+          required:
+            - meetsIncomeTest
+          properties:
+            meetsIncomeTest:
+              allOf:
+                - $ref: base/schemas/rules-evaluation.yaml#/EvaluationFact
+                - properties:
+                    value:
+                      anyOf:
+                        - type: boolean
+                        - type: "null"
+      description: Evaluation result for snapEligibility.

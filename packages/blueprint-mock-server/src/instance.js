@@ -40,9 +40,10 @@ export function createInstance({ store, docs = null, apiSpecs = [], manifest = n
     configManaged: createConfigRegistry(),
     // The rulesets a state machine's `evaluate:` step runs, by name.
     rulesIndex: {},
-    // The state machines' `on:` reactions: the bus listener, and those still
-    // running for each partitionkey (event-subscription.js).
-    reactions: { dispatch: null, running: new Map() },
+    // The state machines' `on:` reactions: the bus listener, those still
+    // running for each partitionkey, and every one not yet finished, waiting
+    // its turn or running (event-subscription.js).
+    reactions: { dispatch: null, running: new Map(), pending: new Set() },
     // The records an action or reaction is changing now (record-turns.js).
     changing: new Map(),
     // How each event read from a routed service arrived (routed-events.js).

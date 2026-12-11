@@ -1,0 +1,21 @@
+$schema: https://blueprint.codeforamerica.org/schemas/graph-schema.yaml
+formatVersion: "1.0"
+domain: test
+ruleset: snapEligibility
+outputs:
+  - meetsIncomeTest
+inputs:
+  $.household.monthlyIncome:
+    type: number
+    description: Total reported monthly income
+  $.household.size:
+    type: integer
+    description: Number of people in household
+facts:
+  meetsIncomeTest:
+    expression: household.monthlyIncome < double(household.size) * 500.0
+    description: Household income is below the threshold for the given size
+dependencies:
+  meetsIncomeTest:
+    - $.household.monthlyIncome
+    - $.household.size

@@ -26,7 +26,7 @@
  */
 
 import { openUndoLog } from './undo-log.js';
-import { EVENTS_COLLECTION } from './emit-event.js';
+import { EVENTS_COLLECTION, sourceOf } from './emit-event.js';
 
 /**
  * Open a transaction over a domain's records and events.
@@ -37,7 +37,8 @@ import { EVENTS_COLLECTION } from './emit-event.js';
  * @returns {{ commit: () => void, rollback: () => void }}
  */
 export function openTransaction({ store, instance, domain, cause }) {
-  const source = `/${domain}`;
+  // As the domain's events are sent: from the set's events.source, when it has one.
+  const source = sourceOf(instance, domain);
   const ours = new Set([cause]);
   // An event of the domain this caused, which then causes others in turn.
   const caused = (event) => {

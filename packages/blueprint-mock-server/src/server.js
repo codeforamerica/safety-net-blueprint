@@ -15,7 +15,9 @@
  *   const response = await mock.fetch(new Request('/intake/applications'));
  *
  * `mock.fetch` has `fetch`'s signature, so it can be handed to MSW, called
- * directly, or used to replace `window.fetch` outright.
+ * directly, or used to replace `window.fetch` outright. `mock.whenIdle()`
+ * settles once the reactions every request so far set off are done, so a test
+ * checks what they did at the moment they've finished (idle.js).
  */
 
 import { createMemoryStore } from './stores/memory-store.js';
@@ -26,6 +28,7 @@ import { createInstance } from './instance.js';
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { graphsOf, unresolvedRulesWarning } from './contract-views.js';
 import { assembleServer } from './assemble-server.js';
+import { whenIdle } from './idle.js';
 export { runScenario, startScenario, operationIndex, controlOperations } from './arazzo.js';
 
 /**
@@ -98,5 +101,5 @@ export async function createMockServer({
     { store, instance, readDocs: () => docs, seeded: seed, baseUrl, basePath, routing },
   );
   for (const key of routed) console.log(`  ROUTE ${key}`);
-  return { fetch, routes, store, endpoints, routed, stopFollowing };
+  return { fetch, routes, store, endpoints, routed, stopFollowing, whenIdle: () => whenIdle(instance) };
 }

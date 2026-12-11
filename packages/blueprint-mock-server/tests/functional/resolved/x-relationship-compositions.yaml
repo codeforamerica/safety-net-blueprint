@@ -1,0 +1,32 @@
+$schema: compositions-schema.yaml
+version: "1.0"
+domain: x-relationship
+compositions:
+  parentOverview:
+    resource: Parent
+    endpoint:
+      path: /parents/{parentId}/overview
+    include:
+      children:
+        resource: Child
+        bind: parentId
+        fields:
+          - id
+          - label
+          - parentId
+  parentOwnerLabel:
+    resource: Parent
+    fields:
+      - name
+      - owner.label
+    endpoint:
+      path: /parents/{parentId}/owner-label
+  parentChildrenWithLinks:
+    resource: Parent
+    endpoint:
+      path: /parents/{parentId}/children-with-links
+    include:
+      children:
+        resource: Child
+        bind: parentId
+        links: true

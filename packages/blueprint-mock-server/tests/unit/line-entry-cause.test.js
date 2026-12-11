@@ -65,7 +65,7 @@ test('the entry a finished line became names the line_finished event as its caus
   const created = await eventually(async () => (await send('GET', '/platform/events?limit=100')).body.items
     .find((event) => event.type.endsWith('.transcript_entry.created') && event.data?.transcriptId === transcriptId), 'no entry was created');
   assert.strictEqual(created.causationid, 'line-1');
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await mock.whenIdle();
   const { body: entries } = await send('GET', `/communication/transcripts/${transcriptId}/entries`);
   assert.deepStrictEqual(entries.items.map((entry) => entry.text), ['Who lives with you?']);
 });
@@ -117,7 +117,7 @@ test('a line for a session that doesn\'t exist is kept nowhere', async () => {
       subject: '00000000-0000-4000-8000-000000000000', partitionkey: '00000000-0000-4000-8000-000000000000',
       data: { transcriptId, key: 'x.l1', text: 'From nowhere', speaker: 'staff', startedAt: '2026-10-12T10:00:05Z', endedAt: '2026-10-12T10:00:06Z' },
     })).status, 201);
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await mock.whenIdle();
   } finally { console.error = error; }
   const { body: entries } = await send('GET', `/communication/transcripts/${transcriptId}/entries`);
   assert.ok(!entries.items.some((entry) => entry.text === 'From nowhere'));
