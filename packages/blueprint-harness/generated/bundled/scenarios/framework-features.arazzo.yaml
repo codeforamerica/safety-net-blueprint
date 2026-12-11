@@ -17,11 +17,11 @@ info:
       description: Runs the demo or test, and uses the mock server's own routes to set things up, like standing in for a scheduler.
 sourceDescriptions:
   - name: intake
-    url: ../domains/intake/intake-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml
     type: openapi
     x-internal: true
   - name: intakeRules
-    url: ../domains/intake/intake-rules-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-harness-intake/intake-rules-openapi.yaml
     type: openapi
     x-internal: true
   - name: documents

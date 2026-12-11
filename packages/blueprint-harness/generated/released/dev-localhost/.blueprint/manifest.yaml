@@ -6,6 +6,9 @@ packages:
   - name: '@codeforamerica/blueprint-harness-document-management'
     url: https://blueprint.codeforamerica.org/harness/document-management/
     folder: packages/@codeforamerica/blueprint-harness-document-management
+  - name: '@codeforamerica/blueprint-harness-intake'
+    url: https://blueprint.codeforamerica.org/harness/intake/
+    folder: packages/@codeforamerica/blueprint-harness-intake
   - name: '@codeforamerica/blueprint-harness-registries'
     url: https://blueprint.codeforamerica.org/harness/registries/
     folder: packages/@codeforamerica/blueprint-harness-registries

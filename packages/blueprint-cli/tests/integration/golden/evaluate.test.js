@@ -5,18 +5,16 @@
  * match expected values hardcoded here. No committed golden file needed —
  * the expected values ARE the spec.
  *
- * Inputs: packages/blueprint-harness/contracts/domains/{eligibility,intake}/
+ * Inputs: the harness's build, eligibility's rules and intake's, which comes from
+ * its package
  */
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import yaml from 'js-yaml';
 import { generate, discover, load } from '@codeforamerica/blueprint-core';
 import { evaluate } from '@codeforamerica/blueprint-rules-engine';
 
-import { contractsDir, buildDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 /**
  * The compiled graph for one ruleset, the way the pipeline compiles it.
@@ -34,17 +32,24 @@ function graphFor(rulesDoc, rulesetName) {
  * followed down to its fields — which is what makes a date inside a `$ref`'d
  * household a date.
  */
+let built;
+const builtDocs = () => (built ??= discover(buildDir).map(load));
 let graphs;
 function compiledGraphs() {
-  graphs ??= generate(discover(buildDir).map(load), 'graph');
+  graphs ??= generate(builtDocs(), 'graph');
   return graphs;
 }
 
+/** A domain's document of a type, wherever in the build its package put it. */
+function docOf(domain, type) {
+  const doc = builtDocs().find((d) => d.type === type && d.domain === domain);
+  if (!doc) throw new Error(`The harness's build has no ${type} document for ${domain}`);
+  return doc.content;
+}
+
 function loadExamplesAndRules(domain, rulesetName) {
-  const examplesPath = join(contractsDir, `domains/${domain}/${domain}-rules-examples.yaml`);
-  const rulesPath    = join(contractsDir, `domains/${domain}/${domain}-rules.yaml`);
-  const examplesDoc  = yaml.load(readFileSync(examplesPath, 'utf8'));
-  const rulesDoc     = yaml.load(readFileSync(rulesPath, 'utf8'));
+  const examplesDoc  = docOf(domain, 'rules-examples');
+  const rulesDoc     = docOf(domain, 'rules');
   const ruleset      = rulesDoc.rulesets[rulesetName];
   const graph        = graphFor(rulesDoc, rulesetName);
   const examples     = examplesDoc.rulesets[rulesetName].examples;

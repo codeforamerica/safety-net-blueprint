@@ -6,9 +6,9 @@ rulesets:
       path: /applications/evaluate-interview-flags
     inputs:
       current:
-        $ref: ../../common/schemas/household.yaml#/$defs/Household
+        $ref: ./schemas/household.yaml#/$defs/Household
       previous:
-        $ref: ../../common/schemas/household.yaml#/$defs/Household
+        $ref: ./schemas/household.yaml#/$defs/Household
       verified:
         type: array
         description: What outside records show for this application.

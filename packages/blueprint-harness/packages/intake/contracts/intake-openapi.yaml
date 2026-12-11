@@ -535,11 +535,11 @@ components:
           enum: [online, phone, in_person, mail]
           description: Channel through which the application was submitted.
         address:
-          # External $ref — Address is defined in common/schemas/shared.yaml.
-          $ref: '../../common/schemas/shared.yaml#/$defs/Address'
+          # External $ref — Address is defined in schemas/shared.yaml.
+          $ref: './schemas/shared.yaml#/$defs/Address'
         contactInfo:
-          # External $ref — ContactInfo is defined in common/schemas/shared.yaml.
-          $ref: '../../common/schemas/shared.yaml#/$defs/ContactInfo'
+          # External $ref — ContactInfo is defined in schemas/shared.yaml.
+          $ref: './schemas/shared.yaml#/$defs/ContactInfo'
         proofOfIncomeDocumentId:
           type: string
           format: uuid
@@ -603,7 +603,7 @@ components:
                 resource: Document
                 style: expand
             previousHousehold:
-              $ref: '../../common/schemas/household.yaml#/$defs/Household'
+              $ref: './schemas/household.yaml#/$defs/Household'
               readOnly: true
               description: >
                 The household on record before this application's interview: on a
@@ -1139,7 +1139,7 @@ components:
           type: string
           enum: [mail]
         address:
-          $ref: '../../common/schemas/shared.yaml#/$defs/Address'
+          $ref: './schemas/shared.yaml#/$defs/Address'
 
     ManualVerification:
       type: object

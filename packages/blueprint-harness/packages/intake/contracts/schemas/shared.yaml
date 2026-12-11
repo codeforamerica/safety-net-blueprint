@@ -1,5 +1,5 @@
 # Shared schema definitions referenced by multiple domains via external $ref.
-# Usage: $ref: '../../common/schemas/shared.yaml#/$defs/Address'
+# Usage, from intake's documents: $ref: './schemas/shared.yaml#/$defs/Address'
 
 $defs:
   Address:

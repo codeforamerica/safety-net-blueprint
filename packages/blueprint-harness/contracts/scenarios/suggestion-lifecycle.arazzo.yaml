@@ -30,7 +30,7 @@ info:
 sourceDescriptions:
   # The framework's documents, by their URL.
   - name: intake
-    url: ../domains/intake/intake-openapi.yaml
+    url: https://blueprint.codeforamerica.org/harness/intake/intake-openapi.yaml
     type: openapi
     x-internal: true
   - name: suggestions

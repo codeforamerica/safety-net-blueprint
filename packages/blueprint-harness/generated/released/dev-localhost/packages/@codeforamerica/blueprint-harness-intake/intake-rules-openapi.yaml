@@ -5,7 +5,7 @@ info:
   description: Evaluation endpoints for the intake rulesets, generated from their rules document.
   x-domain: intake
 servers:
-  - url: ${INTAKE_URL}
+  - url: http://localhost:1080/intake
 paths:
   /applications/evaluate-interview-flags:
     post:
@@ -25,9 +25,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/InterviewFlagsResponse"
         "400":
-          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
-          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../blueprint-core/components/responses.yaml#/InternalError
       tags:
         - Applications
       x-relationship:
@@ -41,9 +41,9 @@ components:
       description: Input data for interviewFlags evaluation. All fields are optional — partial inputs trigger partial evaluation.
       properties:
         current:
-          $ref: ../../common/schemas/household.yaml#/$defs/Household
+          $ref: ./schemas/household.yaml#/$defs/Household
         previous:
-          $ref: ../../common/schemas/household.yaml#/$defs/Household
+          $ref: ./schemas/household.yaml#/$defs/Household
         verified:
           type: array
           description: What outside records show for this application.
@@ -60,7 +60,7 @@ components:
           description: The programs the household applied for.
     InterviewFlagsResponse:
       allOf:
-        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationResult
+        - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationResult
         - type: object
           required:
             - flagged.earnedIncomeVaries
@@ -84,7 +84,7 @@ components:
           properties:
             flagged.earnedIncomeVaries:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -96,7 +96,7 @@ components:
                         - type: "null"
             flagged.cashOrSelfEmploymentIncome:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -108,7 +108,7 @@ components:
                         - type: "null"
             flagged.incomeDiffersFromPayStub:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -127,7 +127,7 @@ components:
                         - type: "null"
             risks.earnedIncomeVaries:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -135,7 +135,7 @@ components:
                         - type: "null"
             risks.cashOrSelfEmploymentIncome:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -143,7 +143,7 @@ components:
                         - type: "null"
             risks.incomeChangedSincePrevious:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -151,7 +151,7 @@ components:
                         - type: "null"
             risks.householdChangedSincePrevious:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -159,7 +159,7 @@ components:
                         - type: "null"
             risks.shelterCostsCarriedOver:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -167,7 +167,7 @@ components:
                         - type: "null"
             risks.elderlyOrDisabledWithoutMedicalCosts:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -175,7 +175,7 @@ components:
                         - type: "null"
             risks.childrenAndEarnersWithoutDependentCare:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -183,7 +183,7 @@ components:
                         - type: "null"
             risks.multipleProgramsApplied:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -191,7 +191,7 @@ components:
                         - type: "null"
             inconsistencies.incomeBelowExpenses:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -199,7 +199,7 @@ components:
                         - type: "null"
             inconsistencies.wagesDifferFromWageRecords:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -207,7 +207,7 @@ components:
                         - type: "null"
             inconsistencies.incomeDiffersFromPayStub:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -215,7 +215,7 @@ components:
                         - type: "null"
             inconsistencies.householdSizeDiffersFromMembers:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -223,7 +223,7 @@ components:
                         - type: "null"
             inconsistencies.jobWithoutEarnedIncome:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -231,7 +231,7 @@ components:
                         - type: "null"
             inconsistencies.earnedIncomeWithoutJob:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
@@ -239,10 +239,15 @@ components:
                         - type: "null"
             inconsistencies.utilitiesIncludedButBilled:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
                 - properties:
                     value:
                       anyOf:
                         - type: boolean
                         - type: "null"
       description: Evaluation result for interviewFlags.
+  securitySchemes:
+    callerId:
+      $ref: ../blueprint-core/components/security-schemes.yaml#/callerId
+security:
+  - callerId: []

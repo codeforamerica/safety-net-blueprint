@@ -21,7 +21,7 @@ info:
       description: Runs the contracts. In this demo, that's the mock server. The interview's state machine runs there, and proposes flags about Rosa's incomes when the interview starts and when they change.
 sourceDescriptions:
   - name: intake
-    url: ../domains/intake/intake-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml
     type: openapi
     x-internal: true
   - name: suggestions

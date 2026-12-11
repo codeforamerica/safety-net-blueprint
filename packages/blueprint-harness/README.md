@@ -6,12 +6,13 @@ This is a private, internal package. It is not published to npm.
 
 ## What it contains
 
-A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has intake, eligibility, communication and decision-support. Document management comes from a contract package, in `packages/document-management/`, and the platform registries of policies and patterns that intake and eligibility both cite from another, in `packages/registries/`.
+A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has eligibility, communication and decision-support. Intake comes from a contract package, in `packages/intake/`, which uses two others: document management, in `packages/document-management/`, and the platform registries of policies and patterns that intake and eligibility both cite, in `packages/registries/`.
 
 | Directory | Contents |
 |-----------|----------|
 | `blueprint.yaml` | The contract set's `sources` and settings |
 | `contracts/` | Source contract files — the inputs that tooling packages process |
+| `packages/intake/` | A contract package the set uses, which uses the next two (see [Contract packages](#contract-packages)) |
 | `packages/document-management/` | A contract package the set uses (see [Contract packages](#contract-packages)) |
 | `packages/registries/` | A contract package of the platform `policies` and `patterns` registries intake and eligibility cite (see [Contract packages](#contract-packages)) |
 | `environments/` | Each environment's overlay and env file, which release applies |
@@ -32,6 +33,8 @@ Tests in every package name these folders through [`paths.js`](paths.js) rather 
 `packages/document-management/` is a contract package: its `blueprint.yaml` gives `sources: [contracts]` and `url: https://blueprint.codeforamerica.org/harness/document-management/`. The harness's `package.json` depends on it, and the build writes its files under `generated/build/packages/@codeforamerica/blueprint-harness-document-management/`.
 
 `packages/registries/` is another, with `url: https://blueprint.codeforamerica.org/harness/registries/`: the program policies and contract patterns intake and eligibility both cite, as platform registry files. It's a shared kernel, a small model several contexts use, kept in a package of its own rather than in any one of them.
+
+`packages/intake/`, with `url: https://blueprint.codeforamerica.org/harness/intake/`, is a context that builds on others: its `package.json` lists document management, the registries package and `blueprint-core` in `peerDependencies`, and refers to their files by URL. Eligibility, still in the harness's own set, uses intake as intake publishes it: it reacts to intake's events and links to its records. The schemas only intake uses, such as `Household`, are in `packages/intake/contracts/schemas/`.
 
 See [Contract Packages](../../docs/guides/contract-packages.md).
 
@@ -56,7 +59,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 
 ### OpenAPI specs
 
-**[`contracts/domains/intake/intake-openapi.yaml`](contracts/domains/intake/intake-openapi.yaml)**
+**[`packages/intake/contracts/intake-openapi.yaml`](packages/intake/contracts/intake-openapi.yaml)**
 - State machine RPC endpoint injection (`submit`, `open`, `close`, `withdraw` actions)
 - `x-enum-source: "slaTypes[].id"` — SLA type code field populated from SLA types file
 - `x-enum-source: { source: "states[].id", machine: "Application" }` — status field populated from state machine
@@ -71,7 +74,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 
 ### State machine
 
-**[`contracts/domains/intake/intake-state-machine.yaml`](contracts/domains/intake/intake-state-machine.yaml)**
+**[`packages/intake/contracts/intake-state-machine.yaml`](packages/intake/contracts/intake-state-machine.yaml)**
 - Multi-machine format (`machines[]` array with a single `Application` machine)
 - Action steps: `set` (record timestamps) and `emit` (fire domain events)
 - An actor guard: `withdraw` is limited to `applicant` and `case_worker`, so a caller without either gets a 403. The walk never calls it, so the walk passes with no roles
@@ -79,7 +82,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 
 ### SLA types
 
-**[`contracts/domains/intake/intake-sla-types.yaml`](contracts/domains/intake/intake-sla-types.yaml)**
+**[`packages/intake/contracts/intake-sla-types.yaml`](packages/intake/contracts/intake-sla-types.yaml)**
 **[`contracts/domains/eligibility/eligibility-sla-types.yaml`](contracts/domains/eligibility/eligibility-sla-types.yaml)**
 - SLA type definitions referenced via `x-enum-source: "slaTypes[].id"` in OpenAPI specs
 - Multiple SLA types per domain (standard and expedited processing deadlines)
@@ -97,14 +100,14 @@ So when you add a feature to a tooling package, adding a contract here that exer
 
 ### Annotations
 
-**[`contracts/domains/intake/intake-annotations.yaml`](contracts/domains/intake/intake-annotations.yaml)**
+**[`packages/intake/contracts/intake-annotations.yaml`](packages/intake/contracts/intake-annotations.yaml)**
 **[`contracts/domains/eligibility/eligibility-annotations.yaml`](contracts/domains/eligibility/eligibility-annotations.yaml)**
 - Field-level annotations with `reason`, `design`, and `policy` fields
 - Policy citations linking fields to regulatory requirements
 
 ### Metrics
 
-**[`contracts/domains/intake/intake-metrics.yaml`](contracts/domains/intake/intake-metrics.yaml)**
+**[`packages/intake/contracts/intake-metrics.yaml`](packages/intake/contracts/intake-metrics.yaml)**
 - Uses the `applications` MetricCollection value (extended from base via overlay)
 
 **[`contracts/domains/eligibility/eligibility-metrics.yaml`](contracts/domains/eligibility/eligibility-metrics.yaml)**
@@ -112,7 +115,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 
 ### Compositions
 
-**[`contracts/domains/intake/intake-compositions.yaml`](contracts/domains/intake/intake-compositions.yaml)**
+**[`packages/intake/contracts/intake-compositions.yaml`](packages/intake/contracts/intake-compositions.yaml)**
 - Composite view definition that generates an additional GET endpoint in the intake OpenAPI spec
 
 ### Scenarios
@@ -172,8 +175,8 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 
 ### Shared schemas and components
 
-**[`contracts/common/schemas/shared.yaml`](contracts/common/schemas/shared.yaml)**
-- Shared schema types referenced across domain specs. Error responses come from core's base contracts (`components/responses.yaml`), as in any contract set.
+**[`packages/intake/contracts/schemas/shared.yaml`](packages/intake/contracts/schemas/shared.yaml)** and **[`household.yaml`](packages/intake/contracts/schemas/household.yaml)**
+- Schema types intake's API and rules use, such as `Address` and `Household`, kept with intake, the only context that uses them. Error responses come from core's base contracts (`components/responses.yaml`), as in any contract set.
 
 ## Regenerating generated outputs
 

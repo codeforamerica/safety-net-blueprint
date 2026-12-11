@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@codeforamerica/blueprint-harness-document-management": "0.1.0",
+    "@codeforamerica/blueprint-harness-intake": "0.1.0",
     "@codeforamerica/blueprint-harness-registries": "0.1.0"
   },
   "devDependencies": {

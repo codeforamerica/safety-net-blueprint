@@ -8,7 +8,7 @@
 # income's `memberId` names a member of the same household. So they're plain
 # strings.
 #
-# Usage: $ref: '../../common/schemas/household.yaml#/$defs/Household'
+# Usage, from intake's documents: $ref: './schemas/household.yaml#/$defs/Household'
 
 $defs:
   Household:

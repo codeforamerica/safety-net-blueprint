@@ -78,14 +78,13 @@ safety-net-blueprint/
 │   │
 │   ├── blueprint-harness/          # Private: sample contract set used to test the tooling
 │   │   ├── blueprint.yaml          # Its contracts' folder (contracts) and settings
-│   │   ├── contracts/              # common, domains, overlays, scenarios
+│   │   ├── contracts/              # domains, overlays, scenarios
 │   │   ├── environments/           # Each environment's env file and overlay (dev-browser.env, dev-browser-hybrid.yaml, …)
 │   │   ├── explorer/               # Its explorer's config, adapters and pages
-│   │   ├── packages/
-│   │   │   └── document-management/  # A contract package the harness's set uses
-│   │   │       ├── package.json
-│   │   │       ├── blueprint.yaml    # Its contracts' folder (contracts) and URL prefix
-│   │   │       └── contracts/
+│   │   ├── packages/               # Contract packages the harness's set uses, each with package.json, blueprint.yaml and contracts/
+│   │   │   ├── intake/             # Intake, which uses the two below (peerDependencies)
+│   │   │   ├── document-management/
+│   │   │   └── registries/         # The platform policies and patterns intake and eligibility both cite
 │   │   └── generated/              # Its build, release, clients and explorer (committed)
 │   │
 │   ├── safety-net-contracts/       # Safety-net domain contracts

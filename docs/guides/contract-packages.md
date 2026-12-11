@@ -89,7 +89,7 @@ A package refers to the framework's shared schemas, such as pagination and error
 
 ### Depending on other packages
 
-A package that uses another lists it in `peerDependencies`, not `dependencies`, so the set installs one copy that every package shares, as TypeSpec (Microsoft's language for describing APIs) requires of its libraries.
+A package that uses another lists it in `peerDependencies`, not `dependencies`, so the set installs one copy that every package shares, as TypeSpec (Microsoft's language for describing APIs) requires of its libraries. The harness's intake package is an example: it lists document management, the shared registries and `@codeforamerica/blueprint-core` (`packages/blueprint-harness/packages/intake/package.json`).
 
 ### One context in several packages
 
