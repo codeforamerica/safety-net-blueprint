@@ -251,10 +251,15 @@ info:
   title: Production
   version: 1.0.0
 actions:
-  - target: $.bearerAuth
+  - target: $
     file: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     update:
-      openIdConnectUrl: ${SIGN_IN_URL}
+      bearerAuth:
+        type: openIdConnect
+        openIdConnectUrl: ${SIGN_IN_URL}
+  - target: $.callerId
+    file: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+    remove: true
 ```
 
 ```bash
