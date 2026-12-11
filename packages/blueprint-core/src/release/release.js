@@ -9,7 +9,9 @@
  *                         environment's overlay to a base. It changes only how
  *                         callers sign in (the framework's components/security-schemes.yaml):
  *                         anything else it touches is refused, since what the
- *                         build generated from a document wouldn't follow it
+ *                         build generated from a document wouldn't follow it,
+ *                         and so is an action that doesn't apply, such as one
+ *                         whose file or target isn't there
  *   substituteVariables   the environment's values for every `${VAR}`, in every
  *                         document, generated ones included, from its env file
  *   requireSignIn         every domain API requires the schemes the release
@@ -33,10 +35,12 @@ import { requireSignIn, sharedDoc, SHARED_URI } from './security.js';
  * @param {Record<string,string|undefined>} [environment.env] - Values that override
  *   the env file's, for the names it declares, such as `process.env`
  * @returns {{ docs: import('../../types.js').Doc[], warnings: string[], applied: string[] }}
- * @throws {Error} When its overlay changes anything but how callers sign in, or
- *   a `${VAR}` has no value
+ * @throws {Error} When its overlay changes anything but how callers sign in, an
+ *   action of it doesn't apply, or a `${VAR}` has no value
  */
 export function release(docs, { overlays = [], envFile = '', env = {} } = {}) {
+  // An action that doesn't apply would leave the build's sign-in in place;
+  // applyOverlays stops on one, naming it.
   const overlaid = applyOverlays(docs, overlays);
   refuseBeyondSignIn(docs, overlaid.docs);
   const filled = substituteVariables(overlaid.docs, parseEnvFile(envFile, env));

@@ -106,6 +106,7 @@ function main() {
     console.error(`Error: ${error.message}`);
     process.exit(1);
   }
+  for (const warning of released.warnings) console.log(`  ! ${warning}`);
 
   const validation = validate(released.docs);
   console.log('');
