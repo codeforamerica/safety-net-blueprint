@@ -88,8 +88,8 @@ contract_files:
       A registry is a domain's list: the domain that owns it publishes it, and
       anyone can read it, so two domains can each have one of a type. A state
       fills a list a package left open with a file of its own that declares
-      the package's domain. A duplicate id fails at boot, where it would
-      otherwise be first one wins.
+      the package's domain. A duplicate id is a validation error
+      (duplicate-registry-entry), where it would otherwise be first one wins.
 
   framework_files:
     rule: Name a framework file by its URL, https://blueprint.codeforamerica.org/base/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set. Its shared schemas and components and the platform domain always come; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's configuration lists that capability in x-capabilities.
@@ -124,3 +124,22 @@ contract_files:
     rationale: >
       What the contracts imply is documented the same way as what they declare,
       from one source, so the two cannot drift.
+
+  design_docs:
+    rule: Write a context's design docs beside its contracts, in the package's sources, one Markdown file for each kind, named for the context and the kind as contract files are named for the context and their type (src/domains/intake/intake-architecture.md). Link to each from the package's README. When a context spans packages, put its docs in one of them and link to them from the others' READMEs.
+    rationale: >
+      The reasons for a design stay with the contracts they explain, and ship
+      with the package. A doc at the package root couldn't do that while one
+      package can hold several contexts and one context can span packages.
+      Which kinds a context carries, an architecture doc and whichever other
+      Domain-Driven Design artifacts earn their place, is the skill's to
+      settle; the naming holds for each. The build, validation and the mock
+      skip Markdown, so the docs change nothing they do. The README is where
+      a reader of the package looks first, so it lists them.
+      Keeping docs beside what they describe follows Backstage's TechDocs
+      (https://backstage.io/docs/features/techdocs/how-to-guides), which puts
+      a docs/ folder beside each component's catalog-info.yaml, and Go's
+      doc.go beside a package's code (https://go.dev/blog/godoc). Both name
+      their files without the component's name because their folder is the
+      component. Here folders are for organizing only, so the file carries
+      the context's name, as contract files do; that naming is ours.
