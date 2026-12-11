@@ -15,9 +15,9 @@ import { doc } from '../../helpers/docs.js';
 const SCHEMES = 'base/components/security-schemes.yaml';
 const schemes = doc({ callerId: { type: 'apiKey', in: 'header', name: 'X-Caller-Id' } }, { relativePath: SCHEMES, url: 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml', type: 'unknown' });
 const api = doc({ openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: {} }, { relativePath: 'domains/intake/intake-openapi.yaml' });
-const signIn = (scheme) => ({ overlay: '1.0.0', actions: [
-  { target: '$', files: SCHEMES, update: scheme },
-  { target: '$.callerId', files: SCHEMES, remove: true },
+const signIn = (scheme) => ({ overlay: '1.0.0', extends: SCHEMES, actions: [
+  { target: '$', update: scheme },
+  { target: '$.callerId', remove: true },
 ] });
 const find = (result, path) => result.docs.find((d) => d.relativePath === path).content;
 
@@ -35,7 +35,7 @@ describe('release', () => {
 
   test('refuses an overlay that changes anything but how callers sign in', () => {
     // What the build generated from a document wouldn't follow the change.
-    const servers = { overlays: [{ overlay: '1.0.0', actions: [{ target: '$', file: api.relativePath, update: { servers: [{ url: 'https://api.example.com' }] } }] }] };
+    const servers = { overlays: [{ overlay: '1.0.0', extends: api.relativePath, actions: [{ target: '$', update: { servers: [{ url: 'https://api.example.com' }] } }] }] };
     assert.throws(() => release([schemes, api], servers), /changes only how callers sign in.*domains\/intake\/intake-openapi\.yaml/);
   });
 

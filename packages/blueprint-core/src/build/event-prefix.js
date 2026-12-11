@@ -3,8 +3,8 @@
  *
  * A state deploying alongside other systems on a shared bus needs its events
  * distinguishable — `ca.intake.application.submitted` rather than
- * `intake.application.submitted`. The prefix is declared once in the overlay
- * configuration as `x-event-type-prefix` and applied everywhere an event type
+ * `intake.application.submitted`. The prefix is declared once, as
+ * `events.typePrefix` in the set's blueprint.yaml, and applied everywhere an event type
  * appears, because a prefix applied in one place and not another silently
  * breaks the link between publisher and subscriber.
  *
@@ -19,7 +19,7 @@ import { expandEmits } from '../event-names.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
- * @param {string|null} [prefix] - From overlay config `x-event-type-prefix`
+ * @param {string|null} [prefix] - The set's `events.typePrefix` (build/settings.js)
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
  */
 export function prefixEventTypes(docs, prefix = null) {

@@ -148,6 +148,14 @@ export function packageFiles(set, packages) {
           'referred to by that URL prefix; add one.',
       );
     }
+    const settings = Object.keys(a.settings ?? {});
+    if (settings.length) {
+      throw new Error(
+        `${a.name} is a contract package the set uses, and its blueprint.yaml sets ${settings.join(', ')}. ` +
+          "Settings are the set's to choose for the whole system, so only the set's own blueprint.yaml makes them; " +
+          'remove them from the package.',
+      );
+    }
   }
 
   const all = set?.url ? [set, ...packages] : packages;
@@ -180,8 +188,12 @@ export function packageFiles(set, packages) {
 function sourceFiles(pkg) {
   const files = [];
   const taken = new Map();
+  // A source can be the package's own folder, which holds its blueprint.yaml:
+  // that describes the package, and is no contract of it.
+  const own = join(pkg.dir, PACKAGE_FILE);
   for (const source of pkg.sources) {
     for (const file of walk(source)) {
+      if (file.path === own) continue;
       const other = taken.get(file.relativePath);
       if (other === file.path) continue; // one source folder inside another
       if (other) {

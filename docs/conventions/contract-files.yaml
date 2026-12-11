@@ -76,7 +76,7 @@ contract_files:
       The build replaces servers a contract declares, and warns.
 
   change_by_overlay:
-    rule: Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file.
+    rule: Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file. Name the context the overlay changes with x-domain, or one file no context owns, such as the framework's shared schemas, with extends; never put file or files on an action. Make settings for the whole set in its blueprint.yaml, not in an overlay.
     rationale: >
       A state's changes stay separate from what it builds on, so the framework
       can be upgraded underneath them and every change is reviewable as a
@@ -92,7 +92,7 @@ contract_files:
       (duplicate-registry-entry), where it would otherwise be first one wins.
 
   framework_files:
-    rule: Name a framework file by its URL, https://blueprint.codeforamerica.org/base/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set. Its shared schemas and components and the platform domain always come; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's configuration lists that capability in x-capabilities.
+    rule: Name a framework file by its URL, https://blueprint.codeforamerica.org/base/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set. Its shared schemas and components and the platform domain always come; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's blueprint.yaml lists that capability in capabilities.
     rationale: >
       Every set gets the platform's infrastructure without writing it, and opts
       into a capability rather than carrying contracts it does not use. The

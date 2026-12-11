@@ -9,13 +9,13 @@ naming:
   #   - A type name: PascalCase. Code generators turn schemas into classes,
   #     which every mainstream language names in PascalCase.
   #   - A JSON field or a name code calls: camelCase, the default in
-  #     JavaScript and most JSON APIs. x-casing lets a state serve fields in
-  #     snake_case instead.
+  #     JavaScript and most JSON APIs. The casing setting will let a state
+  #     serve fields in snake_case instead (not implemented yet).
   #   - A name that ends up in a URL or a file name: kebab-case, the usual
   #     form for both.
   #   - A value: snake_case, the most common casing for JSON values (GitHub,
   #     Stripe). Values are stored and compared in rules, so they keep one
-  #     casing whatever x-casing serves fields in.
+  #     casing whatever the casing setting serves fields in.
   # Write a reference to a name as the name is declared.
   casing:
     type_names: PascalCase
@@ -70,8 +70,8 @@ naming:
   # Example: resource: ApplicationMember
   resource_references: schema name, PascalCase
 
-  # Schema property names (field names): camelCase — always, regardless of x-casing.
-  # x-casing is a rendering hint that tells the runtime how to serialize field names
+  # Schema property names (field names): camelCase — always, regardless of the casing setting.
+  # The casing setting is a rendering hint that tells the runtime how to serialize field names
   # to API clients. It does NOT rename YAML properties in source files. All spec
   # authoring — OpenAPI schemas, overlay additions, annotation keys — must use
   # camelCase property names.
@@ -116,7 +116,7 @@ naming:
 
   # CloudEvents types: {domain}.{resource}.{event}
   # Example: data-exchange.external_service_call.created
-  # A state that sets x-event-type-prefix gets its namespace in front, from
+  # A state that sets events.typePrefix gets its namespace in front, from
   # the build: gov.ca.dss.data-exchange.external_service_call.created.
   # The domain as it is declared (kebab-case, the same as everywhere else); the
   # resource as its schema is named, in snake_case (ApplicationMember →

@@ -14,6 +14,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const harnessDir = dirname(fileURLToPath(import.meta.url));
+/** The harness's blueprint.yaml: its contracts and its settings, which a build starts from. */
+export const blueprintFile = join(harnessDir, 'blueprint.yaml');
 export const contractsDir = join(harnessDir, 'contracts');
 export const contractOverlaysDir = join(harnessDir, 'contracts/overlays');
 export const environmentsDir = join(harnessDir, 'environments');

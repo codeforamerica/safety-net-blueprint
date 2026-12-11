@@ -85,7 +85,7 @@ search_syntax:
   origin: >
     Our own syntax, resembling GitHub's search and Elasticsearch's query
     string without matching either. To support a standard filter syntax,
-    such as AIP-160 or OData $filter, add it as an x-search style; don't
+    such as AIP-160 or OData $filter, add it as a search.style setting; don't
     change q.
 
   operators:

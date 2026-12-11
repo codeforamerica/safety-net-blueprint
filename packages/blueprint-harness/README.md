@@ -122,19 +122,32 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - Rosa's interview, recorded as a transcript, with suggestions from the server's rules and from an AI assistant, including one that changes her household through the `applicationDetails` editable composition
 - Declares its actors in `info.x-actors` and names them on each step's `x-actors` (see `docs/conventions/extensions.yaml`); the Scenarios page shows them as badges above each step's title
 
+### Settings
+
+**[`blueprint.yaml`](blueprint.yaml)**
+- The set's settings: `capabilities: [transcripts, suggestions]` and `relationships: { style: expand }`. No `events.typePrefix`: the harness names no real state, so its event types have no prefix
+- Built from it (`--spec=blueprint.yaml`), so the settings apply
+
 ### Overlays
 
+Each overlay names what it changes: a context with `x-domain`, or one file with the Overlay Specification's `extends`.
+
 **[`contracts/overlays/transcription-profiles.yaml`](contracts/overlays/transcription-profiles.yaml)**
-- Adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`overlays/sign-in.yaml`)
+- Names its context, `x-domain: communication`, and adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid.yaml`)
 - The scenarios use the framework's own profiles: `whisper` for a spoken conversation, which the explorer runs in the page, and `typed` for a chat
 
 **[`contracts/overlays/enums.yaml`](contracts/overlays/enums.yaml)**
 - Extends the base `MetricCollection` enum to add `applications` and `determinations`
 - Replaces the base `RoleType` with the harness's roles, which guard actors are validated against
-- Uses `files:` (array/string form) rather than `file:` to target the base enums schema
+- Names the base enums schema, which no context owns, with `extends` and its URL
+
+**[`contracts/overlays/subject-types-communication.yaml`](contracts/overlays/subject-types-communication.yaml)** and **[`subject-types-decision-support.yaml`](contracts/overlays/subject-types-decision-support.yaml)**
+- One overlay per context, each naming it with `x-domain`: what the framework's polymorphic references may name in the harness
+
+**[`contracts/overlays/playground-samples-services.yaml`](contracts/overlays/playground-samples-services.yaml)** and **[`playground-samples-profiles.yaml`](contracts/overlays/playground-samples-profiles.yaml)**
+- Name the framework's files with `extends`, since the harness has a transcription-services registry of its own in the same context
 
 **[`contracts/overlays/state-overlay.yaml`](contracts/overlays/state-overlay.yaml)**
-- Config block: `x-casing`, `x-pagination`, `x-search`, `x-relationship`. No `x-event-type-prefix`: the harness names no real state, so its event types have no prefix
 - Action: adds a `county_code` field to `ApplicationWritable` — exercises state-specific schema extension
 
 ### Policies

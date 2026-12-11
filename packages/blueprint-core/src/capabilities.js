@@ -76,5 +76,5 @@ export function withCapability(message, names) {
   const named = message.split(/[^A-Za-z0-9_-]+/).find((token) => names.has(token));
   if (!named) return message;
   return `${message} "${named}" is declared by the framework's "${names.get(named)}" capability, ` +
-    'which the set does not list in x-capabilities.';
+    "which the set does not list in its blueprint.yaml's capabilities.";
 }

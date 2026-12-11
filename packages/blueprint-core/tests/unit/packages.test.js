@@ -40,7 +40,7 @@ describe('readPackage', () => {
       name: 'permits', version: '1.2.0', blueprint: { sources: ['contracts', 'overlays'], url: 'https://example.org/permits/' },
     });
     assert.deepEqual(readPackage(dir), {
-      name: 'permits', version: '1.2.0', dir, sources: [join(dir, 'contracts'), join(dir, 'overlays')], url: 'https://example.org/permits/',
+      name: 'permits', version: '1.2.0', dir, sources: [join(dir, 'contracts'), join(dir, 'overlays')], url: 'https://example.org/permits/', settings: {},
     });
   });
 
@@ -81,6 +81,18 @@ describe('readPackage', () => {
   test('a set nobody refers to may give no URL', () => {
     const dir = writePackage(join(root, 'p'), { name: 'p', blueprint: { sources: ['contracts'] } });
     assert.equal(readPackage(dir).url, null);
+  });
+
+  test("reads a set's settings, apart from where its files are", () => {
+    const dir = writePackage(join(root, 'set'), {
+      name: 'set', blueprint: { sources: ['contracts'], events: { typePrefix: 'xx.' }, relationships: { style: 'expand' }, capabilities: ['transcripts'] },
+    });
+    assert.deepEqual(readPackage(dir).settings, { capabilities: ['transcripts'], events: { typePrefix: 'xx.' }, relationships: { style: 'expand' } });
+  });
+
+  test('a setting the schema does not allow is refused, naming it', () => {
+    const dir = writePackage(join(root, 'set'), { name: 'set', blueprint: { relationships: { style: 'inline' } } });
+    assert.throws(() => readPackage(dir), /blueprint\.yaml doesn't match blueprint-schema\.yaml: relationships\/style must be equal to one of the allowed values/);
   });
 });
 
@@ -259,6 +271,12 @@ describe('packageFiles', () => {
     );
   });
 
+  test("a package the set uses can't make settings: they're the set's to choose", () => {
+    const used = { ...pkg('@x/a', join(root, 'a'), ['.'], 'https://example.org/a/'), settings: { events: { typePrefix: 'a.' } } };
+    assert.throws(() => packageFiles(null, [used]),
+      /@x\/a is a contract package the set uses, and its blueprint\.yaml sets events\. Settings are the set's to choose for the whole system/);
+  });
+
   test('two installed copies of one package are refused, naming both', () => {
     assert.throws(
       () => packageFiles(null, [pkg('a', join(root, 'one/a'), ['.'], 'https://example.org/a/'), pkg('a', join(root, 'two/a'), ['.'], 'https://example.org/a/')]),
@@ -274,6 +292,12 @@ describe("discover reads a package through its blueprint.yaml, and a folder as a
     writeFileSync(join(dir, path), 'openapi: 3.1.0\ninfo: {title: Permits, version: 1.0.0}\npaths: {}\n');
   };
   const urls = (path) => Object.fromEntries(withoutFramework(discover(path)).map((f) => [f.relativePath, f.url]));
+
+  test("a set whose source is its own folder doesn't count its blueprint.yaml among its contracts", () => {
+    const dir = writePackage(join(root, 'set'), { name: 'set', blueprint: { capabilities: ['transcripts'] } });
+    contract(dir, 'domains/permits-openapi.yaml');
+    assert.deepEqual(Object.keys(urls(join(dir, 'blueprint.yaml'))), ['domains/permits-openapi.yaml']);
+  });
 
   test("from its blueprint.yaml, each file in its sources, at its path and URL within its source folder", () => {
     const dir = writePackage(join(root, 'permits'), { name: 'permits', blueprint: blueprint('permits') });

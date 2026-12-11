@@ -354,6 +354,19 @@ async function main() {
     docs = discover(specPath).map(load);
   }
 
+  // The set's settings, from its blueprint.yaml, which discover has checked.
+  // A folder is read as a set with none, so one whose blueprint.yaml makes
+  // some is refused rather than built without them.
+  const blueprintPath = specIsFile ? null : basename(specPath) === 'blueprint.yaml' ? specPath : join(specPath, 'blueprint.yaml');
+  const { $schema: _schema, sources: _sources, url: _url, ...setSettings } = blueprintPath && existsSync(blueprintPath)
+    ? yaml.load(readFileSync(blueprintPath, 'utf8')) ?? {}
+    : {};
+  if (blueprintPath !== specPath && Object.keys(setSettings).length > 0) {
+    console.error(`Error: ${blueprintPath} makes settings (${Object.keys(setSettings).join(', ')}), which apply only when the set is built from it. Build with --spec=${blueprintPath}.`);
+    process.exit(1);
+  }
+  const settings = blueprintPath === specPath ? setSettings : {};
+
   let allWarnings = [];
 
   // Everything from here to the write is the core pipeline. The CLI's job is
@@ -375,8 +388,8 @@ async function main() {
     let count = 0;
     for (const file of overlayFiles) {
       const doc = load({ path: file, relativePath: relative(overlayIsFile ? dirname(overlayInput) : overlayInput, file) });
-      // A file carrying only a `config:` block is an overlay too: skipping it
-      // dropped its settings without a word.
+      // A file carrying only a `config:` block is passed on too, so the build
+      // can say where its settings go now.
       if (Array.isArray(doc.content?.actions) || doc.content?.config) {
         authoredOverlays.push(doc.content);
         count++;
@@ -389,9 +402,9 @@ async function main() {
   // The framework's files. Shared schemas, components and the platform domain
   // — infrastructure every set needs — declare no capability and always stay.
   // Every other framework file declares the capability it belongs to, and
-  // stays only when the set lists that capability in `x-capabilities` — so a
-  // set takes the framework's transcripts without anything else the framework
-  // adds to communication.
+  // stays only when the set lists that capability in its blueprint.yaml's
+  // `capabilities` — so a set takes the framework's transcripts without
+  // anything else the framework adds to communication.
   const isFramework = (doc) => doc.url?.startsWith(FRAMEWORK_URL);
   const frameworkDocs = docs.filter(isFramework);
   if (frameworkDocs.length === 0) {
@@ -400,10 +413,10 @@ async function main() {
     process.exit(1);
   }
   const available = [...new Set(frameworkDocs.map((doc) => doc.capability).filter(Boolean))].sort();
-  const wanted = authoredOverlays.map((overlay) => overlay.config?.['x-capabilities']).find(Array.isArray) ?? [];
+  const wanted = settings.capabilities ?? [];
   const unknown = wanted.filter((name) => !available.includes(name));
   if (unknown.length > 0) {
-    console.error(`Error: x-capabilities names ${unknown.map((n) => `"${n}"`).join(', ')}, which the framework does not provide. Available: ${available.join(', ') || 'none'}.`);
+    console.error(`Error: capabilities in ${blueprintPath} names ${unknown.map((n) => `"${n}"`).join(', ')}, which the framework does not provide. Available: ${available.join(', ') || 'none'}.`);
     process.exit(1);
   }
 
@@ -415,6 +428,7 @@ async function main() {
   // builds them after the state's overlays so they describe the contracts as
   // overlaid (#500).
   const built = coreBuild(docs, {
+    settings,
     overlays: authoredOverlays,
     domains: options.domains,
     capabilities: options.capabilities,

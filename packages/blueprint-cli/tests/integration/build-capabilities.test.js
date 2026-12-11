@@ -1,6 +1,6 @@
 /**
  * Capabilities: what the framework provides beyond platform, which a contract
- * set includes by listing them in `x-capabilities`.
+ * set includes by listing them in its blueprint.yaml's `capabilities`.
  *
  * Platform is infrastructure every set needs and always comes along; a
  * capability comes along only when asked for, so a set that does not use it
@@ -20,7 +20,7 @@ import yaml from 'js-yaml';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BUILD = join(__dirname, '../../scripts/build.js');
 
-/** A one-domain contract set, with a config overlay listing `capabilities` when given. */
+/** A one-domain contract set, with a blueprint.yaml listing `capabilities` when given. */
 function contractSet(capabilities) {
   const dir = mkdtempSync(join(tmpdir(), 'capabilities-'));
   mkdirSync(join(dir, 'domains/demo'), { recursive: true });
@@ -33,36 +33,30 @@ function contractSet(capabilities) {
   ].join('\n'));
   if (capabilities) {
     mkdirSync(join(dir, 'overlays'));
-    writeFileSync(join(dir, 'overlays/config.yaml'), [
-      "overlay: '1.0.0'",
-      'info: { title: Config, version: 1.0.0 }',
-      'config:',
-      `  x-capabilities: [${capabilities.join(', ')}]`,
-      '',
-    ].join('\n'));
+    writeFileSync(join(dir, 'blueprint.yaml'), `capabilities: [${capabilities.join(', ')}]\n`);
     // A set including a capability says what its polymorphic references may
     // name. This one has no resources, so each names something outside it.
-    const outside = (file, schema, typeField, idField) => [
+    const outside = (schema, typeField, idField) => [
       `  - target: $.components.schemas.${schema}.properties.${typeField}`,
-      `    files: ${file}`,
       '    update: { enum: [outside] }',
       `  - target: $.components.schemas.${schema}.properties.${idField}.x-relationship.discriminator`,
-      `    files: ${file}`,
       '    update: { mapping: { outside: External } }',
     ];
-    const transcripts = 'https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml';
-    const suggestions = 'https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml';
-    writeFileSync(join(dir, 'overlays/subject-types.yaml'), [
+    const subjectTypes = (domain, actions) => writeFileSync(join(dir, `overlays/subject-types-${domain}.yaml`), [
       "overlay: '1.0.0'",
-      'info: { title: Subject types, version: 1.0.0 }',
+      `info: { title: Subject types for ${domain}, version: 1.0.0 }`,
+      `x-domain: ${domain}`,
       'actions:',
-      ...(capabilities.includes('transcripts') ? outside(transcripts, 'TranscriptWritable', 'subjectType', 'subjectId') : []),
-      ...(capabilities.includes('suggestions') ? [
-        ...outside(suggestions, 'InformingSuggestionFields', 'subjectType', 'subjectId'),
-        ...outside(suggestions, 'SuggestionEvidence', 'sourceType', 'sourceId'),
-      ] : []),
+      ...actions,
       '',
     ].join('\n'));
+    if (capabilities.includes('transcripts')) subjectTypes('communication', outside('TranscriptWritable', 'subjectType', 'subjectId'));
+    if (capabilities.includes('suggestions')) {
+      subjectTypes('decision-support', [
+        ...outside('InformingSuggestionFields', 'subjectType', 'subjectId'),
+        ...outside('SuggestionEvidence', 'sourceType', 'sourceId'),
+      ]);
+    }
     // The framework leaves a suggestion's categories open, for the set to fill.
     if (capabilities.includes('suggestions')) {
       mkdirSync(join(dir, 'domains/decision-support'), { recursive: true });
@@ -82,12 +76,13 @@ function contractSet(capabilities) {
 
 function resolveSet(dir) {
   const out = join(dir, 'out');
-  const args = [BUILD, `--spec=${dir}`, `--out=${out}`];
+  const blueprint = join(dir, 'blueprint.yaml');
+  const args = [BUILD, `--spec=${existsSync(blueprint) ? blueprint : dir}`, `--out=${out}`];
   if (existsSync(join(dir, 'overlays'))) args.push(`--overlay=${join(dir, 'overlays')}`);
   return { out, ...spawnSync(process.execPath, args, { encoding: 'utf8' }) };
 }
 
-describe('x-capabilities', () => {
+describe('capabilities', () => {
   test('a set listing none gets platform and no capability', () => {
     const dir = contractSet();
     try {
@@ -161,7 +156,7 @@ describe('x-capabilities', () => {
     try {
       const { status, stderr } = resolveSet(dir);
       assert.notEqual(status, 0);
-      assert.match(stderr, /x-capabilities names "communication", which the framework does not provide\. Available: suggestions, transcripts\./);
+      assert.match(stderr, /capabilities in .*blueprint\.yaml names "communication", which the framework does not provide\. Available: suggestions, transcripts\./);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -1,6 +1,6 @@
 overlay: '1.0.0'
 info:
-  title: Harness subject types
+  title: Harness subject types for decision-support
   version: 1.0.0
 
 # The framework's polymorphic references — what a transcript records, what a
@@ -12,29 +12,15 @@ info:
 # ApplicationMember), so a resource in another domain is mapped to it, as
 # { resource, domain }; one mapped to External points outside the contracts.
 
+x-domain: decision-support
+
 actions:
-  - target: "$.components.schemas.TranscriptWritable.properties.subjectType"
-    files: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml
-    description: What a harness transcript records
-    update:
-      enum: [interview, chat]
-
-  - target: "$.components.schemas.TranscriptWritable.properties.subjectId.x-relationship.discriminator"
-    files: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml
-    description: An interview is intake's; a chat is held in a tool outside the contracts
-    update:
-      mapping:
-        interview: { resource: Interview, domain: intake }
-        chat: External
-
   - target: "$.components.schemas.InformingSuggestionFields.properties.subjectType"
-    files: https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml
     description: What a harness suggestion is about
     update:
       enum: [application_member, application_income]
 
   - target: "$.components.schemas.InformingSuggestionFields.properties.subjectId.x-relationship.discriminator"
-    files: https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml
     description: Both are intake's
     update:
       mapping:
@@ -42,13 +28,11 @@ actions:
         application_income: { resource: ApplicationIncome, domain: intake }
 
   - target: "$.components.schemas.SuggestionEvidence.properties.sourceType"
-    files: https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml
     description: What a harness suggestion's evidence cites
     update:
       enum: [transcript_entry]
 
   - target: "$.components.schemas.SuggestionEvidence.properties.sourceId.x-relationship.discriminator"
-    files: https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml
     description: A transcript's entries are communication's
     update:
       mapping:

@@ -190,7 +190,7 @@ function specsOf(positioned) {
  * caught here, before the generated operation overwrites it. An operation that
  * already carries the same generated marker is one resolve wrote earlier.
  *
- * @param {object[]} overlays - Generated overlays, each action naming its target `file`
+ * @param {object[]} overlays - Generated overlays, each naming the document it changes with `extends`
  * @param {import('../types.js').Doc[]} docs
  * @throws {Error} Naming every operation written by hand that a generated one would replace
  */
@@ -199,10 +199,10 @@ function refuseHandWritten(overlays, docs) {
   const conflicts = [];
 
   for (const overlay of overlays) {
+    const target = byPath.get(overlay.extends);
+    if (!target) continue;
     for (const action of overlay.actions ?? []) {
       if (action.target !== '$.paths' || !action.update) continue;
-      const target = byPath.get(action.file);
-      if (!target) continue;
 
       for (const [path, generated] of Object.entries(action.update)) {
         for (const [method, operation] of Object.entries(generated ?? {})) {
@@ -234,7 +234,7 @@ function describeSource({ type, domain, id }) {
  *
  * Each composition overlay carries the relative path of the
  * document it attaches to (`target`, from `declaredResource`). Overlay
- * targeting matches `file:` against that exact path, so every action naming
+ * targeting matches `extends` against that exact path, so an overlay naming
  * the target's filename is rewritten to it, and refs are aligned to the prefix
  * the target uses, since a generator has no idea where it sits.
  *
@@ -247,10 +247,8 @@ function alignRefs(generated, docs) {
     const target = targetPath ? docs.find((doc) => doc.relativePath === targetPath) : null;
     if (!target) return overlay;
 
-    for (const action of overlay.actions ?? []) {
-      if (typeof action.file === 'string' && fileNameOf(action.file) === fileNameOf(target.relativePath)) {
-        action.file = target.relativePath;
-      }
+    if (typeof overlay.extends === 'string' && fileNameOf(overlay.extends) === fileNameOf(target.relativePath)) {
+      overlay.extends = target.relativePath;
     }
 
     return rewriteComponentRefs(overlay, './', detectComponentPrefix(target.content));

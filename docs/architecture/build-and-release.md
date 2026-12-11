@@ -8,8 +8,9 @@ The build pipeline transforms base OpenAPI specifications and state-specific ove
 
 ```
 contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
-  blueprint.yaml   ← sources, URL prefix modifications.yaml
-  package.json     ← packages it uses    config.yaml  ← x-casing, x-relationship, etc.
+  blueprint.yaml   ← sources, URL,       modifications.yaml
+                     settings
+  package.json     ← packages it uses
   domains/*/                             (any structure)
     *-openapi.yaml                       │
     *-state-machine.yaml                 │
@@ -78,7 +79,7 @@ The overlay resolver (`packages/blueprint-core/src/overlay/overlay-resolver.js`)
 
 The overlay path is specified via the `--overlay` flag to `blueprint-build`. It can be a single file or a directory. When given a directory, the resolver walks it recursively and discovers all `.yaml` files with `overlay: 1.0.0` at the top level, applying them in alphabetical order.
 
-The overlay directory may also contain a `config.yaml` file (not an overlay file itself — no `overlay:` key) that configures pipeline behavior via `config:` keys such as `x-casing`, `x-pagination`, `x-relationship`, and `x-capabilities`, which chooses the framework's capabilities to include. See [x-extensions](x-extensions.md) for the full config key reference.
+Settings that apply to the whole set, such as `relationships.style`, `events.typePrefix` and `capabilities`, which chooses the framework's capabilities to include, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/overlay-guide.md#settings) for the full reference. An overlay that still has the `config:` block they were once in stops the build, with the lines to move. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out.
 
 **File type identification:** Throughout the pipeline, asset types are identified from spec content rather than filename patterns. Each spec type declares its type explicitly:
 
@@ -100,7 +101,7 @@ Filename patterns are only used in two places where no parsed spec is available:
 A contract set's files aren't only its own. The build starts with `discover`, which finds:
 
 - **The set's own files.** A set that uses contract packages is given as its `blueprint.yaml` (`--spec=path/to/blueprint.yaml`), and its files are those in the folders it lists as `sources` (the whole folder when it has none). A set given as a folder is that folder's files, and uses no packages, even when the folder is inside one.
-- **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `config.yaml` lists that capability in `x-capabilities`.
+- **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `blueprint.yaml` lists that capability in `capabilities`.
 - **Each contract package the set uses,** when it's given as its `blueprint.yaml`. A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in the `package.json` beside its `blueprint.yaml`, and a package that depends on another brings that one too.
 
 Each file is known by a URL: its package's prefix (`url` in its `blueprint.yaml`) followed by its path within its source folder. The framework's prefix is `https://blueprint.codeforamerica.org/base/`. A package others use must give a prefix; a set nobody refers to can leave it out, and its files have no URL. A contract names a file in another package by that URL, so it doesn't depend on where the package is installed. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
@@ -128,7 +129,7 @@ It also writes `.blueprint/manifest.yaml`, which lists each package's folder in 
 ```yaml
 # Written by blueprint-build. Don't edit.
 events:
-  typePrefix: xx.     # the overlays' x-event-type-prefix; left out when they set none
+  typePrefix: xx.     # the set's events.typePrefix; left out when it sets none
 packages:
   - url: https://blueprint.codeforamerica.org/safety-net/
     folder: .
@@ -250,15 +251,14 @@ overlay: 1.0.0
 info:
   title: Production
   version: 1.0.0
+extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
 actions:
   - target: $
-    file: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     update:
       bearerAuth:
         type: openIdConnect
         openIdConnectUrl: ${SIGN_IN_URL}
   - target: $.callerId
-    file: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     remove: true
 ```
 

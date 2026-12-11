@@ -58,16 +58,15 @@ authentication:
       docs/architecture/cross-cutting/identity-access.md, API security declarations.
     example: |
       # environments/production.yaml
+      extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
       actions:
         - target: "$"
-          files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
           update:
             bearerAuth:
               type: openIdConnect
               openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
               x-caller: {id: userId, roles: roles}
         - target: "$.callerId"
-          files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
           remove: true
 
     apiKeyAuth:

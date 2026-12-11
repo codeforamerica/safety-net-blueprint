@@ -18,6 +18,8 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(__dirname, '..', '..', 'src');
+// The set, with its URL and settings, as the root build reads it.
+const BLUEPRINT = resolve(__dirname, '..', '..', 'blueprint.yaml');
 const BUILD = fileURLToPath(import.meta.resolve('@codeforamerica/blueprint-cli/scripts/build.js'));
 const OWN_URL = 'https://blueprint.codeforamerica.org/safety-net/';
 
@@ -31,7 +33,7 @@ for (const bundle of [false, true]) {
   test(`the contracts build${bundle ? ' and bundle' : ''}, with no $ref left to the set's own URL`, () => {
     const out = mkdtempSync(join(tmpdir(), 'safety-net-build-'));
     try {
-      const args = [BUILD, `--spec=${SRC}`, `--overlay=${join(SRC, 'overlays')}`, `--out=${out}`];
+      const args = [BUILD, `--spec=${BLUEPRINT}`, `--overlay=${join(SRC, 'overlays')}`, `--out=${out}`];
       if (bundle) args.push('--bundle');
       const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
       assert.strictEqual(run.status, 0, run.stderr || run.stdout);

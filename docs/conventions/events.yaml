@@ -272,7 +272,7 @@ event_catalog:
     prefix: |
       Leave the prefix out of the contracts. A state that shares a bus with
       other systems sets its own reverse-DNS namespace once, as
-      x-event-type-prefix in its overlay config, and the build puts it in front
+      events.typePrefix in its set's blueprint.yaml, and the build puts it in front
       of every event type: gov.ca.dss.intake.application.submitted. Don't
       write a Code for America namespace into a type; the events a state sends
       are the state's.
@@ -284,7 +284,7 @@ event_catalog:
       - intake.application.submitted
       - workflow.task.created
       - intake.application.review_reminder
-      - gov.ca.dss.intake.application.submitted   # with x-event-type-prefix: gov.ca.dss.
+      - gov.ca.dss.intake.application.submitted   # with events: { typePrefix: gov.ca.dss. }
 
   asyncapi_channel_naming:
     pattern: "{domain}.{entity}.{verb}"

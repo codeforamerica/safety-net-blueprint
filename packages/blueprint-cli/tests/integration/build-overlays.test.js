@@ -20,16 +20,16 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { contractsDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { blueprintFile, contractOverlaysDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BUILD = join(__dirname, '../../scripts/build.js');
-const HARNESS = contractsDir;
 
 const overlay = (title, update) => yaml.dump({
   overlay: '1.0.0',
   info: { title, version: '1.0.0' },
-  actions: [{ target: '$.info.description', file: 'demo-openapi.yaml', update }],
+  extends: 'demo-openapi.yaml',
+  actions: [{ target: '$.info.description', update }],
 });
 
 describe('blueprint-build --overlay', () => {
@@ -98,10 +98,11 @@ describe('blueprint-build compiles rules graphs after overlays', () => {
     writeFileSync(join(dir, 'state-overlays/state.yaml'), yaml.dump({
       overlay: '1.0.0',
       info: { title: 'The state', version: '1.0.0' },
+      extends: 'demo-rules.yaml',
       actions: [
-        { target: '$.rulesets.hours.constants.monthlyHoursRequired.value', file: 'demo-rules.yaml', update: 100 },
-        { target: '$.rulesets.hours.outputs.worksAtAll', file: 'demo-rules.yaml', remove: true },
-        { target: "$.rulesets.hours.facts[?(@.path=='worksAtAll')]", file: 'demo-rules.yaml', remove: true },
+        { target: '$.rulesets.hours.constants.monthlyHoursRequired.value', update: 100 },
+        { target: '$.rulesets.hours.outputs.worksAtAll', remove: true },
+        { target: "$.rulesets.hours.facts[?(@.path=='worksAtAll')]", remove: true },
       ],
     }));
   });
@@ -133,17 +134,25 @@ describe('blueprint-build generates from the contracts as overlaid', () => {
     dir = mkdtempSync(join(tmpdir(), 'resolve-generated-overlays-'));
     out = join(dir, 'out');
     mkdirSync(join(dir, 'state-overlays'));
-    writeFileSync(join(dir, 'state-overlays/state.yaml'), yaml.dump({
+    writeFileSync(join(dir, 'state-overlays/eligibility.yaml'), yaml.dump({
       overlay: '1.0.0',
-      info: { title: 'The state', version: '1.0.0' },
+      info: { title: 'The state, for eligibility', version: '1.0.0' },
+      'x-domain': 'eligibility',
       actions: [
-        { target: '$.rulesets.expeditedSnap.endpoint.path', file: 'domains/eligibility/eligibility-rules.yaml', update: '/screenings/evaluate-expedited-snap' },
-        { target: '$.compositions.applicationSummary.endpoint.path', file: 'domains/intake/intake-compositions.yaml', update: '/applications/{applicationId}/overview' },
-        { target: "$.machines[?(@.object=='Determination')].emits[?(@.id=='complete')].description", file: 'domains/eligibility/eligibility-state-machine.yaml', update: 'Sent when every program has a decision.' },
+        { target: '$.rulesets.expeditedSnap.endpoint.path', update: '/screenings/evaluate-expedited-snap' },
+        { target: "$.machines[?(@.object=='Determination')].emits[?(@.id=='complete')].description", update: 'Sent when every program has a decision.' },
+      ],
+    }));
+    writeFileSync(join(dir, 'state-overlays/intake.yaml'), yaml.dump({
+      overlay: '1.0.0',
+      info: { title: 'The state, for intake', version: '1.0.0' },
+      'x-domain': 'intake',
+      actions: [
+        { target: '$.compositions.applicationSummary.endpoint.path', update: '/applications/{applicationId}/overview' },
       ],
     }));
     result = spawnSync(process.execPath, [
-      BUILD, `--spec=${HARNESS}`, `--overlay=${join(HARNESS, 'overlays')}`, `--overlay=${join(dir, 'state-overlays')}`,
+      BUILD, `--spec=${blueprintFile}`, `--overlay=${contractOverlaysDir}`, `--overlay=${join(dir, 'state-overlays')}`,
       `--out=${out}`,
     ], { encoding: 'utf8' });
   });

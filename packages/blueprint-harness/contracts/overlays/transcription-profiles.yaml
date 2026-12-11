@@ -9,9 +9,10 @@ info:
 # framework's own profiles: `whisper` for a spoken conversation, which the
 # explorer runs in the page, and `typed` for a chat.
 
+x-domain: communication
+
 actions:
   - target: "$.profiles.entries"
-    files: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-config.yaml
     description: A profile whose service needs signing in
     append:
       - id: 7a1e0c2d-0000-4000-8000-0000000000f5

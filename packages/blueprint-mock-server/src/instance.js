@@ -76,7 +76,7 @@ export function loadContracts(instance, { docs, apiSpecs, manifest = null }) {
       throw new Error(
         `These contracts were built with event type prefix ${JSON.stringify(events.typePrefix ?? '')}, ` +
         `and contracts already loaded with ${JSON.stringify(instance.events.typePrefix ?? '')}. ` +
-        'Serve builds with the same x-event-type-prefix together.'
+        'Serve builds with the same events.typePrefix together.'
       );
     }
     instance.events = events;

@@ -110,9 +110,9 @@ A guard names who may run an action in `actors:`, and every role it names must b
 # overlays/roles.yaml
 overlay: 1.0.0
 info: {title: Permit roles, version: 1.0.0}
+extends: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
 actions:
   - target: $.$defs.RoleType.enum
-    file: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
     description: Add the roles the permit state machine names.
     append: [inspector, permit_clerk]
 ```
@@ -149,21 +149,28 @@ npm run evaluate -- --spec=src/domains/eligibility/eligibility-rules.yaml --inpu
 
 See [Rules Contracts](../architecture/rules-contracts.md) for the full model, what partial evaluation enables, invocation modes, and validation rules.
 
-## Overlays (optional)
+## Settings (optional)
 
-Overlays are YAML files that apply targeted patches to your specs without modifying the source files. They're useful in two situations:
+Settings apply across all your domains — relationship styles, an event type prefix, the framework's capabilities you include. They go in a `blueprint.yaml` beside your `src/` directory, which names `src/` as where your contracts are:
 
-### Project-level configuration
-
-A project-level `config.yaml` overlay sets defaults that apply across all your domains — casing conventions, pagination behavior, base ref resolution, relationship styles. Create an `overlays/config.yaml` alongside your `src/` directory and point `blueprint-build` at it:
-
-```bash
-npx blueprint-build --spec ./src --overlay ./overlays/config.yaml --out ./build
+```yaml
+# blueprint.yaml
+sources: [src]
+relationships:
+  style: expand
 ```
 
-See [Overlay Guide](../guides/overlay-guide.md) for the available config options.
+Build from it, so its settings apply:
 
-### Customizing an existing domain
+```bash
+npx blueprint-build --spec ./blueprint.yaml --overlay ./overlays --out ./build
+```
+
+See [Overlay Guide: Settings](../guides/overlay-guide.md#settings) for every setting.
+
+## Overlays (optional)
+
+Overlays are YAML files that apply targeted patches to your specs without modifying the source files.
 
 If you want to take an existing domain — say, document management — and adapt it for a different pattern or purpose, overlays let you patch the base spec without forking it. Overlays use the [OpenAPI Overlay Specification](https://github.com/OAI/Overlay-Specification) format with JSONPath targeting: modify a schema field, add states to a state machine, adjust a transition's guard, or remove endpoints that don't apply to your context.
 
@@ -176,8 +183,10 @@ See [Overlay Guide](../guides/overlay-guide.md) for syntax and examples.
 Once your contracts are in place, build them, once, with your overlays:
 
 ```bash
-npx blueprint-build --spec ./src --overlay ./overlays/config.yaml --out ./build
+npx blueprint-build --spec ./src --overlay ./overlays --out ./build
 ```
+
+With a `blueprint.yaml` ([Settings](#settings-optional)), give `--spec ./blueprint.yaml` instead.
 
 Then release the build for an environment. A release is what runs: the mock server, validators, and client generator take it. An environment's env file gives each context's address, which the build gives every API in it as `${INTAKE_URL}` for `intake`, and any other value that differs by environment. For the mock server on your machine:
 

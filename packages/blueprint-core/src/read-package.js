@@ -10,7 +10,8 @@
  *
  * `sources` follows Smithy's: a list of folders, relative to the package. It
  * defaults to the package's own folder. A package's name and version come from
- * its package.json.
+ * its package.json. A set's `blueprint.yaml` also holds its settings
+ * (build/settings.js).
  */
 
 import { existsSync, readFileSync, realpathSync } from 'fs';
@@ -18,6 +19,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { readYaml } from './load.js';
 import { schemasDir } from './paths.js';
+import { SETTING_NAMES, settingsOf, refuseNotYet } from './build/settings.js';
 
 export const PACKAGE_FILE = 'blueprint.yaml';
 
@@ -25,9 +27,10 @@ export const PACKAGE_FILE = 'blueprint.yaml';
  * Read a package's `blueprint.yaml`.
  *
  * @param {string} packageDir - Absolute path to the package's folder
- * @returns {{ name: string, version: string, dir: string, sources: string[], url: string|null }|null}
+ * @returns {{ name: string, version: string, dir: string, sources: string[], url: string|null, settings: object }|null}
  *   The package, with `sources` as absolute paths, or null when it has no
- *   `blueprint.yaml`. `url` is null for a set that gives its files none.
+ *   `blueprint.yaml`. `url` is null for a set that gives its files none;
+ *   `settings` holds only the settings it makes.
  * @throws {Error} When the file doesn't match `schemas/blueprint-schema.yaml`,
  *   or lists a source folder outside the package
  */
@@ -54,7 +57,30 @@ export function readPackage(packageDir) {
     return absolute;
   });
 
-  return { name, version, dir: packageDir, sources, url: config.url ?? null };
+  return { name, version, dir: packageDir, sources, url: config.url ?? null, settings: settingsOf(config) };
+}
+
+/**
+ * Check a set's settings, as `build` is given them: what
+ * `schemas/blueprint-schema.yaml` allows for each, and implemented.
+ *
+ * @param {object} settings
+ * @throws {Error} Naming each problem
+ */
+export function checkSettings(settings) {
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+    throw new Error('build: settings must be an object, as a blueprint.yaml writes them.');
+  }
+  const others = Object.keys(settings).filter((name) => !SETTING_NAMES.includes(name));
+  if (others.length) {
+    throw new Error(`build: ${others.join(', ')} ${others.length === 1 ? 'is no setting' : 'are no settings'}. Settings are ${SETTING_NAMES.join(', ')}.`);
+  }
+  const check = schemaCheck();
+  if (!check(settings)) {
+    const problems = check.errors.map((e) => `${e.instancePath.slice(1) || '(top level)'} ${e.message}`);
+    throw new Error(`build: settings don't match blueprint-schema.yaml: ${problems.join('; ')}.`);
+  }
+  refuseNotYet(settings);
 }
 
 /**

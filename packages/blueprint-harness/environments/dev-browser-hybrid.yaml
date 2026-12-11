@@ -14,9 +14,10 @@ info:
 # identity provider, by its OAuth 2.0 flows or openIdConnectUrl. It replaces
 # the framework's X-Caller-Id header, so every domain API requires it.
 
+extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+
 actions:
   - target: "$"
-    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     description: Sign in through the environment's sign-in page
     update:
       bearerAuth:
@@ -34,6 +35,5 @@ actions:
           roles: roles
 
   - target: "$.callerId"
-    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
     description: Callers sign in instead of naming themselves
     remove: true

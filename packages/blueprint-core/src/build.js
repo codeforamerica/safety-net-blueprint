@@ -31,7 +31,8 @@ import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
 import { manifestOf, urlFrom } from './manifest.js';
 import { toDoc } from './doc.js';
-import { overlayConfig } from './overlay/config.js';
+import { refuseOverlayConfig } from './build/settings.js';
+import { checkSettings } from './read-package.js';
 import { generatedOverlays, rulesApis, eventsAsyncapis } from './generate.js';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -42,6 +43,8 @@ import { schemasDir } from './paths.js';
 /**
  * @param {import('../types.js').Doc[]} docs
  * @param {object} [options]
+ * @param {object} [options.settings] - The set's settings, as its blueprint.yaml
+ *   makes them (build/settings.js): `{ events: { typePrefix }, relationships: { style }, ... }`
  * @param {object[]} [options.overlays] - The state's overlays, applied in order.
  *   Not the generated ones: the build generates those from the overlaid contracts.
  * @param {string[]} [options.domains] - Keep only these domains, with what they
@@ -50,15 +53,15 @@ import { schemasDir } from './paths.js';
  * @returns {import('../types.js').BuildResult}
  * @throws {Error} When a domain or capability is none the set declares
  * @throws {Error} When an `x-enum-source` names no values, listing every one that doesn't
+ * @throws {Error} When a setting isn't one, or its value isn't allowed or implemented,
+ *   or an overlay still carries a `config:` block
  */
-export function build(docs, { overlays = [], domains = [], capabilities = [], ...rest } = {}) {
+export function build(docs, { settings = {}, overlays = [], domains = [], capabilities = [], ...rest } = {}) {
   // What's built is chosen by domain or capability.
   if ('apis' in rest) throw new Error('build no longer takes apis. Choose with domains or capabilities.');
-  // Cross-cutting settings a state declares in the `config:` block of its
-  // overlays. Read here rather than in each pass: the overlays are an argument
-  // to resolve, not documents in the set, so a pass cannot reach them.
-  const { config, errors: configErrors } = overlayConfig(overlays);
-  const typePrefix = config?.['x-event-type-prefix'] ?? null;
+  checkSettings(settings);
+  refuseOverlayConfig(overlays);
+  const typePrefix = settings.events?.typePrefix ?? null;
 
   // Order is load-bearing, not incidental:
   //   overlays first, so every later pass sees the state's customizations
@@ -72,11 +75,11 @@ export function build(docs, { overlays = [], domains = [], capabilities = [], ..
     (set) => addServers(set),
     (set) => injectEnumSources(set),
     (set) => prefixEventTypes(set, typePrefix),
-    (set) => resolveRelationshipAnnotations(set, config?.['x-relationship']?.style ?? null),
+    (set) => resolveRelationshipAnnotations(set, settings.relationships?.style ?? null),
     (set) => choose(set, { domains, capabilities }),
   ];
 
-  const warnings = [...configErrors];
+  const warnings = [];
   const applied = [];
 
   const resolved = pipeline.reduce((set, pass) => {

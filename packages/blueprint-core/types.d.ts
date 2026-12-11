@@ -277,16 +277,39 @@ export interface ExampleRecord {
 export interface Overlay {
   overlay?: string;
   info?: { title?: string; version?: string };
+  /** The one file the overlay changes, by URL or its path in the set, as the Overlay Specification defines it. */
+  extends?: string;
+  /** The context the overlay changes: each action applies to the one document of it with the action's path. */
+  'x-domain'?: string;
   actions: Array<{
     target: string;
     description?: string;
-    file?: string;
-    files?: string | string[];
     [operation: string]: unknown;
   }>;
 }
 
+/** A set's settings, as its blueprint.yaml makes them (schemas/blueprint-schema.yaml). */
+export interface BuildSettings {
+  /** The framework's optional capabilities the set includes, such as `transcripts`. */
+  capabilities?: string[];
+  /** Put in front of every event type in the build, such as `gov.ca.dss.`. */
+  events?: { typePrefix?: string };
+  /** How every x-relationship without a style of its own is written. `include` and `embed` aren't implemented yet. */
+  relationships?: { style?: 'links-only' | 'expand' | 'include' | 'embed' };
+  /** Only `camelCase` is implemented so far; any other value throws. */
+  casing?: 'camelCase' | 'snake_case';
+  /** Only `offset` is implemented so far; any other value throws. */
+  pagination?: { style?: 'offset' | 'cursor' | 'page' | 'links' };
+  /** Only `simple` is implemented so far; any other value throws. */
+  search?: { style?: 'simple' | 'filtered' | 'post-search' };
+}
+
 export interface BuildOptions {
+  /**
+   * The set's settings, from its blueprint.yaml. An overlay that still carries
+   * a `config:` block, where settings once were, throws, with the lines to move.
+   */
+  settings?: BuildSettings;
   /**
    * The state's overlays, applied in order. Not the generated ones: resolve
    * generates the rules API, events AsyncAPI and endpoint overlays itself,

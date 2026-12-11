@@ -4,3 +4,10 @@ $schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
 # their path under src/, as their $ids already say.
 sources: [src]
 url: https://blueprint.codeforamerica.org/safety-net/
+
+# The API style the contracts are written in.
+casing: camelCase
+pagination:
+  style: offset
+search:
+  style: simple

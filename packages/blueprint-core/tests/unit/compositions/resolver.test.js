@@ -849,9 +849,7 @@ describe('generateCompositionOverlay', () => {
       }
     };
     const overlay = generateCompositionOverlay(compositionFile, makeParamIndex());
-    for (const action of overlay.actions) {
-      assert.equal(action.file, 'intake-openapi.yaml');
-    }
+    assert.equal(overlay.extends, 'intake-openapi.yaml');
   });
 
   test('handles no path params', () => {
@@ -1328,7 +1326,7 @@ describe('parentLink overlay injection', () => {
       a.target === '$.components.schemas.Application.allOf' && a.append
     );
     assert.ok(appendAction, 'should have append action for Application.allOf');
-    assert.equal(appendAction.file, 'intake-openapi.yaml');
+    assert.equal(overlay.extends, 'intake-openapi.yaml');
     assert.ok(appendAction.append.properties._links, '_links property should be present');
     assert.ok(
       appendAction.append.properties._links.properties.reviewContext,

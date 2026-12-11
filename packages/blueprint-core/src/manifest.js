@@ -14,7 +14,7 @@
  * every other.
  *
  *   events:
- *     typePrefix: xx.        # the overlays' x-event-type-prefix, when set
+ *     typePrefix: xx.        # the set's events.typePrefix, when set
  *   packages:
  *     - name: "@x/documents"
  *       url: https://example.org/documents/

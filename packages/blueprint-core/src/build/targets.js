@@ -1,44 +1,91 @@
 /**
  * Work out which documents an overlay action applies to.
  *
- * An action names a JSONPath target but not, usually, a file. Resolution finds
- * every document where that path exists and then narrows:
+ * An action names a JSONPath target but not a file. Resolution finds every
+ * document where that path exists, then narrows by what the overlay itself
+ * names, if anything:
  *
- *   files: / file:   explicit — a relative path, or a file's URL, matched
- *                    against the document's URL or its $id, so any package's
- *                    file is named without knowing where the build puts it
- *   target-api:      matches info.x-api, the API declared within a domain
- *   target-version:  matches the -vN filename suffix (no suffix means 1)
+ *   extends    the one document the overlay changes, as the OpenAPI Overlay
+ *              Specification defines it: a file's URL, matched against the
+ *              document's URL or its $id, so any package's file is named
+ *              without knowing where the build puts it, or a relative path.
+ *              For files no context owns, such as the framework's shared
+ *              schemas and components.
+ *   x-domain   the context the overlay changes, an extension of ours: the one
+ *              document in that context where the path exists. Naming the
+ *              context rather than a file keeps an overlay working however a
+ *              package lays out its files.
  *
- * An action that resolves to no document, or to several without a
- * disambiguator, is an error saying why: patching an arbitrary one of several
- * matches would be worse than not patching at all, and an action that stops
- * applying, because a package added a document with the same path, must not
- * pass with only a warning.
+ * With neither, the action applies to the one document in the set where its
+ * path exists. An action that resolves to no document, or to several, is an
+ * error saying why: patching an arbitrary one of several would be worse than
+ * not patching at all, and an action that stops applying, because a package
+ * added a document with the same path, must not pass with only a warning.
  */
 
 import { checkPathExists, formatPath, parsePath } from '../overlay/overlay-resolver.js';
+import { extractDomain } from '../contract-types.js';
+
+/** The context a document declares. */
+const domainOf = (doc) => doc.domain ?? extractDomain(doc.content);
 
 const OLD_FRAMEWORK_FOLDER = 'base/';
 const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
 
+/** Action keys that named a file before overlays named their own, and what to write instead. */
+const REMOVED = {
+  file: 'name the one file the overlay changes with extends: URL on the overlay, or its context with x-domain: NAME',
+  files: 'name the one file the overlay changes with extends: URL on the overlay, or its context with x-domain: NAME; an overlay that changes several files is several overlays',
+  'target-api': 'name the context with x-domain: NAME on the overlay; the path tells its documents apart',
+  'target-version': 'name the context with x-domain: NAME on the overlay; the path tells its documents apart',
+};
+
+/**
+ * What's wrong with how an overlay names what it changes, before any action
+ * is applied.
+ *
+ * @param {object} overlay
+ * @param {import('../../types.js').Doc[]} docs
+ * @returns {string[]} Errors
+ */
+export function overlayTargetErrors(overlay, docs) {
+  const title = overlay?.info?.title ?? 'An overlay';
+  const errors = [];
+  if (overlay?.extends !== undefined && overlay?.['x-domain'] !== undefined) {
+    errors.push(`${title} has both extends and x-domain. Name one file with extends, or one context with x-domain.`);
+  }
+  const domain = overlay?.['x-domain'];
+  if (domain !== undefined && !docs.some((doc) => domainOf(doc) === domain)) {
+    errors.push(`${title} has x-domain: ${domain}, which no document in the set declares.`);
+  }
+  for (const action of overlay?.actions ?? []) {
+    for (const [key, instead] of Object.entries(REMOVED)) {
+      if (action && key in action) errors.push(`${title}: an action has ${key}, which overlays no longer take; ${instead} (action: "${action.description || action.target}")`);
+    }
+  }
+  return errors;
+}
+
 /**
  * @param {object} action
  * @param {import('../../types.js').Doc[]} docs
+ * @param {object} [overlay] - The overlay the action is in, which may name
+ *   the file it changes (`extends`) or its context (`x-domain`)
  * @returns {{ targets: import('../../types.js').Doc[], warnings: string[], errors: string[] }}
  */
-export function resolveActionTargets(action, docs) {
+export function resolveActionTargets(action, docs, overlay = {}) {
   if (!action?.target) return { targets: [], warnings: [], errors: [] };
 
   const description = action.description || action.target;
   const candidates = docsContaining(docs, checkTargetFor(action));
 
-  const explicit = action.files ?? action.file;
-  if (explicit !== undefined) {
-    return matchExplicit(explicit, candidates, action.target, description);
+  if (overlay.extends !== undefined) {
+    return matchExtends(overlay.extends, candidates, action.target, description);
   }
 
-  return matchByFilters(action, candidates, description);
+  const domain = overlay['x-domain'];
+  const inScope = domain === undefined ? candidates : candidates.filter((doc) => domainOf(doc) === domain);
+  return matchOne(action.target, inScope, domain, description);
 }
 
 /**
@@ -72,99 +119,60 @@ function docsContaining(docs, checkTarget) {
 }
 
 /**
- * Narrow to the documents an action names outright.
+ * The document an overlay's `extends` names, when the action's path is in it.
  *
- * @param {string|string[]} explicit - files: value, or the legacy file: alias
+ * @param {string} named - A URL, or a relative path
  * @param {import('../../types.js').Doc[]} candidates
  * @param {string} target
  * @param {string} description
- * @returns {{ targets: import('../../types.js').Doc[], warnings: string[] }}
+ * @returns {{ targets: import('../../types.js').Doc[], warnings: string[], errors: string[] }}
  */
-function matchExplicit(explicit, candidates, target, description) {
-  const requested = Array.isArray(explicit) ? explicit : [explicit];
-
-  const matched = new Map();
-  const unmatched = [];
+function matchExtends(named, candidates, target, description) {
   const warnings = [];
-  const errors = [];
-
-  for (const named of requested) {
-    // The framework's files were at base/ in a set before they were a
-    // package. Its URL names the same file wherever it now sits.
-    const wanted = named.startsWith(OLD_FRAMEWORK_FOLDER) ? FRAMEWORK_URL + named.slice(OLD_FRAMEWORK_FOLDER.length) : named;
-    if (wanted !== named) {
-      warnings.push(`${named} names a framework file by its old path; name it by its URL, ${wanted} (action: "${description}")`);
-    }
-    const doc = wanted.startsWith('https://')
-      ? candidates.find((c) => c.url === wanted || c.content?.$id === wanted)
-      : candidates.find((c) => c.relativePath === wanted);
-
-    if (doc) matched.set(doc, true);
-    else unmatched.push(named);
+  // The framework's files were at base/ in a set before they were a
+  // package. Its URL names the same file wherever it now sits.
+  const wanted = named.startsWith(OLD_FRAMEWORK_FOLDER) ? FRAMEWORK_URL + named.slice(OLD_FRAMEWORK_FOLDER.length) : named;
+  if (wanted !== named) {
+    warnings.push(`${named} names a framework file by its old path; name it by its URL, ${wanted} (action: "${description}")`);
   }
+  const doc = wanted.startsWith('https://')
+    ? candidates.find((c) => c.url === wanted || c.content?.$id === wanted)
+    : candidates.find((c) => c.relativePath === wanted);
 
-  if (unmatched.length) {
-    errors.push(`Target ${target} does not exist in specified file(s): ${unmatched.join(', ')} (action: "${description}")`);
+  if (!doc) {
+    return { targets: [], warnings, errors: [`Target ${target} does not exist in ${named}, which the overlay extends (action: "${description}")`] };
   }
-
-  return { targets: [...matched.keys()], warnings, errors };
+  return { targets: [doc], warnings, errors: [] };
 }
 
 /**
- * Narrow by target-api and target-version, requiring an unambiguous result.
+ * The one document, in the overlay's context if it names one, where the
+ * action's path exists.
  *
- * @param {object} action
+ * @param {string} target
  * @param {import('../../types.js').Doc[]} candidates
+ * @param {string|undefined} domain - The overlay's x-domain
  * @param {string} description
  * @returns {{ targets: import('../../types.js').Doc[], warnings: string[], errors: string[] }}
  */
-function matchByFilters(action, candidates, description) {
-  const targetApi = action['target-api'];
-  const targetVersion = action['target-version'];
+function matchOne(target, candidates, domain, description) {
+  if (candidates.length === 1) return { targets: candidates, warnings: [], errors: [] };
 
-  let filtered = candidates;
-  if (targetApi) {
-    filtered = filtered.filter((doc) => doc.content?.info?.['x-api'] === targetApi);
-  }
-  if (targetVersion !== undefined && targetVersion !== null) {
-    const wanted = parseInt(targetVersion, 10);
-    filtered = filtered.filter((doc) => versionOf(doc) === wanted);
+  const where = domain === undefined ? 'any file' : `any file of ${domain}`;
+  if (candidates.length === 0) {
+    return { targets: [], warnings: [], errors: [`Target ${target} does not exist in ${where} (action: "${description}")`] };
   }
 
-  if (filtered.length === 1) return { targets: filtered, warnings: [], errors: [] };
-
-  if (filtered.length === 0) {
-    return {
-      targets: [],
-      warnings: [],
-      errors: [
-        candidates.length === 0
-          ? `Target ${action.target} does not exist in any file (action: "${description}")`
-          : `Target ${action.target} matched ${candidates.length} file(s) but none passed ` +
-            `target-api/target-version filters (action: "${description}")`,
-      ],
-    };
-  }
-
-  const names = filtered.map((doc) => doc.relativePath ?? doc.path).join(', ');
+  const names = candidates.map((doc) => doc.relativePath ?? doc.path).join(', ');
   return {
     targets: [],
     warnings: [],
     errors: [
-      `Target ${action.target} exists in multiple files (${names}). ` +
-      `Use file, target-api, or target-version to disambiguate (action: "${description}")`,
+      `Target ${target} exists in ${candidates.length} files (${names}). ` +
+        (domain === undefined
+          ? 'Name the context the overlay changes with x-domain, or the one file with extends'
+          : 'Name the one file the overlay changes with extends, or narrow the path') +
+        ` (action: "${description}")`,
     ],
   };
-}
-
-/**
- * Version from a `-vN` filename suffix; no suffix means version 1.
- *
- * @param {import('../../types.js').Doc} doc
- * @returns {number}
- */
-function versionOf(doc) {
-  const stem = (doc.relativePath ?? doc.path).replace(/\.yaml$/, '').split('/').pop();
-  const match = stem.match(/-v(\d+)$/);
-  return match ? parseInt(match[1], 10) : 1;
 }

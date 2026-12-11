@@ -83,7 +83,7 @@ $defs:
   # The `type` field in each concrete event carries a `const` value with
   # the fully qualified event type (e.g., intake.application.submitted).
   # The org-specific prefix is never written in source — the resolver adds
-  # it at build time via the x-event-type-prefix overlay config.
+  # it at build time from the set's events.typePrefix, in its blueprint.yaml.
   Event:
     allOf:
       - $ref: '#/$defs/EventBase'

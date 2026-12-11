@@ -77,6 +77,7 @@ safety-net-blueprint/
 │   │   └── tests/
 │   │
 │   ├── blueprint-harness/          # Private: sample contract set used to test the tooling
+│   │   ├── blueprint.yaml          # Its contracts' folder (contracts) and settings
 │   │   ├── contracts/              # common, domains, overlays, scenarios
 │   │   ├── environments/           # Each environment's env file and overlay (dev-browser.env, dev-browser-hybrid.yaml, …)
 │   │   ├── explorer/               # Its explorer's config, adapters and pages
@@ -84,7 +85,7 @@ safety-net-blueprint/
 │   │
 │   ├── safety-net-contracts/       # Safety-net domain contracts
 │   │   ├── package.json
-│   │   ├── blueprint.yaml          # Its contracts' folder (src) and URL prefix
+│   │   ├── blueprint.yaml          # Its contracts' folder (src), URL prefix and settings
 │   │   ├── environments/           # Each environment's env file (dev-browser.env, dev-localhost.env)
 │   │   └── src/
 │   │       ├── common/             # Cross-domain shared components and schemas
@@ -101,7 +102,6 @@ safety-net-blueprint/
 │   │       │   ├── scheduling/
 │   │       │   └── workflow/
 │   │       └── overlays/           # Safety-net-level overlays
-│   │           ├── config.yaml     # x-casing, x-pagination, x-search
 │   │           ├── common-enums.yaml # Shared enum overlays applied across domains
 │   │           └── sign-in.yaml    # How callers sign in
 │   │
@@ -215,8 +215,7 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 |------|---------|
 | `package.json` | Root workspace config and command aliases |
 | `packages/*/package.json` | Package-specific dependencies and scripts |
-| `packages/safety-net-contracts/blueprint.yaml` | Where the set's contracts are and their URL prefix |
-| `packages/safety-net-contracts/src/overlays/config.yaml` | Build configuration (x-casing, x-pagination, x-search) |
+| `packages/safety-net-contracts/blueprint.yaml` | Where the set's contracts are, their URL prefix, and the set's settings (casing, pagination, search) |
 | `docs/conventions/` | API design pattern rules |
 
 ### Source of Truth
@@ -254,7 +253,7 @@ This scaffolds a new domain spec in `packages/safety-net-contracts/src/domains/`
 
 State-specific overlays live in the state adopter's repository, not this repo. See [Overlay Guide](../guides/overlay-guide.md).
 
-The safety-net-contracts package ships with an `overlays/config.yaml` that configures the build (x-casing, x-pagination, x-search). State overlays extend these defaults.
+The safety-net-contracts package's settings (casing, pagination, search) are in its `blueprint.yaml`. A state's own set makes its settings in its own `blueprint.yaml`; see [Settings](../guides/overlay-guide.md#settings).
 
 ## Testing
 

@@ -3,9 +3,10 @@ info:
   title: Safety Net common enum extensions
   version: 1.0.0
 
+extends: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
+
 actions:
   - target: "$.$defs.MetricCollection"
-    file: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
     description: Add workflow task records collection for safety net metrics
     replace:
       type: string
@@ -17,7 +18,6 @@ actions:
         - tasks
 
   - target: "$.$defs.RoleType"
-    file: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
     description: Add safety net program roles
     replace:
       type: string

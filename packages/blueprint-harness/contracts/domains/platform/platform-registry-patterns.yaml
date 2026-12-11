@@ -175,8 +175,8 @@ entries:
   overlay:
     description: >
       Field or element added or modified by an adopter overlay. Overlays
-      add state-required fields, tighten enums, and set global configuration
-      (x-casing, x-pagination, x-search, x-relationship, x-event-type-prefix).
+      add state-required fields and tighten enums; settings that apply to the
+      whole set, such as relationships' style, are in its blueprint.yaml.
       Exercises the overlay resolver and adopter-level customization patterns.
 
   # ── Rules engine patterns ──────────────────────────────────────────────────

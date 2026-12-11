@@ -128,15 +128,17 @@ const CONTRACTS = {
   },
 };
 
+// The set's settings, as its blueprint.yaml makes them.
+const SETTINGS = { events: { typePrefix: 'ca.' } };
+
 const OVERLAY = {
   overlay: '1.0.0',
   info: { title: 'Test state overlay', version: '1.0.0' },
-  config: { 'x-event-type-prefix': 'ca.' },
+  extends: 'domains/intake/intake-openapi.yaml',
   actions: [
     {
       target: '$.info',
       description: 'Tag the owning team',
-      file: 'domains/intake/intake-openapi.yaml',
       update: { 'x-owner': 'state-team' },
     },
   ],
@@ -225,7 +227,7 @@ describe('resolve', () => {
 
   before(() => {
     // The build, then its release for production, as blueprint-release does.
-    const built = build(docs, { overlays: [OVERLAY] });
+    const built = build(docs, { settings: SETTINGS, overlays: [OVERLAY] });
     const released = release(built.docs, { envFile: PRODUCTION });
     resolved = { ...released, applied: [...built.applied, ...released.applied] };
   });
@@ -259,7 +261,7 @@ describe('resolve', () => {
   });
 
   test('the manifest says how the build names events', () => {
-    assert.deepEqual(build(docs, { overlays: [OVERLAY] }).manifest.events, { typePrefix: 'ca.' });
+    assert.deepEqual(build(docs, { settings: SETTINGS, overlays: [OVERLAY] }).manifest.events, { typePrefix: 'ca.' });
   });
 
   test('a build with no prefix has no events in its manifest', () => {

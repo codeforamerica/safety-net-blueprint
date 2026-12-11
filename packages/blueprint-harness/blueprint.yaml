@@ -1,0 +1,18 @@
+$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+
+# The harness's contract set: its contracts, and the settings it's built with.
+# Nobody refers to its files from outside, so it gives them no URL.
+sources: [contracts]
+
+# The framework's optional capabilities it exercises.
+capabilities: [transcripts, suggestions]
+
+# Every relationship without a style of its own adds the related record.
+relationships:
+  style: expand
+
+# No events.typePrefix. A state's prefix names the organization that defines
+# its events, as CloudEvents prefixes a type with a reverse-DNS name, so it's
+# the same in every deployment and set here, at build; an event's source says
+# which deployment sent it. The harness names no real state, so its event
+# types have no prefix.

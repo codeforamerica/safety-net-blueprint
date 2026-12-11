@@ -33,16 +33,17 @@ function contractsWith({ description = 'Demo.' } = {}) {
   return dir;
 }
 
-/** An environment overlay with the actions given. */
-function overlayWith(actions) {
+/** An environment overlay changing the file it extends with the actions given. */
+function overlayWith(file, actions) {
   const path = join(mkdtempSync(join(tmpdir(), 'release-overlay-')), 'production.yaml');
-  writeFileSync(path, yaml.dump({ overlay: '1.0.0', info: { title: 'Production', version: '1.0.0' }, actions }), 'utf8');
+  writeFileSync(path, yaml.dump({ overlay: '1.0.0', info: { title: 'Production', version: '1.0.0' }, extends: file, actions }), 'utf8');
   return path;
 }
 
+const SCHEMES = 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml';
 const SIGN_IN = [
-  { target: '$', files: 'base/components/security-schemes.yaml', update: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
-  { target: '$.callerId', files: 'base/components/security-schemes.yaml', remove: true },
+  { target: '$', update: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
+  { target: '$.callerId', remove: true },
 ];
 
 // Where each context is, which every environment's env file gives: the demo
@@ -88,14 +89,14 @@ describe('blueprint-release', () => {
   });
 
   test('its overlay changes how callers sign in, and every domain API requires that', () => {
-    const result = release(build(contractsWith()), { overlay: overlayWith(SIGN_IN) });
+    const result = release(build(contractsWith()), { overlay: overlayWith(SCHEMES, SIGN_IN) });
 
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(read(result.out).security, [{ bearerAuth: [] }]);
   });
 
   test('refuses an overlay that changes anything else, and writes nothing', () => {
-    const elsewhere = overlayWith([{ target: '$.info', file: DEMO, update: { description: 'Production.' } }]);
+    const elsewhere = overlayWith(DEMO, [{ target: '$.info', update: { description: 'Production.' } }]);
     const result = release(build(contractsWith()), { overlay: elsewhere });
 
     assert.equal(result.status, 1);
@@ -106,7 +107,7 @@ describe('blueprint-release', () => {
   test('leaves the build as it was, for the next environment', () => {
     const built = build(contractsWith());
     const before = readFileSync(join(built, DEMO), 'utf8');
-    release(built, { overlay: overlayWith(SIGN_IN) });
+    release(built, { overlay: overlayWith(SCHEMES, SIGN_IN) });
 
     assert.equal(readFileSync(join(built, DEMO), 'utf8'), before);
   });
@@ -146,7 +147,7 @@ describe('blueprint-release', () => {
 
   test('blueprint-build takes no environment', () => {
     const out = mkdtempSync(join(tmpdir(), 'release-build-'));
-    const result = run(BUILD, [`--spec=${contractsWith()}`, `--out=${out}`, `--env-overlay=${overlayWith(SIGN_IN)}`]);
+    const result = run(BUILD, [`--spec=${contractsWith()}`, `--out=${out}`, `--env-overlay=${overlayWith(SCHEMES, SIGN_IN)}`]);
 
     assert.notEqual(result.status, 0);
     assert.match(result.stderr + result.stdout, /env-overlay/);

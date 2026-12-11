@@ -50,9 +50,9 @@ export const CONTRACT_TYPES = {
   schema:           { suffix: '-schema.yaml', domain: 'optional' },
   'mock-data':      { suffix: '-mock-data.yaml', domain: 'required' },
   config:           { suffix: '-config.yaml', domain: 'required' },
-  // Carries `actions:` to apply, a `config:` block of cross-cutting settings,
-  // or both. One type: which of the two an overlay happens to declare is a
-  // property of the document, not a different kind of document.
+  // Carries `actions:` to apply. One that still carries a `config:` block of
+  // settings is an overlay too, so the build can say those settings now go
+  // in the set's blueprint.yaml (build/settings.js).
   overlay:          { suffix: '-overlay.yaml', domain: 'none' },
   components:       { domain: 'none' },
 };
@@ -269,7 +269,7 @@ export function detectType(filename, doc) {
     if (doc.openapi) return 'openapi';
     if (doc.asyncapi) return 'asyncapi';
     if (doc.arazzo) return 'arazzo';
-    // Carrying `actions:`, `config:` or both — all of them are overlays.
+    // Carrying `actions:`, or a `config:` block the build refuses.
     if (doc.overlay) return 'overlay';
   }
 

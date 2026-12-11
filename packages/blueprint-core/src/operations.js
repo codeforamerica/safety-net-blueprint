@@ -101,8 +101,9 @@ export function readOperations(docs) {
     }
   }
   for (const overlay of overlays) {
+    if (!overlay.extends) continue;
     for (const action of overlay.actions ?? []) {
-      if (action.target === '$.paths' && action.file) fromPaths(action.update, action.file);
+      if (action.target === '$.paths') fromPaths(action.update, overlay.extends);
     }
   }
 

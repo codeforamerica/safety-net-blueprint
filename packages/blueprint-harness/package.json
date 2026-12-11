@@ -9,6 +9,7 @@
   },
   "files": [
     "paths.js",
+    "blueprint.yaml",
     "contracts/",
     "generated/",
     "explorer/"

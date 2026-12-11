@@ -16,9 +16,9 @@ The safety-net overlays in this repo are at `packages/safety-net-contracts/src/o
 
 ## Overlay File Structure
 
-Overlays use the [OpenAPI Overlay Specification 1.0.0](https://github.com/OAI/Overlay-Specification):
+Overlays use the [OpenAPI Overlay Specification 1.0.0](https://github.com/OAI/Overlay-Specification). An overlay changes documents; settings for the whole set, such as how relationships are written, are in the set's `blueprint.yaml` ([Settings](#settings)).
 
-Overlay files can be organized however you like — one file per OpenAPI spec being modified is a common pattern, but not required. The overlay directory is scanned recursively; any `.yaml` file starting with `overlay: 1.0.0` is discovered and applied.
+Overlay files can be organized however you like. The overlay directory is scanned recursively; any `.yaml` file starting with `overlay: 1.0.0` is discovered and applied. An overlay changes one file, named with `extends`, or one context, named with `x-domain` ([Naming what an overlay changes](#naming-what-an-overlay-changes)), so an overlay that changes several is several overlays.
 
 ## Overlay Actions
 
@@ -173,7 +173,7 @@ actions:
     update: 10
 ```
 
-The resolver automatically routes each action to the correct file based on which file contains the target path. No `file:` property needed unless the same path exists in multiple files.
+The resolver automatically routes each action to the correct file based on which file contains the target path. Name the overlay's context with `x-domain` when the same path exists in another context's files ([Naming what an overlay changes](#naming-what-an-overlay-changes)).
 
 ### Filter Expressions
 
@@ -274,36 +274,33 @@ An `emit:` step names one of the machine's `emits:` by its short id; the build e
         - call: assignToQueue
 ```
 
-## Global Config Options
+## Settings
 
-The `config` root key in any overlay file sets cross-cutting defaults that apply across the entire built spec. It is processed by the build pipeline before any `actions` are applied.
+Choices that apply to the whole set, the packages it uses included, are settings, in the set's `blueprint.yaml` beside its contracts, as Kustomize's `kustomization.yaml` holds `namePrefix` beside the patches it applies. They change no document, so they aren't an overlay's. Build from the `blueprint.yaml` (`blueprint-build --spec=blueprint.yaml`): a set that uses no packages needs nothing else in it. A package a set uses can't make settings; they're the set's to choose.
 
 ```yaml
-# Example: global-config.yaml in your overlay directory
-overlay: 1.0.0
-info:
-  title: My State Overlay
-  version: 1.0.0
-
-config:
-  x-casing:
-    style: snake_case
-  x-pagination:
-    style: cursor
-  x-search:
-    style: filtered
-  x-relationship:
-    style: expand
+# blueprint.yaml
+sources: [src]
+events:
+  typePrefix: gov.ca.dss.
+relationships:
+  style: expand
 ```
 
-| Key | Options | Default | Description |
+| Setting | Options | Default | Description |
 |-----|---------|---------|-------------|
-| `x-casing` | `camelCase`, `snake_case` | `camelCase` | How adapters and mock servers serialize field names on the wire. This is a rendering hint — YAML property names in specs, overlays, and annotations are always camelCase regardless of this setting. |
-| `x-pagination.style` | `offset`, `cursor`, `page`, `links` | `offset` | Pagination strategy for list endpoints |
-| `x-search.style` | `simple`, `filtered`, `post-search` | `simple` | Search query pattern |
-| `x-relationship.style` | `links-only`, `expand`, `include`, `embed` | none (metadata only) | Global default style for FK references. Applies to response schemas only — request body schemas (POST/PUT/PATCH) always keep plain scalar FKs regardless of this setting. Per-field `style` annotations override this default and are honored wherever they appear. When omitted, fields with no per-field `style` are left as-is. |
+| `capabilities` | the framework's capabilities, such as `transcripts`, `suggestions` | none | The framework's optional capabilities the set includes. |
+| `events.typePrefix` | a reverse-DNS prefix, with its trailing dot | none | Put in front of every event type in the build. |
+| `relationships.style` | `links-only`, `expand`, `include`, `embed` | none (metadata only) | Default style for FK references. Applies to response schemas only — request body schemas (POST/PUT/PATCH) always keep plain scalar FKs regardless of this setting. Per-field `style` annotations override this default and are honored wherever they appear. When omitted, fields with no per-field `style` are left as-is. `include` and `embed` aren't implemented yet. |
+| `casing` | `camelCase`, `snake_case` | `camelCase` | How field names are written on the wire. YAML property names in specs, overlays, and annotations are always camelCase. **Only `camelCase` works so far** ([#571](https://github.com/codeforamerica/safety-net-blueprint/issues/571)); any other value stops the build. |
+| `pagination.style` | `offset`, `cursor`, `page`, `links` | `offset` | Pagination strategy for list endpoints. **Only `offset` works so far** ([#571](https://github.com/codeforamerica/safety-net-blueprint/issues/571)). |
+| `search.style` | `simple`, `filtered`, `post-search` | `simple` | Search query pattern. **Only `simple` works so far** ([#571](https://github.com/codeforamerica/safety-net-blueprint/issues/571)). |
 
-Only include keys you want to override — omitted keys use their defaults. Each key may only appear once across all overlay files; duplicates produce an error. We recommend keeping config in a dedicated file (e.g., `global-config.yaml`) separate from schema modifications.
+Only include settings you want to change. An overlay that still has the `config:` block these were once in stops the build, with the lines to put in `blueprint.yaml` instead.
+
+**`capabilities`.** A capability is one thing the framework provides beyond platform — today, `transcripts`, in the `communication` domain, and `suggestions`, in `decision-support`. Each framework file declares the capability it belongs to; a domain can hold several, and a set takes only the ones it lists. Platform is infrastructure every set needs (the event log, registries) and always comes along; a capability comes along only when it is listed, so a set that does not use one has none of its endpoints in its API, clients or docs. A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set has not listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
+
+**`casing` is a rendering hint, not a YAML property rename.** All spec authoring — OpenAPI schemas, overlay additions, annotation keys — uses camelCase property names whatever it's set to. With `snake_case`, once it works, adapters and mock servers would serialize `applicationId` as `application_id` in JSON responses and accept `application_id` in request bodies, and generated TypeScript clients and Postman collections would reflect it. YAML property names in OpenAPI specs stay camelCase (`applicationId`, `createdAt`), fields added via overlays still use camelCase in the YAML (`countyCode`, not `county_code`), and annotation keys reference YAML property paths, so they're always camelCase.
 
 ## Relationship Configuration
 
@@ -320,16 +317,16 @@ FK fields in the base specs are plain string IDs. States can declare how related
 
 ### Setting a global default
 
-Set `x-relationship.style` in the `config` block — see [Global Config Options](#global-config-options).
+Set `relationships.style` in the set's `blueprint.yaml` — see [Settings](#settings).
 
 ### Per-field configuration
 
 Add `x-relationship` to specific FK fields via overlay actions. Per-field `style` overrides the global default:
 
 ```yaml
+x-domain: workflow
 actions:
   - target: $.components.schemas.Task.properties.assignedToId
-    file: workflow-openapi.yaml
     description: Expand assignedToId with field subset
     update:
       type: string
@@ -486,13 +483,14 @@ Targets use JSONPath-like syntax. Where a schema lives determines its path prefi
 `$` targets the whole document, as the OpenAPI Overlay specification defines it. An `update` on it merges its keys in, which is how an overlay adds a new top-level key, such as a second sign-in scheme:
 
 ```yaml
-- target: "$"
-  files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
-  description: Callers sign in with OpenID Connect
-  update:
-    bearerAuth:
-      type: openIdConnect
-      openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
+extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+actions:
+  - target: "$"
+    description: Callers sign in with OpenID Connect
+    update:
+      bearerAuth:
+        type: openIdConnect
+        openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
 ```
 
 ### Environment Overlays
@@ -506,19 +504,23 @@ Write a value that differs by environment, such as a policy threshold, as a `${N
 
 ```yaml
 # overlays/eligibility.yaml, a set's overlay
+x-domain: eligibility
 actions:
   - target: "$.rulesets.snapEligibility.constants.incomeLimit"
-    files: domains/eligibility/eligibility-rules.yaml
     update: ${SNAP_INCOME_LIMIT}
 ```
 
 ```yaml
 # environments/production.yaml
+extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
 actions:
-  - target: "$.bearerAuth"
-    files: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+  - target: "$"
     update:
-      openIdConnectUrl: ${SIGN_IN_URL}
+      bearerAuth:
+        type: openIdConnect
+        openIdConnectUrl: ${SIGN_IN_URL}
+  - target: "$.callerId"
+    remove: true
 ```
 
 ```bash
@@ -530,46 +532,37 @@ SIGN_IN_URL=https://login.example.gov/.well-known/openid-configuration
 
 See [Release](../architecture/build-and-release.md#7-release) and [API security declarations](../architecture/cross-cutting/identity-access.md#api-security-declarations).
 
-### File Disambiguation
+### Naming what an overlay changes
 
-When the same schema name appears in multiple files, use `file:` to specify which one. Without it, an ambiguous match stops the build. `files:` is the same field and also takes a list.
+An action's `target` is a path within a document, so an overlay says which document it means in one of three ways:
 
-Name one of the set's own files by its path in the set, such as `components/common.yaml`. Name a file from the framework or a contract package by its URL, such as `https://blueprint.codeforamerica.org/base/components/security-schemes.yaml`: it matches the document with that URL or `$id`, wherever the build puts the file.
-
-```yaml
-- target: $.Program.enum
-  file: components/common.yaml
-  description: Replace program names with state terminology
-  update:
-    - snap
-    - tanf
-    - medicaid
-```
-
-### Version and API Disambiguation
-
-When multiple API versions exist (e.g., `applications.yaml` and `applications-v2.yaml`), use `target-version` or `target-api` to narrow the match:
+- **A context, with `x-domain`.** Each action applies to the one document in that context where its path exists. Name a context's documents this way, a package's included: it keeps working however the package lays out its files. `x-domain` is an extension of ours, named as the Overlay Specification requires extensions to be.
+- **A file, with `extends`.** The Overlay Specification's own field, naming the one document the overlay updates. Use it for a file no context owns, such as the framework's shared schemas and components, or where a context has two documents with the path. Name one of the set's own files by its path in the set, such as `components/common.yaml`, and a file from the framework or a contract package by its URL, such as `https://blueprint.codeforamerica.org/base/components/security-schemes.yaml`: it matches the document with that URL or `$id`, wherever the build puts the file.
+- **Neither.** Each action applies to the one document in the whole set where its path exists.
 
 ```yaml
-- target: $.components.schemas.Person.properties
-  target-version: 2
-  description: Add field only to v2 spec
-
-- target: $.components.schemas.TranscriptionSession
-  target-api: transcription-sessions
-  description: Target the documents of an API declared within a domain
+overlay: 1.0.0
+info:
+  title: Program names
+  version: 1.0.0
+extends: components/common.yaml
+actions:
+  - target: $.Program.enum
+    description: Replace program names with state terminology
+    update:
+      - snap
+      - tanf
+      - medicaid
 ```
 
-`target-api` matches a document's `info.x-api`, the API it declares within its domain ([x-extensions](../architecture/x-extensions.md#x-api)). `target-version` matches the filename version suffix (no suffix = 1, `-v2` = 2).
-
-An action that matches no document, or several without `files`, `target-api` or `target-version` saying which, stops the build, listing every such action. It doesn't apply to nothing with a warning: an action that stops applying, because a package added a document with the same path, has to be noticed.
+An overlay has one or the other, not both, and one that changes several files or contexts is several overlays. An action that matches no document, or several, stops the build, listing every such action and what to name. It doesn't apply to nothing with a warning: an action that stops applying, because a package added a document with the same path, has to be noticed. `file:`, `files:`, `target-api` and `target-version` on an action stop the build too, each saying what to write instead.
 
 ## Creating a New Overlay
 
-Copy the example overlay as a starting point, then add actions for each modification needed:
+Copy an example overlay as a starting point, then add actions for each modification needed:
 
 ```bash
-cp packages/safety-net-contracts/src/overlays/config.yaml <your-overlay-dir>/config.yaml
+cp packages/safety-net-contracts/src/overlays/common-enums.yaml <your-overlay-dir>/my-enums.yaml
 ```
 
 ## Working with Shared Types
@@ -582,13 +575,14 @@ Changes propagate to all specs that reference the type.
 
 ```yaml
 # Add a field to Address — affects all APIs
-- target: $.Address.properties
-  file: components/contact.yaml
-  description: Add apartment/unit field to Address
-  update:
-    unit:
-      type: string
-      description: Apartment or unit number.
+extends: components/contact.yaml
+actions:
+  - target: $.Address.properties
+    description: Add apartment/unit field to Address
+    update:
+      unit:
+        type: string
+        description: Apartment or unit number.
 ```
 
 ### Approach 2: Replace a $ref with an inline schema
@@ -596,24 +590,25 @@ Changes propagate to all specs that reference the type.
 Decouple from the shared type entirely. Use `update` to swap a `$ref` with a custom inline schema.
 
 ```yaml
-- target: $.components.schemas.Person.allOf.0.properties.address
-  file: persons.yaml
-  description: Use custom address format
-  update:
-    type: object
-    properties:
-      street1:
-        type: string
-      street2:
-        type: string
-      city:
-        type: string
-      state:
-        type: string
-        enum: [CA]
-      zipCode:
-        type: string
-        pattern: "^[0-9]{5}(-[0-9]{4})?$"
+extends: persons.yaml
+actions:
+  - target: $.components.schemas.Person.allOf.0.properties.address
+    description: Use custom address format
+    update:
+      type: object
+      properties:
+        street1:
+          type: string
+        street2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+          enum: [CA]
+        zipCode:
+          type: string
+          pattern: "^[0-9]{5}(-[0-9]{4})?$"
 ```
 
 Note: the `components/` folder is preserved in build output — this is expected and harmless. Downstream tools consume the built API spec files, not the component files directly.

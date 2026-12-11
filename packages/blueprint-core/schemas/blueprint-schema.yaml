@@ -1,7 +1,7 @@
 # JSON Schema for blueprint.yaml, the file at the root of a contract package or
 # contract set that names where its contracts are and the URL prefix they're
-# known by. Which packages a set uses, and their versions, stay in npm's
-# package.json and lock file.
+# known by, and, for a set, its settings. Which packages a set uses, and their
+# versions, stay in npm's package.json and lock file.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml"
@@ -11,7 +11,8 @@ description: >
   packages. discover finds a set's contract packages by looking for this file
   at the root of each of its dependencies. A set that uses packages is built
   from this file (`--spec=path/to/blueprint.yaml`); given its folder instead,
-  it's read as a set using no packages.
+  it's read as a set using no packages, with no settings. A set that uses no
+  packages but has settings is built from its blueprint.yaml too.
 type: object
 additionalProperties: false
 
@@ -59,3 +60,74 @@ properties:
       in either.
     examples:
       - "https://example.org/permits/"
+
+  # The set's settings: choices that apply to the whole contract set, the
+  # packages it uses included. Only the set's own blueprint.yaml makes them; a
+  # package a set uses that sets one is an error, since a package doesn't
+  # choose for the system that uses it.
+
+  capabilities:
+    type: array
+    items:
+      type: string
+      minLength: 1
+    description: >
+      The framework's optional capabilities the set includes, such as
+      `transcripts`. Each framework file outside the shared schemas,
+      components and platform declares the capability it belongs to, and is
+      in the build only when the set lists it here.
+    examples:
+      - [transcripts, suggestions]
+
+  events:
+    type: object
+    additionalProperties: false
+    properties:
+      typePrefix:
+        type: string
+        minLength: 1
+        description: >
+          Put in front of every event type in the build, the packages'
+          included, as CloudEvents recommends a reverse-DNS prefix naming the
+          organization that sends them. Include the trailing dot.
+        examples:
+          - "gov.ca.dss."
+
+  relationships:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum: [links-only, expand, include, embed]
+        description: >
+          How every x-relationship without a style of its own is written in
+          the built contracts: `links-only` adds a `links` object beside the
+          id; `expand` adds the related record. `include` and `embed` aren't
+          implemented yet. A relationship's own `style` overrides this.
+
+  casing:
+    enum: [camelCase, snake_case]
+    description: >
+      The casing of property, parameter and query field names. Only
+      `camelCase`, the casing the contracts are written in, works so far; see
+      https://github.com/codeforamerica/safety-net-blueprint/issues/571.
+
+  pagination:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum: [offset, cursor, page, links]
+        description: >
+          How list endpoints page. Only `offset` works so far; see
+          https://github.com/codeforamerica/safety-net-blueprint/issues/571.
+
+  search:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum: [simple, filtered, post-search]
+        description: >
+          How list endpoints take search criteria. Only `simple` works so far;
+          see https://github.com/codeforamerica/safety-net-blueprint/issues/571.

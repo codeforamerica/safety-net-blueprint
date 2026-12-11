@@ -42,9 +42,9 @@ describe('applyOverlays', () => {
     const eligibility = apiSpec('domains/eligibility/eligibility-openapi.yaml');
 
     const result = applyOverlays([intake, eligibility], [{
+      extends: 'domains/intake/intake-openapi.yaml',
       actions: [{
         target: '$.info',
-        file: 'domains/intake/intake-openapi.yaml',
         update: { 'x-owner': 'state-team' },
       }],
     }]);
@@ -69,7 +69,7 @@ describe('applyOverlays', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml');
 
     assert.throws(() => applyOverlays([intake], [{ actions: [{ target: '$.webhooks', update: {} }] }]),
-      /An overlay action applies to no document:\n  - Target \$\.webhooks does not exist in any file/);
+      /An overlay can't be applied:\n  - Target \$\.webhooks does not exist in any file/);
   });
 
   test('an add of a top-level key applies where the key is absent', () => {

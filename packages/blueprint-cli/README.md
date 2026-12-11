@@ -64,12 +64,14 @@ Merges base OpenAPI specs with overlay files and generates RPC endpoint definiti
 
 ```bash
 npx blueprint-build \
-  --spec=./src \
-  --overlay=./overlays/config.yaml \
+  --spec=./blueprint.yaml \
+  --overlay=./overlays \
   --out=./build
 ```
 
-Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility, or set domain-specific defaults. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md).
+`--spec` is the set's `blueprint.yaml`, which names where its contracts are, the contract packages it uses, and its settings, such as an event type prefix. A set with neither packages nor settings can be given as its folder instead (`--spec=./src`).
+
+Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md), and its [Settings](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md#settings) for what goes in `blueprint.yaml`.
 
 To write only part of the set, name it with `--domain` or `--capability` (a document's `x-capability`). A domain comes with its own API and any it declares within it. Each is repeatable, and they add together:
 

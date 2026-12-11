@@ -346,7 +346,7 @@ test('generateOverlay — hoists state-machine $defs into components.schemas and
   assert.deepStrictEqual(hoisted.ApproveDecisionRequest.required, ['path']);
 
   // file: scoping carries over so the overlay applies to the right spec
-  assert.strictEqual(overlay.actions[1].file, 'eligibility-openapi.yaml');
+  assert.strictEqual(overlay.extends, 'eligibility-openapi.yaml');
 });
 
 test('generateOverlay — no second action when no $defs refs are present', () => {

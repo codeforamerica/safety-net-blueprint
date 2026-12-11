@@ -11,7 +11,7 @@ info:
     Event types follow the convention: data-exchange.{resource}.{event}.
 
     The org-specific prefix is never written here — the build adds it at build
-    time via the x-event-type-prefix overlay config.
+    time from the set's events.typePrefix, in its blueprint.yaml.
 
 channels:
   data-exchange.call.completed:

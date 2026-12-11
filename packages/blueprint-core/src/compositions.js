@@ -1037,14 +1037,12 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
         if (parentInfo.hasAllOf) {
           extraActions.push({
             target: `$.components.schemas.${parentInfo.schemaName}.allOf`,
-            file: apiSpecFile,
             description: `Inject _links.${compositionName} into ${parentInfo.schemaName}`,
             append: linksBlock,
           });
         } else {
           extraActions.push({
             target: `$.components.schemas.${parentInfo.schemaName}.properties`,
-            file: apiSpecFile,
             description: `Inject _links.${compositionName} into ${parentInfo.schemaName}`,
             update: { _links: linksBlock.properties._links },
           });
@@ -1058,13 +1056,11 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
   const actions = [
     {
       target: '$.paths',
-      file: apiSpecFile,
       description: `Add generated composition endpoints for ${domain}`,
       update: pathsUpdate
     },
     {
       target: '$.components.schemas',
-      file: apiSpecFile,
       description: `Add generated composition response schemas for ${domain}`,
       update: schemasUpdate
     },
@@ -1078,6 +1074,7 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
       version: '1.0.0',
       description: `Auto-generated composition endpoints from ${domain}-compositions.yaml`
     },
+    extends: apiSpecFile,
     actions
   };
 }

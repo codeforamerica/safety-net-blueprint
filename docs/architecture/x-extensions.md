@@ -5,7 +5,9 @@ All `x-` extensions used in Safety Net Blueprint contract artifacts, listed alph
 Extensions fall into two categories:
 
 - **Spec extensions** — appear inside `*-openapi.yaml` files, on schemas, operations, or info nodes
-- **Config extensions** — appear in overlay `config.yaml` files, under the `config:` key, and control pipeline behavior
+- **Overlay extensions** — appear on an overlay, beside the OpenAPI Overlay Specification's own fields: `x-domain`, naming the context the overlay changes
+
+Settings for a whole contract set — `capabilities`, `events.typePrefix`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/overlay-guide.md#settings).
 
 The machine-readable catalog is in [`docs/conventions/`](../conventions/) under `x_extensions`.
 
@@ -16,61 +18,16 @@ The machine-readable catalog is in [`docs/conventions/`](../conventions/) under 
 | Extension | Category | File type(s) | Location within file |
 |---|---|---|---|
 | `x-api` | Spec | `*-openapi.yaml`, `*-asyncapi.yaml` | `info` level |
-| `x-capabilities` | Config | `overlays/config.yaml` | `config:` section |
-| `x-casing` | Config | `overlays/config.yaml` | `config:` section |
-| `x-pagination` | Config | `overlays/config.yaml` | `config:` section |
 | `x-data-classification` | Spec | `*-openapi.yaml` | Schema property (on fields holding regulated data) |
 | `x-derived` | Spec | `*-openapi.yaml` | Schema property (on computed fields) |
-| `x-domain` | Spec | `*-openapi.yaml` | `info` level or operation level |
+| `x-domain` | Spec + Overlay | `*-openapi.yaml`, overlays | `info` level or operation level; an overlay's top level |
 | `x-enum-source` | Spec | `*-openapi.yaml` | Schema property (on string fields with contract-derived enum values) |
-| `x-relationship` | Spec + Config | `*-openapi.yaml`, `overlays/config.yaml` | Schema property (FK fields) or operation level (generated endpoints); or `config:` for default style |
+| `x-relationship` | Spec | `*-openapi.yaml` | Schema property (FK fields) or operation level (generated endpoints); the set's default style is `relationships.style` in its `blueprint.yaml` |
 | `x-sortable` | Spec | `*-openapi.yaml` | List operation level |
 | `x-status` | Spec | `*-openapi.yaml` | `info` level or operation level |
 | `x-visibility` | Spec | `*-openapi.yaml` | `info` level or operation level |
 
 ---
-
----
-
-## x-capabilities
-
-**File type:** `overlays/config.yaml` — `config:` section.
-
-The capabilities a contract set includes. A capability is one thing the framework provides beyond platform — today, `transcripts`, in the `communication` domain, and `suggestions`, in `decision-support`. Each framework file declares the capability it belongs to; a domain can hold several, and a set takes only the ones it lists. Platform is infrastructure every set needs (the event log, registries) and always comes along; a capability comes along only when it is listed, so a set that does not use one has none of its endpoints in its API, clients or docs.
-
-```yaml
-# overlays/config.yaml
-config:
-  x-capabilities:
-    - transcripts
-```
-
-A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set has not listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
-
----
-
-## x-casing
-
-**File type:** `overlays/config.yaml` — `config:` section.
-
-Controls how the runtime API serializes JSON field names to clients. Valid values are `camelCase` (default) and `snake_case`.
-
-**This is a rendering hint, not a YAML property rename.** All spec authoring — OpenAPI schemas, overlay additions, annotation keys — must use camelCase property names regardless of this setting. The resolver does not rename YAML properties. `x-casing` is consumed by adapters and mock servers to determine how field names are presented on the wire.
-
-```yaml
-# overlays/config.yaml
-config:
-  x-casing: snake_case
-```
-
-**What changes with `x-casing: snake_case`:**
-- Adapters and mock servers serialize `applicationId` as `application_id` in JSON responses and accept `application_id` in request bodies
-- Generated TypeScript client code and Postman collections reflect the configured casing
-
-**What does NOT change:**
-- YAML property names in OpenAPI specs remain camelCase (`applicationId`, `createdAt`, etc.)
-- Fields added via overlays must still use camelCase in the YAML (`countyCode`, not `county_code`)
-- Annotation keys reference YAML property paths and must always be camelCase
 
 ---
 
@@ -148,6 +105,20 @@ info:
 A contract set's domains are the ones its OpenAPI, AsyncAPI and rules documents declare; there is no separate list. Every other document attaches to one of those domains, and one naming a domain none of them declare fails validation.
 
 A domain's documents are its own API, whatever their files are named: intake's OpenAPI document and its rules document are both intake's API. A domain can also declare more APIs within it ([`x-api`](#x-api)). The domain has one address, `${INTAKE_URL}`, one client and one API reference page with all of its APIs, and routing names its own API by the domain.
+
+**On an overlay,** at its top level, `x-domain` names the context the overlay changes: each action applies to the one document of that context where its path exists. It keeps an overlay working however a package lays out its files, as naming a file wouldn't. An overlay names a context with `x-domain` or one file with the Overlay Specification's `extends`, not both; see [Naming what an overlay changes](../guides/overlay-guide.md#naming-what-an-overlay-changes).
+
+```yaml
+# overlays/subject-types-communication.yaml
+overlay: 1.0.0
+info:
+  title: Subject types for communication
+  version: 1.0.0
+x-domain: communication
+actions:
+  - target: $.components.schemas.TranscriptWritable.properties.subjectType
+    update: { enum: [interview, chat] }
+```
 
 ---
 
