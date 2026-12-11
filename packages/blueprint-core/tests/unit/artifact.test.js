@@ -189,6 +189,12 @@ describe('generate(docs, \'artifact\') and extract(artifact, \'docs\')', () => {
     );
   });
 
+  test('carries the build\'s manifest as it is, when given one', () => {
+    const { fromDisk } = bothWays(TREE);
+    const manifest = { events: { typePrefix: 'xx.' }, packages: [] };
+    assert.deepEqual(generate(fromDisk, 'artifact', { manifest }).manifest, manifest);
+  });
+
   test('a document read back has a path, which is its place in the set', () => {
     // Readers take the last segment of `path` for a filename, so it cannot be
     // undefined just because the artifact does not store one.

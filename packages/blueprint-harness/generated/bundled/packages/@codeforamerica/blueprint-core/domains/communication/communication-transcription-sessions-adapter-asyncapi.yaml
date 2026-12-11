@@ -166,7 +166,7 @@ channels:
                               format: date-time
         examples:
           - name: Example
-            summary: An example communication.transcription_session.connected event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -319,7 +319,7 @@ channels:
                           by the client's clock.: null
         examples:
           - name: Example
-            summary: An example communication.transcription_session.disconnected event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -471,7 +471,7 @@ channels:
                           for people.: null
         examples:
           - name: Example
-            summary: An example communication.transcription_session.failed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -635,7 +635,7 @@ channels:
                           description: When it began, by the client's clock.
         examples:
           - name: Example
-            summary: An example communication.transcription_session.line_updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -819,7 +819,7 @@ channels:
                           description: The line's language, as a BCP 47 tag the Language enum lists.
         examples:
           - name: Example
-            summary: An example communication.transcription_session.line_finished event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -978,7 +978,7 @@ channels:
                           by the client's clock; the transcript closes at it.: null
         examples:
           - name: Example
-            summary: An example communication.transcription_session.ended event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1145,7 +1145,7 @@ operations:
                                 format: date-time
           examples:
             - name: Example
-              summary: An example communication.transcription_session.connected event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1301,7 +1301,7 @@ operations:
                             by the client's clock.: null
           examples:
             - name: Example
-              summary: An example communication.transcription_session.disconnected event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1456,7 +1456,7 @@ operations:
                             for people.: null
           examples:
             - name: Example
-              summary: An example communication.transcription_session.failed event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1623,7 +1623,7 @@ operations:
                             description: When it began, by the client's clock.
           examples:
             - name: Example
-              summary: An example communication.transcription_session.line_updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1810,7 +1810,7 @@ operations:
                             description: The line's language, as a BCP 47 tag the Language enum lists.
           examples:
             - name: Example
-              summary: An example communication.transcription_session.line_finished event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1972,7 +1972,7 @@ operations:
                             by the client's clock; the transcript closes at it.: null
           examples:
             - name: Example
-              summary: An example communication.transcription_session.ended event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000

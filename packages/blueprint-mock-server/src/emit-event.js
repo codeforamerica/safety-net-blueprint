@@ -6,6 +6,9 @@
  *
  * Event type follows the convention:
  *   {domain}.{object}.{action}
+ * with the build's event type prefix in front, when it has one (the
+ * manifest's `events.typePrefix`), as every other event type in the built
+ * contracts has it.
  */
 
 import { withoutEngineFields } from './sla-engine.js';
@@ -143,7 +146,7 @@ export function emitEvent({ domain, object, action, resourceId, subject, source,
   // with a leading dot and no domain, which nothing can subscribe to. An API
   // with no context has no domain to contribute, so the segment is left out
   // rather than emitted empty (#448).
-  const type = [normalizedDomain, normalizedObject, action].filter(Boolean).join('.');
+  const type = (instance.events?.typePrefix ?? '') + [normalizedDomain, normalizedObject, action].filter(Boolean).join('.');
 
   const envelope = withoutAbsent({
     specversion: '1.0',

@@ -113,10 +113,11 @@ function prefixStateMachine(content, prefix) {
 }
 
 /**
- * Four places name an event type in an AsyncAPI document:
+ * Five places name an event type in an AsyncAPI document:
  *
  *   channels          the map key, and the `address` field when present
  *   components.messages[*].name
+ *   components.messages[*].examples[*].payload.type, a whole example event
  *   components.schemas[*].allOf[*].properties.type.const, or under `schema`
  *                     when the schema is labeled with its format
  *   references to a channel, by its key: a channel that is a reference to
@@ -161,9 +162,13 @@ function prefixAsyncApi(content, prefix) {
     next.components = { ...content.components };
 
     if (content.components.messages && typeof content.components.messages === 'object') {
-      next.components.messages = mapValues(content.components.messages, (message) =>
-        typeof message?.name === 'string' ? { ...message, name: prefix + message.name } : message
-      );
+      next.components.messages = mapValues(content.components.messages, (message) => (
+        message && typeof message === 'object' ? {
+          ...message,
+          ...(typeof message.name === 'string' ? { name: prefix + message.name } : {}),
+          ...(Array.isArray(message.examples) ? { examples: message.examples.map((example) => prefixExample(example, prefix)) } : {}),
+        } : message
+      ));
     }
 
     if (content.components.schemas && typeof content.components.schemas === 'object') {
@@ -181,6 +186,12 @@ function prefixAsyncApi(content, prefix) {
   }
 
   return next;
+}
+
+/** An example whose payload is an event, with its `type` prefixed. */
+function prefixExample(example, prefix) {
+  const type = example?.payload?.type;
+  return typeof type === 'string' ? { ...example, payload: { ...example.payload, type: prefix + type } } : example;
 }
 
 /** `…#/channels/intake.application.submitted/messages/X` with the channel key prefixed. */

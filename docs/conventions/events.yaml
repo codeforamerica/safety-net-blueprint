@@ -284,7 +284,7 @@ event_catalog:
       - intake.application.submitted
       - workflow.task.created
       - intake.application.review_reminder
-      - gov.ca.dss.intake.application.submitted   # with x-event-type-prefix: gov.ca.dss
+      - gov.ca.dss.intake.application.submitted   # with x-event-type-prefix: gov.ca.dss.
 
   asyncapi_channel_naming:
     pattern: "{domain}.{entity}.{verb}"

@@ -28,7 +28,7 @@ components:
           $ref: "#/components/schemas/DocumentManagementDocumentCreatedEvent"
       examples:
         - name: Example
-          summary: An example document-management.document.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000

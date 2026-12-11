@@ -21,8 +21,9 @@ import { startMockServer, stopServer, isServerRunning } from '../cli/server.js';
 export { loadAllSpecs } from './spec-discovery.js';
 
 export const BASE_URL = 'http://localhost:1080';
-// Event types are short-form (no org prefix). The x-event-type-prefix overlay config
-// adds org prefixes at build time for state deployments.
+// The harness's event types have no prefix: its overlays set no
+// x-event-type-prefix. A build that sets one gives every event type the prefix,
+// the mock's too (its manifest's events.typePrefix).
 export const EVENT_PREFIX = '';
 
 export function fetch(url, options = {}) {

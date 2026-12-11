@@ -126,6 +126,19 @@ describe('prefixEventTypes — AsyncAPI', () => {
     assert.equal(content.components.messages.WidgetSubmitted.name, 'org.example.test.widget.submitted');
   });
 
+  test('prefixes the type of a message\'s example event', () => {
+    const result = prefixEventTypes([asyncApi({
+      components: { messages: { WidgetSubmitted: {
+        name: 'test.widget.submitted',
+        examples: [{ name: 'Example', payload: { specversion: '1.0', type: 'test.widget.submitted' } }],
+      } } },
+    })], PREFIX);
+
+    const [example] = only(result).components.messages.WidgetSubmitted.examples;
+    assert.equal(example.payload.type, 'org.example.test.widget.submitted');
+    assert.equal(example.name, 'Example');
+  });
+
   test('prefixes the channel key in a channel reference and in an operation, but not the operation id', () => {
     const result = prefixEventTypes([asyncApi({
       channels: { 'other.widget.sent': { $ref: '../other/other-events-asyncapi.yaml#/channels/other.widget.sent' } },

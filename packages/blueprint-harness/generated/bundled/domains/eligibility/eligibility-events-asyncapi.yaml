@@ -191,7 +191,7 @@ channels:
                               description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example eligibility.determination.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -364,7 +364,7 @@ channels:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example eligibility.determination.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -502,7 +502,7 @@ channels:
                       const: eligibility.determination.complete
         examples:
           - name: Example
-            summary: An example eligibility.determination.complete event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -647,7 +647,7 @@ channels:
                           description: The programs the household applied for, which eligibility screens.
         examples:
           - name: Example
-            summary: An example intake.application.submitted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -848,7 +848,7 @@ operations:
                                 description: Link to the related Application resource.
           examples:
             - name: Example
-              summary: An example eligibility.determination.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1047,7 +1047,7 @@ operations:
                               description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example eligibility.determination.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1222,7 +1222,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example eligibility.determination.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1390,7 +1390,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example eligibility.determination.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1530,7 +1530,7 @@ operations:
                         const: eligibility.determination.complete
           examples:
             - name: Example
-              summary: An example eligibility.determination.complete event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1660,7 +1660,7 @@ operations:
                       const: eligibility.determination.complete
         examples:
           - name: Example
-            summary: An example eligibility.determination.complete event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1807,7 +1807,7 @@ operations:
                             description: The programs the household applied for, which eligibility screens.
           examples:
             - name: Example
-              summary: An example intake.application.submitted event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -1952,7 +1952,7 @@ operations:
                           description: The programs the household applied for, which eligibility screens.
         examples:
           - name: Example
-            summary: An example intake.application.submitted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2149,7 +2149,7 @@ components:
                             description: Link to the related Application resource.
       examples:
         - name: Example
-          summary: An example eligibility.determination.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -2319,7 +2319,7 @@ components:
                               description: Value of the field after the update.
       examples:
         - name: Example
-          summary: An example eligibility.determination.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -2454,7 +2454,7 @@ components:
                     const: eligibility.determination.complete
       examples:
         - name: Example
-          summary: An example eligibility.determination.complete event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000

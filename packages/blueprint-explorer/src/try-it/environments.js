@@ -70,9 +70,11 @@ export function inEnvironment({ contracts, version, scope }, { first = false } =
   const { docs } = release(extract(contracts, 'docs'), {
     overlays: environment?.overlays ?? [], envFile: environment?.envFile ?? '',
   });
-  if (!environment) return { contracts: generate(docs, 'artifact'), version, scope, environment: null };
+  // The release changes no setting the manifest holds, so it's carried over.
+  const released = generate(docs, 'artifact', { manifest: contracts.manifest });
+  if (!environment) return { contracts: released, version, scope, environment: null };
   return {
-    contracts: generate(docs, 'artifact'),
+    contracts: released,
     version: `${version}:${environment.name}`,
     scope: `${scope}#${encodeURIComponent(environment.name)}`,
     environment,

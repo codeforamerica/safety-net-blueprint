@@ -158,14 +158,17 @@ function contractDocs(docs) {
  * @param {object} [options]
  * @param {string[]} [options.domains] - Keep only these domains, plus
  *   `platform`, plus whatever they reference. Omit for the whole set.
+ * @param {object} [options.manifest] - The manifest of the build the
+ *   documents come from, carried as it is. Omit for one made from the
+ *   documents' URLs, which has only their packages.
  * @returns {{ artifactVersion: number, manifest: object, docs: object[] }}
  */
-export function buildArtifact(docs, { domains = null } = {}) {
+export function buildArtifact(docs, { domains = null, manifest = null } = {}) {
   const contracts = contractDocs(docs);
   const selected = domains?.length ? domainClosure(contracts, domains) : contracts;
   return {
     artifactVersion: ARTIFACT_VERSION,
-    manifest: manifestOf(selected),
+    manifest: manifest ?? manifestOf(selected),
     docs: selected.map(plainDoc),
   };
 }

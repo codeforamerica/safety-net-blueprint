@@ -16,9 +16,10 @@
  */
 
 import { createHash } from 'crypto';
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import yaml from 'js-yaml';
 import { discover, generate, load } from '@codeforamerica/blueprint-core';
 import { specDirOption } from '../lib/paths.js';
 
@@ -39,7 +40,11 @@ export function buildMock({ contentDir, specDir, resolvedDir }) {
   rmSync(mockDir, { recursive: true, force: true });
   mkdirSync(mockDir, { recursive: true });
 
-  const json = JSON.stringify(generate(discover(specDir).map(load), 'artifact'));
+  // The build's manifest goes in as it is, so the page's mock names events as
+  // the build does.
+  const manifestPath = join(specDir, '.blueprint/manifest.yaml');
+  const manifest = existsSync(manifestPath) ? yaml.load(readFileSync(manifestPath, 'utf8')) : undefined;
+  const json = JSON.stringify(generate(discover(specDir).map(load), 'artifact', { manifest }));
   const version = createHash('sha256').update(json).digest('hex').slice(0, 16);
   writeFileSync(join(mockDir, 'contracts.js'),
     `globalThis.BlueprintContractsVersion = ${JSON.stringify(version)};\nglobalThis.BlueprintContracts = ${json};\n`);

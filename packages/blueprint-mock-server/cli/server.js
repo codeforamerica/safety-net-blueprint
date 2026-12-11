@@ -162,23 +162,24 @@ function isArtifactPath(value) {
 }
 
 /**
- * The documents inside a contracts artifact.
+ * The documents inside a contracts artifact, and the manifest of the build
+ * they come from.
  *
  * Reading and parsing is this command's job; rebuilding the documents is
  * core's, through `extract(artifact, 'docs')`, which also checks the version
  * and shape and puts back the methods JSON could not carry.
  *
  * @param {string} path
- * @returns {import('@codeforamerica/blueprint-core').Doc[]}
+ * @returns {{ docs: import('@codeforamerica/blueprint-core').Doc[], manifest: object }}
  */
-function docsFromArtifactFile(path) {
+function contractsFromArtifactFile(path) {
   let parsed;
   try {
     parsed = JSON.parse(readFileSync(path, 'utf8'));
   } catch (error) {
     throw new Error(`Could not read contracts artifact ${path}: ${error.message}`);
   }
-  return extract(parsed, 'docs');
+  return { docs: extract(parsed, 'docs'), manifest: parsed.manifest };
 }
 
 /**
@@ -247,7 +248,7 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
     // was started from.
     const readDocs = () => specDirs.flatMap((dir) => (
       isArtifactPath(dir)
-        ? docsFromArtifactFile(dir)
+        ? contractsFromArtifactFile(dir).docs
         : [...new Set([dir, seedDir].filter(Boolean))].flatMap((d) => discover(d)).map(load)
     ));
     let apiSpecs = [];
@@ -263,7 +264,7 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
     const instance = createInstance({ store });
     for (const specsDir of specDirs) {
       const result = isArtifactPath(specsDir)
-        ? await performSetup({ docs: docsFromArtifactFile(specsDir), seedDir, verbose: true, store, instance })
+        ? await performSetup({ ...contractsFromArtifactFile(specsDir), seedDir, verbose: true, store, instance })
         : await performSetup({ specsDir, seedDir, verbose: true, store, instance });
       apiSpecs = apiSpecs.concat(result.apiSpecs);
       allStateMachines = allStateMachines.concat(result.stateMachines);

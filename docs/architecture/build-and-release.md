@@ -123,10 +123,12 @@ parameters:
 
 The relative path depends on where the file is in the output, so files at different depths get different prefixes.
 
-It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, as Vite writes `.vite/manifest.json`:
+It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, and how the build names events, as Vite writes `.vite/manifest.json`:
 
 ```yaml
 # Written by blueprint-build. Don't edit.
+events:
+  typePrefix: xx.     # the overlays' x-event-type-prefix; left out when they set none
 packages:
   - url: https://blueprint.codeforamerica.org/safety-net/
     folder: .
@@ -135,7 +137,7 @@ packages:
     folder: packages/@codeforamerica/blueprint-core
 ```
 
-The manifest does two things. It marks the folder as built, so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. And it gives each built file back its URL, so an overlay at release still names a framework file by its URL. `blueprint-release` copies it into the release. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
+The manifest does three things. It marks the folder as built, so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. It gives each built file back its URL, so an overlay at release still names a framework file by its URL. And it tells the mock the event type prefix, so the created, updated and deleted events the mock sends for a record carry it, as every event type in the built contracts does. `blueprint-release` copies it into the release, and `blueprint-bundle-contracts` carries it into the artifact. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
 
 This follows the JSON Schema and OpenAPI practice of naming a document by a URL that identifies it, its `$id`, rather than by where it sits. Nothing is fetched from these URLs.
 

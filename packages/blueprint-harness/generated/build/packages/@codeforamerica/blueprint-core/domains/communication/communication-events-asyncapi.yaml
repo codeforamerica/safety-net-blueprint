@@ -167,7 +167,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptCreatedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -196,7 +196,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptUpdatedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -219,7 +219,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptDeletedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript.deleted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -238,7 +238,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptEntryCreatedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript_entry.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -268,7 +268,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptEntryUpdatedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript_entry.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -291,7 +291,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptionProfileCreatedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcription_profile.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -310,7 +310,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptionProfileUpdatedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcription_profile.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -330,7 +330,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptPausedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript.paused event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -348,7 +348,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptResumedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript.resumed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -366,7 +366,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptClosedEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript.closed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -384,7 +384,7 @@ components:
           $ref: "#/components/schemas/CommunicationTranscriptIdleCheckEvent"
       examples:
         - name: Example
-          summary: An example communication.transcript.idle_check event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000

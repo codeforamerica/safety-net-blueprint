@@ -317,7 +317,7 @@ export function buildEventCatalogs(positioned) {
           name: type,
           summary,
           payload: asOpenApi({ $ref: `#/components/schemas/${name}Event` }),
-          examples: [{ name: 'Example', summary: `An example ${type} event.`, payload }],
+          examples: [{ name: 'Example', summary: 'An example of this event.', payload }],
         };
         const properties = { type: { type: 'string', const: type } };
         if (data) properties.data = data;

@@ -251,6 +251,21 @@ describe('resolve', () => {
     assert.ok('ca.intake.application.submitted' in events.channels);
   });
 
+  test('a generated event\'s example carries the prefixed type, as its message does', () => {
+    const events = resolved.docs.find((d) => d.relativePath.endsWith('intake-events-asyncapi.yaml')).content;
+    const created = Object.values(events.components.messages).find((m) => m.name === 'ca.intake.application.created');
+    assert.ok(created, Object.values(events.components.messages).map((m) => m.name).join(', '));
+    assert.equal(created.examples[0].payload.type, 'ca.intake.application.created');
+  });
+
+  test('the manifest says how the build names events', () => {
+    assert.deepEqual(build(docs, { overlays: [OVERLAY] }).manifest.events, { typePrefix: 'ca.' });
+  });
+
+  test('a build with no prefix has no events in its manifest', () => {
+    assert.equal('events' in build(docs).manifest, false);
+  });
+
   test('the build gives an API its address as a placeholder, and release fills it in', () => {
     assert.deepEqual(spec().servers, [{ url: 'https://api.example.com/intake' }]);
   });

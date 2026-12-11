@@ -312,16 +312,28 @@ export interface BuildResult {
   /** What each pass did, for a caller that reports progress. */
   applied: string[];
   /**
-   * Which folder of the build holds each package's files, and the URL prefix
-   * they're known by. A caller writing the build saves it as
-   * `.blueprint/manifest.yaml`, which marks the folder as built and lets
-   * `discover` give the built files back their URLs.
+   * Which folder of the build holds each package's files, the URL prefix
+   * they're known by, and how the build names events. A caller writing the
+   * build saves it as `.blueprint/manifest.yaml`, which marks the folder as
+   * built, lets `discover` give the built files back their URLs, and tells
+   * the mock how to name the events it sends.
    */
   manifest: BuildManifest;
 }
 
-/** A build's manifest: one entry for each folder that holds files with a URL. */
+/**
+ * A build's manifest: how the build names events, and one entry for each
+ * folder that holds files with a URL.
+ */
 export interface BuildManifest {
+  /** How the build names events. Absent when the overlays set nothing about them. */
+  events?: {
+    /**
+     * The overlays' `x-event-type-prefix`, which the build put in front of
+     * every event type in the contracts, such as `xx.`.
+     */
+    typePrefix?: string;
+  };
   packages: Array<{
     /** The package's npm name. Absent for the set's own files, at folder `.`. */
     name?: string;
@@ -397,7 +409,19 @@ export function generate(
  * The whole contract set as one serializable object, for a browser to boot
  * from. Carries no derived facts and no integrity hash.
  */
-export function generate(docs: Doc[], type: 'artifact'): ContractsArtifact;
+export function generate(
+  docs: Doc[],
+  type: 'artifact',
+  options?: {
+    /** Keep only these domains, plus `platform`, plus whatever they reference. */
+    domains?: string[];
+    /**
+     * The manifest of the build the documents come from, carried as it is.
+     * Omit for one made from the documents' URLs, which has only their packages.
+     */
+    manifest?: BuildManifest;
+  }
+): ContractsArtifact;
 
 /**
  * The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.

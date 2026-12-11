@@ -90,7 +90,7 @@ components:
           $ref: "#/components/schemas/DecisionSupportSuggestionCreatedEvent"
       examples:
         - name: Example
-          summary: An example decision-support.suggestion.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -134,7 +134,7 @@ components:
           $ref: "#/components/schemas/DecisionSupportSuggestionAcceptedEvent"
       examples:
         - name: Example
-          summary: An example decision-support.suggestion.accepted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -152,7 +152,7 @@ components:
           $ref: "#/components/schemas/DecisionSupportSuggestionRefusedEvent"
       examples:
         - name: Example
-          summary: An example decision-support.suggestion.refused event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -184,7 +184,7 @@ components:
           $ref: "#/components/schemas/DecisionSupportSuggestionDismissedEvent"
       examples:
         - name: Example
-          summary: An example decision-support.suggestion.dismissed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -202,7 +202,7 @@ components:
           $ref: "#/components/schemas/DecisionSupportSuggestionExpiredEvent"
       examples:
         - name: Example
-          summary: An example decision-support.suggestion.expired event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -220,7 +220,7 @@ components:
           $ref: "#/components/schemas/DecisionSupportSuggestionSuggestionExpiryEvent"
       examples:
         - name: Example
-          summary: An example decision-support.suggestion.suggestion_expiry event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000

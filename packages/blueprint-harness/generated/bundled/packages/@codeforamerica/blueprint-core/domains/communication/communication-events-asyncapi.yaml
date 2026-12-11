@@ -333,7 +333,7 @@ channels:
                                       description: When the profile last changed.
         examples:
           - name: Example
-            summary: An example communication.transcript.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -510,7 +510,7 @@ channels:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example communication.transcript.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -656,7 +656,7 @@ channels:
                       properties: {}
         examples:
           - name: Example
-            summary: An example communication.transcript.deleted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -887,7 +887,7 @@ channels:
                               description: Link to the related Transcript resource.
         examples:
           - name: Example
-            summary: An example communication.transcript_entry.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1065,7 +1065,7 @@ channels:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example communication.transcript_entry.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1303,7 +1303,7 @@ channels:
                               description: When the profile last changed.
         examples:
           - name: Example
-            summary: An example communication.transcription_profile.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1470,7 +1470,7 @@ channels:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example communication.transcription_profile.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1605,7 +1605,7 @@ channels:
                       const: communication.transcript.paused
         examples:
           - name: Example
-            summary: An example communication.transcript.paused event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1738,7 +1738,7 @@ channels:
                       const: communication.transcript.resumed
         examples:
           - name: Example
-            summary: An example communication.transcript.resumed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1871,7 +1871,7 @@ channels:
                       const: communication.transcript.closed
         examples:
           - name: Example
-            summary: An example communication.transcript.closed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2026,7 +2026,7 @@ channels:
                       additionalProperties: true
         examples:
           - name: Example
-            summary: An example communication.transcript.idle_check event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2207,7 +2207,7 @@ channels:
                           description: The line's language, as a BCP 47 tag the Language enum lists.
         examples:
           - name: Example
-            summary: An example communication.transcription_session.line_finished event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2374,7 +2374,7 @@ channels:
                               format: date-time
         examples:
           - name: Example
-            summary: An example communication.transcription_session.connected event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2715,7 +2715,7 @@ operations:
                                         description: When the profile last changed.
           examples:
             - name: Example
-              summary: An example communication.transcript.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -3059,7 +3059,7 @@ operations:
                                       description: When the profile last changed.
         examples:
           - name: Example
-            summary: An example communication.transcript.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3238,7 +3238,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example communication.transcript.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -3406,7 +3406,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example communication.transcript.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3554,7 +3554,7 @@ operations:
                         properties: {}
           examples:
             - name: Example
-              summary: An example communication.transcript.deleted event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -3693,7 +3693,7 @@ operations:
                       properties: {}
         examples:
           - name: Example
-            summary: An example communication.transcript.deleted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3926,7 +3926,7 @@ operations:
                                 description: Link to the related Transcript resource.
           examples:
             - name: Example
-              summary: An example communication.transcript_entry.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -4165,7 +4165,7 @@ operations:
                               description: Link to the related Transcript resource.
         examples:
           - name: Example
-            summary: An example communication.transcript_entry.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -4345,7 +4345,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example communication.transcript_entry.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -4513,7 +4513,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example communication.transcript_entry.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -4753,7 +4753,7 @@ operations:
                                 description: When the profile last changed.
           examples:
             - name: Example
-              summary: An example communication.transcription_profile.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -4984,7 +4984,7 @@ operations:
                               description: When the profile last changed.
         examples:
           - name: Example
-            summary: An example communication.transcription_profile.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -5153,7 +5153,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example communication.transcription_profile.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -5318,7 +5318,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example communication.transcription_profile.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -5455,7 +5455,7 @@ operations:
                         const: communication.transcript.paused
           examples:
             - name: Example
-              summary: An example communication.transcript.paused event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -5585,7 +5585,7 @@ operations:
                       const: communication.transcript.paused
         examples:
           - name: Example
-            summary: An example communication.transcript.paused event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -5720,7 +5720,7 @@ operations:
                         const: communication.transcript.resumed
           examples:
             - name: Example
-              summary: An example communication.transcript.resumed event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -5850,7 +5850,7 @@ operations:
                       const: communication.transcript.resumed
         examples:
           - name: Example
-            summary: An example communication.transcript.resumed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -5985,7 +5985,7 @@ operations:
                         const: communication.transcript.closed
           examples:
             - name: Example
-              summary: An example communication.transcript.closed event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -6115,7 +6115,7 @@ operations:
                       const: communication.transcript.closed
         examples:
           - name: Example
-            summary: An example communication.transcript.closed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -6453,7 +6453,7 @@ operations:
                                         description: When the profile last changed.
           examples:
             - name: Example
-              summary: An example communication.transcript.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -6797,7 +6797,7 @@ operations:
                                       description: When the profile last changed.
         examples:
           - name: Example
-            summary: An example communication.transcript.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -7040,7 +7040,7 @@ operations:
                                 description: Link to the related Transcript resource.
           examples:
             - name: Example
-              summary: An example communication.transcript_entry.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -7279,7 +7279,7 @@ operations:
                               description: Link to the related Transcript resource.
         examples:
           - name: Example
-            summary: An example communication.transcript_entry.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -7472,7 +7472,7 @@ operations:
                             description: The line's language, as a BCP 47 tag the Language enum lists.
           examples:
             - name: Example
-              summary: An example communication.transcription_session.line_finished event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -7655,7 +7655,7 @@ operations:
                           description: The line's language, as a BCP 47 tag the Language enum lists.
         examples:
           - name: Example
-            summary: An example communication.transcription_session.line_finished event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -7824,7 +7824,7 @@ operations:
                                 format: date-time
           examples:
             - name: Example
-              summary: An example communication.transcription_session.connected event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -7983,7 +7983,7 @@ operations:
                               format: date-time
         examples:
           - name: Example
-            summary: An example communication.transcription_session.connected event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -8142,7 +8142,7 @@ operations:
                         additionalProperties: true
           examples:
             - name: Example
-              summary: An example communication.transcript.idle_check event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -8296,7 +8296,7 @@ operations:
                       additionalProperties: true
         examples:
           - name: Example
-            summary: An example communication.transcript.idle_check event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -8633,7 +8633,7 @@ components:
                                     description: When the profile last changed.
       examples:
         - name: Example
-          summary: An example communication.transcript.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -8807,7 +8807,7 @@ components:
                               description: Value of the field after the update.
       examples:
         - name: Example
-          summary: An example communication.transcript.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -8950,7 +8950,7 @@ components:
                     properties: {}
       examples:
         - name: Example
-          summary: An example communication.transcript.deleted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -9178,7 +9178,7 @@ components:
                             description: Link to the related Transcript resource.
       examples:
         - name: Example
-          summary: An example communication.transcript_entry.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -9353,7 +9353,7 @@ components:
                               description: Value of the field after the update.
       examples:
         - name: Example
-          summary: An example communication.transcript_entry.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -9588,7 +9588,7 @@ components:
                             description: When the profile last changed.
       examples:
         - name: Example
-          summary: An example communication.transcription_profile.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -9752,7 +9752,7 @@ components:
                               description: Value of the field after the update.
       examples:
         - name: Example
-          summary: An example communication.transcription_profile.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -9884,7 +9884,7 @@ components:
                     const: communication.transcript.paused
       examples:
         - name: Example
-          summary: An example communication.transcript.paused event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -10014,7 +10014,7 @@ components:
                     const: communication.transcript.resumed
       examples:
         - name: Example
-          summary: An example communication.transcript.resumed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -10144,7 +10144,7 @@ components:
                     const: communication.transcript.closed
       examples:
         - name: Example
-          summary: An example communication.transcript.closed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -10296,7 +10296,7 @@ components:
                     additionalProperties: true
       examples:
         - name: Example
-          summary: An example communication.transcript.idle_check event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000

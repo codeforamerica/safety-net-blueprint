@@ -216,7 +216,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationCreatedEvent"
       examples:
         - name: Example
-          summary: An example intake.application.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -242,7 +242,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationUpdatedEvent"
       examples:
         - name: Example
-          summary: An example intake.application.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -265,7 +265,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationDeletedEvent"
       examples:
         - name: Example
-          summary: An example intake.application.deleted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -284,7 +284,7 @@ components:
           $ref: "#/components/schemas/IntakeIncomeVerificationCreatedEvent"
       examples:
         - name: Example
-          summary: An example intake.income_verification.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -311,7 +311,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationIncomeCreatedEvent"
       examples:
         - name: Example
-          summary: An example intake.application_income.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -339,7 +339,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationIncomeUpdatedEvent"
       examples:
         - name: Example
-          summary: An example intake.application_income.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -362,7 +362,7 @@ components:
           $ref: "#/components/schemas/IntakeInterviewCreatedEvent"
       examples:
         - name: Example
-          summary: An example intake.interview.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -387,7 +387,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationMemberCreatedEvent"
       examples:
         - name: Example
-          summary: An example intake.application_member.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -413,7 +413,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationMemberUpdatedEvent"
       examples:
         - name: Example
-          summary: An example intake.application_member.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -436,7 +436,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationMemberDeletedEvent"
       examples:
         - name: Example
-          summary: An example intake.application_member.deleted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -455,7 +455,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationSubmittedEvent"
       examples:
         - name: Example
-          summary: An example intake.application.submitted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -476,7 +476,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationClosedEvent"
       examples:
         - name: Example
-          summary: An example intake.application.closed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -494,7 +494,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationWithdrawnEvent"
       examples:
         - name: Example
-          summary: An example intake.application.withdrawn event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -512,7 +512,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationReviewOverdueEvent"
       examples:
         - name: Example
-          summary: An example intake.application.review_overdue event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -532,7 +532,7 @@ components:
           $ref: "#/components/schemas/IntakeApplicationReviewReminderEvent"
       examples:
         - name: Example
-          summary: An example intake.application.review_reminder event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -552,7 +552,7 @@ components:
           $ref: "#/components/schemas/IntakeInterviewStartedEvent"
       examples:
         - name: Example
-          summary: An example intake.interview.started event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -570,7 +570,7 @@ components:
           $ref: "#/components/schemas/IntakeInterviewCompletedEvent"
       examples:
         - name: Example
-          summary: An example intake.interview.completed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000

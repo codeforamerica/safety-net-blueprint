@@ -904,7 +904,7 @@ channels:
                                       readOnly: true
         examples:
           - name: Example
-            summary: An example intake.application.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1078,7 +1078,7 @@ channels:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example intake.application.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1224,7 +1224,7 @@ channels:
                       properties: {}
         examples:
           - name: Example
-            summary: An example intake.application.deleted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1429,7 +1429,7 @@ channels:
                                   description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example intake.income_verification.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1657,7 +1657,7 @@ channels:
                                   description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example intake.application_income.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -1833,7 +1833,7 @@ channels:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example intake.application_income.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2037,7 +2037,7 @@ channels:
                                   description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example intake.interview.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2458,7 +2458,7 @@ channels:
                                   - programCount
         examples:
           - name: Example
-            summary: An example intake.application_member.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2632,7 +2632,7 @@ channels:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example intake.application_member.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2778,7 +2778,7 @@ channels:
                       properties: {}
         examples:
           - name: Example
-            summary: An example intake.application_member.deleted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -2924,7 +2924,7 @@ channels:
                           description: The programs the household applied for, which eligibility screens.
         examples:
           - name: Example
-            summary: An example intake.application.submitted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3060,7 +3060,7 @@ channels:
                       const: intake.application.closed
         examples:
           - name: Example
-            summary: An example intake.application.closed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3193,7 +3193,7 @@ channels:
                       const: intake.application.withdrawn
         examples:
           - name: Example
-            summary: An example intake.application.withdrawn event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3326,7 +3326,7 @@ channels:
                       const: intake.application.review_overdue
         examples:
           - name: Example
-            summary: An example intake.application.review_overdue event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3483,7 +3483,7 @@ channels:
                       additionalProperties: true
         examples:
           - name: Example
-            summary: An example intake.application.review_reminder event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3618,7 +3618,7 @@ channels:
                       const: intake.interview.started
         examples:
           - name: Example
-            summary: An example intake.interview.started event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -3751,7 +3751,7 @@ channels:
                       const: intake.interview.completed
         examples:
           - name: Example
-            summary: An example intake.interview.completed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -4662,7 +4662,7 @@ operations:
                                         readOnly: true
           examples:
             - name: Example
-              summary: An example intake.application.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -5575,7 +5575,7 @@ operations:
                                       readOnly: true
         examples:
           - name: Example
-            summary: An example intake.application.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -5751,7 +5751,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example intake.application.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -5919,7 +5919,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example intake.application.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -6067,7 +6067,7 @@ operations:
                         properties: {}
           examples:
             - name: Example
-              summary: An example intake.application.deleted event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -6206,7 +6206,7 @@ operations:
                       properties: {}
         examples:
           - name: Example
-            summary: An example intake.application.deleted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -6413,7 +6413,7 @@ operations:
                                     description: Link to the related Application resource.
           examples:
             - name: Example
-              summary: An example intake.income_verification.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -6623,7 +6623,7 @@ operations:
                                   description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example intake.income_verification.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -6853,7 +6853,7 @@ operations:
                                     description: Link to the related Application resource.
           examples:
             - name: Example
-              summary: An example intake.application_income.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -7079,7 +7079,7 @@ operations:
                                   description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example intake.application_income.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -7257,7 +7257,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example intake.application_income.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -7425,7 +7425,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example intake.application_income.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -7631,7 +7631,7 @@ operations:
                                     description: Link to the related Application resource.
           examples:
             - name: Example
-              summary: An example intake.interview.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -7834,7 +7834,7 @@ operations:
                                   description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example intake.interview.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -8257,7 +8257,7 @@ operations:
                                     - programCount
           examples:
             - name: Example
-              summary: An example intake.application_member.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -8676,7 +8676,7 @@ operations:
                                   - programCount
         examples:
           - name: Example
-            summary: An example intake.application_member.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -8852,7 +8852,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example intake.application_member.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -9020,7 +9020,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example intake.application_member.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -9168,7 +9168,7 @@ operations:
                         properties: {}
           examples:
             - name: Example
-              summary: An example intake.application_member.deleted event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -9307,7 +9307,7 @@ operations:
                       properties: {}
         examples:
           - name: Example
-            summary: An example intake.application_member.deleted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -9455,7 +9455,7 @@ operations:
                             description: The programs the household applied for, which eligibility screens.
           examples:
             - name: Example
-              summary: An example intake.application.submitted event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -9600,7 +9600,7 @@ operations:
                           description: The programs the household applied for, which eligibility screens.
         examples:
           - name: Example
-            summary: An example intake.application.submitted event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -9738,7 +9738,7 @@ operations:
                         const: intake.application.closed
           examples:
             - name: Example
-              summary: An example intake.application.closed event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -9868,7 +9868,7 @@ operations:
                       const: intake.application.closed
         examples:
           - name: Example
-            summary: An example intake.application.closed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -10003,7 +10003,7 @@ operations:
                         const: intake.application.withdrawn
           examples:
             - name: Example
-              summary: An example intake.application.withdrawn event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -10133,7 +10133,7 @@ operations:
                       const: intake.application.withdrawn
         examples:
           - name: Example
-            summary: An example intake.application.withdrawn event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -10268,7 +10268,7 @@ operations:
                         const: intake.application.review_overdue
           examples:
             - name: Example
-              summary: An example intake.application.review_overdue event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -10398,7 +10398,7 @@ operations:
                       const: intake.application.review_overdue
         examples:
           - name: Example
-            summary: An example intake.application.review_overdue event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -10533,7 +10533,7 @@ operations:
                         const: intake.interview.started
           examples:
             - name: Example
-              summary: An example intake.interview.started event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -10663,7 +10663,7 @@ operations:
                       const: intake.interview.started
         examples:
           - name: Example
-            summary: An example intake.interview.started event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -10798,7 +10798,7 @@ operations:
                         const: intake.interview.completed
           examples:
             - name: Example
-              summary: An example intake.interview.completed event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -10928,7 +10928,7 @@ operations:
                       const: intake.interview.completed
         examples:
           - name: Example
-            summary: An example intake.interview.completed event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -11087,7 +11087,7 @@ operations:
                         additionalProperties: true
           examples:
             - name: Example
-              summary: An example intake.application.review_reminder event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -11243,7 +11243,7 @@ operations:
                       additionalProperties: true
         examples:
           - name: Example
-            summary: An example intake.application.review_reminder event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -11466,7 +11466,7 @@ operations:
                                     description: Link to the related Application resource.
           examples:
             - name: Example
-              summary: An example intake.application_income.created event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -11692,7 +11692,7 @@ operations:
                                   description: Link to the related Application resource.
         examples:
           - name: Example
-            summary: An example intake.application_income.created event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -11870,7 +11870,7 @@ operations:
                                   description: Value of the field after the update.
           examples:
             - name: Example
-              summary: An example intake.application_income.updated event.
+              summary: An example of this event.
               payload:
                 specversion: "1.0"
                 id: 00000000-0000-4000-8000-000000000000
@@ -12038,7 +12038,7 @@ operations:
                                 description: Value of the field after the update.
         examples:
           - name: Example
-            summary: An example intake.application_income.updated event.
+            summary: An example of this event.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
@@ -12950,7 +12950,7 @@ components:
                                     readOnly: true
       examples:
         - name: Example
-          summary: An example intake.application.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -13121,7 +13121,7 @@ components:
                               description: Value of the field after the update.
       examples:
         - name: Example
-          summary: An example intake.application.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -13264,7 +13264,7 @@ components:
                     properties: {}
       examples:
         - name: Example
-          summary: An example intake.application.deleted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -13466,7 +13466,7 @@ components:
                                 description: Link to the related Application resource.
       examples:
         - name: Example
-          summary: An example intake.income_verification.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -13691,7 +13691,7 @@ components:
                                 description: Link to the related Application resource.
       examples:
         - name: Example
-          summary: An example intake.application_income.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -13864,7 +13864,7 @@ components:
                               description: Value of the field after the update.
       examples:
         - name: Example
-          summary: An example intake.application_income.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -14065,7 +14065,7 @@ components:
                                 description: Link to the related Application resource.
       examples:
         - name: Example
-          summary: An example intake.interview.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -14483,7 +14483,7 @@ components:
                                 - programCount
       examples:
         - name: Example
-          summary: An example intake.application_member.created event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -14654,7 +14654,7 @@ components:
                               description: Value of the field after the update.
       examples:
         - name: Example
-          summary: An example intake.application_member.updated event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -14797,7 +14797,7 @@ components:
                     properties: {}
       examples:
         - name: Example
-          summary: An example intake.application_member.deleted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -14940,7 +14940,7 @@ components:
                         description: The programs the household applied for, which eligibility screens.
       examples:
         - name: Example
-          summary: An example intake.application.submitted event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -15073,7 +15073,7 @@ components:
                     const: intake.application.closed
       examples:
         - name: Example
-          summary: An example intake.application.closed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -15203,7 +15203,7 @@ components:
                     const: intake.application.withdrawn
       examples:
         - name: Example
-          summary: An example intake.application.withdrawn event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -15333,7 +15333,7 @@ components:
                     const: intake.application.review_overdue
       examples:
         - name: Example
-          summary: An example intake.application.review_overdue event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -15487,7 +15487,7 @@ components:
                     additionalProperties: true
       examples:
         - name: Example
-          summary: An example intake.application.review_reminder event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -15619,7 +15619,7 @@ components:
                     const: intake.interview.started
       examples:
         - name: Example
-          summary: An example intake.interview.started event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
@@ -15749,7 +15749,7 @@ components:
                     const: intake.interview.completed
       examples:
         - name: Example
-          summary: An example intake.interview.completed event.
+          summary: An example of this event.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000

@@ -68,8 +68,9 @@ export async function createMockServer({
   const apiSpecs = apiSpecsFromDocs(docs);
 
   // This mock's own state, so another in the same page shares none of it. Its
-  // request validator resolves $refs against the set, same as in Node.
-  const instance = createInstance({ store, docs, apiSpecs });
+  // request validator resolves $refs against the set, same as in Node, and
+  // its events are named as the build's manifest says.
+  const instance = createInstance({ store, docs, apiSpecs, manifest: contracts.manifest });
 
   const stateMachines = extract(docs, 'state-machines');
   const slaTypes = extract(docs, 'sla-types');

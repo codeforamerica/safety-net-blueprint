@@ -58,6 +58,7 @@ export function build(docs, { overlays = [], domains = [], capabilities = [], ..
   // overlays. Read here rather than in each pass: the overlays are an argument
   // to resolve, not documents in the set, so a pass cannot reach them.
   const { config, errors: configErrors } = overlayConfig(overlays);
+  const typePrefix = config?.['x-event-type-prefix'] ?? null;
 
   // Order is load-bearing, not incidental:
   //   overlays first, so every later pass sees the state's customizations
@@ -70,7 +71,7 @@ export function build(docs, { overlays = [], domains = [], capabilities = [], ..
     (set) => addGenerated(set),
     (set) => addServers(set),
     (set) => injectEnumSources(set),
-    (set) => prefixEventTypes(set, config?.['x-event-type-prefix'] ?? null),
+    (set) => prefixEventTypes(set, typePrefix),
     (set) => resolveRelationshipAnnotations(set, config?.['x-relationship']?.style ?? null),
     (set) => choose(set, { domains, capabilities }),
   ];
@@ -85,9 +86,10 @@ export function build(docs, { overlays = [], domains = [], capabilities = [], ..
     return result.docs;
   }, docs);
 
-  // Which folder holds each package's files, and their URL prefix, for the
-  // caller to write beside the build (manifest.js).
-  return { docs: resolved, warnings, applied, manifest: manifestOf(resolved) };
+  // Which folder holds each package's files, and their URL prefix, and how
+  // events are named, for the caller to write beside the build (manifest.js).
+  const manifest = { ...(typePrefix ? { events: { typePrefix } } : {}), ...manifestOf(resolved) };
+  return { docs: resolved, warnings, applied, manifest };
 }
 
 /**

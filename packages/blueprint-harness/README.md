@@ -63,7 +63,6 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - Multi-machine format (`machines[]` array with a single `Application` machine)
 - Action steps: `set` (record timestamps) and `emit` (fire domain events)
 - An actor guard: `withdraw` is limited to `applicant` and `case_worker`, so a caller without either gets a 403. The walk never calls it, so the walk passes with no roles
-- `x-event-type-prefix` injection — event types prefixed with `ca.` via state overlay
 - SLA clock states (`running`, `stopped`, `paused`) on each lifecycle state
 
 ### SLA types
@@ -135,7 +134,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - Uses `files:` (array/string form) rather than `file:` to target the base enums schema
 
 **[`contracts/overlays/state-overlay.yaml`](contracts/overlays/state-overlay.yaml)**
-- Config block: `x-casing`, `x-pagination`, `x-search`, `x-relationship`, `x-event-type-prefix`
+- Config block: `x-casing`, `x-pagination`, `x-search`, `x-relationship`. No `x-event-type-prefix`: the harness names no real state, so its event types have no prefix
 - Action: adds a `county_code` field to `ApplicationWritable` — exercises state-specific schema extension
 
 ### Policies

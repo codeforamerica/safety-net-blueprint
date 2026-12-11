@@ -1,14 +1,20 @@
 /**
  * A build's manifest: which folder of the build holds each package's files,
- * and the URL prefix they're known by.
+ * and the URL prefix they're known by, and the build's settings that what
+ * runs the contracts needs: how events are named.
  *
  * A build writes it to `.blueprint/manifest.yaml`, the way Vite writes
  * `.vite/manifest.json`, and a contracts artifact carries it as `manifest`. It
- * does two things. It marks the build as built, so `discover` doesn't bring
- * the framework and packages in a second time. And it gives the build's files
+ * does three things. It marks the build as built, so `discover` doesn't bring
+ * the framework and packages in a second time. It gives the build's files
  * back the URLs they had before the build: a file's URL is the prefix of the
  * most specific folder holding it, followed by its path within that folder.
+ * And it says how the build names events, so the mock names the events it
+ * makes up, a record's created, updated and deleted, as the contracts name
+ * every other.
  *
+ *   events:
+ *     typePrefix: xx.        # the overlays' x-event-type-prefix, when set
  *   packages:
  *     - name: "@x/documents"
  *       url: https://example.org/documents/

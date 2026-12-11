@@ -98,7 +98,7 @@ export function createStubs() {
    * Register a stub. Returns the stored stub with its assigned ID.
    *
    * @param {Object} stub
-   * @param {string} stub.on       - CloudEvents type suffix to match (e.g., "data-exchange.external_service_call.created")
+   * @param {string} stub.on       - CloudEvents type to match, as the built contracts name it (e.g., "data-exchange.external_service_call.created")
    * @param {Object} [stub.match]  - Dot-path field matchers against the event envelope
    * @param {Object} [stub.response] - Event to fire when matched: { type, subject?, source?, data? }.
    *   Omit for platform.timer.requested stubs — the callback is read from the event.
