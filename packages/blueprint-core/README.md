@@ -61,7 +61,7 @@ Passes run in order, each taking the whole set and returning it.
 | **Overlay application** | Applies overlay actions to base specs — adding, updating, or removing fields |
 | **Addresses** | Gives every API one server, a placeholder named for its context (`${INTAKE_URL}`), or for its API on an adapter, which release fills in from the environment's env file; servers a contract declares are replaced, with a warning |
 | **Enum injection** | Fills enums declared with `x-enum-source` from the contract that owns the values |
-| **Event type prefixing** | Applies the set's `events.typePrefix` to emitted and subscribed event types |
+| **Emit types** | Gives each event a state machine emits by name alone its full type, `{domain}.{resource}.{event}` |
 | **Cross-domain relationships** | Expands foreign key fields into linked or embedded related resources on response schemas |
 
 `build` is the build, the same for every environment. It leaves every `${VAR}` as written, and carries it into what it generates, and requires no sign-in on any API. `release(docs, { overlays, envFile, env })`, also on `/browser`, releases it for one environment without building again, as `blueprint-release` does and the explorer does in the browser: the environment's overlay, which may change only how callers sign in (the framework's `components/security-schemes.yaml`), and throws if it changes anything else; then its values for every `${VAR}`, read from `envFile`, the text of its env file of `NAME=value` lines, with `env` overriding a name the file declares; a whole-value placeholder takes its value's type, and one with no value throws; then every domain API requires the release's sign-in. It reads no file: the caller passes the text.

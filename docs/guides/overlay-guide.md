@@ -664,6 +664,24 @@ An overlay can't be applied:
 
 **Fix:** For a path that doesn't exist, check the document's structure and correct the path. For a path in several files, name the context with `x-domain` or the one file with `extends` at the overlay's top level ([Naming what an overlay changes](#naming-what-an-overlay-changes)).
 
+### An Example No Longer Matches
+
+The build stops with an error like this:
+
+```
+The overlays leave examples that don't match their schemas. Change each example with an overlay too, so it uses values the set accepts:
+  - TranscriptExample1 in packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml no longer matches its schema as the overlays change it: /subjectType: must be one of outside (changed by: Only outside)
+```
+
+**Cause:** An overlay changed a schema, here narrowing `subjectType` to the values the set uses, and an example in the same document still has a value the schema no longer accepts. Examples are documentation: the API reference shows them, and Try it sends a request example, so one the set doesn't accept is wrong for it.
+
+**Fix:** Change the example in the same overlay:
+
+```yaml
+  - target: $.components.examples.TranscriptExample1.value.subjectType
+    update: outside
+```
+
 ### Overlay Not Applied
 
 If your changes don't appear in built specs:

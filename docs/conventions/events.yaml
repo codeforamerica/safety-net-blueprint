@@ -272,23 +272,24 @@ event_catalog:
       snake_case. A timer's callback is named the same way, for the resource
       whose machine declares the timer. Validation refuses any other shape
       (event-name-shape).
-    prefix: |
-      Leave the prefix out of the contracts. A state that shares a bus with
-      other systems sets its own reverse-DNS namespace once, as
-      events.typePrefix in its set's blueprint.yaml, with its trailing dot
-      (gov.ca.dss.), and the build puts it in front of every event type:
-      gov.ca.dss.intake.application.submitted. Don't
-      write a Code for America namespace into a type; the events a state sends
-      are the state's.
+    source: |
+      Don't put a deployment's name into an event type. Which deployment sent
+      an event is its CloudEvents source: a state that shares a bus with other
+      systems gives the URL its events are from once, as events.source in its
+      set's blueprint.yaml (https://dss.ca.gov/), and each event's source is
+      that followed by its context (https://dss.ca.gov/intake). A subscriber
+      tells one state's events from another's by source.
     rationale: |
-      CloudEvents recommends a reverse-DNS prefix on type so types from
-      different producers don't collide. The producer is the state running
-      the system, so the state chooses it.
+      CloudEvents gives an event's type to whoever defines it ("the
+      organization which defines the semantics of this event type") and its
+      source to where it happened ("the context in which an event happened"),
+      so a type is the same in every deployment, as Azure Event Grid's and
+      Amazon EventBridge's are. A type renamed per deployment would also miss
+      every place a contract names it as text, such as a metric's filter.
     examples:
       - intake.application.submitted
       - workflow.task.created
       - intake.application.review_reminder
-      - gov.ca.dss.intake.application.submitted   # with events: { typePrefix: gov.ca.dss. }
 
   asyncapi_channel_naming:
     pattern: "{domain}.{entity}.{verb}"

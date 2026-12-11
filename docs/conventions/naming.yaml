@@ -117,8 +117,7 @@ naming:
 
   # CloudEvents types: {domain}.{resource}.{event}
   # Example: data-exchange.external_service_call.created
-  # A state that sets events.typePrefix gets its namespace in front, from
-  # the build: gov.ca.dss.data-exchange.external_service_call.created.
+  # The same in every deployment; which deployment sent one is its source.
   # The domain as it is declared (kebab-case, the same as everywhere else); the
   # resource as its schema is named, in snake_case (ApplicationMember →
   # application_member); the event in snake_case (created, paused, approval_needed).

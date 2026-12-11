@@ -94,6 +94,27 @@ describe('applyOverlays', () => {
       /An overlay can't be applied:\n  - Cannot resolve \$ref in replace action/);
   });
 
+  test("an overlay that changes a schema so an example no longer matches stops the build, naming the example", () => {
+    const transcripts = doc(
+      {
+        openapi: '3.1.0', info: { title: 'T', version: '1.0.0' }, paths: {},
+        components: {
+          schemas: { Transcript: { type: 'object', properties: { subjectType: { type: 'string' } } } },
+          examples: { TranscriptExample1: { value: { subjectType: 'interview' } } },
+        },
+      },
+      { relativePath: 'packages/@x/t/t-openapi.yaml', type: 'openapi' },
+    );
+    const narrow = { info: { title: 'Subject types' }, actions: [
+      { target: '$.components.schemas.Transcript.properties.subjectType', description: 'Only outside', update: { enum: ['outside'] } },
+    ] };
+    assert.throws(() => applyOverlays([transcripts], [narrow]), (error) =>
+      error.message.includes("TranscriptExample1 in packages/@x/t/t-openapi.yaml no longer matches its schema as the overlays change it: /subjectType: must be one of outside (changed by: Only outside)"));
+
+    const alsoExample = { ...narrow, actions: [...narrow.actions, { target: '$.components.examples.TranscriptExample1.value.subjectType', update: 'outside' }] };
+    assert.doesNotThrow(() => applyOverlays([transcripts], [alsoExample]));
+  });
+
   // ---------------------------------------------------------------------------
   // Authored content
   //

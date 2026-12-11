@@ -58,7 +58,7 @@ test('a state uses the contracts as a package, with only its own blueprint.yaml 
   try {
     // A made-up state's set, with the package installed as npm would.
     writeFileSync(join(state, 'package.json'), JSON.stringify({ name: 'made-up-state', private: true, dependencies: { [PACKAGE_NAME]: '*' } }));
-    writeFileSync(join(state, 'blueprint.yaml'), 'sources: [src]\nevents:\n  typePrefix: xx.\n');
+    writeFileSync(join(state, 'blueprint.yaml'), 'sources: [src]\nevents:\n  source: https://dss.example.gov/\n');
     mkdirSync(join(state, 'src'));
     mkdirSync(join(state, 'node_modules/@codeforamerica'), { recursive: true });
     symlinkSync(PACKAGE_DIR, join(state, 'node_modules', PACKAGE_NAME), 'dir');

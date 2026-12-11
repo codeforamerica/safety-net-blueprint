@@ -2,7 +2,7 @@
  * Build a contract set.
  *
  * Applies overlays, adds what the contracts generate, injects cross-file enum
- * values and prefixes event types. This is the build, the same for every
+ * values and gives emitted events their full types. This is the build, the same for every
  * environment; `release` (release/release.js) releases it for one
  * environment afterward, without building again: its overlay, its values for
  * the `${VAR}`s the build carried through as written, and the sign-in every
@@ -26,7 +26,7 @@
 
 import { applyOverlays } from './build/overlays.js';
 import { injectEnumSources } from './build/enum-sources.js';
-import { prefixEventTypes } from './build/event-prefix.js';
+import { expandEmitTypes } from './build/emits.js';
 import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
 import { manifestOf, urlFrom, folderIn } from './manifest.js';
@@ -44,7 +44,7 @@ import { schemasDir } from './paths.js';
  * @param {import('../types.js').Doc[]} docs
  * @param {object} [options]
  * @param {object} [options.settings] - The set's settings, as its blueprint.yaml
- *   makes them (build/settings.js): `{ events: { typePrefix }, relationships: { style }, ... }`
+ *   makes them (build/settings.js): `{ events: { source }, relationships: { style }, ... }`
  * @param {object[]} [options.overlays] - The set's own overlays, applied in order,
  *   after the overlays of the contract packages it uses. Not the generated
  *   ones: the build generates those from the overlaid contracts.
@@ -70,7 +70,6 @@ export function build(docs, { settings = {}, overlays = [], domains = [], capabi
     .map((doc) => doc.content);
   const allOverlays = [...packageOverlays, ...overlays];
   refuseOverlayConfig(allOverlays);
-  const typePrefix = settings.events?.typePrefix ?? null;
 
   // Order is load-bearing, not incidental:
   //   overlays first, the packages' and then the set's, so every later pass
@@ -84,7 +83,7 @@ export function build(docs, { settings = {}, overlays = [], domains = [], capabi
     (set) => addGenerated(set),
     (set) => addServers(set),
     (set) => injectEnumSources(set),
-    (set) => prefixEventTypes(set, typePrefix),
+    (set) => expandEmitTypes(set),
     (set) => resolveRelationshipAnnotations(set, settings.relationships?.style ?? null),
     (set) => choose(set, { domains, capabilities }),
   ];
@@ -99,9 +98,10 @@ export function build(docs, { settings = {}, overlays = [], domains = [], capabi
     return result.docs;
   }, docs);
 
-  // Which folder holds each package's files, and their URL prefix, and how
-  // events are named, for the caller to write beside the build (manifest.js).
-  const manifest = { ...(typePrefix ? { events: { typePrefix } } : {}), ...manifestOf(resolved) };
+  // Which folder holds each package's files, and their URL prefix, and the
+  // source events are sent from, for the caller to write beside the build (manifest.js).
+  const source = settings.events?.source ?? null;
+  const manifest = { ...(source ? { events: { source } } : {}), ...manifestOf(resolved) };
   return { docs: resolved, warnings, applied, manifest };
 }
 

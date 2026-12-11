@@ -191,7 +191,7 @@ describe('generate(docs, \'artifact\') and extract(artifact, \'docs\')', () => {
 
   test('carries the build\'s manifest as it is, when given one', () => {
     const { fromDisk } = bothWays(TREE);
-    const manifest = { events: { typePrefix: 'xx.' }, packages: [] };
+    const manifest = { events: { source: 'https://dss.example.gov/' }, packages: [] };
     assert.deepEqual(generate(fromDisk, 'artifact', { manifest }).manifest, manifest);
   });
 

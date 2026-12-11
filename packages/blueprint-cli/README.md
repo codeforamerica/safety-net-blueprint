@@ -69,7 +69,7 @@ npx blueprint-build \
   --out=./build
 ```
 
-`--spec` is the set's `blueprint.yaml`, which names where its contracts are and holds its settings, such as an event type prefix; the build brings in the contract packages its `package.json` lists. A set with neither packages nor settings can be given as its folder instead (`--spec=./src`).
+`--spec` is the set's `blueprint.yaml`, which names where its contracts are and holds its settings, such as the URL its events are from; the build brings in the contract packages its `package.json` lists. A set with neither packages nor settings can be given as its folder instead (`--spec=./src`).
 
 Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md), and [Contract Sets](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/contract-sets.md) for what goes in `blueprint.yaml`.
 

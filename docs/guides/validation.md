@@ -120,11 +120,7 @@ Edit `packages/blueprint-cli/scripts/validate/openapi.js` to modify custom rules
 
 ## Automatic Validation
 
-Validation runs automatically during:
-- `npm run mock:setup`
-- `npm run postman:generate`
-
-Skip with `SKIP_VALIDATION=true`.
+The contracts are validated when they're built (`blueprint-build`) and again when the build is released (`blueprint-release`), which writes nothing if there's an error. The mock runs only a release, so it doesn't validate the contracts again; when it starts, it checks its seed data against their schemas. Skip that check with `SKIP_VALIDATION=true`.
 
 ---
 

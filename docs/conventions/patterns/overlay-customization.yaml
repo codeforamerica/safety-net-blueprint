@@ -41,7 +41,7 @@ rules:
     for one of a context's documents when more than one has the path. An
     overlay that changes several is several overlays.
   - >-
-    Make settings for the whole set (relationships.style, events.typePrefix,
+    Make settings for the whole set (relationships.style, events.source,
     capabilities) in the set's blueprint.yaml, not in an overlay: they change
     no document.
   - >-

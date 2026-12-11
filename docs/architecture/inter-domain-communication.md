@@ -62,8 +62,8 @@ All blueprint events use the [CloudEvents 1.0](https://cloudevents.io/) envelope
 | Attribute | Description |
 |-----------|-------------|
 | `id` | Unique event identifier |
-| `type` | Event type — `{domain}.{resource}.{event}`, with the state's namespace in front when its set's `blueprint.yaml` sets `events.typePrefix` |
-| `source` | Domain that produced the event — `/intake`, `/workflow`, etc. |
+| `type` | Event type — `{domain}.{resource}.{event}`, the same in every deployment |
+| `source` | Where the event happened — the set's `events.source` followed by the domain that produced it (`https://dss.ca.gov/intake`), or the domain alone (`/intake`) when the set gives none |
 | `subject` | Entity ID the event pertains to |
 | `time` | When the event occurred |
 | `data` | Event payload (domain-specific) |

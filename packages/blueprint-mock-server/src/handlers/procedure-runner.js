@@ -248,7 +248,6 @@ function applyPendingWrites(procedureId, { pendingCreates, pendingAppends }, sto
           object: eventObject,
           action: 'created',
           resourceId: created.id,
-          source: `/${domain}`,
           data: { ...created },
           callerId: 'system',
         });

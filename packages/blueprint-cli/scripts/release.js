@@ -111,9 +111,10 @@ function main() {
   const validation = validate(released.docs);
   console.log('');
   console.log(validation.report);
+  // A release is what runs, so one with any error is written not at all.
   const errors = validation.results.flatMap((result) => result.errors);
-  if (errors.some((error) => error.rule === 'schema-conformance')) {
-    console.error('\nSchema validation failed. Fix the environment\'s overlay before releasing.');
+  if (errors.length) {
+    console.error(`\n${errors.length} validation error(s) — see the report above. Nothing was released.`);
     process.exit(1);
   }
 
@@ -130,11 +131,6 @@ function main() {
     changed++;
   }
   console.log(`\nReleased: ${changed} document(s) changed, the rest as built.`);
-
-  if (errors.length) {
-    console.error(`\n${errors.length} validation error(s) — see the report above.`);
-    process.exit(1);
-  }
 }
 
 /** The env file's text; core's release reads its NAME=value lines. */

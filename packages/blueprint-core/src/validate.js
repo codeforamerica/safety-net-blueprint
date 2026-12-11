@@ -25,6 +25,7 @@ import {
 import { validateEvents, channelNameErrors } from './validator/event-validator.js';
 import { validateSlaTypeFields, validateMetricFields, validateCompositionFilters, validateDerivedFields } from './validator/field-reference-validator.js';
 import { jsonLogicExpressions } from './validator/json-logic-validator.js';
+import { inlineExampleErrors } from './validator/example-validator.js';
 import { validateAnnotations } from './validator/annotation-validator.js';
 import { validateSchemas } from './validator/json-schema-validator.js';
 import { stemOf, isDeprecated, isReservedResource, requiresDomain, definedDomains, CONTRACT_TYPES } from './contract-types.js';
@@ -116,6 +117,11 @@ export function validate(docs) {
       ...shippedSchemas(),
       ...docs.filter((doc) => typeof doc.content?.$id === 'string').map((doc) => [doc.content.$id, doc.content]),
       ...docs.filter((doc) => doc.url).map((doc) => [doc.url, doc.content]),
+    ]),
+    // The same, with where each document is, for following refs out of it.
+    docsByUrl: new Map([
+      ...docs.filter((doc) => typeof doc.content?.$id === 'string').map((doc) => [doc.content.$id, { content: doc.content, relativePath: doc.relativePath }]),
+      ...docs.filter((doc) => doc.url).map((doc) => [doc.url, { content: doc.content, relativePath: doc.relativePath }]),
     ]),
     schemaIndex,
     collectionIndex,
@@ -974,6 +980,7 @@ function validateDoc(doc, context) {
         (finding.severity === 'warning' ? warnings : errors).push(finding);
       }
       warnings.push(...sortDeclaredWithoutAllowlist(doc));
+      errors.push(...inlineExampleErrors(doc, context.byRelativePath, context.docsByUrl));
       if (doc.content?.['x-events'] !== undefined) {
         warnings.push({
           rule: 'x-events-ignored',

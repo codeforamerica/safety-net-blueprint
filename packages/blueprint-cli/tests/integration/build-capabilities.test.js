@@ -50,11 +50,19 @@ function contractSet(capabilities) {
       ...actions,
       '',
     ].join('\n'));
-    if (capabilities.includes('transcripts')) subjectTypes('communication', outside('TranscriptWritable', 'subjectType', 'subjectId'));
+    // The framework's examples use types this set doesn't, so they change too.
+    const example = (target, value) => [`  - target: $.components.examples.${target}`, `    update: ${value}`];
+    if (capabilities.includes('transcripts')) {
+      subjectTypes('communication', [
+        ...outside('TranscriptWritable', 'subjectType', 'subjectId'),
+        ...example('TranscriptExample1.value.subjectType', 'outside'),
+      ]);
+    }
     if (capabilities.includes('suggestions')) {
       subjectTypes('decision-support', [
         ...outside('InformingSuggestionFields', 'subjectType', 'subjectId'),
         ...outside('SuggestionEvidence', 'sourceType', 'sourceId'),
+        ...example('SuggestionExample1.value.evidence[0].sourceType', 'outside'),
       ]);
     }
     // The framework leaves a suggestion's categories open, for the set to fill.

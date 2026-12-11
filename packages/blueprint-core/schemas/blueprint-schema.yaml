@@ -88,15 +88,19 @@ properties:
     type: object
     additionalProperties: false
     properties:
-      typePrefix:
+      source:
         type: string
-        minLength: 1
+        pattern: "^https?://[^/]+/(.*/)?$"
         description: >
-          Put in front of every event type in the build, the packages'
-          included, as CloudEvents recommends a reverse-DNS prefix naming the
-          organization that sends them. Include the trailing dot.
+          The URL every event this set's system sends is from: each event's
+          CloudEvents `source` is this followed by its context's name
+          (`https://dss.ca.gov/intake`), as CloudEvents uses `source` for "the
+          context in which an event happened". It says which deployment sent
+          an event on a bus several share; event types aren't changed, since a
+          type's name belongs to whoever defines it. End it with "/". Without
+          it, an event's source is its context's name alone (`/intake`).
         examples:
-          - "gov.ca.dss."
+          - "https://dss.ca.gov/"
 
   relationships:
     type: object

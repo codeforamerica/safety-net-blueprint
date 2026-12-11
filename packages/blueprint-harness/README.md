@@ -132,7 +132,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 ### Settings
 
 **[`blueprint.yaml`](blueprint.yaml)**
-- The set's settings: `capabilities: [transcripts, suggestions]` and `relationships: { style: expand }`. No `events.typePrefix`: the harness names no real state, so its event types have no prefix
+- The set's settings: `capabilities: [transcripts, suggestions]` and `relationships: { style: expand }`. No `events.source`: the harness names no real state, so its events' source is their context alone (`/intake`)
 - Built from it (`--spec=blueprint.yaml`), so the settings apply
 
 ### Overlays

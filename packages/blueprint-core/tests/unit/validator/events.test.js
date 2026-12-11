@@ -95,8 +95,8 @@ describe('validateEvents', () => {
   });
 
   test('a timer callback behind a bus namespace still needs no channel', () => {
-    // x-event-type-prefix rewrites the subscription but not `domain` or the
-    // timer id, so the exemption has to match through the prefix.
+    // A subscription written with a namespace ahead of the domain still names
+    // the timer's callback, so the exemption matches through it.
     const doc = stateMachineDoc({
       domain: 'intake',
       machines: [{

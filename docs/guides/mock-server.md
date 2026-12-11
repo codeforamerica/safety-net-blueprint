@@ -179,7 +179,7 @@ curl -X POST http://localhost:1080/mock/stubs/events \
   }'
 ```
 
-- `on` — the CloudEvents type to match, exactly as the built contracts name it, with the set's `events.typePrefix` in front when it sets one (`data-exchange.external_service_call.created`)
+- `on` — the CloudEvents type to match, exactly as the contracts name it (`data-exchange.external_service_call.created`)
 - `match` — optional dot-path field matchers against the event envelope; all must match
 - `response.type` — the event type to fire when matched
 - `response.data` — merged with the trigger event's data; only specify what changes

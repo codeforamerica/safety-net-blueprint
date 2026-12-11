@@ -219,10 +219,11 @@ and what a caller can filter them by.
 
 ### Event types
 
-A state deploying alongside other systems on a shared bus can prefix every event
-type, set once as `events.typePrefix` in its set's `blueprint.yaml`
-([Settings](../../guides/contract-sets.md#settings)), so its events are distinguishable
-from everyone else's.
+An event's type is the same in every deployment. A state deploying alongside
+other systems on a shared bus tells its events apart by their CloudEvents
+`source`: it gives the URL its events are from once, as `events.source` in its
+set's `blueprint.yaml` ([Settings](../../guides/contract-sets.md#settings)), and
+each event's source is that followed by its context (`https://dss.ca.gov/intake`).
 
 ### Registries
 

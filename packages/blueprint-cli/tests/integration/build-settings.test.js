@@ -29,7 +29,7 @@ describe('blueprint-build and a set\'s settings', () => {
       '  demo.widget.made: { address: demo.widget.made, messages: {} }',
       '',
     ].join('\n'));
-    writeFileSync(join(dir, 'blueprint.yaml'), 'events: { typePrefix: xx. }\n');
+    writeFileSync(join(dir, 'blueprint.yaml'), 'events: { source: "https://dss.example.gov/" }\n');
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -37,7 +37,7 @@ describe('blueprint-build and a set\'s settings', () => {
     const out = join(dir, 'out');
     const { status, stderr } = build(`--spec=${join(dir, 'blueprint.yaml')}`, `--out=${out}`);
     assert.equal(status, 0, stderr);
-    assert.match(readFileSync(join(out, 'domains/demo/demo-asyncapi.yaml'), 'utf8'), /xx\.demo\.widget\.made/);
+    assert.match(readFileSync(join(out, '.blueprint/manifest.yaml'), 'utf8'), /source: https:\/\/dss\.example\.gov\//);
   });
 
   test('built from the folder, its settings would be left out, so the build is refused, saying how to run it', () => {

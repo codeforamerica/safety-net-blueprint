@@ -11,8 +11,7 @@ capabilities: [transcripts, suggestions]
 relationships:
   style: expand
 
-# No events.typePrefix. A state's prefix names the organization that defines
-# its events, as CloudEvents prefixes a type with a reverse-DNS name, so it's
-# the same in every deployment and set here, at build; an event's source says
-# which deployment sent it. The harness names no real state, so its event
-# types have no prefix.
+# No events.source. A state's names the URL its events are from, so a
+# subscriber on a bus several share can tell its events from others'; the
+# harness names no real state, so its events' source is their context alone
+# (/intake).

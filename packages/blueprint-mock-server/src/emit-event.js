@@ -6,9 +6,7 @@
  *
  * Event type follows the convention:
  *   {domain}.{object}.{action}
- * with the build's event type prefix in front, when it has one (the
- * manifest's `events.typePrefix`), as every other event type in the built
- * contracts has it.
+ * and its CloudEvents `source` is where it's from (sourceOf).
  */
 
 import { withoutEngineFields } from './sla-engine.js';
@@ -19,6 +17,22 @@ import { withoutEngineFields } from './sla-engine.js';
  * /platform/events` reads what is saved here.
  */
 export const EVENTS_COLLECTION = 'platform/events';
+
+/**
+ * Where an event the system sends is from: the set's `events.source`, from the
+ * manifest of the build being served, followed by the API or context sending
+ * it (`https://dss.ca.gov/intake`), or that path alone (`/intake`) when the set
+ * gives none.
+ *
+ * @param {object|null} instance - The mock (instance.js)
+ * @param {string} path - The API's base path or the context's name, such as `/intake` or `intake`
+ * @returns {string}
+ */
+export function sourceOf(instance, path) {
+  const within = String(path).replace(/^\/+/, '');
+  const base = instance?.events?.source;
+  return base ? `${base}${within}` : `/${within}`;
+}
 
 /**
  * Emit a pre-built CloudEvents 1.0 envelope directly to the event bus.
@@ -146,13 +160,13 @@ export function emitEvent({ domain, object, action, resourceId, subject, source,
   // with a leading dot and no domain, which nothing can subscribe to. An API
   // with no context has no domain to contribute, so the segment is left out
   // rather than emitted empty (#448).
-  const type = (instance.events?.typePrefix ?? '') + [normalizedDomain, normalizedObject, action].filter(Boolean).join('.');
+  const type = [normalizedDomain, normalizedObject, action].filter(Boolean).join('.');
 
   const envelope = withoutAbsent({
     specversion: '1.0',
     id: crypto.randomUUID(),
     type,
-    source: source || `/${domain}`,
+    source: sourceOf(instance, source || domain),
     subject: subject ?? resourceId,
     time: timestamp,
     datacontenttype: 'application/json',

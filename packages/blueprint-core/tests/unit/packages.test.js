@@ -85,9 +85,9 @@ describe('readPackage', () => {
 
   test("reads a set's settings, apart from where its files are", () => {
     const dir = writePackage(join(root, 'set'), {
-      name: 'set', blueprint: { sources: ['contracts'], events: { typePrefix: 'xx.' }, relationships: { style: 'expand' }, capabilities: ['transcripts'] },
+      name: 'set', blueprint: { sources: ['contracts'], events: { source: 'https://example.org/' }, relationships: { style: 'expand' }, capabilities: ['transcripts'] },
     });
-    assert.deepEqual(readPackage(dir).settings, { capabilities: ['transcripts'], events: { typePrefix: 'xx.' }, relationships: { style: 'expand' } });
+    assert.deepEqual(readPackage(dir).settings, { capabilities: ['transcripts'], events: { source: 'https://example.org/' }, relationships: { style: 'expand' } });
   });
 
   test('a setting the schema does not allow is refused, naming it', () => {
@@ -287,7 +287,7 @@ describe('packageFiles', () => {
   });
 
   test("a package the set uses can't make settings: they're the set's to choose", () => {
-    const used = { ...pkg('@x/a', join(root, 'a'), ['.'], 'https://example.org/a/'), settings: { events: { typePrefix: 'a.' } } };
+    const used = { ...pkg('@x/a', join(root, 'a'), ['.'], 'https://example.org/a/'), settings: { events: { source: 'https://example.org/' } } };
     assert.throws(() => packageFiles(null, [used]),
       /@x\/a is a contract package the set uses, and its blueprint\.yaml sets events\. Settings are the set's to choose for the whole system/);
   });

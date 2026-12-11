@@ -66,8 +66,8 @@ const SNAKE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
 /**
  * Whether an event type is named `{domain}.{resource}.{event}`
  * (event-names.js): a domain the set defines, then the resource and the event,
- * each in snake_case. A bus namespace ahead of the domain
- * (the set's `events.typePrefix`, `ca.intake.application.submitted`) is allowed, so the
+ * each in snake_case. A namespace ahead of the domain
+ * (`org.example.intake.application.submitted`) is allowed, so the
  * domain is found among the set's domains rather than taken as the first part,
  * and a version after the event (`.v2`) is allowed (docs/conventions/events.yaml).
  * With no domains to go by, the last three parts are checked.
@@ -175,12 +175,9 @@ function* subscribedTypes(machines) {
 /**
  * Whether a subscription is one of this document's own timer callbacks.
  *
- * A callback type is the machine's event named for the timer, and a state
- * may put its whole event vocabulary behind a bus namespace —
- * the set's `events.typePrefix` rewrites the subscription to
- * `ca.intake.application.review_reminder` while leaving `domain` and the timer
- * id alone, so the reconstructed name is a suffix of the real one rather than
- * equal to it. Anchored on the separator, so a namespace is accepted but
+ * A callback type is the machine's event named for the timer,
+ * `{domain}.{resource}.{timerId}`, written with a namespace ahead of it or
+ * without. Anchored on the separator, so a namespace is accepted but
  * `xintake.application.review_reminder` is not.
  *
  * @param {string} type - Subscription type from the resolved document

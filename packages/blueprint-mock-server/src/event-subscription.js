@@ -20,7 +20,7 @@ import { slaTypesOfDomain } from './sla-engine.js';
 import { openTransaction } from './transaction.js';
 import { applyStepsWithCalls, whenReady, caughtEntities } from './state-machine-engine.js';
 import { executeProcedures, resolveContextLayers } from './handlers/procedure-runner.js';
-import { emitEvent, emitEventEnvelope, authContext } from './emit-event.js';
+import { emitEvent, emitEventEnvelope, authContext, sourceOf } from './emit-event.js';
 import { storageName, collectionNamed, buildInlineRules, eventDomainOf } from './collection-utils.js';
 import { referencesByTarget, targetKey } from './references.js';
 
@@ -511,7 +511,6 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
                   object,
                   action: 'created',
                   resourceId: created.id,
-                  source: `/${entDomain || smEntry.domain}`,
                   data: { ...created },
                   callerId: 'system',
                   traceparent: event.traceparent,
@@ -527,7 +526,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
               try {
                 emitEventEnvelope({
                   type: evt.type,
-                  source: `/${domain}`,
+                  source: sourceOf(instance, domain),
                   subject: evt.subject ?? subjectId,
                   data: evt.data || null,
                   traceparent: event.traceparent,

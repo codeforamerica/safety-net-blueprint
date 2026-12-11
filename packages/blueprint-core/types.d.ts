@@ -292,8 +292,8 @@ export interface Overlay {
 export interface BuildSettings {
   /** The framework's optional capabilities the set includes, such as `transcripts`. */
   capabilities?: string[];
-  /** Put in front of every event type in the build, such as `gov.ca.dss.`. */
-  events?: { typePrefix?: string };
+  /** The URL the system's events are from, such as `https://dss.ca.gov/`: each event's `source` is it followed by its context's name. */
+  events?: { source?: string };
   /** How every x-relationship without a style of its own is written. `include` and `embed` aren't implemented yet. */
   relationships?: { style?: 'links-only' | 'expand' | 'include' | 'embed' };
   /** Only `camelCase` is implemented so far; any other value throws. */
@@ -345,17 +345,14 @@ export interface BuildResult {
 }
 
 /**
- * A build's manifest: how the build names events, and one entry for each
- * folder that holds files with a URL.
+ * A build's manifest: where the system's events are from, and one entry for
+ * each folder that holds files with a URL.
  */
 export interface BuildManifest {
-  /** How the build names events. Absent when the overlays set nothing about them. */
+  /** Where the system's events are from. Absent when the set's blueprint.yaml says nothing about them. */
   events?: {
-    /**
-     * The overlays' `x-event-type-prefix`, which the build put in front of
-     * every event type in the contracts, such as `xx.`.
-     */
-    typePrefix?: string;
+    /** The set's `events.source`, such as `https://dss.ca.gov/`. */
+    source?: string;
   };
   packages: Array<{
     /** The package's npm name. Absent for the set's own files, at folder `.`. */

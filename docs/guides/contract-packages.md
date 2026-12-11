@@ -39,6 +39,8 @@ actions:
 
 See [Naming what an overlay changes](overlay-guide.md#naming-what-an-overlay-changes).
 
+When an overlay narrows a field the package's examples use, such as the subject types a transcript may have, change those examples in the same overlay, so they use values your set accepts. See [An Example No Longer Matches](overlay-guide.md#an-example-no-longer-matches).
+
 ### Adding to a package's lists
 
 A registry is a context's list of named entries, such as transcription services. A set adds entries to a package's registry with a registry file of its own that declares the package's domain and the registry's type. The two files' entries combine into one list, so give each entry an id the package's registry doesn't use. The harness adds a fake service to the framework's `transcription-services` this way.

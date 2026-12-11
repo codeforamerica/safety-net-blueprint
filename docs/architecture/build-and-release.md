@@ -34,7 +34,7 @@ contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
            *-compositions.yaml and *-rules.yaml
                     │
                     ▼
-           Enum injection, event type prefixing
+           Enum injection, emit types
                     │
                     ▼
            Relationship resolution and the example
@@ -75,7 +75,7 @@ The overlay resolver (`packages/blueprint-core/src/overlay/overlay-resolver.js`)
 
 The overlay path is specified via the `--overlay` flag to `blueprint-build`. It can be a single file or a directory. When given a directory, the resolver walks it recursively and discovers all `.yaml` files with `overlay: 1.0.0` at the top level, applying them in alphabetical order. `--overlay` can be given more than once, and the paths are applied in the order given. They come after the overlays of the contract packages the set uses, which the build applies itself, without being given: the overlay files in each package's sources, each package's after those of the packages it uses. This is how Kustomize applies a base's own patches before those of the overlay that uses it.
 
-Settings that apply to the whole set, such as `relationships.style`, `events.typePrefix` and `capabilities`, which chooses the framework's capabilities to include, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/contract-sets.md#settings) for the full reference. An overlay that still has the `config:` block they were once in stops the build, with the lines to move. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out. A value the schema allows but nothing implements yet, such as `casing: snake_case`, stops the build, naming the value that works.
+Settings that apply to the whole set, such as `relationships.style`, `events.source` and `capabilities`, which chooses the framework's capabilities to include, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/contract-sets.md#settings) for the full reference. An overlay that still has the `config:` block they were once in stops the build, with the lines to move. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out. A value the schema allows but nothing implements yet, such as `casing: snake_case`, stops the build, naming the value that works.
 
 **File type identification:** Throughout the pipeline, asset types are identified from spec content rather than filename patterns. Each spec type declares its type explicitly:
 
@@ -135,7 +135,7 @@ It also writes `.blueprint/manifest.yaml`, which lists each package's folder in 
 ```yaml
 # Written by blueprint-build. Don't edit.
 events:
-  typePrefix: xx.     # the set's events.typePrefix; left out when it sets none
+  source: https://dss.ca.gov/   # the set's events.source; left out when it sets none
 packages:
   - url: https://blueprint.codeforamerica.org/safety-net/
     folder: .
@@ -144,14 +144,14 @@ packages:
     folder: packages/@codeforamerica/blueprint-core
 ```
 
-The manifest does three things. It marks the folder as built, so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. It gives each built file back its URL, so an overlay at release still names a framework file by its URL. And it tells the mock the event type prefix, so the created, updated and deleted events the mock sends for a record carry it, as every event type in the built contracts does. `blueprint-release` copies it into the release, and `blueprint-bundle-contracts` carries it into the artifact. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
+The manifest does three things. It marks the folder as built, so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. It gives each built file back its URL, so an overlay at release still names a framework file by its URL. And it tells the mock where the system's events are from, so the events the mock sends, a record's created, updated and deleted among them, carry the set's `source`. `blueprint-release` copies it into the release, and `blueprint-bundle-contracts` carries it into the artifact. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
 
 This follows the JSON Schema and OpenAPI practice of naming a document by a URL that identifies it, its `$id`, rather than by where it sits. Nothing is fetched from these URLs.
 
 ### 3. JSON Schema Validation
 
 After all overlays, RPC endpoints, composition endpoints, enum source injections,
-and event type prefix injections are applied, the pipeline validates all in-memory
+and emitted events' full types are applied, the pipeline validates all in-memory
 YAML files that declare a `$schema` field against their referenced schemas.
 
 **Why here and not earlier or later:**
@@ -381,7 +381,7 @@ npm run build -- --help
 
 Filling in at build meant a build per environment, and markers spread what differs by environment through the contracts. An overlay that can change anything at release can change what generation read, leaving its output stale. Left for what runs them, `${VAR}`s reach a rules engine as text where it needs a number. Limiting the overlay to sign-in and filling every value at release, as Flux does after a Kustomize overlay, builds once, keeps what was generated consistent with its source, and gives every document the same value.
 
-An event's type is the same in every deployment: a state's event type prefix names the organization that defines its events, as CloudEvents prefixes a type with a reverse-DNS name, so it's set at build. An event's `source` says which deployment sent it.
+An event's type is the same in every deployment, as CloudEvents gives a type to whoever defines it. Which deployment sent an event is its `source`, from the set's `events.source`.
 
 *Reconsider if:* Environments multiply to the point that each overlay repeats most of another's, which Twelve-Factor's warning about named environments is about.
 

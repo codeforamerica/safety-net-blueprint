@@ -70,13 +70,13 @@ export function createInstance({ store, docs = null, apiSpecs = [], manifest = n
 export function loadContracts(instance, { docs, apiSpecs, manifest = null }) {
   if (docs) {
     const events = eventsOf(manifest);
-    // One mock sends every event one way, so builds that name events
-    // differently can't be served together.
-    if (instance.events && instance.events.typePrefix !== events.typePrefix) {
+    // One mock is one system, whose events are all from one place, so builds
+    // that say differently can't be served together.
+    if (instance.events && instance.events.source !== events.source) {
       throw new Error(
-        `These contracts were built with event type prefix ${JSON.stringify(events.typePrefix ?? '')}, ` +
-        `and contracts already loaded with ${JSON.stringify(instance.events.typePrefix ?? '')}. ` +
-        'Serve builds with the same events.typePrefix together.'
+        `These contracts were built with events from ${JSON.stringify(events.source ?? '')}, ` +
+        `and contracts already loaded with events from ${JSON.stringify(instance.events.source ?? '')}. ` +
+        'Serve builds with the same events.source together.'
       );
     }
     instance.events = events;

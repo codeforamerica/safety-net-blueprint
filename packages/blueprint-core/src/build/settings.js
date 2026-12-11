@@ -4,7 +4,7 @@
  * `kustomization.yaml` holds `namePrefix` beside the patches it applies.
  *
  *   capabilities: [transcripts]
- *   events: { typePrefix: gov.ca.dss. }
+ *   events: { source: https://dss.ca.gov/ }
  *   relationships: { style: links-only }
  *   casing: camelCase
  *   pagination: { style: offset }
@@ -56,10 +56,15 @@ export function refuseNotYet(settings) {
   );
 }
 
+/** `config:` keys that are no setting now, and what to do instead. */
+const GONE = {
+  'x-event-type-prefix': 'event types are no longer prefixed. To say which deployment sent an event, give events.source, ' +
+    'the URL its events are from, such as https://dss.ca.gov/.',
+};
+
 /** Each `config:` key an overlay used, and where it goes in `blueprint.yaml`. */
 const MOVED = {
   'x-capabilities': (value) => ({ capabilities: value }),
-  'x-event-type-prefix': (value) => ({ events: { typePrefix: value } }),
   'x-relationship': (value) => ({ relationships: value }),
   'x-casing': (value) => ({ casing: value }),
   'x-pagination': (value) => ({ pagination: value }),
@@ -78,21 +83,26 @@ export function refuseOverlayConfig(overlays) {
   if (withConfig.length === 0) return;
 
   const moved = {};
+  const gone = [];
   const unknown = [];
   for (const overlay of withConfig) {
     for (const [key, value] of Object.entries(overlay.config)) {
       if (MOVED[key]) Object.assign(moved, MOVED[key](value));
+      else if (GONE[key]) gone.push(`${key}: ${GONE[key]}`);
       else unknown.push(key);
     }
   }
   // As they'd be written, one line each.
-  const lines = yaml.dump(moved, { flowLevel: 1, lineWidth: -1 }).trimEnd().split('\n').map((line) => `  ${line}`);
+  const lines = Object.keys(moved).length
+    ? yaml.dump(moved, { flowLevel: 1, lineWidth: -1 }).trimEnd().split('\n').map((line) => `  ${line}`)
+    : ['  (nothing)'];
   const names = withConfig.map((overlay, i) => overlay.info?.title ?? `overlay ${i + 1}`).join(', ');
 
   throw new Error(
     `${names} sets config, which the build no longer reads from overlays: settings change no document, so they ` +
       "aren't an overlay's. Move them to your set's blueprint.yaml, beside your contracts:\n\n" +
       lines.join('\n') +
+      (gone.length ? `\n\n${gone.join('\n')}` : '') +
       (unknown.length ? `\n\n(${unknown.join(', ')} ${unknown.length === 1 ? 'is no setting' : 'are no settings'}; leave ${unknown.length === 1 ? 'it' : 'them'} out.)` : '') +
       '\n\nThen remove config from the overlay, and build with --spec=blueprint.yaml. A set that uses no packages ' +
       'needs nothing else in its blueprint.yaml.',

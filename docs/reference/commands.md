@@ -228,7 +228,7 @@ See [Rules Contracts](../architecture/rules-contracts.md) for the evaluation mod
 | `MOCK_SERVER_HOST` | Mock server bind host | `localhost` |
 | `MOCK_SERVER_PORT` | Mock server port | `1080` |
 | `MOCK_FINGERPRINT_SECRET` | Key for suggestion fingerprints | generated at start |
-| `SKIP_VALIDATION` | Skip validation during generation | `false` |
+| `SKIP_VALIDATION` | Skip the mock's check of its seed data when it starts | `false` |
 
 ## Chaining Commands
 

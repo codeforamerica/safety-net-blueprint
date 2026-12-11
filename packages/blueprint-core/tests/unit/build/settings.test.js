@@ -30,7 +30,7 @@ describe('build({ settings })', () => {
   });
 
   test('a value the schema does not allow is refused, naming it', () => {
-    assert.throws(() => build([api], { settings: { events: { typePrefix: 7 } } }), /build: settings don't match blueprint-schema\.yaml: events\/typePrefix must be string/);
+    assert.throws(() => build([api], { settings: { events: { source: 7 } } }), /build: settings don't match blueprint-schema\.yaml: events\/source must be string/);
   });
 
   test("a field that isn't a setting is refused, listing what are", () => {
@@ -46,7 +46,8 @@ describe("an overlay's config: block", () => {
     assert.throws(() => build([api], { overlays: [overlay] }), (error) =>
       /State config sets config, which the build no longer reads from overlays/.test(error.message)
       && /Move them to your set's blueprint\.yaml, beside your contracts:/.test(error.message)
-      && error.message.includes('  events: {typePrefix: gov.ca.dss.}\n  relationships: {style: expand}\n  capabilities: [transcripts]')
+      && error.message.includes('  relationships: {style: expand}\n  capabilities: [transcripts]')
+      && error.message.includes('x-event-type-prefix: event types are no longer prefixed. To say which deployment sent an event, give events.source')
       && /build with --spec=blueprint\.yaml/.test(error.message));
   });
 

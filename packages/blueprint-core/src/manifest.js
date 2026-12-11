@@ -9,12 +9,12 @@
  * the framework and packages in a second time. It gives the build's files
  * back the URLs they had before the build: a file's URL is the prefix of the
  * most specific folder holding it, followed by its path within that folder.
- * And it says how the build names events, so the mock names the events it
- * makes up, a record's created, updated and deleted, as the contracts name
- * every other.
+ * And it says where the system's events are from, so the events the mock
+ * sends, a record's created, updated and deleted among them, carry the set's
+ * CloudEvents `source`.
  *
  *   events:
- *     typePrefix: xx.        # the set's events.typePrefix, when set
+ *     source: https://dss.ca.gov/   # the set's events.source, when set
  *   packages:
  *     - name: "@x/documents"
  *       url: https://example.org/documents/

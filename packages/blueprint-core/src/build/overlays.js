@@ -11,6 +11,7 @@ import { applyOverlay } from '../overlay/overlay-resolver.js';
 import { resolveActionTargets, overlayTargetErrors } from './targets.js';
 
 import { isAuthored } from '../contract-types.js';
+import { exampleErrorsIn } from '../validator/example-validator.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
@@ -39,6 +40,26 @@ export function applyOverlays(docs, overlays) {
   // An action that applies to nothing, or can't tell which of several
   // documents it means, stops the build, every one listed.
   if (errors.length) throw new Error(`An overlay can't be applied:\n  - ${errors.join('\n  - ')}`);
+
+  // A set may change a schema a package's examples use, such as narrowing a
+  // field to the values it uses; the examples then have to change with it, or
+  // they document something the set doesn't accept. One that matched its
+  // schema before the overlays and doesn't after is the overlays' to fix.
+  if (overlays.length) {
+    const before = exampleErrorsIn(docs);
+    const broken = [...exampleErrorsIn(resolved)].filter(([key]) => !before.has(key));
+    if (broken.length) {
+      const lines = broken.map(([key, messages]) => {
+        const [file, example] = key.split('#');
+        const changedBy = [...new Set(applied.filter((entry) => entry.endsWith(` -> ${file}`)).map((entry) => entry.slice(0, entry.lastIndexOf(' -> '))))];
+        return `${example} in ${file} no longer matches its schema as the overlays change it: ${messages.map((m) => m.replace(`Example '${example}'`, '').replace(/^: /, '')).join('; ')}` +
+          (changedBy.length ? ` (changed by: ${changedBy.join(', ')})` : '');
+      });
+      throw new Error(
+        `The overlays leave examples that don't match their schemas. Change each example with an overlay too, so it uses values the set accepts:\n  - ${lines.join('\n  - ')}`,
+      );
+    }
+  }
   return { docs: resolved, warnings, applied };
 }
 

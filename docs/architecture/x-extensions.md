@@ -7,7 +7,7 @@ Extensions fall into two categories:
 - **Spec extensions** — appear inside `*-openapi.yaml` files, on schemas, operations, or info nodes
 - **Overlay extensions** — appear on an overlay, beside the OpenAPI Overlay Specification's own fields: `x-domain`, naming the context the overlay changes
 
-Settings for a whole contract set — `capabilities`, `events.typePrefix`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
+Settings for a whole contract set — `capabilities`, `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
 The machine-readable catalog is in [`docs/conventions/`](../conventions/) under `x_extensions`.
 
