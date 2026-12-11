@@ -1,11 +1,9 @@
 /**
  * The mock finds an operation by what names it, as core does.
  *
- * An operationId is unique only within its document, so two APIs may declare
- * the same one. A step's call or a suggestion's proposed call by a bare id
- * finds an operation when one API has it; `$apis.<api>.<id>` finds it when
- * several do. An Arazzo step qualified by its source finds the operation in
- * that source's document, not wherever the id first appears.
+ * An operationId is unique in the set, so a step's call, a suggestion's
+ * proposed call or an Arazzo step finds its operation by the id alone; one two
+ * documents declare, which validation reports, finds nothing.
  *
  * Against the harness contracts, with eligibility given an operation whose id
  * intake already has.
@@ -33,15 +31,10 @@ describe('a call to an operation', () => {
     assert.equal(operations.get('submitApplication').path, '/intake/applications/{applicationId}/submit');
   });
 
-  test('by an id two APIs have finds nothing, and says how to qualify it', () => {
+  test('by an id two documents declare finds nothing, and says which', () => {
     assert.equal(operations.get('getApplicationSummary'), undefined);
-    assert.equal(operations.whyNot('getApplicationSummary'),
-      'More than one API has the operationId "getApplicationSummary"; write $apis.eligibility.getApplicationSummary or $apis.intake.getApplicationSummary.');
-  });
-
-  test('qualified by its API finds that API\'s', () => {
-    assert.equal(operations.get('$apis.intake.getApplicationSummary').path, '/intake/applications/{applicationId}/summary');
-    assert.equal(operations.get('$apis.eligibility.getApplicationSummary').path, '/eligibility/summary');
+    assert.match(operations.whyNot('getApplicationSummary'),
+      /^"getApplicationSummary" names more than one operation \(.*eligibility.*, .*intake.*\); give each its own operationId\.$/);
   });
 
   test('by an id nothing has says so', () => {
@@ -52,12 +45,7 @@ describe('a call to an operation', () => {
 describe('an Arazzo step\'s operation', () => {
   const index = operationIndex(docs);
 
-  test('qualified by its source is looked for in that source\'s document', () => {
-    assert.equal(index.get('intake-openapi.yaml#getApplicationSummary').path, '/intake/applications/{applicationId}/summary');
-    assert.equal(index.get('eligibility-openapi.yaml#getApplicationSummary').path, '/eligibility/summary');
-  });
-
-  test('by a bare id is found only when one API has it', () => {
+  test('by its id is found only when one API has it', () => {
     assert.equal(index.get('submitApplication').path, '/intake/applications/{applicationId}/submit');
     assert.equal(index.get('getApplicationSummary'), undefined);
   });

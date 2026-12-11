@@ -37,7 +37,7 @@ authentication:
   # OpenAPI security schemes: how callers sign in
   openapi_security_schemes:
     description: |
-      Define how callers sign in once, in base/components/security-schemes.yaml.
+      Define how callers sign in once, in the framework's components/security-schemes.yaml.
       The framework's default is callerId, the X-Caller-Id header, which
       identifies a caller without verifying them. Replace it with an overlay:
       OpenID Connect or OAuth 2.0 pointing at the state's identity provider, a
@@ -58,16 +58,15 @@ authentication:
       docs/architecture/cross-cutting/identity-access.md, API security declarations.
     example: |
       # environments/production.yaml
+      extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
       actions:
         - target: "$"
-          files: base/components/security-schemes.yaml
           update:
             bearerAuth:
               type: openIdConnect
               openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
               x-caller: {id: userId, roles: roles}
         - target: "$.callerId"
-          files: base/components/security-schemes.yaml
           remove: true
 
     apiKeyAuth:

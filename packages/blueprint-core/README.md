@@ -38,7 +38,7 @@ const { ok, report } = validate(released.docs);
 
 | Function | Description |
 |----------|-------------|
-| `discover(dir, type?)` | Find contract files on disk, each with its type and domain. Optionally filtered to one type |
+| `discover(path, type?)` | Find contract files on disk, each with its type, domain and URL. Optionally filtered to one type. For a set's `blueprint.yaml`, that's the files in its `sources`, the framework's, and those of the contract packages its `package.json` says it uses; for any other folder that isn't built, its own files and the framework's; for a build (a folder with `.blueprint/manifest.yaml`), only the build's files |
 | `load(file)` | Parse what `discover` returned into a `Doc` |
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
 | `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `sla-types`, `metrics`, `config`, `registries`, `examples` |
@@ -50,7 +50,7 @@ Also exported: `schemasDir` and `baseContractsDir`, the directories this package
 
 Only `discover` reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.
 
-A `Doc` carries `path`, `relativePath`, `type`, `domain` and the parsed `content`, plus `refs()`, `externalRefs(docs)`, `resolveRef(ref, docs)` and `model()`. Those four are methods, not fields: a resolution pass produces its next document by copying the previous one, so anything computed once at load would describe content that has since been rewritten.
+A `Doc` carries `path`, `relativePath`, `url` (the URL its package gives it, or null), `type`, `domain` and the parsed `content`, plus `refs()`, `externalRefs(docs)`, `resolveRef(ref, docs)` and `model()`. Those four are methods, not fields: a resolution pass produces its next document by copying the previous one, so anything computed once at load would describe content that has since been rewritten.
 
 ### Build
 
@@ -59,11 +59,12 @@ Passes run in order, each taking the whole set and returning it.
 | Pass | Description |
 |------|-------------|
 | **Overlay application** | Applies overlay actions to base specs — adding, updating, or removing fields |
+| **Addresses** | Gives every API one server, a placeholder named for its context (`${INTAKE_URL}`), or for its API on an adapter, which release fills in from the environment's env file; servers a contract declares are replaced, with a warning |
 | **Enum injection** | Fills enums declared with `x-enum-source` from the contract that owns the values |
-| **Event type prefixing** | Applies a state's `x-event-type-prefix` to emitted and subscribed event types |
+| **Emit types** | Gives each event a state machine emits by name alone its full type, `{domain}.{resource}.{event}` |
 | **Cross-domain relationships** | Expands foreign key fields into linked or embedded related resources on response schemas |
 
-`build` is the build, the same for every environment. It leaves every `${VAR}` as written, and carries it into what it generates, and requires no sign-in on any API. `release(docs, { overlays, envFile, env })`, also on `/browser`, releases it for one environment without building again, as `blueprint-release` does and the explorer does in the browser: the environment's overlay, which may change only how callers sign in (`base/components/security-schemes.yaml`), and throws if it changes anything else; then its values for every `${VAR}`, read from `envFile`, the text of its env file of `NAME=value` lines, with `env` overriding a name the file declares; a whole-value placeholder takes its value's type, and one with no value throws; then every domain API requires the release's sign-in. It reads no file: the caller passes the text.
+`build` is the build, the same for every environment. It leaves every `${VAR}` as written, and carries it into what it generates, and requires no sign-in on any API. `release(docs, { overlays, envFile, env })`, also on `/browser`, releases it for one environment without building again, as `blueprint-release` does and the explorer does in the browser: the environment's overlay, which may change only how callers sign in (the framework's `components/security-schemes.yaml`), and throws if it changes anything else; then its values for every `${VAR}`, read from `envFile`, the text of its env file of `NAME=value` lines, with `env` overriding a name the file declares; a whole-value placeholder takes its value's type, and one with no value throws; then every domain API requires the release's sign-in. It reads no file: the caller passes the text.
 
 Right after the state's overlays, `build` adds what the contracts generate: the API document beside each rules file, the events AsyncAPI beside each OpenAPI document, and the endpoints compositions, rulesets and state machine actions imply. Built from the contracts as the state has them, they follow whatever its overlays changed. Pass only the state's overlays.
 
@@ -86,7 +87,9 @@ The documents come back with their methods rebuilt, which JSON cannot carry,
 so a set read from a file behaves like one walked off disk. An artifact records
 each document's place in the set and nothing about the machine that wrote it, so
 `path` is the same as `relativePath` on the way back — readers that want a
-filename take the last segment either way. `$ref`s are left intact: they name other documents in the same set, so
+filename take the last segment either way. It also carries the set's
+`manifest`, the folder and URL prefix of each package in it, so each document
+gets its `url` back. `$ref`s are left intact: they name other documents in the same set, so
 the set is already complete, and inlining them is the difference between a
 0.67 MB file and a 3.95 MB one.
 

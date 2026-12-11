@@ -157,7 +157,7 @@ export const zApplication = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -167,7 +167,9 @@ export const zApplication = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -774,7 +776,7 @@ export const zApplicationList = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -784,7 +786,9 @@ export const zApplicationList = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -1572,7 +1576,7 @@ export const zApplicationDetailsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -1582,7 +1586,9 @@ export const zApplicationDetailsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -1846,42 +1852,611 @@ export const zApplicationDetailsResponse = z.object({
     })))
 });
 
-export const zDocument = z.object({
-    documentTypeId: z.string(),
-    title: z.string(),
-    documentDate: z.optional(z.union([
-        z.iso.date(),
-        z.null()
-    ]))
-}).and(z.object({
-    id: z.uuid().readonly(),
-    lifecycleState: z.enum([
-        'active',
-        'superseded',
-        'disposed'
-    ]),
-    legalHold: z.optional(z.boolean().readonly()),
-    latestVersionId: z.uuid().readonly(),
-    retentionDeadline: z.optional(z.union([
-        z.iso.datetime({ offset: true }).readonly(),
-        z.null()
-    ]).readonly()),
-    metadata: z.optional(z.record(z.string(), z.unknown())),
-    createdAt: z.iso.datetime({ offset: true }).readonly(),
-    updatedAt: z.iso.datetime({ offset: true }).readonly(),
-    links: z.optional(z.object({
-        latestVersion: z.optional(z.string())
-    }).readonly())
-}));
-
-export const zDocumentWritable = z.object({
-    documentTypeId: z.string(),
-    title: z.string(),
-    documentDate: z.optional(z.union([
-        z.iso.date(),
-        z.null()
-    ]))
+/**
+ * Input data for interviewFlags evaluation. All fields are optional — partial inputs trigger partial evaluation.
+ */
+export const zInterviewFlagsRequest = z.object({
+    current: z.optional(z.object({
+        size: z.optional(z.int().gte(1)),
+        utilitiesIncludedInRent: z.optional(z.boolean()),
+        monthlyIncome: z.optional(z.number().gte(0)),
+        monthlyExpenses: z.optional(z.number().gte(0)),
+        members: z.optional(z.array(z.object({
+            id: z.string(),
+            dateOfBirth: z.optional(z.iso.date()),
+            isDisabled: z.optional(z.boolean())
+        }))),
+        jobs: z.optional(z.array(z.object({
+            id: z.string(),
+            memberId: z.string(),
+            employer: z.optional(z.string())
+        }))),
+        incomes: z.optional(z.array(z.object({
+            id: z.string(),
+            memberId: z.string(),
+            jobId: z.optional(z.string()),
+            source: z.enum([
+                'earned',
+                'self_employment',
+                'unearned'
+            ]),
+            amount: z.number().gte(0),
+            frequency: z.enum([
+                'weekly',
+                'biweekly',
+                'semimonthly',
+                'monthly',
+                'irregular'
+            ]),
+            paidInCash: z.optional(z.boolean()),
+            amountVaries: z.optional(z.boolean())
+        }))),
+        expenses: z.optional(z.array(z.object({
+            type: z.enum([
+                'rent',
+                'mortgage',
+                'utilities',
+                'dependent_care',
+                'medical',
+                'child_support'
+            ]),
+            amount: z.number().gte(0),
+            frequency: z.enum([
+                'weekly',
+                'biweekly',
+                'semimonthly',
+                'monthly'
+            ])
+        })))
+    })),
+    previous: z.optional(z.object({
+        size: z.optional(z.int().gte(1)),
+        utilitiesIncludedInRent: z.optional(z.boolean()),
+        monthlyIncome: z.optional(z.number().gte(0)),
+        monthlyExpenses: z.optional(z.number().gte(0)),
+        members: z.optional(z.array(z.object({
+            id: z.string(),
+            dateOfBirth: z.optional(z.iso.date()),
+            isDisabled: z.optional(z.boolean())
+        }))),
+        jobs: z.optional(z.array(z.object({
+            id: z.string(),
+            memberId: z.string(),
+            employer: z.optional(z.string())
+        }))),
+        incomes: z.optional(z.array(z.object({
+            id: z.string(),
+            memberId: z.string(),
+            jobId: z.optional(z.string()),
+            source: z.enum([
+                'earned',
+                'self_employment',
+                'unearned'
+            ]),
+            amount: z.number().gte(0),
+            frequency: z.enum([
+                'weekly',
+                'biweekly',
+                'semimonthly',
+                'monthly',
+                'irregular'
+            ]),
+            paidInCash: z.optional(z.boolean()),
+            amountVaries: z.optional(z.boolean())
+        }))),
+        expenses: z.optional(z.array(z.object({
+            type: z.enum([
+                'rent',
+                'mortgage',
+                'utilities',
+                'dependent_care',
+                'medical',
+                'child_support'
+            ]),
+            amount: z.number().gte(0),
+            frequency: z.enum([
+                'weekly',
+                'biweekly',
+                'semimonthly',
+                'monthly'
+            ])
+        })))
+    })),
+    verified: z.optional(z.array(z.object({
+        kind: z.optional(z.enum(['wage_record', 'pay_stub'])),
+        memberId: z.optional(z.string()),
+        incomeId: z.optional(z.string()),
+        period: z.optional(z.string()),
+        amount: z.optional(z.number().gte(0)),
+        frequency: z.optional(z.enum([
+            'weekly',
+            'biweekly',
+            'semimonthly',
+            'monthly'
+        ]))
+    }))),
+    asOf: z.optional(z.iso.date()),
+    programsAppliedFor: z.optional(z.array(z.string()))
 });
+
+/**
+ * Evaluation result for interviewFlags.
+ */
+export const zInterviewFlagsResponse = z.record(z.string(), z.union([
+    z.object({
+        state: z.enum(['complete']),
+        value: z.unknown()
+    }),
+    z.object({
+        state: z.enum(['placeholder']),
+        value: z.unknown()
+    }),
+    z.object({
+        state: z.enum(['missing']),
+        value: z.optional(z.null()),
+        missing: z.array(z.string())
+    }),
+    z.object({
+        state: z.enum(['error']),
+        value: z.optional(z.null()),
+        message: z.string()
+    })
+])).and(z.object({
+    'flagged.earnedIncomeVaries': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.array(z.string()),
+            z.null()
+        ]))
+    })),
+    'flagged.cashOrSelfEmploymentIncome': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.array(z.string()),
+            z.null()
+        ]))
+    })),
+    'flagged.incomeDiffersFromPayStub': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.array(z.object({
+                id: z.optional(z.string()),
+                amount: z.optional(z.number()),
+                frequency: z.optional(z.string())
+            })),
+            z.null()
+        ]))
+    })),
+    'risks.earnedIncomeVaries': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.cashOrSelfEmploymentIncome': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.incomeChangedSincePrevious': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.householdChangedSincePrevious': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.shelterCostsCarriedOver': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.elderlyOrDisabledWithoutMedicalCosts': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.childrenAndEarnersWithoutDependentCare': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.multipleProgramsApplied': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.incomeBelowExpenses': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.wagesDifferFromWageRecords': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.incomeDiffersFromPayStub': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.householdSizeDiffersFromMembers': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.jobWithoutEarnedIncome': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.earnedIncomeWithoutJob': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.utilitiesIncludedButBilled': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    }))
+}));
 
 export const zApplicationWritableWritable = z.object({
     programsAppliedFor: z.optional(z.array(z.enum([
@@ -2821,17 +3396,6 @@ export const zApplicationDetailsResponseWritable = z.object({
     }))
 });
 
-export const zDocumentWritable2 = z.object({
-    documentTypeId: z.string(),
-    title: z.string(),
-    documentDate: z.optional(z.union([
-        z.iso.date(),
-        z.null()
-    ]))
-}).and(z.object({
-    metadata: z.optional(z.record(z.string(), z.unknown()))
-}));
-
 /**
  * Unique identifier of the application.
  */
@@ -2973,7 +3537,7 @@ export const zListApplicationsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -2983,7 +3547,9 @@ export const zListApplicationsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -3291,7 +3857,7 @@ export const zCreateApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -3301,7 +3867,9 @@ export const zCreateApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -3581,7 +4149,7 @@ export const zGetApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -3591,7 +4159,9 @@ export const zGetApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -3894,7 +4464,7 @@ export const zUpdateApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -3904,7 +4474,9 @@ export const zUpdateApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -5197,7 +5769,7 @@ export const zSubmitApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -5207,7 +5779,9 @@ export const zSubmitApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -5474,7 +6048,7 @@ export const zOpenApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -5484,7 +6058,9 @@ export const zOpenApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -5754,7 +6330,7 @@ export const zCloseApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -5764,7 +6340,9 @@ export const zCloseApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -6031,7 +6609,7 @@ export const zWithdrawApplicationResponse = z.object({
     ]).readonly()),
     slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
     slaInfo: z.optional(z.array(z.object({
-        slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+        slaTypeCode: z.string(),
         status: z.enum([
             'active',
             'warning',
@@ -6041,7 +6619,9 @@ export const zWithdrawApplicationResponse = z.object({
         ]),
         clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
         deadline: z.iso.datetime({ offset: true }).readonly()
-    })).readonly()),
+    }).and(z.object({
+        slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+    }))).readonly()),
     members: z.optional(z.array(z.object({
         firstName: z.string(),
         lastName: z.string(),
@@ -6702,7 +7282,7 @@ export const zGetApplicationDetailsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -6712,7 +7292,9 @@ export const zGetApplicationDetailsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -7117,7 +7699,7 @@ export const zUpdateApplicationDetailsResponse = z.object({
         ]).readonly()),
         slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard'])),
         slaInfo: z.optional(z.array(z.object({
-            slaTypeCode: z.enum(['snap_standard', 'medicaid_standard']),
+            slaTypeCode: z.string(),
             status: z.enum([
                 'active',
                 'warning',
@@ -7127,7 +7709,9 @@ export const zUpdateApplicationDetailsResponse = z.object({
             ]),
             clockStartedAt: z.iso.datetime({ offset: true }).readonly(),
             deadline: z.iso.datetime({ offset: true }).readonly()
-        })).readonly()),
+        }).and(z.object({
+            slaTypeCode: z.optional(z.enum(['snap_standard', 'medicaid_standard']))
+        }))).readonly()),
         members: z.optional(z.array(z.object({
             firstName: z.string(),
             lastName: z.string(),
@@ -7390,3 +7974,610 @@ export const zUpdateApplicationDetailsResponse = z.object({
         }).readonly())
     })))
 });
+
+export const zEvaluateInterviewFlagsData = z.object({
+    body: z.object({
+        current: z.optional(z.object({
+            size: z.optional(z.int().gte(1)),
+            utilitiesIncludedInRent: z.optional(z.boolean()),
+            monthlyIncome: z.optional(z.number().gte(0)),
+            monthlyExpenses: z.optional(z.number().gte(0)),
+            members: z.optional(z.array(z.object({
+                id: z.string(),
+                dateOfBirth: z.optional(z.iso.date()),
+                isDisabled: z.optional(z.boolean())
+            }))),
+            jobs: z.optional(z.array(z.object({
+                id: z.string(),
+                memberId: z.string(),
+                employer: z.optional(z.string())
+            }))),
+            incomes: z.optional(z.array(z.object({
+                id: z.string(),
+                memberId: z.string(),
+                jobId: z.optional(z.string()),
+                source: z.enum([
+                    'earned',
+                    'self_employment',
+                    'unearned'
+                ]),
+                amount: z.number().gte(0),
+                frequency: z.enum([
+                    'weekly',
+                    'biweekly',
+                    'semimonthly',
+                    'monthly',
+                    'irregular'
+                ]),
+                paidInCash: z.optional(z.boolean()),
+                amountVaries: z.optional(z.boolean())
+            }))),
+            expenses: z.optional(z.array(z.object({
+                type: z.enum([
+                    'rent',
+                    'mortgage',
+                    'utilities',
+                    'dependent_care',
+                    'medical',
+                    'child_support'
+                ]),
+                amount: z.number().gte(0),
+                frequency: z.enum([
+                    'weekly',
+                    'biweekly',
+                    'semimonthly',
+                    'monthly'
+                ])
+            })))
+        })),
+        previous: z.optional(z.object({
+            size: z.optional(z.int().gte(1)),
+            utilitiesIncludedInRent: z.optional(z.boolean()),
+            monthlyIncome: z.optional(z.number().gte(0)),
+            monthlyExpenses: z.optional(z.number().gte(0)),
+            members: z.optional(z.array(z.object({
+                id: z.string(),
+                dateOfBirth: z.optional(z.iso.date()),
+                isDisabled: z.optional(z.boolean())
+            }))),
+            jobs: z.optional(z.array(z.object({
+                id: z.string(),
+                memberId: z.string(),
+                employer: z.optional(z.string())
+            }))),
+            incomes: z.optional(z.array(z.object({
+                id: z.string(),
+                memberId: z.string(),
+                jobId: z.optional(z.string()),
+                source: z.enum([
+                    'earned',
+                    'self_employment',
+                    'unearned'
+                ]),
+                amount: z.number().gte(0),
+                frequency: z.enum([
+                    'weekly',
+                    'biweekly',
+                    'semimonthly',
+                    'monthly',
+                    'irregular'
+                ]),
+                paidInCash: z.optional(z.boolean()),
+                amountVaries: z.optional(z.boolean())
+            }))),
+            expenses: z.optional(z.array(z.object({
+                type: z.enum([
+                    'rent',
+                    'mortgage',
+                    'utilities',
+                    'dependent_care',
+                    'medical',
+                    'child_support'
+                ]),
+                amount: z.number().gte(0),
+                frequency: z.enum([
+                    'weekly',
+                    'biweekly',
+                    'semimonthly',
+                    'monthly'
+                ])
+            })))
+        })),
+        verified: z.optional(z.array(z.object({
+            kind: z.optional(z.enum(['wage_record', 'pay_stub'])),
+            memberId: z.optional(z.string()),
+            incomeId: z.optional(z.string()),
+            period: z.optional(z.string()),
+            amount: z.optional(z.number().gte(0)),
+            frequency: z.optional(z.enum([
+                'weekly',
+                'biweekly',
+                'semimonthly',
+                'monthly'
+            ]))
+        }))),
+        asOf: z.optional(z.iso.date()),
+        programsAppliedFor: z.optional(z.array(z.string()))
+    }),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Evaluation result for interviewFlags.
+ */
+export const zEvaluateInterviewFlagsResponse = z.record(z.string(), z.union([
+    z.object({
+        state: z.enum(['complete']),
+        value: z.unknown()
+    }),
+    z.object({
+        state: z.enum(['placeholder']),
+        value: z.unknown()
+    }),
+    z.object({
+        state: z.enum(['missing']),
+        value: z.optional(z.null()),
+        missing: z.array(z.string())
+    }),
+    z.object({
+        state: z.enum(['error']),
+        value: z.optional(z.null()),
+        message: z.string()
+    })
+])).and(z.object({
+    'flagged.earnedIncomeVaries': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.array(z.string()),
+            z.null()
+        ]))
+    })),
+    'flagged.cashOrSelfEmploymentIncome': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.array(z.string()),
+            z.null()
+        ]))
+    })),
+    'flagged.incomeDiffersFromPayStub': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.array(z.object({
+                id: z.optional(z.string()),
+                amount: z.optional(z.number()),
+                frequency: z.optional(z.string())
+            })),
+            z.null()
+        ]))
+    })),
+    'risks.earnedIncomeVaries': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.cashOrSelfEmploymentIncome': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.incomeChangedSincePrevious': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.householdChangedSincePrevious': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.shelterCostsCarriedOver': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.elderlyOrDisabledWithoutMedicalCosts': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.childrenAndEarnersWithoutDependentCare': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'risks.multipleProgramsApplied': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.incomeBelowExpenses': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.wagesDifferFromWageRecords': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.incomeDiffersFromPayStub': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.householdSizeDiffersFromMembers': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.jobWithoutEarnedIncome': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.earnedIncomeWithoutJob': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    })),
+    'inconsistencies.utilitiesIncludedButBilled': z.intersection(z.union([
+        z.object({
+            state: z.enum(['complete']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['placeholder']),
+            value: z.unknown()
+        }),
+        z.object({
+            state: z.enum(['missing']),
+            value: z.optional(z.null()),
+            missing: z.array(z.string())
+        }),
+        z.object({
+            state: z.enum(['error']),
+            value: z.optional(z.null()),
+            message: z.string()
+        })
+    ]), z.object({
+        value: z.optional(z.union([
+            z.boolean(),
+            z.null()
+        ]))
+    }))
+}));

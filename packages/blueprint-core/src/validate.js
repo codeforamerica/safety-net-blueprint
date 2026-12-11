@@ -12,7 +12,7 @@
  */
 
 import { validateSpec as validateApiPatterns } from './validator/pattern-validator.js';
-import { validateWithinFile, validateCrossArtifact } from './validator/state-machine-validator.js';
+import { validateWithinFile, validateCrossArtifact, evaluateErrors } from './validator/state-machine-validator.js';
 import { validateRulesDoc } from './validator/rules-validator.js';
 import {
   buildResourceSchemaIndex,
@@ -25,10 +25,11 @@ import {
 import { validateEvents, channelNameErrors } from './validator/event-validator.js';
 import { validateSlaTypeFields, validateMetricFields, validateCompositionFilters, validateDerivedFields } from './validator/field-reference-validator.js';
 import { jsonLogicExpressions } from './validator/json-logic-validator.js';
+import { inlineExampleErrors } from './validator/example-validator.js';
 import { validateAnnotations } from './validator/annotation-validator.js';
 import { validateSchemas } from './validator/json-schema-validator.js';
 import { stemOf, isDeprecated, isReservedResource, requiresDomain, definedDomains, CONTRACT_TYPES } from './contract-types.js';
-import { indexByRelativePath, followRef, isRemoteRef } from './ref-lookup.js';
+import { indexByRelativePath, followRef, isRemoteRef, pointerInto, splitRef } from './ref-lookup.js';
 import {
   buildSchemaIndex,
   buildCollectionIndex,
@@ -39,15 +40,22 @@ import {
   buildGraphIndex,
   buildRegistryEntryIndex,
 } from './indexes.js';
-import { resolverMap } from './paths.js';
+import { resolverMap, schemasDir } from './paths.js';
 import { governedResource } from './attachment.js';
 import { readConfigs, CONFIG_METADATA_KEYS } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
+import { duplicateResources } from './validator/resource-validator.js';
+import { duplicateDomainIds } from './validator/domain-id-validator.js';
+import { duplicateChannels } from './validator/channel-validator.js';
+import { duplicateOperationIds } from './validator/operation-id-validator.js';
 import { polymorphicReferenceErrors } from './validator/polymorphic-validator.js';
 import { validateArazzo } from './validator/arazzo-validator.js';
 import { readOperations } from './operations.js';
 import { eventsAsyncapis } from './generate.js';
 import { unlistedCapabilityNames, withCapability } from './capabilities.js';
+import { readYaml } from './load.js';
+import { readdirSync } from 'fs';
+import { join } from 'path';
 
 /**
  * Contract types with no validator of their own.
@@ -83,6 +91,7 @@ export function validate(docs) {
   // sibling file looks like it has no properties at all.
   const yamlFiles = docs.map((doc) => ({
     relativePath: doc.relativePath ?? doc.path,
+    url: doc.url,
     filePath: doc.path,
     spec: doc.content,
   }));
@@ -100,9 +109,20 @@ export function validate(docs) {
     // Computed once, and only when the set has scenarios, or state machines
     // calling operations, to check.
     operations: readOperations(docs),
-    routeOwners: routeOwners(docs),
     definedDomains: definedDomains(docs),
     byRelativePath,
+    // A $ref to a URL names the file a package gives that URL, or a schema
+    // in the set or shipped with core by its $id, as JSON Schema resolves one.
+    byUrl: new Map([
+      ...shippedSchemas(),
+      ...docs.filter((doc) => typeof doc.content?.$id === 'string').map((doc) => [doc.content.$id, doc.content]),
+      ...docs.filter((doc) => doc.url).map((doc) => [doc.url, doc.content]),
+    ]),
+    // The same, with where each document is, for following refs out of it.
+    docsByUrl: new Map([
+      ...docs.filter((doc) => typeof doc.content?.$id === 'string').map((doc) => [doc.content.$id, { content: doc.content, relativePath: doc.relativePath }]),
+      ...docs.filter((doc) => doc.url).map((doc) => [doc.url, { content: doc.content, relativePath: doc.relativePath }]),
+    ]),
     schemaIndex,
     collectionIndex,
     collectionProperties: buildCollectionPropertyIndex(collectionIndex, schemaIndex),
@@ -115,6 +135,7 @@ export function validate(docs) {
     schemaConformance: schemaConformanceByPath(yamlFiles),
     channels: events.channels,
     generatedEvents: events.generated,
+    generatedDocs: events.generatedDocs,
     // For checking event names, which start with one of them.
     domains: new Set(docs.map((doc) => doc.domain).filter(Boolean)),
     annotations: {
@@ -128,12 +149,20 @@ export function validate(docs) {
   };
 
   const routeErrors = duplicateRoutes(docs);
+  const resourceErrors = duplicateResources(docs);
+  const channelErrors = duplicateChannels(docs, events.generatedDocs);
+  const operationIdErrors = duplicateOperationIds(docs, context.operations);
   const polymorphicErrors = polymorphicReferenceErrors(docs);
+  const domainIdErrors = duplicateDomainIds(docs);
 
   const results = docs.map((doc) => {
     const { errors, warnings } = validateDoc(doc, context);
     errors.push(...(routeErrors.get(doc.path) ?? []));
+    errors.push(...(resourceErrors.get(doc.path) ?? []));
+    errors.push(...(channelErrors.get(doc.path) ?? []));
+    errors.push(...(operationIdErrors.get(doc.path) ?? []));
     errors.push(...(polymorphicErrors.get(doc.path) ?? []));
+    errors.push(...(domainIdErrors.get(doc.path) ?? []));
     return {
       path: doc.path,
       type: doc.type,
@@ -163,6 +192,17 @@ export function validate(docs) {
   };
 }
 
+/** The JSON Schemas core ships, `schemas/`, by their $id. Read once. */
+let shipped;
+function shippedSchemas() {
+  shipped ??= readdirSync(schemasDir)
+    .filter((name) => name.endsWith('.yaml'))
+    .map((name) => readYaml(join(schemasDir, name)))
+    .filter((schema) => typeof schema?.$id === 'string')
+    .map((schema) => [schema.$id, schema]);
+  return shipped;
+}
+
 /**
  * Check every document declaring a `$schema` against the schema it names.
  *
@@ -171,7 +211,7 @@ export function validate(docs) {
  * version of the same `$id`. Core's own bundled validation schemas are added
  * from the resolver map, which is why that no longer needs to be public.
  *
- * @param {{ relativePath: string, spec: object }[]} yamlFiles
+ * @param {{ relativePath: string, url: string|null, spec: object }[]} yamlFiles
  * @returns {Map<string, { rule: string, message: string, path: string }[]>}
  */
 function schemaConformanceByPath(yamlFiles) {
@@ -249,30 +289,44 @@ function brokenFragmentRefs(doc) {
  * so. Fifty-six such refs sat in this repo's AsyncAPI documents unnoticed
  * because no pass ever followed a ref in an AsyncAPI file.
  *
- * Canonical `https://` refs are skipped: they resolve through the schema
- * registry against the directories core ships, not by path within the set.
+ * A `$ref` to an `https://` URL names the file a package gives that URL — the
+ * framework's, or one of the packages the set uses — or a schema with that
+ * `$id`. A URL no file has means a package isn't installed, or the set was
+ * given as a folder rather than its `blueprint.yaml`, so its packages weren't
+ * read.
  *
  * Overlays are exempt for the same reason as fragment refs — they reference
  * their target spec by design and are not self-contained.
  *
  * @param {import('../types.js').Doc} doc
  * @param {Map<string, *>} byRelativePath - The set
+ * @param {Map<string, *>} byUrl - The set's documents by their URL
  * @returns {{ rule: string, message: string, path: string }[]}
  */
-function brokenExternalRefs(doc, byRelativePath) {
+function brokenExternalRefs(doc, byRelativePath, byUrl) {
   if (doc.type === 'overlay') return [];
 
-  return [...doc.refs()]
-    .filter(([, ref]) => ref.external && ref.file && !isRemoteRef(ref.file))
-    .filter(([literal]) => followRef(literal, byRelativePath, doc.relativePath) === null)
-    .map(([literal, ref]) => ({
-      rule: 'unresolved-external-ref',
+  const errors = [];
+  for (const [literal, ref] of doc.refs()) {
+    if (!ref.external || !ref.file) continue;
+    const hash = literal.indexOf('#');
+    let missing;
+    if (isRemoteRef(ref.file)) {
+      const content = byUrl.get(ref.file);
+      if (content === undefined) {
+        missing = `$ref "${literal}" names no file in the contract set or the packages it uses.`;
+      } else if (pointerInto(content, splitRef(literal).pointer) === undefined) {
+        missing = `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(hash)}.`;
+      }
+    } else if (followRef(literal, byRelativePath, doc.relativePath) === null) {
       // The document may be there with nothing at the part after #.
-      message: followRef(ref.file, byRelativePath, doc.relativePath) === null
+      missing = followRef(ref.file, byRelativePath, doc.relativePath) === null
         ? `$ref "${literal}" names no document in the contract set. Check the path — it is resolved relative to this document's directory.`
-        : `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(literal.indexOf('#'))}.`,
-      path: ref.pointer || (doc.relativePath ?? doc.path),
-    }));
+        : `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(hash)}.`;
+    }
+    if (missing) errors.push({ rule: 'unresolved-external-ref', message: missing, path: ref.pointer || (doc.relativePath ?? doc.path) });
+  }
+  return errors;
 }
 
 /**
@@ -292,7 +346,7 @@ function brokenExternalRefs(doc, byRelativePath) {
  * being reported.
  *
  * @param {import('../types.js').Doc} doc
- * @param {Map<string, *>} schemaIndex - Schemas by name
+ * @param {import('./indexes.js').SchemaIndex} schemaIndex - Schemas by context and name
  * @returns {{ rule: string, message: string, path: string }[]}
  */
 function unresolvedRelationshipResources(doc, schemaIndex) {
@@ -306,11 +360,13 @@ function unresolvedRelationshipResources(doc, schemaIndex) {
     }
 
     const resource = node['x-relationship']?.resource;
-    if (resource && !isReservedResource(resource) && !schemaIndex.has(resource)) {
+    // A relationship names its resource's context when it's another's.
+    const context = node['x-relationship']?.domain ?? doc.domain ?? null;
+    if (resource && !isReservedResource(resource) && !schemaIndex.has(context, resource)) {
       findings.push({
         rule: 'unresolved-relationship-resource',
         message:
-          `x-relationship.resource "${resource}" names no schema in the contract set, ` +
+          `x-relationship.resource "${resource}" names no schema in ${context ?? 'the contract set'}, ` +
           `so the relationship is inert. Use the schema name in PascalCase; ` +
           `cross-domain references name the domain separately.`,
         path,
@@ -514,6 +570,40 @@ function missingDomain(doc) {
 }
 
 /**
+ * An `info.x-api` that isn't a name: the API within its domain is named the
+ * way a domain is, lower case with dashes, and only an OpenAPI or AsyncAPI
+ * document belongs to an API.
+ */
+function badApiName(doc) {
+  const declared = doc.content?.info?.['x-api'];
+  if (declared === undefined) return [];
+  if (doc.type !== 'openapi' && doc.type !== 'asyncapi') {
+    return [{ rule: 'invalid-api-name', message: `Only an OpenAPI or AsyncAPI document belongs to an API; a ${doc.type} document declares no \`info.x-api\`.`, path: doc.path }];
+  }
+  if (typeof declared === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(declared)) return [];
+  return [{ rule: 'invalid-api-name', message: `\`info.x-api\` names an API within its domain, in lower case with dashes, like \`transcription-sessions\`; ${JSON.stringify(declared)} isn't one.`, path: doc.path }];
+}
+
+/**
+ * A `$id` other than the file's URL. A package's file is known by its
+ * package's URL and its path, so a `$ref` to it names that URL; a different
+ * `$id` would give the same file a second name. A file outside a package has
+ * no URL, and its `$id` isn't checked.
+ *
+ * @param {import('../types.js').Doc} doc
+ * @returns {{ rule: string, message: string, path: string }[]}
+ */
+function idNotUrl(doc) {
+  const id = doc.content?.$id;
+  if (!doc.url || id === undefined || id === doc.url) return [];
+  return [{
+    rule: 'id-not-url',
+    message: `$id ${id} isn't the file's URL, ${doc.url}: a package's file is known by its package's URL and its path.`,
+    path: doc.path,
+  }];
+}
+
+/**
  * A document attaching to a domain that nothing defines.
  *
  * A domain exists because an OpenAPI, AsyncAPI or rules document declares it;
@@ -623,7 +713,7 @@ function configCatalogs(doc, docs, schemaIndex) {
       });
       continue;
     }
-    if (!schemaIndex.get(catalog.resourceName)?.properties?.has('source')) {
+    if (!schemaIndex.get(config.domain ?? null, catalog.resourceName)?.properties?.has('source')) {
       errors.push({
         rule: 'config-resource-without-source',
         message: `${catalog.resourceName} is seeded by catalog "${key}" but does not declare \`source\`. ` +
@@ -707,7 +797,7 @@ function removedEnvironmentMarkers(doc) {
  * been resolved yet.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {{ channels: { bySpec: Map<string, Set<string>>, all: Set<string> }, generated: Map<string, string> }}
+ * @returns {{ channels: { bySpec: Map<string, Set<string>>, all: Set<string> }, generated: Map<string, string>, generatedDocs: Set<string> }}
  *   `generated`: each generated event's type, to the path of the document it is generated into
  */
 function eventIndex(docs) {
@@ -719,6 +809,7 @@ function eventIndex(docs) {
   } catch {
     // The set does not generate; that is reported where it fails.
   }
+  const generatedDocs = new Set(catalogs.map((catalog) => catalog.relativePath));
   for (const catalog of catalogs) {
     for (const [type, channel] of Object.entries(catalog.content.channels)) {
       // A reference to the channel another document generates, for an event
@@ -728,39 +819,7 @@ function eventIndex(docs) {
       channels.all.add(type);
     }
   }
-  return { channels, generated };
-}
-
-/**
- * Routes declared by more than one OpenAPI document, as the mock would serve
- * them: the method, and the path under the base of the document's localhost
- * server, or none. Each document after the first to declare one is listed
- * with the document that already did.
- *
- * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, { key: string, file: string }[]>} relativePath → its collisions
- */
-function routeOwners(docs) {
-  const operations = readOperations(docs);
-  if (!operations) return new Map();
-  const bases = new Map();
-  for (const doc of docs.filter((d) => d.type === 'openapi')) {
-    const local = (doc.content?.servers ?? []).find((server) => server?.url?.includes('localhost'));
-    let base = '';
-    try { base = local ? new URL(local.url).pathname.replace(/\/$/, '') : ''; } catch { /* no base */ }
-    bases.set(doc.relativePath, base);
-  }
-  const owner = new Map();
-  const collisions = new Map();
-  for (const operation of operations.all.filter((o) => o.kind === 'openapi')) {
-    const key = `${operation.method} ${bases.get(operation.file) ?? ''}${operation.path}`;
-    const first = owner.get(key);
-    if (!first) { owner.set(key, operation.file); continue; }
-    if (first === operation.file) continue;
-    if (!collisions.has(operation.file)) collisions.set(operation.file, []);
-    collisions.get(operation.file).push({ key, file: first });
-  }
-  return collisions;
+  return { channels, generated, generatedDocs };
 }
 
 /**
@@ -771,10 +830,12 @@ function routeOwners(docs) {
  *
  * @param {import('../types.js').Doc} doc - An AsyncAPI document
  * @param {Map<string, string>} generated - From eventIndex
+ * @param {Set<string>} [generatedDocs] - The documents the build generates, whose channels are none written by hand
  * @returns {object[]}
  */
-function channelsGenerated(doc, generated) {
+function channelsGenerated(doc, generated, generatedDocs = new Set()) {
   const errors = [];
+  if (generatedDocs.has(doc.relativePath)) return errors;
   for (const [type, channel] of Object.entries(doc.content?.channels ?? {})) {
     const into = generated?.get(type);
     // A reference to the generated channel describes nothing a second time.
@@ -880,9 +941,11 @@ function validateDoc(doc, context) {
   const warnings = [];
 
   errors.push(...missingDomain(doc));
+  errors.push(...badApiName(doc));
+  errors.push(...idNotUrl(doc));
   errors.push(...undefinedDomain(doc, context.definedDomains));
   errors.push(...brokenFragmentRefs(doc));
-  errors.push(...brokenExternalRefs(doc, context.byRelativePath));
+  errors.push(...brokenExternalRefs(doc, context.byRelativePath, context.byUrl));
   errors.push(...unresolvedRelationshipResources(doc, context.schemaIndex));
   errors.push(...undeclaredRelationships(doc));
   errors.push(...removedNullable(doc));
@@ -897,15 +960,6 @@ function validateDoc(doc, context) {
   switch (doc.type) {
     case 'openapi': {
       errors.push(...validateDerivedFields(doc));
-      // A request goes to one operation: a route another document already
-      // declares would be two contracts for it, and the mock refuses to start.
-      for (const { key, file } of context.routeOwners?.get(doc.relativePath) ?? []) {
-        errors.push({
-          rule: 'route-collision',
-          message: `${key} is also declared by ${file}; a request to it can reach only one. Serve one of them under a different path or server.`,
-          path: doc.path,
-        });
-      }
       // An id is how an operation is found within its document, so it's one
       // operation's only (OpenAPI: unique among all operations described).
       for (const operation of context.operations?.repeated ?? []) {
@@ -926,6 +980,7 @@ function validateDoc(doc, context) {
         (finding.severity === 'warning' ? warnings : errors).push(finding);
       }
       warnings.push(...sortDeclaredWithoutAllowlist(doc));
+      errors.push(...inlineExampleErrors(doc, context.byRelativePath, context.docsByUrl));
       if (doc.content?.['x-events'] !== undefined) {
         warnings.push({
           rule: 'x-events-ignored',
@@ -938,7 +993,7 @@ function validateDoc(doc, context) {
     }
 
     case 'asyncapi':
-      errors.push(...channelsGenerated(doc, context.generatedEvents));
+      errors.push(...channelsGenerated(doc, context.generatedEvents, context.generatedDocs));
       errors.push(...channelNameErrors(doc, context.domains));
       break;
 
@@ -962,6 +1017,8 @@ function validateDoc(doc, context) {
       warnings.push(...deprecatedCallBodies(doc));
       warnings.push(...pathCallsAcrossDomains(doc));
       warnings.push(...deprecatedResponseSchemas(doc));
+      // Needs no role vocabulary, so it's checked whether or not there is one.
+      errors.push(...evaluateErrors(doc, context.annotations.graphs));
       if (context.validRoles === null) {
         errors.push({
           rule: 'missing-role-vocabulary',

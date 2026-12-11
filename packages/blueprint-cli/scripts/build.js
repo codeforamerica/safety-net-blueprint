@@ -19,7 +19,8 @@
  *   blueprint-build --spec=./my-spec.yaml --overlay=./my-overlay.yaml --out=./build
  *
  * Flags:
- *   --spec       Path to base spec file or directory (required)
+ *   --spec       A spec file, a contract set's directory, or the blueprint.yaml of
+ *                a set that uses contract packages (required)
  *   --overlay    Path to overlay file or directory (optional; omit to copy base specs unchanged)
  *   --out        Output directory for built specs (required)
  */
@@ -51,6 +52,7 @@ const FLAGS = {
   spec: { type: 'string', multiple: true, default: [] },
   overlay: { type: 'string', multiple: true, default: [] },
   out: { type: 'string' },
+  // Refused: what's built is chosen by domain or capability.
   api: { type: 'string', multiple: true, default: [] },
   domain: { type: 'string', multiple: true, default: [] },
   capability: { type: 'string', multiple: true, default: [] },
@@ -67,18 +69,21 @@ function parseOptions() {
   if (flags.resolve) {
     console.warn('--resolve is no longer needed, and is ignored: blueprint-build always builds. It will be removed in a future minor version.');
   }
+  if (flags.api.length > 0) {
+    console.error('Error: --api is no longer taken. Choose with --domain or --capability.');
+    process.exit(1);
+  }
   // One contract set. A second --spec used to replace the first without a word.
   if (flags.spec.length > 1) {
     console.error('Error: --spec is given more than once; blueprint-build takes one contract set');
     process.exit(1);
   }
-  // --overlay is repeatable, applied in the order given: a package's own
-  // overlays, then a state's, without copying one into the other's folder.
+  // --overlay is repeatable, applied in the order given, after the overlays
+  // of the contract packages the set uses, which the build applies itself.
   return {
     spec: flags.spec[0] ?? null,
     overlays: flags.overlay,
     out: flags.out ?? null,
-    apis: flags.api,
     domains: flags.domain,
     capabilities: flags.capability,
     bundle: flags.bundle,
@@ -98,23 +103,24 @@ Usage:
   blueprint-build --spec=<path> --out=<dir> [<flags>]
 
 Flags:
-  --spec=<path>      The contracts: a spec file or directory (required)
+  --spec=<path>      The contracts: a spec file, a directory, or the
+                     blueprint.yaml of a set that uses contract packages,
+                     which brings those packages along (required)
   --overlay=<path>   Path to overlay file or directory (optional; repeatable,
                      applied in the order given)
   --out=<dir>        Where to write the build (required)
   --bundle           Replace every $ref, internal or external, with what it
                      points to, so each spec stands alone (a circular one stays)
-  --api=<name>       Keep only this API (its file name without -openapi.yaml),
-                     with what it needs to stand on its own. Repeatable, and
-                     adds to --domain and --capability.
-  --domain=<name>    Keep only this domain, likewise
+  --domain=<name>    Keep only this domain, with what it needs to stand on its
+                     own: its own API and any it declares within it.
+                     Repeatable, and adds to --capability.
   --capability=<name>  Keep only this capability (x-capability), likewise
   --verbose          Print a per-schema relationship-resolution summary
   -h, --help         Show this help message
 
-Overlays apply in the order given. Contracts from a package can need the
-package's own overlays — safety-net-contracts adds its roles that way — so
-pass the package's overlays first, then your own.
+Overlays apply in the order given. The overlays of the contract packages the
+set uses are part of those packages, and apply first, without being given:
+each package's after those of the packages it uses.
 
 With --bundle, every $ref is dereferenced inline, within a file as well as across files.
 This is the build, the same for every environment, as the Twelve-Factor App's
@@ -122,7 +128,7 @@ build, release, run puts it (https://12factor.net/build-release-run). A \${VAR}
 is left as written, and carried into what's generated from its document.
 Release the build for each environment with blueprint-release, without building
 again: it applies the environment's overlay and fills in the \${VAR}s.
-With --api, --domain or --capability, only what's chosen is written: the documents
+With --domain or --capability, only what's chosen is written: the documents
 declaring it, everything they $ref or extend, the parts of platform they use
 (events, timers, registries), and the scenarios whose every document is kept.
 A type whose resource is left out, such as a transcript's interview, is mapped
@@ -132,7 +138,7 @@ covers only what was chosen.
 Examples:
   blueprint-build --spec=./src --overlay=./overlays --out=./build
   blueprint-build --spec=eligibility-openapi.yaml --overlay=my-overlay.yaml --out=./build
-  blueprint-build --spec=<package>/src --overlay=<package>/src/overlays --overlay=./overlays --out=./build
+  blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
   blueprint-build --spec=./src --overlay=./overlays --bundle --out=./bundled
   blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
 `);
@@ -227,30 +233,36 @@ function discoverOverlayFiles(overlaysDir) {
 // Canonical URI rewriting
 // =============================================================================
 
-const BLUEPRINT_BASE_URI = 'https://blueprint.codeforamerica.org/base/';
+/** The framework's URL prefix, from blueprint-core's blueprint.yaml. */
+const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
 
 /**
- * Rewrite blueprint canonical URI refs in a spec to real relative paths for the output file.
+ * Rewrite each `$ref` to a contract file's URL, and each scenario source's
+ * `url` naming one, into a relative path to where that file is written, so
+ * the build can be read file by file.
  *
- * https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/RoleType becomes
- * a path relative from the spec's output location to {outDir}/base/schemas/enums.yaml.
+ * A file's URL is the one its package gives it (`Doc.url`): with the
+ * framework's `https://blueprint.codeforamerica.org/base/`,
+ * `.../base/schemas/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
+ * becomes `../../base/schemas/enums.yaml#/$defs/RoleType`. A URL naming no
+ * file in the build is left as it is.
  *
  * @param {object} spec - The spec object to rewrite
  * @param {string} specRelativePath - The relative output path of this spec file
+ * @param {Map<string, string>} files - Each file's URL → its relative output path
  */
-function rewriteBaseRefs(spec, specRelativePath) {
+function rewriteUrlRefs(spec, specRelativePath, files) {
   function walk(node) {
     if (node === null || typeof node !== 'object') return node;
     if (Array.isArray(node)) return node.map(walk);
     const result = {};
     for (const [key, value] of Object.entries(node)) {
-      if (key === '$ref' && typeof value === 'string' && value.startsWith(BLUEPRINT_BASE_URI)) {
-        const rest = value.slice(BLUEPRINT_BASE_URI.length);
-        const [filePart, fragment] = rest.split('#');
-        const targetRelPath = `base/${filePart}`.replace(/\\/g, '/');
-        const specDir = dirname(specRelativePath);
-        const rel = relative(specDir || '.', targetRelPath).replace(/\\/g, '/');
-        result[key] = fragment ? `${rel}#${fragment}` : rel;
+      // A $ref, or a scenario's source (sourceDescriptions[].url), naming a file.
+      const [url, fragment] = (key === '$ref' || key === 'url') && typeof value === 'string' ? value.split('#') : [];
+      const target = url && files.get(url);
+      if (target) {
+        const rel = relative(dirname(specRelativePath) || '.', target).replace(/\\/g, '/');
+        result[key] = fragment !== undefined ? `${rel}#${fragment}` : rel;
       } else {
         result[key] = typeof value === 'object' ? walk(value) : value;
       }
@@ -311,7 +323,8 @@ async function main() {
     process.exit(1);
   }
 
-  const specIsFile = statSync(specPath).isFile();
+  // A blueprint.yaml is a set that uses packages, not a single spec.
+  const specIsFile = statSync(specPath).isFile() && basename(specPath) !== 'blueprint.yaml';
 
   // Clean and recreate output directory (skip when resolving in place)
   if (resolve(specPath) !== resolve(outDir)) {
@@ -328,14 +341,30 @@ async function main() {
   // them but are not built — discover reports every file and leaving them
   // out is the caller's decision, not core's.
 
+  // discover brings along what the contracts point at: the framework, and,
+  // when --spec is the set's blueprint.yaml, the contract packages it uses.
+  // For a single file, that's the framework and the file.
   let docs;
   if (specIsFile) {
-    docs = [load({ path: specPath, relativePath: basename(specPath) })];
+    docs = discover(dirname(specPath))
+      .filter((file) => file.path === specPath || file.url?.startsWith(FRAMEWORK_URL))
+      .map(load);
   } else {
-    docs = discover(specPath)
-      .map(load)
-
+    docs = discover(specPath).map(load);
   }
+
+  // The set's settings, from its blueprint.yaml, which discover has checked.
+  // A folder is read as a set with none, so one whose blueprint.yaml makes
+  // some is refused rather than built without them.
+  const blueprintPath = specIsFile ? null : basename(specPath) === 'blueprint.yaml' ? specPath : join(specPath, 'blueprint.yaml');
+  const { $schema: _schema, sources: _sources, url: _url, ...setSettings } = blueprintPath && existsSync(blueprintPath)
+    ? yaml.load(readFileSync(blueprintPath, 'utf8')) ?? {}
+    : {};
+  if (blueprintPath !== specPath && Object.keys(setSettings).length > 0) {
+    console.error(`Error: ${blueprintPath} makes settings (${Object.keys(setSettings).join(', ')}), which apply only when the set is built from it. Build with --spec=${blueprintPath}.`);
+    process.exit(1);
+  }
+  const settings = blueprintPath === specPath ? setSettings : {};
 
   let allWarnings = [];
 
@@ -358,8 +387,8 @@ async function main() {
     let count = 0;
     for (const file of overlayFiles) {
       const doc = load({ path: file, relativePath: relative(overlayIsFile ? dirname(overlayInput) : overlayInput, file) });
-      // A file carrying only a `config:` block is an overlay too: skipping it
-      // dropped its settings without a word.
+      // A file carrying only a `config:` block is passed on too, so the build
+      // can say where its settings go now.
       if (Array.isArray(doc.content?.actions) || doc.content?.config) {
         authoredOverlays.push(doc.content);
         count++;
@@ -369,39 +398,37 @@ async function main() {
     console.log(`Overlay: ${overlayInput} (${count} document(s))`);
   }
 
-  // blueprint-core's base contracts. Shared schemas, components and the
-  // platform domain — infrastructure every set needs — declare no capability
-  // and always come along. Every other framework file declares the capability
-  // it belongs to, and comes along only when the set lists that capability in
-  // `x-capabilities` — so a set takes the framework's transcripts without
+  // The framework's files. Shared schemas, components and the platform domain
+  // — infrastructure every set needs — declare no capability and always stay.
+  // Every other framework file declares the capability it belongs to, and
+  // stays only when the set lists that capability in its blueprint.yaml's
+  // `capabilities` — so a set takes the framework's transcripts without
   // anything else the framework adds to communication.
-  if (!existsSync(baseContractsDir)) {
-    console.error(`Error: blueprint-core base-contracts directory not found: ${baseContractsDir}`);
+  const isFramework = (doc) => doc.url?.startsWith(FRAMEWORK_URL);
+  const frameworkDocs = docs.filter(isFramework);
+  if (frameworkDocs.length === 0) {
+    console.error(`Error: none of blueprint-core's framework contracts were found (looked in ${baseContractsDir}).`);
     console.error('This usually means blueprint-core was installed from an incomplete tarball. Re-install @codeforamerica/blueprint-core.');
     process.exit(1);
   }
-
-  const allBaseDocs = discover(baseContractsDir)
-    .map((file) => load({ ...file, relativePath: `base/${file.relativePath}` }));
-  const available = [...new Set(allBaseDocs.map((doc) => doc.capability).filter(Boolean))].sort();
-  const wanted = authoredOverlays.map((overlay) => overlay.config?.['x-capabilities']).find(Array.isArray) ?? [];
+  const available = [...new Set(frameworkDocs.map((doc) => doc.capability).filter(Boolean))].sort();
+  const wanted = settings.capabilities ?? [];
   const unknown = wanted.filter((name) => !available.includes(name));
   if (unknown.length > 0) {
-    console.error(`Error: x-capabilities names ${unknown.map((n) => `"${n}"`).join(', ')}, which the framework does not provide. Available: ${available.join(', ') || 'none'}.`);
+    console.error(`Error: capabilities in ${blueprintPath} names ${unknown.map((n) => `"${n}"`).join(', ')}, which the framework does not provide. Available: ${available.join(', ') || 'none'}.`);
     process.exit(1);
   }
 
-  const baseDocs = allBaseDocs.filter((doc) => !doc.capability || wanted.includes(doc.capability));
-  docs.push(...baseDocs);
-  console.log(`Base contracts: ${baseContractsDir} (${baseDocs.length} file(s)${wanted.length ? `; capabilities: ${wanted.join(', ')}` : ''})`);
+  docs = docs.filter((doc) => !isFramework(doc) || !doc.capability || wanted.includes(doc.capability));
+  console.log(`Framework: ${docs.filter(isFramework).length} file(s)${wanted.length ? `; capabilities: ${wanted.join(', ')}` : ''}`);
 
   // Generated documents — the rules API, the events AsyncAPI and the endpoints
   // rulesets, state machines and compositions imply — come from the build, which
   // builds them after the state's overlays so they describe the contracts as
   // overlaid (#500).
   const built = coreBuild(docs, {
+    settings,
     overlays: authoredOverlays,
-    apis: options.apis,
     domains: options.domains,
     capabilities: options.capabilities,
   });
@@ -458,13 +485,21 @@ async function main() {
     }
   }
 
-  // Rewrite canonical blueprint URIs to real relative paths before writing
+  // Rewrite $refs to contract files' URLs into relative paths before writing,
+  // so nothing that reads the build needs to know where a URL's file is.
+  const files = new Map(built.docs.filter((doc) => doc.url).map((doc) => [doc.url, doc.relativePath]));
   for (const [relativePath, spec] of currentResults) {
-    currentResults.set(relativePath, rewriteBaseRefs(spec, relativePath));
+    currentResults.set(relativePath, rewriteUrlRefs(spec, relativePath, files));
   }
 
-  // Write built specs
+  // Write built specs, and the manifest that marks the folder as built and
+  // gives its files back their URLs.
   writeBuiltSpecs(currentResults, outDir);
+  mkdirSync(join(outDir, '.blueprint'), { recursive: true });
+  writeFileSync(
+    join(outDir, '.blueprint/manifest.yaml'),
+    `# Written by blueprint-build. Don't edit.\n${yaml.dump(built.manifest, { lineWidth: -1 })}`,
+  );
 
   // Bundle: dereference all external $refs to produce self-contained specs
   // Done after overlays so that $ref targets reflect overlay changes
@@ -472,7 +507,7 @@ async function main() {
     console.log('\nBundling: inlining external $refs...');
     for (const [relativePath, spec] of currentResults) {
       const filePath = join(outDir, relativePath);
-      const dereferenced = await bundleSpec(filePath, { setDir: outDir });
+      const dereferenced = await bundleSpec(filePath);
       const output = yaml.dump(dereferenced, {
         lineWidth: -1,
         noRefs: true,
@@ -482,27 +517,9 @@ async function main() {
       writeFileSync(filePath, output);
       console.log(`  ✓ ${relativePath}`);
     }
-
-    // Remove base/ component files — these were added solely as $ref targets
-    // and are now inlined into every spec that referenced them.
-    for (const [relativePath] of currentResults) {
-      if (relativePath.startsWith('base/') || relativePath.startsWith('base\\')) {
-        const filePath = join(outDir, relativePath);
-        if (existsSync(filePath)) {
-          rmSync(filePath, { recursive: true });
-        }
-      }
-    }
-    // Remove empty directories left behind after file cleanup (walk bottom-up).
-    const removeEmptyDirs = (dir) => {
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        if (entry.isDirectory()) removeEmptyDirs(join(dir, entry.name));
-      }
-      if (readdirSync(dir).length === 0 && dir !== outDir) {
-        rmSync(dir, { recursive: true });
-      }
-    };
-    removeEmptyDirs(outDir);
+    // Every file stays, as in an unbundled build. One that was only a $ref
+    // target is no longer needed, but the framework's and packages' folders
+    // also hold APIs of their own, such as the platform's events API.
   }
 
   // Display warnings if any
@@ -530,7 +547,7 @@ async function main() {
 // at write time. Everything else moved to blueprint-core and is tested there.
 export {
   discoverOverlayFiles,
-  rewriteBaseRefs,
+  rewriteUrlRefs,
   main,
 };
 

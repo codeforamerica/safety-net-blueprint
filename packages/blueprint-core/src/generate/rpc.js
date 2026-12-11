@@ -246,7 +246,6 @@ export function generateOverlay(stateMachine, endpointInfo) {
   const actions = [
     {
       target: '$.paths',
-      file: apiSpecRef,
       description: `Add state machine transition endpoints for ${stateMachine.domain}`,
       update: pathsUpdate
     }
@@ -255,7 +254,6 @@ export function generateOverlay(stateMachine, endpointInfo) {
   if (Object.keys(hoistedSchemas).length > 0) {
     actions.push({
       target: '$.components.schemas',
-      file: apiSpecRef,
       description: `Hoist state-machine action $defs into components.schemas for ${stateMachine.domain}`,
       update: hoistedSchemas
     });
@@ -268,6 +266,7 @@ export function generateOverlay(stateMachine, endpointInfo) {
       version: '1.0.0',
       description: `Auto-generated RPC endpoints from ${stateMachine.domain}-state-machine.yaml`
     },
+    extends: apiSpecRef,
     actions
   };
 }

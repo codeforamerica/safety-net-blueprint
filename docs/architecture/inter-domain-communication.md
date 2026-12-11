@@ -62,8 +62,8 @@ All blueprint events use the [CloudEvents 1.0](https://cloudevents.io/) envelope
 | Attribute | Description |
 |-----------|-------------|
 | `id` | Unique event identifier |
-| `type` | Event type — `{domain}.{resource}.{event}`, with the state's namespace in front when it sets `x-event-type-prefix` |
-| `source` | Domain that produced the event — `/intake`, `/workflow`, etc. |
+| `type` | Event type — `{domain}.{resource}.{event}`, the same in every deployment |
+| `source` | Where the event happened — the set's `events.source` followed by the domain that produced it (`https://dss.ca.gov/intake`), or the domain alone (`/intake`) when the set gives none |
 | `subject` | Entity ID the event pertains to |
 | `time` | When the event occurred |
 | `data` | Event payload (domain-specific) |
@@ -72,8 +72,6 @@ All blueprint events use the [CloudEvents 1.0](https://cloudevents.io/) envelope
 | `partitionkey` *(optional)* | [CloudEvents Partitioning extension](https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/partitioning.md). Groups events that must be handled in order — see [Event ordering](#event-ordering). |
 | `authtype` *(optional)* | CloudEvents Auth Context extension. Principal type of the actor who triggered the event. Required when `authid` is present. Values: `user`, `service_account`, `api_key`, `system`, `unauthenticated`, `unknown`. Required for FTI-governed events per IRS Pub. 1075. |
 | `authid` *(optional)* | CloudEvents Auth Context extension. Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. |
-
-State partners may overlay the `type` prefix to match their own namespace.
 
 ### Event contracts
 
@@ -287,7 +285,6 @@ States are responsible for:
 
 ## Further Reading
 
-- [ADR: Inter-Domain Communication](../decisions/inter-domain-communication.md)
 - [CloudEvents Specification](https://cloudevents.io/)
 - [CloudEvents Extension Attributes](https://github.com/cloudevents/spec/blob/main/cloudevents/documented-extensions.md) — including `traceparent`
 - [W3C Trace Context](https://www.w3.org/TR/trace-context/)

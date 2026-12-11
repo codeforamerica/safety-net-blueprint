@@ -29,8 +29,9 @@
  */
 
 import { discover, load, validate, generate } from '@codeforamerica/blueprint-core';
-import { writeFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import yaml from 'js-yaml';
 import { parseFlags } from './lib/flags.js';
 
 function parseArgs(argv) {
@@ -133,7 +134,15 @@ async function main() {
   // timestamp meant every regenerate produced a diff in two tracked files with
   // no contract change behind it, and ruled out ever checking freshness by
   // rebuilding and diffing.
-  const artifact = generate(docs, 'artifact', { domains: options.domains });
+  // The build's manifest goes in as it is, so the artifact says what the build
+  // does: its packages' URLs, and how it names events.
+  const built = dirs.filter((dir) => existsSync(join(dir, '.blueprint/manifest.yaml')));
+  if (built.length > 1) {
+    console.error(`\n${built.join(' and ')} are each a build. Bundle one build at a time.`);
+    process.exit(1);
+  }
+  const manifest = built.length ? yaml.load(readFileSync(join(built[0], '.blueprint/manifest.yaml'), 'utf8')) : undefined;
+  const artifact = generate(docs, 'artifact', { domains: options.domains, manifest });
 
   if (options.domains.length > 0) {
     const kept = new Set(artifact.docs.map((doc) => doc.domain ?? '(shared)'));

@@ -107,7 +107,7 @@ export async function checkProposedPatch(suggestion, operations = operationsOf([
   for (const step of preview.steps.filter((s) => s.kind !== 'remove')) {
     const schema = step.operation.requestSchema;
     if (!schema) continue;
-    for (const problem of missingReferences(step.body, schema, step.operation.follow, store, { instance })) {
+    for (const problem of missingReferences(step.body, schema, step.operation.follow, store, { domain: step.operation.domain, instance })) {
       missing.push({ field: field(changeAt(step)), message: problem.message });
     }
   }

@@ -12,7 +12,8 @@ import { createMockServer } from '../../src/server.js';
 import { contractsArtifact } from '@codeforamerica/blueprint-harness/paths.js';
 
 const contracts = JSON.parse(readFileSync(contractsArtifact, 'utf8'));
-const ADAPTER = 'communication-transcription-sessions-adapter';
+// The transcription session adapter's operations.
+const ADAPTER = ['startStream', 'pauseStream', 'stopStream', 'requestCredentials'];
 const heard = [];
 
 /** An implementation that says which it is, and reports connected for the session. */
@@ -42,8 +43,8 @@ before(async () => {
     mock = await createMockServer({
       contracts,
       routing: [
-        { api: ADAPTER, match: { provider: 'whisper' }, handler: implementation('whisper') },
-        { api: ADAPTER, match: { provider: 'aws-transcribe' }, handler: implementation('aws-transcribe') },
+        { operation: ADAPTER, match: { provider: 'whisper' }, handler: implementation('whisper') },
+        { operation: ADAPTER, match: { provider: 'aws-transcribe' }, handler: implementation('aws-transcribe') },
       ],
     });
   } finally { console.log = log; console.warn = warn; }
@@ -86,7 +87,7 @@ test('the session records who started it, and follows only the events that calle
   try {
     quiet = await createMockServer({
       contracts,
-      routing: [{ api: ADAPTER, handler: {
+      routing: [{ operation: ADAPTER, handler: {
         async startStream(request) { const stream = await request.json(); return Response.json({ metadata: stream.metadata ?? {} }, { status: 202 }); },
       } }],
     });
@@ -123,7 +124,7 @@ test('a module that implements none of what it is routed for stops the mock from
   const { log, warn } = console;
   console.log = () => {}; console.warn = () => {};
   try {
-    await assert.rejects(createMockServer({ contracts, routing: [{ api: ADAPTER, match: { provider: 'whisper' }, handler: { startStreem() {} } }] }),
+    await assert.rejects(createMockServer({ contracts, routing: [{ operation: ADAPTER, match: { provider: 'whisper' }, handler: { startStreem() {} } }] }),
       /module exports a handler for none of the operations it's routed for/);
   } finally { console.log = log; console.warn = warn; }
 });

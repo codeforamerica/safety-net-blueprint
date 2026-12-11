@@ -25,7 +25,8 @@ function writeEndpoints(apiDocs) {
   for (const doc of apiDocs) {
     const domain = doc.domain ?? doc.content?.info?.['x-domain'];
     if (!domain) continue;
-    const page = doc.api;
+    // The API reference has a page per domain, with all of its APIs.
+    const page = domain;
     const paths = doc.content?.paths ?? {};
     for (const resource of doc.model()?.resources ?? []) {
       if (!resource.name) continue;
@@ -88,11 +89,9 @@ export function callTargets(apiDocs) {
   const byId = new Map();
   const all = [];
   for (const doc of apiDocs) {
-    const servers = doc.content?.servers ?? [];
-    const local = servers.find((server) => /localhost|127\.0\.0\.1/.test(server.url)) ?? servers[0];
-    let base = '';
-    try { base = new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { /* no base path */ }
-    const page = doc.api;
+    const base = doc.model().servers[0]?.base ?? '';
+    // The API reference has a page per domain, with all of its APIs.
+    const page = doc.domain ?? doc.content?.info?.['x-domain'];
     const writes = new Map([...writeEndpoints([doc]).values()].map((endpoint) => [`${endpoint.method} ${endpoint.path}`, endpoint.type]));
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
       for (const method of ['get', 'post', 'put', 'patch', 'delete']) {

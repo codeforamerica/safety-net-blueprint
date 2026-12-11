@@ -1,0 +1,17 @@
+$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+
+# The harness's contract set: its contracts, and the settings it's built with.
+# Nobody refers to its files from outside, so it gives them no URL.
+sources: [contracts]
+
+# The framework's optional capabilities it exercises.
+capabilities: [transcripts, suggestions]
+
+# Every relationship without a style of its own adds the related record.
+relationships:
+  style: expand
+
+# No events.source. A state's names the URL its events are from, so a
+# subscriber on a bus several share can tell its events from others'; the
+# harness names no real state, so its events' source is their context alone
+# (/intake).

@@ -106,7 +106,8 @@ rpc_endpoints:
 #     inputs:
 #       <input>: <value expression>
 #     bind: $<name>
-#     Evaluates a ruleset the domain's *-rules.yaml declares, and binds its result.
+#     Evaluates a ruleset the machine's own domain's *-rules.yaml files declare, and binds
+#     its result. Name only your own domain's rulesets: validation refuses another domain's.
 #
 #   if: <CEL condition>
 #     then: [<steps>]

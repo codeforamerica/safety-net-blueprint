@@ -24,7 +24,7 @@ import { extractExpandFields, applyExpand, propertiesOf } from './handlers/expan
 import { operationsOf } from './operation-calls.js';
 import { fitToSchema } from './payload-fit.js';
 import { resolverFor } from './schema-refs.js';
-import { startSlaClocks, earliestDeadline } from './sla-engine.js';
+import { startSlaClocks, earliestDeadline, slaTypesOfDomain } from './sla-engine.js';
 import { causedBy, asSystem, areSystemRoles } from './auth-context.js';
 
 /**
@@ -193,7 +193,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
   function checkRecord(resolved, stored) {
     const { schema, follow } = schemaOf(resolved);
     if (!schema) return;
-    const record = applyExpand(stored, extractExpandFields(schema, follow, instance.resources), store.findById);
+    const record = applyExpand(stored, extractExpandFields(schema, follow, instance.resources, resolved.api.storedIn), store.findById);
     const source = { relativePath: resolved.api.doc.relativePath, ref: `#/components/schemas/${resolved.resource.name}` };
     const { valid, errors } = instance.schemas.validate(record, schema, `step-call-${resolved.api.domain}-${resolved.resource.name}`, source);
     if (!valid) {
@@ -306,7 +306,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
     const headers = { 'content-type': call.requestBody?.contentType ?? 'application/json' };
     for (const p of given.filter((p) => p.in === 'header')) headers[p.name] = String(p.value);
     // A stored call leaves out the Idempotency-Key its operation requires; the
-    // one making the call supplies it (base/schemas/operations.yaml).
+    // one making the call supplies it (the framework's schemas/operations.yaml).
     const wantsKey = operation.parameters.some((p) => p.in === 'header' && p.name.toLowerCase() === 'idempotency-key');
     if (wantsKey && idempotencyKey && !Object.keys(headers).some((h) => h.toLowerCase() === 'idempotency-key')) {
       headers['Idempotency-Key'] = String(idempotencyKey);
@@ -421,7 +421,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
   const serve = (fetch) => { fetchHere = fetch; };
 
   /** A domain's SLA types, for running one of its actions. */
-  const slaTypesFor = (domain) => slaTypes.filter((s) => s.domain === domain).flatMap((s) => s.slaTypes ?? []);
+  const slaTypesFor = (domain) => slaTypesOfDomain(slaTypes, domain);
 
   return { resolve, apply, perform, schemasFor, settleCreated, startClocksAt, serve, slaTypesFor };
 }

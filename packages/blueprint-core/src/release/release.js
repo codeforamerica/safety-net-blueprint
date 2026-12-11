@@ -7,7 +7,7 @@
  *
  *   applyOverlays         the environment's overlay, as Kustomize applies an
  *                         environment's overlay to a base. It changes only how
- *                         callers sign in (base/components/security-schemes.yaml):
+ *                         callers sign in (the framework's components/security-schemes.yaml):
  *                         anything else it touches is refused, since what the
  *                         build generated from a document wouldn't follow it,
  *                         and so is an action that doesn't apply, such as one
@@ -25,7 +25,7 @@
 
 import { applyOverlays } from '../build/overlays.js';
 import { parseEnvFile, substituteVariables } from './variables.js';
-import { requireSignIn, SHARED_PATH } from './security.js';
+import { requireSignIn, sharedDoc, SHARED_URI } from './security.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs - A build: what build wrote
@@ -39,12 +39,9 @@ import { requireSignIn, SHARED_PATH } from './security.js';
  *   action of it doesn't apply, or a `${VAR}` has no value
  */
 export function release(docs, { overlays = [], envFile = '', env = {} } = {}) {
+  // An action that doesn't apply would leave the build's sign-in in place;
+  // applyOverlays stops on one, naming it.
   const overlaid = applyOverlays(docs, overlays);
-  // An action that doesn't apply leaves the build's sign-in in place, which
-  // is never what an environment's overlay means.
-  if (overlaid.warnings.length) {
-    throw new Error(`The environment's overlay didn't apply: ${overlaid.warnings.join('; ')}. Fix its target or file.`);
-  }
   refuseBeyondSignIn(docs, overlaid.docs);
   const filled = substituteVariables(overlaid.docs, parseEnvFile(envFile, env));
   // Written, the placeholder would reach what runs the release.
@@ -54,7 +51,7 @@ export function release(docs, { overlays = [], envFile = '', env = {} } = {}) {
   const required = requireSignIn(filled.docs);
   return {
     docs: required.docs,
-    warnings: required.warnings,
+    warnings: [...overlaid.warnings, ...required.warnings],
     applied: [...overlaid.applied, ...filled.applied, ...required.applied],
   };
 }
@@ -62,14 +59,15 @@ export function release(docs, { overlays = [], envFile = '', env = {} } = {}) {
 /** Refuse an environment overlay that changed a document other than the sign-in schemes. */
 function refuseBeyondSignIn(before, after) {
   const was = new Map(before.map((doc) => [doc.relativePath, doc]));
+  const sharedPath = sharedDoc(before)?.relativePath;
   const changed = after
-    .filter((doc) => doc.relativePath !== SHARED_PATH)
+    .filter((doc) => doc.relativePath !== sharedPath)
     .filter((doc) => was.get(doc.relativePath) !== doc
       && JSON.stringify(was.get(doc.relativePath)?.content) !== JSON.stringify(doc.content))
     .map((doc) => doc.relativePath);
   if (changed.length) {
     throw new Error(
-      `An environment's overlay changes only how callers sign in (${SHARED_PATH}), but this one changes ${changed.join(', ')}. ` +
+      `An environment's overlay changes only how callers sign in (${sharedPath ?? SHARED_URI}), but this one changes ${changed.join(', ')}. ` +
       'Put that change in a build overlay, or a value that differs by environment in a ${VAR} the environment fills in.'
     );
   }

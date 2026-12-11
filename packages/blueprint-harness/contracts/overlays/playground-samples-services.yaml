@@ -1,0 +1,18 @@
+overlay: 1.0.0
+info:
+  title: Playground sample data, a transcription service
+  version: 1.0.0
+
+# Sample data the playground shows: a transcription service the page can't
+# reach, so a reader sees what staff see when a service can't be reached.
+# playground-samples-profiles.yaml adds a profile that uses it. The harness has
+# a transcription-services registry of its own, so this names the framework's.
+
+extends: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-registry-transcription-services.yaml
+
+actions:
+  - target: "$.entries"
+    description: A service the page can't reach, to show what staff see when a service can't be reached
+    update:
+      unreachable:
+        description: An unreachable transcription service.

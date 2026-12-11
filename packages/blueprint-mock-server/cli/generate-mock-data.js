@@ -8,10 +8,10 @@
  *
  * Usage:
  *   npm run mock:seed
- *   node packages/blueprint-mock-server/scripts/generate-mock-data.js [--spec=<dir>] [--out=<dir>]
+ *   node packages/blueprint-mock-server/cli/generate-mock-data.js [--spec=<dir>] [--out=<dir>]
  *
  * Flags:
- *   --spec=<dir>   Directory containing OpenAPI specs (default: packages/contracts/)
+ *   --spec=<dir>   The contracts, usually a release, as blueprint-release writes it
  *   --out=<dir>    Output directory for seed files (default: packages/mock-server/mock-data/)
  *   --count=<n>    Records per resource (default: 2)
  *   -h, --help     Show this help message
@@ -309,10 +309,10 @@ Seed Data Generator
 Generates realistic mock seed data for all blueprint APIs.
 
 Usage:
-  node scripts/generate-mock-data.js [--spec=<dir>] [--out=<dir>] [--count=<n>]
+  node cli/generate-mock-data.js [--spec=<dir>] [--out=<dir>] [--count=<n>]
 
 Flags:
-  --spec=<dir>   Directory containing OpenAPI specs (default: packages/contracts/)
+  --spec=<dir>   The contracts, usually a release, as blueprint-release writes it
   --out=<dir>    Output directory for seed files (default: packages/mock-server/mock-data/)
   --count=<n>    Records per resource (default: 2)
   -h, --help     Show this help message

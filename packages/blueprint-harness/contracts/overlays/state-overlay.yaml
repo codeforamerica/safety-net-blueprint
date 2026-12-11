@@ -3,21 +3,7 @@ info:
   title: Example state customization overlay
   version: 1.0.0
 
-# Project-level configuration settings applied across all built specs.
-# These override blueprint defaults for a specific state deployment.
-config:
-  x-casing: snake_case
-  x-pagination:
-    style: cursor
-  x-search:
-    style: filtered
-  x-relationship:
-    style: expand
-  # No x-event-type-prefix. A state's prefix names the organization that
-  # defines its events, as CloudEvents prefixes a type with a reverse-DNS
-  # name, so it's the same in every deployment and set here, at build; an
-  # event's source says which deployment sent it. The harness names no real
-  # state, so its event types have no prefix.
+# The harness's settings are in its blueprint.yaml.
 
 # JSONPath-targeted actions that add or modify fields in specific specs.
 actions:

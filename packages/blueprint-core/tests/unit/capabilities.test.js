@@ -70,7 +70,7 @@ describe('a set referring to a capability it has not listed', () => {
   test('a scenario calling its operation is told which capability that is', () => {
     const [error] = errorsOf([api, scenario('createTranscript')], 'unknown-operation');
     assert.match(error.message, /calls createTranscript, which no API in the set declares\./);
-    assert.match(error.message, /"createTranscript" is declared by the framework's "transcripts" capability, which the set does not list in x-capabilities\./);
+    assert.match(error.message, /"createTranscript" is declared by the framework's "transcripts" capability, which the set does not list in its blueprint\.yaml's capabilities\./);
   });
 
   test('an operation the state machine adds is found too', () => {
@@ -127,7 +127,7 @@ describe('a set referring to a capability it has not listed', () => {
   test('a state machine calling its operation is told which capability that is', () => {
     const [error] = errorsOf([...shared, demoApi, proposing({ operationId: 'createSuggestion', requestBody: { payload: suggestion } })], 'unknown-operation');
     assert.ok(error, 'a call to an operation the set does not have is refused');
-    assert.match(error.message, /"createSuggestion" is declared by the framework's "suggestions" capability, which the set does not list in x-capabilities\./);
+    assert.match(error.message, /"createSuggestion" is declared by the framework's "suggestions" capability, which the set does not list in its blueprint\.yaml's capabilities\./);
   });
 
   test('a state machine calling its path is told too', () => {
@@ -147,7 +147,7 @@ describe('a set referring to a capability it has not listed', () => {
     const listed = framework.filter((doc) => !doc.capability || doc.capability === 'transcripts')
       .map((doc) => toDoc({ ...doc, relativePath: `base/${doc.relativePath}` }));
     const errors = validate([...listed, api, scenario('createWidget')]).results.flatMap((r) => r.errors);
-    assert.ok(errors.every((e) => !/x-capabilities/.test(e.message)), errors.map((e) => e.message).join('\n'));
+    assert.ok(errors.every((e) => !/blueprint\.yaml's capabilities/.test(e.message)), errors.map((e) => e.message).join('\n'));
   });
 });
 

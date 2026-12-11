@@ -13,16 +13,18 @@ import { detectType } from '../../src/contract-types.js';
  * @param {object} content - Parsed document content
  * @param {object} [options]
  * @param {string} [options.relativePath] - Position in the contract set
+ * @param {string|null} [options.url] - The URL its package gives it
  * @param {string} [options.type] - Overrides content-based detection
  * @param {object} [options.model] - Overrides the derived model
  * @returns {import('../../types.js').Doc}
  */
-export function doc(content, { relativePath = 'domains/test/test.yaml', type, model } = {}) {
+export function doc(content, { relativePath = 'domains/test/test.yaml', url = null, type, model } = {}) {
   const resolvedType = type ?? detectType(relativePath.split('/').pop(), content);
 
   return {
     path: `/contracts/${relativePath}`,
     relativePath,
+    url,
     type: resolvedType,
     content,
     refs() { return new Map(); },

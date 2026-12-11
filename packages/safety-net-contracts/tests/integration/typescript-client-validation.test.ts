@@ -76,7 +76,6 @@ let escalateTask: any, deEscalateTask: any;
 let awaitClientTask: any, awaitVerificationTask: any, resumeTask: any, autoResumeTask: any;
 let autoCancelTask: any, submitForReviewTask: any, approveTask: any, returnToWorkerTask: any;
 let assignTask: any, setPriorityTask: any, slaEscalateTask: any;
-let listMetrics: any, getMetric: any;
 
 // Case management SDK functions (initialized in before())
 let listCases: any, createCase: any, getCase: any, updateCase: any;
@@ -96,6 +95,7 @@ let listDeterminations: any, listDecisions: any, getDetermination: any, getDecis
 
 // Platform SDK functions (initialized in before())
 let listRegistryEntries: any, getRegistryEntry: any, listEvents: any, getEvent: any, publishEvent: any;
+let listMetrics: any, getMetric: any;
 
 // Data exchange SDK functions (initialized in before())
 let listServices: any, getService: any, createServiceCall: any, listServiceCalls: any, getServiceCall: any;
@@ -115,8 +115,8 @@ before(async () => {
   // Dynamic imports — path is determined at runtime from --clients= arg
   const intakeSdk           = await import(`${clientsDir}/intake/sdk.gen.js`);
   const intakeClientMod     = await import(`${clientsDir}/intake/client/index.js`);
-  const usersSdk            = await import(`${clientsDir}/users/sdk.gen.js`);
-  const usersClientMod      = await import(`${clientsDir}/users/client/index.js`);
+  const usersSdk            = await import(`${clientsDir}/identity-access/sdk.gen.js`);
+  const usersClientMod      = await import(`${clientsDir}/identity-access/client/index.js`);
   const workflowSdk         = await import(`${clientsDir}/workflow/sdk.gen.js`);
   const workflowClientMod   = await import(`${clientsDir}/workflow/client/index.js`);
   const caseMgmtSdk         = await import(`${clientsDir}/case-management/sdk.gen.js`);
@@ -129,10 +129,9 @@ before(async () => {
   const docMgmtClientMod    = await import(`${clientsDir}/document-management/client/index.js`);
   const eligibilitySdk      = await import(`${clientsDir}/eligibility/sdk.gen.js`);
   const eligibilityClientMod = await import(`${clientsDir}/eligibility/client/index.js`);
-  // Events and registries are the framework's platform domain, each its own
-  // contract and so its own client, served under the same /platform prefix.
-  const platformEventsSdk   = await import(`${clientsDir}/platform-events/sdk.gen.js`);
-  const platformRegistriesSdk = await import(`${clientsDir}/platform-registries/sdk.gen.js`);
+  // Events, registries and metrics are the framework's platform domain, one
+  // client for the domain.
+  const platformSdk         = await import(`${clientsDir}/platform/sdk.gen.js`);
   const platformClientMod   = await import(`${clientsDir}/platform/client/index.js`);
   const dataExchangeSdk     = await import(`${clientsDir}/data-exchange/sdk.gen.js`);
   const dataExchangeClientMod = await import(`${clientsDir}/data-exchange/client/index.js`);
@@ -197,7 +196,6 @@ before(async () => {
     awaitClientTask, awaitVerificationTask, resumeTask, autoResumeTask,
     autoCancelTask, submitForReviewTask, approveTask, returnToWorkerTask,
     assignTask, setPriorityTask, slaEscalateTask,
-    listMetrics, getMetric,
   } = workflowSdk);
 
   // Destructure remaining SDKs
@@ -206,8 +204,7 @@ before(async () => {
   ({ listAppointments, createAppointment, getAppointment, updateAppointment } = schedulingSdk);
   ({ listDocuments, listDocumentTypes, createDocumentType, getDocumentType, deleteDocumentType } = docMgmtSdk);
   ({ listDeterminations, listDecisions, getDetermination, getDecision } = eligibilitySdk);
-  ({ listEvents, getEvent, publishEvent } = platformEventsSdk);
-  ({ listRegistryEntries, getRegistryEntry } = platformRegistriesSdk);
+  ({ listEvents, getEvent, publishEvent, listRegistryEntries, getRegistryEntry, listMetrics, getMetric } = platformSdk);
   ({ listServices, getService, createServiceCall, listServiceCalls, getServiceCall } = dataExchangeSdk);
 });
 
@@ -581,7 +578,7 @@ describe('Zod sweep — platform', () => {
   before(async () => { await fetch(`${BASE_URL}/mock/reset`, { method: 'POST' }); });
 
   it('listRegistryEntries — response validates against schema and returns the declared policies', async () => {
-    const res = await listRegistryEntries({ client: platformClient, path: { type: 'policies' } });
+    const res = await listRegistryEntries({ client: platformClient, path: { domain: 'platform', type: 'policies' } });
     assert.equal(res.status, 200);
     const items = (res.data as { items: { id: string }[] }).items;
     assert.ok(Array.isArray(items));
@@ -1719,20 +1716,20 @@ describe('Zod sweep — workflow RPC: system transitions', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Workflow: metrics
+// Platform: metrics
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('Zod sweep — workflow metrics', () => {
+describe('Zod sweep — platform metrics', () => {
   before(async () => { await fetch(`${BASE_URL}/mock/reset`, { method: 'POST' }); });
 
   it('listMetrics — response validates against schema', async () => {
-    const res = await listMetrics({ client: workflowClient });
+    const res = await listMetrics({ client: platformClient });
     assert.equal(res.status, 200);
     assert.ok(Array.isArray((res.data as { items: unknown[] }).items));
   });
 
   it('getMetric — response validates against schema', async () => {
-    const res = await getMetric({ client: workflowClient, path: { metricId: SEED_METRIC_ID } });
+    const res = await getMetric({ client: platformClient, path: { domain: 'workflow', metricId: SEED_METRIC_ID } });
     assert.equal(res.status, 200);
     assert.equal((res.data as { id: string }).id, SEED_METRIC_ID);
   });
@@ -1750,7 +1747,7 @@ describe('Zod sweep — platform (extended)', () => {
   });
 
   it('getRegistryEntry — response validates against schema', async () => {
-    const res = await getRegistryEntry({ client: platformClient, path: { type: 'policies', entryId: SEED_POLICY_ID } });
+    const res = await getRegistryEntry({ client: platformClient, path: { domain: 'platform', type: 'policies', entryId: SEED_POLICY_ID } });
     assert.equal(res.status, 200);
     assert.equal((res.data as { id: string }).id, SEED_POLICY_ID);
   });

@@ -200,7 +200,7 @@ describe('routing the events a machine receives', () => {
   });
 
   test('routed, the event goes to the service as a CloudEvent, and eligibility doesn\'t react here', async () => {
-    const mock = await boot({ seed: true, routing: [{ operation: '$apis.eligibility.receiveIntakeApplicationSubmitted', to: `${target}/inbox` }] });
+    const mock = await boot({ seed: true, routing: [{ operation: 'eligibilityReceivesIntakeApplicationSubmitted', to: `${target}/inbox` }] });
     const before = await determinations(mock);
 
     assert.equal((await submit(mock)).status, 200);
@@ -228,7 +228,7 @@ describe('routing every domain', () => {
 
   test('everything goes there but what its except keeps, and a request the mock has no route for goes too', async () => {
     const seen = [];
-    const mock = await boot({ routing: [{ domain: '*', handler: answering('server', seen), except: [{ api: 'eligibility' }] }] });
+    const mock = await boot({ routing: [{ domain: '*', handler: answering('server', seen), except: [{ domain: 'eligibility' }] }] });
 
     const routed = await mock.fetch(new Request('http://mock.test/intake/applications'));
     assert.equal(await routed.text(), 'server');
@@ -253,10 +253,10 @@ describe('routing every domain', () => {
     mock.stopFollowing();
   });
 
-  test('its except names an API or operation the contracts declare', async () => {
+  test('its except names a domain, API or operation the contracts declare', async () => {
     await assert.rejects(
-      boot({ routing: [{ domain: '*', to: 'https://server.test', except: [{ api: 'no-such-api' }] }] }),
-      /The routing entry for every domain excepts API "no-such-api", which the contracts don't declare/,
+      boot({ routing: [{ domain: '*', to: 'https://server.test', except: [{ domain: 'no-such-domain' }] }] }),
+      /The routing entry for every domain excepts domain "no-such-domain", which declares no APIs/,
     );
   });
 });
@@ -270,7 +270,8 @@ describe('the mock\'s own routes', () => {
   });
 
   test('cannot be declared by a contract, which is what passing the mock\'s own spec would do', async () => {
-    const own = discover(resolve(packageRoot, 'contracts')).map(load);
+    // Only the mock's own spec, not the framework discover brings along with it.
+    const own = discover(resolve(packageRoot, 'contracts')).filter((file) => !file.relativePath.startsWith('packages/')).map(load);
     const withOwnSpec = generate([...discover(harness).map(load), ...own], 'artifact');
 
     await assert.rejects(
@@ -309,7 +310,7 @@ describe('two contracts declaring one route', () => {
 
     const set = [...discover(harness).map(load), events];
     await assert.rejects(boot({ contracts: generate(set, 'artifact'), seed: false }),
-      /GET \/platform\/events is declared by two contracts: (base\/domains\/platform\/platform-events-openapi\.yaml and domains\/platform\/platform-openapi\.yaml|domains\/platform\/platform-openapi\.yaml and base\/domains\/platform\/platform-events-openapi\.yaml)/);
+      /GET \/platform\/events is declared by two contracts: (packages\/@codeforamerica\/blueprint-core\/domains\/platform\/platform-events-openapi\.yaml and domains\/platform\/platform-openapi\.yaml|domains\/platform\/platform-openapi\.yaml and packages\/@codeforamerica\/blueprint-core\/domains\/platform\/platform-events-openapi\.yaml)/);
   });
 });
 

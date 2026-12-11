@@ -8,29 +8,58 @@
  */
 
 import { applyOverlay } from '../overlay/overlay-resolver.js';
-import { resolveActionTargets } from './targets.js';
+import { resolveActionTargets, overlayTargetErrors } from './targets.js';
 
 import { isAuthored } from '../contract-types.js';
+import { exampleErrorsIn } from '../validator/example-validator.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
  * @param {object[]} overlays - Overlay documents, applied in order
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
+ * @throws {Error} When an action applies to no document, or to several without
+ *   saying which, or can't be applied to one, such as an `add` of a key that's
+ *   already there, or an overlay names what it changes in a way overlays don't take
  */
 export function applyOverlays(docs, overlays) {
   const warnings = [];
   const applied = [];
+  const errors = [];
 
   const resolved = overlays.reduce(
     (set, overlay) => {
       const result = applyOne(set, overlay);
       warnings.push(...result.warnings);
       applied.push(...result.applied);
+      errors.push(...result.errors);
       return result.docs;
     },
     docs
   );
 
+  // An action that applies to nothing, or can't tell which of several
+  // documents it means, stops the build, every one listed.
+  if (errors.length) throw new Error(`An overlay can't be applied:\n  - ${errors.join('\n  - ')}`);
+
+  // A set may change a schema a package's examples use, such as narrowing a
+  // field to the values it uses; the examples then have to change with it, or
+  // they document something the set doesn't accept. One that matched its
+  // schema before the overlays and doesn't after is the overlays' to fix.
+  if (overlays.length) {
+    const before = exampleErrorsIn(docs);
+    const broken = [...exampleErrorsIn(resolved)].filter(([key]) => !before.has(key));
+    if (broken.length) {
+      const lines = broken.map(([key, messages]) => {
+        const [file, example] = key.split('#');
+        const changedBy = [...new Set(applied.filter((entry) => entry.endsWith(` -> ${file}`)).map((entry) => entry.slice(0, entry.lastIndexOf(' -> '))))];
+        return `${example} in ${file} no longer matches its schema as the overlays change it: ${messages.map((m) => m.replace(`Example '${example}'`, '').replace(/^: /, '')).join('; ')}` +
+          (changedBy.length ? ` (changed by: ${changedBy.join(', ')})` : '');
+      });
+      throw new Error(
+        `The overlays leave examples that don't match their schemas. Change each example with an overlay too, so it uses values the set accepts:\n  - ${lines.join('\n  - ')}`,
+      );
+    }
+  }
   return { docs: resolved, warnings, applied };
 }
 
@@ -44,16 +73,21 @@ export function applyOverlays(docs, overlays) {
 function applyOne(docs, overlay) {
   const warnings = [];
   const applied = [];
+  const errors = [];
 
   if (!Array.isArray(overlay?.actions)) {
-    return { docs, warnings, applied };
+    return { docs, warnings, applied, errors };
   }
+
+  const named = overlayTargetErrors(overlay, docs);
+  if (named.length) return { docs, warnings, applied, errors: named };
 
   let current = docs;
 
   for (const action of overlay.actions) {
-    const { targets, warnings: targetWarnings } = resolveActionTargets(action, current);
+    const { targets, warnings: targetWarnings, errors: targetErrors } = resolveActionTargets(action, current, overlay);
     warnings.push(...targetWarnings);
+    errors.push(...targetErrors);
 
     if (targets.length === 0) continue;
 
@@ -68,13 +102,15 @@ function applyOne(docs, overlay) {
         );
       }
 
-      const { result } = applyOverlay(doc.content, { actions: [action] }, { silent: true });
+      // What can't be applied stops the build, as a missing target does.
+      const { result, warnings: problems } = applyOverlay(doc.content, { actions: [action] }, { silent: true });
+      errors.push(...problems.map((problem) => `${problem} in ${doc.relativePath ?? doc.path}`));
       applied.push(`${describe(action)} -> ${doc.relativePath ?? doc.path}`);
       return { ...doc, content: result };
     });
   }
 
-  return { docs: current, warnings, applied };
+  return { docs: current, warnings, applied, errors };
 }
 
 /**

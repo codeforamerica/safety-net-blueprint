@@ -6,14 +6,6 @@ info:
   x-status: stable
   x-visibility: public
 
-# The localhost URL is where the domain path prefix comes from, and the mock
-# server reads it again to build an event's `source`. Without it the prefix is
-# empty, and a creation event came out typed ".application.created" — a leading
-# dot and no domain, which nothing can subscribe to (#448).
-servers:
-  - url: http://localhost:1080/intake
-    description: Local development server
-
 paths:
   /applications:
     get:
@@ -668,7 +660,12 @@ components:
               type: array
               readOnly: true
               items:
-                $ref: 'https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo'
+                allOf:
+                  - $ref: 'https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo'
+                  # One of intake's own SLA types.
+                  - properties:
+                      slaTypeCode:
+                        x-enum-source: "slaTypes[].id"
               description: >
                 Engine-managed SLA tracking entries. Populated on create and updated
                 on every transition. Read by the sla_breach_rate metric.

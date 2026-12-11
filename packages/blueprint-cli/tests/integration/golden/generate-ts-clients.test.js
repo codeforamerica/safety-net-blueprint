@@ -4,7 +4,7 @@
  * Generates TypeScript clients from the harness's Mock release and compares
  * them against committed golden output files in the harness.
  *
- * Inputs:           packages/blueprint-harness/generated/released/mock/
+ * Inputs:           packages/blueprint-harness/generated/released/dev-localhost/
  * Golden outputs:   packages/blueprint-harness/generated/clients/
  *
  * To regenerate golden outputs:

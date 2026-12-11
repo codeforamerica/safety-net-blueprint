@@ -23,12 +23,6 @@ info:
     name: API Support
     email: support@example.com
 
-servers:
-  - url: https://api.example.com/identity-access
-    description: Production server
-  - url: http://localhost:1080/identity-access
-    description: Local development server
-
 tags:
   - name: Users
     description: User account management.
@@ -255,7 +249,7 @@ paths:
 components:
   securitySchemes:
     # The identity provider's own call, before anyone is signed in. Every other
-    # operation requires the shared sign-in (base/components/security-schemes.yaml,
+    # operation requires the shared sign-in (the framework's components/security-schemes.yaml,
     # overlays/sign-in.yaml), which the build applies.
     apiKeyAuth:
       type: apiKey

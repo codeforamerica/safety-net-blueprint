@@ -1,0 +1,14 @@
+$schema: https://blueprint.codeforamerica.org/schemas/routing-schema.yaml
+# dev-browser-hybrid's routing, as the harness stands in for a deployment
+# that requires signing in: sessions under whisper transcribe in the page, and
+# under fake-secured go to a fake service whose credentials need the caller
+# signed in (adapters/fake-secured.js). A state routes to its own services.
+routing:
+  # The sessions' adapter: its operations, routed by name.
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
+    match: { provider: whisper }
+    handler: ./adapters/whisper.js
+  # The sessions' adapter: its operations, routed by name.
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
+    match: { provider: fake-secured }
+    handler: ./adapters/fake-secured.js

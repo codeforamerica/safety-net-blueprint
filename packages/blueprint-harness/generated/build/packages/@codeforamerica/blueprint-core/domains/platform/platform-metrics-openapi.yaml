@@ -1,0 +1,289 @@
+openapi: 3.1.0
+info:
+  title: Metrics
+  version: 1.0.0
+  x-domain: platform
+  x-status: beta
+  x-visibility: internal
+  description: |
+    Operational measures the contracts declare in metrics files, such as how
+    many tasks are waiting or how long a task waits to be claimed, computed
+    from each domain's records. A metric is read by the domain that declares
+    it and its id. It can be filtered and grouped by the fields it lists as
+    its dimensions.
+servers:
+  - url: ${PLATFORM_URL}
+tags:
+  - name: Metrics
+    description: Measures the contracts declare in metrics files, by the domain that declares each one and its id.
+paths:
+  /metrics:
+    get:
+      summary: List metrics
+      description: |
+        Every metric the contracts declare, each with its value computed over
+        the time window, by domain and then id. `q` matches a metric's domain,
+        id or name. A list can't be grouped, since each metric has its own
+        dimensions; get one metric to group it.
+      operationId: listMetrics
+      tags:
+        - Metrics
+      x-sortable:
+        fields:
+          - domain
+          - id
+          - name
+          - aggregate
+          - value
+        default: domain
+        tieBreaker: id
+      parameters:
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: "#/components/parameters/MetricFromParam"
+        - $ref: "#/components/parameters/MetricToParam"
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
+      responses:
+        "200":
+          description: The metrics, by domain and then id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetricList"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+  /metrics/{domain}/{metricId}:
+    parameters:
+      - $ref: "#/components/parameters/MetricDomainParam"
+      - $ref: "#/components/parameters/MetricIdParam"
+    get:
+      summary: Get a metric
+      description: |
+        One domain's metric, by its id, with its value computed over the
+        records that match `q` within the time window.
+
+        `q` and `groupBy` take only the metric's dimensions, listed in its
+        `dimensions`. A request that names any other field, or a `q` term
+        with no field, is refused with 400.
+      operationId: getMetric
+      tags:
+        - Metrics
+      parameters:
+        - $ref: "#/components/parameters/MetricQueryParam"
+        - $ref: "#/components/parameters/MetricGroupByParam"
+        - $ref: "#/components/parameters/MetricFromParam"
+        - $ref: "#/components/parameters/MetricToParam"
+      responses:
+        "200":
+          description: The metric, with its computed value.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Metric"
+              examples:
+                MetricExample1:
+                  $ref: "#/components/examples/MetricExample1"
+        "400":
+          $ref: ../../components/responses.yaml#/BadRequest
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+components:
+  parameters:
+    MetricDomainParam:
+      name: domain
+      in: path
+      required: true
+      description: The domain that declares the metric, e.g. `workflow`.
+      schema:
+        type: string
+    MetricIdParam:
+      name: metricId
+      in: path
+      required: true
+      description: The metric's id within its domain, e.g. `tasks_in_queue`.
+      schema:
+        type: string
+    MetricQueryParam:
+      name: q
+      in: query
+      required: false
+      description: |
+        Which records the metric counts, in the `q` search syntax, on the
+        metric's dimensions only. For example,
+        `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
+        counts the records in that queue for SNAP or TANF.
+      schema:
+        type: string
+      example: programType:snap
+    MetricGroupByParam:
+      name: groupBy
+      in: query
+      required: false
+      description: |
+        One of the metric's dimensions to group by. The response's `value`
+        is then null, and `breakdown` maps each value of the dimension to the
+        metric computed over the records that have it.
+      schema:
+        type: string
+      example: programType
+    MetricFromParam:
+      name: from
+      in: query
+      required: false
+      description: Start of the time window. Only records created, or events that occurred, at or after it are counted.
+      schema:
+        type: string
+        format: date-time
+      example: "2024-09-01T00:00:00Z"
+    MetricToParam:
+      name: to
+      in: query
+      required: false
+      description: End of the time window. Only records created, or events that occurred, at or before it are counted.
+      schema:
+        type: string
+        format: date-time
+      example: "2024-09-30T23:59:59Z"
+  schemas:
+    Metric:
+      type: object
+      description: A metric's definition and its value, computed when requested.
+      additionalProperties: false
+      required:
+        - domain
+        - id
+        - name
+        - aggregate
+        - dimensions
+        - value
+        - computedAt
+      properties:
+        domain:
+          type: string
+          description: The domain that declares the metric, as its metrics file declares it.
+          readOnly: true
+        id:
+          type: string
+          description: The metric's id within its domain.
+          readOnly: true
+        name:
+          type: string
+          description: Human-readable metric name.
+          readOnly: true
+        aggregate:
+          type: string
+          enum:
+            - count
+            - ratio
+            - duration
+          description: Aggregation function used to compute the value.
+          readOnly: true
+        dimensions:
+          type: array
+          description: The fields the metric can be filtered by (`q`) and grouped by (`groupBy`). Empty when it has none.
+          items:
+            type: string
+          readOnly: true
+        value:
+          type:
+            - number
+            - "null"
+          description: |
+            Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
+          readOnly: true
+        breakdown:
+          type:
+            - object
+            - "null"
+          description: |
+            Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.
+          additionalProperties:
+            type:
+              - number
+              - "null"
+          readOnly: true
+        targets:
+          type: array
+          description: Thresholds and goals from the metric definition.
+          items:
+            $ref: "#/components/schemas/MetricTarget"
+          readOnly: true
+        computedAt:
+          type: string
+          format: date-time
+          description: Timestamp when the value was computed.
+          readOnly: true
+    MetricList:
+      description: Paginated list of computed metrics.
+      unevaluatedProperties: false
+      allOf:
+        - $ref: ../../components/pagination.yaml#/Pagination
+        - type: object
+          required:
+            - items
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/Metric"
+    MetricTarget:
+      type: object
+      description: A threshold or goal for the metric.
+      additionalProperties: false
+      properties:
+        stat:
+          type: string
+          description: Statistic type (e.g., p50, ratio, trend).
+        operator:
+          type: string
+          enum:
+            - <
+            - <=
+            - ">"
+            - ">="
+            - "=="
+          description: Comparison operator for evaluating the target.
+        amount:
+          type: number
+          description: Machine-readable threshold value.
+        unit:
+          type: string
+          enum:
+            - hours
+            - minutes
+            - days
+            - percent
+            - count
+          description: Unit for the amount field.
+        label:
+          type: string
+          description: Human-readable target label (e.g., "4h", "10%").
+        direction:
+          type: string
+          enum:
+            - up
+            - down
+          description: Desired trend direction (for trend-type targets).
+  examples:
+    MetricExample1:
+      summary: Task time to claim metric
+      value:
+        domain: workflow
+        id: task_time_to_claim
+        name: Task Time to Claim
+        aggregate: duration
+        dimensions: []
+        value: 7320
+        breakdown: null
+        targets:
+          - stat: p50
+            operator: <
+            amount: 4
+            unit: hours
+            label: 4h
+        computedAt: "2024-09-15T12:00:00Z"

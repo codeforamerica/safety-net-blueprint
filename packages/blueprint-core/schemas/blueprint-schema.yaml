@@ -1,0 +1,139 @@
+# JSON Schema for blueprint.yaml, the file at the root of a contract package or
+# contract set that names where its contracts are and the URL prefix they're
+# known by, and, for a set, its settings. Which packages a set uses, and their
+# versions, stay in npm's package.json and lock file.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml"
+title: Blueprint package
+description: >
+  Marks a package as holding contracts, or a contract set as using contract
+  packages. discover finds a set's contract packages by looking for this file
+  at the root of each of its dependencies. A set that uses packages is built
+  from this file (`--spec=path/to/blueprint.yaml`); given its folder instead,
+  it's read as a set using no packages, with no settings. A set that uses no
+  packages but has settings is built from its blueprint.yaml too. A package
+  that uses another lists it in its package.json's peerDependencies, so the
+  set installs one copy that every package shares.
+type: object
+additionalProperties: false
+
+properties:
+  $schema:
+    type: string
+    description: Reference to the validating JSON Schema.
+
+  sources:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      minLength: 1
+    default: ["."]
+    description: >
+      The folders that hold the package's contracts, relative to the package
+      and inside it, as Smithy's `sources` lists its model folders. Defaults to
+      the package's own folder, leaving out this file. A file's URL leaves out
+      its source folder's name (see `url`). So with `sources: [contracts,
+      overlays]`, `contracts/schemas/a.yaml` and `overlays/schemas/a.yaml` would
+      have the same URL; that's an error naming both, and the fix is to rename
+      or move one. Files with the same name at different paths, such as
+      `schemas/a.yaml` and `events/a.yaml`, are fine. Overlay files in a
+      package's sources are applied by the build wherever the package is used,
+      before the set's own overlays.
+    examples:
+      - [contracts]
+      - [contracts, overlays]
+
+  url:
+    type: string
+    pattern: "^https?://[^/]+/(.*/)?$"
+    description: >
+      The URL prefix the package's files are known by. A file's URL is this
+      prefix followed by its path within its source folder: with
+      `url: https://example.org/permits/` and `sources: [contracts]`,
+      `contracts/schemas/shared.yaml` is
+      `https://example.org/permits/schemas/shared.yaml`. Other packages use
+      these URLs in a $ref. A URL is an identifier, not an address: nothing is
+      fetched from it, and the file is read from the installed package. A
+      file that declares its own $id uses its URL.
+      Use a domain the package's owner controls, and end the prefix with "/".
+      Required for a package other sets use; a set nobody refers to can leave
+      it out, and its files have no URL.
+      No two packages in a contract set may share a prefix, or have one inside
+      another's (`.../x/` and `.../x/y/`), since a URL could then mean a file
+      in either.
+    examples:
+      - "https://example.org/permits/"
+
+  # The set's settings: choices that apply to the whole contract set, the
+  # packages it uses included. Only the set's own blueprint.yaml makes them; a
+  # package a set uses that sets one is an error, since a package doesn't
+  # choose for the system that uses it.
+
+  capabilities:
+    type: array
+    items:
+      type: string
+      minLength: 1
+    description: >
+      The framework's optional capabilities the set includes, such as
+      `transcripts`. Each framework file outside the shared schemas,
+      components and platform declares the capability it belongs to, and is
+      in the build only when the set lists it here.
+    examples:
+      - [transcripts, suggestions]
+
+  events:
+    type: object
+    additionalProperties: false
+    properties:
+      source:
+        type: string
+        pattern: "^https?://[^/]+/(.*/)?$"
+        description: >
+          The URL every event this set's system sends is from: each event's
+          CloudEvents `source` is this followed by its context's name
+          (`https://dss.ca.gov/intake`), as CloudEvents uses `source` for "the
+          context in which an event happened". It says which deployment sent
+          an event on a bus several share; event types aren't changed, since a
+          type's name belongs to whoever defines it. End it with "/". Without
+          it, an event's source is its context's name alone (`/intake`).
+        examples:
+          - "https://dss.ca.gov/"
+
+  relationships:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum: [links-only, expand, include, embed]
+        description: >
+          How every x-relationship without a style of its own is written in
+          the built contracts: `links-only` adds a `links` object beside the
+          id; `expand` adds the related record. `include` and `embed` aren't
+          implemented yet. A relationship's own `style` overrides this.
+
+  casing:
+    enum: [camelCase, snake_case]
+    description: >
+      The casing of property, parameter and query field names. Only
+      `camelCase`, the casing the contracts are written in, works so far.
+
+  pagination:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum: [offset, cursor, page, links]
+        description: >
+          How list endpoints page. Only `offset` works so far.
+
+  search:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum: [simple, filtered, post-search]
+        description: >
+          How list endpoints take search criteria. Only `simple` works so far.

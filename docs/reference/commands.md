@@ -19,7 +19,7 @@ All available npm scripts in the Safety Net Blueprint toolkit.
 
 ### `npm run validate`
 
-Runs all validation layers against the local release in `packages/generated/released/local/`:
+Runs all validation layers against the local release in `packages/generated/released/dev-localhost/`:
 
 - OpenAPI 3.x compliance and example validation
 - Fragment `$ref` reference checks
@@ -30,7 +30,7 @@ Runs all validation layers against the local release in `packages/generated/rele
 npm run validate
 ```
 
-Validation runs against the release. Run `npm run build` and `npm run release:local` first if `packages/generated/released/local/` is missing or stale.
+Validation runs against the release. Run `npm run build` and `npm run release:local` first if `packages/generated/released/dev-localhost/` is missing or stale.
 
 ### `npm run validate:lint`
 
@@ -60,7 +60,7 @@ npm run validate:patterns
 
 ### `npm run build`
 
-Runs the overlay pipeline against the base specs, producing the build in `packages/generated/build/`. Release it with `npm run release:local`, which writes `packages/generated/released/local/`.
+Runs the overlay pipeline against the base specs, producing the build in `packages/generated/build/`. Release it with `npm run release:local`, which writes `packages/generated/released/dev-localhost/`.
 
 ```bash
 npm run build
@@ -228,7 +228,7 @@ See [Rules Contracts](../architecture/rules-contracts.md) for the evaluation mod
 | `MOCK_SERVER_HOST` | Mock server bind host | `localhost` |
 | `MOCK_SERVER_PORT` | Mock server port | `1080` |
 | `MOCK_FINGERPRINT_SECRET` | Key for suggestion fingerprints | generated at start |
-| `SKIP_VALIDATION` | Skip validation during generation | `false` |
+| `SKIP_VALIDATION` | Skip the mock's check of its seed data when it starts | `false` |
 
 ## Chaining Commands
 

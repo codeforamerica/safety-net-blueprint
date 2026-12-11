@@ -275,7 +275,7 @@ by principal type.
 
 ## API security declarations
 
-How callers sign in is defined once, in `base/components/security-schemes.yaml`. The
+How callers sign in is defined once, in the framework's `components/security-schemes.yaml`. The
 framework's default is `callerId`: the caller's id in the `X-Caller-Id` header and their roles
 in `X-Caller-Roles`, which identifies a caller without verifying them, as the mock does. A
 state replaces it with an overlay, for example with OpenID Connect pointing at its identity
@@ -314,7 +314,7 @@ Guards read these as `$caller.id`, `$caller.roles` and so on, whatever the schem
 
 How callers sign in is set by the set's own overlays, at build, and can differ between
 environments: for example the `X-Caller-Id` header in a sandbox and OpenID Connect in production.
-An environment where it differs has an overlay that changes `base/components/security-schemes.yaml`,
+An environment where it differs has an overlay that changes the framework's `components/security-schemes.yaml`,
 and nothing else, applied at release, as Kustomize applies an overlay per environment, following
 the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). A value that
 differs, such as the provider's address, is a `${VAR}` the environment's env file fills in. A
@@ -336,7 +336,7 @@ the release has. The explorer releases the build for each environment itself. Se
 
 States can override the following via overlay:
 
-- **Security scheme** — Replace `callerId` in `base/components/security-schemes.yaml` with
+- **Security scheme** — Replace `callerId` in the framework's `components/security-schemes.yaml` with
   any scheme OpenAPI supports (OpenID Connect, OAuth 2.0, a bearer JWT, a cookie), for every
   environment or per environment (see [Per environment](#per-environment)). Every domain API
   follows. States not using JWT must also remove `/token/claims/{sub}` from the User Service
@@ -534,7 +534,7 @@ Status values: **Planned** = on the roadmap with a tracking issue; **Partial** =
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Delegation and impersonation | JSM, ServiceNow, and Pega support acting-as with dual-identity audit trail | **Planned** — see #181 |
+| Delegation and impersonation | JSM, ServiceNow, and Pega support acting-as with dual-identity audit trail | **Planned** |
 
 ### Contract completeness
 
@@ -546,7 +546,7 @@ Status values: **Planned** = on the roadmap with a tracking issue; **Partial** =
 
 - [User Service API](../../../packages/safety-net-contracts/src/domains/identity-access/users-openapi.yaml)
 - [CloudEvents envelope pattern](../../conventions/)
-- [Inter-domain communication architecture](inter-domain-communication.md)
+- [Inter-domain communication architecture](../inter-domain-communication.md)
 - [CloudEvents Auth Context Extension](https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/authcontext.md)
 - [CloudEvents Specification 1.0](https://cloudevents.io/)
 - IRS Publication 1075 — Safeguarding Federal Tax Information

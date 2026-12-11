@@ -5,7 +5,9 @@ All `x-` extensions used in Safety Net Blueprint contract artifacts, listed alph
 Extensions fall into two categories:
 
 - **Spec extensions** — appear inside `*-openapi.yaml` files, on schemas, operations, or info nodes
-- **Config extensions** — appear in overlay `config.yaml` files, under the `config:` key, and control pipeline behavior
+- **Overlay extensions** — appear on an overlay, beside the OpenAPI Overlay Specification's own fields: `x-domain`, naming the context the overlay changes
+
+Settings for a whole contract set — `capabilities`, `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
 The machine-readable catalog is in [`docs/conventions/`](../conventions/) under `x_extensions`.
 
@@ -15,61 +17,17 @@ The machine-readable catalog is in [`docs/conventions/`](../conventions/) under 
 
 | Extension | Category | File type(s) | Location within file |
 |---|---|---|---|
-| `x-capabilities` | Config | `overlays/config.yaml` | `config:` section |
-| `x-casing` | Config | `overlays/config.yaml` | `config:` section |
-| `x-pagination` | Config | `overlays/config.yaml` | `config:` section |
+| `x-api` | Spec | `*-openapi.yaml`, `*-asyncapi.yaml` | `info` level |
 | `x-data-classification` | Spec | `*-openapi.yaml` | Schema property (on fields holding regulated data) |
 | `x-derived` | Spec | `*-openapi.yaml` | Schema property (on computed fields) |
-| `x-domain` | Spec | `*-openapi.yaml` | `info` level or operation level |
+| `x-domain` | Spec + Overlay | `*-openapi.yaml`, overlays | `info` level or operation level; an overlay's top level |
 | `x-enum-source` | Spec | `*-openapi.yaml` | Schema property (on string fields with contract-derived enum values) |
-| `x-relationship` | Spec + Config | `*-openapi.yaml`, `overlays/config.yaml` | Schema property (FK fields) or operation level (generated endpoints); or `config:` for default style |
+| `x-relationship` | Spec | `*-openapi.yaml` | Schema property (FK fields) or operation level (generated endpoints); the set's default style is `relationships.style` in its `blueprint.yaml` |
 | `x-sortable` | Spec | `*-openapi.yaml` | List operation level |
 | `x-status` | Spec | `*-openapi.yaml` | `info` level or operation level |
 | `x-visibility` | Spec | `*-openapi.yaml` | `info` level or operation level |
 
 ---
-
----
-
-## x-capabilities
-
-**File type:** `overlays/config.yaml` — `config:` section.
-
-The capabilities a contract set includes. A capability is one thing the framework provides beyond platform — today, `transcripts`, in the `communication` domain, and `suggestions`, in `decision-support`. Each framework file declares the capability it belongs to; a domain can hold several, and a set takes only the ones it lists. Platform is infrastructure every set needs (the event log, registries) and always comes along; a capability comes along only when it is listed, so a set that does not use one has none of its endpoints in its API, clients or docs.
-
-```yaml
-# overlays/config.yaml
-config:
-  x-capabilities:
-    - transcripts
-```
-
-A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set has not listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
-
----
-
-## x-casing
-
-**File type:** `overlays/config.yaml` — `config:` section.
-
-Controls how the runtime API serializes JSON field names to clients. Valid values are `camelCase` (default) and `snake_case`.
-
-**This is a rendering hint, not a YAML property rename.** All spec authoring — OpenAPI schemas, overlay additions, annotation keys — must use camelCase property names regardless of this setting. The resolver does not rename YAML properties. `x-casing` is consumed by adapters and mock servers to determine how field names are presented on the wire.
-
-```yaml
-# overlays/config.yaml
-config:
-  x-casing: snake_case
-```
-
-**What changes with `x-casing: snake_case`:**
-- Adapters and mock servers serialize `applicationId` as `application_id` in JSON responses and accept `application_id` in request bodies
-- Generated TypeScript client code and Postman collections reflect the configured casing
-
-**What does NOT change:**
-- YAML property names in OpenAPI specs remain camelCase (`applicationId`, `createdAt`, etc.)
-- Fields added via overlays must still use camelCase in the YAML (`countyCode`, not `county_code`)
-- Annotation keys reference YAML property paths and must always be camelCase
 
 ---
 
@@ -146,6 +104,42 @@ info:
 
 A contract set's domains are the ones its OpenAPI, AsyncAPI and rules documents declare; there is no separate list. Every other document attaches to one of those domains, and one naming a domain none of them declare fails validation.
 
+A domain's documents are its own API, whatever their files are named: intake's OpenAPI document and its rules document are both intake's API. A domain can also declare more APIs within it ([`x-api`](#x-api)). The domain has one address, `${INTAKE_URL}`, one client and one API reference page with all of its APIs, and routing names its own API by the domain.
+
+**On an overlay,** at its top level, `x-domain` names the context the overlay changes: each action applies to the one document of that context where its path exists. See [Naming what an overlay changes](../guides/overlay-guide.md#naming-what-an-overlay-changes) for when to use it.
+
+```yaml
+# overlays/subject-types-communication.yaml
+overlay: 1.0.0
+info:
+  title: Subject types for communication
+  version: 1.0.0
+x-domain: communication
+actions:
+  - target: $.components.schemas.TranscriptWritable.properties.subjectType
+    update: { enum: [interview, chat] }
+```
+
+---
+
+## x-api
+
+**File type:** `*-openapi.yaml` and `*-asyncapi.yaml` — `info` level. Optional.
+
+An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: communication's transcription sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: transcription-sessions`.
+
+```yaml
+# communication-transcription-sessions-openapi.yaml
+info:
+  title: Transcription sessions
+  x-domain: communication
+  x-api: transcription-sessions
+```
+
+An API declared within a domain gets its own events document (`communication-transcription-sessions-events-asyncapi.yaml`) and receive operations (`communicationTranscriptionSessionsReceives…`), and routing names it with its domain: `domain: communication`, `api: transcription-sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
+
+The name is lower case with dashes, unique within its domain; validation refuses any other (`invalid-api-name`).
+
 ---
 
 ## x-environments
@@ -164,7 +158,9 @@ A contract set's domains are the ones its OpenAPI, AsyncAPI and rules documents 
 
 **File type:** `*-openapi.yaml` and JSON Schema files — on a string schema property, or on a named string schema such as `$defs.Domain`, whose valid values come from another contract artifact.
 
-Declares that a field's enum values are derived from another contract (state machine, SLA types, a registry, the set's domains) rather than hardcoded in the spec. The build pipeline injects the actual enum values at build time, keeping the spec in sync without duplication. The annotation is stripped from the build and replaced with a concrete `enum:` array.
+Declares that a field's enum values are derived from another contract (state machine, SLA types, a registry, the set's domains) rather than hardcoded in the spec. The build writes the values as the field's `enum`, keeping the spec in sync without duplication, and keeps the annotation beside them, so the build still says where they come from.
+
+States and SLA types come from the annotated document's own domain: a machine's name is unique only within its domain, and a domain with none of its own gets no enum and a warning. A schema that belongs to no domain, such as the framework's shared SLA schema, leaves the field open, and each domain that uses it lists its own values where it does. Registries and `domains` come from the whole set.
 
 **String form** — for single-machine state files or SLA types:
 
@@ -175,14 +171,18 @@ status:
   x-enum-source: states[].id
   description: Current lifecycle state. Valid values injected from workflow-state-machine.yaml.
 
-# components/sla.yaml
-slaTypeCode:
-  type: string
-  x-enum-source: slaTypes[].id
-  description: Identifies which SLA type applies. Valid values injected from workflow-sla-types.yaml.
+# workflow-openapi.yaml: the framework's SlaInfo, narrowed to workflow's own SLA types
+slaInfo:
+  type: array
+  items:
+    allOf:
+      - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+      - properties:
+          slaTypeCode:
+            x-enum-source: slaTypes[].id
 ```
 
-**Object form** — when the state machine file defines multiple machines and you need to scope enum values to a specific one:
+**Object form** — when the domain has several machines and you need to scope enum values to one of them:
 
 ```yaml
 # intake-openapi.yaml (Application machine in intake-state-machine.yaml)
@@ -202,7 +202,7 @@ status:
   description: Current status of the verification obligation.
 ```
 
-**Registry form** — the entry ids of every registry of a type in the set, pooled and sorted, so a list several files contribute to is written nowhere as one:
+**Registry form** — the entry ids of the field's own domain's registry of a type, from every file of it, sorted, so a list several files contribute to, such as a package's and the set's, is written nowhere as one:
 
 ```yaml
 # communication-transcripts-openapi.yaml
@@ -217,7 +217,7 @@ A contract set adds a value with a registry file of its own; the framework's fil
 **`domains`** — the domains the set defines, those its OpenAPI, AsyncAPI and rules documents declare, sorted:
 
 ```yaml
-# base/schemas/enums.yaml
+# blueprint-core/base-contracts/schemas/enums.yaml
 Domain:
   type: string
   x-enum-source: domains
@@ -261,12 +261,12 @@ x-relationship:
 
 Omitting `type` is equivalent to `type: fk` for backward compatibility.
 
-**Polymorphic references** (`resource: Polymorphic`) name a record whose resource is given by a type field beside the id, such as a document link's `subjectType` and `subjectId`. The reference names that field with `discriminator.propertyName`, borrowing OpenAPI's discriminator vocabulary. The type field is an enum, and each value names a resource by its name in snake_case (`application_member` → `ApplicationMember`), as OpenAPI's discriminator takes a value as a schema's name, unless `discriminator.mapping` names a resource for it, or `External` for something outside the contracts. Validation fails for a type field that isn't an enum or a value that names nothing. A framework reference, whose resources only a contract set knows, gets its enum from the set's overlay. A polymorphic reference is then checked on write and reached by `onDelete` like any other.
+**Polymorphic references** (`resource: Polymorphic`) name a record whose resource is given by a type field beside the id, such as a document link's `subjectType` and `subjectId`. The reference names that field with `discriminator.propertyName`, borrowing OpenAPI's discriminator vocabulary. The type field is an enum, and each value names a resource in the reference's own domain by its name in snake_case (`application_member` → `ApplicationMember`), as OpenAPI's discriminator takes a value as a schema's name, unless `discriminator.mapping` names a resource for it, as an FK does (`{ resource, domain }`, with `domain` left out for the reference's own), or `External` for something outside the contracts. Validation fails for a type field that isn't an enum or a value that names nothing. A framework reference, whose resources only a contract set knows, gets its enum from the set's overlay, with a mapping for each value from another domain. A polymorphic reference is then checked on write and reached by `onDelete` like any other.
 
 ```yaml
 subjectType:
   type: string
-  enum: [member, income]
+  enum: [member, income, case]
 subjectId:
   type: string
   format: uuid
@@ -274,7 +274,9 @@ subjectId:
     resource: Polymorphic
     discriminator:
       propertyName: subjectType
-      mapping: { member: ApplicationMember }   # income → Income by name
+      mapping:
+        member: { resource: ApplicationMember }               # income → Income by name
+        case: { resource: Case, domain: case-management }     # another domain's
     onDelete: cascade
 ```
 
@@ -343,7 +345,7 @@ get:
 | `fields` | FK only | Subset of fields to include when `style: expand`. Supports dot notation. Must be non-empty when specified. |
 | `id` | Generated operations only | Identifier of the artifact within its domain contract. For `state-machine-action`: the action `id`. For `ruleset`: the ruleset name. For `composition`: the composition name. |
 
-`links-only` style adds a `links` navigation object alongside the FK field without expanding it. `expand` style adds the related resource's schema beside the FK field, named without its `Id` suffix, so whatever reads the record, a state machine step among them, finds the id under the same name whatever the style. Omitting `style` leaves the field untouched — `x-relationship` is purely a metadata annotation in that case, used by tooling (field inventory, diagram generation) but not by the resolver.
+`links-only` style adds a `links` navigation object alongside the FK field without expanding it. `expand` style adds the related resource's schema beside the FK field, named without its `Id` suffix, as a `$ref` to the schema where it's declared (another document's by the relative path to it), so whatever reads the record, a state machine step among them, finds the id under the same name whatever the style. Omitting `style` leaves the field untouched — `x-relationship` is purely a metadata annotation in that case, used by tooling (field inventory, diagram generation) but not by the resolver.
 
 ---
 

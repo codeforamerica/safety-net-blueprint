@@ -85,7 +85,7 @@ search_syntax:
   origin: >
     Our own syntax, resembling GitHub's search and Elasticsearch's query
     string without matching either. To support a standard filter syntax,
-    such as AIP-160 or OData $filter, add it as an x-search style; don't
+    such as AIP-160 or OData $filter, add it as a search.style setting; don't
     change q.
 
   operators:
@@ -749,15 +749,23 @@ schema_patterns:
       extension: x-relationship
       required_fields: [resource]
       description: |
-        Every FK field must declare which resource it references. Style defaults to
-        links-only and can be overridden via state overlay.
+        Every FK field must declare which resource it references. When it
+        references a resource in another domain, add domain: with that domain.
+        Set the default style for every reference with relationships.style in
+        the set's blueprint.yaml (docs/guides/contract-sets.md#settings); set a
+        per-field style by overlay or in the contract.
         Use resource: External for fields that identify records in systems outside
         the blueprint (e.g., vendor case IDs). The seed generator skips External fields.
-        Use resource: Polymorphic for fields that are part of a polymorphic association
-        paired with a discriminator field — where the target schema varies and cannot be
-        statically declared (e.g., subjectId + subjectType, or itemId + section). The
-        discriminator is commonly named *Type, but any field that selects the target
-        qualifies.
+        Use resource: Polymorphic for an id whose resource is given by a type field
+        beside it (e.g., subjectId with subjectType). Name the type field with
+        discriminator.propertyName, and make it an enum. Each enum value names a
+        resource in the reference's own domain by its name in snake_case
+        (application_member → ApplicationMember); for any other value, add a
+        discriminator.mapping entry: { resource, domain } (leave domain out for
+        the reference's own domain), or External for something outside the
+        contracts. A polymorphic reference is checked on write and reached by
+        onDelete like any other FK. See docs/architecture/x-extensions.md
+        (x-relationship) for detail.
     examples:
       - field: personId
         type: string
@@ -777,12 +785,25 @@ schema_patterns:
         description: References a record in the state's vendor case management system
         x-relationship:
           resource: External
+      - field: applicationId
+        type: string
+        format: uuid
+        description: Reference to another domain's Application record
+        x-relationship:
+          resource: Application
+          domain: intake
       - field: subjectId
         type: string
         format: uuid
         description: Polymorphic reference — target type determined by subjectType
         x-relationship:
           resource: Polymorphic
+          discriminator:
+            propertyName: subjectType
+            mapping:
+              member: { resource: ApplicationMember }
+              case: { resource: Case, domain: case-management }
+              vendor_record: External
     validation:
       - error: FK field missing x-relationship annotation
         condition: field ends in 'Id', has format uuid, and lacks x-relationship
@@ -790,7 +811,8 @@ schema_patterns:
       - The schema name is derived by removing 'Id' suffix and capitalizing
       - Works for both top-level properties and nested array items
       - resource: External is a reserved value — seed generator skips these fields
-      - resource: Polymorphic is a reserved value — no automatic expansion; consumers resolve conditionally by the paired discriminator field
+      - resource: Polymorphic is a reserved value — validation fails when discriminator.propertyName names no field beside it, the type field isn't an enum, or an enum value names no resource
+      - warning: FK names a resource not defined in its own domain and declares no domain
 
   enums_over_open_strings:
     description: |
@@ -922,52 +944,9 @@ config_managed_resources:
       behavior, not deploy behavior.
 
 # =============================================================================
-# File Structure# =============================================================================
-# API specs are organized flat with x-extensions for classification.
-# See "API Classification" section for x-domain, x-status.
-
-file_structure:
-  # Main API specs go in openapi/ root (flat structure)
-  api_specs:
-    location: "openapi/"
-    pattern: "{resource-plural}.yaml"
-    organization: |
-      APIs are organized logically using x-extensions rather than folders:
-      - x-domain: Business domain (intake, client-management, etc.)
-      - x-status: Implementation status (planned, stable, deprecated)
-
-      API type (REST vs RPC) is determined by which contract artifacts exist,
-      not by a metadata tag. See contract-driven-architecture.md.
-    examples:
-      - openapi/applications.yaml   # x-domain: intake
-      - openapi/persons.yaml        # x-domain: client-management
-      - openapi/households.yaml     # x-domain: intake
-      - openapi/incomes.yaml        # x-domain: intake
-      - openapi/users.yaml          # x-domain: identity-access
-
-  # Shared components in openapi/components/
-  components:
-    location: "openapi/components/"
-    files:
-      - common.yaml: Reusable schemas (Address, Name, etc.)
-      - common-parameters.yaml: Shared query parameters
-      - common-responses.yaml: Shared error responses
-      - "{resource}.yaml": Resource-specific schemas
-
-  # Example data in openapi/examples/
-  examples:
-    location: "openapi/examples/"
-    pattern: "{resource-plural}.yaml"
-    format: |
-      {ResourceName}Example1:
-        id: "uuid-here"
-        field1: "value1"
-        # ... all required fields
-
-  # Generated clients
-  generated:
-    zodios_clients: "generated/clients/zodios/"
-    postman_collection: "generated/postman-collection.json"
+# File Structure
+# =============================================================================
+# Name and place contract files as docs/conventions/contract-files.yaml says.
 
 # =============================================================================
 # API Classification

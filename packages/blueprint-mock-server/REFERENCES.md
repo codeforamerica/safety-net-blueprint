@@ -95,9 +95,11 @@ record from seeding entirely.
 
 ## Where it is not resolved on demand
 
-`$RefParser` remains in `src/spec-validator.js`, which dereferences a spec to
-check that its refs *resolve* — a question about the tree, not a way of
-reading it — and in two CLI scripts. All Node-only, none on the browser path.
+`$RefParser` remains only in `cli/generate-mock-data.js`, which reads a
+release's specs with every ref inlined to make up records. Node-only: a
+release's refs are paths. Whether every ref resolves is checked
+by core's `validate` when the contracts are built and released, so the mock
+doesn't check its specs again.
 
 ## See also
 

@@ -543,11 +543,12 @@ const _simpleRuleset = {
   outputs: { eligible: { type: 'boolean' } },
 };
 const _simpleGraph = graphFor({ domain: 'test', rulesets: { simple: _simpleRuleset } }, 'simple');
-// The rulesets a mock's evaluate: steps run, read from the step context.
-const rules = { rulesIndex: { simple: _simpleGraph } };
+// The rulesets a mock's evaluate: steps run, by domain and name, read from
+// the step context with the machine's domain.
+const rules = { rulesIndex: { 'test/simple': _simpleGraph } };
 
 test('applySteps — evaluate: string bind stores nodes map in context.entities', () => {
-  const context = { entities: {}, instance: rules };
+  const context = { entities: {}, instance: rules, domain: 'test' };
   applySteps([{
     evaluate: 'simple',
     inputs: { person: { age: 25 } },
@@ -559,7 +560,7 @@ test('applySteps — evaluate: string bind stores nodes map in context.entities'
 });
 
 test('applySteps — evaluate: string bind without $ prefix works the same', () => {
-  const context = { entities: {}, instance: rules };
+  const context = { entities: {}, instance: rules, domain: 'test' };
   applySteps([{
     evaluate: 'simple',
     inputs: { person: { age: 25 } },
@@ -570,7 +571,7 @@ test('applySteps — evaluate: string bind without $ prefix works the same', () 
 });
 
 test('applySteps — evaluate: map bind stores selected fact values in context.entities', () => {
-  const context = { entities: {}, instance: rules };
+  const context = { entities: {}, instance: rules, domain: 'test' };
   applySteps([{
     evaluate: 'simple',
     inputs: { person: { age: 15 } },
@@ -581,7 +582,7 @@ test('applySteps — evaluate: map bind stores selected fact values in context.e
 
 test('applySteps — evaluate: result available to subsequent steps in same block', () => {
   const resource = {};
-  const context = { entities: {}, instance: rules };
+  const context = { entities: {}, instance: rules, domain: 'test' };
   applySteps([
     { evaluate: 'simple', inputs: { person: { age: 20 } }, bind: '$eval' },
     { set: { field: 'status', value: '$eval.eligible.value' } },
@@ -589,12 +590,16 @@ test('applySteps — evaluate: result available to subsequent steps in same bloc
   assert.strictEqual(resource.status, true);
 });
 
-test('applySteps — evaluate: missing ruleset warns and skips without throwing', () => {
-  const context = { entities: {}, instance: rules };
-  assert.doesNotThrow(() => {
-    applySteps([{ evaluate: 'nonexistent' }], {}, context, store);
-  });
-  assert.deepStrictEqual(context.entities, {});
+test('applySteps — evaluate: a ruleset the machine\'s domain lacks is an error', () => {
+  const context = { entities: {}, instance: rules, domain: 'test' };
+  assert.throws(() => applySteps([{ evaluate: 'nonexistent' }], {}, context, store),
+    /evaluate: "nonexistent" names no ruleset of test\./);
+});
+
+test('applySteps — evaluate: another domain\'s ruleset of the name is not the machine\'s', () => {
+  const context = { entities: {}, instance: rules, domain: 'other' };
+  assert.throws(() => applySteps([{ evaluate: 'simple' }], {}, context, store),
+    /evaluate: "simple" names no ruleset of other\./);
 });
 
 // =============================================================================

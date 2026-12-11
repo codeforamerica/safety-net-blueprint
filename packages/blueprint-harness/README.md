@@ -6,22 +6,29 @@ This is a private, internal package. It is not published to npm.
 
 ## What it contains
 
-A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). Four domains carry resources — intake, eligibility, platform and document-management — and scheduling contributes an events channel only.
+A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has intake, eligibility, platform, communication and decision-support. Document management comes from a contract package, in `packages/document-management/`.
 
 | Directory | Contents |
 |-----------|----------|
+| `blueprint.yaml` | The contract set's `sources` and settings |
 | `contracts/` | Source contract files — the inputs that tooling packages process |
+| `packages/document-management/` | A contract package the set uses (see [Contract packages](#contract-packages)) |
+| `environments/` | Each environment's overlay and env file, which release applies |
 | `explorer/` | Explorer configuration and authored content (not generated) |
 | `generated/build/` | The build, produced by `blueprint-build` |
-| `generated/released/mock/` | The build released for Mock, with no overlay and no values: what the clients, the Postman collection, the schemas and the mock server's tests come from |
+| `generated/released/dev-localhost/` | The build released for dev-localhost, with no overlay and the mock server's addresses on this machine (`environments/dev-localhost.env`): what the clients, the Postman collection, the schemas and the mock server's tests come from |
 | `generated/bundled/` | Dereferenced specs |
 | `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
 | `generated/explorer/` | Rendered Explorer site |
 | `generated/explorer/scenarios/` | The explorer's Scenarios page: the scenarios played against the mock server running in the browser |
-| `generated/contracts.json` | The Mock release as one artifact, which the mock server's tests boot from |
-| `generated/overlays/`, `generated/postman/`, `generated/schemas/` | Generated overlays, a Postman collection, exported JSON Schemas |
+| `generated/contracts.json` | The dev-localhost release as one artifact, which the mock server's tests boot from |
+| `generated/postman/`, `generated/schemas/` | A Postman collection, exported JSON Schemas |
 
 Tests in every package name these folders through [`paths.js`](paths.js) rather than paths of their own: a test of the build reads `buildDir`, and a test that runs the contracts reads `releaseDir` or `contractsArtifact`.
+
+## Contract packages
+
+`packages/document-management/` is a contract package: its `blueprint.yaml` gives `sources: [contracts]` and `url: https://blueprint.codeforamerica.org/harness/document-management/`. The harness's `package.json` depends on it, and the build writes its files under `generated/build/packages/@codeforamerica/blueprint-harness-document-management/`. See [Contract Packages](../../docs/guides/contract-packages.md).
 
 ## What it is for
 
@@ -63,7 +70,6 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - Multi-machine format (`machines[]` array with a single `Application` machine)
 - Action steps: `set` (record timestamps) and `emit` (fire domain events)
 - An actor guard: `withdraw` is limited to `applicant` and `case_worker`, so a caller without either gets a 403. The walk never calls it, so the walk passes with no roles
-- `x-event-type-prefix` injection — event types prefixed with `ca.` via state overlay
 - SLA clock states (`running`, `stopped`, `paused`) on each lifecycle state
 
 ### SLA types
@@ -123,19 +129,32 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - Rosa's interview, recorded as a transcript, with suggestions from the server's rules and from an AI assistant, including one that changes her household through the `applicationDetails` editable composition
 - Declares its actors in `info.x-actors` and names them on each step's `x-actors` (see `docs/conventions/extensions.yaml`); the Scenarios page shows them as badges above each step's title
 
+### Settings
+
+**[`blueprint.yaml`](blueprint.yaml)**
+- The set's settings: `capabilities: [transcripts, suggestions]` and `relationships: { style: expand }`. No `events.source`: the harness names no real state, so its events' source is their context alone (`/intake`)
+- Built from it (`--spec=blueprint.yaml`), so the settings apply
+
 ### Overlays
 
+Each overlay names what it changes: a context with `x-domain`, or one file with the Overlay Specification's `extends`.
+
 **[`contracts/overlays/transcription-profiles.yaml`](contracts/overlays/transcription-profiles.yaml)**
-- Adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`overlays/sign-in.yaml`)
+- Names its context, `x-domain: communication`, and adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid.yaml`)
 - The scenarios use the framework's own profiles: `whisper` for a spoken conversation, which the explorer runs in the page, and `typed` for a chat
 
 **[`contracts/overlays/enums.yaml`](contracts/overlays/enums.yaml)**
 - Extends the base `MetricCollection` enum to add `applications` and `determinations`
 - Replaces the base `RoleType` with the harness's roles, which guard actors are validated against
-- Uses `files:` (array/string form) rather than `file:` to target the base enums schema
+- Names the base enums schema, which no context owns, with `extends` and its URL
+
+**[`contracts/overlays/subject-types-communication.yaml`](contracts/overlays/subject-types-communication.yaml)** and **[`subject-types-decision-support.yaml`](contracts/overlays/subject-types-decision-support.yaml)**
+- One overlay per context, each naming it with `x-domain`: what the framework's polymorphic references may name in the harness
+
+**[`contracts/overlays/playground-samples-services.yaml`](contracts/overlays/playground-samples-services.yaml)** and **[`playground-samples-profiles.yaml`](contracts/overlays/playground-samples-profiles.yaml)**
+- Name the framework's files with `extends`, since the harness has a transcription-services registry of its own in the same context
 
 **[`contracts/overlays/state-overlay.yaml`](contracts/overlays/state-overlay.yaml)**
-- Config block: `x-casing`, `x-pagination`, `x-search`, `x-relationship`, `x-event-type-prefix`
 - Action: adds a `county_code` field to `ApplicationWritable` — exercises state-specific schema extension
 
 ### Policies
@@ -147,7 +166,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 ### Shared schemas and components
 
 **[`contracts/common/schemas/shared.yaml`](contracts/common/schemas/shared.yaml)**
-- Shared schema types referenced across domain specs. Error responses come from core's base contracts (`base/components/responses.yaml`), as in any contract set.
+- Shared schema types referenced across domain specs. Error responses come from core's base contracts (`components/responses.yaml`), as in any contract set.
 
 ## Regenerating generated outputs
 
@@ -157,7 +176,7 @@ Generated outputs are committed to this repo as golden files. Regenerate them wh
 node packages/blueprint-harness/scripts/regenerate.js
 ```
 
-It builds the contracts into `generated/build/`, releases that build with no environment, as the mock runs, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
+It builds the contracts into `generated/build/`, releases that build for `dev-localhost` (`environments/dev-localhost.env`), as the mock server runs it, into `generated/released/dev-localhost/`, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
 
 Review the git diff before committing — a golden update should match an intentional contract or script change.
 

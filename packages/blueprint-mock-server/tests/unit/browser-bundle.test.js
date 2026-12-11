@@ -40,7 +40,7 @@ async function bundle() {
 
 /** A minimal artifact with one postable collection, whose create requires `label`. */
 const postableContracts = {
-  artifactVersion: 1,
+  artifactVersion: 2, manifest: { packages: [] },
   docs: [{
     path: '/x/domains/demo/demo-openapi.yaml',
     relativePath: 'domains/demo/demo-openapi.yaml',
@@ -119,7 +119,7 @@ describe('the browser entry', () => {
     const { createMockServer } = await import(out);
 
     const contracts = {
-      artifactVersion: 1,
+      artifactVersion: 2, manifest: { packages: [] },
       docs: [
         {
           path: '/x/domains/demo/demo-openapi.yaml',
@@ -255,7 +255,7 @@ describe('the browser entry', () => {
 
     const mock = await createMockServer({
       contracts: {
-        artifactVersion: 1,
+        artifactVersion: 2, manifest: { packages: [] },
         docs: [{
           path: '/x/a-openapi.yaml', relativePath: 'a-openapi.yaml', domain: 'a',
           type: 'openapi', provenance: null,

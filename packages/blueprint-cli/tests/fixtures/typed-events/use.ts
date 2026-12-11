@@ -1,7 +1,7 @@
-// What an app and an adapter write with an API's typed events. Checked by
+// What an app and an adapter write with a domain's typed events. Checked by
 // tests/unit/typed-events.test.js with tsc: every line must compile, and each
 // line marked as an expected error must be one.
-import { Events } from '../../../../blueprint-harness/generated/clients/communication-transcription-sessions/index.js';
+import { Events } from '../../../../blueprint-harness/generated/clients/communication/index.js';
 
 declare const event: { type: string; data?: unknown };
 
@@ -27,5 +27,5 @@ Events.publish('communication.transcription_session.line_finished', {
   startedAt: '2026-10-12T10:00:01Z', endedAt: '2026-10-12T10:00:02Z',
 }, { subject: 's' });
 
-// @ts-expect-error — no event of this API has this type
+// @ts-expect-error — no event of this domain's API has this type
 Events.publish('communication.transcription_session.nope', {}, { subject: 's' });

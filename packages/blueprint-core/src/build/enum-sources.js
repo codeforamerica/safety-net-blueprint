@@ -20,11 +20,15 @@
  * beside them, so the build still says where they come from: two
  * fields drawing on the same registry draw on the same list.
  *
+ * An annotation that names no values stops the build, every one listed: a
+ * field meant to have a fixed list and left open would accept anything.
+ * Only the documents that hold schemas are read.
+ *
  * The object form picks one machine's states; the string form takes every
  * machine's states in the document. The registry form takes the entry ids of
- * every registry of that type in the set, so a list several files contribute
- * to — the framework's providers and a state's own — is written nowhere as a
- * list. `domains` is the domains the set defines —
+ * the domain's registry of that type, from every file of it, so a list several
+ * files contribute to — the framework's providers and a state's own — is
+ * written nowhere as a list. `domains` is the domains the set defines —
  * those its OpenAPI, AsyncAPI and rules documents declare — so the Domain enum
  * is written nowhere as a list.
  */
@@ -33,29 +37,32 @@ import { definedDomains, extractDomain } from '../contract-types.js';
 
 const ANNOTATION = 'x-enum-source';
 const SOURCE_SYNTAX = /^(\w+)\[\]\.(\w+)$/;
+/** The contract types that hold schemas, where the annotation is written. */
+const HOLDS_SCHEMAS = new Set(['openapi', 'asyncapi', 'schema', 'components']);
 
 /**
  * @param {import('../../types.js').Doc[]} docs
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
+ * @throws {Error} When an annotation names no values, listing every one that doesn't
  */
 export function injectEnumSources(docs) {
   const index = buildIndex(docs);
-  if (index.size === 0) return { docs, warnings: [], applied: [] };
-
-  const warnings = [];
+  const problems = [];
   const applied = [];
 
   const injected = docs.map((doc) => {
+    if (!HOLDS_SCHEMAS.has(doc.type)) return doc;
     const where = doc.relativePath ?? doc.path;
     let count = 0;
 
-    // A collection named without a machine is the annotated document's own
-    // domain's, when it has one.
+    // States, SLA types and registries are the annotated document's own
+    // domain's, when it has one; domains are the set's.
     const domain = doc.domain ?? extractDomain(doc.content);
     const content = transform(doc.content, '', {
-      lookup: (key) => (domain && index.get(`${key}@${domain}`)) || index.get(key),
+      inDomain: (key) => index.get(domain ? `${key}@${domain}` : key),
+      inSet: (key) => index.get(key),
       onInjected: () => { count += 1; },
-      onWarning: (message) => warnings.push(`${message} (${where})`),
+      onWarning: (message) => problems.push(`${message} (${where})`),
     });
 
     if (count === 0) return doc;
@@ -64,7 +71,10 @@ export function injectEnumSources(docs) {
     return { ...doc, content };
   });
 
-  return { docs: injected, warnings, applied };
+  if (problems.length) {
+    throw new Error(`${ANNOTATION} names no values:\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
+  }
+  return { docs: injected, warnings: [], applied };
 }
 
 /**
@@ -72,12 +82,13 @@ export function injectEnumSources(docs) {
  *
  * Keys are the collection name — `slaTypes`, `states` — plus `states:{Object}`
  * for each machine, so an annotation can name one machine's states, and
- * `domains` for the domains the set defines. `states@{domain}` and
- * `slaTypes@{domain}` pool every document of that domain, and `registry:{type}`
- * every registry file of that type, sorted: an annotation that
- * names no machine takes its own domain's, never whichever document happened
- * to be read last — which, once the framework added a state machine of its
- * own, gave workflow's Task the Transcript's states.
+ * `domains` for the domains the set defines. `states@{domain}`,
+ * `states:{Object}@{domain}` and `slaTypes@{domain}` are one domain's, pooling
+ * every document of it, and `registry:{type}@{domain}` every registry file of
+ * that domain's type, sorted: an annotation in a domain takes its own domain's, never
+ * whichever document happened to be read last — which, once the framework
+ * added a state machine of its own, gave workflow's Task the Transcript's
+ * states. A machine's name is unique only within its domain.
  *
  * @param {import('../../types.js').Doc[]} docs
  * @returns {Map<string, string[]>}
@@ -91,14 +102,16 @@ function buildIndex(docs) {
   const registries = new Map();
 
   for (const doc of docs) {
+    const domain = doc.domain ?? extractDomain(doc.content);
+
     if (doc.type === 'registry' && typeof doc.content?.type === 'string') {
-      const pooled = registries.get(doc.content.type) ?? new Set();
+      const key = `registry:${doc.content.type}@${domain}`;
+      const pooled = registries.get(key) ?? new Set();
       for (const id of Object.keys(doc.content.entries ?? {})) pooled.add(id);
-      registries.set(doc.content.type, pooled);
+      registries.set(key, pooled);
       continue;
     }
 
-    const domain = doc.domain ?? extractDomain(doc.content);
     const pool = (key, values) => {
       index.set(key, values);
       if (domain) index.set(`${key}@${domain}`, [...new Set([...(index.get(`${key}@${domain}`) ?? []), ...values])]);
@@ -124,12 +137,15 @@ function buildIndex(docs) {
       if (!Array.isArray(machine.states)) continue;
       const stateIds = ids(machine.states);
       all.push(...stateIds);
-      if (machine.object) index.set(`states:${machine.object}`, stateIds);
+      if (machine.object) {
+        index.set(`states:${machine.object}`, stateIds);
+        if (domain) index.set(`states:${machine.object}@${domain}`, stateIds);
+      }
     }
     pool('states', all);
   }
 
-  for (const [type, pooled] of registries) index.set(`registry:${type}`, [...pooled].sort());
+  for (const [key, pooled] of registries) index.set(key, [...pooled].sort());
 
   return index;
 }
@@ -150,7 +166,7 @@ function ids(entries) {
  *
  * @param {*} node
  * @param {string} path - Location within the document, for warnings
- * @param {{ lookup: Function, onInjected: Function, onWarning: Function }} handlers
+ * @param {{ inDomain: Function, inSet: Function, onInjected: Function, onWarning: Function }} handlers
  * @returns {*}
  */
 function transform(node, path, handlers) {
@@ -181,22 +197,22 @@ function transform(node, path, handlers) {
 /**
  * @param {string|{source: string, machine?: string}|{registry: string}} annotation
  * @param {string} path
- * @param {{ lookup: Function, onWarning: Function }} handlers
+ * @param {{ inDomain: Function, inSet: Function, onWarning: Function }} handlers
  * @returns {string[]|null} Values, or null when the annotation cannot be resolved
  */
 function resolveAnnotation(annotation, path, handlers) {
   if (typeof annotation === 'object' && annotation?.registry !== undefined) {
     const type = annotation.registry;
-    const values = typeof type === 'string' ? handlers.lookup(`registry:${type}`) : null;
+    const values = typeof type === 'string' ? handlers.inDomain(`registry:${type}`) : null;
     if (!values || values.length === 0) {
-      handlers.onWarning(`${ANNOTATION}: no registry entries of type "${type}" at #${path}`);
+      handlers.onWarning(`${ANNOTATION}: no registry entries of type "${type}" in this document's domain at #${path}`);
       return null;
     }
     return values;
   }
 
   if (annotation === 'domains') {
-    const values = handlers.lookup('domains');
+    const values = handlers.inSet('domains');
     if (!values || values.length === 0) {
       handlers.onWarning(`${ANNOTATION}: no OpenAPI, AsyncAPI or rules document declares a domain, at #${path}`);
       return null;
@@ -220,7 +236,7 @@ function resolveAnnotation(annotation, path, handlers) {
 
   const [, collection] = match;
   const key = collection === 'states' && machine ? `states:${machine}` : collection;
-  const values = handlers.lookup(key);
+  const values = handlers.inDomain(key);
 
   if (!values || values.length === 0) {
     const qualifier = machine ? ` (machine: ${machine})` : '';

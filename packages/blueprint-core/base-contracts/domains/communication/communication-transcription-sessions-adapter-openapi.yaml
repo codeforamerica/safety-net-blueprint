@@ -14,6 +14,9 @@ info:
   title: Transcription Session Adapter API
   version: 0.1.0
   x-domain: communication
+  # An API of its own in communication: the session runs where the
+  # microphone is, in the page, apart from the transcripts it fills.
+  x-api: transcription-sessions
   x-capability: transcripts
   x-status: alpha
   x-visibility: external
@@ -22,11 +25,6 @@ info:
     session calls it to start, pause and stop streaming, and it publishes the
     session's events with `publishEvent`. Requests extend AdapterRequest, so
     the adapter echoes metadata back unchanged.
-servers:
-  - url: https://adapter.example.com
-    description: Production server
-  - url: http://localhost:1080
-    description: Local development server
 tags:
   - name: Streaming
     description: The adapter. Starting, pausing and stopping the stream, called by the session.

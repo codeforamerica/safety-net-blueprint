@@ -1,11 +1,15 @@
 /**
- * Handler for GET /metrics and GET /metrics/{metricId}
+ * Handlers for the framework's metrics endpoints, listMetrics and getMetric
+ * (platform-metrics-openapi.yaml), computed from the metric definitions and
+ * the records the store holds.
  */
 
 import { evaluateCEL } from '@codeforamerica/blueprint-core/cel';
 import { assertFetchShaped, queryOf } from '../http/request.js';
 import { storageName } from '../collection-utils.js';
 import { EVENTS_COLLECTION } from '../emit-event.js';
+import { parseQueryString, tokensToJsFilter } from '../query-parser.js';
+import { sortItems } from '../search-engine.js';
 
 /**
  * Apply a metric's filter, a CEL expression that reads each record as `item`
@@ -26,10 +30,10 @@ function applyFilter(records, filter) {
 }
 
 /**
- * Apply time window and field filters to a collection of records.
+ * Apply the time window and the request's `q` to a collection's records.
  * @param {Array} records - All records in the collection
- * @param {Object} queryFilters - { from, to, queueId, program }
- * @param {string} collection - "tasks" or "events"
+ * @param {Object} queryFilters - { from, to, matches }, where `matches` is the request's `q` as a predicate
+ * @param {string} collection - The name the metric gives the collection
  */
 function applyQueryFilters(records, queryFilters, collection) {
   let filtered = records;
@@ -50,13 +54,7 @@ function applyQueryFilters(records, queryFilters, collection) {
     });
   }
 
-  if (queryFilters.queueId && collection === 'tasks') {
-    filtered = filtered.filter(r => r.queueId === queryFilters.queueId);
-  }
-
-  if (queryFilters.program && collection === 'tasks') {
-    filtered = filtered.filter(r => r.programType === queryFilters.program);
-  }
+  if (queryFilters.matches) filtered = filtered.filter(queryFilters.matches);
 
   return filtered;
 }
@@ -66,7 +64,7 @@ function applyQueryFilters(records, queryFilters, collection) {
  * domain's metrics, under the name a metric gives it.
  *
  * A metric names its source collection, a ratio names a second for its
- * denominator, a duration names both ends, and a breakdown can name its own.
+ * denominator, and a duration names both ends.
  * Collecting them from the definitions means a contract set can count whatever
  * it likes without this handler being taught about it. A metric names one of
  * its own domain's collections — `tasks` in workflow is `workflow/tasks` — or
@@ -90,7 +88,6 @@ function collectionsByDomain(entries, store) {
       add(metric.total);
       add(metric.from);
       add(metric.to);
-      for (const breakdown of metric.breakdowns ?? []) add(breakdown.source ?? breakdown);
     }
   }
   return byDomain;
@@ -117,7 +114,7 @@ function getCollection(name, store) {
  * Compute the scalar value for a metric.
  * @param {Object} metric - Metric definition
  * @param {Object} collections - { tasks: [], events: [] }
- * @param {Object} queryFilters - { from, to, queueId, program }
+ * @param {Object} queryFilters - { from, to, matches }
  * @returns {number|null}
  */
 function computeScalar(metric, collections, queryFilters) {
@@ -192,8 +189,8 @@ function computeScalar(metric, collections, queryFilters) {
  * Compute a grouped breakdown for a metric.
  * @param {Object} metric - Metric definition
  * @param {Object} collections - { tasks: [], events: [] }
- * @param {string} groupBy - Field to group by
- * @param {Object} queryFilters - { from, to, queueId, program }
+ * @param {string} groupBy - The dimension to group by
+ * @param {Object} queryFilters - { from, to, matches }
  * @returns {Object} Map of group value → computed metric value
  */
 function computeBreakdown(metric, collections, groupBy, queryFilters) {
@@ -217,14 +214,15 @@ function computeBreakdown(metric, collections, groupBy, queryFilters) {
 }
 
 /**
- * Format a metric definition + computed value into an API response object.
+ * Format a metric definition and its computed value as the API's Metric.
  */
 function formatMetric(metric, domain, value, breakdown, computedAt) {
   return {
+    domain,
     id: metric.id,
     name: metric.name,
-    domain,
     aggregate: metric.aggregate,
+    dimensions: metric.dimensions ?? [],
     value: breakdown ? null : value,
     breakdown: breakdown ?? null,
     targets: metric.targets ?? [],
@@ -232,142 +230,127 @@ function formatMetric(metric, domain, value, breakdown, computedAt) {
   };
 }
 
+const badRequest = (message, field) =>
+  Response.json({ code: 'BAD_REQUEST', message, details: [{ field, message }] }, { status: 400 });
+
 /**
- * Create the GET /metrics handler.
- * @param {Array} allMetrics - Array from discoverMetrics()
- * @returns {Function} Express handler
+ * Why a request's `q` or `groupBy` can't be applied to a metric, or null when
+ * it can. Both take only the fields the metric lists as its dimensions; a `q`
+ * term with no field would search every field, which has no meaning here.
+ *
+ * @param {object} metric
+ * @param {string} domain
+ * @param {object[]} tokens - The request's `q`, parsed
+ * @param {string|null} groupBy
+ * @returns {Response|null}
  */
-export function createMetricsListHandler(allMetrics, { store } = {}) {
-  return (request) => {
-    const query = queryOf(assertFetchShaped(request, 'createMetricsListHandler'));
-    try {
-      const queryFilters = {
-        from: query.from || null,
-        to: query.to || null,
-        queueId: query.queueId || null,
-        program: query.program || null
-      };
-      const groupBy = query.groupBy || null;
-      const domainFilter = query.domain || null;
-      const q = query.q || null;
-      const limit = parseInt(query.limit) || 20;
-      const offset = parseInt(query.offset) || 0;
-
-      const computedAt = new Date().toISOString();
-
-      // Every collection the metric definitions actually name, rather than a
-      // fixed pair. This used to prepare `tasks` and `events` only, so a
-      // metric counting anything else indexed `undefined` and the list
-      // endpoint answered 500 — which is what the sample contracts do, since
-      // they count applications and determinations (#448). Looked up once per
-      // request rather than per metric, which is why it is a map and not a
-      // call inside the aggregation.
-      const collections = collectionsByDomain(allMetrics, store);
-
-      // Collect all metric definitions, optionally filtered by domain
-      let entries = allMetrics;
-      if (domainFilter) {
-        entries = entries.filter(e => e.domain === domainFilter);
-      }
-
-      // Flatten and optionally filter by q (search by id or name)
-      let flat = entries.flatMap(e => e.metrics.map(m => ({ metric: m, domain: e.domain })));
-      if (q) {
-        const lower = q.toLowerCase();
-        flat = flat.filter(({ metric }) =>
-          metric.id.toLowerCase().includes(lower) ||
-          metric.name.toLowerCase().includes(lower)
-        );
-      }
-
-      const total = flat.length;
-      const page = flat.slice(offset, offset + limit);
-
-      const items = page.map(({ metric, domain }) => {
-        const own = collections.get(domain) ?? {};
-        const breakdown = groupBy ? computeBreakdown(metric, own, groupBy, queryFilters) : null;
-        const value = breakdown ? null : computeScalar(metric, own, queryFilters);
-        return formatMetric(metric, domain, value, breakdown, computedAt);
-      });
-
-      return Response.json({
-        items,
-        total,
-        limit,
-        offset,
-        hasNext: offset + limit < total
-      });
-    } catch (error) {
-      console.error('Metrics list handler error:', error);
-      return Response.json({
-        code: 'INTERNAL_ERROR',
-        message: 'An unexpected error occurred',
-        details: [{ message: error.message }]
-      }, { status: 500 });
+function refusedQuery(metric, domain, tokens, groupBy) {
+  const dimensions = metric.dimensions ?? [];
+  const declared = dimensions.length > 0
+    ? `Its dimensions are ${dimensions.join(', ')}.`
+    : 'It has none.';
+  for (const token of tokens) {
+    if (token.field == null) {
+      return badRequest(`q term "${token.value}" names no field. A metric's q filters by its dimensions only. ${declared}`, 'q');
     }
-  };
+    if (!dimensions.includes(token.field)) {
+      return badRequest(`"${token.field}" is not a dimension of ${domain}/${metric.id}. ${declared}`, 'q');
+    }
+  }
+  if (groupBy && !dimensions.includes(groupBy)) {
+    return badRequest(`"${groupBy}" is not a dimension of ${domain}/${metric.id}. ${declared}`, 'groupBy');
+  }
+  return null;
 }
 
+const internalError = (error) => Response.json({
+  code: 'INTERNAL_ERROR',
+  message: 'An unexpected error occurred',
+  details: [{ message: error.message }]
+}, { status: 500 });
+
 /**
- * Create the GET /metrics/{metricId} handler.
- * @param {Array} allMetrics - Array from discoverMetrics()
- * @returns {Function} Express handler
+ * Handlers for the metrics endpoints, by operationId.
+ *
+ * @param {{ domain: string, metrics?: object[] }[]} allMetrics - From `extract(docs, 'metrics')`
+ * @param {{ store: object, sortable?: object }} deps - `sortable` is listMetrics' x-sortable
+ * @returns {{ listMetrics: Function, getMetric: Function }}
  */
-export function createMetricsGetHandler(allMetrics, { store } = {}) {
-  return (request, { params }) => {
-    const query = queryOf(assertFetchShaped(request, 'createMetricsGetHandler'));
-    try {
-      const { metricId } = params;
-      const queryFilters = {
-        from: query.from || null,
-        to: query.to || null,
-        queueId: query.queueId || null,
-        program: query.program || null
-      };
-      const groupBy = query.groupBy || null;
+export function metricsHandlers(allMetrics, { store, sortable } = {}) {
+  return {
+    // Every metric, each computed over the time window. `q` searches the
+    // metrics, as a list's `q` searches its items.
+    listMetrics: (request) => {
+      const query = queryOf(assertFetchShaped(request, 'listMetrics'));
+      try {
+        const queryFilters = { from: query.from || null, to: query.to || null };
+        const limit = parseInt(query.limit) || 20;
+        const offset = parseInt(query.offset) || 0;
+        const computedAt = new Date().toISOString();
 
-      // Find metric across all domains
-      let found = null;
-      for (const entry of allMetrics) {
-        const metric = entry.metrics.find(m => m.id === metricId);
-        if (metric) {
-          found = { metric, domain: entry.domain };
-          break;
+        // Every collection the metric definitions name, looked up once per
+        // request rather than per metric.
+        const collections = collectionsByDomain(allMetrics, store);
+
+        let items = (allMetrics ?? []).flatMap((entry) => (entry.metrics ?? []).map((metric) =>
+          formatMetric(metric, entry.domain, computeScalar(metric, collections.get(entry.domain) ?? {}, queryFilters), null, computedAt)));
+        if (query.q) {
+          const lower = query.q.toLowerCase();
+          items = items.filter((item) => [item.domain, item.id, item.name].some((text) => text.toLowerCase().includes(lower)));
         }
-      }
 
-      if (!found) {
+        const sorted = sortItems(items, query, sortable);
+        if (sorted.error) return badRequest(sorted.error.message, 'sort');
+
+        const total = sorted.items.length;
         return Response.json({
-          code: 'NOT_FOUND',
-          message: `Metric not found: ${metricId}`
-        }, { status: 404 });
+          items: sorted.items.slice(offset, offset + limit),
+          total,
+          limit,
+          offset,
+          hasNext: offset + limit < total
+        });
+      } catch (error) {
+        console.error('Metrics list handler error:', error);
+        return internalError(error);
       }
+    },
 
-      const computedAt = new Date().toISOString();
+    // One domain's metric, computed over the records its `q` matches within
+    // the time window, and grouped by one of its dimensions on request.
+    getMetric: (request, { params }) => {
+      const query = queryOf(assertFetchShaped(request, 'getMetric'));
+      try {
+        // Every metrics file of the domain, not only its first.
+        const metric = (allMetrics ?? []).filter((entry) => entry.domain === params.domain)
+          .flatMap((entry) => entry.metrics ?? [])
+          .find((m) => m.id === params.metricId);
+        if (!metric) {
+          return Response.json({
+            code: 'NOT_FOUND',
+            message: `No metric "${params.metricId}" in domain "${params.domain}"`
+          }, { status: 404 });
+        }
 
-      // Every collection the metric definitions actually name, rather than a
-      // fixed pair. This used to prepare `tasks` and `events` only, so a
-      // metric counting anything else indexed `undefined` and the list
-      // endpoint answered 500 — which is what the sample contracts do, since
-      // they count applications and determinations (#448). Looked up once per
-      // request rather than per metric, which is why it is a map and not a
-      // call inside the aggregation.
-      const collections = collectionsByDomain(allMetrics, store);
+        const tokens = query.q ? parseQueryString(query.q) : [];
+        const groupBy = query.groupBy || null;
+        const refused = refusedQuery(metric, params.domain, tokens, groupBy);
+        if (refused) return refused;
 
-      const own = collections.get(found.domain) ?? {};
-      const breakdown = groupBy
-        ? computeBreakdown(found.metric, own, groupBy, queryFilters)
-        : null;
-      const value = breakdown ? null : computeScalar(found.metric, own, queryFilters);
+        const queryFilters = {
+          from: query.from || null,
+          to: query.to || null,
+          matches: tokens.length > 0 ? tokensToJsFilter(tokens) : null
+        };
+        const own = collectionsByDomain(allMetrics, store).get(params.domain) ?? {};
+        const breakdown = groupBy ? computeBreakdown(metric, own, groupBy, queryFilters) : null;
+        const value = breakdown ? null : computeScalar(metric, own, queryFilters);
 
-      return Response.json(formatMetric(found.metric, found.domain, value, breakdown, computedAt));
-    } catch (error) {
-      console.error('Metrics get handler error:', error);
-      return Response.json({
-        code: 'INTERNAL_ERROR',
-        message: 'An unexpected error occurred',
-        details: [{ message: error.message }]
-      }, { status: 500 });
-    }
+        return Response.json(formatMetric(metric, params.domain, value, breakdown, new Date().toISOString()));
+      } catch (error) {
+        console.error('Metrics get handler error:', error);
+        return internalError(error);
+      }
+    },
   };
 }

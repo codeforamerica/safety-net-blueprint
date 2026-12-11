@@ -1,0 +1,6 @@
+$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+
+# The safety net contracts. Their files are known by this URL prefix plus
+# their path under src/, as their $ids already say.
+sources: [src]
+url: https://blueprint.codeforamerica.org/safety-net/

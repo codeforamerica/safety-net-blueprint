@@ -27,12 +27,6 @@ info:
     name: API Support
     email: support@example.com
 
-servers:
-  - url: https://api.example.com/data-exchange
-    description: Production server
-  - url: http://localhost:1080/data-exchange
-    description: Local development server
-
 tags:
   - name: Services
     description: ExternalService catalog — the configured external data sources available in this deployment.
@@ -412,7 +406,8 @@ components:
             discriminator:
               propertyName: requestingResourceType
               mapping:
-                member: ApplicationMember
+                member: { resource: ApplicationMember, domain: intake }
+                income: { resource: Income, domain: intake }
         requestingResourceType:
           $ref: "#/components/schemas/RequestingResourceType"
         callMode:
@@ -482,7 +477,8 @@ components:
             discriminator:
               propertyName: requestingResourceType
               mapping:
-                member: ApplicationMember
+                member: { resource: ApplicationMember, domain: intake }
+                income: { resource: Income, domain: intake }
         requestingResourceType:
           $ref: "#/components/schemas/RequestingResourceType"
         callMode:

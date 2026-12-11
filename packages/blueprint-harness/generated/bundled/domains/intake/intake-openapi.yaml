@@ -6,8 +6,7 @@ info:
   x-status: stable
   x-visibility: public
 servers:
-  - url: http://localhost:1080/intake
-    description: Local development server
+  - url: ${INTAKE_URL}
 paths:
   /applications:
     get:
@@ -546,46 +545,49 @@ paths:
                               type: array
                               readOnly: true
                               items:
-                                type: object
-                                description: |
-                                  Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                                additionalProperties: false
-                                required:
-                                  - slaTypeCode
-                                  - status
-                                  - clockStartedAt
-                                  - deadline
-                                properties:
-                                  slaTypeCode:
-                                    type: string
+                                allOf:
+                                  - type: object
                                     description: |
-                                      Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                                    enum:
-                                      - snap_standard
-                                      - medicaid_standard
-                                    x-enum-source: slaTypes[].id
-                                  status:
-                                    type: string
-                                    enum:
-                                      - active
-                                      - warning
-                                      - paused
-                                      - breached
-                                      - completed
-                                    description: |
-                                      Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                                    readOnly: true
-                                  clockStartedAt:
-                                    type: string
-                                    format: date-time
-                                    description: When the SLA clock started. Engine-managed.
-                                    readOnly: true
-                                  deadline:
-                                    type: string
-                                    format: date-time
-                                    description: |
-                                      Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                                    readOnly: true
+                                      Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                                    additionalProperties: false
+                                    required:
+                                      - slaTypeCode
+                                      - status
+                                      - clockStartedAt
+                                      - deadline
+                                    properties:
+                                      slaTypeCode:
+                                        type: string
+                                        description: |
+                                          Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                      status:
+                                        type: string
+                                        enum:
+                                          - active
+                                          - warning
+                                          - paused
+                                          - breached
+                                          - completed
+                                        description: |
+                                          Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                        readOnly: true
+                                      clockStartedAt:
+                                        type: string
+                                        format: date-time
+                                        description: When the SLA clock started. Engine-managed.
+                                        readOnly: true
+                                      deadline:
+                                        type: string
+                                        format: date-time
+                                        description: |
+                                          Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                        readOnly: true
+                                  - properties:
+                                      slaTypeCode:
+                                        enum:
+                                          - snap_standard
+                                          - medicaid_standard
+                                        x-enum-source: slaTypes[].id
                               description: |
                                 Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                             members:
@@ -1515,46 +1517,49 @@ paths:
                         type: array
                         readOnly: true
                         items:
-                          type: object
-                          description: |
-                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                          additionalProperties: false
-                          required:
-                            - slaTypeCode
-                            - status
-                            - clockStartedAt
-                            - deadline
-                          properties:
-                            slaTypeCode:
-                              type: string
+                          allOf:
+                            - type: object
                               description: |
-                                Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                              enum:
-                                - snap_standard
-                                - medicaid_standard
-                              x-enum-source: slaTypes[].id
-                            status:
-                              type: string
-                              enum:
-                                - active
-                                - warning
-                                - paused
-                                - breached
-                                - completed
-                              description: |
-                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                              readOnly: true
-                            clockStartedAt:
-                              type: string
-                              format: date-time
-                              description: When the SLA clock started. Engine-managed.
-                              readOnly: true
-                            deadline:
-                              type: string
-                              format: date-time
-                              description: |
-                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                              readOnly: true
+                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                              additionalProperties: false
+                              required:
+                                - slaTypeCode
+                                - status
+                                - clockStartedAt
+                                - deadline
+                              properties:
+                                slaTypeCode:
+                                  type: string
+                                  description: |
+                                    Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                status:
+                                  type: string
+                                  enum:
+                                    - active
+                                    - warning
+                                    - paused
+                                    - breached
+                                    - completed
+                                  description: |
+                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                  readOnly: true
+                                clockStartedAt:
+                                  type: string
+                                  format: date-time
+                                  description: When the SLA clock started. Engine-managed.
+                                  readOnly: true
+                                deadline:
+                                  type: string
+                                  format: date-time
+                                  description: |
+                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                  readOnly: true
+                            - properties:
+                                slaTypeCode:
+                                  enum:
+                                    - snap_standard
+                                    - medicaid_standard
+                                  x-enum-source: slaTypes[].id
                         description: |
                           Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                       members:
@@ -2398,46 +2403,49 @@ paths:
                         type: array
                         readOnly: true
                         items:
-                          type: object
-                          description: |
-                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                          additionalProperties: false
-                          required:
-                            - slaTypeCode
-                            - status
-                            - clockStartedAt
-                            - deadline
-                          properties:
-                            slaTypeCode:
-                              type: string
+                          allOf:
+                            - type: object
                               description: |
-                                Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                              enum:
-                                - snap_standard
-                                - medicaid_standard
-                              x-enum-source: slaTypes[].id
-                            status:
-                              type: string
-                              enum:
-                                - active
-                                - warning
-                                - paused
-                                - breached
-                                - completed
-                              description: |
-                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                              readOnly: true
-                            clockStartedAt:
-                              type: string
-                              format: date-time
-                              description: When the SLA clock started. Engine-managed.
-                              readOnly: true
-                            deadline:
-                              type: string
-                              format: date-time
-                              description: |
-                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                              readOnly: true
+                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                              additionalProperties: false
+                              required:
+                                - slaTypeCode
+                                - status
+                                - clockStartedAt
+                                - deadline
+                              properties:
+                                slaTypeCode:
+                                  type: string
+                                  description: |
+                                    Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                status:
+                                  type: string
+                                  enum:
+                                    - active
+                                    - warning
+                                    - paused
+                                    - breached
+                                    - completed
+                                  description: |
+                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                  readOnly: true
+                                clockStartedAt:
+                                  type: string
+                                  format: date-time
+                                  description: When the SLA clock started. Engine-managed.
+                                  readOnly: true
+                                deadline:
+                                  type: string
+                                  format: date-time
+                                  description: |
+                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                  readOnly: true
+                            - properties:
+                                slaTypeCode:
+                                  enum:
+                                    - snap_standard
+                                    - medicaid_standard
+                                  x-enum-source: slaTypes[].id
                         description: |
                           Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                       members:
@@ -3335,46 +3343,49 @@ paths:
                         type: array
                         readOnly: true
                         items:
-                          type: object
-                          description: |
-                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                          additionalProperties: false
-                          required:
-                            - slaTypeCode
-                            - status
-                            - clockStartedAt
-                            - deadline
-                          properties:
-                            slaTypeCode:
-                              type: string
+                          allOf:
+                            - type: object
                               description: |
-                                Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                              enum:
-                                - snap_standard
-                                - medicaid_standard
-                              x-enum-source: slaTypes[].id
-                            status:
-                              type: string
-                              enum:
-                                - active
-                                - warning
-                                - paused
-                                - breached
-                                - completed
-                              description: |
-                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                              readOnly: true
-                            clockStartedAt:
-                              type: string
-                              format: date-time
-                              description: When the SLA clock started. Engine-managed.
-                              readOnly: true
-                            deadline:
-                              type: string
-                              format: date-time
-                              description: |
-                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                              readOnly: true
+                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                              additionalProperties: false
+                              required:
+                                - slaTypeCode
+                                - status
+                                - clockStartedAt
+                                - deadline
+                              properties:
+                                slaTypeCode:
+                                  type: string
+                                  description: |
+                                    Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                status:
+                                  type: string
+                                  enum:
+                                    - active
+                                    - warning
+                                    - paused
+                                    - breached
+                                    - completed
+                                  description: |
+                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                  readOnly: true
+                                clockStartedAt:
+                                  type: string
+                                  format: date-time
+                                  description: When the SLA clock started. Engine-managed.
+                                  readOnly: true
+                                deadline:
+                                  type: string
+                                  format: date-time
+                                  description: |
+                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                  readOnly: true
+                            - properties:
+                                slaTypeCode:
+                                  enum:
+                                    - snap_standard
+                                    - medicaid_standard
+                                  x-enum-source: slaTypes[].id
                         description: |
                           Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                       members:
@@ -8777,46 +8788,49 @@ paths:
                         type: array
                         readOnly: true
                         items:
-                          type: object
-                          description: |
-                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                          additionalProperties: false
-                          required:
-                            - slaTypeCode
-                            - status
-                            - clockStartedAt
-                            - deadline
-                          properties:
-                            slaTypeCode:
-                              type: string
+                          allOf:
+                            - type: object
                               description: |
-                                Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                              enum:
-                                - snap_standard
-                                - medicaid_standard
-                              x-enum-source: slaTypes[].id
-                            status:
-                              type: string
-                              enum:
-                                - active
-                                - warning
-                                - paused
-                                - breached
-                                - completed
-                              description: |
-                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                              readOnly: true
-                            clockStartedAt:
-                              type: string
-                              format: date-time
-                              description: When the SLA clock started. Engine-managed.
-                              readOnly: true
-                            deadline:
-                              type: string
-                              format: date-time
-                              description: |
-                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                              readOnly: true
+                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                              additionalProperties: false
+                              required:
+                                - slaTypeCode
+                                - status
+                                - clockStartedAt
+                                - deadline
+                              properties:
+                                slaTypeCode:
+                                  type: string
+                                  description: |
+                                    Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                status:
+                                  type: string
+                                  enum:
+                                    - active
+                                    - warning
+                                    - paused
+                                    - breached
+                                    - completed
+                                  description: |
+                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                  readOnly: true
+                                clockStartedAt:
+                                  type: string
+                                  format: date-time
+                                  description: When the SLA clock started. Engine-managed.
+                                  readOnly: true
+                                deadline:
+                                  type: string
+                                  format: date-time
+                                  description: |
+                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                  readOnly: true
+                            - properties:
+                                slaTypeCode:
+                                  enum:
+                                    - snap_standard
+                                    - medicaid_standard
+                                  x-enum-source: slaTypes[].id
                         description: |
                           Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                       members:
@@ -9689,46 +9703,49 @@ paths:
                         type: array
                         readOnly: true
                         items:
-                          type: object
-                          description: |
-                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                          additionalProperties: false
-                          required:
-                            - slaTypeCode
-                            - status
-                            - clockStartedAt
-                            - deadline
-                          properties:
-                            slaTypeCode:
-                              type: string
+                          allOf:
+                            - type: object
                               description: |
-                                Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                              enum:
-                                - snap_standard
-                                - medicaid_standard
-                              x-enum-source: slaTypes[].id
-                            status:
-                              type: string
-                              enum:
-                                - active
-                                - warning
-                                - paused
-                                - breached
-                                - completed
-                              description: |
-                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                              readOnly: true
-                            clockStartedAt:
-                              type: string
-                              format: date-time
-                              description: When the SLA clock started. Engine-managed.
-                              readOnly: true
-                            deadline:
-                              type: string
-                              format: date-time
-                              description: |
-                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                              readOnly: true
+                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                              additionalProperties: false
+                              required:
+                                - slaTypeCode
+                                - status
+                                - clockStartedAt
+                                - deadline
+                              properties:
+                                slaTypeCode:
+                                  type: string
+                                  description: |
+                                    Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                status:
+                                  type: string
+                                  enum:
+                                    - active
+                                    - warning
+                                    - paused
+                                    - breached
+                                    - completed
+                                  description: |
+                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                  readOnly: true
+                                clockStartedAt:
+                                  type: string
+                                  format: date-time
+                                  description: When the SLA clock started. Engine-managed.
+                                  readOnly: true
+                                deadline:
+                                  type: string
+                                  format: date-time
+                                  description: |
+                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                  readOnly: true
+                            - properties:
+                                slaTypeCode:
+                                  enum:
+                                    - snap_standard
+                                    - medicaid_standard
+                                  x-enum-source: slaTypes[].id
                         description: |
                           Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                       members:
@@ -10619,46 +10636,49 @@ paths:
                         type: array
                         readOnly: true
                         items:
-                          type: object
-                          description: |
-                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                          additionalProperties: false
-                          required:
-                            - slaTypeCode
-                            - status
-                            - clockStartedAt
-                            - deadline
-                          properties:
-                            slaTypeCode:
-                              type: string
+                          allOf:
+                            - type: object
                               description: |
-                                Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                              enum:
-                                - snap_standard
-                                - medicaid_standard
-                              x-enum-source: slaTypes[].id
-                            status:
-                              type: string
-                              enum:
-                                - active
-                                - warning
-                                - paused
-                                - breached
-                                - completed
-                              description: |
-                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                              readOnly: true
-                            clockStartedAt:
-                              type: string
-                              format: date-time
-                              description: When the SLA clock started. Engine-managed.
-                              readOnly: true
-                            deadline:
-                              type: string
-                              format: date-time
-                              description: |
-                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                              readOnly: true
+                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                              additionalProperties: false
+                              required:
+                                - slaTypeCode
+                                - status
+                                - clockStartedAt
+                                - deadline
+                              properties:
+                                slaTypeCode:
+                                  type: string
+                                  description: |
+                                    Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                status:
+                                  type: string
+                                  enum:
+                                    - active
+                                    - warning
+                                    - paused
+                                    - breached
+                                    - completed
+                                  description: |
+                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                  readOnly: true
+                                clockStartedAt:
+                                  type: string
+                                  format: date-time
+                                  description: When the SLA clock started. Engine-managed.
+                                  readOnly: true
+                                deadline:
+                                  type: string
+                                  format: date-time
+                                  description: |
+                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                  readOnly: true
+                            - properties:
+                                slaTypeCode:
+                                  enum:
+                                    - snap_standard
+                                    - medicaid_standard
+                                  x-enum-source: slaTypes[].id
                         description: |
                           Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                       members:
@@ -11554,46 +11574,49 @@ paths:
                         type: array
                         readOnly: true
                         items:
-                          type: object
-                          description: |
-                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                          additionalProperties: false
-                          required:
-                            - slaTypeCode
-                            - status
-                            - clockStartedAt
-                            - deadline
-                          properties:
-                            slaTypeCode:
-                              type: string
+                          allOf:
+                            - type: object
                               description: |
-                                Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                              enum:
-                                - snap_standard
-                                - medicaid_standard
-                              x-enum-source: slaTypes[].id
-                            status:
-                              type: string
-                              enum:
-                                - active
-                                - warning
-                                - paused
-                                - breached
-                                - completed
-                              description: |
-                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                              readOnly: true
-                            clockStartedAt:
-                              type: string
-                              format: date-time
-                              description: When the SLA clock started. Engine-managed.
-                              readOnly: true
-                            deadline:
-                              type: string
-                              format: date-time
-                              description: |
-                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                              readOnly: true
+                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                              additionalProperties: false
+                              required:
+                                - slaTypeCode
+                                - status
+                                - clockStartedAt
+                                - deadline
+                              properties:
+                                slaTypeCode:
+                                  type: string
+                                  description: |
+                                    Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                status:
+                                  type: string
+                                  enum:
+                                    - active
+                                    - warning
+                                    - paused
+                                    - breached
+                                    - completed
+                                  description: |
+                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                  readOnly: true
+                                clockStartedAt:
+                                  type: string
+                                  format: date-time
+                                  description: When the SLA clock started. Engine-managed.
+                                  readOnly: true
+                                deadline:
+                                  type: string
+                                  format: date-time
+                                  description: |
+                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                  readOnly: true
+                            - properties:
+                                slaTypeCode:
+                                  enum:
+                                    - snap_standard
+                                    - medicaid_standard
+                                  x-enum-source: slaTypes[].id
                         description: |
                           Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                       members:
@@ -13773,8 +13796,10 @@ paths:
                                 discriminator:
                                   propertyName: section
                                   mapping:
-                                    demographics: ApplicationMember
-                                    contact: Application
+                                    demographics:
+                                      resource: ApplicationMember
+                                    contact:
+                                      resource: Application
                                 onDelete: cascade
                             createdAt:
                               type: string
@@ -13912,8 +13937,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14083,8 +14110,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14265,8 +14294,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14390,8 +14421,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -14561,8 +14594,10 @@ paths:
                           discriminator:
                             propertyName: section
                             mapping:
-                              demographics: ApplicationMember
-                              contact: Application
+                              demographics:
+                                resource: ApplicationMember
+                              contact:
+                                resource: Application
                           onDelete: cascade
                       createdAt:
                         type: string
@@ -15001,46 +15036,49 @@ paths:
                             type: array
                             readOnly: true
                             items:
-                              type: object
-                              description: |
-                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                              additionalProperties: false
-                              required:
-                                - slaTypeCode
-                                - status
-                                - clockStartedAt
-                                - deadline
-                              properties:
-                                slaTypeCode:
-                                  type: string
+                              allOf:
+                                - type: object
                                   description: |
-                                    Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                                  enum:
-                                    - snap_standard
-                                    - medicaid_standard
-                                  x-enum-source: slaTypes[].id
-                                status:
-                                  type: string
-                                  enum:
-                                    - active
-                                    - warning
-                                    - paused
-                                    - breached
-                                    - completed
-                                  description: |
-                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                                  readOnly: true
-                                clockStartedAt:
-                                  type: string
-                                  format: date-time
-                                  description: When the SLA clock started. Engine-managed.
-                                  readOnly: true
-                                deadline:
-                                  type: string
-                                  format: date-time
-                                  description: |
-                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                                  readOnly: true
+                                    Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                                  additionalProperties: false
+                                  required:
+                                    - slaTypeCode
+                                    - status
+                                    - clockStartedAt
+                                    - deadline
+                                  properties:
+                                    slaTypeCode:
+                                      type: string
+                                      description: |
+                                        Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                    status:
+                                      type: string
+                                      enum:
+                                        - active
+                                        - warning
+                                        - paused
+                                        - breached
+                                        - completed
+                                      description: |
+                                        Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                      readOnly: true
+                                    clockStartedAt:
+                                      type: string
+                                      format: date-time
+                                      description: When the SLA clock started. Engine-managed.
+                                      readOnly: true
+                                    deadline:
+                                      type: string
+                                      format: date-time
+                                      description: |
+                                        Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                      readOnly: true
+                                - properties:
+                                    slaTypeCode:
+                                      enum:
+                                        - snap_standard
+                                        - medicaid_standard
+                                      x-enum-source: slaTypes[].id
                             description: |
                               Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                           members:
@@ -16307,46 +16345,49 @@ paths:
                             type: array
                             readOnly: true
                             items:
-                              type: object
-                              description: |
-                                Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                              additionalProperties: false
-                              required:
-                                - slaTypeCode
-                                - status
-                                - clockStartedAt
-                                - deadline
-                              properties:
-                                slaTypeCode:
-                                  type: string
+                              allOf:
+                                - type: object
                                   description: |
-                                    Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                                  enum:
-                                    - snap_standard
-                                    - medicaid_standard
-                                  x-enum-source: slaTypes[].id
-                                status:
-                                  type: string
-                                  enum:
-                                    - active
-                                    - warning
-                                    - paused
-                                    - breached
-                                    - completed
-                                  description: |
-                                    Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                                  readOnly: true
-                                clockStartedAt:
-                                  type: string
-                                  format: date-time
-                                  description: When the SLA clock started. Engine-managed.
-                                  readOnly: true
-                                deadline:
-                                  type: string
-                                  format: date-time
-                                  description: |
-                                    Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                                  readOnly: true
+                                    Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                                  additionalProperties: false
+                                  required:
+                                    - slaTypeCode
+                                    - status
+                                    - clockStartedAt
+                                    - deadline
+                                  properties:
+                                    slaTypeCode:
+                                      type: string
+                                      description: |
+                                        Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                                    status:
+                                      type: string
+                                      enum:
+                                        - active
+                                        - warning
+                                        - paused
+                                        - breached
+                                        - completed
+                                      description: |
+                                        Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                                      readOnly: true
+                                    clockStartedAt:
+                                      type: string
+                                      format: date-time
+                                      description: When the SLA clock started. Engine-managed.
+                                      readOnly: true
+                                    deadline:
+                                      type: string
+                                      format: date-time
+                                      description: |
+                                        Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                                      readOnly: true
+                                - properties:
+                                    slaTypeCode:
+                                      enum:
+                                        - snap_standard
+                                        - medicaid_standard
+                                      x-enum-source: slaTypes[].id
                             description: |
                               Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                           members:
@@ -17723,46 +17764,49 @@ components:
               type: array
               readOnly: true
               items:
-                type: object
-                description: |
-                  Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                additionalProperties: false
-                required:
-                  - slaTypeCode
-                  - status
-                  - clockStartedAt
-                  - deadline
-                properties:
-                  slaTypeCode:
-                    type: string
+                allOf:
+                  - type: object
                     description: |
-                      Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                    enum:
-                      - snap_standard
-                      - medicaid_standard
-                    x-enum-source: slaTypes[].id
-                  status:
-                    type: string
-                    enum:
-                      - active
-                      - warning
-                      - paused
-                      - breached
-                      - completed
-                    description: |
-                      Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                    readOnly: true
-                  clockStartedAt:
-                    type: string
-                    format: date-time
-                    description: When the SLA clock started. Engine-managed.
-                    readOnly: true
-                  deadline:
-                    type: string
-                    format: date-time
-                    description: |
-                      Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                    readOnly: true
+                      Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                    additionalProperties: false
+                    required:
+                      - slaTypeCode
+                      - status
+                      - clockStartedAt
+                      - deadline
+                    properties:
+                      slaTypeCode:
+                        type: string
+                        description: |
+                          Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                      status:
+                        type: string
+                        enum:
+                          - active
+                          - warning
+                          - paused
+                          - breached
+                          - completed
+                        description: |
+                          Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                        readOnly: true
+                      clockStartedAt:
+                        type: string
+                        format: date-time
+                        description: When the SLA clock started. Engine-managed.
+                        readOnly: true
+                      deadline:
+                        type: string
+                        format: date-time
+                        description: |
+                          Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                        readOnly: true
+                  - properties:
+                      slaTypeCode:
+                        enum:
+                          - snap_standard
+                          - medicaid_standard
+                        x-enum-source: slaTypes[].id
               description: |
                 Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
             members:
@@ -19485,46 +19529,49 @@ components:
                     type: array
                     readOnly: true
                     items:
-                      type: object
-                      description: |
-                        Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                      additionalProperties: false
-                      required:
-                        - slaTypeCode
-                        - status
-                        - clockStartedAt
-                        - deadline
-                      properties:
-                        slaTypeCode:
-                          type: string
+                      allOf:
+                        - type: object
                           description: |
-                            Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                          enum:
-                            - snap_standard
-                            - medicaid_standard
-                          x-enum-source: slaTypes[].id
-                        status:
-                          type: string
-                          enum:
-                            - active
-                            - warning
-                            - paused
-                            - breached
-                            - completed
-                          description: |
-                            Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                          readOnly: true
-                        clockStartedAt:
-                          type: string
-                          format: date-time
-                          description: When the SLA clock started. Engine-managed.
-                          readOnly: true
-                        deadline:
-                          type: string
-                          format: date-time
-                          description: |
-                            Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                          readOnly: true
+                            Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                          additionalProperties: false
+                          required:
+                            - slaTypeCode
+                            - status
+                            - clockStartedAt
+                            - deadline
+                          properties:
+                            slaTypeCode:
+                              type: string
+                              description: |
+                                Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                            status:
+                              type: string
+                              enum:
+                                - active
+                                - warning
+                                - paused
+                                - breached
+                                - completed
+                              description: |
+                                Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                              readOnly: true
+                            clockStartedAt:
+                              type: string
+                              format: date-time
+                              description: When the SLA clock started. Engine-managed.
+                              readOnly: true
+                            deadline:
+                              type: string
+                              format: date-time
+                              description: |
+                                Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                              readOnly: true
+                        - properties:
+                            slaTypeCode:
+                              enum:
+                                - snap_standard
+                                - medicaid_standard
+                              x-enum-source: slaTypes[].id
                     description: |
                       Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                   members:
@@ -21319,8 +21366,10 @@ components:
                 discriminator:
                   propertyName: section
                   mapping:
-                    demographics: ApplicationMember
-                    contact: Application
+                    demographics:
+                      resource: ApplicationMember
+                    contact:
+                      resource: Application
                 onDelete: cascade
             createdAt:
               type: string
@@ -21380,8 +21429,10 @@ components:
                       discriminator:
                         propertyName: section
                         mapping:
-                          demographics: ApplicationMember
-                          contact: Application
+                          demographics:
+                            resource: ApplicationMember
+                          contact:
+                            resource: Application
                       onDelete: cascade
                   createdAt:
                     type: string
@@ -21724,46 +21775,49 @@ components:
                   type: array
                   readOnly: true
                   items:
-                    type: object
-                    description: |
-                      Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
-                    additionalProperties: false
-                    required:
-                      - slaTypeCode
-                      - status
-                      - clockStartedAt
-                      - deadline
-                    properties:
-                      slaTypeCode:
-                        type: string
+                    allOf:
+                      - type: object
                         description: |
-                          Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
-                        enum:
-                          - snap_standard
-                          - medicaid_standard
-                        x-enum-source: slaTypes[].id
-                      status:
-                        type: string
-                        enum:
-                          - active
-                          - warning
-                          - paused
-                          - breached
-                          - completed
-                        description: |
-                          Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
-                        readOnly: true
-                      clockStartedAt:
-                        type: string
-                        format: date-time
-                        description: When the SLA clock started. Engine-managed.
-                        readOnly: true
-                      deadline:
-                        type: string
-                        format: date-time
-                        description: |
-                          Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
-                        readOnly: true
+                          Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
+                        additionalProperties: false
+                        required:
+                          - slaTypeCode
+                          - status
+                          - clockStartedAt
+                          - deadline
+                        properties:
+                          slaTypeCode:
+                            type: string
+                            description: |
+                              Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+                          status:
+                            type: string
+                            enum:
+                              - active
+                              - warning
+                              - paused
+                              - breached
+                              - completed
+                            description: |
+                              Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
+                            readOnly: true
+                          clockStartedAt:
+                            type: string
+                            format: date-time
+                            description: When the SLA clock started. Engine-managed.
+                            readOnly: true
+                          deadline:
+                            type: string
+                            format: date-time
+                            description: |
+                              Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
+                            readOnly: true
+                      - properties:
+                          slaTypeCode:
+                            enum:
+                              - snap_standard
+                              - medicaid_standard
+                            x-enum-source: slaTypes[].id
                   description: |
                     Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read by the sla_breach_rate metric.
                 members:
@@ -22565,102 +22619,3 @@ components:
                         type: string
                         format: uri-reference
                         description: Link to the related Application resource.
-    Document:
-      allOf:
-        - type: object
-          required:
-            - documentTypeId
-            - title
-          properties:
-            documentTypeId:
-              type: string
-              description: What kind of document this is.
-            title:
-              type: string
-              description: A human-readable name for the document.
-            documentDate:
-              type:
-                - string
-                - "null"
-              format: date
-              description: The date the document itself bears, which is not the date it arrived.
-        - type: object
-          required:
-            - id
-            - lifecycleState
-            - latestVersionId
-            - createdAt
-            - updatedAt
-          properties:
-            id:
-              type: string
-              format: uuid
-              readOnly: true
-            lifecycleState:
-              type: string
-              enum:
-                - active
-                - superseded
-                - disposed
-              readOnly: true
-              description: Where this document is in its retention lifecycle.
-            legalHold:
-              type: boolean
-              readOnly: true
-              description: Whether disposition is suspended pending litigation.
-            latestVersionId:
-              type: string
-              format: uuid
-              readOnly: true
-              description: The most recent version, which is what describes the file.
-              x-relationship:
-                type: fk
-                domain: document-management
-                resource: DocumentVersion
-                style: links-only
-            retentionDeadline:
-              type:
-                - string
-                - "null"
-              format: date-time
-              readOnly: true
-              description: When this document becomes eligible for disposition.
-            metadata:
-              type: object
-              additionalProperties: true
-              description: Arbitrary key-value metadata supplied at upload.
-            createdAt:
-              type: string
-              format: date-time
-              readOnly: true
-            updatedAt:
-              type: string
-              format: date-time
-              readOnly: true
-            links:
-              type: object
-              readOnly: true
-              description: Related resource links.
-              properties:
-                latestVersion:
-                  type: string
-                  format: uri-reference
-                  description: Link to the related DocumentVersion resource.
-    DocumentWritable:
-      type: object
-      required:
-        - documentTypeId
-        - title
-      properties:
-        documentTypeId:
-          type: string
-          description: What kind of document this is.
-        title:
-          type: string
-          description: A human-readable name for the document.
-        documentDate:
-          type:
-            - string
-            - "null"
-          format: date
-          description: The date the document itself bears, which is not the date it arrived.

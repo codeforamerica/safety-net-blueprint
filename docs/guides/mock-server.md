@@ -10,18 +10,20 @@ npm run mock:start    # Start server (port 1080)
 
 ```bash
 curl http://localhost:1080/health
-# → { "status": "ok", "apis": ["intake", "workflow", ...] }
+# → { "status": "ok", "domains": ["intake", "workflow", ...] }
 ```
 
 ## What gets served
+
+The mock runs a release, never a build: `npm run mock:start` runs `npm run release:local`'s, for `dev-localhost`. Each API is served at its address's path in the release: with `INTAKE_URL=http://localhost:1080/intake` in the environment's env file, intake's `/applications` is at `http://localhost:1080/intake/applications`. How the build gives each API its address, and release fills it in, is in [Build and Release](../architecture/build-and-release.md).
 
 **REST endpoints** — generated from each OpenAPI spec (`*-openapi.yaml`): list, get, create, update, delete. Requests are validated against schemas — an update's body against its update schema, and the record it leaves against the resource's schema — and errors return the shared error shape. An id in a create or update whose field declares `x-relationship` must name a record the mock holds, in any domain, or the write is refused with a `422` naming the field. Ids marked `External` or `Polymorphic`, and ids into a collection forwarded to a real service, aren't checked.
 
 **RPC endpoints** — generated from state machine files (`*-state-machine.yaml`): one `POST /{domain}/{resource}/:id/{operation}` per transition. The server enforces valid state transitions (409 on invalid), evaluates guards, executes steps, tracks SLA clocks, and fires domain events.
 
-**Metrics endpoints** — generated from metrics files (`*-metrics.yaml`): `GET /{domain}/metrics` and `GET /{domain}/metrics/{id}`, computed on-the-fly from live data.
+**Metrics endpoints** — `GET /platform/metrics` lists every metric the metrics files (`*-metrics.yaml`) declare, each with the domain that declares it, and `GET /platform/metrics/{domain}/{metricId}` gets one. Values are computed from the records the mock holds when requested. One metric's `q` filters the records it counts and `groupBy` groups them, both only by the fields the metric lists in `dimensions`; any other field is refused with 400: `GET /platform/metrics/workflow/tasks_in_queue?q=programType:snap&groupBy=queueId`.
 
-**Registry endpoints** — `GET /platform/registry` lists the registry types the contracts declare, and `GET /platform/registry/{type}` and `/platform/registry/{type}/{entryId}` read their entries, straight from the `*-registry-{type}.yaml` files. Files of one type combine; an entry id two of them define stops the mock from starting.
+**Registry endpoints** — `GET /platform/registry` lists the registries the contracts declare, by the domain that owns each and its type, and `GET /platform/registry/{domain}/{type}` and `/platform/registry/{domain}/{type}/{entryId}` read their entries, straight from the `*-registry-{type}.yaml` files. Files of one domain's type combine; an entry id two of them define is a validation error (`duplicate-registry-entry`), and stops the mock from starting.
 
 **Rules endpoints** — one `POST` per ruleset, at `/{domain}` and the path the ruleset declares. See the [rules guide](rules-guide.md#endpoints).
 
@@ -36,7 +38,7 @@ At startup, the server populates its databases from two sources:
 - **Seed files** — `*-mock-data.yaml` files discovered recursively under the directory passed to `--seed`. Each declares its domain with a top-level `domain`; every other key is a record, routed to a collection by key-prefix matching (e.g. `TaskExample1` → workflow's `/tasks`). A record is an object with an `id`, and may hold an `items` list of its own; an example shaped as a list response — `items` with `total`, `limit` and `offset` — or with no `id` is left out, with a warning naming it. Without `--seed`, all collections start empty.
 - **Config files** (`*-config.yaml`) — catalog entries like queues, services, and document types that the server treats as system-managed records. These are always loaded from the spec directory regardless of `--seed`.
 
-The safety-net-contracts package ships hand-authored `*-mock-data.yaml` files alongside each domain's specs (e.g. `domains/workflow/workflow-mock-data.yaml`). To use them:
+The safety-net-contracts package ships hand-authored `*-mock-data.yaml` files alongside each domain's specs (e.g. `src/domains/workflow/workflow-mock-data.yaml`). To use them:
 
 ```bash
 npm run mock:start -- --seed=packages/safety-net-contracts
@@ -54,7 +56,7 @@ Then start the server pointing at the generated output:
 npm run mock:start -- --seed=packages/generated/mock-data
 ```
 
-The generated files are gitignored. The hand-authored files in `domains/*/` are committed and represent the canonical dev dataset. `mock:seed` is a bootstrap tool — useful when adding a new domain or when you want a valid starting point after significant schema changes. It overwrites whatever is in `--out`.
+The generated files are gitignored. The hand-authored files in `src/domains/*/` are committed and represent the canonical dev dataset. `mock:seed` is a bootstrap tool — useful when adding a new domain or when you want a valid starting point after significant schema changes. It overwrites whatever is in `--out`.
 
 **`POST /mock/reset`** clears all runtime data and restores the config-managed catalog entries. It does not reseed from the seed files — you get an empty database plus the catalog. Use it at the start of each integration test suite to start from a clean, known state.
 
@@ -98,7 +100,7 @@ You can also use `$now` tokens in event stub `response.data` fields — there, t
 
 ## Caller context
 
-The mock identifies the caller the way the contract set's security scheme says (`base/components/security-schemes.yaml`, see [API security declarations](../architecture/cross-cutting/identity-access.md#api-security-declarations)). With a token scheme (a bearer JWT, OAuth 2.0 or OpenID Connect), it reads the caller from the token's claims that the scheme's `x-caller` names, `sub` and `roles` by default, without checking the signature. With the framework's default, or when a request has no token, it reads two headers:
+The mock identifies the caller the way the contract set's security scheme says (the framework's `components/security-schemes.yaml`, see [API security declarations](../architecture/cross-cutting/identity-access.md#api-security-declarations)). With a token scheme (a bearer JWT, OAuth 2.0 or OpenID Connect), it reads the caller from the token's claims that the scheme's `x-caller` names, `sub` and `roles` by default, without checking the signature. With the framework's default, or when a request has no token, it reads two headers:
 
 | Header | Description |
 |--------|-------------|
@@ -177,7 +179,7 @@ curl -X POST http://localhost:1080/mock/stubs/events \
   }'
 ```
 
-- `on` — the CloudEvents type suffix to match, with no platform prefix (`data-exchange.external_service_call.created`)
+- `on` — the CloudEvents type to match, exactly as the contracts name it (`data-exchange.external_service_call.created`)
 - `match` — optional dot-path field matchers against the event envelope; all must match
 - `response.type` — the event type to fire when matched
 - `response.data` — merged with the trigger event's data; only specify what changes
@@ -296,7 +298,7 @@ curl -X DELETE http://localhost:1080/mock/stubs/http                            
 
 ## Routing to a real service
 
-Routing hands a domain, an API or a single operation to something other than the mock — a real service at a URL, or code — while everything else stays mocked. Routing is configuration, not part of the contracts; why, and how the same rules carry over to a state's own gateway, is in [routing](../architecture/cross-cutting/routing.md). It is how a state connects its backend one domain at a time without leaving the mock environment, and how a page with no backend answers an operation itself.
+Routing hands a domain, an API declared within one, or operations to something other than the mock — a real service at a URL, or code — while everything else stays mocked. Routing is configuration, not part of the contracts; why, and how the same rules carry over to a state's own gateway, is in [routing](../architecture/cross-cutting/routing.md). It is how a state connects its backend one domain at a time without leaving the mock environment, and how a page with no backend answers an operation itself.
 
 ```yaml
 # routing.yaml — per environment; keep it out of the contracts directory
@@ -304,11 +306,11 @@ routing:
   - domain: intake
     to: https://intake.state.example.gov
     includeHeaders: [Authorization]
-  - api: intake-rules
+  - operation: evaluateInterviewFlags
     to: http://localhost:4000
     timeoutMs: 5000
   - domain: communication
-    except: [{ api: communication-transcripts }]
+    except: [{ domain: communication, api: transcription-sessions }]
     to: https://communication.state.example.gov
 ```
 
@@ -320,19 +322,19 @@ In a page, pass the same entries to `createMockServer({ contracts, routing })`, 
 
 | Field | |
 |---|---|
-| `domain` | Every route the domain's APIs declare, state machine actions included, and every event their state machines receive. Named by its directory under `domains/`, or `*` for every domain, which also answers any request the mock has no route for. |
-| `api` | One API's routes and received events. Named by its OpenAPI file's name without `-openapi.yaml` — `intake`, `communication-transcripts` — which its events AsyncAPI shares. |
-| `operation` | One operation, by its id: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's. Bare when one API declares it; `$apis.<api>.<id>` when more than one does. |
-| `match` | Only the requests whose JSON body has these values: dot paths into the body, each with the value it must equal, as a [stub's match](#http-stubs) is written. For several implementations of one API: [Several implementations](#several-implementations). Only on an `api` or `operation` entry. |
-| `except` | What stays in the mock, inside the entry: `{ api }` or `{ operation }` on a domain, any of them on `*`, `{ operation }` on an API. Not on an operation entry. |
+| `domain` | Every route the domain's API declares, state machine actions included, and every event its state machines receive, including any API declared within it. Named by its directory under `domains/`, or `*` for every domain, which also answers any request the mock has no route for. |
+| `api` | An API declared within the `domain` beside it, by the name its documents give it in `info.x-api` — `transcription-sessions` — with its routes and received events. A domain's documents are its API, so its own API is routed by naming the domain, and a part of it with no API of its own, such as an adapter, by naming its operations. |
+| `operation` | An operation by its id, or a list of them; an id is unique in the contract set: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's, which the build names for the receiving API and the event (`workflowReceivesIntakeApplicationSubmitted`). |
+| `match` | Only the requests whose JSON body has these values: dot paths into the body, each with the value it must equal, as a [stub's match](#http-stubs) is written. For several implementations of the same operations: [Several implementations](#several-implementations). Only on an `operation` entry. |
+| `except` | What stays in the mock, inside the entry: `{ domain, api }` or `{ operation }` on a domain, `{ domain }` too on `*`, `{ operation }` on an API. Not on an operation entry. |
 | `to` | The service's base URL. For a request, its path is a prefix: `https://host/api` serves `/intake/applications` at `https://host/api/intake/applications`. It may not carry a username or password. |
 | `handler` | Code that answers instead. In a file, the path of a JavaScript module, relative to the file, that exports a handler for each operation it answers, by operationId. In code, a function, `(request, context) => response` — `fetch`'s signature, as an [MSW](https://mswjs.io/) resolver has — answering every operation the entry covers, or such a module itself. [Handlers](#handlers). |
 | `includeHeaders` | Headers to pass along beyond the defaults, below. |
 | `timeoutMs` | How long to wait before answering `504`. Defaults to 10000. |
 
-Each entry names exactly one of `domain`, `api` or `operation`, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one API declares without qualifying it, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `blueprint-validate --spec=<contracts> --routing=<file>` runs the same checks without starting anything.
+Each entry names a domain, an API by its `domain` and `api`, or operations, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one document declares, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `blueprint-validate --spec=<contracts> --routing=<file>` runs the same checks without starting anything.
 
-**Prefer a domain to an operation.** A routed operation answers from the real service's data while the rest of its domain answers from the mock's, so a record the real service creates is invisible to the mocked reads beside it. Routing the whole domain keeps them together. The server warns about an operation routed apart from the rest of its API, unless something outside the contracts answers it anyway, as an adapter's operations are.
+**Prefer a domain to an operation.** A routed operation answers from the real service's data while the rest of its domain answers from the mock's, so a record the real service creates is invisible to the mocked reads beside it. Routing the whole domain keeps them together. The server warns about operations routed apart from the rest of their API, unless something outside the contracts answers it anyway, as an adapter's operations are.
 
 ### Handlers
 
@@ -340,7 +342,7 @@ A handler gets the request and a context: `params`, the request's path parameter
 
 ```yaml
 routing:
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     handler: ./adapters/transcribe.js
 ```
 
@@ -357,14 +359,14 @@ export async function startStream(request, { publish, call }) {
 
 ### Several implementations
 
-When more than one implementation answers the same API — one session adapter per transcription service — give each entry a `match`. The first whose match the request's body meets answers it:
+When more than one implementation answers the same operations — one session adapter per transcription service — give each entry a `match`. The first whose match the request's body meets answers it:
 
 ```yaml
 routing:
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: whisper }
     handler: ./adapters/whisper.js
-  - api: communication-transcription-sessions-adapter
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: aws-transcribe }
     handler: ./adapters/transcribe.js
 ```
@@ -405,7 +407,7 @@ handler: async (request) => {
 },
 ```
 
-A built explorer takes its routing from `routing:` in its `config.yaml`, or from a script of the site's own: see the explorer's README.
+A built explorer takes its routing from each environment's `routing: { type, file }` in its `config.yaml`, or from a script of the site's own: see the explorer README's [Environments](../../packages/blueprint-explorer/README.md#environments).
 
 What a handler answers is checked against the operation's response schema. One the schema doesn't allow is answered `502`, naming what is wrong, and logged, so a broken handler shows at once.
 
@@ -462,9 +464,9 @@ A page holds no secrets, so a route to a service from a page can reach only one 
 
 ## Scenarios
 
-A scenario is a sequence of calls toward a goal, written as an [Arazzo](https://spec.openapis.org/arazzo/) document — the OpenAPI Initiative's format for API workflows. Each step names an operation in the contracts by its `operationId`, what it sends, what makes it a success, and what it carries to later steps. A scenario is a contract like any other: a file ending `.arazzo.yaml`, anywhere in the contract set, declaring its domain in `info.x-domain`. `validate` checks that every step calls an operation the set has, or runs a workflow it has, refers only to earlier steps, and names only actors the scenario lists in `info.x-actors` (extensions.yaml).
+A scenario is a sequence of calls toward a goal, written as an [Arazzo](https://spec.openapis.org/arazzo/) document — the OpenAPI Initiative's format for API workflows. Each step names an operation in the contracts by its `operationId`, what it sends, what makes it a success, and what it carries to later steps. A scenario is a contract like any other: a file ending `.arazzo.yaml`, anywhere in the contract set, declaring its domain in `info.x-domain`. `validate` checks that every source names a document the set has, by its path from the scenario or, for one in a contract package, by its URL; that every step calls an operation the set has, or runs a workflow it has, refers only to earlier steps, and names only actors the scenario lists in `info.x-actors` (extensions.yaml).
 
-The same file runs as a test, is one of the scenarios on the explorer's Scenarios page, drawn a step at a time, and runs against a real implementation with any Arazzo runner, such as Redocly's Respect. The mock's own runner, `runScenario` from `@codeforamerica/blueprint-mock-server/browser`, runs the subset the blueprint's scenarios use and refuses anything else by name, so a scenario never passes by not being checked:
+The same file runs as a test, is one of the scenarios on the explorer's Scenarios page, drawn a step at a time, and runs against a real implementation with any Arazzo runner, such as Redocly's Respect. The mock's own runner, `runScenario` from `@codeforamerica/blueprint-mock-server/server`, runs the subset the blueprint's scenarios use and refuses anything else by name, so a scenario never passes by not being checked:
 
 - steps by `operationId`, with `parameters` (path, query, header) and `requestBody.payload` — sent as JSON, or for an upload as `multipart/form-data`, where a part the operation declares as a file is given as `{ fileName, contentType, content }`
 - reusable parameters, `{ reference: $components.parameters.<name> }`
@@ -473,13 +475,13 @@ The same file runs as a test, is one of the scenarios on the explorer's Scenario
 - `successCriteria` comparisons joined by `&&`, and `jsonpath` conditions, which pass when they match anything; and `outputs`
 - workflows that depend on earlier ones, `dependsOn`, reading what they produced as `$workflows.<id>.outputs.<name>` — a long scenario in sections, one workflow each, on the same mock throughout; the Scenarios page heads each section with its workflow's `summary`
 - `onFailure` actions of type `retry`, with `retryAfter` in seconds and `retryLimit` — for a step checking what the mock does after it answers, such as a state machine's reaction to an event, which may not have run the moment the step before it returns
-- steps that run another workflow, `workflowId`, passing its inputs as parameters with no `in` and reading what it produced as `$outputs.<name>` — for steps several workflows share, such as connecting. A workflow in another Arazzo document is named `$sourceDescriptions.<name>.<workflowId>`, where `<name>` is a source of type `arazzo`; give the runner that document in `documents`, matched to the source by the file name its `url` ends in. A document other scenarios run workflows from this way isn't a scenario of its own: the Scenarios page leaves it out, and shows its workflows inside the steps that run them
+- steps that run another workflow, `workflowId`, passing its inputs as parameters with no `in` and reading what it produced as `$outputs.<name>` — for steps several workflows share, such as connecting. A workflow in another Arazzo document is named `$sourceDescriptions.<name>.<workflowId>`, where `<name>` is a source of type `arazzo`; give the runner that document in `documents`. The runner finds it by the source's `url`: a relative one resolved from the scenario's own path to the document's path in the set, or an absolute one that is a contract package file's URL. A document other scenarios run workflows from this way isn't a scenario of its own: the Scenarios page leaves it out, and shows its workflows inside the steps that run them
 - a choice of workflows to run, `workflows: [<workflowId>, …]`, each with every workflow it depends on, in the document's order. By default the runner runs every workflow no step runs, since a workflow a step runs runs there. Name one to run it on its own as well — a scenario's opening, say, that is the first workflow of its main path and the first step of each other situation. A scenario that marks its workflows `x-branch: main` or `x-branch: other` is walked a branch at a time on the Scenarios page; to run all of it, name every workflow that has an `x-branch`
 - `startScenario`, which runs a scenario a step at a time on the same server, as the Scenarios page's tours do; `runScenario` runs it through, or `until` a given step
-- more than one source, with each step's operation qualified as `$sourceDescriptions.<name>.<operationId>`, as Arazzo requires
+- more than one source, with each step's operation qualified as `$sourceDescriptions.<name>.<operationId>`, as Arazzo requires. An API in a contract package the set uses is a source by its URL, such as `https://example.org/documents/document-management-openapi.yaml`, so one scenario can test a system built from several packages
 - steps that send or receive a message (Arazzo 1.1), naming an AsyncAPI operation with `action: send` or `receive`. On an events document, receiving waits for the event on the mock's event stream, read as `$message.payload#/<pointer>`, and sending publishes one, with the step's `header` parameters, such as `X-Caller-Id`, as the request's headers. A step on a document with `servers` of its own, reached over a connection rather than the event bus, is refused. A receive step takes the first message of its kind, not taken by an earlier step, that meets its `successCriteria`, so it can pick its own record's event out of several by `subject`. It waits up to its `timeout`, in milliseconds, or 2 seconds when it gives none. A step's `dependsOn` may name earlier steps
 
-A scenario can call the mock's own routes too — registering a stub that stands in for a scheduler, say. Name `https://blueprint.codeforamerica.org/mock/mock-openapi.yaml` as a source and call its operations by the operationIds in `contracts/mock-openapi.yaml`; `controlOperations(mock)` gives them to the runner. Such a scenario runs against the mock only, and `validate` leaves the source's operations to the runner, which checks them where they are served.
+A scenario can call the mock's own routes too — registering a stub that stands in for a scheduler, say. Name `https://blueprint.codeforamerica.org/mock/mock-openapi.yaml` as a source and call its operations by the operationIds in `contracts/mock-openapi.yaml`; `controlOperations(mock)` gives them to the runner. Such a scenario runs against the mock only. It's the one source that names no document in the set, and `validate` leaves its operations to the runner, which checks them where they are served.
 
 ```js
 import { createMockServer, runScenario, operationIndex, controlOperations } from '@codeforamerica/blueprint-mock-server/server';
@@ -491,7 +493,7 @@ const arazzo = docs.filter((doc) => doc.type === 'arazzo');
 const scenario = arazzo[0];
 const operations = new Map([...operationIndex(docs), ...controlOperations(mock)]);
 // documents: the other Arazzo documents, whose workflows a step may run.
-const [workflow] = await runScenario(scenario.content, { fetch: mock.fetch, operations, documents: arazzo });
+const [workflow] = await runScenario(scenario, { fetch: mock.fetch, operations, documents: arazzo });
 workflow.passed; // and workflow.steps: each request, response and check
 ```
 

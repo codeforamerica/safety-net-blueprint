@@ -22,6 +22,7 @@ import yaml from 'js-yaml';
 
 import { discover, load, generate, extract, build, validate } from '../../src/index.js';
 import { release } from '../../src/browser.js';
+import { ownFiles } from '../helpers/own-files.js';
 
 const CONTRACTS = {
   'common/schemas/shared.yaml': {
@@ -94,7 +95,7 @@ const CONTRACTS = {
             id: 'submit',
             from: 'draft',
             to: 'submitted',
-            steps: [{ emit: { type: 'intake.application.submitted', data: {} } }],
+            steps: [{ emit: { event: 'submitted', data: {} } }],
           },
         ],
       },
@@ -127,28 +128,24 @@ const CONTRACTS = {
   },
 };
 
+// The set's settings, as its blueprint.yaml makes them.
+const SETTINGS = { events: { source: 'https://dss.example.gov/' } };
+
 const OVERLAY = {
   overlay: '1.0.0',
   info: { title: 'Test state overlay', version: '1.0.0' },
-  config: { 'x-event-type-prefix': 'ca.' },
+  extends: 'domains/intake/intake-openapi.yaml',
   actions: [
     {
       target: '$.info',
       description: 'Tag the owning team',
-      file: 'domains/intake/intake-openapi.yaml',
       update: { 'x-owner': 'state-team' },
-    },
-    {
-      // Its address differs by environment, so the build carries a placeholder.
-      target: '$',
-      file: 'domains/intake/intake-openapi.yaml',
-      update: { servers: [{ url: '${INTAKE_API_URL}' }] },
     },
   ],
 };
 
 // Production's values.
-const PRODUCTION = 'INTAKE_API_URL=https://api.example.com\n';
+const PRODUCTION = 'INTAKE_URL=https://api.example.com/intake\n';
 
 let dir;
 let docs;
@@ -160,7 +157,7 @@ before(() => {
     mkdirSync(join(full, '..'), { recursive: true });
     writeFileSync(full, yaml.dump(content));
   }
-  docs = discover(dir).map(load);
+  docs = ownFiles(dir).map(load);
 });
 
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -200,7 +197,7 @@ describe('generate', () => {
 
   test('examples group by the schema each record exemplifies', () => {
     const grouped = extract(docs, 'examples');
-    assert.deepEqual(grouped['Application'].map((r) => r.data.id).sort(), ['a1', 'a2']);
+    assert.deepEqual(grouped.intake.Application.map((r) => r.data.id).sort(), ['a1', 'a2']);
   });
 
   test('what a contract set generates for itself is not a public artifact', () => {
@@ -230,7 +227,7 @@ describe('resolve', () => {
 
   before(() => {
     // The build, then its release for production, as blueprint-release does.
-    const built = build(docs, { overlays: [OVERLAY] });
+    const built = build(docs, { settings: SETTINGS, overlays: [OVERLAY] });
     const released = release(built.docs, { envFile: PRODUCTION });
     resolved = { ...released, applied: [...built.applied, ...released.applied] };
   });
@@ -248,16 +245,31 @@ describe('resolve', () => {
     assert.ok('x-enum-source' in props.status, 'annotation kept beside the values');
   });
 
-  test('prefixes every event type, in both the machine and the catalog', () => {
+  test('gives a short-named emit its full type, and never prefixes an event type', () => {
     const machine = resolved.docs.find((d) => d.type === 'state-machine').content;
     const events = resolved.docs.find((d) => d.type === 'asyncapi').content;
 
-    assert.equal(machine.machines[0].actions[0].steps[0].emit.type, 'ca.intake.application.submitted');
-    assert.ok('ca.intake.application.submitted' in events.channels);
+    assert.equal(machine.machines[0].actions[0].steps[0].emit.type, 'intake.application.submitted');
+    assert.ok('intake.application.submitted' in events.channels);
   });
 
-  test('the build carries a placeholder as written, and release fills it in', () => {
-    assert.deepEqual(spec().servers, [{ url: 'https://api.example.com' }]);
+  test('a generated event\'s example carries its type as its message names it', () => {
+    const events = resolved.docs.find((d) => d.relativePath.endsWith('intake-events-asyncapi.yaml')).content;
+    const created = Object.values(events.components.messages).find((m) => m.name === 'intake.application.created');
+    assert.ok(created, Object.values(events.components.messages).map((m) => m.name).join(', '));
+    assert.equal(created.examples[0].payload.type, 'intake.application.created');
+  });
+
+  test('the manifest says where the system\'s events are from', () => {
+    assert.deepEqual(build(docs, { settings: SETTINGS, overlays: [OVERLAY] }).manifest.events, { source: 'https://dss.example.gov/' });
+  });
+
+  test('a build with no events.source has no events in its manifest', () => {
+    assert.equal('events' in build(docs).manifest, false);
+  });
+
+  test('the build gives an API its address as a placeholder, and release fills it in', () => {
+    assert.deepEqual(spec().servers, [{ url: 'https://api.example.com/intake' }]);
   });
 
   test('records what each pass did', () => {
@@ -269,7 +281,7 @@ describe('resolve', () => {
     // load, so every pass after the first handed validate stale content.
     const machine = resolved.docs.find((d) => d.type === 'state-machine');
     const emitted = machine.model().machines[0].actions[0].steps[0];
-    assert.equal(emitted.type, 'ca.intake.application.submitted');
+    assert.equal(emitted.type, 'intake.application.submitted');
   });
 
   test('leaves documents no pass touched as the same object', () => {

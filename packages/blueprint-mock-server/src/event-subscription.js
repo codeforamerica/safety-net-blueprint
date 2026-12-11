@@ -12,16 +12,17 @@
  */
 
 import { deliverEvent } from './routing.js';
-import { arrivedThrough } from './routed-events.js';
+import { arrivedThrough, isApiOf } from './routed-events.js';
 import { theSystem } from './auth-context.js';
 import { busyWith, takeTurn } from './record-turns.js';
 import { executeTransition, performerFor, makePathCalls, checkGuardClauses } from './state-machine-runner.js';
+import { slaTypesOfDomain } from './sla-engine.js';
 import { openTransaction } from './transaction.js';
 import { applyStepsWithCalls, whenReady, caughtEntities } from './state-machine-engine.js';
 import { executeProcedures, resolveContextLayers } from './handlers/procedure-runner.js';
-import { emitEvent, emitEventEnvelope, authContext } from './emit-event.js';
-import { storageName, collectionNamed, buildInlineRules } from './collection-utils.js';
-import { referencesByTarget } from './references.js';
+import { emitEvent, emitEventEnvelope, authContext, sourceOf } from './emit-event.js';
+import { storageName, collectionNamed, buildInlineRules, eventDomainOf } from './collection-utils.js';
+import { referencesByTarget, targetKey } from './references.js';
 
 /**
  * Test whether a CloudEvents type matches the `on:` field value.
@@ -92,7 +93,7 @@ async function executePendingOperation({ path, body }, now, allStateMachines, al
       callerRoles: caller?.roles || ['system'],
       stateMachine: smEntry.stateMachine,
       machine: smEntry.machine,
-      slaTypes: allSlaTypes,
+      slaTypes: slaTypesOfDomain(allSlaTypes, domain),
       requestBody: body || {},
       traceparent,
       causationid,
@@ -183,11 +184,11 @@ function aboutOwnResource(type, domain, eventName) {
  * @param {object|null} [stepCalls] - What a step's call means, read against
  *   the API (step-calls.js); without it, calls fall back to reading the path
  *   by convention, which cannot create a nested record
- * @param {{ receives: Array<{ api: string, event: string, id: string, entry: object }>, apiOfFile: Map<string, string> }} [routedEvents]
+ * @param {{ receives: Array<{ domain: string, api: string|null, event: string, id: string, entry: object }> }} [routedEvents]
  *   The received events routing sends elsewhere (routing.js); read when an
  *   event fires, so it can be filled in after this registers.
  */
-export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], apiSpecs = [], instance, stepCalls = null, routedEvents = { receives: [], apiOfFile: new Map() }) {
+export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], apiSpecs = [], instance, stepCalls = null, routedEvents = { receives: [] }) {
   const { store, reactions } = instance;
   // Replace rather than accumulate, for a mock rebuilt from an edited
   // contract set: otherwise the first set of handlers stays attached, and
@@ -219,12 +220,14 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
     console.log(`  - ${smEntry.domain}/${smEntry.machine.object} onEvent → on: ${entry.type}`);
   }
 
-  // Which resource each event names, and which records name each resource.
+  // Which resource each event names, by its domain and event name
+  // (`intake.application`), and which records name each resource.
   const resourceOfEvent = new Map();
   for (const api of apiSpecs) {
+    const domain = eventDomainOf(api);
     for (const top of api.doc?.model?.()?.resources ?? []) {
       for (const resource of [top, ...top.children, ...top.singletons]) {
-        if (resource.name && resource.eventName) resourceOfEvent.set(resource.eventName, resource.name);
+        if (resource.name && resource.eventName) resourceOfEvent.set(`${domain}.${resource.eventName}`, targetKey(domain, resource.name));
       }
     }
   }
@@ -238,8 +241,9 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
    */
   function relatedRecords(smEntry, event) {
     if (aboutOwnResource(event.type, smEntry.domain, smEntry.resource?.eventName)) return null;
-    const parts = String(event.type ?? '').split('.');
-    const named = resourceOfEvent.get(parts[parts.length - 2]);
+    // The type ends in {domain}.{resource}.{event}, after any prefix.
+    const [domain, resource] = String(event.type ?? '').split('.').slice(-3);
+    const named = resourceOfEvent.get(`${domain}.${resource}`);
     const collection = collectionOf(smEntry);
     const via = (references.get(named) ?? []).filter((reference) => reference.collection === collection);
     if (via.length !== 1) return null;
@@ -260,8 +264,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
     for (const receive of routed) if (receive.entry !== from) deliverEvent(event, receive);
     for (const { smEntry, entry } of machineEventSubs) {
       if (!eventTypeMatches(event.type, entry.type)) continue;
-      const api = routedEvents.apiOfFile.get(smEntry.api?.relativePath);
-      if (routed.some((receive) => receive.api === api)) continue;
+      if (routed.some((receive) => isApiOf(receive, smEntry))) continue;
       // A transition on an event about another resource applies to this
       // machine's records that name it, through their declared relationship.
       const related = entry.transition ? relatedRecords(smEntry, event) : null;
@@ -355,7 +358,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
       }
       // The schemas the steps' values go into, so a null one doesn't accept is
       // left out (step-calls.js, schemasFor).
-      const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(smEntry.machine), instance };
+      const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(smEntry.machine), instance, domain: smEntry.domain };
 
       // The reaction's guards are clauses, as an action's are: it runs when
       // any clause passes, and the event is ignored otherwise.
@@ -508,7 +511,6 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
                   object,
                   action: 'created',
                   resourceId: created.id,
-                  source: `/${entDomain || smEntry.domain}`,
                   data: { ...created },
                   callerId: 'system',
                   traceparent: event.traceparent,
@@ -524,7 +526,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
               try {
                 emitEventEnvelope({
                   type: evt.type,
-                  source: `/${domain}`,
+                  source: sourceOf(instance, domain),
                   subject: evt.subject ?? subjectId,
                   data: evt.data || null,
                   traceparent: event.traceparent,

@@ -3,6 +3,7 @@
  */
 
 import { test } from 'node:test';
+import { schemaIndexOf } from '../../src/indexes.js';
 import assert from 'node:assert';
 import {
   discoverRelationships,
@@ -131,9 +132,10 @@ test('relationship-resolver tests', async (t) => {
   // buildSchemaIndex
   // ===========================================================================
 
-  await t.test('buildSchemaIndex - indexes schemas across multiple specs', () => {
+  await t.test('buildSchemaIndex - indexes schemas across multiple specs, by context', () => {
     const specs = new Map([
       ['workflow-openapi.yaml', {
+        info: { 'x-domain': 'workflow' },
         components: {
           schemas: {
             Task: { type: 'object' },
@@ -142,6 +144,7 @@ test('relationship-resolver tests', async (t) => {
         }
       }],
       ['users-openapi.yaml', {
+        info: { 'x-domain': 'identity-access' },
         components: {
           schemas: {
             User: { type: 'object' }
@@ -151,10 +154,28 @@ test('relationship-resolver tests', async (t) => {
     ]);
 
     const index = buildSchemaIndex(specs);
-    assert.strictEqual(index.size, 3);
-    assert.strictEqual(index.get('Task').specFile, 'workflow-openapi.yaml');
-    assert.strictEqual(index.get('User').specFile, 'users-openapi.yaml');
-    assert.strictEqual(index.has('NonExistent'), false);
+    assert.deepStrictEqual(index.names('workflow'), ['Task', 'Queue']);
+    assert.strictEqual(index.get('workflow', 'Task').specFile, 'workflow-openapi.yaml');
+    assert.strictEqual(index.get('identity-access', 'User').specFile, 'users-openapi.yaml');
+    assert.strictEqual(index.has('workflow', 'User'), false, 'one context does not see another\'s schemas');
+    assert.strictEqual(index.has('workflow', 'NonExistent'), false);
+  });
+
+  await t.test('resolveRelationships expand - refers to the schema of the context the relationship names', () => {
+    // Two contexts each have a Note; a Task in c relates to a's.
+    const note = (domain, property) => ({
+      info: { 'x-domain': domain },
+      components: { schemas: { Note: { type: 'object', properties: { [property]: { type: 'string' } } } } },
+    });
+    const task = {
+      info: { 'x-domain': 'c' },
+      components: { schemas: { Task: { type: 'object', properties: {
+        noteId: { type: 'string', 'x-relationship': { resource: 'Note', domain: 'a', style: 'expand' } },
+      } } } },
+    };
+    const specs = new Map([['a-openapi.yaml', note('a', 'textFromA')], ['b-openapi.yaml', note('b', 'titleFromB')], ['c-openapi.yaml', task]]);
+    const { result } = resolveRelationships(task, 'links-only', buildSchemaIndex(specs), specs, 'c-openapi.yaml');
+    assert.strictEqual(result.components.schemas.Task.properties.note.$ref, './a-openapi.yaml#/components/schemas/Note');
   });
 
   await t.test('buildSchemaIndex - handles specs with no schemas', () => {
@@ -164,8 +185,8 @@ test('relationship-resolver tests', async (t) => {
     ]);
 
     const index = buildSchemaIndex(specs);
-    assert.strictEqual(index.size, 1);
-    assert.strictEqual(index.get('Foo').specFile, 'has-schemas.yaml');
+    assert.deepStrictEqual(index.names(null), ['Foo']);
+    assert.strictEqual(index.get(null, 'Foo').specFile, 'has-schemas.yaml');
   });
 
   // ===========================================================================
@@ -525,9 +546,10 @@ test('relationship-resolver tests', async (t) => {
       }
     };
 
-    const schemaIndex = new Map([
-      ['User', { spec: {}, specFile: 'users-openapi.yaml' }],
-      ['Case', { spec: {}, specFile: 'case-management-openapi.yaml' }]
+    // The spec names no context, so its relationships' resources are found in none.
+    const schemaIndex = schemaIndexOf([
+      [null, 'User', { spec: {}, specFile: 'users-openapi.yaml' }],
+      [null, 'Case', { spec: {}, specFile: 'case-management-openapi.yaml' }]
     ]);
 
     const { result, warnings } = resolveRelationships(spec, 'links-only', schemaIndex);
@@ -711,97 +733,56 @@ test('relationship-resolver tests', async (t) => {
     assert.strictEqual(props.assignedTo.$ref, '#/components/schemas/User');
   });
 
-  await t.test('resolveRelationships expand - copies cross-spec schema into target spec so $ref resolves', () => {
-    // Task is in workflow-spec, User is in users-spec — two separate specs
+  await t.test('resolveRelationships expand - refers to a schema in another document by its path from this one, copying nothing', () => {
     const usersSpec = {
-      components: {
-        schemas: {
-          User: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' } } }
-        }
-      }
+      components: { schemas: { User: { type: 'object', properties: { address: { $ref: './address.yaml#/Address' } } } } },
     };
     const workflowSpec = {
-      components: {
-        schemas: {
-          Task: {
-            type: 'object',
-            properties: {
-              assignedToId: {
-                type: 'string',
-                format: 'uuid',
-                'x-relationship': { resource: 'User', style: 'expand' }
-              }
-            }
-          }
-          // User is NOT in workflowSpec — it lives in usersSpec
-        }
-      }
+      components: { schemas: { Task: { type: 'object', properties: {
+        assignedToId: { type: 'string', format: 'uuid', 'x-relationship': { resource: 'User', style: 'expand' } },
+      } } } },
     };
+    const specs = new Map([
+      ['domains/workflow/workflow-openapi.yaml', workflowSpec],
+      ['domains/users/users-openapi.yaml', usersSpec],
+    ]);
+    const { result } = resolveRelationships(workflowSpec, 'links-only', buildSchemaIndex(specs), specs, 'domains/workflow/workflow-openapi.yaml');
 
-    const schemaIndex = buildSchemaIndex(new Map([
-      ['workflow-spec.yaml', workflowSpec],
-      ['users-spec.yaml', usersSpec]
-    ]));
-    const { result } = resolveRelationships(workflowSpec, 'links-only', schemaIndex);
-
-    // $ref is present on the expanded field
-    assert.strictEqual(result.components.schemas.Task.properties.assignedTo.$ref, '#/components/schemas/User');
-    // User schema was copied into the target spec — no dangling $ref
-    assert.ok(result.components.schemas.User, 'User schema should be copied into target spec');
-    assert.deepStrictEqual(result.components.schemas.User, usersSpec.components.schemas.User);
+    assert.strictEqual(result.components.schemas.Task.properties.assignedTo.$ref, '../users/users-openapi.yaml#/components/schemas/User');
+    // User's own relative refs stay in its document, where they resolve.
+    assert.deepStrictEqual(Object.keys(result.components.schemas), ['Task']);
   });
 
-  await t.test('resolveRelationships expand - transitively copies schemas referenced by the copied schema', () => {
-    // Task → User (users-spec), User.$ref → Address (address-spec)
-    const addressSpec = {
-      components: {
-        schemas: {
-          Address: { type: 'object', properties: { street: { type: 'string' }, city: { type: 'string' } } }
-        }
-      }
-    };
+  await t.test('resolveRelationships expand - a schema of the same name in this document doesn\'t stand in for the other domain\'s', () => {
     const usersSpec = {
-      components: {
-        schemas: {
-          User: {
-            type: 'object',
-            properties: {
-              id: { type: 'string' },
-              address: { $ref: '#/components/schemas/Address' }
-            }
-          }
-          // Address is in addressSpec, not here
-        }
-      }
+      info: { 'x-domain': 'identity' },
+      components: { schemas: { User: { type: 'object', properties: { name: { type: 'string' } } } } },
     };
     const workflowSpec = {
-      components: {
-        schemas: {
-          Task: {
-            type: 'object',
-            properties: {
-              assignedToId: {
-                type: 'string',
-                format: 'uuid',
-                'x-relationship': { resource: 'User', style: 'expand' }
-              }
-            }
-          }
-        }
-      }
+      info: { 'x-domain': 'workflow' },
+      components: { schemas: {
+        User: { type: 'object', description: 'Workflow\'s own User.' },
+        Task: { type: 'object', properties: {
+          assignedToId: { type: 'string', format: 'uuid', 'x-relationship': { resource: 'User', domain: 'identity', style: 'expand' } },
+        } },
+      } },
     };
+    const specs = new Map([['workflow-openapi.yaml', workflowSpec], ['users-openapi.yaml', usersSpec]]);
+    const { result } = resolveRelationships(workflowSpec, 'links-only', buildSchemaIndex(specs), specs, 'workflow-openapi.yaml');
 
-    const schemaIndex = buildSchemaIndex(new Map([
-      ['workflow-spec.yaml', workflowSpec],
-      ['users-spec.yaml', usersSpec],
-      ['address-spec.yaml', addressSpec]
-    ]));
-    const { result } = resolveRelationships(workflowSpec, 'links-only', schemaIndex);
+    assert.strictEqual(result.components.schemas.Task.properties.assignedTo.$ref, './users-openapi.yaml#/components/schemas/User');
+    assert.strictEqual(result.components.schemas.User.description, 'Workflow\'s own User.');
+  });
 
-    // Both User and its transitive dep Address are copied into the target spec
-    assert.ok(result.components.schemas.User, 'User should be copied into target spec');
-    assert.ok(result.components.schemas.Address, 'Address (transitive dep) should be copied into target spec');
-    assert.deepStrictEqual(result.components.schemas.Address, addressSpec.components.schemas.Address);
+  await t.test('resolveRelationships expand - another document\'s schema needs this document\'s path to refer to it', () => {
+    const usersSpec = { components: { schemas: { User: { type: 'object' } } } };
+    const workflowSpec = {
+      components: { schemas: { Task: { type: 'object', properties: {
+        assignedToId: { type: 'string', format: 'uuid', 'x-relationship': { resource: 'User', style: 'expand' } },
+      } } } },
+    };
+    const specs = new Map([['workflow-openapi.yaml', workflowSpec], ['users-openapi.yaml', usersSpec]]);
+    assert.throws(() => resolveRelationships(workflowSpec, 'links-only', buildSchemaIndex(specs), specs), /expands to User in another document/);
   });
 
   await t.test('resolveRelationships expand - updates required array when FK field was required', () => {

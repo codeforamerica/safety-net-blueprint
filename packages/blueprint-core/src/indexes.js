@@ -16,6 +16,7 @@
 
 import { resolveSchemaRefs, collectTopLevelProperties } from './json-schema/index.js';
 import { indexByRelativePath } from './ref-lookup.js';
+import { extractDomain } from './contract-types.js';
 
 const ENDPOINT_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
@@ -23,38 +24,67 @@ const ENDPOINT_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const openapiDocs = (docs) => docs.filter((d) => d.type === 'openapi');
 
 /**
- * Index every schema in the document set by name.
+ * Schemas by context and name. One name can mean different things in two
+ * contexts — two packages may both have a `Note` — so a schema is found by the
+ * context asking for it, never by its name alone. Within a context the first
+ * declaration of a name wins; two resources of one name there are an error
+ * of their own (duplicate-resource).
  *
- * Carries both what earlier callers needed: `spec`/`specFile` to say where a
- * schema is declared, and `schema`/`properties` for the resolved form. First
- * declaration of a name wins, matching the previous behaviour.
+ * @typedef {{ spec: object, specFile?: string, schema: object, properties: object }} SchemaEntry
+ * @typedef {{
+ *   get: (context: string|null, name: string) => SchemaEntry|undefined,
+ *   has: (context: string|null, name: string) => boolean,
+ *   names: (context: string|null) => string[],
+ * }} SchemaIndex
+ *
+ * @param {Iterable<[string|null, string, SchemaEntry]>} entries - Context, name and schema
+ * @returns {SchemaIndex}
+ */
+export function schemaIndexOf(entries) {
+  const byContext = new Map();
+  for (const [context, name, entry] of entries) {
+    if (!byContext.has(context)) byContext.set(context, new Map());
+    const byName = byContext.get(context);
+    if (!byName.has(name)) byName.set(name, entry);
+  }
+  return {
+    get: (context, name) => byContext.get(context)?.get(name),
+    has: (context, name) => Boolean(byContext.get(context)?.has(name)),
+    names: (context) => [...(byContext.get(context)?.keys() ?? [])],
+  };
+}
+
+/**
+ * Every schema the OpenAPI documents of the set declare, by context and name
+ * (schemaIndexOf): `spec`/`specFile` say where it's declared, and
+ * `schema`/`properties` its resolved form.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, { spec: object, specFile: string, schema: object, properties: object }>}
+ * @returns {SchemaIndex}
  */
 export function buildSchemaIndex(docs) {
-  const index = new Map();
   const byRelativePath = indexByRelativePath(docs);
+  const entries = [];
 
   for (const doc of openapiDocs(docs)) {
     const schemas = doc.content?.components?.schemas;
     if (!schemas) continue;
+    const context = doc.domain ?? extractDomain(doc.content);
 
     for (const [name, rawSchema] of Object.entries(schemas)) {
-      if (index.has(name)) continue;
       const schema = resolveSchemaRefs(rawSchema, {
         spec: doc.content, byRelativePath, fromPath: doc.relativePath,
       });
-      index.set(name, {
+      entries.push([context, name, {
         spec: doc.content,
         specFile: doc.path,
         schema,
         properties: collectTopLevelProperties(doc.content, schema),
-      });
+      }]);
     }
   }
 
-  return index;
+  return schemaIndexOf(entries);
 }
 
 /**
@@ -81,7 +111,7 @@ export function buildRelationshipIndex(docs) {
         if (!rel.domain || !rel.id) continue;
 
         const key = [rel.type, rel.domain, rel.resource, rel.id].filter(Boolean).join(':');
-        if (!index.has(key)) index.set(key, { path, method, file: doc.relativePath ?? null, api: doc.api });
+        if (!index.has(key)) index.set(key, { path, method, file: doc.relativePath ?? null, domain: doc.domain ?? null });
       }
     }
   }
@@ -148,8 +178,8 @@ export function buildCollectionIndex(docs) {
  * `collection: events` is the runtime event stream — and matching on the bare
  * name silently checks fields against an unrelated schema.
  *
- * @param {Map<string, string|null>} collectionIndex - From buildCollectionIndex
- * @param {Map<string, { properties: object }>} schemaIndex - From buildSchemaIndex
+ * @param {Map<string, string|null>} collectionIndex - From buildCollectionIndex, keyed `{context}/{path}`
+ * @param {import('./indexes.js').SchemaIndex} schemaIndex - From buildSchemaIndex
  * @returns {Map<string, Set<string>>}
  */
 export function buildCollectionPropertyIndex(collectionIndex, schemaIndex) {
@@ -158,7 +188,7 @@ export function buildCollectionPropertyIndex(collectionIndex, schemaIndex) {
   for (const [key, schemaName] of collectionIndex) {
     if (!schemaName) continue;
 
-    const properties = schemaIndex.get(schemaName)?.properties;
+    const properties = schemaIndex.get(key.split('/')[0], schemaName)?.properties;
     if (!properties) continue;
 
     index.set(key, new Set(properties.keys?.() ?? Object.keys(properties)));
@@ -218,7 +248,9 @@ export function buildActionIndex(docs) {
 }
 
 /**
- * Facts each ruleset declares, with the domain that owns it.
+ * Facts each ruleset declares, by the domain that owns it and its name
+ * (`intake/interviewFlags`): a ruleset's name is a name in its domain, so two
+ * domains can each have one of a name.
  *
  * Read from the rules documents, which declare the facts, and from compiled
  * graphs for a set that has only those. It used to read graphs alone, and
@@ -226,7 +258,7 @@ export function buildActionIndex(docs) {
  * passed resolve and failed later, in a separate validate run.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, { domain: string, facts: Set<string> }>}
+ * @returns {Map<string, { domain: string, ruleset: string, facts: Set<string> }>}
  */
 export function buildGraphIndex(docs) {
   const index = new Map();
@@ -234,16 +266,18 @@ export function buildGraphIndex(docs) {
   for (const doc of docs) {
     if (doc.type === 'rules') {
       for (const [ruleset, { facts = [] } = {}] of Object.entries(doc.content?.rulesets ?? {})) {
-        index.set(ruleset, {
+        index.set(`${doc.content.domain}/${ruleset}`, {
           domain: doc.content.domain,
+          ruleset,
           facts: new Set(facts.map((fact) => fact?.path).filter(Boolean)),
         });
       }
-    } else if (doc.type === 'graph' && doc.content?.ruleset && !index.has(doc.content.ruleset)) {
-      index.set(doc.content.ruleset, {
-        domain: doc.content.domain,
-        facts: new Set(Object.keys(doc.content.facts ?? {})),
-      });
+    }
+  }
+  for (const doc of docs) {
+    const { domain, ruleset } = doc.content ?? {};
+    if (doc.type === 'graph' && ruleset && !index.has(`${domain}/${ruleset}`)) {
+      index.set(`${domain}/${ruleset}`, { domain, ruleset, facts: new Set(Object.keys(doc.content.facts ?? {})) });
     }
   }
 
@@ -251,10 +285,21 @@ export function buildGraphIndex(docs) {
 }
 
 /**
- * Entry IDs declared by each registry type.
+ * The domains that have a ruleset of a name, for saying where one is when
+ * it was looked for in the wrong domain.
  *
- * Keyed by type, because an annotation cites entries using the registry type
- * as the field name.
+ * @param {Map<string, { domain: string, ruleset: string }>} graphs - From buildGraphIndex
+ * @param {string} ruleset
+ * @returns {string[]}
+ */
+export function domainsWithRuleset(graphs, ruleset) {
+  return [...graphs.values()].filter((entry) => entry.ruleset === ruleset).map((entry) => entry.domain);
+}
+
+/**
+ * Entry IDs of each registry, by domain and type (`platform/policies`): a
+ * registry is a domain's list, and an annotation cites its entries using the
+ * registry type as the field name.
  *
  * @param {import('../types.js').Doc[]} docs
  * @returns {Map<string, Set<string>>}
@@ -264,10 +309,11 @@ export function buildRegistryEntryIndex(docs) {
 
   for (const doc of docs) {
     if (doc.type !== 'registry' || typeof doc.content?.type !== 'string') continue;
-
-    const ids = index.get(doc.content.type) ?? new Set();
+    const domain = doc.domain ?? extractDomain(doc.content);
+    const key = `${domain}/${doc.content.type}`;
+    const ids = index.get(key) ?? new Set();
     for (const id of Object.keys(doc.content.entries ?? {})) ids.add(id);
-    index.set(doc.content.type, ids);
+    index.set(key, ids);
   }
 
   return index;

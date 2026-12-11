@@ -3,7 +3,7 @@
  * against the operation it names.
  *
  * A call is a value in the shared `OperationCall` shape
- * (base/schemas/operations.yaml): an operationId, its parameters by name and
+ * (the framework's schemas/operations.yaml): an operationId, its parameters by name and
  * location, and a requestBody with its payload. Wherever a request schema uses that shape, the call is
  * checked the way the operation would check the request it stands for: the
  * operationId is one the set declares, as overlays leave it; each parameter is
@@ -15,6 +15,7 @@
  */
 
 import { extract } from '@codeforamerica/blueprint-core/browser';
+import { eventDomainOf } from './collection-utils.js';
 
 const OPERATION_CALL = /(^|\/)schemas\/operations\.yaml#\/\$defs\/OperationCall$/;
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
@@ -23,9 +24,9 @@ const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
  * Every operation in the set: where it is — its method and full path — its
  * parameters and request schema, and the document they were declared in.
  *
- * Found by what names it, as core finds it (extract(docs, 'operations')): a
- * bare operationId one API declares, or `$apis.<api>.<id>`. An id two APIs
- * declare finds nothing bare; `whyNot` says which to write instead.
+ * Found by its operationId, as core finds it (extract(docs, 'operations')),
+ * which is unique in the set. An id two documents declare, which validation
+ * reports, finds nothing; `whyNot` says so.
  *
  * @param {object[]} apiSpecs - From apiSpecsFromDocs
  * @returns {{ get: (ref: string) => object|undefined, whyNot: (ref: string) => string, [Symbol.iterator]: () => Iterator<[string, object]> }}
@@ -61,6 +62,9 @@ export function operationsOf(apiSpecs) {
           // What it answers, by status, for checking a routed handler's response.
           responses: operation.responses ?? {},
           relativePath: api.relativePath,
+          domain: eventDomainOf(api),
+          // The API within its domain, as the document declares (info.x-api); null for the domain's own.
+          api: api.doc?.api ?? null,
         });
       }
     }
@@ -79,9 +83,9 @@ export function operationsOf(apiSpecs) {
     },
     whyNot(ref) {
       const { candidates } = lookup(ref);
-      return candidates.length > 1
-        ? `More than one API has the operationId "${ref}"; write ${candidates.map((o) => `$apis.${o.api}.${o.id}`).join(' or ')}.`
-        : `No operation in the contract set has the operationId "${ref}".`;
+      if (candidates.length <= 1) return `No operation in the contract set has the operationId "${ref}".`;
+      // As core's ambiguity (operations.js).
+      return `"${ref}" names more than one operation (${[...new Set(candidates.map((o) => o.file))].join(', ')}); give each its own operationId.`;
     },
     *[Symbol.iterator]() {
       for (const operation of index.values()) yield [operation.id, operation];

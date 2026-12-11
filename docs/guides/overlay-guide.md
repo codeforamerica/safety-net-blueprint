@@ -6,25 +6,26 @@ Overlays are the mechanism for customizing base specs without forking them. They
 
 ## How It Works
 
-The build pipeline merges base specs with your overlay files into a build output directory. All tooling — mock server, Postman generation, client generation — operates on the build, never the base specs directly.
+The build applies your overlays to the base specs and writes the result to a build folder, which all tooling uses; see [Build and Release](../architecture/build-and-release.md#1-apply-overlays) for when overlays apply, a contract package's own included.
 
 ```bash
-npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+npx blueprint-build --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 ```
-
-The safety-net overlays in this repo are at `packages/safety-net-contracts/src/overlays/`. See [Build and Release](../architecture/build-and-release.md) for the full pipeline stages.
 
 ## Overlay File Structure
 
-Overlays use the [OpenAPI Overlay Specification 1.0.0](https://github.com/OAI/Overlay-Specification):
+Overlays use the [OpenAPI Overlay Specification 1.0.0](https://github.com/OAI/Overlay-Specification). An overlay changes documents; settings for the whole set, such as how relationships are written, are in the set's `blueprint.yaml` ([Settings](contract-sets.md#settings)).
 
-Overlay files can be organized however you like — one file per OpenAPI spec being modified is a common pattern, but not required. The overlay directory is scanned recursively; any `.yaml` file starting with `overlay: 1.0.0` is discovered and applied.
+Overlay files can be organized however you like. The overlay directory is scanned recursively; any `.yaml` file starting with `overlay: 1.0.0` is discovered and applied. An overlay changes one file, named with `extends`, or one context, named with `x-domain` ([Naming what an overlay changes](#naming-what-an-overlay-changes)), so an overlay that changes several is several overlays.
 
 ## Overlay Actions
 
-### Replace Values
+- **Standard actions**, from the Overlay Specification: `update` and `remove`.
+- **Extensions of ours**, not in the Overlay Specification: `replace`, `append`, `add` and `rename`.
 
-Replace enum values, descriptions, or other scalar values:
+### Update Values
+
+Change enum values, descriptions, or other scalar values with `update`:
 
 ```yaml
 - target: $.Person.properties.status.enum
@@ -35,18 +36,17 @@ Replace enum values, descriptions, or other scalar values:
     - pending_review
 ```
 
-### Set an API's Servers
+### Set Where an API Runs
 
-The contracts' `servers` name example addresses (`https://api.example.com/intake`). Replace them with where your services run, so clients and docs point there: an explorer's control panel lists each server's `description` as a place to send calls ("Production server"), and sends each API to its own server for it.
+Don't overlay `servers`. Where an API runs is an environment's value: the build gives every API in a context one server, named for it (`${INTAKE_URL}` for `intake`), and replaces any `servers` an overlay sets, with a warning. Give the address in each environment's env file:
 
-```yaml
-- target: $.servers[0].url
-  file: communication-transcripts-openapi.yaml
-  description: Where our transcripts API runs
-  update: https://ai.example.gov/communication
+```bash
+# environments/production.env
+INTAKE_URL=https://benefits.example.gov/intake
+COMMUNICATION_URL=https://ai.example.gov/communication
 ```
 
-Each API declares its own servers, so give `file:` for each (see [File Disambiguation](#file-disambiguation)). Keep the `description`s the same across APIs, so one choice covers them all.
+See [Release](../architecture/build-and-release.md#7-release).
 
 ### Add Properties
 
@@ -107,57 +107,86 @@ Add items to an existing array without replacing the baseline items. This is a c
 
 Use `append:` when you want to extend the baseline. Use `update:` when you want to replace the array entirely.
 
+### Replace a Value
+
+Swap the whole value at a target that exists, with no merging. This is a custom extension. Where `update:` merges an object into the one already there, `replace:` drops what was there:
+
+```yaml
+- target: $.Person.properties.address
+  description: Use a plain address string
+  replace:
+    type: string
+    description: The full mailing address.
+```
+
+`replace:` can be a `$ref` to a value in another file, read relative to the overlay's file. A `$ref` that can't be read stops the build:
+
+```yaml
+- target: $.Person.properties.address
+  description: Load the address schema from a separate file
+  replace:
+    $ref: ./schemas/address.yaml#/Address
+```
+
 ### Add a New Key
 
-Create a new key at a path that must not already exist. Unlike `update:`, `add:` is a strict create — it warns and skips rather than overwriting if the key is present. The primary use case is composition overlays, where you want an accidental collision with a baseline key to produce a warning rather than a silent clobber.
+Create a new key at a path that must not already exist. This is a custom extension. Unlike `update:`, `add:` is a strict create — if the key is present, it stops the build, saying to use `update` or `replace`, rather than overwriting it. The primary use case is composition overlays, where you want an accidental collision with a baseline key to stop the build rather than silently clobber it.
 
 **Add a new top-level composition:**
 ```yaml
-- target: $.compositions.fosterCareHistory
-  description: Add a California-specific foster care history composition
-  add:
-    resource: foster-care-records
-    bind: applicationId
-    endpoint:
-      path: /applications/{applicationId}/foster-care-history
+x-domain: intake
+actions:
+  - target: $.compositions.fosterCareHistory
+    description: Add a California-specific foster care history composition
+    add:
+      resource: foster-care-records
+      bind: applicationId
+      endpoint:
+        path: /applications/{applicationId}/foster-care-history
 ```
 
 **Add a section to an existing sectionView:**
 ```yaml
-- target: $.compositions.applicationReview.sections.foster-care
-  description: Add foster care section for California's extended eligibility rules
-  add:
-    resource: foster-care-records
-    bind: applicationId
-    index:
-      fields: [id, memberId, status, placementDate]
+x-domain: intake
+actions:
+  - target: $.compositions.applicationReview.sections.foster-care
+    description: Add foster care section for California's extended eligibility rules
+    add:
+      resource: foster-care-records
+      bind: applicationId
+      index:
+        fields: [id, memberId, status, placementDate]
 ```
 
 **Add an include node to an existing composition:**
 ```yaml
-- target: $.compositions.applicationReview.panel.include.caseNotes
-  description: Add case notes to every section panel
-  add:
-    resource: case-notes
-    bind: applicationId
+x-domain: intake
+actions:
+  - target: $.compositions.applicationReview.panel.include.caseNotes
+    description: Add case notes to every section panel
+    add:
+      resource: case-notes
+      bind: applicationId
 ```
 
-`add:` navigates the parent path strictly — it does not auto-create intermediate keys. If the parent does not exist, the action warns and skips. If the key already exists, it warns and skips. Use `update:` to merge into or create intermediate structure; use `add:` when the key must be new. For adding to arrays, use `append:` instead.
+`add:` navigates the parent path strictly — it does not auto-create intermediate keys. If the parent does not exist, the build stops. If the key already exists, the build stops, saying to use `update` or `replace`. Use `update:` to merge into or create intermediate structure; use `add:` when the key must be new. For adding to arrays, use `append:` instead.
 
-`add:` supports `$ref` for loading values from an external file, consistent with `replace:`:
+`add:` can be a `$ref` to a value in another file, as `replace:` can, read relative to the overlay's file. A `$ref` that can't be read stops the build:
 
 ```yaml
-- target: $.compositions.fosterCareHistory
-  description: Load composition definition from a separate file
-  add:
-    $ref: ./compositions/foster-care-history.yaml
+x-domain: intake
+actions:
+  - target: $.compositions.fosterCareHistory
+    description: Load composition definition from a separate file
+    add:
+      $ref: ./compositions/foster-care-history.yaml
 ```
 
 ## Composition Overlays
 
-States can extend a domain's composition config by dropping an overlay file at `overlays/{state}/{domain}-compositions.yaml`. The build pipeline discovers these files automatically alongside the base composition config. See [Resource Composition](../architecture/cross-cutting/resource-composition.md#overlay-extensibility) for the full pattern.
+States extend a domain's composition config with an overlay like any other, naming the domain with `x-domain`, as in the examples above ([Naming what an overlay changes](#naming-what-an-overlay-changes)). See [Resource Composition](../architecture/cross-cutting/resource-composition.md#overlay-extensibility) for the full pattern.
 
-The overlay file uses the standard `overlay: 1.0.0` header so the resolver treats it as an overlay rather than a base composition file. Use `add:` for new keys so an accidental collision with a baseline key produces a warning rather than a silent overwrite.
+The overlay file uses the standard `overlay: 1.0.0` header so the resolver treats it as an overlay rather than a base composition file. Use `add:` for new keys so an accidental collision with a baseline key stops the build rather than silently overwriting it.
 
 ## Behavioral YAML Targets
 
@@ -174,7 +203,7 @@ actions:
     update: 10
 ```
 
-The resolver automatically routes each action to the correct file based on which file contains the target path. No `file:` property needed unless the same path exists in multiple files.
+The resolver automatically routes each action to the correct file based on which file contains the target path. Name the overlay's context with `x-domain` when the same path exists in another context's files ([Naming what an overlay changes](#naming-what-an-overlay-changes)).
 
 ### Filter Expressions
 
@@ -275,37 +304,6 @@ An `emit:` step names one of the machine's `emits:` by its short id; the build e
         - call: assignToQueue
 ```
 
-## Global Config Options
-
-The `config` root key in any overlay file sets cross-cutting defaults that apply across the entire built spec. It is processed by the build pipeline before any `actions` are applied.
-
-```yaml
-# Example: global-config.yaml in your overlay directory
-overlay: 1.0.0
-info:
-  title: My State Overlay
-  version: 1.0.0
-
-config:
-  x-casing:
-    style: snake_case
-  x-pagination:
-    style: cursor
-  x-search:
-    style: filtered
-  x-relationship:
-    style: expand
-```
-
-| Key | Options | Default | Description |
-|-----|---------|---------|-------------|
-| `x-casing` | `camelCase`, `snake_case` | `camelCase` | How adapters and mock servers serialize field names on the wire. This is a rendering hint — YAML property names in specs, overlays, and annotations are always camelCase regardless of this setting. |
-| `x-pagination.style` | `offset`, `cursor`, `page`, `links` | `offset` | Pagination strategy for list endpoints |
-| `x-search.style` | `simple`, `filtered`, `post-search` | `simple` | Search query pattern |
-| `x-relationship.style` | `links-only`, `expand`, `include`, `embed` | none (metadata only) | Global default style for FK references. Applies to response schemas only — request body schemas (POST/PUT/PATCH) always keep plain scalar FKs regardless of this setting. Per-field `style` annotations override this default and are honored wherever they appear. When omitted, fields with no per-field `style` are left as-is. |
-
-Only include keys you want to override — omitted keys use their defaults. Each key may only appear once across all overlay files; duplicates produce an error. We recommend keeping config in a dedicated file (e.g., `global-config.yaml`) separate from schema modifications.
-
 ## Relationship Configuration
 
 FK fields in the base specs are plain string IDs. States can declare how related resources are represented by adding `x-relationship` to FK fields via overlays. The resolver transforms the spec at build time based on the chosen style.
@@ -314,23 +312,23 @@ FK fields in the base specs are plain string IDs. States can declare how related
 
 | Style | Description | Status |
 |-------|-------------|--------|
-| `links-only` | Adds a `links` object with URIs to related resources | Default, implemented |
-| `expand` | Replaces FK field with the related object, resolved at build time | Implemented |
+| `links-only` | Adds a `links` object with URIs to related resources | Implemented |
+| `expand` | Adds the related object beside the FK field, which stays, resolved at build time | Implemented |
 | `include` | JSON:API-style sideloading in an `included` array | Planned |
 | `embed` | Always inline related resources in the response | Planned |
 
 ### Setting a global default
 
-Set `x-relationship.style` in the `config` block — see [Global Config Options](#global-config-options).
+Set `relationships.style` in the set's `blueprint.yaml` — see [Settings](contract-sets.md#settings). It applies to response schemas only: request body schemas (POST/PUT/PATCH) always keep plain scalar FKs. A per-field `style` overrides it, and is honored wherever it appears. When it's omitted, fields with no per-field `style` are left as-is.
 
 ### Per-field configuration
 
 Add `x-relationship` to specific FK fields via overlay actions. Per-field `style` overrides the global default:
 
 ```yaml
+x-domain: workflow
 actions:
   - target: $.components.schemas.Task.properties.assignedToId
-    file: workflow-openapi.yaml
     description: Expand assignedToId with field subset
     update:
       type: string
@@ -367,17 +365,24 @@ Task:
           format: uri
 ```
 
-**expand** replaces the FK field with the related object, resolved at build time. The field is renamed (dropping the `Id` suffix) and the response shape is static — no query parameters needed.
+**expand** adds the related object beside the FK field, resolved at build time. The new field is named for the FK without its `Id` suffix, the FK stays, and the response shape is static — no query parameters needed.
 
-Without `fields` — the full related schema is included and example data is recursively expanded. If the related schema has its own `x-relationship` annotations, those FK fields are also expanded (in both schema and example data). Unannotated FK fields on the related schema remain as plain IDs.
+Without `fields` — the field is a `$ref` to the related schema where it's declared, and example data is recursively expanded. A schema in another document, such as another domain's, is referred to by the relative path to that document, not copied into this one. If the related schema has its own `x-relationship` annotations, those FK fields are also expanded (in both schema and example data). Unannotated FK fields on the related schema remain as plain IDs.
 
 ```yaml
 # x-relationship: { resource: User, style: expand }
 # Schema result:
 Task:
   properties:
+    assignedToId:
+      type: string
+      format: uuid
     assignedTo:
       $ref: '#/components/schemas/User'
+
+# With User in identity's document instead, x-relationship: { resource: User, domain: identity, style: expand }:
+#   assignedTo:
+#     $ref: '../identity/identity-openapi.yaml#/components/schemas/User'
 
 # Example data result (assuming User.teamId has x-relationship: { resource: Team, style: expand }):
 # TaskExample1.assignedTo:
@@ -480,87 +485,51 @@ Targets use JSONPath-like syntax. Where a schema lives determines its path prefi
 `$` targets the whole document, as the OpenAPI Overlay specification defines it. An `update` on it merges its keys in, which is how an overlay adds a new top-level key, such as a second sign-in scheme:
 
 ```yaml
-- target: "$"
-  files: base/components/security-schemes.yaml
-  description: Callers sign in with OpenID Connect
-  update:
-    bearerAuth:
-      type: openIdConnect
-      openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
+extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+actions:
+  - target: "$"
+    description: Callers sign in with OpenID Connect
+    update:
+      bearerAuth:
+        type: openIdConnect
+        openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
 ```
 
 ### Environment Overlays
 
-There are two kinds of overlay, in the same format, applied at different times:
+An environment's overlay, in the same format, is applied at release rather than at build, changes only how that environment's callers sign in, and is kept apart from the set's overlays; see [Release](../architecture/build-and-release.md#7-release) for it and for writing a value that differs by environment as a `${NAME}` placeholder.
 
-- **The set's overlays** apply to every environment: a state's changes, how its callers sign in, its sample data. Keep them in the set's `overlays/` folder and pass them with `blueprint-build --overlay`. They're applied at build.
-- **An environment's overlay** changes how callers sign in, where that environment differs: `base/components/security-schemes.yaml`, and nothing else. Keep it in `environments/`, named for the environment (`environments/production.yaml`), and pass it with `blueprint-release --env-overlay`. It's applied at release, as Kustomize applies an environment's overlay to a base. An environment that signs in as the build does has none. One that changes any other document is refused: what the build generated from it wouldn't follow. So is an action that doesn't apply, such as one with a typo in its file: it would leave the build's sign-in in place.
+### Naming what an overlay changes
 
-Write a value that differs by environment, such as an address or a policy threshold, as a `${NAME}` placeholder, in a contract, a set's overlay or an environment's overlay. Give each environment's values in an env file beside its overlay (`environments/production.env`), passed with `blueprint-release --env-variables`. Release fills in every placeholder, in every document, generated ones included; one that is a whole value takes its value's type, such as a number. Everything released is published, so never write a secret in a contract, an overlay or an env file: an adapter holds the credentials for the service it calls, in its own deployment.
+An action's `target` is a path within a document, so an overlay says which document it means in one of three ways:
+
+- **A context, with `x-domain`.** Each action applies to the one document in that context where its path exists. Name a context's documents this way, a package's included: it keeps working however the package lays out its files. `x-domain` is an extension of ours, named as the Overlay Specification requires extensions to be.
+- **A file, with `extends`.** The Overlay Specification's own field, naming the one document the overlay updates. Use it for a file no context owns, such as the framework's shared schemas and components, or where a context has two documents with the path. Name one of the set's own files by its path in the set, such as `components/common.yaml`, and a file from the framework or a contract package by its URL, such as `https://blueprint.codeforamerica.org/base/components/security-schemes.yaml`: it matches the document with that URL or `$id`, wherever the build puts the file.
+- **Neither.** Each action applies to the one document in the whole set where its path exists.
 
 ```yaml
-# overlays/intake.yaml, a set's overlay
+overlay: 1.0.0
+info:
+  title: Program names
+  version: 1.0.0
+extends: components/common.yaml
 actions:
-  - target: "$"
-    files: domains/intake/intake-openapi.yaml
+  - target: $.Program.enum
+    description: Replace program names with state terminology
     update:
-      servers:
-        - url: ${INTAKE_API_URL}
+      - snap
+      - tanf
+      - medicaid
 ```
 
-```yaml
-# environments/production.yaml
-actions:
-  - target: "$.bearerAuth"
-    files: base/components/security-schemes.yaml
-    update:
-      openIdConnectUrl: ${SIGN_IN_URL}
-```
-
-```bash
-# environments/production.env
-INTAKE_API_URL=https://benefits.example.gov/intake
-SIGN_IN_URL=https://login.example.gov/.well-known/openid-configuration
-```
-
-See [Release](../architecture/build-and-release.md#7-release) and [API security declarations](../architecture/cross-cutting/identity-access.md#api-security-declarations).
-
-### File Disambiguation
-
-When the same schema name appears in multiple files, use `file:` to specify which one. Without it, the resolver warns and skips ambiguous matches.
-
-```yaml
-- target: $.Program.enum
-  file: components/common.yaml
-  description: Replace program names with state terminology
-  update:
-    - snap
-    - tanf
-    - medicaid
-```
-
-### Version and API Disambiguation
-
-When multiple API versions exist (e.g., `applications.yaml` and `applications-v2.yaml`), use `target-version` or `target-api` to narrow the match:
-
-```yaml
-- target: $.components.schemas.Person.properties
-  target-version: 2
-  description: Add field only to v2 spec
-
-- target: $.components.schemas.Application
-  target-api: applications
-  description: Target a specific API by its x-domain value
-```
-
-`target-api` matches the spec's `info.x-api-id` value. `target-version` matches the filename version suffix (no suffix = 1, `-v2` = 2).
+An overlay has one or the other, not both, and one that changes several files or contexts is several overlays. An action that matches no document, or several, stops the build, listing every such action and what to name. It doesn't apply to nothing with a warning: an action that stops applying, because a package added a document with the same path, has to be noticed. `file:`, `files:`, `target-api` and `target-version` on an action stop the build too, each saying what to write instead.
 
 ## Creating a New Overlay
 
-Copy the example overlay as a starting point, then add actions for each modification needed:
+Copy an example overlay as a starting point, then add actions for each modification needed:
 
 ```bash
-cp packages/safety-net-contracts/src/overlays/config.yaml <your-overlay-dir>/config.yaml
+cp packages/safety-net-contracts/src/overlays/common-enums.yaml <your-overlay-dir>/my-enums.yaml
 ```
 
 ## Working with Shared Types
@@ -573,38 +542,40 @@ Changes propagate to all specs that reference the type.
 
 ```yaml
 # Add a field to Address — affects all APIs
-- target: $.Address.properties
-  file: components/contact.yaml
-  description: Add apartment/unit field to Address
-  update:
-    unit:
-      type: string
-      description: Apartment or unit number.
+extends: components/contact.yaml
+actions:
+  - target: $.Address.properties
+    description: Add apartment/unit field to Address
+    update:
+      unit:
+        type: string
+        description: Apartment or unit number.
 ```
 
 ### Approach 2: Replace a $ref with an inline schema
 
-Decouple from the shared type entirely. Use `update` to swap a `$ref` with a custom inline schema.
+Decouple from the shared type entirely. Use `replace` to swap a `$ref` for a custom inline schema; `update` would merge into the object and keep the `$ref`.
 
 ```yaml
-- target: $.components.schemas.Person.allOf.0.properties.address
-  file: persons.yaml
-  description: Use custom address format
-  update:
-    type: object
-    properties:
-      street1:
-        type: string
-      street2:
-        type: string
-      city:
-        type: string
-      state:
-        type: string
-        enum: [CA]
-      zipCode:
-        type: string
-        pattern: "^[0-9]{5}(-[0-9]{4})?$"
+extends: domains/intake/intake-openapi.yaml
+actions:
+  - target: $.components.schemas.Person.allOf.0.properties.address
+    description: Use custom address format
+    replace:
+      type: object
+      properties:
+        street1:
+          type: string
+        street2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+          enum: [CA]
+        zipCode:
+          type: string
+          pattern: "^[0-9]{5}(-[0-9]{4})?$"
 ```
 
 Note: the `components/` folder is preserved in build output — this is expected and harmless. Downstream tools consume the built API spec files, not the component files directly.
@@ -659,7 +630,7 @@ Cross-artifact validation runs automatically after overlays are applied as part 
 Always validate after modifying overlays:
 
 ```bash
-npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+npx blueprint-build --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
 ```
 
 ### Document State Differences
@@ -679,21 +650,43 @@ actions:
 
 ## Troubleshooting
 
-### Target Not Found Warning
+### Target Not Found or in Several Files
+
+The build stops with an error like one of these:
 
 ```
-⚠ Target $.Person.properties.foo does not exist in base schema
+An overlay can't be applied:
+  - Target $.Person.properties.foo does not exist in any file (action: "Add county field")
+  - Target $.info.description exists in 2 files (domains/intake/intake-openapi.yaml, domains/eligibility/eligibility-openapi.yaml). Name the context the overlay changes with x-domain, or the one file with extends (action: "Describe the intake API")
 ```
 
-**Cause:** The target path doesn't exist in the base schema.
+**Cause:** No document has the target path, or more than one does and the overlay doesn't say which it means.
 
-**Fix:** Check the base schema structure and correct the path.
+**Fix:** For a path that doesn't exist, check the document's structure and correct the path. For a path in several files, name the context with `x-domain` or the one file with `extends` at the overlay's top level ([Naming what an overlay changes](#naming-what-an-overlay-changes)).
+
+### An Example No Longer Matches
+
+The build stops with an error like this:
+
+```
+The overlays leave examples that don't match their schemas. Change each example with an overlay too, so it uses values the set accepts:
+  - TranscriptExample1 in packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml no longer matches its schema as the overlays change it: /subjectType: must be one of outside (changed by: Only outside)
+```
+
+**Cause:** An overlay changed a schema, here narrowing `subjectType` to the values the set uses, and an example in the same document still has a value the schema no longer accepts. Examples are documentation: the API reference shows them, and Try it sends a request example, so one the set doesn't accept is wrong for it.
+
+**Fix:** Change the example in the same overlay:
+
+```yaml
+  - target: $.components.examples.TranscriptExample1.value.subjectType
+    update: outside
+```
 
 ### Overlay Not Applied
 
 If your changes don't appear in built specs:
 
-1. Re-run resolution: `npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>`
+1. Re-run the build: `npx blueprint-build --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>`
 2. Check the target path matches the file structure
 
 ### Validation Errors After Overlay
@@ -706,5 +699,4 @@ If validation fails after applying an overlay:
 
 ## Reference
 
-- [Overlay Guide](overlay-guide.md)
 - [OpenAPI Overlay Specification](https://github.com/OAI/Overlay-Specification)

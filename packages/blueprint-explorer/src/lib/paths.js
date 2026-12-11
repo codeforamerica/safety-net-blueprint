@@ -3,7 +3,7 @@
  */
 
 import { readdirSync, existsSync } from 'fs';
-import { dirname, basename } from 'path';
+import { dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
 import { warnDeprecated } from './flags.js';
 
@@ -100,3 +100,10 @@ export function specSourcePairs(slug, specDir, { include, exclude = [] } = {}, r
     return href ? [label, filename, href] : [label, filename];
   });
 }
+
+/** Every HTML page under a folder. */
+export const pagesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+  const path = join(dir, entry.name);
+  if (entry.isDirectory()) return pagesUnder(path);
+  return entry.name.endsWith('.html') ? [path] : [];
+});

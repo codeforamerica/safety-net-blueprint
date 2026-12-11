@@ -13,9 +13,10 @@
  * sample records.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { loadConfig } from './config.js';
+import { pagesUnder } from './paths.js';
 
 const MARK = '<!-- the mock: control panel -->';
 
@@ -129,13 +130,6 @@ const launcher = (root) => `
 })();
 </script>`;
 
-/** Every HTML page under a folder. */
-const pagesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-  const path = join(dir, entry.name);
-  if (entry.isDirectory()) return pagesUnder(path);
-  return entry.name.endsWith('.html') ? [path] : [];
-});
-
 /** A page that asks to be left as it is, such as a stand-in sign-in page a site adds. */
 const OPT_OUT = /<meta\s+name="blueprint-try-it"\s+content="off"/;
 
@@ -159,26 +153,23 @@ window.close();
 /**
  * Put the Try it switch on the pages of a built explorer, and
  * starting over on a reload on every page, where they haven't them yet.
- * With sign_in in config.yaml, each page also carries it, for signing in
- * where a call needs it, and the site gets the page the sign-in popup
- * returns to. Nothing to do when the explorer was built without the mock.
+ * When an environment has sign_in in config.yaml, the site gets the page the
+ * sign-in popup returns to. Nothing to do when the explorer was built without
+ * the mock.
  *
  * @param {string} contentDir - The built explorer
  */
 export function addControlPanel(contentDir) {
   if (!existsSync(join(contentDir, 'mock', 'mock.js'))) return;
-  const { sign_in: signIn, environments = [] } = loadConfig(contentDir);
-
-  // As data on the page, not code: the Try it scripts read it (try-it/sign-in.js).
-  const signInData = signIn ? `\n<script type="application/json" id="blueprint-sign-in">${JSON.stringify(signIn).replace(/</g, '\\u003c')}</script>` : '';
+  const { environments = [] } = loadConfig(contentDir);
   for (const page of pagesUnder(contentDir)) {
     const html = readFileSync(page, 'utf8');
     if (html.includes(MARK) || !html.includes('</body>') || OPT_OUT.test(html)) continue;
     const parts = relative(contentDir, page).split(sep);
     const root = '../'.repeat(parts.length - 1);
-    const added = MARK + signInData + resetOnReload(root) + (INTERACTIVE.test(html) ? launcher(root) : '');
+    const added = MARK + resetOnReload(root) + (INTERACTIVE.test(html) ? launcher(root) : '');
     const at = html.lastIndexOf('</body>');
     writeFileSync(page, `${html.slice(0, at)}${added}\n${html.slice(at)}`);
   }
-  if (signIn || environments.some((environment) => environment.sign_in)) writeFileSync(join(contentDir, SIGN_IN_RETURN), signInReturn);
+  if (environments.some((environment) => environment.sign_in)) writeFileSync(join(contentDir, SIGN_IN_RETURN), signInReturn);
 }

@@ -9,7 +9,7 @@ The blueprint has three levels of testing:
 | Unit | `npm test` | Individual modules (route generator, seeder, rules engine, etc.) |
 | Functional | `npm run test:functional` | Specific server behaviors against fixture specs + generated clients |
 | Integration | `npm run test:integration` | Full mock server + HTTP + Postman/Newman against built contracts |
-| Preflight | `npm run preflight` | All of the above plus validation, linting, and overlay freshness |
+| Preflight | `npm run preflight` | All of the above plus artifact generation, a check that committed generated artifacts are current, validation, Postman generation, and package and changeset checks |
 
 ## Unit Tests
 
@@ -39,9 +39,9 @@ npm run test:integration
 
 ### How integration tests work
 
-The integration test suite runs the mock server against `packages/generated/released/local` (the build, with overlays applied, released with no environment):
+The integration test suite runs the mock server against `packages/generated/released/dev-localhost` (the build, with overlays applied, released for `dev-localhost`, the mock server's addresses on this machine):
 
-1. The mock server is started against `packages/generated/released/local` with seed data from the release itself — the `*-mock-data.yaml` documents in it
+1. The mock server is started against `packages/generated/released/dev-localhost` with seed data from the release itself — the `*-mock-data.yaml` documents in it
 2. Tests make HTTP requests and assert on responses — CRUD, state machine RPC, domain events, rule evaluation
 3. A Postman collection is run via Newman for additional coverage
 4. Server is stopped after all tests complete
@@ -92,7 +92,7 @@ Postman RPC tests require a task with `status: pending` (the state machine's `in
 
 ### Fixture files
 
-Seed data lives with the contracts, as `*-mock-data.yaml` beside each domain spec, and is built into `packages/generated/build` and released into `packages/generated/released/local`. It is validated against the schema each collection holds, so a record naming a schema that does not exist is an error rather than a silent skip. The key names in each file match the key names in the corresponding docs example file — this ensures that `$ref` pointers in the spec files (e.g., `"$ref": "./persons-openapi-examples.yaml#/PersonExample1"`) remain valid during fixture dir validation.
+Seed data lives with the contracts, as `*-mock-data.yaml` beside each domain spec, and is built into `packages/generated/build` and released into `packages/generated/released/dev-localhost`. It is validated against the schema each collection holds, so a record naming a schema that does not exist is an error rather than a silent skip. The key names in each file match the key names in the corresponding docs example file — this ensures that `$ref` pointers in the spec files (e.g., `"$ref": "./persons-openapi-examples.yaml#/PersonExample1"`) remain valid during fixture dir validation.
 
 ## Postman/Newman Tests
 
@@ -125,7 +125,7 @@ Before creating a PR, always run:
 npm run preflight
 ```
 
-This runs: validation, pattern checks, unit tests, overlay resolution, Postman generation, design reference freshness, and integration tests in sequence. All checks must pass.
+This runs, in sequence: artifact generation (the build, clients, browser bundle, explorer and harness), a check that the committed generated artifacts are current, vendored dependency and test discovery checks, the package tests, validation of the contracts and their mock data, Postman generation, the mock server and contracts tests, and package contents and changeset checks. All checks must pass.
 
 ## Adding New Tests
 

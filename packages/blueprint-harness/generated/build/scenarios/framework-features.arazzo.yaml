@@ -25,7 +25,7 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: documents
-    url: ../domains/document-management/document-management-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-harness-document-management/document-management-openapi.yaml
     type: openapi
     x-internal: true
   - name: eligibilityRules
@@ -33,7 +33,7 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: events
-    url: ../base/domains/platform/platform-events-openapi.yaml
+    url: ../packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml
     type: openapi
     x-internal: true
   - name: mock

@@ -37,10 +37,8 @@ const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 function loggingHandlers(routing, docs, where) {
   const operations = new Map();
   for (const doc of docs) {
-    // Where the page's mock serves the API: its localhost server's path.
-    const local = (Array.isArray(doc.content?.servers) ? doc.content.servers : []).find((server) => /localhost|127\.0\.0\.1/.test(server?.url ?? ''));
-    let base = '';
-    try { base = local ? new URL(local.url).pathname.replace(/\/$/, '') : ''; } catch { /* no base */ }
+    // Where the page's mock serves the API: its server's path.
+    const base = doc.type === 'openapi' ? doc.model().servers[0]?.base ?? '' : '';
     for (const [path, item] of Object.entries(doc.type === 'openapi' ? doc.content?.paths ?? {} : {})) {
       for (const method of METHODS) {
         const id = item?.[method]?.operationId;
@@ -96,8 +94,9 @@ function loggingHandlers(routing, docs, where) {
  * @param {(call: { operationId: string, scheme: object }) => Promise<object|null>} ask - Resolves to the token, or null
  */
 function signedInHandlers(routing, docs, where, ask) {
-  const operationIn = (api, operationId) => {
-    for (const doc of docs.filter((d) => d.type === 'openapi' && d.api === api)) {
+  // An operation id is unique in the set.
+  const operationIn = (operationId) => {
+    for (const doc of docs.filter((d) => d.type === 'openapi')) {
       for (const item of Object.values(doc.content?.paths ?? {})) {
         for (const method of METHODS) {
           if (item?.[method]?.operationId === operationId) return { doc, operation: item[method] };
@@ -114,9 +113,9 @@ function signedInHandlers(routing, docs, where, ask) {
     return handler(new Request(request, { headers }), context);
   };
   return routing.map((entry) => {
-    if (!entry.api || !entry.handler || typeof entry.handler !== 'object') return entry;
+    if (!entry.handler || typeof entry.handler !== 'object') return entry;
     const handler = Object.fromEntries(Object.entries(entry.handler).map(([name, value]) => {
-      const found = typeof value === 'function' ? operationIn(entry.api, name) : null;
+      const found = typeof value === 'function' ? operationIn(name) : null;
       const scheme = found ? schemeFor(found.doc, found.operation, docs) : null;
       return [name, scheme ? signingIn(value, name, scheme) : value];
     }));
@@ -149,7 +148,7 @@ export async function startMock({ contracts, scope, version, seed = true, restor
   const started = performance.now();
   // The site's routing, any server chosen in the page, and what answers each adapter.
   const docs = extract(contracts, 'docs');
-  const routed = routingInUse({ scope }, docs);
+  const routed = routingInUse(docs);
   const site = ask ? signedInHandlers(routed, docs, where, ask) : routed;
   const routing = loggingHandlers(standIn ? answeredFromExamples(site, docs) : site, docs, where);
   const mock = await createMockServer({ contracts, seed, basePath, routing });

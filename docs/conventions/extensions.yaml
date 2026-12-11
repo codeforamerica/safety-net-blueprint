@@ -132,23 +132,12 @@ x_extensions:
       The business domain this API belongs to. Required on all API specs.
       Enables filtering, domain-specific documentation generation, and future
       folder reorganization without changing file locations.
-    location: info level (entire API) or operation level (multi-domain specs)
+    location: >
+      info level (entire API) or operation level (multi-domain specs); on an
+      overlay, at its top level, to name the context the overlay changes
+      (docs/guides/overlay-guide.md, "Naming what an overlay changes")
     type: string
     required: true
-    values:
-      - case-management
-      - client-management
-      - communication
-      - data-exchange
-      - document-management
-      - eligibility
-      - identity-access
-      - intake
-      - platform
-      - reporting
-      - scheduling
-      - search
-      - workflow
     example: |
       info:
         title: Workflow Service API
@@ -169,11 +158,16 @@ x_extensions:
       a string form (path expression, e.g. states[].id or slaTypes[].id), an
       object form with an optional machine: property to scope to a specific state
       machine when a state machine file defines multiple machines, a registry form
-      (registry: <type>) whose values are the entry ids of every registry of that
-      type in the set, pooled and sorted, and the named source domains — the
+      (registry: <type>) whose values are the entry ids of the field's own
+      domain's registry of that type, from every file of it, sorted, and the
+      named source domains — the
       domains the set's OpenAPI, AsyncAPI and rules documents declare, sorted. The build
-      pipeline injects the actual enum values at build time and strips the annotation,
-      keeping the OpenAPI spec in sync with behavioral contracts without duplication.
+      pipeline writes the values as the field's enum and keeps the annotation beside
+      them, keeping the OpenAPI spec in sync with behavioral contracts without
+      duplication. States and SLA types come from the annotated document's own domain;
+      a domain with none of its own gets no enum and a warning. In a schema that
+      belongs to no domain, leave the field open, and list the values in each domain
+      that uses it, as an allOf beside the $ref (see the slaInfo example).
     location: schema property level (on string fields whose valid values come from another artifact), or on a named string schema such as $defs.Domain
     type: string | object
     fields:
@@ -181,8 +175,9 @@ x_extensions:
         (object form only) Collection expression — states[].id or slaTypes[].id.
       machine: >
         (object form only, optional) The object name of the machine to scope to
-        (matches machines[].object in the state machine file). When omitted, all
-        states across all machines are pooled.
+        (matches machines[].object in a state machine of the document's own
+        domain). When omitted, the states of every machine in that domain are
+        pooled.
     example: |
       # String form — single-machine state files or SLA types
       status:
@@ -190,10 +185,16 @@ x_extensions:
         x-enum-source: states[].id
         description: Current lifecycle state.
 
-      slaTypeCode:
-        type: string
-        x-enum-source: slaTypes[].id
-        description: SLA type code.
+      # A schema of no domain, narrowed in a domain that uses it: the
+      # framework's SlaInfo, to this domain's own SLA types
+      slaInfo:
+        type: array
+        items:
+          allOf:
+            - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+            - properties:
+                slaTypeCode:
+                  x-enum-source: slaTypes[].id
 
       # Object form — multi-machine state files, scoped to a specific machine
       status:
@@ -226,7 +227,7 @@ x_extensions:
     example: |
       sourceDescriptions:
         - name: suggestions
-          url: ../base/domains/decision-support/decision-support-suggestions-openapi.yaml
+          url: https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml
           type: openapi
         - name: intake
           url: ../domains/intake/intake-openapi.yaml
@@ -290,10 +291,13 @@ x_extensions:
         Polymorphic only (resource: Polymorphic), and required there. Name the
         field beside the id that says its type in propertyName, as OpenAPI's
         discriminator does; make that field an enum. Each value names a
-        resource in snake_case (application_member → ApplicationMember); write
-        mapping for a value that doesn't (member: ApplicationMember), or map it
-        to External for something outside the contracts. A framework field
-        leaves the enum to the contract set, which adds it by overlay.
+        resource in this domain in snake_case (application_member →
+        ApplicationMember). Write mapping for a value that doesn't, naming the
+        resource as an FK does (member: { resource: ApplicationMember }), with
+        domain for one in another domain (case: { resource: Case,
+        domain: case-management }), or map it to External for something outside the
+        contracts. A framework field leaves the enum to the contract set, which
+        adds it, and the mapping for each value from another domain, by overlay.
       onDelete: >
         FK only. What deleting the named record does to this one, as OData's
         OnDelete. Write cascade when this record can't outlive the one it names,

@@ -39,7 +39,7 @@ before(async () => {
           if (holdPause && request.method === 'POST' && /\/transcripts\/[^/]+\/pause$/.test(new URL(request.url).pathname)) await holdPause;
           return answer;
         },
-        except: [{ api: 'communication-transcription-sessions' }, { api: 'platform-events' }],
+        except: [{ domain: 'communication', api: 'transcription-sessions' }, { domain: 'platform' }],
       }, ...adapter],
     });
   } finally { console.log = log; console.warn = warn; }

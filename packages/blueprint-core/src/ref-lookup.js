@@ -38,8 +38,8 @@ export function splitRef(ref) {
  * of the document holding it.
  *
  * `./shared.yaml` from `domains/intake/intake-openapi.yaml` is
- * `domains/intake/shared.yaml`, and `../../base/components/responses.yaml`
- * from the same file is `base/components/responses.yaml`.
+ * `domains/intake/shared.yaml`, and `../../common/responses.yaml`
+ * from the same file is `common/responses.yaml`.
  *
  * @param {string} file - The ref's file part
  * @param {string|null} [fromPath] - relativePath of the referring document
@@ -173,4 +173,14 @@ export function resolveRef(ref, docs, fromPath = null) {
   if (!ref.includes('#')) return {};
   const found = followRef(ref, indexByRelativePath(docs), fromPath);
   return found?.node ?? {};
+}
+
+/** `a/b/c.yaml` → `a/d/e.yaml` as a relative reference: `../d/e.yaml`. */
+export function relativeFile(from, to) {
+  const fromDir = from.split('/').slice(0, -1);
+  const target = to.split('/');
+  let shared = 0;
+  while (shared < fromDir.length && shared < target.length - 1 && fromDir[shared] === target[shared]) shared++;
+  const up = fromDir.slice(shared).map(() => '..');
+  return [...(up.length ? up : ['.']), ...target.slice(shared)].join('/');
 }

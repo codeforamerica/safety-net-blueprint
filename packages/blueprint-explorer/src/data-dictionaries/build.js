@@ -107,15 +107,18 @@ function bestMatch(entries, fieldPath) {
   return best;
 }
 
-function buildAnnotationResolver(mergedSchema, doc = null) {
+function buildAnnotationResolver(mergedSchema, docs = []) {
   const rawAll = mergedSchema ?? {};
 
   // Expand any schema-relative annotation keys (e.g. "applicationMember.dob")
   // to their spec-relative equivalents (e.g. "application.members[].dob") so
   // they match the field inventory paths produced by generate-field-inventory.
+  // A key is looked for in each of the domain's OpenAPI documents: the schema
+  // it names can be in any of them.
   const all = {};
   for (const [key, value] of Object.entries(rawAll)) {
-    const resolvedKeys = doc ? findSpecRelativePaths(doc, key) : [key];
+    const found = [...new Set(docs.flatMap((doc) => findSpecRelativePaths(doc, key)))];
+    const resolvedKeys = found.length > 1 ? found.filter((path) => path !== key) : (found.length ? found : [key]);
     for (const resolved of resolvedKeys) {
       all[resolved] = value;
     }
@@ -163,7 +166,7 @@ function badge(text) {
   return `<span class="badge">${h(text.toUpperCase())}</span>`;
 }
 
-function renderFieldCard(path, meta, ann, allowedAnnotations, registryTypes = new Set()) {
+function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new Map()) {
   const type = displayType(meta);
   const typeBadge = type ? `<span class="type-badge">${h(type)}</span>` : '';
   const relBadge = (meta?.relationship && meta?.type !== 'uuid') ? `<span class="rel-badge">→ ${h(String(meta.relationship))}</span>` : '';
@@ -188,8 +191,8 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registryTypes = ne
       if (!show(field)) continue;
       const label = field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
       if (Array.isArray(value) && value.length > 0) {
-        if (registryTypes.has(field)) {
-          const items = annotationChips(field, value, '../annotations-explorer');
+        if (registries.has(field)) {
+          const items = annotationChips(field, value, '../annotations-explorer', undefined, registries.get(field));
           parts.push(`<div class="ann-row"><span class="ann-label">${h(label)}</span>${items}</div>`);
         } else if (value.length === 1) {
           parts.push(`<p class="ann-reason"><span class="ann-label">${h(label)}</span>${h(String(value[0]).replace(/\s+/g, ' ').trim())}</p>`);
@@ -392,7 +395,7 @@ function buildIndexPage(domains) {
   });
 }
 
-function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, registryTypes = new Set()) {
+function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, registries = new Map()) {
   const label = domainLabel(domain);
   const totalFields = sections.reduce((n, s) => n + s.fields.length, 0);
 
@@ -405,7 +408,7 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
 
   const mainHtml = sections.map(s => {
     const id = `sec-${s.name}`;
-    const cards = s.fields.map(f => renderFieldCard(f.path, f.meta, resolveAnn(f.path), allowedAnnotations, registryTypes)).join('');
+    const cards = s.fields.map(f => renderFieldCard(f.path, f.meta, resolveAnn(f.path), allowedAnnotations, registries)).join('');
 
     return `<section class="dict-section" id="${h(id)}">
       <h2 class="section-title">${h(s.name)}</h2>
@@ -456,10 +459,18 @@ function main() {
 
   const fileMap = contractFileMap(specDir);
 
-  // Index openapi files by x-domain for version lookup
+  // Each domain's OpenAPI documents, its own API's main one first: not an
+  // adapter, declaring no API within the domain, first by path — the one whose
+  // version the domain shows, as its API reference page does.
   const openApiByDomain = new Map();
+  const rank = (doc) => (doc.adapter ? 2 : doc.api ? 1 : 0);
   for (const doc of fileMap.values()) {
-    if (doc.type === 'openapi' && doc.domain) openApiByDomain.set(doc.domain, doc);
+    if (doc.type !== 'openapi' || !doc.domain) continue;
+    if (!openApiByDomain.has(doc.domain)) openApiByDomain.set(doc.domain, []);
+    openApiByDomain.get(doc.domain).push(doc);
+  }
+  for (const docs of openApiByDomain.values()) {
+    docs.sort((a, b) => rank(a) - rank(b) || String(a.relativePath).localeCompare(String(b.relativePath)));
   }
 
   const domains = [];
@@ -470,16 +481,16 @@ function main() {
 
     console.log(`  Processing ${domain}...`);
 
-    let ann = { schema: {}, registryTypes: new Set() };
+    let ann = { schema: {}, registries: new Map() };
     try { ann = loadAnnotations(domain, fileMap); } catch { /* run without annotations if missing */ }
-    const domainSpec = openApiByDomain.get(domain) ?? null;
-    const resolveAnn = buildAnnotationResolver(ann.schema, domainSpec);
+    const domainSpecs = openApiByDomain.get(domain) ?? [];
+    const resolveAnn = buildAnnotationResolver(ann.schema, domainSpecs);
     const sections = parseDataModel(dataModelPath);
-    const { registryTypes } = ann;
+    const { registries } = ann;
 
-    const version = domainSpec?.content?.info?.version ?? null;
+    const version = domainSpecs[0]?.content?.info?.version ?? null;
 
-    domains.push({ domain, sections, version, resolveAnn, allowedAnnotations, registryTypes });
+    domains.push({ domain, sections, version, resolveAnn, allowedAnnotations, registries });
   }
 
   for (const legacy of ['data-explorer.html', 'data-dictionary.html']) {
@@ -494,7 +505,7 @@ function main() {
   console.log(`  Written: index.html`);
 
   for (const d of domains) {
-    const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registryTypes);
+    const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registries);
     writeFileSync(resolve(outputDir, `${d.domain}.html`), pageHtml, 'utf8');
     console.log(`  Written: ${d.domain}.html`);
   }

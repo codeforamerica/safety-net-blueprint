@@ -52,7 +52,7 @@ export function createDeleteHandler(apiMetadata, endpoint, { store, instance, re
     // Records that name this one go with it where their relationship says
     // onDelete: cascade; any other record naming it refuses the delete.
     const { deleted, refusedBy } = deletionOf(
-      { name: endpoint.resource?.name, collection: endpoint.collectionName, id: resourceId }, referencesTo, store);
+      { name: endpoint.resource?.name, domain: eventDomainOf(apiMetadata), collection: endpoint.collectionName, id: resourceId }, referencesTo, store);
     if (refusedBy.length > 0) {
       return Response.json({
         code: 'CONFLICT',

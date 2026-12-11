@@ -19,11 +19,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { contractsDir, bundledDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { blueprintFile, contractOverlaysDir, bundledDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../../../scripts/build.js');
-const INPUTS = contractsDir;
 const GOLDENS = bundledDir;
 const projectRoot = join(__dirname, '../../../..');
 
@@ -41,8 +40,8 @@ describe('build golden — bundled', () => {
       process.execPath,
       [
         SCRIPT,
-        `--spec=${INPUTS}`,
-        `--overlay=${join(INPUTS, 'overlays')}`,
+        `--spec=${blueprintFile}`,
+        `--overlay=${contractOverlaysDir}`,
         `--out=${outDir}`,
         '--bundle',
       ],

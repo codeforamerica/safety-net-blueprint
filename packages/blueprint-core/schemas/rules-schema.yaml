@@ -63,7 +63,7 @@ properties:
     description: >
       The framework capability this document belongs to. Only the framework's
       own files declare one; a contract set includes them by listing the
-      capability in x-capabilities.
+      capability in its blueprint.yaml's capabilities.
 
   rulesets:
     type: object
@@ -284,7 +284,7 @@ $defs:
       neither is obvious from the type name alone.
 
       `integer` means integer arithmetic. Division truncates, so an income of
-      7 divided by 4 is 1, not 1.75. That is CEL's behaviour for two integers
+      7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers
       and it is what the declaration asks for — in a benefit calculation it is
       a policy choice, not a rounding detail. A fact that wants real division
       converts explicitly: `double(x) / 4.0`.

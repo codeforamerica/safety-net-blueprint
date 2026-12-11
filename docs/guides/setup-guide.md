@@ -39,6 +39,8 @@ npm install @codeforamerica/blueprint-safety-net-contracts @codeforamerica/bluep
 
 ```
 <your-repo>/
+  blueprint.yaml      # Where your own contracts are, and your settings
+  src/                # Your own contracts, if any
   overlays/           # Your overlays, for every environment (organized however you like)
   environments/       # Each environment's release settings
     production.yaml   # How its callers sign in, where that differs from the build
@@ -46,6 +48,13 @@ npm install @codeforamerica/blueprint-safety-net-contracts @codeforamerica/bluep
   build/              # The build (gitignored)
   released/           # Each environment's release (gitignored)
   package.json
+```
+
+`npm install` in step 2 listed the safety net contracts in your `package.json`'s dependencies; that's how the build finds them. Your `blueprint.yaml` says where your own contracts are and holds your [settings](contract-sets.md#settings):
+
+```yaml
+# blueprint.yaml
+sources: [src]
 ```
 
 Add `build/` and `released/` to `.gitignore`:
@@ -60,18 +69,18 @@ released/
 ```json
 {
   "scripts": {
-    "build": "blueprint-build --spec=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src --overlay=./node_modules/@codeforamerica/blueprint-safety-net-contracts/src/overlays --overlay=./overlays --out=./build",
-    "release:local": "blueprint-release --spec=./build --out=./released/local",
+    "build": "blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build",
+    "release:local": "blueprint-release --spec=./build --env-variables=./environments/dev-localhost.env --out=./released/dev-localhost",
     "release:prod": "blueprint-release --spec=./build --env-overlay=./environments/production.yaml --env-variables=./environments/production.env --out=./released/production",
-    "validate": "blueprint-validate --spec=./released/local",
-    "mock:start": "blueprint-mock --spec=./released/local",
+    "validate": "blueprint-validate --spec=./released/dev-localhost",
+    "mock:start": "blueprint-mock --spec=./released/dev-localhost",
     "explorer": "blueprint-build-explorer --spec=./build --out=./explorer",
     "verify": "npm run build && npm run release:local && npm run validate"
   }
 }
 ```
 
-`--overlay` is given twice, and the order matters: the package's own overlays first — they add its roles and settings, and its contracts don't validate without them — then yours.
+The build is given your `blueprint.yaml`, and `--overlay` gives only your overlays. The package's own overlays — they add its roles, and its contracts don't validate without them — are applied by the build itself, before yours. See [Contract Packages](contract-packages.md).
 
 ### 5. Pin the base specs version
 
@@ -93,9 +102,9 @@ See [Building a New Domain](../getting-started/new-domain-builders.md) for a ful
 
 ## Overlay authoring
 
-Overlays modify the base specs without forking them. See the [Overlay Guide](overlay-guide.md) for overlay syntax, action types, target path expressions, file disambiguation, and global config options.
+Overlays modify the base specs without forking them. See the [Overlay Guide](overlay-guide.md) for overlay syntax, action types, target path expressions, and [naming what an overlay changes](overlay-guide.md#naming-what-an-overlay-changes). Settings for the whole set are in your `blueprint.yaml`; see [Settings](contract-sets.md#settings).
 
-The safety-net overlays in the base repo (`packages/safety-net-contracts/src/overlays/`) show a working example. Use the `config.yaml` there as a starting point for your own overlay configuration.
+The safety-net overlays in the base repo (`packages/safety-net-contracts/src/overlays/`) show a working example.
 
 ## CI pipeline
 
@@ -134,25 +143,25 @@ jobs:
           npm test
 ```
 
-The mock runs the local release, with no overlay and no values; production's release takes its overlay and its env file. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
+The mock runs the local release, for `dev-localhost`, whose env file gives the mock server's addresses on your machine; production's release takes its overlay and its env file. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
 
 ## Building the Explorer
 
 The Explorer generates visual and reference documentation from your build — state machine docs, event catalog, API reference, data dictionaries, and more. Run it after building:
 
 ```bash
-node packages/explorer/build.js \
-  --spec=./build
+npx blueprint-build-explorer --spec=./build --out=./explorer
 ```
 
 - `--spec` — path to your build (output of `npm run build`).
+- `--out` — the folder the site is written to.
 
-Build individual tools with `--only`:
+Build one section with `--only`:
 
 ```bash
-node packages/explorer/build.js --only=api-reference --spec=./build
-node packages/explorer/build.js --only=state-machine-docs --spec=./build
-node packages/explorer/build.js --only=event-catalog --spec=./build
+npx blueprint-build-explorer --only=api-reference --spec=./build --out=./explorer
+npx blueprint-build-explorer --only=state-machine-docs --spec=./build --out=./explorer
+npx blueprint-build-explorer --only=event-catalog --spec=./build --out=./explorer
 ```
 
 The output is a set of static HTML files that can be published as a documentation site alongside your contracts.

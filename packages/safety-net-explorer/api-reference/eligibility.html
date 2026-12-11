@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Safety Net Blueprint — Eligibility Service API</title>
+  <title>Safety Net Blueprint — Eligibility</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
@@ -141,15 +141,15 @@
 </head>
 <body>
   <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">API Reference</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Eligibility Service API</a></div>
+    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">API Reference</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Eligibility</a></div>
     <div style="background:#2B1A78;color:#FFFFFF;">
     <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Eligibility Service API</span>
+      <span style="font-size:0.9375rem;font-weight:800;">Eligibility</span>
       <span style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;">v0.5.0</span>
       <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:1px 6px;border-radius:100px;flex-shrink:0;background:rgba(90,120,220,0.15);color:#8aaaf0;border:1px solid rgba(90,120,220,0.3);">Beta</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">11 endpoints</span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">14 endpoints</span>
     </div>
-    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/eligibility/eligibility-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-openapi.yaml</code></a> · State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/eligibility/eligibility-state-machine.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-state-machine.yaml</code></a></div>
+    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/eligibility/eligibility-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-openapi.yaml</code></a> · State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/eligibility/eligibility-state-machine.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-state-machine.yaml</code></a> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/eligibility/eligibility-adapter-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-adapter-openapi.yaml</code></a></div>
   </div>
   </div>
   <div class="page-layout">
@@ -200,12 +200,30 @@
       <span class="nav-method nav-method-post">POST</span>
       <span class="nav-op-path"><span></span>/<wbr><span>{decisionId}</span>/<wbr><span>mark-ineligible</span></span>
     </a>
+  </div><div class="nav-section">
+    <div class="nav-section-label nav-resource"><span></span>/<wbr><span>evaluate</span>/<wbr><span>expedited-screening</span></div>
+    <a href="#op-post-evaluate-expedited-screening" class="nav-link nav-op" title="Evaluate expedited SNAP screening">
+      <span class="nav-method nav-method-post">POST</span>
+      <span class="nav-op-path"><span></span></span>
+    </a>
+  </div><div class="nav-section">
+    <div class="nav-section-label nav-resource"><span></span>/<wbr><span>evaluate</span>/<wbr><span>medicaid-ex-parte</span></div>
+    <a href="#op-post-evaluate-medicaid-ex-parte" class="nav-link nav-op" title="Evaluate Medicaid ex parte">
+      <span class="nav-method nav-method-post">POST</span>
+      <span class="nav-op-path"><span></span></span>
+    </a>
+  </div><div class="nav-section">
+    <div class="nav-section-label nav-resource"><span></span>/<wbr><span>evaluate</span>/<wbr><span>determination</span></div>
+    <a href="#op-post-evaluate-determination" class="nav-link nav-op" title="Evaluate final determination">
+      <span class="nav-method nav-method-post">POST</span>
+      <span class="nav-op-path"><span></span></span>
+    </a>
   </div>
       </div>
     </nav>
     <main id="content">
       <div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #E9CCBE;">
-      <div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">REST API for querying eligibility determinations and decisions. Determinations and Decisions are created and updated by internal event handlers — this API is read-only for external consumers.</p></div></div>
+      <div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Eligibility Service API</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">REST API for querying eligibility determinations and decisions. Determinations and Decisions are created and updated by internal event handlers — this API is read-only for external consumers.</p></div></div><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Eligibility Adapter API</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Contracted interface for the state-provided eligibility evaluation adapter. The blueprint calls these endpoints to perform program eligibility evaluations. States implement this interface against whatever backend system they use — a rules engine, a legacy case management platform, or any other system. The blueprint treats the adapter as a black box.</p><p style="margin:0 0 6px;">Each call represents one evaluation for one application and one program. All request schemas extend AdapterRequest, which includes a metadata passthrough field the blueprint sets for correlation. Adapters must echo metadata back unchanged in the response. See docs/architecture/cross-cutting/adapters.md.</p></div></div>
       
       
     </div><section id="section-determinations" style="margin-bottom:2.5rem;">
@@ -1779,7 +1797,7 @@
         <code class="op-id" title="operationId">flagExpeditedDetermination</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/eligibility.html#action-determination-flag-expedited" title="State machine action: flag-expedited" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/eligibility.html#action-determination-flag-expedited" title="State machine action: flag-expedited" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-determinations-determinationId-flag-expedited" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -2038,7 +2056,7 @@
         <code class="op-id" title="operationId">completeDetermination</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/eligibility.html#action-determination-complete" title="State machine action: complete" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/eligibility.html#action-determination-complete" title="State machine action: complete" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-determinations-determinationId-complete" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -2297,7 +2315,7 @@
         <code class="op-id" title="operationId">withdrawDetermination</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/eligibility.html#action-determination-withdraw" title="State machine action: withdraw" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/eligibility.html#action-determination-withdraw" title="State machine action: withdraw" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-determinations-determinationId-withdraw" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -2556,7 +2574,7 @@
         <code class="op-id" title="operationId">approveDecision</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/eligibility.html#action-decision-approve" title="State machine action: approve" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/eligibility.html#action-decision-approve" title="State machine action: approve" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-determinations-determinationId-decisions-decisionId-approve" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -2969,7 +2987,7 @@
         <code class="op-id" title="operationId">denyDecision</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/eligibility.html#action-decision-deny" title="State machine action: deny" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/eligibility.html#action-decision-deny" title="State machine action: deny" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-determinations-determinationId-decisions-decisionId-deny" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -3391,7 +3409,7 @@
         <code class="op-id" title="operationId">markIneligibleDecision</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/eligibility.html#action-decision-mark-ineligible" title="State machine action: mark-ineligible" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/eligibility.html#action-decision-mark-ineligible" title="State machine action: mark-ineligible" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-determinations-determinationId-decisions-decisionId-mark-ineligible" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -3801,6 +3819,1069 @@
     </div>
   </details>
 </div>
+    </section><section id="section-evaluate" style="margin-bottom:2.5rem;">
+      <div style="margin-bottom:1rem;">
+        <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Evaluate</h2>
+        <p style="font-size:12px;color:#666;">Eligibility evaluation endpoints.</p>
+      </div>
+      <div id="op-post-evaluate-expedited-screening" class="content-item op-post" data-try-op="evaluateExpeditedScreening" data-try-file="domains/eligibility/eligibility-adapter-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+  <details>
+    <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
+      <span class="op-line">
+        <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E6EBF9;color:#2B1A78;border:1px solid #5650BE;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>evaluate</span>/<wbr><span>expedited-screening</span></code>
+      </span>
+      <span class="op-meta">
+        <span class="op-name">Evaluate expedited SNAP screening</span>
+        <code class="op-id" title="operationId">evaluateExpeditedScreening</code>
+        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
+          
+        <span style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#fff7ed;border-color:#fed7aa;color:#b45309;" title="Answered outside the contracts, such as by a state's adapter: the mock in the page answers it only with a stub, or sends it where the site routes it.">External</span>
+          <a href="#op-post-evaluate-expedited-screening" class="permalink" title="Link to this endpoint">#</a>
+        </span>
+      </span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Determines whether an application qualifies for expedited SNAP processing based on household-level financial criteria (7 CFR § 273.2(i)). Called at submission before caseworker assignment. Member-level data is not required for the baseline criteria; states may extend the request via overlay if their rules engine needs additional context.</p></div></div>
+        
+        
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      <span class="schema-name">ExpeditedScreeningRequest</span>
+      <span class="returns">→</span> <span class="schema-name">ExpeditedScreeningResponse</span>
+      <span class="pill">application/json</span>
+      <span class="pill pill-req">required</span>
+    </h4>
+    <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
+        <span class="ftype">object</span>
+        
+        
+      </div>
+      <div class="fdesc">Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+</div>
+      
+    </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">household</span>
+              <span class="ftype">Household</span>
+              <span class="fpreview">{ isSubsidizedHousing, receivedTanfInAnotherState, roomers, +1 }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">Household-level data used in SNAP expedited screening criteria.</span>
+          </summary>
+          <div class="nested"><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">roomers</span>
+              <span class="ftype">array[object]</span>
+              <span class="fpreview">{ amountPaidForRent, id, mealsIncludedWithRent, +1 }</span>
+              
+              
+            </span>
+            <span class="fdesc">Non-household members who share the living space and pay rent separately.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">type</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Whether the roomer is a household member counted in another capacity or a non-member contact.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">member</code><code class="value-chip">contact</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
+        <span class="ftype">string · uuid</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Identifier of the member or contact record.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">amountPaidForRent</span>
+        <span class="ftype">number · float</span>
+        
+        
+      </div>
+      <div class="fdesc">Amount the roomer pays for rent.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">mealsIncludedWithRent</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether meals are included with the roomer's rent payment.</div>
+      
+    </div></div>
+        </details>
+      </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">utilitiesIncludedInRent</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether utility costs are included in the rent payment.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">isSubsidizedHousing</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether the household lives in subsidized or public housing. Affects the SNAP utility standard deduction.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">receivedTanfInAnotherState</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether the household has received TANF benefits in another state. Required for multi-state TANF coordination.</div>
+      
+    </div></div>
+        </details>
+      </div></div>
+  </div>
+      </div>
+      <aside class="op-side"><div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
+    <div class="resp-panel" data-resp="0">
+      <div class="fdesc">Expedited screening result. <span class="schema-name">ExpeditedScreeningResponse</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
+        <span class="ftype">object</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">expedited</span>
+        <span class="ftype">boolean</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Whether the application qualifies for expedited SNAP processing.</div>
+      
+    </div></div>
+    </div><div class="resp-panel" data-resp="1" hidden>
+      <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div><div class="resp-panel" data-resp="2" hidden>
+      <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-evaluate-medicaid-ex-parte" class="content-item op-post" data-try-op="evaluateMedicaidExParte" data-try-file="domains/eligibility/eligibility-adapter-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+  <details>
+    <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
+      <span class="op-line">
+        <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E6EBF9;color:#2B1A78;border:1px solid #5650BE;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>evaluate</span>/<wbr><span>medicaid-ex-parte</span></code>
+      </span>
+      <span class="op-meta">
+        <span class="op-name">Evaluate Medicaid ex parte</span>
+        <code class="op-id" title="operationId">evaluateMedicaidExParte</code>
+        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
+          
+        <span style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#fff7ed;border-color:#fed7aa;color:#b45309;" title="Answered outside the contracts, such as by a state's adapter: the mock in the page answers it only with a stub, or sends it where the site routes it.">External</span>
+          <a href="#op-post-evaluate-medicaid-ex-parte" class="permalink" title="Link to this endpoint">#</a>
+        </span>
+      </span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Determines Medicaid eligibility for one applicant using electronic data exchange results, without requiring applicant-provided documentation. Called once per applicant after all Medicaid electronic checks complete. Applications that can be fully determined ex parte are closed automatically without caseworker intervention (42 CFR § 435.916).</p></div></div>
+        
+        
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      <span class="schema-name">MedicaidExParteRequest</span>
+      <span class="returns">→</span> <span class="schema-name">ProgramDecision</span>
+      <span class="pill">application/json</span>
+      <span class="pill pill-req">required</span>
+    </h4>
+    <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
+        <span class="ftype">object</span>
+        
+        
+      </div>
+      <div class="fdesc">Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">program</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The program being evaluated.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap</code><code class="value-chip">medicaid</code><code class="value-chip">chip</code><code class="value-chip">tanf</code><code class="value-chip">aca</code></div>
+    </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">member</span>
+              <span class="ftype">object</span>
+              <span class="fpreview">{ assets, employment, expenses, +2 }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">The applicant being evaluated.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">income</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Income records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">expenses</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Expense records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">assets</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Asset records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">employment</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Employment records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">healthCoverage</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Health coverage records for this member.</div>
+      
+    </div></div>
+        </details>
+      </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">electronicChecks</span>
+              <span class="ftype">array[ElectronicCheckResult]</span>
+              <span class="fpreview">{ receivedAt, result, serviceResult, +1 }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">Results from FDSH FTI, FDSH Medicare/VCI, and other Medicaid data exchange calls for this applicant.
+</span>
+          </summary>
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">serviceType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">The data exchange service that performed the check.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">fdsh_ssa</code><code class="value-chip">fdsh_vlp</code><code class="value-chip">fdsh_fti</code><code class="value-chip">fdsh_medicare</code><code class="value-chip">fdsh_vci</code><code class="value-chip">ssa_ievs</code><code class="value-chip">irs_ievs</code><code class="value-chip">swica</code><code class="value-chip">uib</code><code class="value-chip">save</code><code class="value-chip">enrollment_check</code><code class="value-chip">incarceration_check</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">result</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">High-level outcome of the service call.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">conclusive</code><code class="value-chip">inconclusive</code><code class="value-chip">partial</code><code class="value-chip">error</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">receivedAt</span>
+        <span class="ftype">string · date-time</span>
+        
+        
+      </div>
+      <div class="fdesc">When the result was received.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">serviceResult</span>
+        <span class="ftype">object</span>
+        
+        
+      </div>
+      <div class="fdesc">Service-type-specific result payload. Shape varies by serviceType — see data-exchange-adapter-openapi.yaml for the schema per service type.
+</div>
+      
+    </div></div>
+        </details>
+      </div></div>
+  </div>
+      </div>
+      <aside class="op-side"><div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
+    <div class="resp-panel" data-resp="0">
+      <div class="fdesc">Medicaid ex parte evaluation result. <span class="schema-name">ProgramDecision</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
+        <span class="ftype">object</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+</div>
+      
+    </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">program</span>
+              <span class="ftype">Program</span>
+              
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">The program this decision applies to.</span>
+          </summary>
+          <div style="padding:6px 12px 6px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+        </details>
+      </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">status</span>
+              <span class="ftype">DecisionStatus</span>
+              
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">The eligibility outcome.</span>
+          </summary>
+          <div style="padding:6px 12px 6px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+        </details>
+      </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">path</span>
+              <span class="ftype">DecisionPath</span>
+              
+              
+              
+            </span>
+            <span class="fdesc">How the decision was reached.</span>
+          </summary>
+          <div style="padding:6px 12px 6px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+        </details>
+      </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">denialReasonCode</span>
+        <span class="ftype">string</span>
+        
+        
+      </div>
+      <div class="fdesc">Machine-readable reason code when status is denied or ineligible.</div>
+      
+    </div></div>
+    </div><div class="resp-panel" data-resp="1" hidden>
+      <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div><div class="resp-panel" data-resp="2" hidden>
+      <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-evaluate-determination" class="content-item op-post" data-try-op="evaluateDetermination" data-try-file="domains/eligibility/eligibility-adapter-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+  <details>
+    <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
+      <span class="op-line">
+        <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E6EBF9;color:#2B1A78;border:1px solid #5650BE;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>evaluate</span>/<wbr><span>determination</span></code>
+      </span>
+      <span class="op-meta">
+        <span class="op-name">Evaluate final determination</span>
+        <code class="op-id" title="operationId">evaluateDetermination</code>
+        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
+          
+        <span style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#fff7ed;border-color:#fed7aa;color:#b45309;" title="Answered outside the contracts, such as by a state's adapter: the mock in the page answers it only with a stub, or sends it where the site routes it.">External</span>
+          <a href="#op-post-evaluate-determination" class="permalink" title="Link to this endpoint">#</a>
+        </span>
+      </span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Runs final eligibility determination for one applicant (or household) and one program after caseworker review is complete. Called once per program with pending decisions after intake.application.review_completed fires.</p><p style="margin:0 0 6px;">Use IndividualDeterminationRequest for per-applicant programs (medicaid, chip, tanf, ccdf) and HouseholdDeterminationRequest for household programs (snap).</p></div></div>
+        <div class="op-returns">Returns <span class="schema-name">ProgramDecision</span></div>
+        
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      
+      
+      <span class="pill">application/json</span>
+      <span class="pill pill-req">required</span>
+    </h4>
+    <div class="body-fields"><div style="padding:7px 0;">
+    <details>
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+        <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
+        
+      </summary>
+      <div class="nested"><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">Final determination request for per-applicant programs (medicaid</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
+        <span class="ftype">object</span>
+        
+        
+      </div>
+      <div class="fdesc">Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">program</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The program being evaluated.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap</code><code class="value-chip">medicaid</code><code class="value-chip">chip</code><code class="value-chip">tanf</code><code class="value-chip">aca</code></div>
+    </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">member</span>
+              <span class="ftype">object</span>
+              <span class="fpreview">{ assets, employment, expenses, +2 }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">The applicant being evaluated.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">income</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Income records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">expenses</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Expense records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">assets</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Asset records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">employment</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Employment records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">healthCoverage</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Health coverage records for this member.</div>
+      
+    </div></div>
+        </details>
+      </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">verificationSummary</span>
+              <span class="ftype">array[object]</span>
+              <span class="fpreview">{ category, memberId, status }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">Status of verification obligations relevant to this applicant and program.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">string</span>
+        
+        
+      </div>
+      <div class="fdesc">The type of verification (e.g., income, identity, residency).</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">status</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">Current status of the verification obligation.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">pending</code><code class="value-chip">inconclusive</code><code class="value-chip">satisfied</code><code class="value-chip">waived</code><code class="value-chip">cannot_verify</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">memberId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">Identifier of the intake domain member this verification applies to. Passed through from intake for correlation — the adapter does not resolve this identifier.
+</div>
+      
+    </div></div>
+        </details>
+      </div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">Final determination request for per-household programs (snap)</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
+        <span class="ftype">object</span>
+        
+        
+      </div>
+      <div class="fdesc">Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">program</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The program being evaluated.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap</code><code class="value-chip">medicaid</code><code class="value-chip">chip</code><code class="value-chip">tanf</code><code class="value-chip">aca</code></div>
+    </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">members</span>
+              <span class="ftype">array[object]</span>
+              <span class="fpreview">{ assets, employment, expenses, +2 }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">All members in the household benefit unit.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">income</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Income records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">expenses</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Expense records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">assets</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Asset records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">employment</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Employment records for this member.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">healthCoverage</span>
+        <span class="ftype">array[oneOf]</span>
+        
+        
+      </div>
+      <div class="fdesc">Health coverage records for this member.</div>
+      
+    </div></div>
+        </details>
+      </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">household</span>
+              <span class="ftype">object</span>
+              <span class="fpreview">{ isSubsidizedHousing, receivedTanfInAnotherState, roomers, +1 }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">Household-level data used in benefit calculation.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">roomers</span>
+              <span class="ftype">array[object]</span>
+              <span class="fpreview">{ amountPaidForRent, id, mealsIncludedWithRent, +1 }</span>
+              
+              
+            </span>
+            <span class="fdesc">Non-household members who share the living space and pay rent separately.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">type</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Whether the roomer is a household member counted in another capacity or a non-member contact.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">member</code><code class="value-chip">contact</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
+        <span class="ftype">string · uuid</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Identifier of the member or contact record.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">amountPaidForRent</span>
+        <span class="ftype">number · float</span>
+        
+        
+      </div>
+      <div class="fdesc">Amount the roomer pays for rent.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">mealsIncludedWithRent</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether meals are included with the roomer's rent payment.</div>
+      
+    </div></div>
+        </details>
+      </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">utilitiesIncludedInRent</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether utility costs are included in the rent payment.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">isSubsidizedHousing</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether the household lives in subsidized or public housing. Affects the SNAP utility standard deduction.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">receivedTanfInAnotherState</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether the household has received TANF benefits in another state. Required for multi-state TANF coordination.</div>
+      
+    </div></div>
+        </details>
+      </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">verificationSummary</span>
+              <span class="ftype">array[object]</span>
+              <span class="fpreview">{ category, memberId, status }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">Status of verification obligations relevant to this household and program.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">string</span>
+        
+        
+      </div>
+      <div class="fdesc">The type of verification (e.g., income, identity, residency).</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">status</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">Current status of the verification obligation.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">pending</code><code class="value-chip">inconclusive</code><code class="value-chip">satisfied</code><code class="value-chip">waived</code><code class="value-chip">cannot_verify</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">memberId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">Identifier of the intake domain member this verification applies to. Passed through from intake for correlation — the adapter does not resolve this identifier.
+</div>
+      
+    </div></div>
+        </details>
+      </div>
+    </details></div>
+    </details>
+  </div></div>
+  </div>
+      </div>
+      <aside class="op-side"><div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
+    <div class="resp-panel" data-resp="0">
+      <div class="fdesc">Final determination result. <span class="schema-name">ProgramDecision</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">metadata</span>
+        <span class="ftype">object</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+</div>
+      
+    </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">program</span>
+              <span class="ftype">Program</span>
+              
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">The program this decision applies to.</span>
+          </summary>
+          <div style="padding:6px 12px 6px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+        </details>
+      </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">status</span>
+              <span class="ftype">DecisionStatus</span>
+              
+              <span class="freq">required</span>
+              
+            </span>
+            <span class="fdesc">The eligibility outcome.</span>
+          </summary>
+          <div style="padding:6px 12px 6px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+        </details>
+      </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">path</span>
+              <span class="ftype">DecisionPath</span>
+              
+              
+              
+            </span>
+            <span class="fdesc">How the decision was reached.</span>
+          </summary>
+          <div style="padding:6px 12px 6px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+        </details>
+      </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">denialReasonCode</span>
+        <span class="ftype">string</span>
+        
+        
+      </div>
+      <div class="fdesc">Machine-readable reason code when status is denied or ineligible.</div>
+      
+    </div></div>
+    </div><div class="resp-panel" data-resp="1" hidden>
+      <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div><div class="resp-panel" data-resp="2" hidden>
+      <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div>
+  </div></aside>
+    </div>
+  </details>
+</div>
     </section>
     </main>
   </div>
@@ -4104,5 +5185,7 @@ if (globalThis.BlueprintMock && globalThis.BlueprintContracts) {
   }
 })();
 </script>
+<!-- the site's routing -->
+<script src="../site-routing.js"></script>
 </body>
 </html>

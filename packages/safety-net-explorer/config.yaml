@@ -426,3 +426,16 @@ apis:
     status: planned
     callers:
       - eligibility
+
+# The environments the site switches between, the first the default: each
+# one's env file gives each context's address.
+environments:
+  # Everything in the browser, in the page.
+  - name: dev-browser
+    env: ../safety-net-contracts/environments/dev-browser.env
+    routing: { type: mock }
+  # A server on this machine at localhost:1080, such as the mock server (npm
+  # run mock:start): each call goes to its address there.
+  - name: dev-localhost
+    env: ../safety-net-contracts/environments/dev-localhost.env
+    routing: { type: env }

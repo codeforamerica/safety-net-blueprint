@@ -522,8 +522,10 @@ export function applyOverlay(spec, overlay, options = {}) {
       continue;
     }
 
-    // Check if this file has the root schema (e.g., Person, transitions, slaTypes)
-    if (!rootExists(result, target)) {
+    // Check if this file has the root schema (e.g., Person, transitions, slaTypes).
+    // An add of a top-level key creates that root, so it needn't be there.
+    const createsRoot = add !== undefined && parsePath(target).length === 1;
+    if (!createsRoot && !rootExists(result, target)) {
       continue;
     }
 
@@ -587,7 +589,7 @@ export function applyOverlay(spec, overlay, options = {}) {
         console.log(`  - Applied: ${action.description}`);
       }
     } else if (add !== undefined) {
-      // Custom extension: add action (create at path only if absent; warns and skips if key exists)
+      // Custom extension: add action (create at path only if absent; reports a key that exists)
       let addValue = add;
 
       if (add && typeof add === 'object' && add.$ref) {
@@ -607,7 +609,7 @@ export function applyOverlay(spec, overlay, options = {}) {
       if (!added) {
         const actionDesc = action.description || target;
         if (reason === 'already exists') {
-          warnings.push(`add: target already exists, skipping (action: "${actionDesc}")`);
+          warnings.push(`add: ${target} already exists; use update or replace to change it (action: "${actionDesc}")`);
         } else if (reason) {
           warnings.push(`add: ${reason} (action: "${actionDesc}")`);
         }

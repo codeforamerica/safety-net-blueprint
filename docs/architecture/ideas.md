@@ -9,6 +9,17 @@ Possibilities for the mock server and the explorer that nobody is working on. Th
 - **Save and load records.** Download what the mock holds as a file, and load one back, including a mock-data YAML file. Useful for demos: set up a state once and start from it later. The event log would come along as history, without the events happening again; event stubs wouldn't. With it, a `--seed=<dir>` option on `blueprint-build-explorer` could build a set of records into the site, as the mock server's `--seed` does.
 - **A minimal body for creates,** with only the required fields. Today the Example list offers each sample record, trimmed to what the request accepts.
 
+### Playground
+
+The playground shows capabilities as a designer meets them, in a **moment**: a part of a service a designer designs for. A conversation is the first. A moment is built from framework capabilities, shows the ones the site's contracts have, and its code never names a domain; a site names and describes its moments in its own terms in `config.yaml`. None of what follows is decided.
+
+- **More moments,** such as a form (structured data and suggestions), a decision (rules: change the inputs, watch the outcome and its reasons change), a queue of work (workflow, deadlines and timers, with time passing), and proof (documents and data exchange). A capability can appear in more than one moment, as suggestions would in a conversation and a form.
+- **Tailoring a moment to a domain.** Names come from the site's config, and behavior from the domain's contracts and overlays. What may be missing: a `subject`, the sample record the moment is about, such as an application, so a transcript and its suggestions attach to it; and a `sample`, an audio file or script the site provides, offered beside the microphone.
+- **A voice agent in the conversation.** It hears through transcription and speaks through text-to-speech in the page (Kokoro), which would also make typed lines spoken aloud possible as audio. The audio code taken out of Try it is in commit 6f96fbde.
+- **Language and model settings,** once a moment can run against a real service, as in a developer portal. With Whisper in the page they can't show how well a real service does.
+- **Copy a request from Activity** as curl or a client call, as browser developer tools do, with a placeholder such as `$TOKEN` for a signed-in call's token.
+- **A scripted accuracy test.** Speak a known script with text-to-speech, transcribe it, and score the result by word error rate, to compare models and services. Synthetic speech is cleaner than real speech, so it compares services rather than predicting accuracy in real interviews. Scripted audio could also drive a conformance suite for adapters.
+
 ### Beyond Try it
 
 - **One reference for operations, behavior and events.** An operation's card would show what happens behind it: the transition it runs, the guards that can refuse it, the events it publishes and who subscribes. With Try it on, the same things appear in the log as they happen. The state machine docs and the event catalog would become views of that one reference rather than tools of their own.
@@ -43,19 +54,3 @@ Notes for any of these:
 - **`itty-router`.** A small `fetch`-native router, if the hand-written route matcher ever stops paying for itself.
 
 Not recommended: `@mswjs/data`. It overlaps the store seam and would mean taking on another project's data model for something the contracts already define.
-
-## Building contracts
-
-- **Declare a set's servers once.** Every API declares its own `servers`, so pointing a set at where it really runs means an overlay action per API file, repeated whenever an API is added. Most sets follow one pattern: a base address plus each API's path. One block in an overlay's `config:`, beside the other set-wide options, could say it once, with `{domain}` and `{api}` filled in for each API, as OpenAPI server URLs already fill in their variables:
-
-  ```yaml
-  config:
-    x-servers:
-      - description: Production server
-        url: https://api.state.gov/{domain}        # or https://{domain}.api.state.gov
-      - description: Production server
-        apis: [communication-transcription-sessions-adapter]
-        url: https://adapter.vendor.com            # an API that runs somewhere else
-  ```
-
-  The build would write each API's `servers` from the narrowest entry matching it for each description, as routing picks its narrowest entry, so the contracts, generated clients, docs and the explorer's server menu agree. An entry could also name domains or capabilities: the AI services run by different teams each have their own address. OpenAPI has no servers for a whole set, so `x-servers` would be the blueprint's own.

@@ -43,7 +43,7 @@ for (const scenario of scenarios) {
     try {
       const mock = await createMockServer({ contracts, seed: true });
       const operations = new Map([...operationIndex(docs), ...controlOperations(mock)]);
-      results = await runScenario(scenario.content, { fetch: mock.fetch, operations, WebSocket: mock.WebSocket, documents: arazzo, workflows: branchedWorkflows(scenario) });
+      results = await runScenario(scenario, { fetch: mock.fetch, operations, WebSocket: mock.WebSocket, documents: arazzo, workflows: branchedWorkflows(scenario) });
     } finally {
       console.log = log; console.warn = warn;
     }

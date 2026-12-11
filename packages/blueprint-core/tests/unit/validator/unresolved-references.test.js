@@ -26,6 +26,7 @@ import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
 import { discover, load, validate } from '../../../src/index.js';
+import { ownFiles } from '../../helpers/own-files.js';
 
 function setOf(files) {
   const dir = mkdtempSync(join(tmpdir(), 'core-unresolved-'));
@@ -34,7 +35,7 @@ function setOf(files) {
     mkdirSync(join(full, '..'), { recursive: true });
     writeFileSync(full, yaml.dump(content));
   }
-  return discover(dir).map(load);
+  return ownFiles(dir).map(load);
 }
 
 /** Findings of one rule across the whole set. */
@@ -112,22 +113,57 @@ describe('unresolved-external-ref', () => {
     assert.deepEqual(findings(docs, 'unresolved-external-ref'), []);
   });
 
-  test('a canonical https ref is left alone — it resolves through the registry', () => {
-    const docs = setOf({
-      'domains/intake/intake-asyncapi.yaml': {
-        asyncapi: '3.0.0',
-        info: { title: 'Intake events', version: '1.0.0' },
-        channels: {
-          thing: {
-            messages: {
-              m: { $ref: 'https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event' },
-            },
-          },
-        },
-      },
-    });
+  /** An AsyncAPI document whose one message is a $ref to `ref`. */
+  const messageRef = (ref) => ({
+    asyncapi: '3.0.0',
+    info: { title: 'Intake events', version: '1.0.0' },
+    channels: { thing: { messages: { m: { $ref: ref } } } },
+  });
+  /** The messages about intake's own refs; the framework's files have findings of their own when not built. */
+  const intakeRefErrors = (docs) => validate(docs).results
+    .filter((r) => r.path.endsWith('intake-asyncapi.yaml'))
+    .flatMap((r) => r.errors.filter((e) => e.rule === 'unresolved-external-ref').map((e) => e.message));
+  /** The set with the framework's files, which a URL to it names. */
+  const withFramework = (files) => {
+    const dir = mkdtempSync(join(tmpdir(), 'core-unresolved-'));
+    for (const [relativePath, content] of Object.entries(files)) {
+      mkdirSync(join(dir, relativePath, '..'), { recursive: true });
+      writeFileSync(join(dir, relativePath), yaml.dump(content));
+    }
+    return discover(dir).map(load);
+  };
 
-    assert.deepEqual(findings(docs, 'unresolved-external-ref'), []);
+  test("a URL resolves to the file its package gives that URL, here the framework's", () => {
+    const docs = withFramework({
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event'),
+    });
+    assert.deepEqual(intakeRefErrors(docs), []);
+  });
+
+  test("a URL resolves to the schema in the set with that $id, as JSON Schema's does", () => {
+    const docs = setOf({
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://example.org/intake/shared.yaml#/$defs/Thing'),
+      'domains/intake/shared.yaml': { $schema: 'https://json-schema.org/draft/2020-12/schema', $id: 'https://example.org/intake/shared.yaml', $defs: { Thing: { type: 'object' } } },
+    });
+    assert.deepEqual(intakeRefErrors(docs), []);
+  });
+
+  test('a URL no file in the set has is an error, as a package that isn\'t there', () => {
+    const docs = setOf({
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://example.org/documents/schemas/document.yaml#/Document'),
+    });
+    assert.deepEqual(intakeRefErrors(docs), [
+      '$ref "https://example.org/documents/schemas/document.yaml#/Document" names no file in the contract set or the packages it uses.',
+    ]);
+  });
+
+  test('a URL to a file with nothing at the part after # is an error', () => {
+    const docs = withFramework({
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Missing'),
+    });
+    assert.deepEqual(intakeRefErrors(docs), [
+      '$ref "https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Missing" names https://blueprint.codeforamerica.org/base/schemas/events.yaml, which has nothing at #/$defs/Missing.',
+    ]);
   });
 
   test('an overlay is exempt — it references its target by design', () => {
@@ -166,7 +202,7 @@ describe('unresolved-relationship-resource', () => {
   test('a resource naming no schema is an error', () => {
     const found = findings(withRelationship('Absent'), 'unresolved-relationship-resource');
     assert.equal(found.length, 1);
-    assert.match(found[0].message, /names no schema in the contract set/);
+    assert.match(found[0].message, /names no schema in intake,/);
   });
 
   test('a domain/collection path is an error — the shape of #447', () => {

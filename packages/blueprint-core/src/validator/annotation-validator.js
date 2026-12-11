@@ -11,6 +11,8 @@
  */
 
 import { resolveSchemaRefs, resolveRef, collectTopLevelProperties, getPropertyAtPath } from '../json-schema/index.js';
+import { citedRegistryDomain } from '../contract-types.js';
+import { domainsWithRuleset } from '../indexes.js';
 
 /**
  * @param {import('../../types.js').Doc} doc - An annotations document
@@ -19,7 +21,7 @@ import { resolveSchemaRefs, resolveRef, collectTopLevelProperties, getPropertyAt
  * @param {Map<string, *>} context.byRelativePath - The set, for following cross-file $refs
  * @param {Set<string>} context.actions - "<object>.<action>" keys from state machines
  * @param {Set<string>} context.channels - Every AsyncAPI channel
- * @param {Map<string, { domain: string, facts: Set<string> }>} context.graphs - Facts per ruleset
+ * @param {Map<string, { domain: string, ruleset: string, facts: Set<string> }>} context.graphs - Facts per ruleset, by `domain/ruleset`
  * @param {Map<string, Set<string>>} context.registryEntryIds - Entry IDs per registry type
  * @returns {{ rule: string, message: string, path: string }[]}
  */
@@ -222,11 +224,11 @@ function buildSubResourceMap(spec, relativePath, byRelativePath) {
 /**
  * Why a `facts:` key does not resolve, or null when it does.
  *
- * Keys are `{ruleset}.{factName}`. The ruleset must exist in a compiled graph,
- * belong to the annotating domain, and declare the fact.
+ * Keys are `{ruleset}.{factName}`. The ruleset must be the annotating
+ * domain's, and declare the fact.
  *
  * @param {string} key
- * @param {Map<string, { domain: string, facts: Set<string> }>} graphs
+ * @param {Map<string, { domain: string, ruleset: string, facts: Set<string> }>} graphs - By `domain/ruleset`
  * @param {string|null} domain
  * @returns {string|null}
  */
@@ -239,11 +241,14 @@ function factError(key, graphs, domain) {
   const ruleset = key.slice(0, dot);
   const factName = key.slice(dot + 1);
 
-  const graph = graphs.get(ruleset);
-  if (!graph) return `Ruleset "${ruleset}" is not in any compiled graph.`;
-
-  if (domain && graph.domain !== domain) {
-    return `Ruleset "${ruleset}" belongs to domain "${graph.domain}" but is annotated in "${domain}".`;
+  // A ruleset's name is a name in its domain, and annotations annotate their
+  // own domain's rulesets.
+  const graph = graphs.get(`${domain}/${ruleset}`);
+  if (!graph) {
+    const elsewhere = domainsWithRuleset(graphs, ruleset);
+    return elsewhere.length > 0
+      ? `Ruleset "${ruleset}" belongs to ${elsewhere.join(' and ')}, but is annotated in "${domain}".`
+      : `Ruleset "${ruleset}" is not in any compiled graph.`;
   }
 
   return graph.facts.has(factName) ? null : `Fact "${factName}" is not declared by ruleset "${ruleset}".`;
@@ -253,26 +258,70 @@ function factError(key, graphs, domain) {
  * Registry references that name no entry.
  *
  * An annotation cites entries by ID using the registry type as the field name,
- * so `policies: [snap-processing-clock]` must resolve in the policies registry.
+ * so `policies: [snap-processing-clock]` must resolve in a policies registry.
+ * A registry is a domain's list: the one cited is the document's own domain's,
+ * unless its `registryDomains` lists the type under another domain. A field
+ * naming another domain's registry type that the document doesn't list is
+ * refused, naming that domain, rather than read as a field of its own.
  *
  * @param {import('../../types.js').Doc} doc
- * @param {Map<string, Set<string>>} registryEntryIds
+ * @param {Map<string, Set<string>>} registryEntryIds - By `domain/type`
  * @returns {{ rule: string, message: string, path: string }[]}
  */
 function citationErrors(doc, registryEntryIds) {
   const errors = [];
+  const own = doc.domain ?? doc.content?.domain ?? null;
+  const domainsOf = new Map();
+  for (const key of registryEntryIds.keys()) {
+    const at = key.indexOf('/');
+    const type = key.slice(at + 1);
+    if (!domainsOf.has(type)) domainsOf.set(type, []);
+    domainsOf.get(type).push(key.slice(0, at));
+  }
+
+  const listedUnder = new Map();
+  for (const [from, types] of Object.entries(doc.content?.registryDomains ?? {})) {
+    for (const type of Array.isArray(types) ? types : []) {
+      if (listedUnder.has(type)) {
+        errors.push({
+          rule: 'registry-domains',
+          message: `registryDomains lists "${type}" under both ${listedUnder.get(type)} and ${from}. A type is cited from one domain.`,
+          path: `registryDomains.${from}`,
+        });
+      } else if (!registryEntryIds.has(`${from}/${type}`)) {
+        errors.push({
+          rule: 'registry-domains',
+          message: `registryDomains lists "${type}" under ${from}, but ${from} has no ${type} registry.`,
+          path: `registryDomains.${from}`,
+        });
+      }
+      listedUnder.set(type, from);
+    }
+  }
 
   for (const section of ['schema', 'operations', 'events', 'facts']) {
     for (const [key, annotation] of Object.entries(doc.content?.[section] ?? {})) {
       for (const [field, value] of Object.entries(annotation ?? {})) {
-        const ids = registryEntryIds.get(field);
-        if (!ids || !Array.isArray(value)) continue;
+        if (!Array.isArray(value)) continue;
+        const domain = citedRegistryDomain(doc.content, field, own);
+        const ids = registryEntryIds.get(`${domain}/${field}`);
+        if (!ids) {
+          const elsewhere = domainsOf.get(field);
+          if (elsewhere && !listedUnder.has(field)) {
+            errors.push({
+              rule: 'unknown-registry-citation',
+              message: `${field}: ${domain} has no ${field} registry; ${elsewhere.join(' and ')} ${elsewhere.length > 1 ? 'have' : 'has'} one. Cite it with registryDomains: { ${elsewhere[0]}: [${field}] }.`,
+              path: `${section}.${key}.${field}`,
+            });
+          }
+          continue;
+        }
 
         for (const id of value) {
           if (ids.has(id)) continue;
           errors.push({
             rule: 'unknown-registry-citation',
-            message: `${field}: "${id}" is not an entry in the ${field} registry.`,
+            message: `${field}: "${id}" is not an entry in ${domain}'s ${field} registry.`,
             path: `${section}.${key}.${field}`,
           });
         }

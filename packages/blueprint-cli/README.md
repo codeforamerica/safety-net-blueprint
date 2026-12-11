@@ -64,14 +64,16 @@ Merges base OpenAPI specs with overlay files and generates RPC endpoint definiti
 
 ```bash
 npx blueprint-build \
-  --spec=./src \
-  --overlay=./overlays/config.yaml \
+  --spec=./blueprint.yaml \
+  --overlay=./overlays \
   --out=./build
 ```
 
-Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility, or set domain-specific defaults. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md).
+`--spec` is the set's `blueprint.yaml`, which names where its contracts are and holds its settings, such as the URL its events are from; the build brings in the contract packages its `package.json` lists. A set with neither packages nor settings can be given as its folder instead (`--spec=./src`).
 
-To write only part of the set, name it with `--api` (an API's file name without `-openapi.yaml`), `--domain` or `--capability` (a document's `x-capability`). Each is repeatable, and they add together:
+Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md), and [Contract Sets](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/contract-sets.md) for what goes in `blueprint.yaml`.
+
+To write only part of the set, name it with `--domain` or `--capability` (a document's `x-capability`). A domain comes with its own API and any it declares within it. Each is repeatable, and they add together:
 
 ```bash
 npx blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
@@ -79,7 +81,6 @@ npx blueprint-build --spec=./src --overlay=./overlays --capability=transcripts -
 
 Everything built from the folder afterward — the explorer, the bundle, the mock server, clients — then covers only that part, with no flags of its own. The build chooses after applying overlays and generating endpoints, and the part stands on its own:
 
-- **An API comes with what's about its resources.** Nothing in an OpenAPI document points at its state machine or sample records; they name its resources. So `--api` follows the resources: their state machines, the rulesets and compositions those use, and, in its domain, the annotations, metrics and SLA types about them, with the sample records and configuration catalogs of its schemas. A file that covers other resources too is cut to the entries about these.
 - **What the chosen documents reference** comes along: everything they `$ref`, and the state machines they extend.
 - **The parts of platform they use** come along, since nothing references them: the events API when anything publishes or hears events or sets timers, the timers document when a state machine sets one, and the registries API when a registry is kept.
 - **The contract of an API a chosen one calls or references** comes along, but not its behavior. A state machine step that calls another API's operation (`call: { operationId: createSuggestion }`), or a schema that `$ref`s one in another API's document, brings that API's OpenAPI document, with each operation marked `x-relationship: { type: external }`: the mock answers it only with an HTTP stub or by routing it, and the explorer shows it as external.

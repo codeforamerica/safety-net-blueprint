@@ -7,6 +7,7 @@ import { errorsFrom } from './example-validator.js';
 import { extractExpandFields, applyExpand } from './handlers/expand-utils.js';
 import { createAjv, registerDocuments, validatorFor } from './schema-registry.js';
 import { resourceIndex } from './spec-loader.js';
+import { eventDomainOf } from './collection-utils.js';
 
 /**
  * The mock-data documents in a set, with the API each is named after.
@@ -28,6 +29,7 @@ function mockDataDocuments(docs) {
       // is intake's. Taken from relativePath so it is the same answer whether
       // the document came off disk or out of an artifact.
       apiName: (doc.relativePath ?? doc.path).split('/').pop().replace(/-mock-data\.yaml$/, ''),
+      context: doc.domain,
       // Everything but `domain` and `capability`, the document's own declarations.
       examples: Object.fromEntries(Object.entries(doc.content ?? {}).filter(([key]) => key !== 'domain' && key !== 'capability')),
     }));
@@ -88,13 +90,15 @@ export function validateMockData(docs, apiSpecs, { lookup } = {}) {
   const derivedIn = new Map();
   const expandIn = new Map();
   const resources = resourceIndex(apiSpecs);
+  // Keyed by context and name: a schema name is unique only within a context.
   for (const api of apiSpecs) {
     if (!api.relativePath) continue;
     for (const [name, schema] of Object.entries(api.schemas ?? {})) {
-      if (declaredIn.has(name)) continue;
-      declaredIn.set(name, api.relativePath);
-      derivedIn.set(name, derivedProperties(schema));
-      expandIn.set(name, extractExpandFields(schema, api.resolve?.schema, resources));
+      const id = `${api.domain}/${name}`;
+      if (declaredIn.has(id)) continue;
+      declaredIn.set(id, api.relativePath);
+      derivedIn.set(id, derivedProperties(schema));
+      expandIn.set(id, extractExpandFields(schema, api.resolve?.schema, resources, eventDomainOf(api)));
     }
   }
 
@@ -105,12 +109,15 @@ export function validateMockData(docs, apiSpecs, { lookup } = {}) {
   const ajv = createAjv();
   registerDocuments(ajv, docs);
 
+  // By context and key, since two contexts may each have a NoteExample1.
   const schemaOf = new Map();
-  for (const [schema, records] of Object.entries(extract(docs, 'examples'))) {
-    for (const record of records) schemaOf.set(record.key, schema);
+  for (const [context, bySchema] of Object.entries(extract(docs, 'examples'))) {
+    for (const [schema, records] of Object.entries(bySchema)) {
+      for (const record of records) schemaOf.set(`${context}/${record.key}`, schema);
+    }
   }
 
-  for (const { apiName, examples } of mockDataDocuments(docs)) {
+  for (const { apiName, context, examples } of mockDataDocuments(docs)) {
 
     for (const [key, value] of Object.entries(examples)) {
       if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
@@ -119,29 +126,29 @@ export function validateMockData(docs, apiSpecs, { lookup } = {}) {
       // nothing, is seeded nowhere, and nothing says so. A platform event
       // keyed DomainEventExample1 survived that way while the schema is
       // `Event`.
-      const schemaName = schemaOf.get(key);
+      const schemaName = schemaOf.get(`${context}/${key}`);
       if (!schemaName) {
         errors.push({
           api: apiName,
           key,
-          message: 'matches no schema in the contract set, so it is seeded nowhere. '
+          message: `matches no schema in its context (${context}), so it is seeded nowhere. `
             + 'Name the key after the schema it is an example of.',
         });
         continue;
       }
 
-      const relativePath = declaredIn.get(schemaName);
+      const relativePath = declaredIn.get(`${context}/${schemaName}`);
       if (!relativePath) continue;
 
       const validateFn = validatorFor(ajv, relativePath, `/components/schemas/${schemaName}`);
       if (!validateFn) continue;
 
-      const derived = derivedIn.get(schemaName) ?? new Set();
+      const derived = derivedIn.get(`${context}/${schemaName}`) ?? new Set();
 
       // A key that points at nothing can't be expanded, so it stays a bare
       // key the read schema doesn't have, and the error would call it an
       // unknown property. Say what's actually wrong instead.
-      const expand = lookup ? expandIn.get(schemaName) ?? [] : [];
+      const expand = lookup ? expandIn.get(`${context}/${schemaName}`) ?? [] : [];
       const dangling = new Set();
       for (const { fkField, collection, resource } of expand) {
         if (value[fkField] && !lookup(collection, value[fkField])) {

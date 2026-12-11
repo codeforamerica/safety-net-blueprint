@@ -14,6 +14,7 @@ import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
 import { discover, load, validate } from '../../../src/index.js';
+import { ownFiles } from '../../helpers/own-files.js';
 
 function withSet(files, check) {
   const dir = mkdtempSync(join(tmpdir(), 'core-domains-'));
@@ -23,7 +24,7 @@ function withSet(files, check) {
       mkdirSync(join(full, '..'), { recursive: true });
       writeFileSync(full, yaml.dump(content));
     }
-    check(discover(dir).map(load));
+    check(ownFiles(dir).map(load));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

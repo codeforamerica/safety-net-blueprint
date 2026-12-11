@@ -1,0 +1,183 @@
+openapi: 3.1.0
+info:
+  title: Registries
+  version: 1.0.0
+  x-domain: platform
+  x-status: beta
+  x-visibility: internal
+  description: |
+    Named, citable entries the contracts declare in registry files — regulatory
+    policies, sources, design patterns — readable by the domain that owns each
+    registry and its type. Entries carry a description and whatever fields
+    their type defines.
+servers:
+  - url: ${PLATFORM_URL}
+tags:
+  - name: Registries
+    description: Entries the contracts declare in registry files, by the domain that owns each registry and its type.
+paths:
+  /registry:
+    get:
+      summary: List registries
+      description: |
+        Every registry the contracts declare: the domain that owns it, its
+        type and how many entries it has, by domain and then type. A registry
+        is a domain's list, so two domains can each have one of a type. `q`
+        matches a domain or a type.
+      operationId: listRegistryTypes
+      tags:
+        - Registries
+      x-sortable:
+        fields:
+          - domain
+          - type
+        default: domain
+        tieBreaker: type
+      parameters:
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
+      responses:
+        "200":
+          description: The registries, by domain and then type.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistryTypeList"
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+  /registry/{domain}/{type}:
+    parameters:
+      - $ref: "#/components/parameters/RegistryDomainParam"
+      - $ref: "#/components/parameters/RegistryTypeParam"
+    get:
+      summary: List a registry's entries
+      description: |
+        Every entry of one domain's registry of a type, from every file of it,
+        in id order. `q` matches an entry's id or description.
+      operationId: listRegistryEntries
+      tags:
+        - Registries
+      x-sortable:
+        fields:
+          - id
+        default: id
+        tieBreaker: id
+      parameters:
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
+      responses:
+        "200":
+          description: Paginated list of entries.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistryEntryList"
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+  /registry/{domain}/{type}/{entryId}:
+    parameters:
+      - $ref: "#/components/parameters/RegistryDomainParam"
+      - $ref: "#/components/parameters/RegistryTypeParam"
+      - name: entryId
+        in: path
+        required: true
+        description: The entry's stable id, e.g. `snap-processing-clock`.
+        schema:
+          type: string
+    get:
+      summary: Get a registry entry
+      description: One entry of a domain's registry, by its id.
+      operationId: getRegistryEntry
+      tags:
+        - Registries
+      responses:
+        "200":
+          description: The entry.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistryEntry"
+        "404":
+          $ref: ../../components/responses.yaml#/NotFound
+        "500":
+          $ref: ../../components/responses.yaml#/InternalError
+components:
+  parameters:
+    RegistryDomainParam:
+      name: domain
+      in: path
+      required: true
+      description: The domain that owns the registry, e.g. `platform`.
+      schema:
+        type: string
+    RegistryTypeParam:
+      name: type
+      in: path
+      required: true
+      description: A registry type the domain declares, e.g. `policies`.
+      schema:
+        type: string
+  schemas:
+    RegistryType:
+      type: object
+      required:
+        - domain
+        - type
+        - total
+      properties:
+        domain:
+          type: string
+          description: The domain that owns the registry, as its files declare it.
+        type:
+          type: string
+          description: The registry type, as its files declare it.
+        total:
+          type: integer
+          description: How many entries it has, across every file of it.
+    RegistryTypeList:
+      description: Paginated list of registries.
+      allOf:
+        - $ref: ../../components/pagination.yaml#/Pagination
+        - type: object
+          required:
+            - items
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/RegistryType"
+    RegistryEntry:
+      type: object
+      required:
+        - id
+        - description
+      additionalProperties: true
+      description: An entry, with its id and the fields its type defines.
+      properties:
+        id:
+          type: string
+          description: The entry's stable id.
+        description:
+          type: string
+          description: Human-readable text for the entry.
+        deprecated:
+          type: boolean
+          description: When true, the entry should not be newly referenced.
+    RegistryEntryList:
+      description: Paginated list of registry entries.
+      allOf:
+        - $ref: ../../components/pagination.yaml#/Pagination
+        - type: object
+          required:
+            - items
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/RegistryEntry"

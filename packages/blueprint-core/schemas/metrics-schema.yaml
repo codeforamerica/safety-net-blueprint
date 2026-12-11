@@ -31,7 +31,7 @@ properties:
     description: >
       The framework capability this document belongs to. Only the framework's
       own files declare one; a contract set includes them by listing the
-      capability in x-capabilities.
+      capability in its blueprint.yaml's capabilities.
 
   metrics:
     type: array
@@ -93,6 +93,17 @@ $defs:
           Field to correlate from/to records for duration metrics. Defaults to
           `subject`, where an event names the record it is about.
           Distinct from the groupBy query parameter, which controls result breakdown.
+      dimensions:
+        type: array
+        items:
+          type: string
+          minLength: 1
+        uniqueItems: true
+        description: >
+          The fields a caller can filter this metric by (the `q` parameter) and
+          group it by (the `groupBy` parameter), such as queueId or programType.
+          Each is a field of every collection the metric counts. A request that
+          filters or groups by any other field is refused with 400.
       targets:
         type: array
         items:

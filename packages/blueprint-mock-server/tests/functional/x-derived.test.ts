@@ -16,7 +16,8 @@ import assert from 'node:assert/strict';
 import { createClient } from './generated/typescript/x-derived/client/index.js';
 import { createWidget, getWidget, listWidgets } from './generated/typescript/x-derived/sdk.gen.js';
 
-const client = createClient({ baseURL: 'http://localhost:1080' });
+// The mock serves each context at its own path (mock.env).
+const client = createClient({ baseURL: 'http://localhost:1080/x-derived' });
 
 let widgetId: string;
 

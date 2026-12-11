@@ -1,12 +1,13 @@
 /**
  * Metrics are computed from what the store holds — all of it, read from the
- * store the handler was given.
+ * store the handler was given — and filtered and grouped only by the fields a
+ * metric lists as its dimensions.
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { createMemoryStore } from '../../src/stores/memory-store.js';
-import { createMetricsGetHandler } from '../../src/handlers/metrics-handler.js';
+import { metricsHandlers } from '../../src/handlers/metrics-handler.js';
 
 const metrics = [{
   domain: 'intake',
@@ -18,12 +19,12 @@ const metrics = [{
   }],
 }];
 
-const valueOf = async (store, query = '') => {
-  const handler = createMetricsGetHandler(metrics, { store });
-  const response = await handler(new Request(`http://localhost/workflow/metrics/applications_submitted${query}`),
-    { params: { metricId: 'applications_submitted' } });
-  return (await response.json()).value;
-};
+/** GET /platform/metrics/{domain}/{metricId}, answered by the getMetric handler. */
+const get = (definitions, store, domain, metricId, query = '') => metricsHandlers(definitions, { store })
+  .getMetric(new Request(`http://localhost/platform/metrics/${domain}/${metricId}${query}`), { params: { domain, metricId } });
+
+const valueOf = async (store, query = '') =>
+  (await (await get(metrics, store, 'intake', 'applications_submitted', query)).json()).value;
 
 const submitted = (n, time) => ({ id: `e${n}`, type: 'intake.application.submitted', time });
 
@@ -47,12 +48,8 @@ test('windows events by when they happened', async () => {
   assert.strictEqual(await valueOf(store, '?from=2024-02-01T00:00:00Z'), 1);
 });
 
-const compute = async (definition, store) => {
-  const handler = createMetricsGetHandler([{ domain: 'intake', metrics: [definition] }], { store });
-  const response = await handler(new Request(`http://localhost/workflow/metrics/${definition.id}`),
-    { params: { metricId: definition.id } });
-  return response.json();
-};
+const compute = async (definition, store) =>
+  (await get([{ domain: 'intake', metrics: [definition] }], store, 'intake', definition.id)).json();
 
 test('a duration pairs events by the record they are about', async () => {
   const store = createMemoryStore();
@@ -96,15 +93,14 @@ test('a breakdown groups any collection the metric names', async () => {
   store.insertResource('intake/applications', { id: 'b', county: 'north', status: 'submitted' });
   store.insertResource('intake/applications', { id: 'c', county: 'south', status: 'submitted' });
 
-  const handler = createMetricsGetHandler([{ domain: 'intake', metrics: [{
+  const response = await get([{ domain: 'intake', metrics: [{
     id: 'withdrawal_rate',
     name: 'Withdrawal rate',
     aggregate: 'ratio',
     source: { collection: 'applications', filter: 'item.status == "withdrawn"' },
     total: { collection: 'applications' },
-  }] }], { store });
-  const response = await handler(new Request('http://localhost/workflow/metrics/withdrawal_rate?groupBy=county'),
-    { params: { metricId: 'withdrawal_rate' } });
+    dimensions: ['county'],
+  }] }], store, 'intake', 'withdrawal_rate', '?groupBy=county');
 
   assert.strictEqual(response.status, 200);
   assert.deepStrictEqual((await response.json()).breakdown, { north: 0.5, south: 0 });
@@ -116,11 +112,10 @@ test('a filter counts records without a field by testing for it with has()', asy
   store.insertResource('workflow/tasks', { id: 'a', status: 'pending' });
   store.insertResource('workflow/tasks', { id: 'b', status: 'pending', assignedToId: 'worker-1' });
 
-  const handler = createMetricsGetHandler([{ domain: 'workflow', metrics: [{
+  const response = await get([{ domain: 'workflow', metrics: [{
     id: 'unassigned', name: 'Unassigned', aggregate: 'count',
     source: { collection: 'tasks', filter: '!has(item.assignedToId) || item.assignedToId == null' },
-  }] }], { store });
-  const response = await handler(new Request('http://localhost/workflow/metrics/unassigned'), { params: { metricId: 'unassigned' } });
+  }] }], store, 'workflow', 'unassigned');
   assert.strictEqual((await response.json()).value, 1);
 });
 
@@ -169,4 +164,63 @@ test('a JSON Logic filter is not evaluated, so it matches nothing', async () => 
   }, store);
 
   assert.strictEqual(result.value, 0);
+});
+
+const pending = [{ domain: 'workflow', metrics: [{
+  id: 'tasks_in_queue', name: 'Tasks in queue', aggregate: 'count',
+  source: { collection: 'tasks', filter: 'item.status == "pending"' },
+  dimensions: ['queueId', 'programType'],
+}] }];
+
+const pendingTasks = () => {
+  const store = createMemoryStore();
+  store.insertResource('workflow/tasks', { id: 'a', status: 'pending', queueId: 'q1', programType: 'snap', assignedToId: 'w1' });
+  store.insertResource('workflow/tasks', { id: 'b', status: 'pending', queueId: 'q1', programType: 'tanf' });
+  store.insertResource('workflow/tasks', { id: 'c', status: 'pending', queueId: 'q2', programType: 'snap' });
+  return store;
+};
+
+test('q counts only the records that match it, on the metric\'s dimensions', async () => {
+  const response = await get(pending, pendingTasks(), 'workflow', 'tasks_in_queue', '?q=queueId:q1 programType:snap,tanf');
+  assert.strictEqual((await response.json()).value, 2);
+});
+
+test('q naming a field that is not a dimension is refused, listing the dimensions', async () => {
+  const response = await get(pending, pendingTasks(), 'workflow', 'tasks_in_queue', '?q=assignedToId:w1');
+  assert.strictEqual(response.status, 400);
+  assert.strictEqual((await response.json()).message,
+    '"assignedToId" is not a dimension of workflow/tasks_in_queue. Its dimensions are queueId, programType.');
+});
+
+test('a q term with no field is refused', async () => {
+  const response = await get(pending, pendingTasks(), 'workflow', 'tasks_in_queue', '?q=snap');
+  assert.strictEqual(response.status, 400);
+  assert.match((await response.json()).message, /q term "snap" names no field/);
+});
+
+test('groupBy takes only a dimension', async () => {
+  const grouped = await get(pending, pendingTasks(), 'workflow', 'tasks_in_queue', '?groupBy=programType');
+  assert.deepStrictEqual((await grouped.json()).breakdown, { snap: 2, tanf: 1 });
+
+  const refused = await get(pending, pendingTasks(), 'workflow', 'tasks_in_queue', '?groupBy=status');
+  assert.strictEqual(refused.status, 400);
+});
+
+test('a metric is found by its domain, so another domain\'s metric of the id is not it', async () => {
+  const response = await get(pending, pendingTasks(), 'intake', 'tasks_in_queue');
+  assert.strictEqual(response.status, 404);
+  assert.strictEqual((await response.json()).message, 'No metric "tasks_in_queue" in domain "intake"');
+});
+
+test('the list has every domain\'s metrics, each naming its domain and dimensions; q searches them', async () => {
+  const definitions = [...pending, ...metrics];
+  const list = (query = '') => metricsHandlers(definitions, { store: pendingTasks() })
+    .listMetrics(new Request(`http://localhost/platform/metrics${query}`));
+
+  const all = await (await list()).json();
+  assert.deepStrictEqual(all.items.map((item) => [item.domain, item.id, item.dimensions]),
+    [['workflow', 'tasks_in_queue', ['queueId', 'programType']], ['intake', 'applications_submitted', []]]);
+
+  const found = await (await list('?q=intake')).json();
+  assert.deepStrictEqual(found.items.map((item) => item.id), ['applications_submitted']);
 });

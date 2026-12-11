@@ -16,9 +16,6 @@ use_when:
     A state needs the blueprint's contracts to differ: another enum value, a
     field it collects, its own terms, a different step in a state machine, a
     composition with another section.
-  - >-
-    A state wants a different setting the blueprint offers, such as cursor
-    pagination or snake_case on the wire.
 
 do_not_use_when:
   - case: The change is something every state needs.
@@ -38,9 +35,15 @@ rules:
     with JSONPath. The same format changes OpenAPI, state machines, rulesets
     and compositions.
   - >-
-    Set blueprint-wide options in the overlay's config: key (x-casing,
-    x-pagination, x-search, x-relationship), once across all the state's
-    overlays.
+    Name what an overlay changes: its context with x-domain, or one file with
+    extends, the Overlay Specification's field. Use extends for a file no
+    context owns, such as the framework's shared schemas and components, or
+    for one of a context's documents when more than one has the path. An
+    overlay that changes several is several overlays.
+  - >-
+    Make settings for the whole set (relationships.style, events.source,
+    capabilities) in the set's blueprint.yaml, not in an overlay: they change
+    no document.
   - >-
     Extend an enum by overlay where the blueprint leaves its values to the
     state; don't add a free-text field beside it.
@@ -54,7 +57,7 @@ rules:
 
 example: >
   A state adds a value to an enum the blueprint leaves open, renames a field to
-  its own term, and sets x-pagination to cursor in a global config overlay;
-  the build produces the state's contracts, and validate checks them.
+  its own term, and sets relationships to expand in its blueprint.yaml; the
+  build produces the state's contracts, and validate checks them.
 
 rationale: docs/architecture/architecture-patterns.md

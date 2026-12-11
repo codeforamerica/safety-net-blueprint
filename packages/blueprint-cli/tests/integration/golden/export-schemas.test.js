@@ -5,7 +5,7 @@
  * compares every generated JSON Schema file against committed golden outputs
  * in the harness.
  *
- * Inputs:         packages/blueprint-harness/generated/released/mock/
+ * Inputs:         packages/blueprint-harness/generated/released/dev-localhost/
  * Golden outputs:   packages/blueprint-harness/generated/schemas/
  *
  * To regenerate golden outputs:

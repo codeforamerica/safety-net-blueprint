@@ -4,18 +4,19 @@
  *
  * The reference names its type field with x-relationship's discriminator
  * (OpenAPI's propertyName and mapping). The type field is an enum, and each
- * value names a resource in the set — by name in snake_case
- * (application_member → ApplicationMember), the way OpenAPI's discriminator
- * takes a value as a schema name — unless the mapping names one for it, or
- * External for something outside the contracts. Then the reference can be
- * checked when a record is written, and take part in onDelete, like any other.
+ * value names a resource in the reference's own domain — by name in
+ * snake_case (application_member → ApplicationMember), the way OpenAPI's
+ * discriminator takes a value as a schema name — unless the mapping names one
+ * for it, as an fk does (`{ resource, domain }`), or External for something
+ * outside the contracts. Then the reference can be checked when a record is
+ * written, and take part in onDelete, like any other.
  *
  * Checked over the whole set, after overlays: a framework type field gets its
  * enum from the set that includes it. Event data isn't checked: an event is
  * not a record a delete can reach.
  */
 
-const pascalOf = (value) => String(value).split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
+import { typeResource } from '../contract-types.js';
 
 /** Follow a ref within the same document. */
 function local(content, schema) {
@@ -37,11 +38,16 @@ function* propertyMaps(node, trail = []) {
  * @returns {Map<string, Array<{ rule: string, message: string, path: string }>>} By document path
  */
 export function polymorphicReferenceErrors(docs) {
-  const resources = new Set();
+  // The domains each resource name is in: a name is unique only within a domain.
+  const domainsOf = new Map();
   for (const doc of docs) {
     if (doc.type !== 'openapi') continue;
     for (const top of doc.model?.()?.resources ?? []) {
-      for (const resource of [top, ...top.singletons]) if (resource.name) resources.add(resource.name);
+      for (const resource of [top, ...top.singletons]) {
+        if (!resource.name) continue;
+        if (!domainsOf.has(resource.name)) domainsOf.set(resource.name, new Set());
+        domainsOf.get(resource.name).add(doc.domain);
+      }
     }
   }
 
@@ -70,9 +76,16 @@ export function polymorphicReferenceErrors(docs) {
         }
         const mapping = relationship.discriminator.mapping ?? {};
         for (const value of values.filter((v) => v !== null)) {
-          const resource = mapping[value] ?? pascalOf(value);
-          if (resource !== 'External' && !resources.has(resource)) {
-            report(doc, 'polymorphic-type-names-nothing', `${typeField} value "${value}" names no resource (${resource}). Map it in discriminator.mapping to a resource, or to External for something outside the contracts.`, at);
+          if (mapping[value] === 'External') continue;
+          const named = typeResource(relationship, value, doc.domain);
+          if (!named) {
+            report(doc, 'polymorphic-mapping', `discriminator.mapping for "${value}" must be a resource, as { resource, domain }, or External.`, at);
+          } else if (!domainsOf.get(named.resource)?.has(named.domain)) {
+            const elsewhere = [...(domainsOf.get(named.resource) ?? [])].sort();
+            const fix = elsewhere.length
+              ? `${named.resource} is in ${elsewhere.join(', ')}: map it in discriminator.mapping as { resource: ${named.resource}, domain: ${elsewhere[0]} }`
+              : 'Map it in discriminator.mapping to a resource, as { resource, domain }';
+            report(doc, 'polymorphic-type-names-nothing', `${typeField} value "${value}" names no resource ${named.resource} in domain "${named.domain}". ${fix}, or to External for something outside the contracts.`, at);
           }
         }
       }

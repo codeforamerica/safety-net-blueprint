@@ -1,0 +1,24 @@
+$schema: annotations-schema.yaml
+version: "1.0"
+domain: communication
+operations:
+  transcriptionsession.start:
+    label: Start
+  transcriptionsession.pause:
+    label: Pause
+  transcriptionsession.resume:
+    label: Resume
+  transcriptionsession.stop:
+    label: Stop
+  transcript.pause:
+    label: Pause
+  transcript.resume:
+    label: Resume
+  transcript.close:
+    label: Stop
+schema:
+  transcriptEntry.speaker:
+    labels:
+      staff: Staff
+      client: Person
+      unknown: Unknown

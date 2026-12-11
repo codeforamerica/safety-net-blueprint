@@ -140,11 +140,6 @@ info:
   contact:
     name: API Support
     email: support@example.com
-servers:
-- url: https://api.example.com/${xDomain}
-  description: Production server
-- url: http://localhost:1080/${xDomain}
-  description: Local mock server
 tags:
 - name: ${resourcePlural}
   description: Manage ${resourcePluralLower}.

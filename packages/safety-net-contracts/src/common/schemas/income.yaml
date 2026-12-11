@@ -76,6 +76,7 @@ $defs:
             description: The job record this income is associated with.
             x-relationship:
               resource: Job
+              domain: intake
 
   UnearnedIncome:
     title: UnearnedIncome

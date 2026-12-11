@@ -7,27 +7,41 @@ import { apiSpecsFromDocs } from './spec-loader.js';
 import { discoverApiSpecs } from './spec-discovery.js';
 import { seedAllDatabases } from './seeder.js';
 import { validateMockData } from './mock-data-validator.js';
-import { validateAll, getValidationStatus } from './spec-validator.js';
 import { createInstance, loadContracts } from './instance.js';
 import { seedConfigs } from './config-registry.js';
 import { discover, load, extract } from '@codeforamerica/blueprint-core';
+import { existsSync, readFileSync } from 'fs';
+import { join } from 'path';
+import yaml from 'js-yaml';
 import { graphsOf, unresolvedRulesWarning } from './contract-views.js';
 /**
  * Perform setup: load specs and seed databases
  * @param {Object} options - Setup options
  * @param {string} options.specsDir - Path to specs directory (required)
  * @param {boolean} options.verbose - Show detailed output
- * @param {boolean} options.skipValidation - Skip validation step
+ * @param {boolean} options.skipValidation - Skip checking the seed data
  * @param {Object} [options.instance] - The mock being set up (instance.js);
  *   one is made for `store` when it isn't given
+ * @param {Object} [options.manifest] - With `docs`: the manifest of the build
+ *   they come from. A specs directory's own is read from it.
  * @returns {Promise<Object>} Setup result with apiSpecs, summary and the instance
  */
-export async function performSetup({ specsDir, seedDir, docs: providedDocs = null, verbose = true, skipValidation = false, store, instance = createInstance({ store }) } = {}) {
+export async function performSetup({ specsDir, seedDir, docs: providedDocs = null, manifest = null, verbose = true, skipValidation = false, store, instance = createInstance({ store }) } = {}) {
   // Documents can arrive already loaded — from a contracts artifact, which is
   // a contract set someone else already walked and parsed (#448). Everything
   // after this point reads `docs` and cannot tell the difference.
   if (!specsDir && !providedDocs) {
     throw new Error('specsDir is required — pass --spec <dir> to specify the spec file or directory, or supply docs');
+  }
+  // The mock runs a release: built, so its $refs are paths and its overlays
+  // applied, and validated by the build and the release. A folder of contracts
+  // as written is neither.
+  const builtManifest = providedDocs ? manifest : manifestIn(specsDir);
+  if (!providedDocs && !builtManifest) {
+    throw new Error(
+      `${specsDir} isn't a release: it has no .blueprint/manifest.yaml. Build the contracts with blueprint-build, ` +
+        'release the build with blueprint-release, and start the mock on the release.',
+    );
   }
   seedDir = seedDir || specsDir;
   // Check environment variable for skip validation
@@ -61,7 +75,7 @@ export async function performSetup({ specsDir, seedDir, docs: providedDocs = nul
 
   // Hand the request validator the set before any route is registered, so a
   // schema that still carries $refs can be resolved against it.
-  loadContracts(instance, { docs, apiSpecs });
+  loadContracts(instance, { docs, apiSpecs, manifest: builtManifest });
 
   if (apiSpecs.length === 0) {
     throw new Error('No OpenAPI specifications found in specs directory');
@@ -70,44 +84,6 @@ export async function performSetup({ specsDir, seedDir, docs: providedDocs = nul
   if (verbose) {
     console.log(`✓ Discovered ${apiSpecs.length} API(s):`);
     apiSpecs.forEach(api => console.log(`  - ${api.title} (${api.name})`));
-  }
-
-  // Validate specs (unless skipped, or unless there are no files to validate).
-  //
-  // This check reads the spec files off disk — it dereferences each one to
-  // confirm every $ref resolves, which is a question about the tree rather
-  // than about the documents. An artifact has no tree: it was validated when
-  // `blueprint-bundle-contracts` built it, which is the point at which the
-  // files still existed, and it refuses to write an invalid set (#448).
-  if (!skipValidation && !providedDocs) {
-    if (verbose) {
-      console.log('\nValidating specifications...');
-    }
-
-    const discoveredSpecs = discoverApiSpecs({ specsDir });
-
-    const validationResults = await validateAll(discoveredSpecs);
-
-    // Check for validation errors
-    const hasErrors = Object.values(validationResults).some(r => !r.valid);
-
-    if (verbose) {
-      for (const [apiName, result] of Object.entries(validationResults)) {
-        const status = getValidationStatus(result.spec);
-        console.log(`  ${status.emoji} ${apiName}: ${status.message}`);
-      }
-    }
-
-    if (hasErrors) {
-      const msg = Object.entries(validationResults)
-        .flatMap(([apiName, result]) => result.spec.errors.map((e) => `  ${apiName}: ${e.message}`))
-        .join('\n');
-      throw new Error(`Spec validation failed:\n${msg}`);
-    }
-
-    if (verbose) {
-      console.log('✓ Validation passed');
-    }
   }
 
   // Discover state machine contracts
@@ -200,3 +176,15 @@ export function displaySetupSummary(summary) {
   }
 }
 
+
+/**
+ * The manifest of the build in a directory, which blueprint-build writes to
+ * `.blueprint/manifest.yaml`; null for a directory that wasn't built.
+ *
+ * @param {string} dir
+ * @returns {object|null}
+ */
+function manifestIn(dir) {
+  const path = join(dir, '.blueprint/manifest.yaml');
+  return existsSync(path) ? yaml.load(readFileSync(path, 'utf8')) : null;
+}

@@ -9,9 +9,10 @@ info:
 # X-Caller-Id header, so every domain API requires it, and guards read the
 # caller from its claims. See docs/architecture/cross-cutting/identity-access.md.
 
+extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+
 actions:
   - target: "$"
-    files: base/components/security-schemes.yaml
     description: Callers sign in with the identity provider's JWT
     update:
       bearerAuth:
@@ -29,6 +30,5 @@ actions:
           counties: counties
 
   - target: "$.callerId"
-    files: base/components/security-schemes.yaml
     description: Callers sign in instead of naming themselves
     remove: true

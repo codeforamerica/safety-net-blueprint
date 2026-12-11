@@ -140,8 +140,8 @@ idempotency:
     Operations that declare the header, by listing the shared
     IdempotencyKeyParam — today, adding an entry to a transcript. Whether every
     create or action should require one is part of how contracts declare what a
-    caller must send (#473); requiring it of an operation that did not before is
-    a breaking change for its clients.
+    caller must send; requiring it of an operation that did not before is a
+    breaking change for its clients.
 
   mechanism:
     header_name: Idempotency-Key
@@ -169,7 +169,7 @@ idempotency:
       description: Indicates whether this response is a replay of a previous request
       declared_by: |
         The shared IdempotentReplayed header in the base components
-        (base/components/headers.yaml). An operation that lists
+        (components/headers.yaml). An operation that lists
         IdempotencyKeyParam lists this header on its success responses, under
         the name Idempotent-Replayed.
 

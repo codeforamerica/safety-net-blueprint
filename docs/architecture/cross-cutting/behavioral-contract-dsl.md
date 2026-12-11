@@ -82,7 +82,7 @@ Named SLA definitions that specify when the processing clock starts, pauses, and
 
 ### Metrics files (`*-metrics.yaml`)
 
-Named metric definitions with filter predicates and aggregation expressions. Used for operational reporting — queue depth, processing time distributions, SLA compliance rates.
+Named metric definitions with filter predicates and aggregation expressions. Used for operational reporting — queue depth, processing time distributions, SLA compliance rates. A metric lists its `dimensions`, the fields a caller can filter and group it by ([Metric](platform.md#metric)). The platform's metrics API serves every domain's metrics by domain and id.
 
 ## The three layers
 
@@ -207,7 +207,7 @@ by path into another domain.
 
 An action, a procedure, or a machine's reaction to an event can also call an
 operation by its `operationId`, in the `OperationCall`
-shape (`base/schemas/operations.yaml`) an Arazzo step names one with, or take a
+shape (the framework's `schemas/operations.yaml`) an Arazzo step names one with, or take a
 call held in data — a suggestion's, say — with a value expression:
 
 ```yaml
@@ -229,11 +229,10 @@ call held in data — a suggestion's, say — with a value expression:
 
 A call to an operation is made where it stands: a step after it runs after it.
 
-An `operationId` is unique only within the document that declares it. When more
-than one API declares the one a call names, qualify it by the API's name — the
-OpenAPI file's name without `-openapi.yaml`:
-`operationId: $apis.intake.updateApplicationMember`. Validation reports a bare
-id more than one API declares, naming the qualified forms.
+An `operationId` is unique in the contract set, so a call names its operation by
+the id alone: `operationId: updateApplicationMember`. Validation reports an id
+two documents declare (`duplicate-operation-id`), naming both; one in another
+package can be renamed with an overlay.
 
 `runAs` says who the call is made as. Either way, the call goes through the API,
 so the operation's validation, the checks on a call a record carries, its

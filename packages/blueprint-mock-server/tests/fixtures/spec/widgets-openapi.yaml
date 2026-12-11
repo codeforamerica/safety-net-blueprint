@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Widgets API
   version: 1.0.0
-  x-api-id: widgets
+  x-domain: widgets
 servers:
   - url: /
 paths:

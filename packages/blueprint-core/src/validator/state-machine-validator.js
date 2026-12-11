@@ -8,13 +8,14 @@
  * Both return an array of { rule, message, path } error objects.
  */
 
-import { qualifiedRef } from '../operations.js';
+import { ambiguity } from '../operations.js';
 import { everyStep } from '../steps.js';
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import yaml from 'js-yaml';
 import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
 import { snakeCase } from '../event-names.js';
+import { domainsWithRuleset } from '../indexes.js';
 
 // Generic base roles. Domain packages (e.g. safety-net) pass their own validRoles
 // to validateWithinFile to extend or replace this set.
@@ -197,6 +198,45 @@ function* walkOperationCalls(steps) {
   }
 }
 
+/**
+ * `evaluate:` steps that name no ruleset of the machine's own domain.
+ *
+ * A ruleset's name is a name in its domain, and a step evaluates its own
+ * domain's: the mock looks it up there, so one that isn't would do nothing.
+ * One another domain has is named, so the mistake is plain.
+ *
+ * @param {import('../../types.js').Doc} doc - A state machine document
+ * @param {Map<string, { domain: string, ruleset: string }>} graphs - From buildGraphIndex, by `domain/ruleset`
+ * @returns {{ rule: string, message: string, path: string }[]}
+ */
+export function evaluateErrors(doc, graphs) {
+  const domain = doc.content?.domain;
+  const errors = [];
+  for (const machine of doc.content?.machines ?? []) {
+    const ctx = `machines[${machine.object ?? '?'}]`;
+    const places = [
+      ...(machine.actions ?? []).map((action) => [action.steps, `${ctx}.actions[${action.id}].steps`]),
+      ...(machine.on ?? []).map((event) => [event.steps, `${ctx}.on[${event.type}].steps`]),
+      ...(machine.procedures ?? []).map((proc) => [[...(proc.steps ?? []), ...(proc.then ?? [])], `${ctx}.procedures[${proc.id}]`]),
+    ];
+    for (const [steps, path] of places) {
+      const named = [...everyStep(steps ?? [])].map((step) => step.evaluate).filter((name) => typeof name === 'string');
+      for (const ruleset of new Set(named)) {
+        if (graphs.has(`${domain}/${ruleset}`)) continue;
+        const elsewhere = domainsWithRuleset(graphs, ruleset);
+        errors.push({
+          rule: 'unknown-ruleset',
+          message: elsewhere.length > 0
+            ? `evaluate: "${ruleset}" is not a ruleset of ${domain}; ${elsewhere.join(' and ')} has one. A step evaluates its own domain's rulesets.`
+            : `evaluate: "${ruleset}" names no ruleset of ${domain}.`,
+          path,
+        });
+      }
+    }
+  }
+  return errors;
+}
+
 function* walkSetFields(steps) {
   if (!Array.isArray(steps)) return;
   for (const step of steps) {
@@ -330,11 +370,10 @@ function checkGuardClauses(guards, path, validRoles, guardIds) {
     for (const actor of (guard.actors || [])) {
       if (!validRoles.has(actor)) {
         // Usually a missing overlay, not a broken contract: a contract set adds
-        // its roles by overlaying RoleType, and a package's contracts need the
-        // package's own overlays applied.
+        // its roles by overlaying RoleType.
         errors.push({
           rule: 'invalid-actor-role',
-          message: `Actor role "${actor}" isn't in RoleType, which has: ${[...validRoles].join(', ')}. Roles beyond these are added by an overlay on RoleType in base/schemas/enums.yaml; contracts from a package need that package's own overlays applied (--overlay=<package>/src/overlays, before your own).`,
+          message: `Actor role "${actor}" isn't in RoleType, which has: ${[...validRoles].join(', ')}. Roles beyond these are added by an overlay on RoleType in the framework's schemas/enums.yaml (https://blueprint.codeforamerica.org/base/schemas/enums.yaml).`,
           path,
         });
       }
@@ -582,7 +621,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
  * Validate cross-artifact field references in a state machine document.
  * @param {string} filePath - Path to the file (for error messages)
  * @param {object} doc - Parsed YAML document
- * @param {Map} schemaIndex - From buildSchemaIndex() in indexes.js
+ * @param {import('../indexes.js').SchemaIndex} schemaIndex - From buildSchemaIndex() in indexes.js
  * @param {Map} endpointIndex - From buildCollectionIndex()
  * @param {Object} [exceptions]
  * @param {ReturnType<import('../operations.js').readOperations>} [operations] - The
@@ -600,7 +639,8 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
     const ctx = `machines[${machine.object ?? '?'}]`;
 
     // Machine object: name must exist as a schema
-    const objectEntry = machine.object ? schemaIndex.get(machine.object) : null;
+    // The machine's object is a resource of its own context.
+    const objectEntry = machine.object ? schemaIndex.get(doc.domain ?? null, machine.object) : null;
     if (machine.object && !objectEntry) {
       errors.push({ rule: 'unknown-object', message: `Machine object "${machine.object}" not found in any OpenAPI spec`, path: `${ctx}.object` });
       continue;
@@ -619,8 +659,9 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
         if (!endpointIndex.has(fromPath)) {
           errors.push({ rule: 'unknown-endpoint', message: `Context "${varName}" from: "${fromPath}" does not resolve to a known endpoint`, path: locationPath });
         }
+        // A collection is named `{context}/{path}`, so its schema is that context's.
         const schemaName = endpointIndex.get(fromPath);
-        const schemaEntry = schemaName ? schemaIndex.get(schemaName) : null;
+        const schemaEntry = schemaName ? schemaIndex.get(fromPath.split('/')[0], schemaName) : null;
         allContextEntries.set(varName, { fromPath, schemaEntry });
       }
     }
@@ -643,8 +684,9 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
         if (!event.transition || aboutOwnResource(event.type, doc.domain, machine.object)) continue;
         const parts = String(event.type ?? '').split('.');
         if (parts.length < 3) continue;
+        // An event is `{context}.{resource}.{action}`, so its resource is that context's.
         const eventObject = parts[parts.length - 2];
-        const named = [...schemaIndex.keys()].find((name) => snakeCase(name) === eventObject);
+        const named = schemaIndex.names(parts[parts.length - 3]).find((name) => snakeCase(name) === eventObject);
         const relating = [...objectEntry.properties]
           .filter(([, property]) => named && property?.['x-relationship']?.resource === named)
           .map(([field]) => field);
@@ -756,7 +798,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
         } else if (candidates.length > 1) {
           errors.push({
             rule: 'ambiguous-operation',
-            message: `call: operationId "${ref}" is declared by more than one API; write ${candidates.map(qualifiedRef).join(' or ')}.`,
+            message: `call: ${ambiguity(ref, candidates)}.`,
             path: locationPath,
           });
         }
@@ -796,7 +838,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
 
       const pushSchemaName = endpointIndex.get(endpointKey);
       if (!pushSchemaName) continue;
-      const pushSchemaEntry = schemaIndex.get(pushSchemaName);
+      const pushSchemaEntry = schemaIndex.get(parts[0], pushSchemaName);
       if (!pushSchemaEntry) continue;
 
       const arrayFieldSchema = getPropertyAtPath(pushSchemaEntry.spec, pushSchemaEntry.schema, bodyField);

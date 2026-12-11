@@ -42,9 +42,9 @@ describe('applyOverlays', () => {
     const eligibility = apiSpec('domains/eligibility/eligibility-openapi.yaml');
 
     const result = applyOverlays([intake, eligibility], [{
+      extends: 'domains/intake/intake-openapi.yaml',
       actions: [{
         target: '$.info',
-        file: 'domains/intake/intake-openapi.yaml',
         update: { 'x-owner': 'state-team' },
       }],
     }]);
@@ -65,14 +65,54 @@ describe('applyOverlays', () => {
     assert.equal(result.applied.length, 2);
   });
 
-  test('an action targeting nothing applies nowhere and warns', () => {
+  test('an action targeting nothing stops the build', () => {
     const intake = apiSpec('domains/intake/intake-openapi.yaml');
 
-    const result = applyOverlays([intake], [{ actions: [{ target: '$.webhooks', update: {} }] }]);
+    assert.throws(() => applyOverlays([intake], [{ actions: [{ target: '$.webhooks', update: {} }] }]),
+      /An overlay can't be applied:\n  - Target \$\.webhooks does not exist in any file/);
+  });
 
-    assert.equal(result.docs[0], intake);
-    assert.equal(result.warnings.length, 1);
-    assert.deepEqual(result.applied, []);
+  test('an add of a top-level key applies where the key is absent', () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml');
+
+    const result = applyOverlays([intake], [{ actions: [{ target: '$.webhooks', add: { ping: {} } }] }]);
+
+    assert.deepEqual(result.docs[0].content.webhooks, { ping: {} });
+  });
+
+  test('an add of a key that is already there stops the build, saying what to use instead', () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml');
+
+    assert.throws(() => applyOverlays([intake], [{ actions: [{ target: '$.info.title', add: 'Other' }] }]),
+      /An overlay can't be applied:\n  - add: \$\.info\.title already exists; use update or replace to change it .* in domains\/intake\/intake-openapi\.yaml/);
+  });
+
+  test("a $ref the overlay's file wasn't read for stops the build", () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml');
+
+    assert.throws(() => applyOverlays([intake], [{ actions: [{ target: '$.info', replace: { $ref: './info.yaml' } }] }]),
+      /An overlay can't be applied:\n  - Cannot resolve \$ref in replace action/);
+  });
+
+  test("an overlay that changes a schema so an example no longer matches stops the build, naming the example", () => {
+    const transcripts = doc(
+      {
+        openapi: '3.1.0', info: { title: 'T', version: '1.0.0' }, paths: {},
+        components: {
+          schemas: { Transcript: { type: 'object', properties: { subjectType: { type: 'string' } } } },
+          examples: { TranscriptExample1: { value: { subjectType: 'interview' } } },
+        },
+      },
+      { relativePath: 'packages/@x/t/t-openapi.yaml', type: 'openapi' },
+    );
+    const narrow = { info: { title: 'Subject types' }, actions: [
+      { target: '$.components.schemas.Transcript.properties.subjectType', description: 'Only outside', update: { enum: ['outside'] } },
+    ] };
+    assert.throws(() => applyOverlays([transcripts], [narrow]), (error) =>
+      error.message.includes("TranscriptExample1 in packages/@x/t/t-openapi.yaml no longer matches its schema as the overlays change it: /subjectType: must be one of outside (changed by: Only outside)"));
+
+    const alsoExample = { ...narrow, actions: [...narrow.actions, { target: '$.components.examples.TranscriptExample1.value.subjectType', update: 'outside' }] };
+    assert.doesNotThrow(() => applyOverlays([transcripts], [alsoExample]));
   });
 
   // ---------------------------------------------------------------------------

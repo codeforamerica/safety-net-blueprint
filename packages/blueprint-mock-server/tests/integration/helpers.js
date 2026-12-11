@@ -5,9 +5,6 @@
 import http from 'http';
 import { URL } from 'url';
 export const BASE_URL = 'http://localhost:1080';
-// Event types are short-form (no org prefix). The x-event-type-prefix overlay config
-// adds org prefixes at build time for state deployments.
-export const EVENT_PREFIX = '';
 
 export function fetch(url, options = {}) {
   return new Promise((resolve, reject) => {
@@ -55,7 +52,7 @@ export async function injectEvent(type, data = {}, subject = 'sub-test-1') {
     method: 'POST',
     body: {
       specversion: '1.0',
-      type: EVENT_PREFIX + type,
+      type,
       source: '/test',
       subject,
       data,

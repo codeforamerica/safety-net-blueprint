@@ -142,7 +142,7 @@ const stateMachine = {
 };
 
 const contracts = {
-  artifactVersion: 1,
+  artifactVersion: 2, manifest: { packages: [] },
   docs: [
     { path: '/x/domains/demo/demo-openapi.yaml', relativePath: 'domains/demo/demo-openapi.yaml', domain: 'demo', type: 'openapi', provenance: null, content: openapi },
     { path: '/x/domains/demo/demo-state-machine.yaml', relativePath: 'domains/demo/demo-state-machine.yaml', domain: 'demo', type: 'state-machine', provenance: null, content: stateMachine },

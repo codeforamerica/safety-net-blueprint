@@ -27,7 +27,7 @@
  * resolverMap schemas (blueprint-core validation schemas like state-machine-schema.yaml
  * that are not present in the in-memory specs) are loaded SECOND, skipping any
  * $id already registered. This ensures:
- *   - base/schemas/enums.yaml: overlay-extended version from specs wins
+ *   - the framework's schemas/enums.yaml: overlay-extended version from specs wins
  *   - state-machine-schema.yaml, annotations-schema.yaml, etc.: loaded from source
  *
  * $schema RESOLUTION
@@ -108,8 +108,9 @@ function findFiles(dir, exts) {
  * canonical URI rewriting. Also called by validateSchemasFromDir for
  * standalone CLI use.
  *
- * @param {Array<{relativePath: string, spec: object}>} specs
- *   All in-memory specs. Schemas with $id are pre-loaded into AJV; files
+ * @param {Array<{relativePath: string, url?: string|null, spec: object}>} specs
+ *   All in-memory specs. Each is pre-loaded into AJV under its $id, or its
+ *   package URL when it has no $id; files
  *   declaring $schema are validated. Typically includes base-contracts files
  *   (at base/ paths) which carry overlay-extended enum values.
  *
@@ -133,10 +134,15 @@ function validateSchemas(specs, { resolverMap = {} } = {}) {
   // Load these first so overlay-extended schemas (e.g. enums.yaml with
   // the full RoleType and Domain enum values) are registered before the
   // resolverMap schemas. If a $id is already registered, skip it.
-  for (const { spec } of specs) {
-    if (spec?.$id) {
+  //
+  // A document without a $id is registered under the URL its package gives it,
+  // so a $ref to that URL resolves. OpenAPI 3.1 and AsyncAPI documents have no
+  // $id, and a package's schemas needn't declare one.
+  for (const { spec, url } of specs) {
+    const id = spec?.$id ?? url;
+    if (id && spec && typeof spec === 'object') {
       try {
-        if (!ajv.getSchema(spec.$id)) ajv.addSchema(spec);
+        if (!ajv.getSchema(id)) ajv.addSchema(spec, spec.$id ? undefined : id);
       } catch { /* skip invalid schemas */ }
     }
   }

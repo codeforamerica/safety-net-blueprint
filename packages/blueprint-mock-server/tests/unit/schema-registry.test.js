@@ -120,7 +120,9 @@ describe('registerDocuments', () => {
   test('registers the documents a $ref can name, and skips the ones it cannot', () => {
     withSet(({ docs }) => {
       const ajv = createAjv();
-      const { registered, skipped } = registerDocuments(ajv, docs);
+      // The set's own documents, not the framework's that discover brings along.
+      const own = docs.filter((doc) => !doc.relativePath.startsWith('packages/'));
+      const { registered, skipped } = registerDocuments(ajv, own);
 
       assert.deepEqual(skipped, [], 'nothing should fail to register');
       assert.equal(registered, 2,

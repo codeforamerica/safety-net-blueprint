@@ -3,6 +3,7 @@
  */
 
 import { COLORS, FONT } from './theme.js';
+import { POINTER } from './hidden-sections.js';
 
 export const METHOD_STYLE = {
   get:     { bg: COLORS.lightGreen,  color: COLORS.deepGreen, border: COLORS.midGreen },
@@ -124,8 +125,9 @@ export function apiEndpointSlug(method, path) {
 }
 
 /** URL to an annotations-explorer entry. */
-export function annotationsExplorerHref(field, entryId, base = '../annotations-explorer') {
-  const typeSlug = field.replace(/[^a-z0-9]/gi, '-').toLowerCase();
+export function annotationsExplorerHref(field, entryId, base = '../annotations-explorer', registryDomain = null) {
+  // A registry's page is its domain's and type's: two domains can each have one of a type.
+  const typeSlug = (registryDomain ? `${registryDomain}-${field}` : field).replace(/[^a-z0-9]/gi, '-').toLowerCase();
   const entrySlug = String(entryId).replace(/[^a-z0-9]/gi, '-').toLowerCase();
   return `${base}/${typeSlug}.html#entry--${entrySlug}`;
 }
@@ -182,6 +184,8 @@ export function eventCatalogHref(eventKey, base = '../event-catalog') {
 
 // ── Cross-artifact link renderers ──────────────────────────────────────────────
 // One function per link style. Styling is preserved exactly as-is per artifact.
+// The badges only point somewhere, so they're marked POINTER: a site that hides
+// their section loses them rather than keeping their text (hidden-sections.js).
 // Pass an href from the URL helpers above; optionally pass extraStyle for
 // caller-specific layout adjustments (margin, flex-shrink, font-size overrides).
 
@@ -195,19 +199,19 @@ export function fieldNameLink(name, href) {
 /** Purple badge link to a state machine action. */
 export function stateMachineLink(href, title = '', extraStyle = '') {
   const titleAttr = title ? ` title="${esc(title)}"` : '';
-  return `<a href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;${extraStyle}">State machine →</a>`;
+  return `<a ${POINTER} href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;${extraStyle}">State machine →</a>`;
 }
 
 /** Blue badge link to a rules-docs page. */
 export function rulesLink(href, title = '', extraStyle = '') {
   const titleAttr = title ? ` title="${esc(title)}"` : '';
-  return `<a href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0f7ff;border-color:#bfdbfe;color:#1d4ed8;${extraStyle}">Rules →</a>`;
+  return `<a ${POINTER} href="${esc(href)}"${titleAttr} style="${_relBadge}background:#f0f7ff;border-color:#bfdbfe;color:#1d4ed8;${extraStyle}">Rules →</a>`;
 }
 
 /** Blue badge link to an API reference page. */
 export function apiReferenceLink(href, label = 'API ref →', extraStyle = '', title = '') {
   const titleAttr = title ? ` title="${esc(title)}"` : '';
-  return `<a href="${esc(href)}"${titleAttr} style="${_relBadge}background:${COLORS.paleBlue};border-color:${COLORS.lightBlue};color:${COLORS.midBlue};${extraStyle}">${esc(label)}</a>`;
+  return `<a ${POINTER} href="${esc(href)}"${titleAttr} style="${_relBadge}background:${COLORS.paleBlue};border-color:${COLORS.lightBlue};color:${COLORS.midBlue};${extraStyle}">${esc(label)}</a>`;
 }
 
 /**
@@ -238,9 +242,9 @@ export function usageChip(section, key, href) {
  * @param {string} explorerBase - relative URL to the annotations-explorer directory
  * @param {function} [labelFn] - optional label transform, defaults to identity
  */
-export function annotationChips(field, values, explorerBase, labelFn = v => String(v)) {
+export function annotationChips(field, values, explorerBase, labelFn = v => String(v), registryDomain = null) {
   return values.map(v => {
-    const href = annotationsExplorerHref(field, String(v), explorerBase);
+    const href = annotationsExplorerHref(field, String(v), explorerBase, registryDomain);
     return `<a href="${esc(href)}" class="ann-chip">${esc(labelFn(v))}</a>`;
   }).join('');
 }

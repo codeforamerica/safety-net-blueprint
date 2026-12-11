@@ -12,9 +12,6 @@ info:
 
     Uses a Widget resource where widgetCode is derived from object.id (mirrors the
     users spec pattern where userId is derived from id).
-servers:
-  - url: /x-derived
-    description: Functional test server (unique prefix avoids collision with other fixture specs)
 tags:
   - name: Widgets
     description: Manage widgets.

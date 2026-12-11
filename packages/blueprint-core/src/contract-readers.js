@@ -26,6 +26,7 @@ import { followRef, indexByRelativePath, splitRef, pointerInto } from './ref-loo
 import { governedResource, declaredResource } from './attachment.js';
 import { rulesetEndpointPath } from './rules.js';
 import { expandEmits } from './event-names.js';
+import { extractDomain } from './contract-types.js';
 
 /** Envelope keys a config document carries that are not catalogs. */
 export const CONFIG_METADATA_KEYS = new Set(['$schema', 'version', 'domain', 'capability']);
@@ -371,52 +372,54 @@ function resolveActionSchemas(stateMachine, byRelativePath, fromPath) {
  * A registry is generic on purpose: core knows the format — `type:` naming
  * what kind of registry it is, `entries:` mapping id to entry — and the
  * contract set declares which types exist. So this reads every registry in
- * the set and groups by the type each one claims, rather than taking a type
- * to look for. A caller that wants one asks for it by name:
+ * the set and groups by the domain that owns it, then the type it claims,
+ * rather than taking a type to look for: a registry is a domain's list, so
+ * two domains can each have one of a type. A caller that wants one asks for
+ * it by domain and type:
  *
- *   extract(docs, 'registries').policies
+ *   extract(docs, 'registries').platform.policies
  *
- * Entries merge across documents, later winning, which is how an overlay adds
- * to a registry it did not author. Unlike the readers above, this does not
- * require a `domain` — the platform registries that prompted it (policies,
- * task queues) are cross-domain by nature.
+ * Files of one domain's type combine, which is how a system fills a list a
+ * package left open.
  *
  * Lives here rather than in `blueprint-mock-server` because it reads a
  * contract type, which is `extract`'s remit. The server had its own copy that
  * took a single type and returned bare entries, so a second registry type
  * meant a second call and nothing listed what types a set actually declared.
  *
- * Files of one type combine. An entry id two files define refuses, naming
- * both: the second would otherwise replace the first without a word.
+ * An entry id two files of one domain's type define refuses, naming both: the
+ * second would otherwise replace the first without a word.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {Record<string, Record<string, object>>} Registry type to its
- *   merged entries, keyed by entry id
- * @throws {Error} When two files of a type define the same entry id
+ * @returns {Record<string, Record<string, Record<string, object>>>} Domain,
+ *   then registry type, to its merged entries, keyed by entry id
+ * @throws {Error} When two files of a domain's type define the same entry id
  */
 export function readRegistries(docs) {
-  const byType = {};
+  const byDomain = {};
   const definedIn = {};
 
   for (const doc of docs) {
     if (doc.type !== 'registry') continue;
     const type = doc.content?.type;
-    if (typeof type !== 'string' || !type) continue;
+    const domain = doc.domain ?? extractDomain(doc.content);
+    // Validation refuses a registry with no type or domain.
+    if (typeof type !== 'string' || !type || !domain) continue;
 
-    byType[type] ??= {};
-    definedIn[type] ??= {};
+    const entries = ((byDomain[domain] ??= {})[type] ??= {});
+    const seen = (definedIn[`${domain}/${type}`] ??= {});
     const where = doc.relativePath ?? doc.path;
     for (const [id, entry] of Object.entries(doc.content.entries ?? {})) {
       // Registries are additive — several files of a type combine — so an id
       // two files define is two entries claiming one name, and the second
       // would quietly replace the first.
-      if (definedIn[type][id] && definedIn[type][id] !== where) {
-        throw new Error(`Registry entry "${id}" of type "${type}" is defined in both ${definedIn[type][id]} and ${where}. Each entry id is defined once.`);
+      if (seen[id] && seen[id] !== where) {
+        throw new Error(`Registry entry "${id}" of ${domain}'s "${type}" is defined in both ${seen[id]} and ${where}. Each entry id is defined once.`);
       }
-      definedIn[type][id] = where;
-      byType[type][id] = entry;
+      seen[id] = where;
+      entries[id] = entry;
     }
   }
 
-  return byType;
+  return byDomain;
 }

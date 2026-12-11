@@ -96,7 +96,7 @@ describe('generateRpcOverlays', () => {
 
   const pathsAdded = (overlays) => overlays.flatMap((o) => o.overlay.actions
     .filter((a) => a.target === '$.paths')
-    .map((a) => `${a.file} ${Object.keys(a.update).join(',')}`));
+    .map((a) => `${o.overlay.extends} ${Object.keys(a.update).join(',')}`));
 
   test('each machine lands on its own resource, in the document that declares it', () => {
     assert.deepEqual(pathsAdded(generateRpcOverlays([intake, transcripts, machines])), [

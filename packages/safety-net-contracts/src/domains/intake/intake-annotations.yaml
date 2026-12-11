@@ -1,6 +1,8 @@
 $schema: annotations-schema.yaml
 version: "1.0"
 domain: intake
+registryDomains:
+  platform: [policies]
 
 # ---------------------------------------------------------------------------
 # Schema annotations

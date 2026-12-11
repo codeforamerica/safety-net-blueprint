@@ -19,7 +19,7 @@
  * a stub request/response schema to the domain's OpenAPI spec.
  */
 
-import { buildParameterIndex, buildPathEntry, toPascalCase } from './openapi/utils.js';
+import { buildPathEntry, toPascalCase } from './openapi/utils.js';
 
 // ── Input expansion ──────────────────────────────────────────────────────────
 
@@ -365,12 +365,14 @@ export function rulesetEndpointPath(rulesetName, ruleset) {
  * the API reference and the client generators read like any other. Null when
  * every ruleset opts out.
  *
+ * Its path parameters are written inline: a `#/components/parameters/...` ref
+ * would point into this document, which defines none.
+ *
  * @param {string} domain   - domain name
  * @param {Object} rulesDoc - parsed rules YAML document
- * @param {Map} [paramIndex]
  * @returns {Object|null} An OpenAPI 3.1 document, or null
  */
-export function generateRulesApi(domain, rulesDoc, paramIndex = new Map()) {
+export function generateRulesApi(domain, rulesDoc) {
   const paths = {};
   const schemas = {};
 
@@ -413,7 +415,7 @@ export function generateRulesApi(domain, rulesDoc, paramIndex = new Map()) {
         '400': { $ref: 'https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest' },
         '500': { $ref: 'https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError' },
       },
-    }, paramIndex, { type: 'ruleset', domain, id: rulesetName });
+    }, new Map(), { type: 'ruleset', domain, id: rulesetName });
 
     schemas[requestSchemaName] = {
       type: 'object',
@@ -453,7 +455,6 @@ export function generateRulesApi(domain, rulesDoc, paramIndex = new Map()) {
       description: `Evaluation endpoints for the ${domain} rulesets, generated from their rules document.`,
       'x-domain': domain,
     },
-    servers: [{ url: `/${domain}` }],
     paths,
     components: { schemas },
   };
@@ -465,11 +466,9 @@ export function generateRulesApi(domain, rulesDoc, paramIndex = new Map()) {
  * @param {Array<{ relativePath: string, doc: Object }>} rulesFiles
  * @returns {{ graphs: Map<string, Object>, apis: Map<string, Object> }} Each keyed by the relative path to write it at
  */
-export function generateRulesResults(rulesFiles, yamlFiles = [], resolve = () => null) {
+export function generateRulesResults(rulesFiles, resolve = () => null) {
   const graphs = new Map();
   const apis = new Map();
-  const paramIndex = buildParameterIndex(yamlFiles);
-
   for (const { relativePath, doc } of rulesFiles) {
     const domain = doc.domain;
     if (!domain || !doc.rulesets) continue;
@@ -478,12 +477,16 @@ export function generateRulesResults(rulesFiles, yamlFiles = [], resolve = () =>
 
     for (const [rulesetName, ruleset] of Object.entries(doc.rulesets)) {
       const graph = compileRuleset(domain, rulesetName, ruleset, (ref) => resolve(ref, doc));
-      graphs.set(`${dir}${domain}-${rulesetName}-graph.yaml`, graph);
+      const at = `${dir}${domain}-${rulesetName}-graph.yaml`;
+      // A ruleset's name is a name in its domain (duplicate-ruleset): two
+      // would be written to one graph, the second over the first.
+      if (graphs.has(at)) throw new Error(`${domain} defines the ruleset "${rulesetName}" twice, so its compiled graph ${at} would be written twice. Each ruleset is defined once in its domain.`);
+      graphs.set(at, graph);
     }
 
     // Beside the rules document, named for it: intake-rules.yaml documents
     // its endpoints in intake-rules-openapi.yaml.
-    const api = generateRulesApi(domain, doc, paramIndex);
+    const api = generateRulesApi(domain, doc);
     if (api) apis.set(relativePath.replace(/\.yaml$/, '-openapi.yaml'), api);
   }
 

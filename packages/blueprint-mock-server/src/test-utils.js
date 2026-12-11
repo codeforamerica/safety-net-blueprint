@@ -21,8 +21,11 @@ import { startMockServer, stopServer, isServerRunning } from '../cli/server.js';
 export { loadAllSpecs } from './spec-discovery.js';
 
 export const BASE_URL = 'http://localhost:1080';
-// Event types are short-form (no org prefix). The x-event-type-prefix overlay config
-// adds org prefixes at build time for state deployments.
+/**
+ * @deprecated Event types are never prefixed: which deployment sent an event
+ * is its `source`, from the set's `events.source`. Always empty; will be
+ * removed in a future minor version.
+ */
 export const EVENT_PREFIX = '';
 
 export function fetch(url, options = {}) {
@@ -71,7 +74,7 @@ export async function injectEvent(type, data = {}, subject = 'sub-test-1') {
     method: 'POST',
     body: {
       specversion: '1.0',
-      type: EVENT_PREFIX + type,
+      type,
       source: '/test',
       subject,
       data,

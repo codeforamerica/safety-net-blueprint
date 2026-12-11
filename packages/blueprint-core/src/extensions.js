@@ -12,7 +12,7 @@
  * rather than a warning — a warning on an otherwise green run is not read.
  *
  * Only extensions listed here are checked. Contracts carry plenty of others —
- * x-data-classification, x-search, x-pagination, x-derived, x-casing — and
+ * x-data-classification, x-derived and the like — and
  * states are free to invent more; nothing below restricts that. What it
  * catches is a *blueprint* extension written somewhere blueprint tooling
  * provably will not look for it.

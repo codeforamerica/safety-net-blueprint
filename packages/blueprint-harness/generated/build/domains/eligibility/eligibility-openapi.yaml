@@ -6,8 +6,7 @@ info:
   x-status: stable
   x-visibility: internal
 servers:
-  - url: http://localhost:1080/eligibility
-    description: Local development server
+  - url: ${ELIGIBILITY_URL}
 paths:
   /determinations:
     get:
@@ -23,10 +22,10 @@ paths:
       tags:
         - Determinations
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
-        - $ref: ../../base/components/parameters.yaml#/SortParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
         - name: status
           in: query
           schema:
@@ -46,9 +45,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeterminationList"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     post:
       summary: Create a determination
       operationId: createDetermination
@@ -74,13 +73,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Determination"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "409":
-          $ref: ../../base/components/responses.yaml#/Conflict
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Conflict
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /determinations/{determinationId}:
     parameters:
       - $ref: "#/components/parameters/DeterminationIdParam"
@@ -97,9 +96,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Determination"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
     patch:
       summary: Update a determination
       operationId: updateDetermination
@@ -119,13 +118,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Determination"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "422":
-          $ref: ../../base/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /determinations/{determinationId}/decisions:
     parameters:
       - $ref: "#/components/parameters/DeterminationIdParam"
@@ -135,9 +134,9 @@ paths:
       tags:
         - Decisions
       parameters:
-        - $ref: ../../base/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../base/components/parameters.yaml#/LimitParam
-        - $ref: ../../base/components/parameters.yaml#/OffsetParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
       responses:
         "200":
           description: Per-program eligibility decisions for this determination.
@@ -146,9 +145,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/DecisionList"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /determinations/{determinationId}/decisions/{decisionId}:
     parameters:
       - $ref: "#/components/parameters/DeterminationIdParam"
@@ -166,9 +165,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Decision"
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
   /determinations/{determinationId}/complete:
     parameters:
       - $ref: "#/components/parameters/DeterminationIdParam"
@@ -186,19 +185,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Determination"
         "400":
-          $ref: ../../base/components/responses.yaml#/BadRequest
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/BadRequest
         "403":
-          $ref: ../../base/components/responses.yaml#/Forbidden
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Forbidden
         "404":
-          $ref: ../../base/components/responses.yaml#/NotFound
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../../base/components/responses.yaml#/Error
+                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
         "500":
-          $ref: ../../base/components/responses.yaml#/InternalError
+          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
         domain: eligibility
@@ -310,7 +309,7 @@ components:
     DeterminationCreate:
       allOf:
         - $ref: "#/components/schemas/DeterminationWritable"
-        - $ref: ../../base/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/NewId
         - type: object
           required:
             - applicationId

@@ -6,7 +6,7 @@
  * other golden tests and the mock server's tests read.
  *
  * Inputs:         packages/blueprint-harness/generated/build/
- * Golden outputs: packages/blueprint-harness/generated/released/mock/
+ * Golden outputs: packages/blueprint-harness/generated/released/dev-localhost/
  *
  * To regenerate golden outputs:
  *   node packages/blueprint-harness/scripts/regenerate.js
@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { buildDir, releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { buildDir, environmentsDir, releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../../scripts/release.js');
@@ -34,8 +34,8 @@ describe('release golden', () => {
   let outDir;
 
   before(() => {
-    outDir = join(mkdtempSync(join(tmpdir(), 'snb-release-golden-')), 'mock');
-    const result = spawnSync(process.execPath, [SCRIPT, `--spec=${buildDir}`, `--out=${outDir}`], { encoding: 'utf8' });
+    outDir = join(mkdtempSync(join(tmpdir(), 'snb-release-golden-')), 'dev-localhost');
+    const result = spawnSync(process.execPath, [SCRIPT, `--spec=${buildDir}`, `--out=${outDir}`, `--env-variables=${join(environmentsDir, 'dev-localhost.env')}`], { encoding: 'utf8' });
     assert.equal(result.status, 0, `release failed:\n${result.stderr}`);
   });
 

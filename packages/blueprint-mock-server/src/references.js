@@ -18,8 +18,9 @@
  * business, not this one's.
  */
 
-import { propertiesOf, resourceToCollection, extractExpandFields } from './handlers/expand-utils.js';
+import { propertiesOf, resourceToCollection, extractExpandFields, typeResource } from './handlers/expand-utils.js';
 import { resourceIndex } from './spec-loader.js';
+import { eventDomainOf } from './collection-utils.js';
 
 const NOTHING_TO_FIND = new Set(['External', 'Polymorphic']);
 
@@ -44,37 +45,30 @@ export function heldHere(instance, collection) {
   return !read.routes.get(read.key)?.routed;
 }
 
-/** The resource an `x-relationship` points at, when there's a record of it to find. */
-function target(definition) {
+/**
+ * The resource an `x-relationship` points at, in the domain it names or else
+ * the field's own, when there's a record of it to find.
+ *
+ * @param {object} definition - The field
+ * @param {string|null} domain - The field's own domain
+ * @returns {{ resource: string, domain: string|null }|null}
+ */
+function target(definition, domain) {
   const relationship = definition?.['x-relationship'];
   if (!relationship?.resource || (relationship.type && relationship.type !== 'fk')) return null;
-  return NOTHING_TO_FIND.has(relationship.resource) ? null : relationship.resource;
-}
-
-/**
- * The resource a polymorphic reference's type value names: its discriminator's
- * mapping, or else the value as a resource name in snake_case
- * (application_member → ApplicationMember), as core's validation reads it.
- * Null for External, or a value that names nothing.
- *
- * @param {object} relationship - The reference's x-relationship
- * @param {*} value - The type field's value
- * @returns {string|null}
- */
-function typeTarget(relationship, value) {
-  if (value === undefined || value === null) return null;
-  const named = relationship.discriminator?.mapping?.[value]
-    ?? String(value).split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
-  return named === 'External' ? null : named;
+  return NOTHING_TO_FIND.has(relationship.resource) ? null : { resource: relationship.resource, domain: relationship.domain ?? domain };
 }
 
 /** The resource a field in a record points at: by its relationship, or for a polymorphic one, by the record's type field. */
-function targetIn(definition, record) {
+function targetIn(definition, record, domain) {
   const relationship = definition?.['x-relationship'];
-  if (relationship?.resource !== 'Polymorphic') return target(definition);
+  if (relationship?.resource !== 'Polymorphic') return target(definition, domain);
   const typeField = relationship.discriminator?.propertyName;
-  return typeField ? typeTarget(relationship, record?.[typeField]) : null;
+  return typeField ? typeResource(relationship, record?.[typeField], domain) : null;
 }
+
+/** The key a resource is indexed under in referencesByTarget: a name is unique only within a domain. */
+export const targetKey = (domain, resource) => `${domain}/${resource}`;
 
 /**
  * The records a write is made under, by resource name.
@@ -119,6 +113,7 @@ export function parentsOf(resource, params) {
  * @param {Object<string, string>} [context.parents] - From `parentsOf`
  * @param {object[]} [context.resources] - The API model's resources, to find what a record is nested under
  * @param {Object<string, object>} [context.schemas] - The API's schemas, by name
+ * @param {string|null} [context.domain] - The API's domain, where a relationship without its own finds its resource
  * @param {string} [context.at] - Where in the body this is, for the field it names
  * @param {object} context.instance - The mock the write is to (instance.js): which records it holds
  * @returns {Array<{ field: string, message: string }>} Details for a 422, empty when every id is found
@@ -138,12 +133,13 @@ export function missingReferences(body, schema, follow = (x) => x, store, contex
       const value = body[name];
       if (value === undefined || value === null) continue;
       const field = at ? `${at}.${name}` : name;
-      const resource = targetIn(definition, body);
-      if (!resource) {
+      const named = targetIn(definition, body, context.domain ?? null);
+      if (!named) {
         missing.push(...missingReferences(value, definition, follow, store, { ...context, at: field }));
         continue;
       }
-      const collection = resourceToCollection(resource, context.instance.resources);
+      const { resource } = named;
+      const collection = resourceToCollection(resource, context.instance.resources, named.domain);
       if (!heldHere(context.instance, collection)) continue;
       const record = store.findById(collection, value);
       if (!record) {
@@ -189,7 +185,8 @@ function otherParent(record, resource, follow, { parents = {}, resources = [], s
     if (!(parent.name in parents)) continue;
     for (const props of propertiesOf(schema, follow)) {
       for (const [name, definition] of Object.entries(props)) {
-        if (target(definition) !== parent.name) continue;
+        // A parent is in the record's own API, so its own domain.
+        if (target(definition, null)?.resource !== parent.name) continue;
         const value = record[storedAs.get(name) ?? name];
         if (value !== undefined && value !== null && value !== parents[parent.name]) return parent.name;
       }
@@ -208,7 +205,9 @@ function otherParent(record, resource, follow, { parents = {}, resources = [], s
  * records naming it are deleted with it.
  *
  * A polymorphic reference names a resource per value of its type field, so
- * it's indexed once for each, matched on that value too.
+ * it's indexed once for each, matched on that value too. Keyed by the named
+ * resource's domain and name (`targetKey`): a name is unique only within a
+ * domain.
  *
  * @param {object[]} apiSpecs
  * @param {object} [resources] - Where each resource is kept (spec-loader.js `resourceIndex`)
@@ -225,11 +224,12 @@ export function referencesByTarget(apiSpecs, resources = resourceIndex(apiSpecs)
     const follow = api.resolve?.schema ?? ((x) => x);
     const model = api.doc?.model?.();
     if (!model) continue;
+    const domain = eventDomainOf(api);
     for (const top of model.resources) {
       for (const resource of [top, ...top.singletons]) {
         const schema = resource.name ? api.doc.content?.components?.schemas?.[resource.name] : null;
         if (!schema) continue;
-        const collection = resourceToCollection(resource.name, resources);
+        const collection = resourceToCollection(resource.name, resources, domain);
         // An expanded relationship is read under another name; its id is kept under the original.
         const stored = new Map(extractExpandFields(schema, follow).map((f) => [f.fieldName, f.fkField]));
         for (const { path, definition, siblings } of referenceFields(schema, follow)) {
@@ -241,9 +241,9 @@ export function referencesByTarget(apiSpecs, resources = resourceIndex(apiSpecs)
           const typeField = relationship.resource === 'Polymorphic' ? relationship.discriminator?.propertyName : null;
           const values = typeField ? (follow(siblings[typeField])?.enum ?? []) : [null];
           for (const value of values) {
-            const named = typeField ? typeTarget(relationship, value) : target({ 'x-relationship': relationship });
+            const named = typeField ? typeResource(relationship, value, domain) : target({ 'x-relationship': relationship }, domain);
             if (named) {
-              add(named, { resource, api, collection, path: fieldPath, typeField, typeValue: value, onDelete: relationship.onDelete ?? null });
+              add(targetKey(named.domain, named.resource), { resource, api, collection, path: fieldPath, typeField, typeValue: value, onDelete: relationship.onDelete ?? null });
             }
           }
         }
@@ -295,7 +295,7 @@ function names(record, { path, typeField, typeValue }, id) {
  * `cascade` reaches from it, and the records that name one of them without
  * one, which refuse the delete. Nothing is deleted here.
  *
- * @param {{ name: string, collection: string, id: string }} record
+ * @param {{ name: string, domain: string|null, collection: string, id: string }} record - Its resource's name and domain
  * @param {Map} referencesTo - From referencesByTarget
  * @param {object} store
  * @returns {{ deleted: Array<{ name: string, collection: string, id: string, reference: object|null }>, refusedBy: Array<{ name: string, id: string, field: string }> }}
@@ -305,19 +305,19 @@ export function deletionOf(record, referencesTo, store) {
   const naming = [];
   const keyOf = (collection, id) => `${collection}:${id}`;
   const doomed = new Set();
-  const visit = (name, collection, id, reference) => {
+  const visit = (name, domain, collection, id, reference) => {
     if (doomed.has(keyOf(collection, id))) return;
     doomed.add(keyOf(collection, id));
     deleted.push({ name, collection, id, reference });
-    for (const ref of referencesTo?.get(name) ?? []) {
+    for (const ref of referencesTo?.get(targetKey(domain, name)) ?? []) {
       const { items } = store.findAll(ref.collection, {}, { limit: null });
       for (const item of items.filter((record) => names(record, ref, id))) {
-        if (ref.onDelete === 'cascade') visit(ref.resource.name, ref.collection, item.id, ref);
+        if (ref.onDelete === 'cascade') visit(ref.resource.name, eventDomainOf(ref.api), ref.collection, item.id, ref);
         else naming.push({ name: ref.resource.name, collection: ref.collection, id: item.id, field: ref.path.join('.').replace(/\.\[\]/g, '[]') });
       }
     }
   };
-  visit(record.name, record.collection, record.id, null);
+  visit(record.name, record.domain, record.collection, record.id, null);
   // A record that names one being deleted is no obstacle if it's being deleted too.
   const refusedBy = naming.filter((n) => !doomed.has(keyOf(n.collection, n.id)))
     .map(({ name, id, field }) => ({ name, id, field }));

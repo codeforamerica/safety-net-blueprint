@@ -14,9 +14,6 @@ info:
     client-writable fields; {Resource} adds system fields and x-relationship
     annotations; {Resource}Create and {Resource}Update reference {Resource}Writable
     so build-time transformations on the read schema do not affect write payloads.
-servers:
-  - url: /x-relationship
-    description: Functional test server (unique prefix avoids collision with other fixture specs)
 tags:
   - name: Owners
     description: Manage owners.

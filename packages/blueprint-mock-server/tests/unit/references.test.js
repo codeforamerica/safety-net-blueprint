@@ -80,7 +80,7 @@ const openapi = {
 };
 
 const contracts = {
-  artifactVersion: 1,
+  artifactVersion: 2, manifest: { packages: [] },
   docs: [
     { path: '/x/domains/demo/demo-openapi.yaml', relativePath: 'domains/demo/demo-openapi.yaml', domain: 'demo', type: 'openapi', provenance: null, content: openapi },
   ],
@@ -207,7 +207,7 @@ describe('a link', () => {
 // x-relationship; a pet doesn't, so there's nothing declared to compare for it.
 const id = (name) => ({ name, in: 'path', required: true, schema: { type: 'string' } });
 const nestedContracts = {
-  artifactVersion: 1,
+  artifactVersion: 2, manifest: { packages: [] },
   docs: [{
     path: '/x/domains/homes/homes-openapi.yaml', relativePath: 'domains/homes/homes-openapi.yaml', domain: 'homes', type: 'openapi', provenance: null,
     content: {

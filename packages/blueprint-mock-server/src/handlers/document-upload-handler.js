@@ -139,7 +139,7 @@ export function createDocumentUploadHandler(baseUrl, { store, instance } = {}) {
 
     emitEvent({
       instance, domain: 'document-management', object: 'document', action: 'created',
-      resourceId: document.id, source: '/document-management',
+      resourceId: document.id,
       data: { documentId, latestVersionId: versionId },
       callerId: callerHeader(request, 'x-caller-id'), callerRoles: extractCallerRoles(request),
       traceparent: traceparentOf(request),
@@ -188,7 +188,7 @@ export function createDocumentVersionUploadHandler(baseUrl, { store, instance } 
 
     emitEvent({
       instance, domain: 'document-management', object: 'document-version', action: 'uploaded',
-      resourceId: versionId, source: '/document-management',
+      resourceId: versionId,
       data: { documentId, versionId, versionNumber },
       callerId: callerHeader(request, 'x-caller-id'), callerRoles: extractCallerRoles(request),
       traceparent: traceparentOf(request),

@@ -1,12 +1,8 @@
 /**
- * Overlay configuration and resolution.
- *
- * Combines:
- *   - overlay/config.js: discover and validate state overlay config declarations
- *   - overlay/overlay-resolver.js: apply OpenAPI Overlay Specification actions
+ * Overlay resolution: overlay/overlay-resolver.js applies OpenAPI Overlay
+ * Specification actions. A set's settings, once an overlay's `config:` block,
+ * are in its blueprint.yaml (build/settings.js).
  */
-
-export { CONFIG_SCHEMA, extractConfig, validateConfig, getConfigDefaults } from './overlay/config.js';
 
 export {
   parsePath,

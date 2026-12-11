@@ -17,8 +17,9 @@ import assert from 'node:assert/strict';
 import { createClient } from './generated/typescript/auth-context/client/index.js';
 import { createUser } from './generated/typescript/auth-context/sdk.gen.js';
 
-const BASE = 'http://localhost:1080';
-const client = createClient({ baseURL: 'http://localhost:1080' });
+// The mock serves each context at its own path (mock.env).
+const BASE = 'http://localhost:1080/auth-context';
+const client = createClient({ baseURL: BASE });
 
 let userId: string;
 

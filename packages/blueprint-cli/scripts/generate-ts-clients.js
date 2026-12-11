@@ -34,6 +34,7 @@
 import { spawn } from 'child_process';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync, copyFileSync, realpathSync } from 'fs';
 import { join, dirname, basename, resolve as resolvePath } from 'path';
+import { isDeepStrictEqual } from 'util';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import yaml from 'js-yaml';
@@ -481,14 +482,19 @@ async function main() {
 
   const domains = [];
 
-  // Generate client for each domain
+  // One client per domain, built from all of its documents: its own API and
+  // any it declares within it. intake's own and its rules document are `intake`.
+  const byDomain = new Map();
   for (const file of specFiles) {
-    // One client per API, named for it.
     const doc = docs.find((d) => d.relativePath === file);
     if (!doc) throw new Error(`generate-ts-clients: ${file} was found but not loaded as a document of ${specsDir}.`);
-    const domain = doc.api;
+    if (!doc.domain) throw new Error(`generate-ts-clients: ${file} declares no domain (info.x-domain).`);
+    if (!byDomain.has(doc.domain)) byDomain.set(doc.domain, []);
+    byDomain.get(doc.domain).push(file);
+  }
+
+  for (const [domain, files] of byDomain) {
     domains.push(domain);
-    const specPath = join(specsDir, file);
     const domainOutputDir = join(outputDir, domain);
     const configPath = join(outputDir, `${domain}.config.js`);
 
@@ -497,11 +503,14 @@ async function main() {
     // Create domain output directory
     mkdirSync(domainOutputDir, { recursive: true });
 
-    // Bundle the spec (inline all external $refs) so hey-api receives a
+    // Bundle each spec (inline all external $refs) so hey-api receives a
     // self-contained spec. Without this, hey-api resolves external refs itself
     // and loses discriminator mapping key associations when hoisting $defs,
-    // producing unsatisfiable zod union literals.
-    const bundledSpec = await bundleSpec(resolvePath(specPath));
+    // producing unsatisfiable zod union literals. Then the domain's are
+    // merged into one.
+    const parts = [];
+    for (const file of files) parts.push({ file, spec: await bundleSpec(resolvePath(join(specsDir, file))) });
+    const bundledSpec = mergeDomainSpecs(domain, parts);
     // Strip x-relationship before handing to hey-api — the mock server needs
     // this extension at runtime, but hey-api does not understand it and may
     // produce unexpected output when it appears on schema properties.
@@ -528,7 +537,9 @@ async function main() {
     // schemas — we append the exports ourselves so consumers can iterate values at runtime.
     const typesGenPath = join(domainOutputDir, 'types.gen.ts');
     if (existsSync(typesGenPath)) {
-      const namedEnums = collectNamedEnumDefs(resolvePath(specPath), docs);
+      const namedEnums = [...new Map(files
+        .flatMap((file) => collectNamedEnumDefs(resolvePath(join(specsDir, file)), docs))
+        .map((entry) => [entry.name, entry])).values()];
       if (namedEnums.length > 0) {
         patchTypesGenForNamedEnums(typesGenPath, namedEnums);
         // Also patch the domain index.ts barrel — hey-api generates type-only re-exports
@@ -560,11 +571,14 @@ async function main() {
     // Clean up config file
     rmSync(configPath, { force: true });
 
-    // The API's events, typed, beside its client, when it has an events document.
-    const eventsSpec = specPath.replace(/-openapi\.yaml$/, '-events-asyncapi.yaml');
-    if (existsSync(eventsSpec)) {
+    // The domain's events, typed, beside its client: from its events documents,
+    // its own API's and any API's declared within it.
+    const eventsSpecs = docs
+      .filter((d) => d.type === 'asyncapi' && d.domain === domain && d.relativePath?.endsWith('-events-asyncapi.yaml'))
+      .map((d) => join(specsDir, d.relativePath));
+    if (eventsSpecs.length) {
       const publishes = specFiles.some((f) => basename(f) === 'platform-events-openapi.yaml');
-      await generateEventHelpers({ eventsSpec, domainOutputDir, outputDir, domain, preserveXExtensions, publishes });
+      await generateEventHelpers({ eventsSpecs, domainOutputDir, outputDir, domain, preserveXExtensions, publishes });
     }
 
     console.log(`  ✓ Generated ${domain}`);
@@ -635,6 +649,52 @@ export default {
 }
 
 /**
+ * A domain's bundled specs as one, for its one client. Paths and
+ * components are pooled; a path two documents declare, or a component they
+ * declare differently, is an error naming both. A document whose servers
+ * differ from the first's, such as an adapter's, keeps them on its own paths,
+ * as OpenAPI lets a path item declare its servers.
+ *
+ * @param {string} domain
+ * @param {{ file: string, spec: object }[]} parts
+ * @returns {object}
+ */
+function mergeDomainSpecs(domain, parts) {
+  const [first] = parts;
+  if (parts.length === 1) return first.spec;
+  const merged = { ...first.spec, info: { ...first.spec.info, title: domain }, paths: {}, components: {} };
+  const servers = JSON.stringify(first.spec.servers ?? []);
+  const pathFrom = new Map();
+  const componentFrom = new Map();
+  const tags = new Map();
+  for (const { file, spec } of parts) {
+    const own = JSON.stringify(spec.servers ?? []) !== servers ? spec.servers : null;
+    for (const [path, item] of Object.entries(spec.paths ?? {})) {
+      if (pathFrom.has(path)) {
+        throw new Error(`generate-ts-clients: ${domain} declares ${path} in ${pathFrom.get(path)} and ${file}. A domain's routes are one namespace, so each path is declared once.`);
+      }
+      pathFrom.set(path, file);
+      merged.paths[path] = own ? { servers: own, ...item } : item;
+    }
+    for (const [section, entries] of Object.entries(spec.components ?? {})) {
+      const into = (merged.components[section] ??= {});
+      for (const [name, value] of Object.entries(entries ?? {})) {
+        const key = `${section}/${name}`;
+        if (key in into ? false : componentFrom.has(key)) continue;
+        if (name in into && !isDeepStrictEqual(into[name], value)) {
+          throw new Error(`generate-ts-clients: ${domain} declares components.${section}.${name} differently in ${componentFrom.get(key)} and ${file}. A domain's client has one of each component, so each means one thing.`);
+        }
+        if (!(name in into)) componentFrom.set(key, file);
+        into[name] = value;
+      }
+    }
+    for (const tag of spec.tags ?? []) if (!tags.has(tag.name)) tags.set(tag.name, tag);
+  }
+  if (tags.size) merged.tags = [...tags.values()];
+  return merged;
+}
+
+/**
  * An API's events, typed: the event schemas its events document declares
  * (the build generates it, *-events-asyncapi.yaml), generated by hey-api into
  * events/, and events.ts beside them with a union of the API's events, `is`
@@ -646,41 +706,51 @@ export default {
  * their own beside the events document, where its relative refs resolve, and
  * bundled as the API's own spec is.
  */
-async function generateEventHelpers({ eventsSpec, domainOutputDir, outputDir, domain, preserveXExtensions, publishes }) {
-  const asyncapi = yaml.load(readFileSync(eventsSpec, 'utf8'));
-  const declared = Object.entries(asyncapi?.components?.schemas ?? {});
-  if (!declared.length) return;
-  const schemas = Object.fromEntries(declared.map(([name, entry]) => [name, entry?.schema ?? entry]));
-  // Each event's type, from its message's name: the channel it travels on.
+async function generateEventHelpers({ eventsSpecs, domainOutputDir, outputDir, domain, preserveXExtensions, publishes }) {
+  // Each events document's schemas, bundled beside it, where its relative refs
+  // resolve, then pooled: the domain's own API's and any declared within it.
   const typeOf = new Map();
-  for (const message of Object.values(asyncapi?.components?.messages ?? {})) {
-    const ref = message?.payload?.schema?.$ref ?? message?.payload?.$ref;
-    const name = typeof ref === 'string' ? ref.split('/').pop() : null;
-    if (name && message.name) typeOf.set(name, message.name);
-  }
-  const events = declared.map(([name]) => name).filter((name) => typeOf.has(name));
-  if (!events.length) return;
-
-  const beside = eventsSpec.replace(/-events-asyncapi\.yaml$/, '-events-types.tmp.yaml');
+  const parts = [];
+  let events = [];
   const configPath = join(outputDir, `${domain}-events.config.js`);
   const bundledPath = join(outputDir, `${domain}-events-bundled.yaml`);
   try {
-    writeFileSync(beside, yaml.dump({ openapi: '3.1.0', info: { title: `${domain} events`, version: '1.0.0' }, paths: {}, components: { schemas } }, { noRefs: true }));
-    const bundled = await bundleSpec(beside);
+    for (const eventsSpec of eventsSpecs) {
+      const asyncapi = yaml.load(readFileSync(eventsSpec, 'utf8'));
+      const declared = Object.entries(asyncapi?.components?.schemas ?? {});
+      if (!declared.length) continue;
+      const schemas = Object.fromEntries(declared.map(([name, entry]) => [name, entry?.schema ?? entry]));
+      // Each event's type, from its message's name: the channel it travels on.
+      for (const message of Object.values(asyncapi?.components?.messages ?? {})) {
+        const ref = message?.payload?.schema?.$ref ?? message?.payload?.$ref;
+        const name = typeof ref === 'string' ? ref.split('/').pop() : null;
+        if (name && message.name) typeOf.set(name, message.name);
+      }
+      const beside = eventsSpec.replace(/-events-asyncapi\.yaml$/, '-events-types.tmp.yaml');
+      try {
+        writeFileSync(beside, yaml.dump({ openapi: '3.1.0', info: { title: `${domain} events`, version: '1.0.0' }, paths: {}, components: { schemas } }, { noRefs: true }));
+        parts.push({ file: eventsSpec, spec: await bundleSpec(beside) });
+      } finally {
+        rmSync(beside, { force: true });
+      }
+    }
+    if (!parts.length) return;
+    const bundled = mergeDomainSpecs(domain, parts);
+    events = Object.keys(bundled.components?.schemas ?? {}).filter((name) => typeOf.has(name));
+    if (!events.length) return;
     if (!preserveXExtensions) stripXRelationship(bundled);
     writeFileSync(bundledPath, yaml.dump(bundled, { noRefs: true }));
     writeFileSync(configPath, createEventTypesConfig(bundledPath, join(domainOutputDir, 'events')));
     await exec('node', [resolveOpenApiTsBin(), '-f', configPath]);
   } finally {
-    rmSync(beside, { force: true });
     rmSync(bundledPath, { force: true });
     rmSync(configPath, { force: true });
   }
 
   const lines = [
-    '// Generated from the events document beside this API. Do not edit.',
+    '// Generated from the events documents of this domain\'s API. Do not edit.',
     `import type { ${events.join(', ')} } from './events/types.gen.js';`,
-    ...(publishes ? ["import { publishEvent } from '../platform-events/index.js';"] : []),
+    ...(publishes ? ["import { publishEvent } from '../platform/index.js';"] : []),
     '',
     '/** Every event this API sends. */',
     `export type Event =\n  | ${events.join('\n  | ')};`,

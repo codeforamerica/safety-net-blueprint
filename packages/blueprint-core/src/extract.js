@@ -11,7 +11,8 @@
  *   metrics          metric definitions, by domain
  *   config           domain configuration catalogs, by domain
  *   registries       registry entries, keyed by the type each registry claims
- *   examples         example records, grouped by the schema each exemplifies
+ *   examples         example records, by context and then by the schema each
+ *                    exemplifies
  *   docs             the documents inside an artifact, as a contract set
  *   operations       every operation, OpenAPI and AsyncAPI, by API, and finding
  *                    one by a bare or qualified id (operations.js)

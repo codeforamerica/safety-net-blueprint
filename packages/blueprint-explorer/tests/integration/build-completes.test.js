@@ -49,6 +49,9 @@ function writeContent(dir) {
     'repo:',
     '  url: "https://example.test/fixture"',
     'domains: []',
+    'environments:',
+    '  - name: Mock',
+    '    routing: { type: mock }',
     '',
   ].join('\n'));
   writeFileSync(join(dir, 'context-map', 'config', 'config.yaml'), 'title: "Fixture map"\nsubtitle: "x"\n');
@@ -74,6 +77,10 @@ describe('the explorer build', () => {
     contentDir = join(root, 'content');
     mkdirSync(contractsDir, { recursive: true });
     writeContracts(contractsDir);
+    // It stands in for a build, which the explorer is given, so it has a
+    // build's manifest.
+    mkdirSync(join(contractsDir, '.blueprint'));
+    writeFileSync(join(contractsDir, '.blueprint/manifest.yaml'), 'packages: []\n');
     writeContent(contentDir);
 
     output = execFileSync(process.execPath, [

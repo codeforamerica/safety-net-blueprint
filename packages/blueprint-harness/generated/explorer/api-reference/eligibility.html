@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Blueprint Harness — Eligibility API</title>
+  <title>Blueprint Harness — Eligibility</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
@@ -141,15 +141,15 @@
 </head>
 <body>
   <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">API Reference</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Eligibility API</a></div>
+    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">API Reference</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Eligibility</a></div>
     <div style="background:#2B1A78;color:#FFFFFF;">
     <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Eligibility API</span>
+      <span style="font-size:0.9375rem;font-weight:800;">Eligibility</span>
       <span style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;">v1.0.0</span>
       <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:1px 6px;border-radius:100px;flex-shrink:0;background:rgba(0,173,147,0.15);color:#5fcfb8;border:1px solid rgba(0,173,147,0.3);">Stable</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">7 endpoints</span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">8 endpoints</span>
     </div>
-    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts/domains/eligibility/eligibility-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-openapi.yaml</code></a> · State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts/domains/eligibility/eligibility-state-machine.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-state-machine.yaml</code></a></div>
+    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts/domains/eligibility/eligibility-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-openapi.yaml</code></a> · State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts/domains/eligibility/eligibility-state-machine.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-state-machine.yaml</code></a> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts/domains/eligibility/eligibility-rules-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">eligibility-rules-openapi.yaml</code></a></div>
   </div>
   </div>
   <div class="page-layout">
@@ -178,6 +178,9 @@
     </a><a href="#op-post-determinations-determinationId-complete" class="nav-link nav-op" title="Complete">
       <span class="nav-method nav-method-post">POST</span>
       <span class="nav-op-path"><span></span>/<wbr><span>{determinationId}</span>/<wbr><span>complete</span></span>
+    </a><a href="#op-post-determinations-evaluate-expedited-snap" class="nav-link nav-op" title="Evaluate expeditedSnap">
+      <span class="nav-method nav-method-post">POST</span>
+      <span class="nav-op-path"><span></span>/<wbr><span>evaluate-expedited-snap</span></span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label nav-resource"><span></span>/<wbr><span>determinations</span>/<wbr><span>{determinationId}</span>/<wbr><span>decisions</span></div>
@@ -192,7 +195,11 @@
       </div>
     </nav>
     <main id="content">
-      <section id="section-determinations" style="margin-bottom:2.5rem;">
+      <div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #E9CCBE;">
+      <div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Eligibility rules</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Evaluation endpoints for the eligibility rulesets, generated from their rules document.</p></div></div>
+      
+      
+    </div><section id="section-determinations" style="margin-bottom:2.5rem;">
       <div style="margin-bottom:1rem;">
         <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Determinations</h2>
         
@@ -1287,7 +1294,7 @@
         <code class="op-id" title="operationId">completeDetermination</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/eligibility.html#action-determination-complete" title="State machine action: complete" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/eligibility.html#action-determination-complete" title="State machine action: complete" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-determinations-determinationId-complete" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -1526,6 +1533,493 @@
       
     </div></div>
     </div><div class="resp-panel" data-resp="5" hidden>
+      <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-determinations-evaluate-expedited-snap" class="content-item op-post" data-try-op="evaluateExpeditedSnap" data-try-file="domains/eligibility/eligibility-rules-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+  <details>
+    <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
+      <span class="op-line">
+        <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E6EBF9;color:#2B1A78;border:1px solid #5650BE;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>determinations</span>/<wbr><span>evaluate-expedited-snap</span></code>
+      </span>
+      <span class="op-meta">
+        <span class="op-name">Evaluate expeditedSnap</span>
+        <code class="op-id" title="operationId">evaluateExpeditedSnap</code>
+        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
+          
+        <a data-pointer href="../rules-docs/eligibility-expeditedSnap.html" title="Rules: expeditedSnap" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0f7ff;border-color:#bfdbfe;color:#1d4ed8;">Rules →</a>
+          <a href="#op-post-determinations-evaluate-expedited-snap" class="permalink" title="Link to this endpoint">#</a>
+        </span>
+      </span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        
+        
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      <span class="schema-name">ExpeditedSnapRequest</span>
+      <span class="returns">→</span> <span class="schema-name">ExpeditedSnapResponse</span>
+      <span class="pill">application/json</span>
+      <span class="pill pill-req">required</span>
+    </h4>
+    <div class="body-fields"><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">household</span>
+              <span class="ftype">object</span>
+              <span class="fpreview">{ isMigrantFarmworker, liquidResources, monthlyGrossIncome, +1 }</span>
+              
+              
+            </span>
+            <span class="fdesc">Household financial circumstances at the time of application.</span>
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">monthlyGrossIncome</span>
+        <span class="ftype">number</span>
+        
+        
+      </div>
+      <div class="fdesc">Total monthly gross income for all household members (dollars).</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">liquidResources</span>
+        <span class="ftype">number</span>
+        
+        
+      </div>
+      <div class="fdesc">Total liquid resources (cash, bank accounts) available to the household (dollars).</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">monthlyShelterCost</span>
+        <span class="ftype">number</span>
+        
+        
+      </div>
+      <div class="fdesc">Monthly shelter cost including rent/mortgage and utilities (dollars).</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">isMigrantFarmworker</span>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Whether any household member is a migrant or seasonal farmworker.</div>
+      
+    </div></div>
+        </details>
+      </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">policy</span>
+              <span class="ftype">object</span>
+              <span class="fpreview">{ incomeThreshold, resourceThreshold }</span>
+              
+              
+            </span>
+            
+          </summary>
+          
+          <div class="nested"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">incomeThreshold</span>
+        <span class="ftype">number</span>
+        
+        
+      </div>
+      <div class="fdesc">Monthly gross income threshold for expedited eligibility (7 CFR § 273.2(i)(1)(i)).</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">resourceThreshold</span>
+        <span class="ftype">number</span>
+        
+        
+      </div>
+      <div class="fdesc">Liquid resource threshold for expedited eligibility (7 CFR § 273.2(i)(1)(i)).</div>
+      
+    </div></div>
+        </details>
+      </div></div>
+  </div>
+      </div>
+      <aside class="op-side"><div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
+    <div class="resp-panel" data-resp="0">
+      <div class="fdesc">expeditedSnap evaluation result. <span class="schema-name">ExpeditedSnapResponse</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div style="padding:7px 0;">
+    <details>
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+        <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
+        <span style="font-family:monospace;font-size:11px;font-weight:600;color:#5650BE;background:#E6EBF9;border:1px solid #C2C0E8;border-radius:4px;padding:1px 6px;">EvaluationFact</span>
+      </summary>
+      <div class="nested"><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: complete</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">complete</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">any</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The computed value.</div>
+      
+    </div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: placeholder</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">placeholder</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">any</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The computed value, derived using one or more schema defaults.</div>
+      
+    </div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: missing</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">missing</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">null</span>
+        
+        
+      </div>
+      <div class="fdesc">Always null — there is no value yet.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">missing</span>
+        <span class="ftype">array[string]</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Input paths required to resolve this fact.</div>
+      
+    </div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: error</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">error</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">null</span>
+        
+        
+      </div>
+      <div class="fdesc">Always null — the fact could not be computed.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The reason evaluation failed.</div>
+      
+    </div>
+    </details></div>
+    </details>
+  </div><div style="padding:7px 0;">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">isExpeditedEligible</span>
+              <span class="ftype">EvaluationFact</span>
+              <span class="fpreview">{ value }</span>
+              <span class="freq">required</span>
+              
+            </span>
+            
+          </summary>
+          <div class="nested"><div style="padding:7px 0;">
+    <details>
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+        <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
+        
+      </summary>
+      <div class="nested"><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: complete</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">complete</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">any</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The computed value.</div>
+      
+    </div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: placeholder</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">placeholder</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">any</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The computed value, derived using one or more schema defaults.</div>
+      
+    </div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: missing</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">missing</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">null</span>
+        
+        
+      </div>
+      <div class="fdesc">Always null — there is no value yet.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">missing</span>
+        <span class="ftype">array[string]</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Input paths required to resolve this fact.</div>
+      
+    </div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">state: error</span>
+      </summary>
+      <div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">state</span>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">error</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+        <span class="ftype">null</span>
+        
+        
+      </div>
+      <div class="fdesc">Always null — the fact could not be computed.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">The reason evaluation failed.</div>
+      
+    </div>
+    </details></div>
+    </details>
+  </div><div class="field">
+        <details>
+          <summary class="field-summary">
+            <span class="field-head">
+              <span class="chevron">&#x25B6;</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">value</span>
+              <span class="ftype">anyOf</span>
+              
+              
+              
+            </span>
+            
+          </summary>
+          
+          <div class="nested"><div style="padding:7px 0;">
+    <details>
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
+        <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
+        
+      </summary>
+      <div class="nested"><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">Variant</span>
+      </summary>
+      <div style="padding:4px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+    </details><details style="border-top:1px solid #ede8f5;">
+      <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
+        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">Variant</span>
+      </summary>
+      <div style="padding:4px 20px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>
+    </details></div>
+    </details>
+  </div></div>
+        </details>
+      </div></div>
+        </details>
+      </div></div>
+    </div><div class="resp-panel" data-resp="1" hidden>
+      <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
+      <div class="body-fields"><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Machine-readable error code.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Human-readable error description.</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span class="ftype">array[object]</span>
+        
+        
+      </div>
+      <div class="fdesc">Additional error details.</div>
+      
+    </div></div>
+    </div><div class="resp-panel" data-resp="2" hidden>
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">

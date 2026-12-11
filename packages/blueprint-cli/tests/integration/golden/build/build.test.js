@@ -19,11 +19,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { contractsDir, buildDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { blueprintFile, contractOverlaysDir, buildDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../../../scripts/build.js');
-const INPUTS = contractsDir;
 const GOLDENS = buildDir;
 const projectRoot = join(__dirname, '../../../..');
 
@@ -31,7 +30,7 @@ const GOLDEN_FILES = [
   'domains/intake/intake-openapi.yaml',
   'domains/eligibility/eligibility-openapi.yaml',
   'domains/intake/intake-state-machine.yaml',
-  'base/schemas/enums.yaml',
+  'packages/@codeforamerica/blueprint-core/schemas/enums.yaml',
 ];
 
 describe('build golden', () => {
@@ -43,8 +42,8 @@ describe('build golden', () => {
       process.execPath,
       [
         SCRIPT,
-        `--spec=${INPUTS}`,
-        `--overlay=${join(INPUTS, 'overlays')}`,
+        `--spec=${blueprintFile}`,
+        `--overlay=${contractOverlaysDir}`,
         `--out=${outDir}`,
       ],
       { cwd: projectRoot, encoding: 'utf8' },

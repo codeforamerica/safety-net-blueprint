@@ -1,24 +1,23 @@
 /**
- * A site's routing, on every page of a built explorer: `routing` in
- * config.yaml names a routing file (blueprint-core's schemas/routing-schema.yaml),
- * relative to config.yaml, saying which operations something other than the
- * mock in the page answers — a service at a URL, or a module of handlers, such
- * as a transcription session adapter for one provider.
+ * A site's environments, on every page of a built explorer: each one config.yaml
+ * lists, with its routing. With type mock, its routing file (blueprint-core's
+ * schemas/routing-schema.yaml), relative to config.yaml, says which operations
+ * something other than the mock in the page answers — a service at a URL, or a
+ * module of handlers, such as a transcription session adapter for one provider.
  *
- * A page opened from disk can't import a module, so the build bundles the
+ * A page opened from disk can't import a module, so the build bundles each
  * file and the handler modules it names, with whatever they import, into one
- * script, site-routing.js, that adds its routes to BlueprintExplorer.routing,
- * after the site's own script's. The routing is checked against the contracts first
- * (core's validateRouting), so a mistake fails the build, not a visitor's page.
+ * script, site-routing.js, that sets BlueprintExplorer.environments. Each
+ * routing file is checked against the contracts first (core's validateRouting),
+ * so a mistake fails the build, not a visitor's page.
  */
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, relative, resolve, sep } from 'path';
 import yaml from 'js-yaml';
 import { discover, load, validateRouting } from '@codeforamerica/blueprint-core';
-import { loadConfig } from './config.js';
 import { readEnvironments, releaseFor } from './environments.js';
-import { specDirOption } from './paths.js';
+import { specDirOption, pagesUnder } from './paths.js';
 
 /** The bundled routing, in the built site. */
 export const SITE_ROUTING = 'site-routing.js';
@@ -63,12 +62,11 @@ function routingCode(file, named, docs, first) {
 }
 
 /**
- * Check the routing config.yaml names and bundle it, with its modules, into
- * the built site. For a site that lists environments, each one's: its
- * routing, checked against its release of the contracts, with its config,
- * overlays and sign-in, as BlueprintExplorer.environments for the page to
- * apply the one picked (try-it/environments.js). Nothing to do when
- * config.yaml names no routing and lists no environments.
+ * Bundle each environment config.yaml lists into the built site, as
+ * BlueprintExplorer.environments, for the page to apply the one picked
+ * (try-it/environments.js): its config, overlays and sign-in, its routing
+ * type, and with type mock its routing file, checked against its release of
+ * the contracts, with the modules it names.
  *
  * @param {{ configDir: string, outDir: string, specDir: string }} options -
  *   specDir is the build the site is made from, before any environment's
@@ -77,42 +75,32 @@ function routingCode(file, named, docs, first) {
  */
 export async function bundleSiteRouting({ configDir, outDir, specDir, resolvedDir }) {
   specDir = specDirOption(specDir, resolvedDir);
-  const config = loadConfig(configDir);
   const environments = readEnvironments(configDir);
-  if (!config.routing && !environments.length) return;
   const docs = discover(specDir).map(load);
 
-  let entry;
-  let named = config.routing;
-  if (environments.length) {
-    const imports = [];
-    const listed = environments.map((environment) => {
-      const { routing, ...rest } = environment;
-      // Every environment's release, checked here: the page releases the one
-      // picked, and a missing value would stop it there.
-      const released = releaseFor(docs, environment);
-      let routes = '[]';
-      if (routing) {
-        const code = routingCode(join(configDir, routing), routing, released, imports.length);
-        imports.push(...code.imports);
-        routes = code.routes;
-      }
-      return `{ ...${JSON.stringify(rest)}, routing: ${routes} }`;
-    });
-    named = 'config.yaml\'s environments';
-    entry = `${imports.join('\n')}
+  const imports = [];
+  const listed = environments.map((environment) => {
+    const { routing, ...rest } = environment;
+    // Every environment's release, checked here: the page releases the one
+    // picked, and a missing value would stop it there.
+    const released = releaseFor(docs, environment);
+    let routes = '[]';
+    if (routing?.file) {
+      const code = routingCode(join(configDir, routing.file), routing.file, released, imports.length);
+      imports.push(...code.imports);
+      routes = code.routes;
+    }
+    // Its routing as config.yaml has it, with the file's entries in place of
+    // the file. With type env there are none: the page sends each call to its
+    // API's address (try-it/routing.js).
+    return `{ ...${JSON.stringify(rest)}, routing: { type: ${JSON.stringify(routing.type)}, entries: ${routes} } }`;
+  });
+  const named = 'config.yaml\'s environments';
+  const entry = `${imports.join('\n')}
 globalThis.BlueprintExplorer ??= {};
 globalThis.BlueprintExplorer.environments = [
   ${listed.join(',\n  ')}];
 `;
-  } else {
-    const code = routingCode(join(configDir, named), named, docs, 0);
-    entry = `${code.imports.join('\n')}
-globalThis.BlueprintExplorer ??= {};
-globalThis.BlueprintExplorer.routing = [...(globalThis.BlueprintExplorer.routing ?? []),
-  ...${code.routes}];
-`;
-  }
   const { build } = await import('esbuild');
   await build({
     stdin: { contents: entry, resolveDir: configDir, sourcefile: 'site-routing-entry.js' },
@@ -125,13 +113,6 @@ globalThis.BlueprintExplorer.routing = [...(globalThis.BlueprintExplorer.routing
     banner: { js: `// ${named}, and the modules it names, bundled by the explorer's build.` },
   });
 }
-
-/** Every HTML page under a folder. */
-const pagesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-  const path = join(dir, entry.name);
-  if (entry.isDirectory()) return pagesUnder(path);
-  return entry.name.endsWith('.html') ? [path] : [];
-});
 
 /**
  * Load the bundled routing on every page of a built explorer, where it isn't

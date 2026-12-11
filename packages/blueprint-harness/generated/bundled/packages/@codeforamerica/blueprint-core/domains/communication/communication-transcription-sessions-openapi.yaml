@@ -1,0 +1,2665 @@
+openapi: 3.1.0
+info:
+  title: Transcription sessions
+  version: 0.1.0
+  x-domain: communication
+  x-api: transcription-sessions
+  x-capability: transcripts
+  x-status: alpha
+  x-visibility: internal
+  description: |
+    The transcription software's connection to its transcription service,
+    for one conversation in one app.
+servers:
+  - url: ${COMMUNICATION_URL}
+tags:
+  - name: Transcription sessions
+    description: The transcription software's connection to its transcription service.
+paths:
+  /transcription-sessions:
+    get:
+      summary: List transcription sessions
+      description: |
+        Retrieve a paginated list of sessions. Filter by `status` to find the
+        ones still running, or by `transcriptId` to find a transcript's.
+      operationId: listTranscriptionSessions
+      tags:
+        - Transcription sessions
+      x-sortable:
+        fields:
+          - createdAt
+        default: "-createdAt"
+        tieBreaker: id
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+          description: |
+            Search query using field:value syntax. Multiple conditions separated by
+            spaces are ANDed together.
+
+            ## Examples
+
+            - `john` — exact match for "john" in searchable fields
+            - `*john*` — contains "john" in searchable fields
+            - `name:*smith*` — name contains "smith" (case-insensitive)
+            - `email:*@example.com` — email ends with "@example.com"
+            - `status:approved` — exact match on status field
+            - `status:approved,pending` — status is "approved" OR "pending"
+            - `income:>=1000` — income greater than or equal to 1000
+            - `created:>2024-01-01` — created after January 1, 2024
+            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `-status:denied` — exclude records with status "denied"
+            - `-deletedAt:*` — only records where deletedAt does not exist
+
+            ## Syntax
+
+            | Pattern | Description | Example |
+            |---------|-------------|---------|
+            | `term` | Full-text exact match | `john` |
+            | `*term*` | Full-text contains | `*john*` |
+            | `term*` | Full-text starts with | `john*` |
+            | `*term` | Full-text ends with | `*smith` |
+            | `field:value` | Exact match on field | `status:approved` |
+            | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
+            | `field:value*` | Starts with | `name:john*` |
+            | `field:*value` | Ends with | `email:*@example.com` |
+            | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
+            | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
+            | `field:>value` | Greater than | `income:>1000` |
+            | `field:>=value` | Greater than or equal | `income:>=1000` |
+            | `field:<value` | Less than | `income:<5000` |
+            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
+            | `-field:value` | Exclude / negate | `-status:denied` |
+            | `field:*` | Field exists (not null) | `email:*` |
+            | `-field:*` | Field does not exist | `-deletedAt:*` |
+
+            ## Lists
+
+            A condition on a list matches when any item matches. That holds for a list
+            of values (`programs:snap`) and for a list of objects anywhere along a
+            dotted path (`members.firstName:Jo`, any member named Jo).
+
+            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
+            matches when some member is named Jo and some member, not necessarily the
+            same one, is over 60. There is no way to require the same item.
+
+            ## URL encoding
+
+            This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
+            handle this automatically. Examples in this documentation show
+            human-readable syntax for clarity.
+            - `applicant.state:CA` — nested field filter
+
+            ## URL Encoding Reference
+
+            When manually constructing URLs, encode these characters:
+
+            | Character | Encoded |
+            |-----------|---------|
+            | (space) | `%20` or `+` |
+            | `"` | `%22` |
+            | `:` | `%3A` |
+            | `>` | `%3E` |
+            | `<` | `%3C` |
+            | `,` | `%2C` |
+
+            **Example:**
+            ```
+            Human-readable: q=status:approved income:>=1000
+            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            ```
+          examples:
+            simpleSearch:
+              summary: Full-text exact match
+              value: john
+            containsSearch:
+              summary: Full-text contains
+              value: "*john*"
+            exactMatch:
+              summary: Filter by status
+              value: status:approved
+            containsField:
+              summary: Name contains (case-insensitive)
+              value: name:*smith*
+            startsWithField:
+              summary: Name starts with
+              value: name:john*
+            endsWithField:
+              summary: Email ends with domain
+              value: email:*@example.com
+            multipleFilters:
+              summary: Status and income filter
+              value: status:approved income:>=1000
+            dateRange:
+              summary: Created after date
+              value: created:>2024-01-01
+            multiValue:
+              summary: Multiple statuses (OR)
+              value: status:approved,pending,under_review
+            negation:
+              summary: Exclude denied
+              value: "-status:denied"
+            notExists:
+              summary: Field does not exist
+              value: "-deletedAt:*"
+            nestedField:
+              summary: Filter by nested field
+              value: applicant.state:CA
+        - name: limit
+          in: query
+          description: Maximum number of items to return (1-100).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: offset
+          in: query
+          description: Number of items to skip before collecting results.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+          description: |
+            Comma-separated list of fields to sort the response by. Prefix a field
+            with `-` for descending order. The first field is the primary sort;
+            subsequent fields are tie-breakers in declaration order.
+
+            ## Examples
+
+            - `sort=createdAt` — oldest first
+            - `sort=-createdAt` — newest first
+            - `sort=-priority,dueDate` — highest priority first, then oldest due date
+            - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
+
+            ## Syntax
+
+            | Pattern | Description | Example |
+            |---------|-------------|---------|
+            | `fieldName` | Ascending | `sort=createdAt` |
+            | `-fieldName` | Descending | `sort=-createdAt` |
+            | `field1,field2` | Multi-field | `sort=status,-priority` |
+            | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
+
+            ## Allowed fields
+
+            Which fields a given list endpoint allows is declared in the operation's
+            `x-sortable.fields` extension. Sending a field name not present in that
+            list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
+            exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
+            parameter is omitted, the operation's `x-sortable.default` (if declared)
+            is applied; otherwise no client-driven sort is applied. A configured
+            tie-breaker (default `id`) is always appended for stable pagination.
+
+            See `api-patterns.yaml#sorting` for the full convention and
+            `docs/architecture/x-extensions.md` for the extension shape.
+
+            ## URL encoding
+
+            This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
+            handle this automatically. Examples above show human-readable syntax for
+            clarity.
+          examples:
+            ascendingByDate:
+              summary: Oldest first
+              value: createdAt
+            descendingByDate:
+              summary: Newest first
+              value: "-createdAt"
+            multiField:
+              summary: Multi-field — primary then tie-breaker
+              value: "-priority,dueDate"
+            nestedField:
+              summary: Sort by a nested field
+              value: name.lastName
+      responses:
+        "200":
+          description: A paginated collection of sessions.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - items
+                  - total
+                  - limit
+                  - offset
+                properties:
+                  items:
+                    type: array
+                    items:
+                      description: A transcription session, including server-managed fields.
+                      unevaluatedProperties: false
+                      required:
+                        - id
+                        - status
+                        - createdAt
+                        - updatedAt
+                      allOf:
+                        - type: object
+                          description: |
+                            Which transcript the session writes to: `transcriptId` for an existing
+                            one, or what to start a new one with, which the session passes to
+                            `createTranscript` when it starts.
+                          properties:
+                            transcriptId:
+                              type: string
+                              format: uuid
+                              description: |
+                                The transcript the session writes to. Given to carry on a
+                                transcript, after a session failed or in a reopened tab; otherwise
+                                set when the session starts a new one. To carry on after a reload,
+                                the page keeps this id, in sessionStorage for example, and reads
+                                the transcript with getTranscript: one still recording or paused
+                                can be carried on. A tab opened again has no id kept, and finds
+                                the transcript with listTranscripts, by its subject and status:
+                                `q=subjectId:{id} status:recording,paused`. A transcript with no
+                                subject can't be found that way.
+                              x-relationship:
+                                resource: Transcript
+                                style: links-only
+                            profileId:
+                              type: string
+                              format: uuid
+                              description: The profile to start a new transcript under.
+                              x-relationship:
+                                resource: TranscriptionProfile
+                                style: links-only
+                            model:
+                              type: string
+                              description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                              example: scribe_v2
+                            client:
+                              type: string
+                              pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                              description: The transcription software, as `name/version`, for a new transcript.
+                              example: interview-assistant/0.1.0
+                            startedAt:
+                              type: string
+                              format: date-time
+                              description: When the conversation began, by the client's clock, for a new transcript.
+                            subjectType:
+                              type: string
+                              description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                              example: interview
+                              enum:
+                                - interview
+                                - chat
+                            subjectId:
+                              type: string
+                              format: uuid
+                              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                              x-relationship:
+                                resource: Polymorphic
+                                discriminator:
+                                  propertyName: subjectType
+                                  mapping:
+                                    interview:
+                                      resource: Interview
+                                      domain: intake
+                                    chat: External
+                                onDelete: cascade
+                            links:
+                              type: object
+                              readOnly: true
+                              description: Related resource links.
+                              properties:
+                                transcript:
+                                  type: string
+                                  format: uri-reference
+                                  description: Link to the related Transcript resource.
+                                profile:
+                                  type: string
+                                  format: uri-reference
+                                  description: Link to the related TranscriptionProfile resource.
+                        - type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                              readOnly: true
+                              description: Unique identifier, given when the record was created or else generated by the server.
+                            status:
+                              type: string
+                              readOnly: true
+                              description: Where the connection is; see the session's state machine.
+                              enum:
+                                - created
+                                - connecting
+                                - connected
+                                - disconnected
+                                - paused
+                                - stopping
+                                - closed
+                                - failed
+                              x-enum-source:
+                                source: states[].id
+                                machine: TranscriptionSession
+                            startedById:
+                              type: string
+                              readOnly: true
+                              description: |
+                                The id of the caller who last started or resumed the session,
+                                set by start and resume. Its adapter runs for that caller, so
+                                the session and the transcript accept the adapter's events
+                                only when that caller published them (their `authid`).
+                                Absent when the session was started with no caller identified.
+                            createdAt:
+                              type: string
+                              format: date-time
+                              readOnly: true
+                              description: When the session was started.
+                            updatedAt:
+                              type: string
+                              format: date-time
+                              readOnly: true
+                              description: When the session last changed.
+                  total:
+                    type: integer
+                    minimum: 0
+                    description: Total number of sessions available.
+                  limit:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                    description: Maximum number of sessions requested.
+                  offset:
+                    type: integer
+                    minimum: 0
+                    description: Number of items skipped before the current page.
+                  hasNext:
+                    type: boolean
+                    description: Whether more sessions are available beyond this page.
+        "400":
+          description: The request is malformed or contains invalid parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "500":
+          description: An unexpected error occurred on the server.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+    post:
+      summary: Start a transcription session
+      description: |
+        Start keeping track of the software's connection, for a transcript.
+        Name an existing transcript with `transcriptId` to carry on after a
+        session failed; otherwise give what a new transcript is started with
+        — `profileId`, `client` and `startedAt`, and `model` unless the
+        profile's service is `none` — and it's started when the session
+        starts. The session begins in `created`.
+      operationId: createTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              unevaluatedProperties: false
+              allOf:
+                - type: object
+                  description: |
+                    Which transcript the session writes to: `transcriptId` for an existing
+                    one, or what to start a new one with, which the session passes to
+                    `createTranscript` when it starts.
+                  properties:
+                    transcriptId:
+                      type: string
+                      format: uuid
+                      description: |
+                        The transcript the session writes to. Given to carry on a
+                        transcript, after a session failed or in a reopened tab; otherwise
+                        set when the session starts a new one. To carry on after a reload,
+                        the page keeps this id, in sessionStorage for example, and reads
+                        the transcript with getTranscript: one still recording or paused
+                        can be carried on. A tab opened again has no id kept, and finds
+                        the transcript with listTranscripts, by its subject and status:
+                        `q=subjectId:{id} status:recording,paused`. A transcript with no
+                        subject can't be found that way.
+                      x-relationship:
+                        resource: Transcript
+                        style: links-only
+                    profileId:
+                      type: string
+                      format: uuid
+                      description: The profile to start a new transcript under.
+                      x-relationship:
+                        resource: TranscriptionProfile
+                        style: links-only
+                    model:
+                      type: string
+                      description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                      example: scribe_v2
+                    client:
+                      type: string
+                      pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                      description: The transcription software, as `name/version`, for a new transcript.
+                      example: interview-assistant/0.1.0
+                    startedAt:
+                      type: string
+                      format: date-time
+                      description: When the conversation began, by the client's clock, for a new transcript.
+                    subjectType:
+                      type: string
+                      description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                      example: interview
+                      enum:
+                        - interview
+                        - chat
+                    subjectId:
+                      type: string
+                      format: uuid
+                      description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                      x-relationship:
+                        resource: Polymorphic
+                        discriminator:
+                          propertyName: subjectType
+                          mapping:
+                            interview:
+                              resource: Interview
+                              domain: intake
+                            chat: External
+                        onDelete: cascade
+                    links:
+                      type: object
+                      readOnly: true
+                      description: Related resource links.
+                      properties:
+                        transcript:
+                          type: string
+                          format: uri-reference
+                          description: Link to the related Transcript resource.
+                        profile:
+                          type: string
+                          format: uri-reference
+                          description: Link to the related TranscriptionProfile resource.
+                - type: object
+                  description: |
+                    The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                      description: The new record's id, a UUID (RFC 9562).
+                - type: object
+                  description: |
+                    Payload to start a session: `transcriptId`, or `profileId`,
+                    `client` and `startedAt` for a new transcript. id, status,
+                    createdAt and updatedAt are set by the server.
+            example:
+              profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
+              model: whisper-tiny.en
+              client: interview-assistant/0.1.0
+              startedAt: "2026-01-15T14:00:00Z"
+      responses:
+        "201":
+          description: Session started.
+          headers:
+            Location:
+              description: URL of the new session.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                description: A transcription session, including server-managed fields.
+                unevaluatedProperties: false
+                required:
+                  - id
+                  - status
+                  - createdAt
+                  - updatedAt
+                allOf:
+                  - type: object
+                    description: |
+                      Which transcript the session writes to: `transcriptId` for an existing
+                      one, or what to start a new one with, which the session passes to
+                      `createTranscript` when it starts.
+                    properties:
+                      transcriptId:
+                        type: string
+                        format: uuid
+                        description: |
+                          The transcript the session writes to. Given to carry on a
+                          transcript, after a session failed or in a reopened tab; otherwise
+                          set when the session starts a new one. To carry on after a reload,
+                          the page keeps this id, in sessionStorage for example, and reads
+                          the transcript with getTranscript: one still recording or paused
+                          can be carried on. A tab opened again has no id kept, and finds
+                          the transcript with listTranscripts, by its subject and status:
+                          `q=subjectId:{id} status:recording,paused`. A transcript with no
+                          subject can't be found that way.
+                        x-relationship:
+                          resource: Transcript
+                          style: links-only
+                      profileId:
+                        type: string
+                        format: uuid
+                        description: The profile to start a new transcript under.
+                        x-relationship:
+                          resource: TranscriptionProfile
+                          style: links-only
+                      model:
+                        type: string
+                        description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                        example: scribe_v2
+                      client:
+                        type: string
+                        pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                        description: The transcription software, as `name/version`, for a new transcript.
+                        example: interview-assistant/0.1.0
+                      startedAt:
+                        type: string
+                        format: date-time
+                        description: When the conversation began, by the client's clock, for a new transcript.
+                      subjectType:
+                        type: string
+                        description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                        example: interview
+                        enum:
+                          - interview
+                          - chat
+                      subjectId:
+                        type: string
+                        format: uuid
+                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        x-relationship:
+                          resource: Polymorphic
+                          discriminator:
+                            propertyName: subjectType
+                            mapping:
+                              interview:
+                                resource: Interview
+                                domain: intake
+                              chat: External
+                          onDelete: cascade
+                      links:
+                        type: object
+                        readOnly: true
+                        description: Related resource links.
+                        properties:
+                          transcript:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related Transcript resource.
+                          profile:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related TranscriptionProfile resource.
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        readOnly: true
+                        description: Unique identifier, given when the record was created or else generated by the server.
+                      status:
+                        type: string
+                        readOnly: true
+                        description: Where the connection is; see the session's state machine.
+                        enum:
+                          - created
+                          - connecting
+                          - connected
+                          - disconnected
+                          - paused
+                          - stopping
+                          - closed
+                          - failed
+                        x-enum-source:
+                          source: states[].id
+                          machine: TranscriptionSession
+                      startedById:
+                        type: string
+                        readOnly: true
+                        description: |
+                          The id of the caller who last started or resumed the session,
+                          set by start and resume. Its adapter runs for that caller, so
+                          the session and the transcript accept the adapter's events
+                          only when that caller published them (their `authid`).
+                          Absent when the session was started with no caller identified.
+                      createdAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session was started.
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session last changed.
+        "400":
+          description: The request is malformed or contains invalid parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "409":
+          description: |
+            The session is refused: it names a transcript that doesn't exist,
+            or gives neither a transcript nor what to start one with.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "422":
+          description: The request was well-formed but contained semantic errors.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "500":
+          description: An unexpected error occurred on the server.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+  /transcription-sessions/{transcriptionSessionId}:
+    parameters:
+      - name: transcriptionSessionId
+        in: path
+        required: true
+        description: Unique identifier of the session.
+        schema:
+          type: string
+          format: uuid
+        example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
+    get:
+      summary: Get a transcription session
+      description: Retrieve a session by identifier.
+      operationId: getTranscriptionSession
+      tags:
+        - Transcription sessions
+      responses:
+        "200":
+          description: Session retrieved successfully.
+          content:
+            application/json:
+              schema:
+                description: A transcription session, including server-managed fields.
+                unevaluatedProperties: false
+                required:
+                  - id
+                  - status
+                  - createdAt
+                  - updatedAt
+                allOf:
+                  - type: object
+                    description: |
+                      Which transcript the session writes to: `transcriptId` for an existing
+                      one, or what to start a new one with, which the session passes to
+                      `createTranscript` when it starts.
+                    properties:
+                      transcriptId:
+                        type: string
+                        format: uuid
+                        description: |
+                          The transcript the session writes to. Given to carry on a
+                          transcript, after a session failed or in a reopened tab; otherwise
+                          set when the session starts a new one. To carry on after a reload,
+                          the page keeps this id, in sessionStorage for example, and reads
+                          the transcript with getTranscript: one still recording or paused
+                          can be carried on. A tab opened again has no id kept, and finds
+                          the transcript with listTranscripts, by its subject and status:
+                          `q=subjectId:{id} status:recording,paused`. A transcript with no
+                          subject can't be found that way.
+                        x-relationship:
+                          resource: Transcript
+                          style: links-only
+                      profileId:
+                        type: string
+                        format: uuid
+                        description: The profile to start a new transcript under.
+                        x-relationship:
+                          resource: TranscriptionProfile
+                          style: links-only
+                      model:
+                        type: string
+                        description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                        example: scribe_v2
+                      client:
+                        type: string
+                        pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                        description: The transcription software, as `name/version`, for a new transcript.
+                        example: interview-assistant/0.1.0
+                      startedAt:
+                        type: string
+                        format: date-time
+                        description: When the conversation began, by the client's clock, for a new transcript.
+                      subjectType:
+                        type: string
+                        description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                        example: interview
+                        enum:
+                          - interview
+                          - chat
+                      subjectId:
+                        type: string
+                        format: uuid
+                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        x-relationship:
+                          resource: Polymorphic
+                          discriminator:
+                            propertyName: subjectType
+                            mapping:
+                              interview:
+                                resource: Interview
+                                domain: intake
+                              chat: External
+                          onDelete: cascade
+                      links:
+                        type: object
+                        readOnly: true
+                        description: Related resource links.
+                        properties:
+                          transcript:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related Transcript resource.
+                          profile:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related TranscriptionProfile resource.
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        readOnly: true
+                        description: Unique identifier, given when the record was created or else generated by the server.
+                      status:
+                        type: string
+                        readOnly: true
+                        description: Where the connection is; see the session's state machine.
+                        enum:
+                          - created
+                          - connecting
+                          - connected
+                          - disconnected
+                          - paused
+                          - stopping
+                          - closed
+                          - failed
+                        x-enum-source:
+                          source: states[].id
+                          machine: TranscriptionSession
+                      startedById:
+                        type: string
+                        readOnly: true
+                        description: |
+                          The id of the caller who last started or resumed the session,
+                          set by start and resume. Its adapter runs for that caller, so
+                          the session and the transcript accept the adapter's events
+                          only when that caller published them (their `authid`).
+                          Absent when the session was started with no caller identified.
+                      createdAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session was started.
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session last changed.
+        "404":
+          description: The requested resource was not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "500":
+          description: An unexpected error occurred on the server.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+  /transcription-sessions/{transcriptionSessionId}/start:
+    parameters:
+      - name: transcriptionSessionId
+        in: path
+        required: true
+        description: Unique identifier of the session.
+        schema:
+          type: string
+          format: uuid
+        example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
+    post:
+      summary: Start
+      description: |-
+        Start streaming. A new transcript is started, unless the session names one to carry on.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: startTranscriptionSession
+      tags:
+        - Transcription sessions
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                description: A transcription session, including server-managed fields.
+                unevaluatedProperties: false
+                required:
+                  - id
+                  - status
+                  - createdAt
+                  - updatedAt
+                allOf:
+                  - type: object
+                    description: |
+                      Which transcript the session writes to: `transcriptId` for an existing
+                      one, or what to start a new one with, which the session passes to
+                      `createTranscript` when it starts.
+                    properties:
+                      transcriptId:
+                        type: string
+                        format: uuid
+                        description: |
+                          The transcript the session writes to. Given to carry on a
+                          transcript, after a session failed or in a reopened tab; otherwise
+                          set when the session starts a new one. To carry on after a reload,
+                          the page keeps this id, in sessionStorage for example, and reads
+                          the transcript with getTranscript: one still recording or paused
+                          can be carried on. A tab opened again has no id kept, and finds
+                          the transcript with listTranscripts, by its subject and status:
+                          `q=subjectId:{id} status:recording,paused`. A transcript with no
+                          subject can't be found that way.
+                        x-relationship:
+                          resource: Transcript
+                          style: links-only
+                      profileId:
+                        type: string
+                        format: uuid
+                        description: The profile to start a new transcript under.
+                        x-relationship:
+                          resource: TranscriptionProfile
+                          style: links-only
+                      model:
+                        type: string
+                        description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                        example: scribe_v2
+                      client:
+                        type: string
+                        pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                        description: The transcription software, as `name/version`, for a new transcript.
+                        example: interview-assistant/0.1.0
+                      startedAt:
+                        type: string
+                        format: date-time
+                        description: When the conversation began, by the client's clock, for a new transcript.
+                      subjectType:
+                        type: string
+                        description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                        example: interview
+                        enum:
+                          - interview
+                          - chat
+                      subjectId:
+                        type: string
+                        format: uuid
+                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        x-relationship:
+                          resource: Polymorphic
+                          discriminator:
+                            propertyName: subjectType
+                            mapping:
+                              interview:
+                                resource: Interview
+                                domain: intake
+                              chat: External
+                          onDelete: cascade
+                      links:
+                        type: object
+                        readOnly: true
+                        description: Related resource links.
+                        properties:
+                          transcript:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related Transcript resource.
+                          profile:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related TranscriptionProfile resource.
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        readOnly: true
+                        description: Unique identifier, given when the record was created or else generated by the server.
+                      status:
+                        type: string
+                        readOnly: true
+                        description: Where the connection is; see the session's state machine.
+                        enum:
+                          - created
+                          - connecting
+                          - connected
+                          - disconnected
+                          - paused
+                          - stopping
+                          - closed
+                          - failed
+                        x-enum-source:
+                          source: states[].id
+                          machine: TranscriptionSession
+                      startedById:
+                        type: string
+                        readOnly: true
+                        description: |
+                          The id of the caller who last started or resumed the session,
+                          set by start and resume. Its adapter runs for that caller, so
+                          the session and the transcript accept the adapter's events
+                          only when that caller published them (their `authid`).
+                          Absent when the session was started with no caller identified.
+                      createdAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session was started.
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session last changed.
+        "400":
+          description: The request is malformed or contains invalid parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "403":
+          description: The authenticated user does not have permission to perform this action.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "404":
+          description: The requested resource was not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "422":
+          description: The request was well-formed but contained semantic errors.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "500":
+          description: An unexpected error occurred on the server.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: start
+  /transcription-sessions/{transcriptionSessionId}/pause:
+    parameters:
+      - name: transcriptionSessionId
+        in: path
+        required: true
+        description: Unique identifier of the session.
+        schema:
+          type: string
+          format: uuid
+        example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
+    post:
+      summary: Pause
+      description: |-
+        Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: pauseTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - at
+              example:
+                at: "2026-01-15T14:30:00Z"
+              properties:
+                at:
+                  type: string
+                  format: date-time
+                  description: When it happened, by the client's clock.
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                description: A transcription session, including server-managed fields.
+                unevaluatedProperties: false
+                required:
+                  - id
+                  - status
+                  - createdAt
+                  - updatedAt
+                allOf:
+                  - type: object
+                    description: |
+                      Which transcript the session writes to: `transcriptId` for an existing
+                      one, or what to start a new one with, which the session passes to
+                      `createTranscript` when it starts.
+                    properties:
+                      transcriptId:
+                        type: string
+                        format: uuid
+                        description: |
+                          The transcript the session writes to. Given to carry on a
+                          transcript, after a session failed or in a reopened tab; otherwise
+                          set when the session starts a new one. To carry on after a reload,
+                          the page keeps this id, in sessionStorage for example, and reads
+                          the transcript with getTranscript: one still recording or paused
+                          can be carried on. A tab opened again has no id kept, and finds
+                          the transcript with listTranscripts, by its subject and status:
+                          `q=subjectId:{id} status:recording,paused`. A transcript with no
+                          subject can't be found that way.
+                        x-relationship:
+                          resource: Transcript
+                          style: links-only
+                      profileId:
+                        type: string
+                        format: uuid
+                        description: The profile to start a new transcript under.
+                        x-relationship:
+                          resource: TranscriptionProfile
+                          style: links-only
+                      model:
+                        type: string
+                        description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                        example: scribe_v2
+                      client:
+                        type: string
+                        pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                        description: The transcription software, as `name/version`, for a new transcript.
+                        example: interview-assistant/0.1.0
+                      startedAt:
+                        type: string
+                        format: date-time
+                        description: When the conversation began, by the client's clock, for a new transcript.
+                      subjectType:
+                        type: string
+                        description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                        example: interview
+                        enum:
+                          - interview
+                          - chat
+                      subjectId:
+                        type: string
+                        format: uuid
+                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        x-relationship:
+                          resource: Polymorphic
+                          discriminator:
+                            propertyName: subjectType
+                            mapping:
+                              interview:
+                                resource: Interview
+                                domain: intake
+                              chat: External
+                          onDelete: cascade
+                      links:
+                        type: object
+                        readOnly: true
+                        description: Related resource links.
+                        properties:
+                          transcript:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related Transcript resource.
+                          profile:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related TranscriptionProfile resource.
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        readOnly: true
+                        description: Unique identifier, given when the record was created or else generated by the server.
+                      status:
+                        type: string
+                        readOnly: true
+                        description: Where the connection is; see the session's state machine.
+                        enum:
+                          - created
+                          - connecting
+                          - connected
+                          - disconnected
+                          - paused
+                          - stopping
+                          - closed
+                          - failed
+                        x-enum-source:
+                          source: states[].id
+                          machine: TranscriptionSession
+                      startedById:
+                        type: string
+                        readOnly: true
+                        description: |
+                          The id of the caller who last started or resumed the session,
+                          set by start and resume. Its adapter runs for that caller, so
+                          the session and the transcript accept the adapter's events
+                          only when that caller published them (their `authid`).
+                          Absent when the session was started with no caller identified.
+                      createdAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session was started.
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session last changed.
+        "400":
+          description: The request is malformed or contains invalid parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "403":
+          description: The authenticated user does not have permission to perform this action.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "404":
+          description: The requested resource was not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "422":
+          description: The request was well-formed but contained semantic errors.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "500":
+          description: An unexpected error occurred on the server.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: pause
+  /transcription-sessions/{transcriptionSessionId}/resume:
+    parameters:
+      - name: transcriptionSessionId
+        in: path
+        required: true
+        description: Unique identifier of the session.
+        schema:
+          type: string
+          format: uuid
+        example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
+    post:
+      summary: Resume
+      description: |-
+        Put the conversation back on the record, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: resumeTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - at
+              example:
+                at: "2026-01-15T14:30:00Z"
+              properties:
+                at:
+                  type: string
+                  format: date-time
+                  description: When it happened, by the client's clock.
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                description: A transcription session, including server-managed fields.
+                unevaluatedProperties: false
+                required:
+                  - id
+                  - status
+                  - createdAt
+                  - updatedAt
+                allOf:
+                  - type: object
+                    description: |
+                      Which transcript the session writes to: `transcriptId` for an existing
+                      one, or what to start a new one with, which the session passes to
+                      `createTranscript` when it starts.
+                    properties:
+                      transcriptId:
+                        type: string
+                        format: uuid
+                        description: |
+                          The transcript the session writes to. Given to carry on a
+                          transcript, after a session failed or in a reopened tab; otherwise
+                          set when the session starts a new one. To carry on after a reload,
+                          the page keeps this id, in sessionStorage for example, and reads
+                          the transcript with getTranscript: one still recording or paused
+                          can be carried on. A tab opened again has no id kept, and finds
+                          the transcript with listTranscripts, by its subject and status:
+                          `q=subjectId:{id} status:recording,paused`. A transcript with no
+                          subject can't be found that way.
+                        x-relationship:
+                          resource: Transcript
+                          style: links-only
+                      profileId:
+                        type: string
+                        format: uuid
+                        description: The profile to start a new transcript under.
+                        x-relationship:
+                          resource: TranscriptionProfile
+                          style: links-only
+                      model:
+                        type: string
+                        description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                        example: scribe_v2
+                      client:
+                        type: string
+                        pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                        description: The transcription software, as `name/version`, for a new transcript.
+                        example: interview-assistant/0.1.0
+                      startedAt:
+                        type: string
+                        format: date-time
+                        description: When the conversation began, by the client's clock, for a new transcript.
+                      subjectType:
+                        type: string
+                        description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                        example: interview
+                        enum:
+                          - interview
+                          - chat
+                      subjectId:
+                        type: string
+                        format: uuid
+                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        x-relationship:
+                          resource: Polymorphic
+                          discriminator:
+                            propertyName: subjectType
+                            mapping:
+                              interview:
+                                resource: Interview
+                                domain: intake
+                              chat: External
+                          onDelete: cascade
+                      links:
+                        type: object
+                        readOnly: true
+                        description: Related resource links.
+                        properties:
+                          transcript:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related Transcript resource.
+                          profile:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related TranscriptionProfile resource.
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        readOnly: true
+                        description: Unique identifier, given when the record was created or else generated by the server.
+                      status:
+                        type: string
+                        readOnly: true
+                        description: Where the connection is; see the session's state machine.
+                        enum:
+                          - created
+                          - connecting
+                          - connected
+                          - disconnected
+                          - paused
+                          - stopping
+                          - closed
+                          - failed
+                        x-enum-source:
+                          source: states[].id
+                          machine: TranscriptionSession
+                      startedById:
+                        type: string
+                        readOnly: true
+                        description: |
+                          The id of the caller who last started or resumed the session,
+                          set by start and resume. Its adapter runs for that caller, so
+                          the session and the transcript accept the adapter's events
+                          only when that caller published them (their `authid`).
+                          Absent when the session was started with no caller identified.
+                      createdAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session was started.
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session last changed.
+        "400":
+          description: The request is malformed or contains invalid parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "403":
+          description: The authenticated user does not have permission to perform this action.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "404":
+          description: The requested resource was not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "422":
+          description: The request was well-formed but contained semantic errors.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "500":
+          description: An unexpected error occurred on the server.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: resume
+  /transcription-sessions/{transcriptionSessionId}/stop:
+    parameters:
+      - name: transcriptionSessionId
+        in: path
+        required: true
+        description: Unique identifier of the session.
+        schema:
+          type: string
+          format: uuid
+        example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
+    post:
+      summary: Stop
+      description: |-
+        Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
+
+        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+      operationId: stopTranscriptionSession
+      tags:
+        - Transcription sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - at
+              example:
+                at: "2026-01-15T14:30:00Z"
+              properties:
+                at:
+                  type: string
+                  format: date-time
+                  description: When it happened, by the client's clock.
+      responses:
+        "200":
+          description: Transition applied successfully.
+          content:
+            application/json:
+              schema:
+                description: A transcription session, including server-managed fields.
+                unevaluatedProperties: false
+                required:
+                  - id
+                  - status
+                  - createdAt
+                  - updatedAt
+                allOf:
+                  - type: object
+                    description: |
+                      Which transcript the session writes to: `transcriptId` for an existing
+                      one, or what to start a new one with, which the session passes to
+                      `createTranscript` when it starts.
+                    properties:
+                      transcriptId:
+                        type: string
+                        format: uuid
+                        description: |
+                          The transcript the session writes to. Given to carry on a
+                          transcript, after a session failed or in a reopened tab; otherwise
+                          set when the session starts a new one. To carry on after a reload,
+                          the page keeps this id, in sessionStorage for example, and reads
+                          the transcript with getTranscript: one still recording or paused
+                          can be carried on. A tab opened again has no id kept, and finds
+                          the transcript with listTranscripts, by its subject and status:
+                          `q=subjectId:{id} status:recording,paused`. A transcript with no
+                          subject can't be found that way.
+                        x-relationship:
+                          resource: Transcript
+                          style: links-only
+                      profileId:
+                        type: string
+                        format: uuid
+                        description: The profile to start a new transcript under.
+                        x-relationship:
+                          resource: TranscriptionProfile
+                          style: links-only
+                      model:
+                        type: string
+                        description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                        example: scribe_v2
+                      client:
+                        type: string
+                        pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                        description: The transcription software, as `name/version`, for a new transcript.
+                        example: interview-assistant/0.1.0
+                      startedAt:
+                        type: string
+                        format: date-time
+                        description: When the conversation began, by the client's clock, for a new transcript.
+                      subjectType:
+                        type: string
+                        description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                        example: interview
+                        enum:
+                          - interview
+                          - chat
+                      subjectId:
+                        type: string
+                        format: uuid
+                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        x-relationship:
+                          resource: Polymorphic
+                          discriminator:
+                            propertyName: subjectType
+                            mapping:
+                              interview:
+                                resource: Interview
+                                domain: intake
+                              chat: External
+                          onDelete: cascade
+                      links:
+                        type: object
+                        readOnly: true
+                        description: Related resource links.
+                        properties:
+                          transcript:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related Transcript resource.
+                          profile:
+                            type: string
+                            format: uri-reference
+                            description: Link to the related TranscriptionProfile resource.
+                  - type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                        readOnly: true
+                        description: Unique identifier, given when the record was created or else generated by the server.
+                      status:
+                        type: string
+                        readOnly: true
+                        description: Where the connection is; see the session's state machine.
+                        enum:
+                          - created
+                          - connecting
+                          - connected
+                          - disconnected
+                          - paused
+                          - stopping
+                          - closed
+                          - failed
+                        x-enum-source:
+                          source: states[].id
+                          machine: TranscriptionSession
+                      startedById:
+                        type: string
+                        readOnly: true
+                        description: |
+                          The id of the caller who last started or resumed the session,
+                          set by start and resume. Its adapter runs for that caller, so
+                          the session and the transcript accept the adapter's events
+                          only when that caller published them (their `authid`).
+                          Absent when the session was started with no caller identified.
+                      createdAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session was started.
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        readOnly: true
+                        description: When the session last changed.
+        "400":
+          description: The request is malformed or contains invalid parameters.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "403":
+          description: The authenticated user does not have permission to perform this action.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "404":
+          description: The requested resource was not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "409":
+          description: The record is in a state this action can't start from, or one of its guards isn't met.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "422":
+          description: The request was well-formed but contained semantic errors.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+        "500":
+          description: An unexpected error occurred on the server.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: string
+                    description: Machine-readable error code.
+                  message:
+                    type: string
+                    description: Human-readable error description.
+                  details:
+                    type: array
+                    description: Additional error details.
+                    items:
+                      type: object
+                      additionalProperties: true
+      x-relationship:
+        type: state-machine-action
+        domain: communication
+        resource: TranscriptionSession
+        id: stop
+components:
+  parameters:
+    TranscriptionSessionIdParam:
+      name: transcriptionSessionId
+      in: path
+      required: true
+      description: Unique identifier of the session.
+      schema:
+        type: string
+        format: uuid
+      example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
+  schemas:
+    TranscriptionSessionWritable:
+      type: object
+      description: |
+        Which transcript the session writes to: `transcriptId` for an existing
+        one, or what to start a new one with, which the session passes to
+        `createTranscript` when it starts.
+      properties:
+        transcriptId:
+          type: string
+          format: uuid
+          description: |
+            The transcript the session writes to. Given to carry on a
+            transcript, after a session failed or in a reopened tab; otherwise
+            set when the session starts a new one. To carry on after a reload,
+            the page keeps this id, in sessionStorage for example, and reads
+            the transcript with getTranscript: one still recording or paused
+            can be carried on. A tab opened again has no id kept, and finds
+            the transcript with listTranscripts, by its subject and status:
+            `q=subjectId:{id} status:recording,paused`. A transcript with no
+            subject can't be found that way.
+          x-relationship:
+            resource: Transcript
+            style: links-only
+        profileId:
+          type: string
+          format: uuid
+          description: The profile to start a new transcript under.
+          x-relationship:
+            resource: TranscriptionProfile
+            style: links-only
+        model:
+          type: string
+          description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+          example: scribe_v2
+        client:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+          description: The transcription software, as `name/version`, for a new transcript.
+          example: interview-assistant/0.1.0
+        startedAt:
+          type: string
+          format: date-time
+          description: When the conversation began, by the client's clock, for a new transcript.
+        subjectType:
+          type: string
+          description: What kind of thing the transcript records, e.g. `interview` or `call`.
+          example: interview
+          enum:
+            - interview
+            - chat
+        subjectId:
+          type: string
+          format: uuid
+          description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+          x-relationship:
+            resource: Polymorphic
+            discriminator:
+              propertyName: subjectType
+              mapping:
+                interview:
+                  resource: Interview
+                  domain: intake
+                chat: External
+            onDelete: cascade
+        links:
+          type: object
+          readOnly: true
+          description: Related resource links.
+          properties:
+            transcript:
+              type: string
+              format: uri-reference
+              description: Link to the related Transcript resource.
+            profile:
+              type: string
+              format: uri-reference
+              description: Link to the related TranscriptionProfile resource.
+    TranscriptionSessionList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - total
+        - limit
+        - offset
+      properties:
+        items:
+          type: array
+          items:
+            description: A transcription session, including server-managed fields.
+            unevaluatedProperties: false
+            required:
+              - id
+              - status
+              - createdAt
+              - updatedAt
+            allOf:
+              - type: object
+                description: |
+                  Which transcript the session writes to: `transcriptId` for an existing
+                  one, or what to start a new one with, which the session passes to
+                  `createTranscript` when it starts.
+                properties:
+                  transcriptId:
+                    type: string
+                    format: uuid
+                    description: |
+                      The transcript the session writes to. Given to carry on a
+                      transcript, after a session failed or in a reopened tab; otherwise
+                      set when the session starts a new one. To carry on after a reload,
+                      the page keeps this id, in sessionStorage for example, and reads
+                      the transcript with getTranscript: one still recording or paused
+                      can be carried on. A tab opened again has no id kept, and finds
+                      the transcript with listTranscripts, by its subject and status:
+                      `q=subjectId:{id} status:recording,paused`. A transcript with no
+                      subject can't be found that way.
+                    x-relationship:
+                      resource: Transcript
+                      style: links-only
+                  profileId:
+                    type: string
+                    format: uuid
+                    description: The profile to start a new transcript under.
+                    x-relationship:
+                      resource: TranscriptionProfile
+                      style: links-only
+                  model:
+                    type: string
+                    description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+                    example: scribe_v2
+                  client:
+                    type: string
+                    pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+                    description: The transcription software, as `name/version`, for a new transcript.
+                    example: interview-assistant/0.1.0
+                  startedAt:
+                    type: string
+                    format: date-time
+                    description: When the conversation began, by the client's clock, for a new transcript.
+                  subjectType:
+                    type: string
+                    description: What kind of thing the transcript records, e.g. `interview` or `call`.
+                    example: interview
+                    enum:
+                      - interview
+                      - chat
+                  subjectId:
+                    type: string
+                    format: uuid
+                    description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                    x-relationship:
+                      resource: Polymorphic
+                      discriminator:
+                        propertyName: subjectType
+                        mapping:
+                          interview:
+                            resource: Interview
+                            domain: intake
+                          chat: External
+                      onDelete: cascade
+                  links:
+                    type: object
+                    readOnly: true
+                    description: Related resource links.
+                    properties:
+                      transcript:
+                        type: string
+                        format: uri-reference
+                        description: Link to the related Transcript resource.
+                      profile:
+                        type: string
+                        format: uri-reference
+                        description: Link to the related TranscriptionProfile resource.
+              - type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    readOnly: true
+                    description: Unique identifier, given when the record was created or else generated by the server.
+                  status:
+                    type: string
+                    readOnly: true
+                    description: Where the connection is; see the session's state machine.
+                    enum:
+                      - created
+                      - connecting
+                      - connected
+                      - disconnected
+                      - paused
+                      - stopping
+                      - closed
+                      - failed
+                    x-enum-source:
+                      source: states[].id
+                      machine: TranscriptionSession
+                  startedById:
+                    type: string
+                    readOnly: true
+                    description: |
+                      The id of the caller who last started or resumed the session,
+                      set by start and resume. Its adapter runs for that caller, so
+                      the session and the transcript accept the adapter's events
+                      only when that caller published them (their `authid`).
+                      Absent when the session was started with no caller identified.
+                  createdAt:
+                    type: string
+                    format: date-time
+                    readOnly: true
+                    description: When the session was started.
+                  updatedAt:
+                    type: string
+                    format: date-time
+                    readOnly: true
+                    description: When the session last changed.
+        total:
+          type: integer
+          minimum: 0
+          description: Total number of sessions available.
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Maximum number of sessions requested.
+        offset:
+          type: integer
+          minimum: 0
+          description: Number of items skipped before the current page.
+        hasNext:
+          type: boolean
+          description: Whether more sessions are available beyond this page.
+    TranscriptionSession:
+      description: A transcription session, including server-managed fields.
+      unevaluatedProperties: false
+      required:
+        - id
+        - status
+        - createdAt
+        - updatedAt
+      allOf:
+        - type: object
+          description: |
+            Which transcript the session writes to: `transcriptId` for an existing
+            one, or what to start a new one with, which the session passes to
+            `createTranscript` when it starts.
+          properties:
+            transcriptId:
+              type: string
+              format: uuid
+              description: |
+                The transcript the session writes to. Given to carry on a
+                transcript, after a session failed or in a reopened tab; otherwise
+                set when the session starts a new one. To carry on after a reload,
+                the page keeps this id, in sessionStorage for example, and reads
+                the transcript with getTranscript: one still recording or paused
+                can be carried on. A tab opened again has no id kept, and finds
+                the transcript with listTranscripts, by its subject and status:
+                `q=subjectId:{id} status:recording,paused`. A transcript with no
+                subject can't be found that way.
+              x-relationship:
+                resource: Transcript
+                style: links-only
+            profileId:
+              type: string
+              format: uuid
+              description: The profile to start a new transcript under.
+              x-relationship:
+                resource: TranscriptionProfile
+                style: links-only
+            model:
+              type: string
+              description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+              example: scribe_v2
+            client:
+              type: string
+              pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+              description: The transcription software, as `name/version`, for a new transcript.
+              example: interview-assistant/0.1.0
+            startedAt:
+              type: string
+              format: date-time
+              description: When the conversation began, by the client's clock, for a new transcript.
+            subjectType:
+              type: string
+              description: What kind of thing the transcript records, e.g. `interview` or `call`.
+              example: interview
+              enum:
+                - interview
+                - chat
+            subjectId:
+              type: string
+              format: uuid
+              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+              x-relationship:
+                resource: Polymorphic
+                discriminator:
+                  propertyName: subjectType
+                  mapping:
+                    interview:
+                      resource: Interview
+                      domain: intake
+                    chat: External
+                onDelete: cascade
+            links:
+              type: object
+              readOnly: true
+              description: Related resource links.
+              properties:
+                transcript:
+                  type: string
+                  format: uri-reference
+                  description: Link to the related Transcript resource.
+                profile:
+                  type: string
+                  format: uri-reference
+                  description: Link to the related TranscriptionProfile resource.
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+              readOnly: true
+              description: Unique identifier, given when the record was created or else generated by the server.
+            status:
+              type: string
+              readOnly: true
+              description: Where the connection is; see the session's state machine.
+              enum:
+                - created
+                - connecting
+                - connected
+                - disconnected
+                - paused
+                - stopping
+                - closed
+                - failed
+              x-enum-source:
+                source: states[].id
+                machine: TranscriptionSession
+            startedById:
+              type: string
+              readOnly: true
+              description: |
+                The id of the caller who last started or resumed the session,
+                set by start and resume. Its adapter runs for that caller, so
+                the session and the transcript accept the adapter's events
+                only when that caller published them (their `authid`).
+                Absent when the session was started with no caller identified.
+            createdAt:
+              type: string
+              format: date-time
+              readOnly: true
+              description: When the session was started.
+            updatedAt:
+              type: string
+              format: date-time
+              readOnly: true
+              description: When the session last changed.
+    TranscriptionSessionCreate:
+      unevaluatedProperties: false
+      allOf:
+        - type: object
+          description: |
+            Which transcript the session writes to: `transcriptId` for an existing
+            one, or what to start a new one with, which the session passes to
+            `createTranscript` when it starts.
+          properties:
+            transcriptId:
+              type: string
+              format: uuid
+              description: |
+                The transcript the session writes to. Given to carry on a
+                transcript, after a session failed or in a reopened tab; otherwise
+                set when the session starts a new one. To carry on after a reload,
+                the page keeps this id, in sessionStorage for example, and reads
+                the transcript with getTranscript: one still recording or paused
+                can be carried on. A tab opened again has no id kept, and finds
+                the transcript with listTranscripts, by its subject and status:
+                `q=subjectId:{id} status:recording,paused`. A transcript with no
+                subject can't be found that way.
+              x-relationship:
+                resource: Transcript
+                style: links-only
+            profileId:
+              type: string
+              format: uuid
+              description: The profile to start a new transcript under.
+              x-relationship:
+                resource: TranscriptionProfile
+                style: links-only
+            model:
+              type: string
+              description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+              example: scribe_v2
+            client:
+              type: string
+              pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
+              description: The transcription software, as `name/version`, for a new transcript.
+              example: interview-assistant/0.1.0
+            startedAt:
+              type: string
+              format: date-time
+              description: When the conversation began, by the client's clock, for a new transcript.
+            subjectType:
+              type: string
+              description: What kind of thing the transcript records, e.g. `interview` or `call`.
+              example: interview
+              enum:
+                - interview
+                - chat
+            subjectId:
+              type: string
+              format: uuid
+              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+              x-relationship:
+                resource: Polymorphic
+                discriminator:
+                  propertyName: subjectType
+                  mapping:
+                    interview:
+                      resource: Interview
+                      domain: intake
+                    chat: External
+                onDelete: cascade
+            links:
+              type: object
+              readOnly: true
+              description: Related resource links.
+              properties:
+                transcript:
+                  type: string
+                  format: uri-reference
+                  description: Link to the related Transcript resource.
+                profile:
+                  type: string
+                  format: uri-reference
+                  description: Link to the related TranscriptionProfile resource.
+        - type: object
+          description: |
+            The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: The new record's id, a UUID (RFC 9562).
+        - type: object
+          description: |
+            Payload to start a session: `transcriptId`, or `profileId`,
+            `client` and `startedAt` for a new transcript. id, status,
+            createdAt and updatedAt are set by the server.
+    AtRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+      example:
+        at: "2026-01-15T14:30:00Z"
+      properties:
+        at:
+          type: string
+          format: date-time
+          description: When it happened, by the client's clock.

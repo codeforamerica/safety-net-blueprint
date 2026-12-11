@@ -1,0 +1,20 @@
+overlay: 1.0.0
+info:
+  title: Playground sample data, a profile
+  version: 1.0.0
+
+# Sample data the playground shows: a profile in another language that uses
+# the unreachable service playground-samples-services.yaml adds.
+
+extends: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-config.yaml
+
+actions:
+  - target: "$.profiles.entries"
+    description: An interview in Spanish, as an example of another language and another service
+    append:
+      - id: 7a1e0c2d-0000-4000-8000-0000000000c1
+        name: spanish-interviews
+        description: An interview in Spanish, transcribed by an unreachable service.
+        provider: unreachable
+        languages: [es-US]
+        idleTimeout: PT30M

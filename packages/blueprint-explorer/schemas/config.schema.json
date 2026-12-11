@@ -80,48 +80,15 @@
       "type": "string",
       "pattern": "^(?!/)(?!.*\\.\\.).+\\.js$"
     },
-    "routing": {
-      "description": "A routing file of the site's own, relative to config.yaml (e.g. routing.yaml), in blueprint-core's routing format: which operations a service at a URL, or a module of the site's, answers instead of the mock in the page, such as a transcription session adapter for one service. The build checks it against the contracts, bundles it with the modules it names, and loads it on every page, after the site's script.",
-      "type": "string",
-      "pattern": "^(?!/)(?!.*\\.\\.).+\\.(ya?ml|json)$"
-    },
-    "sign_in": {
-      "description": "How the explorer signs in where a call needs it, as Swagger UI's initOAuth does: the client it signs in as. The provider and the flow come from the contracts' security scheme (OAuth 2.0 flows, or OpenID Connect's discovery URL); a call that needs one and leaves the mock, such as an adapter's, waits for the visitor to sign in, in a popup.",
-      "type": "object",
-      "required": [
-        "client_id"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "client_id": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The client id the provider knows the site by."
-        },
-        "scopes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The scopes to ask for; with OpenID Connect, openid is always asked for."
-        },
-        "parameters": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          },
-          "description": "More query parameters for the provider's sign-in page, such as an audience."
-        }
-      }
-    },
     "environments": {
-      "description": "The environments the site switches between, as a developer portal does, the first the default: each one's overlays, routing and sign-in. With environments, the build takes the contracts blueprint-build wrote, not a release, and releases each as blueprint-release does: the release step of the Twelve-Factor App's build, release, run. The reference pages show the first; the page applies the one picked. Without environments, the build takes contracts already resolved, and routing and sign_in above apply.",
+      "description": "The environments the site switches between, as a developer portal does, in the order the header's menu shows them, the first the default, which the pages use until someone picks another: each one's overlays, env file, routing and sign-in. The build takes the contracts blueprint-build wrote, not a release, and releases each as blueprint-release does, with its overlays and env file: the release step of the Twelve-Factor App's build, release, run. The reference pages show the first; the page applies the one picked.",
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "required": [
-          "name"
+          "name",
+          "routing"
         ],
         "additionalProperties": false,
         "properties": {
@@ -137,17 +104,46 @@
             },
             "description": "Its overlay, as blueprint-release's --env-overlay takes, relative to config.yaml: how callers sign in, where that differs from the build. It may change nothing else. An environment that signs in as the build does has none."
           },
-          "variables": {
+          "env": {
             "type": "string",
-            "description": "Its values for the ${VAR}s, a file of NAME=value lines as blueprint-release's --env-variables takes, relative to config.yaml. The file is written into the site, so it holds nothing secret; the site takes its values as written, since the page can't read the environment the site was built in."
+            "description": "Its env file: its values for the ${VAR}s, among them each context's address, as NAME=value lines, which blueprint-release's --env-variables takes, relative to config.yaml. The file is written into the site, so it holds nothing secret; the site takes its values as written, since the page can't read the environment the site was built in."
           },
           "routing": {
-            "description": "Its routing file, as routing above, for this environment: where its calls go, such as to its real adapters.",
-            "type": "string",
-            "pattern": "^(?!/)(?!.*\\.\\.).+\\.(ya?ml|json)$"
+            "description": "Where its calls go. With type mock, the mock in the page answers them, acting as the gateway, except what file sends elsewhere: a routing file, relative to config.yaml (e.g. routing.yaml), in blueprint-core's routing format, naming which operations a service at a URL, or a module of the site's, answers instead, such as a transcription session adapter for one service. The build checks it against the contracts, bundles it with the modules it names, and loads it on every page, after the site's script; with no file it answers every one. With type env, nothing is mocked: each call goes to its API's address in this environment's release, the server its env file gives it.",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "enum": [
+                  "mock",
+                  "env"
+                ]
+              },
+              "file": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*\\.\\.).+\\.(ya?ml|json)$"
+              }
+            },
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "env"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "file"
+                ]
+              }
+            }
           },
           "sign_in": {
-            "description": "Its sign-in client, as sign_in above, for this environment.",
+            "description": "How the explorer signs in where a call in this environment needs it, as Swagger UI's initOAuth does: the client it signs in as. The provider and the flow come from the contracts' security scheme (OAuth 2.0 flows, or OpenID Connect's discovery URL); a call that needs one and leaves the mock, such as an adapter's, waits for the visitor to sign in, in a popup.",
             "type": "object",
             "required": [
               "client_id"
@@ -187,9 +183,72 @@
       "description": "Whether the site includes the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles), under authored/. Defaults to false.",
       "type": "boolean"
     },
+    "hide": {
+      "description": "Sections the site leaves out: they aren't built, and the home page has no card for them. This list of section names is also what buildSite's only option and --only accept.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "annotations-explorer", "context-map", "data-dictionaries", "state-machine-docs",
+          "rules-docs", "event-catalog", "api-reference", "scenarios", "playground"
+        ]
+      },
+      "uniqueItems": true
+    },
     "first_tour": {
       "description": "The scenario the Scenarios page opens with, by its path in the contract set (e.g. scenarios/framework-features.arazzo.yaml). Defaults to the first.",
       "type": "string"
+    },
+    "playground": {
+      "description": "The playground: a page for each moment it lists, where a designer tries what the contracts can do as it's used.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "moments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conversation": {
+              "description": "Two people talk or type, and the conversation is kept as a transcript.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "What the site calls the moment. Defaults to \"A conversation\"."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "A sentence on what the moment is, in the site's terms."
+                },
+                "spoken": {
+                  "type": "string",
+                  "description": "The id of a transcription profile the site's environments transcribe, for a spoken conversation."
+                },
+                "typed": {
+                  "type": "string",
+                  "description": "The id of a transcription profile with no service, for a typed conversation."
+                },
+                "sample": {
+                  "type": "string",
+                  "description": "An audio file of a conversation, relative to config.yaml, offered beside the microphone for a spoken conversation and picked to start with."
+                }
+              },
+              "anyOf": [
+                {
+                  "required": [
+                    "spoken"
+                  ]
+                },
+                {
+                  "required": [
+                    "typed"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
     },
     "featured_links": {
       "description": "Optional links shown under the tagline on the home page: the site's own pages, or anything else, such as live demos.",

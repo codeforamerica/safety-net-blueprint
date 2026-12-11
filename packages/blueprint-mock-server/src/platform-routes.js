@@ -15,6 +15,7 @@
  */
 
 import { createSseHandler } from './handlers/sse-handler.js';
+import { metricsHandlers } from './handlers/metrics-handler.js';
 import { emitEventEnvelope, authContext } from './emit-event.js';
 import { callerOf } from './auth-context.js';
 import { fireWaitingTimer } from './mock-stub-engine.js';
@@ -73,7 +74,7 @@ export function refuseOwnRouteCollisions(routes, apiSpecs) {
  * @param {object} deps
  * @param {object} deps.store
  * @param {object} deps.instance - The mock they belong to (instance.js): its stubs, its events
- * @param {string[]} deps.apiNames - Reported by /health
+ * @param {string[]} deps.domains - Reported by /health: the domains served
  * @param {() => import('@codeforamerica/blueprint-core').Doc[]} deps.readDocs -
  *   Supplies the documents /mock/reseed seeds from. A function, not a value, so
  *   Node can re-read the directory on each call while a page returns the
@@ -81,11 +82,11 @@ export function refuseOwnRouteCollisions(routes, apiSpecs) {
  * @param {object[]} deps.configs - Config catalogs restored by /mock/reset
  * @param {boolean} [deps.seeded] - Whether seed data was supplied at boot
  */
-function registerOwnRoutes(routes, { store, instance, apiNames = [], readDocs, configs = [], seeded = true }) {
+function registerOwnRoutes(routes, { store, instance, domains = [], readDocs, configs = [], seeded = true }) {
   const { stubs } = instance;
   // Health check endpoint
   addRoute(routes, 'GET', '/health', () =>
-    Response.json({ status: 'ok', apis: apiNames }));
+    Response.json({ status: 'ok', domains }));
 
   // Event stub registry — pre-program event responses for integration tests.
   addRoute(routes, 'POST', '/mock/stubs/events', async (request) => {
@@ -195,16 +196,23 @@ export const CONTROL_OPERATIONS = {
  * override naming an operationId the contract no longer has fails at boot
  * rather than leaving a route quietly served by the generated handler.
  *
- * @param {{ store: object, instance: object, registries?: Record<string, Record<string, object>> }} deps
- *   `registries` is `extract(docs, 'registries')`: each type's entries, every file combined
+ * @param {{ store: object, instance: object, registries?: Record<string, Record<string, Record<string, object>>>, metrics?: object[], apiSpecs?: object[] }} deps
+ *   `registries` is `extract(docs, 'registries')`: each domain's registries by
+ *   type, every file of one combined. `metrics` is `extract(docs, 'metrics')`,
+ *   and `apiSpecs` gives listMetrics' x-sortable.
  * @returns {Record<string, Function>}
  */
-export function contractOverrides({ store, instance, registries = {} }) {
+export function contractOverrides({ store, instance, registries = {}, metrics = [], apiSpecs = [] }) {
+  const listMetrics = apiSpecs.flatMap((spec) => spec.endpoints ?? []).find((endpoint) => endpoint.operationId === 'listMetrics');
   return {
     // Registries are read from the contracts themselves, never stored: a
     // registry is part of what the contracts declare, so a reset has nothing
-    // to restore and a new registry type needs no handler.
+    // to restore and a new registry needs no handler.
     ...registryHandlers(registries),
+
+    // Metrics are computed from their definitions and the records the store
+    // holds when they're requested.
+    ...metricsHandlers(metrics, { store, sortable: listMetrics?.sortable }),
 
     // A stream, not a collection read.
     streamEvents: createSseHandler({ store, instance }),
@@ -239,22 +247,26 @@ export function contractOverrides({ store, instance, registries = {} }) {
 }
 
 /**
- * Handlers for the framework's registry endpoints, by operationId.
+ * Handlers for the framework's registry endpoints, by operationId. A registry
+ * is found by the domain that owns it and its type.
  *
- * @param {Record<string, Record<string, object>>} registries
+ * @param {Record<string, Record<string, Record<string, object>>>} registries
  * @returns {Record<string, Function>}
  */
 function registryHandlers(registries) {
   const notFound = (message) => Response.json({ code: 'NOT_FOUND', message }, { status: 404 });
 
-  // The list conventions every collection follows: `q`, `sort` on the one
-  // field, `limit` and `offset`.
-  const page = (request, items, field, matches) => {
+  // The list conventions every collection follows: `q`, `sort` on a field the
+  // operation's x-sortable names (the default first), then its tie-breaker,
+  // `limit` and `offset`.
+  const page = (request, items, { fields, tieBreaker }, matches) => {
     const query = new URL(request.url).searchParams;
     const q = query.get('q')?.toLowerCase();
     const found = q ? items.filter((item) => matches(item, q)) : items;
-    const descending = query.get('sort') === `-${field}`;
-    found.sort((a, b) => (descending ? -1 : 1) * a[field].localeCompare(b[field]));
+    const sort = query.get('sort') ?? fields[0];
+    const field = fields.includes(sort.replace(/^-/, '')) ? sort.replace(/^-/, '') : fields[0];
+    const descending = sort.startsWith('-');
+    found.sort((a, b) => (descending ? -1 : 1) * (a[field].localeCompare(b[field]) || a[tieBreaker].localeCompare(b[tieBreaker])));
     const limit = Math.max(1, Math.min(parseInt(query.get('limit'), 10) || 25, 100));
     const offset = Math.max(0, parseInt(query.get('offset'), 10) || 0);
     return Response.json({ items: found.slice(offset, offset + limit), total: found.length, limit, offset, hasNext: offset + limit < found.length });
@@ -262,19 +274,23 @@ function registryHandlers(registries) {
 
   return {
     listRegistryTypes: (request) => page(request,
-      Object.keys(registries).map((type) => ({ type, total: Object.keys(registries[type]).length })),
-      'type', (item, q) => item.type.toLowerCase().includes(q)),
+      Object.entries(registries).flatMap(([domain, types]) => Object.entries(types)
+        .map(([type, entries]) => ({ domain, type, total: Object.keys(entries).length }))),
+      { fields: ['domain', 'type'], tieBreaker: 'type' },
+      (item, q) => item.domain.toLowerCase().includes(q) || item.type.toLowerCase().includes(q)),
 
     listRegistryEntries: (request, { params }) => {
-      if (!registries[params.type]) return notFound(`No registry of type "${params.type}"`);
+      const entries = registries[params.domain]?.[params.type];
+      if (!entries) return notFound(`No registry "${params.type}" in domain "${params.domain}"`);
       return page(request,
-        Object.entries(registries[params.type]).map(([id, entry]) => ({ id, ...entry })),
-        'id', (item, q) => item.id.toLowerCase().includes(q) || String(item.description ?? '').toLowerCase().includes(q));
+        Object.entries(entries).map(([id, entry]) => ({ id, ...entry })),
+        { fields: ['id'], tieBreaker: 'id' },
+        (item, q) => item.id.toLowerCase().includes(q) || String(item.description ?? '').toLowerCase().includes(q));
     },
 
     getRegistryEntry: (request, { params }) => {
-      const entry = registries[params.type]?.[params.entryId];
-      if (!entry) return notFound(`No entry "${params.entryId}" in registry "${params.type}"`);
+      const entry = registries[params.domain]?.[params.type]?.[params.entryId];
+      if (!entry) return notFound(`No entry "${params.entryId}" in ${params.domain}'s registry "${params.type}"`);
       return Response.json({ id: params.entryId, ...entry });
     },
   };

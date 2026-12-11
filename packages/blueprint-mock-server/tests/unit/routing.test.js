@@ -11,32 +11,29 @@ import { createSchemaRegistry } from '../../src/validator.js';
  * one in eligibility, and the receive operations their machines have.
  */
 const OPERATIONS = [
-  { api: 'intake', id: 'listApplications', kind: 'openapi', method: 'GET', path: '/intake/applications' },
-  { api: 'intake', id: 'createApplication', kind: 'openapi', method: 'POST', path: '/intake/applications' },
-  { api: 'intake', id: 'getApplication', kind: 'openapi', method: 'GET', path: '/intake/applications/{applicationId}' },
-  { api: 'intake', id: 'submitApplication', kind: 'openapi', method: 'POST', path: '/intake/applications/{applicationId}/submit' },
-  { api: 'intake', id: 'sendIntakeApplicationSubmitted', kind: 'asyncapi', action: 'send', event: 'intake.application.submitted' },
-  { api: 'intake-rules', id: 'evaluateFlags', kind: 'openapi', method: 'POST', path: '/intake/rules/flags' },
-  { api: 'eligibility', id: 'listDeterminations', kind: 'openapi', method: 'GET', path: '/eligibility/determinations' },
-  { api: 'eligibility', id: 'receiveIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
-  { api: 'workflow', id: 'listTasks', kind: 'openapi', method: 'GET', path: '/workflow/tasks' },
-  { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
+  { domain: 'intake', file: 'intake-openapi.yaml', id: 'listApplications', kind: 'openapi', method: 'GET', path: '/intake/applications' },
+  { domain: 'intake', file: 'intake-openapi.yaml', id: 'createApplication', kind: 'openapi', method: 'POST', path: '/intake/applications' },
+  { domain: 'intake', file: 'intake-openapi.yaml', id: 'getApplication', kind: 'openapi', method: 'GET', path: '/intake/applications/{applicationId}' },
+  { domain: 'intake', file: 'intake-openapi.yaml', id: 'submitApplication', kind: 'openapi', method: 'POST', path: '/intake/applications/{applicationId}/submit' },
+  { domain: 'intake', file: 'intake-openapi.yaml', id: 'sendIntakeApplicationSubmitted', kind: 'asyncapi', action: 'send', event: 'intake.application.submitted' },
+  { domain: 'intake', file: 'intake-rules-openapi.yaml', id: 'evaluateFlags', kind: 'openapi', method: 'POST', path: '/intake/rules/flags' },
+  { domain: 'eligibility', file: 'eligibility-openapi.yaml', id: 'listDeterminations', kind: 'openapi', method: 'GET', path: '/eligibility/determinations' },
+  { domain: 'eligibility', file: 'eligibility-openapi.yaml', id: 'eligibilityReceivesIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
+  { domain: 'workflow', file: 'workflow-openapi.yaml', id: 'listTasks', kind: 'openapi', method: 'GET', path: '/workflow/tasks' },
+  { domain: 'workflow', file: 'workflow-openapi.yaml', id: 'workflowReceivesIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
 ];
-const DOMAINS = { intake: 'intake', 'intake-rules': 'intake', eligibility: 'eligibility', workflow: 'workflow' };
 
-/** As extract(docs, 'operations') answers: a bare id one API has, or $apis.<api>.<id>. */
+/** As extract(docs, 'operations') answers: the operation an id names, unique in the set. */
 const operations = {
   all: OPERATIONS,
-  find(ref) {
-    const [, api, id] = /^\$apis\.([^.]+)\.(.+)$/.exec(ref) ?? [null, null, ref];
-    const candidates = OPERATIONS.filter((o) => o.id === id && (!api || o.api === api));
+  find(id) {
+    const candidates = OPERATIONS.filter((o) => o.id === id);
     return { operation: candidates.length === 1 ? candidates[0] : undefined, candidates };
   },
 };
-const domainOfApi = new Map(Object.entries(DOMAINS));
 // What routing reads from the mock it routes: its stubs and its validator.
 const instance = { stubs: createStubs(), schemas: createSchemaRegistry() };
-const context = { operations, domainOfApi, responseSchema: () => null, instance };
+const context = { operations, responseSchema: () => null, instance };
 
 /**
  * The route table as `assembleServer` leaves it, reduced to what this reads:
@@ -45,11 +42,11 @@ const context = { operations, domainOfApi, responseSchema: () => null, instance 
 function table() {
   return new Map(OPERATIONS.filter((o) => o.kind === 'openapi').map((o) => [
     `${o.method} ${o.path}`,
-    { operationId: o.id, description: null, domain: DOMAINS[o.api], api: o.api, mock: false, handler: () => new Response() },
+    { operationId: o.id, description: null, domain: o.domain, mock: false, handler: () => new Response() },
   ]));
 }
 
-const plan = (routing, routes = table()) => planRouting(routing, { routes, operations, domainOfApi });
+const plan = (routing, routes = table()) => planRouting(routing, { routes, operations });
 const routedKeys = (routing) => [...plan(routing).byRoute.keys()].sort();
 
 /** Capture what the handler asked `fetch` for, without a network. */
@@ -305,43 +302,61 @@ test('planRouting — needs one of to and handler, and not both', () => {
   assert.throws(() => plan([{ operation: 'createApplication', handler: 42 }]), /handler/);
 });
 
-test('planRouting — needs exactly one of domain, api and operation', () => {
-  assert.throws(() => plan([{ to: 'https://x.test' }]), /needs exactly one of "domain", "api" or "operation"/);
-  assert.throws(() => plan([{ domain: 'intake', api: 'intake', to: 'https://x.test' }]), /needs exactly one of "domain", "api" or "operation"/);
+test('planRouting — needs exactly one of domain and operation, and an API its domain', () => {
+  assert.throws(() => plan([{ to: 'https://x.test' }]), /needs exactly one of "domain" or "operation"/);
+  assert.throws(() => plan([{ domain: 'intake', operation: 'createApplication', to: 'https://x.test' }]), /needs exactly one of "domain" or "operation"/);
+  assert.throws(() => plan([{ api: 'rules', to: 'https://x.test' }]), /names an API without its domain/);
+  assert.throws(() => plan([{ domain: 'intake', api: 'intake', to: 'https://x.test' }]), /intake declares no API "intake"\. APIs declared within it: none/);
+});
+
+test('planRouting — an API declared within a domain is routed apart from the domain\'s own', () => {
+  // The rules operation's document declares an API of its own in intake.
+  const declared = OPERATIONS.map((o) => (o.id === 'evaluateFlags' ? { ...o, api: 'rules' } : o));
+  const ops = { all: declared, find: (id) => ({ operation: declared.find((o) => o.id === id), candidates: declared.filter((o) => o.id === id) }) };
+  const routes = new Map([...table()].map(([key, route]) => [key, { ...route, api: route.operationId === 'evaluateFlags' ? 'rules' : null }]));
+  const { byRoute } = planRouting([{ domain: 'intake', api: 'rules', to: 'https://rules.test' }], { routes, operations: ops });
+  assert.deepEqual([...byRoute.keys()], ['POST /intake/rules/flags']);
+  const kept = planRouting([{ domain: 'intake', except: [{ domain: 'intake', api: 'rules' }], to: 'https://x.test' }], { routes, operations: ops }).byRoute;
+  assert.equal(kept.has('POST /intake/rules/flags'), false);
+  assert.equal(kept.has('POST /intake/applications'), true);
 });
 
 test('planRouting — refuses an unknown key rather than ignoring it', () => {
   // `includeHeader` ignored would mean the header it names is quietly dropped.
-  assert.throws(() => plan([{ api: 'intake', to: 'https://x.test', includeHeader: ['Authorization'] }]), /unknown key "includeHeader"/);
+  assert.throws(() => plan([{ domain: 'intake', to: 'https://x.test', includeHeader: ['Authorization'] }]), /unknown key "includeHeader"/);
   // Forwarding's `endpoint` is gone; naming one says so rather than routing nothing.
   assert.throws(() => plan([{ endpoint: 'POST /intake/applications', to: 'https://x.test' }]), /unknown key "endpoint"/);
 });
 
 test('planRouting — refuses a timeout that is not a whole number', () => {
-  assert.throws(() => plan([{ api: 'intake', to: 'https://x.test', timeoutMs: '5000' }]), /"timeoutMs" must be integer/);
+  assert.throws(() => plan([{ domain: 'intake', to: 'https://x.test', timeoutMs: '5000' }]), /"timeoutMs" must be integer/);
 });
 
 test('planRouting — refuses the same domain, API or operation twice', () => {
-  for (const name of [{ domain: 'intake' }, { api: 'intake' }, { operation: 'createApplication' }]) {
+  for (const name of [{ domain: 'intake' }, { operation: 'createApplication' }, { operation: ['createApplication', 'getApplication'] }]) {
     assert.throws(() => plan([{ ...name, to: 'https://a.test' }, { ...name, to: 'https://b.test' }]), /configured more than once/);
   }
 });
 
 test('planRouting — refuses something that is not a list', () => {
-  assert.throws(() => plan({ api: 'intake' }), /routing must be array/);
+  assert.throws(() => plan({ domain: 'intake' }), /routing must be array/);
 });
 
 test('planRouting — refuses a name the contracts don\'t declare, naming the ones they do', () => {
   assert.throws(() => plan([{ domain: 'intak', to: 'https://x.test' }]), /domain "intak" declares no APIs\. Domains the contracts declare: eligibility, intake, workflow/);
-  assert.throws(() => plan([{ api: 'intak', to: 'https://x.test' }]), /API "intak" is no API the contracts declare\. APIs: eligibility, intake, intake-rules, workflow/);
+  assert.throws(() => plan([{ operation: ['createApplication', 'createAplication'], to: 'https://x.test' }]), /"createAplication" names no operation the contracts declare/);
   assert.throws(() => plan([{ operation: 'createAplication', to: 'https://x.test' }]), /names no operation the contracts declare/);
 });
 
-test('planRouting — refuses a bare id more than one API declares, naming the qualified forms', () => {
-  assert.throws(
-    () => plan([{ operation: 'receiveIntakeApplicationSubmitted', to: 'https://x.test' }]),
-    /write \$apis\.eligibility\.receiveIntakeApplicationSubmitted or \$apis\.workflow\.receiveIntakeApplicationSubmitted/,
-  );
+test('planRouting — refuses an id two documents declare, naming both', () => {
+  // Which validation reports (duplicate-operation-id).
+  const twice = [
+    { domain: 'intake', id: 'search', kind: 'openapi', method: 'GET', path: '/intake/search', file: 'domains/intake/intake-openapi.yaml' },
+    { domain: 'workflow', id: 'search', kind: 'openapi', method: 'GET', path: '/workflow/search', file: 'domains/workflow/workflow-openapi.yaml' },
+  ];
+  const shared = { all: [...OPERATIONS, ...twice], find: (id) => ({ candidates: twice.filter((o) => o.id === id) }) };
+  assert.throws(() => planRouting([{ operation: 'search', to: 'https://x.test' }], { routes: table(), operations: shared }),
+    /"search" names more than one operation \(domains\/intake\/intake-openapi\.yaml, domains\/workflow\/workflow-openapi\.yaml\)/);
 });
 
 test('planRouting — refuses a send operation, which is the API\'s own to send', () => {
@@ -349,9 +364,8 @@ test('planRouting — refuses a send operation, which is the API\'s own to send'
 });
 
 test('planRouting — refuses an except outside its entry, or on an operation', () => {
-  assert.throws(() => plan([{ domain: 'intake', except: [{ api: 'workflow' }], to: 'https://x.test' }]), /excepts API "workflow", which isn't inside it/);
-  assert.throws(() => plan([{ api: 'intake', except: [{ operation: 'listTasks' }], to: 'https://x.test' }]), /excepts "listTasks", which isn't inside it/);
-  assert.throws(() => plan([{ api: 'intake', except: [{ api: 'intake-rules' }], to: 'https://x.test' }]), /excepts API "intake-rules", which isn't inside it/);
+  assert.throws(() => plan([{ domain: 'intake', except: [{ domain: 'workflow' }], to: 'https://x.test' }]), /excepts domain "workflow", which isn't inside it/);
+  assert.throws(() => plan([{ domain: 'intake', except: [{ operation: 'listTasks' }], to: 'https://x.test' }]), /excepts "listTasks", which isn't inside it/);
   assert.throws(() => plan([{ operation: 'createApplication', except: [{ operation: 'listApplications' }], to: 'https://x.test' }]), /takes no except/);
 });
 
@@ -385,33 +399,34 @@ test('planRouting — a domain covers every route of every API in it, and no oth
   ]);
 });
 
-test('planRouting — an API covers its own routes only', () => {
-  assert.deepEqual(routedKeys([{ api: 'intake-rules', to: 'https://x.test' }]), ['POST /intake/rules/flags']);
+test('planRouting — operations cover their own routes only', () => {
+  assert.deepEqual(routedKeys([{ operation: ['evaluateFlags'], to: 'https://x.test' }]), ['POST /intake/rules/flags']);
 });
 
-test('planRouting — except keeps an API or an operation in the mock', () => {
-  assert.deepEqual(routedKeys([{ domain: 'intake', except: [{ api: 'intake-rules' }, { operation: 'submitApplication' }], to: 'https://x.test' }]), [
+test('planRouting — except keeps a domain, on *, or an operation in the mock', () => {
+  assert.deepEqual(routedKeys([{ domain: 'intake', except: [{ operation: 'evaluateFlags' }, { operation: 'submitApplication' }], to: 'https://x.test' }]), [
     'GET /intake/applications', 'GET /intake/applications/{applicationId}', 'POST /intake/applications',
   ]);
+  assert.deepEqual(routedKeys([{ domain: '*', except: [{ domain: 'intake' }, { domain: 'workflow' }], to: 'https://x.test' }]), ['GET /eligibility/determinations']);
 });
 
 test('planRouting — the narrowest entry answers, whichever is listed first', () => {
   const { byRoute } = plan([
     { operation: 'getApplication', to: 'http://localhost:4000' },
-    { domain: 'intake', except: [{ api: 'intake-rules' }], to: 'https://intake.example.gov' },
-    { api: 'intake-rules', to: 'https://rules.example.gov' },
+    { domain: 'intake', except: [{ operation: 'evaluateFlags' }], to: 'https://intake.example.gov' },
+    { operation: 'evaluateFlags', to: 'https://rules.example.gov' },
   ]);
   assert.equal(byRoute.get('GET /intake/applications/{applicationId}').to, 'http://localhost:4000');
   assert.equal(byRoute.get('GET /intake/applications').to, 'https://intake.example.gov');
   assert.equal(byRoute.get('POST /intake/rules/flags').to, 'https://rules.example.gov');
 });
 
-test('planRouting — a domain or API covers the events its machines receive', () => {
-  const receives = (routing) => plan(routing).receives.map((r) => `${r.api}#${r.id}`);
-  assert.deepEqual(receives([{ domain: 'workflow', to: 'https://x.test' }]), ['workflow#receiveIntakeApplicationSubmitted']);
-  assert.deepEqual(receives([{ api: 'eligibility', to: 'https://x.test' }]), ['eligibility#receiveIntakeApplicationSubmitted']);
-  assert.deepEqual(receives([{ operation: '$apis.workflow.receiveIntakeApplicationSubmitted', to: 'https://x.test' }]), ['workflow#receiveIntakeApplicationSubmitted']);
-  assert.deepEqual(receives([{ domain: 'workflow', except: [{ operation: '$apis.workflow.receiveIntakeApplicationSubmitted' }], to: 'https://x.test' }]), []);
+test('planRouting — a domain or operation covers the events its machines receive', () => {
+  const receives = (routing) => plan(routing).receives.map((r) => `${r.domain}#${r.id}`);
+  assert.deepEqual(receives([{ domain: 'workflow', to: 'https://x.test' }]), ['workflow#workflowReceivesIntakeApplicationSubmitted']);
+  assert.deepEqual(receives([{ domain: 'eligibility', to: 'https://x.test' }]), ['eligibility#eligibilityReceivesIntakeApplicationSubmitted']);
+  assert.deepEqual(receives([{ operation: 'workflowReceivesIntakeApplicationSubmitted', to: 'https://x.test' }]), ['workflow#workflowReceivesIntakeApplicationSubmitted']);
+  assert.deepEqual(receives([{ domain: 'workflow', except: [{ operation: 'workflowReceivesIntakeApplicationSubmitted' }], to: 'https://x.test' }]), []);
   // Routing intake, which sends it, leaves the receivers alone.
   assert.deepEqual(receives([{ domain: 'intake', to: 'https://x.test' }]), []);
 });
@@ -477,7 +492,7 @@ const EVENT = {
 };
 
 test('deliverEvent — POSTs the event to the URL as written, in CloudEvents structured mode', async () => {
-  await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { to: 'https://workflow.example.gov/inbox' } });
+  await deliverEvent(EVENT, { domain: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { to: 'https://workflow.example.gov/inbox' } });
 
   const [request] = seen;
   assert.equal(request.url, 'https://workflow.example.gov/inbox');
@@ -488,7 +503,7 @@ test('deliverEvent — POSTs the event to the URL as written, in CloudEvents str
 
 test('deliverEvent — hands a handler the same request', async () => {
   let got;
-  await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { handler: async (request) => { got = request; return new Response(null, { status: 202 }); } } });
+  await deliverEvent(EVENT, { domain: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { handler: async (request) => { got = request; return new Response(null, { status: 202 }); } } });
 
   assert.equal(got.method, 'POST');
   assert.equal(got.headers.get('content-type'), 'application/cloudevents+json');
@@ -500,8 +515,8 @@ test('deliverEvent — logs and drops a delivery that fails', async () => {
   const warn = console.warn; const logged = [];
   console.warn = (...args) => logged.push(args.join(' '));
   try {
-    await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { handler: async () => { throw new Error('down'); } } });
-    await deliverEvent(EVENT, { api: 'workflow', id: 'receiveIntakeApplicationSubmitted', entry: { handler: async () => new Response(null, { status: 500 }) } });
+    await deliverEvent(EVENT, { domain: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { handler: async () => { throw new Error('down'); } } });
+    await deliverEvent(EVENT, { domain: 'workflow', id: 'workflowReceivesIntakeApplicationSubmitted', entry: { handler: async () => new Response(null, { status: 500 }) } });
   } finally { console.warn = warn; }
 
   assert.match(logged[0], /failed: down; it was not retried/);

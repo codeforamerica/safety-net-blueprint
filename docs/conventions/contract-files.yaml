@@ -44,22 +44,55 @@ contract_files:
       order. Validation refuses the pair (duplicate-route), and the build refuses
       a hand-written operation that a generated one would replace.
 
+  one_resource_per_name:
+    rule: Give each resource a name no other resource in its context has, across every file and package that declares the context. A resource's name is the schema its item endpoint returns (Application for /applications/{applicationId}).
+    rationale: >
+      A context can span files and packages, but a state machine finds the
+      resource it governs by its context and name, and the build names the
+      resource's events for them (intake.application.created). Two resources
+      of one name in a context would leave which one a machine governs, and
+      whose events are whose, to load order. Validation refuses the pair
+      (duplicate-resource), naming both files; rename one, or move it to a
+      context of its own. The same name in two contexts is no conflict.
+
+  one_source_per_event:
+    rule: Declare each event type once. Don't write a channel for an event the contracts generate — a resource's created, updated and deleted, or what a state machine declares in emits; write an AsyncAPI document by hand only for an event nothing backs yet, and refer to a channel another document declares with $ref.
+    rationale: >
+      Two descriptions of one event can drift from what is sent. Validation
+      refuses a hand-written channel for a generated event (channel-generated),
+      so a hand-written one has to go once a resource or state machine backs
+      it, and refuses one event type declared by two hand-written documents,
+      in two files or two packages (duplicate-channel), naming both.
+
+  address_from_environment:
+    rule: Don't write servers in a contract or an overlay. The build gives every API in a context one server, ${CONTEXT_URL} (${INTAKE_URL} for intake), and an adapter one named for its API (${ELIGIBILITY_ADAPTER_URL}); give the value in each environment's env file, as http://localhost:1080/intake for the mock server on your machine, /intake for the mock in the explorer's page, or wherever the environment deploys it.
+    rationale: >
+      Where an API runs differs by environment, so it's a release's value, not
+      the contract's, as the Twelve-Factor App keeps config out of the build.
+      Naming the variable for the context, as Kubernetes names a service's
+      variables after the service, means nobody invents names and every
+      environment's file is predictable. A context's APIs share one address,
+      so two of them can't declare the same route (one_source_per_route).
+      The build replaces servers a contract declares, and warns.
+
   change_by_overlay:
-    rule: Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file.
+    rule: Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file. Name the context the overlay changes with x-domain, or one file no context owns, such as the framework's shared schemas, with extends; never put file or files on an action. Make settings for the whole set in its blueprint.yaml, not in an overlay.
     rationale: >
       A state's changes stay separate from what it builds on, so the framework
       can be upgraded underneath them and every change is reviewable as a
       change.
 
-  combine_by_type:
-    rule: Registry files of one type combine into one list, and an entry id may appear in only one of them.
+  combine_by_domain_and_type:
+    rule: Declare in a registry file the domain whose list it is. Files of one domain's type combine into one list, and an entry id may appear in only one of them. In an annotations file, cite another domain's registry by listing its type under that domain in registryDomains, as platform with [policies].
     rationale: >
-      Each domain, or a state, can add entries to a shared registry with a file
-      of its own. A duplicate id fails at boot, where it would otherwise be
-      first one wins.
+      A registry is a domain's list: the domain that owns it publishes it, and
+      anyone can read it, so two domains can each have one of a type. A state
+      fills a list a package left open with a file of its own that declares
+      the package's domain. A duplicate id is a validation error
+      (duplicate-registry-entry), where it would otherwise be first one wins.
 
   framework_files:
-    rule: The framework's base contracts are copied into every set under base/. Platform's files always are; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's configuration lists that capability in x-capabilities.
+    rule: Name a framework file by its URL, https://blueprint.codeforamerica.org/base/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set. Its shared schemas and components and the platform domain always come; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's blueprint.yaml lists that capability in capabilities.
     rationale: >
       Every set gets the platform's infrastructure without writing it, and opts
       into a capability rather than carrying contracts it does not use. The
@@ -91,3 +124,66 @@ contract_files:
     rationale: >
       What the contracts imply is documented the same way as what they declare,
       from one source, so the two cannot drift.
+
+  design_docs:
+    rule: Write a context's design docs beside its contracts, in the package's sources, one Markdown file for each kind, named for the context and the kind as contract files are named for the context and their type (src/domains/intake/intake-architecture.md). Link to each from the package's README. When a context spans packages, put its docs in one of them and link to them from the others' READMEs.
+    rationale: >
+      The reasons for a design stay with the contracts they explain, and ship
+      with the package. A doc at the package root couldn't do that while one
+      package can hold several contexts and one context can span packages.
+      Which kinds a context carries, an architecture doc and whichever other
+      Domain-Driven Design artifacts earn their place, is the skill's to
+      settle; the naming holds for each. The build, validation and the mock
+      skip Markdown, so the docs change nothing they do. The README is where
+      a reader of the package looks first, so it lists them.
+      Keeping docs beside what they describe follows Backstage's TechDocs
+      (https://backstage.io/docs/features/techdocs/how-to-guides), which puts
+      a docs/ folder beside each component's catalog-info.yaml, and Go's
+      doc.go beside a package's code (https://go.dev/blog/godoc). Both name
+      their files without the component's name because their folder is the
+      component. Here folders are for organizing only, so the file carries
+      the context's name, as contract files do; that naming is ours.
+
+contract_packages:
+
+  declare_a_package:
+    rule: Make contracts others use an npm package with a blueprint.yaml at its root, beside its package.json, giving sources (the folders that hold its contracts) and url (the URL prefix its files are known by, under a domain you control, ending in /). List the blueprint.yaml and each source folder in package.json's files. Make no settings in a package's blueprint.yaml. Put the overlays the package's contracts need, such as roles they add to the framework's RoleType, in its sources; the build applies them wherever the package is used, before the set's own overlays.
+    rationale: >
+      npm already versions, publishes and installs packages, and its lock file
+      pins what a set uses, so a package needs only to say which of its files
+      are contracts and what they're called. package.json's fields are npm's;
+      blueprint.yaml is ours, with sources following Smithy's build file
+      (https://smithy.io/2.0/guides/smithy-build-json.html). Settings are the
+      choices of the set that uses the package, for its whole system, so the
+      build refuses a package that makes them.
+
+  use_a_package:
+    rule: Use a package by listing it in the set's package.json dependencies, giving the set a blueprint.yaml, and building from that blueprint.yaml. Change what a package declares with an overlay (change_by_overlay), never by editing the installed files.
+    rationale: >
+      A set given as a folder uses no packages. Building from the blueprint.yaml
+      is what brings the set's packages and settings in; see
+      docs/architecture/build-and-release.md.
+
+  refer_by_url:
+    rule: Refer to a file in another package by its URL, the package's url followed by the file's path within its source folder (https://example.org/documents/schemas/document.yaml#/DocumentId), never by where npm installs it. A file that declares its own $id uses that URL. Give a package a prefix no other package uses, and not one inside another's.
+    rationale: >
+      The URL is a name, as JSON Schema's $id is: nothing is fetched from it,
+      so a $ref works wherever the package is installed and whichever version
+      is pinned. framework_files applies the same rule to the framework.
+
+  depend_as_peers:
+    rule: List the contract packages a package uses in its peerDependencies, not its dependencies.
+    rationale: >
+      The set then installs one copy that every package shares, as TypeSpec
+      requires of its libraries (https://typespec.io/docs/extending-typespec/basics/).
+      Two copies of one package would give two files the same URL, so the build
+      refuses them.
+
+  share_schemas:
+    rule: Before sharing a schema between contexts in separate packages, check whether it belongs to one of them; when a word means different things in two contexts, give each its own schema. When both truly use one schema, either put it in a small third package both list in peerDependencies (a shared kernel), or have the context that owns it publish it and the other list that context's package in peerDependencies (customer and supplier).
+    rationale: >
+      Both are Domain-Driven Design's context-mapping patterns. A shared kernel
+      ties every change to it to both teams, so keep it small; many "common"
+      schemas are one context's, which the others refer to by id. Sharing a
+      schema between models that mean different things ties together what
+      should change separately. See docs/guides/contract-packages.md.

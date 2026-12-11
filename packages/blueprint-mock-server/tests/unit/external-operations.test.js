@@ -14,7 +14,7 @@ const body = { requestBody: { content: { 'application/json': { schema: { type: '
 const external = { 'x-relationship': { type: 'external' } };
 
 const contracts = {
-  artifactVersion: 1,
+  artifactVersion: 2, manifest: { packages: [] },
   docs: [{
     path: '/x/domains/decision-support/decision-support-openapi.yaml',
     relativePath: 'domains/decision-support/decision-support-openapi.yaml',
@@ -82,7 +82,7 @@ test('an operation beside it that isn\'t external is answered as usual', async (
 test('every operation of an adapter, marked at its document\'s root, is external', async () => {
   const doc = contracts.docs[0];
   const content = { ...doc.content, 'x-relationship': { type: 'external' } };
-  const adapter = { artifactVersion: 1, docs: [{ ...doc, relativePath: 'domains/decision-support/decision-support-adapter-openapi.yaml', content }] };
+  const adapter = { artifactVersion: 2, manifest: { packages: [] }, docs: [{ ...doc, relativePath: 'domains/decision-support/decision-support-adapter-openapi.yaml', content }] };
   const log = console.log; console.log = () => {};
   let own;
   try { own = await createMockServer({ contracts: adapter, store: createMemoryStore(), seed: false }); } finally { console.log = log; }

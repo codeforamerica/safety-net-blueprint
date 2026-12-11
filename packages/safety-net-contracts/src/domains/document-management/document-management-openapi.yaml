@@ -30,12 +30,6 @@ info:
     name: API Support
     email: support@example.com
 
-servers:
-  - url: https://api.example.com/document-management
-    description: Production server
-  - url: http://localhost:1080/document-management
-    description: Local development server
-
 tags:
   - name: Documents
     description: Document records and file upload.
@@ -923,6 +917,9 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
+              mapping:
+                application: { resource: Application, domain: intake }
+                case: { resource: Case, domain: case-management }
         linkedBy:
           type: string
           description: Identity of who created the link. Required for HIPAA chain-of-custody (45 CFR § 164.312).
@@ -962,6 +959,9 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
+              mapping:
+                application: { resource: Application, domain: intake }
+                case: { resource: Case, domain: case-management }
 
     DocumentLinkList:
       type: object

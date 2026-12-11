@@ -1,6 +1,10 @@
 $schema: annotations-schema.yaml
 version: "1.0"
 domain: eligibility
+registryDomains:
+  platform:
+    - policies
+    - patterns
 schema:
   determination:
     patterns:

@@ -1,5 +1,5 @@
 /**
- * Domains, APIs and operations that something other than the mock answers
+ * Domains and operations that something other than the mock answers
  * (#283, #520): a real service at a URL, or a function a page passes in.
  *
  * A handler and `fetch` have the same signature, so making an endpoint real
@@ -183,8 +183,9 @@ function entryName(entry, index) {
   if (typeof entry?.domain === 'string') return `Routed domain "${entry.domain}"`;
   const matching = entry?.match && typeof entry.match === 'object'
     ? ` matching ${Object.entries(entry.match).map(([path, value]) => `${path}=${value}`).join(', ')}` : '';
-  if (typeof entry?.api === 'string') return `Routed API "${entry.api}"${matching}`;
+  if (typeof entry?.api === 'string') return `Routed API "${entry.api}"${typeof entry.domain === 'string' ? ` of ${entry.domain}` : ''}${matching}`;
   if (typeof entry?.operation === 'string') return `Routed operation "${entry.operation}"${matching}`;
+  if (Array.isArray(entry?.operation)) return `Routed operations "${entry.operation.join(', ')}"${matching}`;
   return `Routing entry #${index + 1}`;
 }
 
@@ -218,7 +219,7 @@ export const refusedInPage = (error) => (typeof document !== 'undefined' && erro
 /** The domain an entry names to route every domain, as a proxy's catch-all is written. */
 const EVERY_DOMAIN = '*';
 
-/** How narrow an entry is: an operation over an API, an API over a domain, a domain over every one. */
+/** How narrow an entry is: operations over an API, an API over its domain, a domain over every one. */
 const narrowness = (entry) => (entry.operation ? 2 : entry.api ? 1 : entry.domain === EVERY_DOMAIN ? -1 : 0);
 
 /**
@@ -229,22 +230,19 @@ const narrowness = (entry) => (entry.operation ? 2 : entry.api ? 1 : entry.domai
  * repository keeps finding — a declaration nobody reads, which looks
  * configured and does nothing — so it fails at boot. So does the same name
  * twice, an `except` naming something outside its entry, a send operation,
- * which is the API's own to send, and one of the mock's own routes.
+ * which is the domain's own to send, and one of the mock's own routes.
  *
  * @param {Array} routing
  * @param {object} context
- * @param {Map<string, object>} context.routes - Tagged with each route's domain, api and operationId
- * @param {object} context.operations - From extract(docs, 'operations')
- * @param {Map<string, string>} context.domainOfApi - API name → domain
- * @returns {{ byRoute: Map<string, object>, receives: Array<{ api: string, event: string, id: string, entry: object }> }}
+ * @param {Map<string, object>} context.routes - Tagged with each route's domain, API and operationId
+ * @param {object} context.operations - From extract(docs, 'operations'), each with its domain and API
+ * @returns {{ byRoute: Map<string, object>, receives: Array<{ domain: string, api: string|null, event: string, id: string, entry: object }> }}
  */
-export function planRouting(routing, { routes, operations, domainOfApi, docs }) {
+export function planRouting(routing, { routes, operations, docs }) {
   // What routing names, checked against its schema and the contracts by core,
   // so the mock, the explorer and `blueprint validate` say the same thing.
   // Without the contract set, as in a test, what's known of it.
-  const contracts = docs ?? {
-    operations, domainOfApi, requestFields: new Map(), external: new Set(),
-  };
+  const contracts = docs ?? { operations, requestFields: new Map(), external: new Set() };
   const { errors, warnings, entries } = validateRouting({ routing }, contracts);
   if (errors.length) throw new Error(errors.join('\n'));
   for (const warning of warnings) console.warn(`  Warning: ${warning}`);
@@ -252,15 +250,16 @@ export function planRouting(routing, { routes, operations, domainOfApi, docs }) 
   /**
    * The narrowest entry that covers a thing, unless its except takes it back;
    * or, when entries of that narrowness have a match, all of them, chosen
-   * between per request (byMatch).
+   * between per request (byMatch). An operation id is unique in the set.
    */
   const covering = ({ domain, api, id }) => {
-    const covers = entries.filter(({ entry, operation }) => (operation
-      ? operation.api === api && operation.id === id
-      : entry.api ? entry.api === api : entry.domain === EVERY_DOMAIN || entry.domain === domain));
+    const covers = entries.filter(({ entry, operations: named }) => (named.length
+      ? named.some((operation) => operation.id === id)
+      : entry.api ? entry.domain === domain && entry.api === api : entry.domain === EVERY_DOMAIN || entry.domain === domain));
     const chosen = covers.sort((a, b) => narrowness(b.entry) - narrowness(a.entry))[0];
     if (!chosen) return null;
-    const excepted = chosen.except.some((e) => (e.api ? e.api === api : e.operation.api === api && e.operation.id === id));
+    const excepted = chosen.except.some((e) => (e.api ? e.domain === domain && e.api === api
+      : e.domain ? e.domain === domain : e.operation.id === id));
     if (excepted) return null;
     if (!chosen.entry.match) return chosen;
     const matching = covers.filter((c) => c.entry.match && narrowness(c.entry) === narrowness(chosen.entry));
@@ -270,28 +269,30 @@ export function planRouting(routing, { routes, operations, domainOfApi, docs }) 
   const byRoute = new Map();
   for (const [key, route] of routes) {
     if (route.mock) continue;
-    const chosen = covering({ domain: route.domain, api: route.api, id: route.operationId });
+    const chosen = covering({ domain: route.domain, api: route.api ?? null, id: route.operationId });
     if (chosen) byRoute.set(key, chosen.entry);
   }
-  // An operation entry names something the route table may not hold under
-  // that id — one of the mock's own routes, say.
-  for (const { entry, name, operation } of entries) {
-    if (operation?.kind !== 'openapi' || entry.match) continue;
-    const served = [...routes].find(([, route]) => route.api === operation.api && route.operationId === operation.id);
-    if (!served) throw new Error(`${name} matches no route the mock serves`);
-    if (served[1].mock) throw new Error(`${name} is one the mock serves itself, not one the contracts declare`);
-    if (!byRoute.has(served[0])) byRoute.set(served[0], entry);
+  // An operation entry names operations the route table may not hold under
+  // those ids — one of the mock's own routes, say.
+  for (const { entry, name, operations: named } of entries) {
+    if (entry.match) continue;
+    for (const operation of named.filter((o) => o.kind === 'openapi')) {
+      const served = [...routes].find(([, route]) => route.operationId === operation.id);
+      if (!served) throw new Error(`${name}: "${operation.id}" matches no route the mock serves`);
+      if (served[1].mock) throw new Error(`${name}: "${operation.id}" is one the mock serves itself, not one the contracts declare`);
+      if (!byRoute.has(served[0])) byRoute.set(served[0], entry);
+    }
   }
 
-  // Events: the ones a routed API receives go to whoever answers it, and the
-  // ones a routed API sends come from there (routed-events.js).
+  // Events: the ones a routed domain or operation receives go to whoever
+  // answers it, and the ones it sends come from there (routed-events.js).
   const receives = [];
   const sends = [];
   for (const operation of operations?.all ?? []) {
     if (operation.kind !== 'asyncapi' || !operation.event) continue;
-    const chosen = covering({ domain: domainOfApi.get(operation.api), api: operation.api, id: operation.id });
+    const chosen = covering({ domain: operation.domain, api: operation.api ?? null, id: operation.id });
     if (!chosen) continue;
-    const routedEvent = { api: operation.api, event: operation.event, id: operation.id, entry: chosen.entry };
+    const routedEvent = { domain: operation.domain, api: operation.api ?? null, event: operation.event, id: operation.id, entry: chosen.entry };
     if (operation.action === 'receive') receives.push(routedEvent);
     else if (operation.action === 'send') sends.push(routedEvent);
   }
@@ -512,7 +513,7 @@ function asCallerOf(request, { call, publish, ...rest } = {}) {
  */
 function handlerContext(routes, context) {
   const call = async (operationId, { params = {}, query, body, headers = {} } = {}) => {
-    const found = [...routes].find(([, route]) => route.operationId === operationId || `$apis.${route.api}.${route.operationId}` === operationId);
+    const found = [...routes].find(([, route]) => route.operationId === operationId);
     if (!found) throw new Error(`call: no operation "${operationId}"`);
     const [method, template] = found[0].split(' ');
     const path = template.replace(/\{([^}]+)\}/g, (_, name) => encodeURIComponent(params[name] ?? ''));
@@ -559,12 +560,12 @@ function handlerContext(routes, context) {
  * @param {{ api: string, id: string, entry: object }} receive - From applyRouting
  * @returns {Promise<void>}
  */
-export async function deliverEvent(event, { api, id, entry }) {
+export async function deliverEvent(event, { id, entry }) {
   const headers = new Headers({ 'content-type': 'application/cloudevents+json' });
   if (event.traceparent) headers.set('traceparent', event.traceparent);
   if (event.tracestate) headers.set('tracestate', event.tracestate);
   const request = new Request(entry.to ?? 'http://handler.invalid/', { method: 'POST', headers, body: JSON.stringify(event) });
-  const name = `$apis.${api}.${id}`;
+  const name = id;
   try {
     const response = entry.handler
       ? await entry.handler(request)

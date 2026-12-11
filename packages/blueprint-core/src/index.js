@@ -1,7 +1,7 @@
 /**
  * Blueprint core — the contract pipeline.
  *
- *   discover(dir, type?)  find contract files on disk
+ *   discover(path, type?) find contract files on disk
  *   load(file)            parse what discover found into a Doc
  *   generate(docs, type)  derive an artifact: 'graph', 'postman', 'artifact'
  *   extract(docs, type)   read out a fact the documents already state

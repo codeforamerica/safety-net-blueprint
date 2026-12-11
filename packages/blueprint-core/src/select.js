@@ -12,16 +12,17 @@
  *   blueprint schema references, until nothing new is reached. The schema's
  *   count because the set overlays what they point to: the state machine
  *   schema checks actors against the set's roles, and the metrics schema a
- *   metric's collection against the set's collections, both in the set's
- *   `base/schemas/enums.yaml`.
+ *   metric's collection against the set's collections, both in the
+ *   framework's `schemas/enums.yaml`, as the set has it.
  * - **Platform, by use.** Nothing `$ref`s platform: a part of it is needed
  *   because of what the kept documents do. Events travel through the platform
  *   events API, timers through the platform timers document, and registries
  *   are served by the platform registries API. Without the events API, a
- *   scenario can't hear an event at all. Registries are named by their type:
- *   by annotations' entries (`patterns: [read-only-field]`) and by a field's
- *   `x-enum-source: { registry: … }`, so a registry of a type a kept document
- *   names comes along too. These rules are
+ *   scenario can't hear an event at all. Registries are named by their
+ *   domain and type: by annotations' entries (`patterns: [read-only-field]`,
+ *   platform's when their `registryDomains` says so) and by a field's
+ *   `x-enum-source: { registry: … }`, in its own domain, so a registry a kept
+ *   document names comes along too. These rules are
  *   the blueprint's own.
  * - **The contract of an API a kept one calls or references.** A state
  *   machine step can call another API's operation (`call: { operationId:
@@ -38,7 +39,8 @@
  * - **External for what was left out.** A relationship names its resource
  *   by name. A plain one whose resource was left out becomes `resource:
  *   External`, keeping its `domain`; a polymorphic one names resources by type
- *   (a transcript's `subjectType: interview` names intake's Interview), and a
+ *   (a transcript's `subjectType: interview` maps to `{ resource: Interview,
+ *   domain: intake }`), and a
  *   type whose resource was left out is mapped to `External` in its
  *   `discriminator.mapping`. `External` is the reserved resource for a record
  *   outside the contracts (contract-types.js), so the part validates on its
@@ -51,24 +53,19 @@ import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { extendedDocOf } from './contract-readers.js';
 import { buildSchemaIndex } from './indexes.js';
-import { RESERVED_RESOURCES } from './contract-types.js';
-import { apiPart, apiNames } from './select-api.js';
+import { RESERVED_RESOURCES, typeResource, citedRegistryDomain, fileNameOf } from './contract-types.js';
+
 
 /**
- * Where a canonical ref to the framework's base contracts points within a set
- * the build builds, which places them under `base/` (blueprint-build). Ahead
- * of the write, refs are still canonical, and the closure has to follow them.
+ * The parts of platform a selection brings, by the framework's own file for
+ * each: platform is one domain, and these are the documents of it a chosen
+ * document can need on its own.
  */
-const BASE_URI = 'https://blueprint.codeforamerica.org/base/';
-
-/** The parts of platform, by the API name each goes by (doc.api). */
 const PLATFORM = {
-  events: 'platform-events',
-  timers: 'platform-timers',
-  registries: 'platform-registries',
+  events: 'platform-events-openapi.yaml',
+  timers: 'platform-timers-asyncapi.yaml',
+  registries: 'platform-registries-openapi.yaml',
 };
-
-const pascalOf = (value) => String(value).split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join('');
 
 /** Whether a document hears or publishes events: an events document, or a state machine that emits or listens. */
 function usesEvents(doc) {
@@ -90,17 +87,17 @@ function usesTimers(doc) {
  * nothing new is reached.
  */
 function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
+  const byUrl = new Map([...positioned.values()].filter((doc) => doc.url).map((doc) => [doc.url, doc]));
   let growing = true;
   while (growing) {
     growing = false;
     for (const relativePath of [...keep]) {
       const doc = positioned.get(relativePath);
       if (!doc) continue;
+      // Ahead of the write, a ref to another package's file is still its URL.
       const found = [...doc.refs().values()]
         .filter((ref) => ref.external && ref.file)
-        .map((ref) => (ref.file.startsWith(BASE_URI)
-          ? positioned.get(`base/${ref.file.slice(BASE_URI.length)}`)
-          : isRemoteRef(ref.file) ? null : followRef(ref.file, byRelativePath, relativePath)));
+        .map((ref) => (isRemoteRef(ref.file) ? byUrl.get(ref.file) : followRef(ref.file, byRelativePath, relativePath)));
       if (doc.type === 'state-machine') found.push(extendedDocOf(doc.content, relativePath, machineDocs));
       // A schema the set has beside the document, named by file
       // (workflow-config.yaml's $schema: workflow-config-schema.yaml).
@@ -109,7 +106,7 @@ function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
       // What the document's own blueprint schema references, in the set.
       const schema = typeof named === 'string' ? named.split('/').pop() : null;
       for (const ref of schema ? schemaRefs(schema) : []) {
-        if (ref.startsWith(BASE_URI)) found.push(positioned.get(`base/${ref.slice(BASE_URI.length).split('#')[0]}`));
+        if (isRemoteRef(ref)) found.push(byUrl.get(ref.split('#')[0]));
       }
       for (const reached of found) {
         if (reached?.relativePath && !keep.has(reached.relativePath)) {
@@ -121,30 +118,37 @@ function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
   }
 }
 
-/** The registry types a document's fields take their values from: x-enum-source.registry. */
+/** The registries a document's fields take their values from, as `domain/type`: x-enum-source.registry, in its own domain. */
 function enumRegistriesNamed(doc) {
   const types = new Set();
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
     const registry = node['x-enum-source']?.registry;
-    if (typeof registry === 'string') types.add(registry);
+    if (typeof registry === 'string') types.add(`${doc.domain}/${registry}`);
     for (const value of Object.values(node)) walk(value);
   };
   walk(doc.content);
   return types;
 }
 
-/** The registry types an annotations document names entries of: the keys whose values are lists of names. */
+/**
+ * The registries an annotations document names entries of, as `domain/type`:
+ * the keys whose values are lists of names, each in the domain its
+ * registryDomains says, or its own.
+ */
 function registryTypesNamed(doc) {
   const types = new Set();
   const walk = (node) => {
     if (!node || typeof node !== 'object' || Array.isArray(node)) return;
     for (const [key, value] of Object.entries(node)) {
-      if (Array.isArray(value) && value.every((item) => typeof item === 'string')) types.add(key);
-      else walk(value);
+      if (Array.isArray(value) && value.every((item) => typeof item === 'string')) {
+        types.add(`${citedRegistryDomain(doc.content, key, doc.domain)}/${key}`);
+      } else walk(value);
     }
   };
-  walk(doc.content);
+  // Its registryDomains are lists of types, not citations.
+  const { registryDomains: _registryDomains, ...cited } = doc.content ?? {};
+  walk(cited);
   return types;
 }
 
@@ -154,7 +158,7 @@ function operationsCalled(doc) {
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
     const id = node.call?.operationId;
-    if (typeof id === 'string') called.add(id.startsWith('$apis.') ? id.split('.').pop() : id);
+    if (typeof id === 'string') called.add(id);
     for (const value of Object.values(node)) walk(value);
   };
   walk(doc.content);
@@ -171,23 +175,31 @@ function asExternal(doc) {
       if (pathItem?.[method]) pathItem[method]['x-relationship'] = { type: 'external' };
     }
   }
-  return toDoc({ path: doc.path, relativePath: doc.relativePath, domain: doc.domain, type: doc.type, content });
+  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content });
 }
 
-/** The documents a scenario calls, by relative path; null for one that isn't in the set. */
-function sourcesOf(doc, byRelativePath) {
+/**
+ * The documents a scenario calls, by relative path; null for one that isn't in
+ * the set. A source named by a URL no document has, such as the mock's own
+ * routes, is outside the set and left out.
+ */
+function sourcesOf(doc, byRelativePath, byUrl) {
   return (doc.content?.sourceDescriptions ?? [])
-    .filter((source) => typeof source?.url === 'string' && !isRemoteRef(source.url))
-    .map((source) => followRef(source.url, byRelativePath, doc.relativePath)?.relativePath ?? null);
+    .filter((source) => typeof source?.url === 'string')
+    .flatMap((source) => {
+      if (!isRemoteRef(source.url)) return [followRef(source.url, byRelativePath, doc.relativePath)?.relativePath ?? null];
+      const named = byUrl.get(source.url);
+      return named ? [named.relativePath] : [];
+    });
 }
 
-/** The resources the OpenAPI documents among some define, by name. */
+/** The resources the OpenAPI documents among some define, as `domain/name`: a name is unique only within a domain. */
 function resourceNames(docs) {
   const names = new Set();
   for (const doc of docs) {
     if (doc.type !== 'openapi') continue;
     for (const top of doc.model?.()?.resources ?? []) {
-      for (const resource of [top, ...top.singletons]) if (resource.name) names.add(resource.name);
+      for (const resource of [top, ...top.singletons]) if (resource.name) names.add(`${doc.domain}/${resource.name}`);
     }
   }
   return names;
@@ -220,10 +232,11 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
   if (!doc.content || typeof doc.content !== 'object') return doc;
   const content = structuredClone(doc.content);
   let changed = false;
-  // A plain relationship, named by its schema as the validator checks it.
+  // A plain relationship, named by its schema in its context as the validator checks it.
   for (const relationship of relationships(content)) {
     const { resource } = relationship;
-    if (typeof resource !== 'string' || RESERVED_RESOURCES.has(resource) || keptSchemas.has(resource) || !setSchemas.has(resource)) continue;
+    const context = relationship.domain ?? doc.domain ?? null;
+    if (typeof resource !== 'string' || RESERVED_RESOURCES.has(resource) || keptSchemas.has(context, resource) || !setSchemas.has(context, resource)) continue;
     relationship.resource = 'External';
     changed = true;
   }
@@ -234,16 +247,16 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
       const typeField = relationship.discriminator?.propertyName;
       const values = local(content, properties[typeField])?.enum;
       if (!Array.isArray(values)) continue;
-      const mapping = relationship.discriminator.mapping ?? {};
       for (const value of values.filter((v) => v !== null)) {
-        const resource = mapping[value] ?? pascalOf(value);
-        if (resource === 'External' || kept.has(resource) || !inSet.has(resource)) continue;
+        const named = typeResource(relationship, value, doc.domain ?? null);
+        const key = named && `${named.domain}/${named.resource}`;
+        if (!named || kept.has(key) || !inSet.has(key)) continue;
         relationship.discriminator.mapping = { ...relationship.discriminator.mapping, [value]: 'External' };
         changed = true;
       }
     }
   }
-  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, domain: doc.domain, type: doc.type, content }) : doc;
+  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content }) : doc;
 }
 
 /**
@@ -252,7 +265,6 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
  */
 export function choosable(docs) {
   return {
-    apis: apiNames(docs),
     domains: [...new Set(docs.map((doc) => doc.domain).filter(Boolean))].sort(),
     capabilities: [...new Set(docs.map((doc) => doc.capability).filter(Boolean))].sort(),
   };
@@ -263,40 +275,34 @@ export function choosable(docs) {
  * stand on their own.
  *
  * @param {import('../types.js').Doc[]} docs - The whole set, after overlays
- * @param {{ apis?: string[], domains?: string[], capabilities?: string[], schemaRefs?: (schema: string) => string[] }} choice -
- *   Each adds to the others. A document is chosen when it declares one of the
- *   domains or capabilities; an API brings its documents and the parts of
- *   others about its resources (select-api.js). `schemaRefs` gives the refs a blueprint schema
+ * @param {{ domains?: string[], capabilities?: string[], schemaRefs?: (schema: string) => string[] }} choice -
+ *   Each adds to the other. A document is chosen when it declares one of the
+ *   domains or capabilities. `schemaRefs` gives the refs a blueprint schema
  *   makes, by its file name (build.js reads them from core's schemas)
  * @returns {import('../types.js').Doc[]} The part, in the set's order, with
  *   left-out types mapped to External
  * @throws {Error} When a name is none the set declares, listing the ones it does
  */
-export function selectDocs(given, { apis = [], domains = [], capabilities = [], schemaRefs = () => [] } = {}) {
-  const known = choosable(given);
-  for (const [kind, names, flag] of [['API', apis, 'apis'], ['domain', domains, 'domains'], ['capability', capabilities, 'capabilities']]) {
+export function selectDocs(docs, { domains = [], capabilities = [], schemaRefs = () => [] } = {}) {
+  const known = choosable(docs);
+  for (const [kind, names, flag] of [['domain', domains, 'domains'], ['capability', capabilities, 'capabilities']]) {
     const unknown = names.filter((name) => !known[flag].includes(name));
     if (unknown.length) {
-      throw new Error(`No document declares the ${kind} ${unknown.join(', ')}. The set's ${flag === 'apis' ? 'APIs' : flag}: ${known[flag].join(', ') || 'none'}`);
+      throw new Error(`No document declares the ${kind} ${unknown.join(', ')}. The set's ${flag}: ${known[flag].join(', ') || 'none'}`);
     }
   }
 
-  // An API's documents, and the documents beside it cut to its resources
-  // (select-api.js), stand in for those documents from here on.
-  // A document a domain or capability chooses whole stays whole.
   const whole = (doc) => domains.includes(doc.domain) || capabilities.includes(doc.capability);
-  const ofApis = apis.length ? apiPart(given, apis) : [];
-  const cutTo = new Map(ofApis.map((doc) => [doc.relativePath, doc]));
-  const docs = given.map((doc) => (whole(doc) ? doc : cutTo.get(doc.relativePath) ?? doc));
 
   const positioned = new Map(docs.filter((doc) => doc.relativePath).map((doc) => [doc.relativePath, doc]));
   const byRelativePath = indexByRelativePath(docs);
+  const byUrl = new Map(docs.filter((doc) => doc.url).map((doc) => [doc.url, doc]));
   const machineDocs = docs.filter((doc) => doc.type === 'state-machine');
   const scenario = (doc) => doc.type === 'arazzo';
 
   const keep = new Set(docs
     .filter((doc) => doc.relativePath && !scenario(doc))
-    .filter((doc) => whole(doc) || cutTo.has(doc.relativePath))
+    .filter((doc) => whole(doc))
     .map((doc) => doc.relativePath));
   // The APIs chosen, which the mock answers; any other comes as its contract.
   const chosenApis = new Set([...keep].filter((path) => positioned.get(path)?.type === 'openapi'));
@@ -304,7 +310,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
 
   // Platform, by what the kept documents do.
   const kept = () => [...keep].map((path) => positioned.get(path)).filter(Boolean);
-  const platformApi = (name) => docs.find((doc) => doc.api === name);
+  const platformApi = (file) => docs.find((doc) => doc.domain === 'platform' && fileNameOf(doc.relativePath) === file);
   const needed = [];
   if (kept().some(usesEvents)) needed.push(platformApi(PLATFORM.events));
   if (kept().some(usesTimers)) needed.push(platformApi(PLATFORM.timers));
@@ -315,7 +321,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
     ...kept().filter((doc) => doc.type === 'annotations').flatMap((doc) => [...registryTypesNamed(doc)]),
     ...kept().flatMap((doc) => [...enumRegistriesNamed(doc)]),
   ]);
-  const registries = docs.filter((doc) => doc.type === 'registry' && named.has(doc.content?.type));
+  const registries = docs.filter((doc) => doc.type === 'registry' && named.has(`${doc.domain}/${doc.content?.type}`));
   needed.push(...registries);
   if (registries.length) needed.push(platformApi(PLATFORM.registries));
   for (const doc of needed) if (doc?.relativePath) keep.add(doc.relativePath);
@@ -353,7 +359,7 @@ export function selectDocs(given, { apis = [], domains = [], capabilities = [], 
 
   // Scenarios whose every document is kept, and what they reference.
   for (const doc of docs.filter(scenario)) {
-    const sources = sourcesOf(doc, byRelativePath);
+    const sources = sourcesOf(doc, byRelativePath, byUrl);
     // An API kept only as a called contract answers nothing, so a scenario calling it can't run.
     if (sources.length && sources.every((path) => path && keep.has(path) && !external.has(path))) keep.add(doc.relativePath);
   }

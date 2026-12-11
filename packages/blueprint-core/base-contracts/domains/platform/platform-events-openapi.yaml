@@ -21,12 +21,6 @@ info:
     Publishing records an event a domain producer emits. It is for systems
     recording what happened, not for requests made on a person's behalf.
 
-servers:
-  - url: https://api.example.com/platform
-    description: Production server
-  - url: http://localhost:1080/platform
-    description: Local development server
-
 tags:
   - name: Events
     description: Centralized event log across all domains.
@@ -231,9 +225,7 @@ components:
       in: query
       description: >
         Filter by CloudEvents type. Supports prefix matching with a
-        trailing wildcard (e.g., `intake.*`). When states apply an
-        x-event-type-prefix overlay, the prefix is prepended
-        to all event types (e.g., `org.example.intake.*`).
+        trailing wildcard (e.g., `intake.*`).
       schema:
         type: string
       example: intake.application.submitted

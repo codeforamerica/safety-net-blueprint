@@ -9,6 +9,7 @@
   },
   "files": [
     "paths.js",
+    "blueprint.yaml",
     "contracts/",
     "generated/",
     "explorer/"
@@ -18,6 +19,9 @@
     "type": "git",
     "url": "git+https://github.com/codeforamerica/safety-net-blueprint.git",
     "directory": "packages/blueprint-harness"
+  },
+  "dependencies": {
+    "@codeforamerica/blueprint-harness-document-management": "0.1.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"

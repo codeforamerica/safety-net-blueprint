@@ -83,7 +83,7 @@ entries:
       Read-only singleton resource assembled from fields across multiple resources, generated from a compositions contract. Produces a GET endpoint nested under the parent resource (e.g. /applications/{id}/summary). Exercises the composition generator, x-relationship injection, and singleton rendering in the explorer.
   overlay:
     description: |
-      Field or element added or modified by an adopter overlay. Overlays add state-required fields, tighten enums, and set global configuration (x-casing, x-pagination, x-search, x-relationship, x-event-type-prefix). Exercises the overlay resolver and adopter-level customization patterns.
+      Field or element added or modified by an adopter overlay. Overlays add state-required fields and tighten enums; settings that apply to the whole set, such as relationships' style, are in its blueprint.yaml. Exercises the overlay resolver and adopter-level customization patterns.
   ruleset-output-fact:
     description: |
       Output fact from a ruleset — a fact declared in the outputs list and returned by the REST endpoint. Exercises the rules engine → API endpoint link in the explorer (Rules badge).

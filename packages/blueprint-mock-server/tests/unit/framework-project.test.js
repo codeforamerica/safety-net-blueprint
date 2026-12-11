@@ -72,7 +72,7 @@ async function boot(docs) {
   const log = console.log; const warn = console.warn; console.log = () => {}; console.warn = () => {};
   const store = createMemoryStore();
   let mock;
-  try { mock = await createMockServer({ contracts: { artifactVersion: 1, docs }, store, seed: false }); } finally { console.log = log; console.warn = warn; }
+  try { mock = await createMockServer({ contracts: { artifactVersion: 2, manifest: { packages: [] }, docs }, store, seed: false }); } finally { console.log = log; console.warn = warn; }
   const send = async (method, path, body, roles = 'readwrite') => {
     const response = await mock.fetch(new Request(`http://localhost${path}`, {
       method,

@@ -163,13 +163,12 @@ floating point — `0.1 + 0.2` is `0.30000000000000004`. This only changes an
 answer on exact-equality comparisons and long accumulation chains, not on
 ordinary threshold tests.
 
-For exactness today, declare money as `type: integer` in cents. Tracked in
-[#445](https://github.com/codeforamerica/safety-net-blueprint/issues/445).
+For exactness today, declare money as `type: integer` in cents.
 
 ## Conformance
 
 This package is a reference implementation, not a mandated engine. The
-behaviour any engine must reproduce — the four states, what makes an input
+behavior any engine must reproduce — the four states, what makes an input
 missing rather than empty, how a bad input propagates — is written as data in
 [`tests/conformance/cases.json`](tests/conformance/cases.json): a graph, inputs,
 and the nodes expected for each. `tests/conformance.test.js` is one runner over

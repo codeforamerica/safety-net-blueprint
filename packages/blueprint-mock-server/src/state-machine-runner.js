@@ -8,7 +8,7 @@ import { findOperation, evaluateGuards, applyStepsInOrder, caughtEntities, resol
 import { fitToSchema } from './payload-fit.js';
 import { updateSlaInfo, earliestDeadline } from './sla-engine.js';
 import { executeProcedures, resolveContextLayers } from './handlers/procedure-runner.js';
-import { emitEventEnvelope, authContext } from './emit-event.js';
+import { emitEventEnvelope, authContext, sourceOf } from './emit-event.js';
 import { buildInlineRules } from './collection-utils.js';
 import { playsAnyOf, theSystem } from './auth-context.js';
 import { whenFree } from './record-turns.js';
@@ -217,7 +217,7 @@ async function transitionRecord({
   }
   // The schemas the steps' values go into, so a null one doesn't accept is
   // left out (step-calls.js, schemasFor).
-  const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(machine), instance };
+  const context = { ...baseContext, entities, schemas: stepCalls?.schemasFor?.(machine), instance, domain: stateMachine.domain };
 
   const checkBody = () => {
     if (!operation?.schema?.request) return null;
@@ -340,7 +340,7 @@ async function transitionRecord({
       emitEventEnvelope({
         ...(i === 0 ? { id: actionEventId } : {}),
         type: event.type,
-        source: `/${domain}`,
+        source: sourceOf(instance, domain),
         subject: event.subject ?? resource.id,
         data: event.data || null,
         time: timestamp,

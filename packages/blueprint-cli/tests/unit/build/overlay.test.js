@@ -20,7 +20,7 @@ import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 import {
   discoverOverlayFiles,
-  rewriteBaseRefs,
+  rewriteUrlRefs,
 } from '../../../scripts/build.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -93,10 +93,19 @@ test('resolve-overlay tests', async (t) => {
   });
 
   // ===========================================================================
-  // rewriteBaseRefs
+  // rewriteUrlRefs
   // ===========================================================================
 
-  await t.test('rewriteBaseRefs - rewrites canonical URI ref in root-level spec', () => {
+  // Each file's URL → where the build writes it, as build.js makes it from the
+  // documents' URLs.
+  const BASE = 'https://blueprint.codeforamerica.org/base/';
+  const files = new Map([
+    ...['components/parameters.yaml', 'components/responses.yaml', 'schemas/enums.yaml']
+      .map((path) => [BASE + path, `base/${path}`]),
+    ['https://example.org/permits/schemas/fees.yaml', 'schemas/fees.yaml'],
+  ]);
+
+  await t.test('rewriteUrlRefs - rewrites canonical URI ref in root-level spec', () => {
     const spec = {
       paths: {
         '/items': {
@@ -106,12 +115,12 @@ test('resolve-overlay tests', async (t) => {
         }
       }
     };
-    const result = rewriteBaseRefs(spec, 'items-openapi.yaml');
+    const result = rewriteUrlRefs(spec, 'items-openapi.yaml', files);
     const ref = result.paths['/items'].get.parameters[0].$ref;
     assert.strictEqual(ref, 'base/components/parameters.yaml#/LimitParam');
   });
 
-  await t.test('rewriteBaseRefs - rewrites canonical URI ref in nested spec', () => {
+  await t.test('rewriteUrlRefs - rewrites canonical URI ref in nested spec', () => {
     const spec = {
       paths: {
         '/items': {
@@ -121,39 +130,51 @@ test('resolve-overlay tests', async (t) => {
         }
       }
     };
-    const result = rewriteBaseRefs(spec, 'domains/test/test-openapi.yaml');
+    const result = rewriteUrlRefs(spec, 'domains/test/test-openapi.yaml', files);
     const ref = result.paths['/items'].get.parameters[0].$ref;
     assert.strictEqual(ref, '../../base/components/parameters.yaml#/LimitParam');
   });
 
-  await t.test('rewriteBaseRefs - preserves fragment', () => {
+  await t.test('rewriteUrlRefs - preserves fragment', () => {
     const spec = { $ref: 'https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/RoleType' };
-    const result = rewriteBaseRefs(spec, 'foo-openapi.yaml');
+    const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
     assert.strictEqual(result.$ref, 'base/schemas/enums.yaml#/$defs/RoleType');
   });
 
-  await t.test('rewriteBaseRefs - handles ref without fragment', () => {
+  await t.test('rewriteUrlRefs - handles ref without fragment', () => {
     const spec = { $ref: 'https://blueprint.codeforamerica.org/base/components/responses.yaml' };
-    const result = rewriteBaseRefs(spec, 'foo-openapi.yaml');
+    const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
     assert.strictEqual(result.$ref, 'base/components/responses.yaml');
   });
 
-  await t.test('rewriteBaseRefs - leaves non-blueprint refs unchanged', () => {
+  await t.test('rewriteUrlRefs - leaves non-blueprint refs unchanged', () => {
     const spec = {
       $ref: './components/responses.yaml#/BadRequest',
       other: { $ref: '#/components/schemas/Foo' }
     };
-    const result = rewriteBaseRefs(spec, 'foo-openapi.yaml');
+    const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
     assert.strictEqual(result.$ref, './components/responses.yaml#/BadRequest');
     assert.strictEqual(result.other.$ref, '#/components/schemas/Foo');
   });
 
-  await t.test('rewriteBaseRefs - rewrites multiple refs in one spec', () => {
+  await t.test("rewriteUrlRefs - rewrites a URL from the set's own package, not only the framework's", () => {
+    const spec = { $ref: 'https://example.org/permits/schemas/fees.yaml#/$defs/Fee' };
+    const result = rewriteUrlRefs(spec, 'domains/permits/permits-openapi.yaml', files);
+    assert.strictEqual(result.$ref, '../../schemas/fees.yaml#/$defs/Fee');
+  });
+
+  await t.test('rewriteUrlRefs - leaves a URL naming no file in the build unchanged', () => {
+    const spec = { $ref: 'https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml' };
+    const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
+    assert.strictEqual(result.$ref, 'https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml');
+  });
+
+  await t.test('rewriteUrlRefs - rewrites multiple refs in one spec', () => {
     const spec = {
       a: { $ref: 'https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam' },
       b: { $ref: 'https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Status' }
     };
-    const result = rewriteBaseRefs(spec, 'foo-openapi.yaml');
+    const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
     assert.strictEqual(result.a.$ref, 'base/components/parameters.yaml#/SortParam');
     assert.strictEqual(result.b.$ref, 'base/schemas/enums.yaml#/$defs/Status');
   });
@@ -163,7 +184,7 @@ test('resolve-overlay tests', async (t) => {
   // ===========================================================================
 
 
-  await t.test('resolve rewrites canonical blueprint URIs and copies base contracts to output', async () => {
+  await t.test("resolve rewrites canonical blueprint URIs and writes the framework's contracts to output", async () => {
     const { spawnSync } = await import('child_process');
     const { existsSync } = await import('fs');
 
@@ -202,16 +223,16 @@ test('resolve-overlay tests', async (t) => {
 
       assert.strictEqual(result.status, 0, `resolve failed:\n${result.stderr}`);
 
-      // Blueprint-core base contracts should be copied into out/base/
+      // The framework's contracts are written as a package's are
       assert.ok(
-        existsSync(join(outDir, 'base', 'components', 'parameters.yaml')),
-        'base contracts should be copied to out/base/'
+        existsSync(join(outDir, 'packages/@codeforamerica/blueprint-core/components/parameters.yaml')),
+        "the framework's contracts should be written to out/packages/@codeforamerica/blueprint-core/"
       );
 
       // The spec in out/ should have the canonical URI rewritten to a real relative path
       const outSpec = yaml.load(readFileSync(join(outDir, 'items-openapi.yaml'), 'utf8'));
       const ref = outSpec.paths['/items'].get.parameters[0].$ref;
-      assert.strictEqual(ref, 'base/components/parameters.yaml#/LimitParam');
+      assert.strictEqual(ref, 'packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam');
     } finally {
       rmSync(dir, { recursive: true });
     }

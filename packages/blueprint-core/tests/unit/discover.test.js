@@ -10,6 +10,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { discover, load } from '../../src/index.js';
+import { ownFiles } from '../helpers/own-files.js';
 
 describe('a contract file that does not parse', () => {
   let dir;
@@ -24,7 +25,7 @@ describe('a contract file that does not parse', () => {
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   test('discover throws, naming the file and where it fails', () => {
-    assert.throws(() => discover(dir), (err) => {
+    assert.throws(() => ownFiles(dir), (err) => {
       assert.match(err.message, /intake-state-machine\.yaml is not valid YAML: /);
       assert.match(err.message, /\(line \d+, column \d+\)$/);
       return true;
@@ -37,6 +38,6 @@ describe('a contract file that does not parse', () => {
 
   test('a set whose files all parse is discovered as before', () => {
     writeFileSync(broken(), 'domain: intake\nmachine:\n  states: [open]\n  initialState: open\n');
-    assert.deepEqual(discover(dir).map((f) => f.relativePath).sort(), ['intake-openapi.yaml', 'intake-state-machine.yaml']);
+    assert.deepEqual(ownFiles(dir).map((f) => f.relativePath).sort(), ['intake-openapi.yaml', 'intake-state-machine.yaml']);
   });
 });

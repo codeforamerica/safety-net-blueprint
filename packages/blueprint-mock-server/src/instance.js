@@ -22,10 +22,15 @@ import { resourceIndex, eventOwnersOf } from './spec-loader.js';
  *   requests are validated against; none means schemas are compiled alone
  * @param {object[]} [options.apiSpecs] - Where each resource's records are
  *   kept and read, from apiSpecsFromDocs
+ * @param {object|null} [options.manifest] - The manifest of the build the
+ *   documents come from (core's manifest.js), when there are documents
  */
-export function createInstance({ store, docs = null, apiSpecs = [] }) {
+export function createInstance({ store, docs = null, apiSpecs = [], manifest = null }) {
   const instance = {
     store,
+    // The build's event settings, such as the prefix every event type carries.
+    // Null until contracts are loaded.
+    events: docs ? eventsOf(manifest) : null,
     bus: createEventBus(),
     stubs: createStubs(),
     schemas: createSchemaRegistry(docs),
@@ -58,13 +63,31 @@ export function createInstance({ store, docs = null, apiSpecs = [] }) {
  * requests are validated against, and where each resource is kept.
  *
  * @param {ReturnType<typeof createInstance>} instance
- * @param {{ docs?: import('@codeforamerica/blueprint-core').Doc[], apiSpecs?: object[] }} set
+ * @param {{ docs?: import('@codeforamerica/blueprint-core').Doc[], apiSpecs?: object[], manifest?: object|null }} set
+ *   manifest: the manifest of the build the documents come from, if any
+ * @throws {Error} When the build names its events differently from contracts already loaded
  */
-export function loadContracts(instance, { docs, apiSpecs }) {
-  if (docs) instance.schemas.load(docs);
+export function loadContracts(instance, { docs, apiSpecs, manifest = null }) {
+  if (docs) {
+    const events = eventsOf(manifest);
+    // One mock is one system, whose events are all from one place, so builds
+    // that say differently can't be served together.
+    if (instance.events && instance.events.source !== events.source) {
+      throw new Error(
+        `These contracts were built with events from ${JSON.stringify(events.source ?? '')}, ` +
+        `and contracts already loaded with events from ${JSON.stringify(instance.events.source ?? '')}. ` +
+        'Serve builds with the same events.source together.'
+      );
+    }
+    instance.events = events;
+    instance.schemas.load(docs);
+  }
   if (apiSpecs) {
     instance.resources = resourceIndex(apiSpecs);
     instance.eventOwners = eventOwnersOf(apiSpecs);
   }
   return instance;
 }
+
+/** A build's event settings, from its manifest; none for a set that wasn't built. */
+const eventsOf = (manifest) => manifest?.events ?? {};

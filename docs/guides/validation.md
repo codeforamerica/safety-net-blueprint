@@ -4,7 +4,7 @@
 
 ```bash
 npm run build               # Build base specs to packages/generated/build/
-npm run release:local       # Release the build to packages/generated/released/local/
+npm run release:local       # Release the build to packages/generated/released/dev-localhost/
 npm run validate              # Validate the release (all layers)
 npm run validate:lint         # Redocly lint only
 npm run validate:patterns     # API design patterns only
@@ -14,7 +14,7 @@ For a description of all validation layers and the tools used, see [Contracts Bu
 
 ## How Validation Works
 
-Validation runs against the **released** output in `packages/generated/released/local/`, not the raw source specs. Raw specs use `base://` URI references (e.g. `base://components/parameters.yaml#/LimitParam`) that point to `blueprint-core/base-contracts/` — these can't be resolved before the build. Always run `npm run build` and `npm run release:local` before validating.
+Validation runs against the **released** output in `packages/generated/released/dev-localhost/`, not the raw source specs. Source specs name the framework's files by URL (e.g. `https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam`), and the build is what brings those files into the set and turns the URLs into relative paths. Always run `npm run build` and `npm run release:local` before validating.
 
 `npm run validate` runs four layers in sequence:
 
@@ -120,11 +120,7 @@ Edit `packages/blueprint-cli/scripts/validate/openapi.js` to modify custom rules
 
 ## Automatic Validation
 
-Validation runs automatically during:
-- `npm run mock:setup`
-- `npm run postman:generate`
-
-Skip with `SKIP_VALIDATION=true`.
+The contracts are validated when they're built (`blueprint-build`) and again when the build is released (`blueprint-release`), which writes nothing if there's an error. The mock runs only a release, so it doesn't validate the contracts again; when it starts, it checks its seed data against their schemas. Skip that check with `SKIP_VALIDATION=true`.
 
 ---
 

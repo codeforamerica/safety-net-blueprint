@@ -47,7 +47,7 @@ Flags:
   --spec=<dir>            The build: a folder blueprint-build wrote (required)
   --out=<dir>             Where to write the release (required; not the build)
   --env-overlay=<file>    The environment's overlay. It changes only how callers
-                          sign in (base/components/security-schemes.yaml);
+                          sign in (the framework's components/security-schemes.yaml);
                           anything else is refused (optional; repeatable)
   --env-variables=<file>  The environment's values for the \${VAR}s, as
                           NAME=value lines; the process environment overrides a
@@ -111,9 +111,10 @@ function main() {
   const validation = validate(released.docs);
   console.log('');
   console.log(validation.report);
+  // A release is what runs, so one with any error is written not at all.
   const errors = validation.results.flatMap((result) => result.errors);
-  if (errors.some((error) => error.rule === 'schema-conformance')) {
-    console.error('\nSchema validation failed. Fix the environment\'s overlay before releasing.');
+  if (errors.length) {
+    console.error(`\n${errors.length} validation error(s) — see the report above. Nothing was released.`);
     process.exit(1);
   }
 
@@ -130,11 +131,6 @@ function main() {
     changed++;
   }
   console.log(`\nReleased: ${changed} document(s) changed, the rest as built.`);
-
-  if (errors.length) {
-    console.error(`\n${errors.length} validation error(s) — see the report above.`);
-    process.exit(1);
-  }
 }
 
 /** The env file's text; core's release reads its NAME=value lines. */

@@ -18,7 +18,7 @@ const body = { requestBody: { content: { 'application/json': { schema: { type: '
 const id = (name) => ({ name, in: 'path', required: true, schema: { type: 'string' } });
 
 const contracts = {
-  artifactVersion: 1,
+  artifactVersion: 2, manifest: { packages: [] },
   docs: [{
     path: '/x/domains/case-management/case-management-openapi.yaml',
     relativePath: 'domains/case-management/case-management-openapi.yaml',

@@ -4,7 +4,7 @@
 
 import { extractAuthContext } from '../auth-context.js';
 import { extractExpandFields, applyExpand, extractLinksFields, applyLinks, extractDerivedFields, applyDerivedFields } from './expand-utils.js';
-import { extractPrimaryParam, capitalize } from '../collection-utils.js';
+import { extractPrimaryParam, capitalize, eventDomainOf } from '../collection-utils.js';
 import { assertFetchShaped } from '../http/request.js';
 
 /**
@@ -51,8 +51,8 @@ export function createGetHandler(apiMetadata, endpoint, { store, instance } = {}
       }, { status: 404 });
     }
 
-    const expandFields = extractExpandFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources);
-    const linksFields = extractLinksFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources);
+    const expandFields = extractExpandFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
+    const linksFields = extractLinksFields(endpoint.responseSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
     const derivedFields = extractDerivedFields(endpoint.responseSchema, apiMetadata.resolve?.schema);
     let responseBody = expandFields.length > 0 ? applyExpand(resource, expandFields, (c, id) => store.findById(c, id)) : resource;
     if (linksFields.length > 0) responseBody = applyLinks(responseBody, linksFields, (c, id) => store.findById(c, id), instance.resources);

@@ -203,7 +203,7 @@ test('generateRulesResults — the endpoints are documented in an API document b
   assert.ok(api, 'named for the rules file, beside it');
 
   assert.equal(api.info['x-domain'], 'eligibility');
-  assert.deepEqual(api.servers, [{ url: '/eligibility' }], 'served under its domain');
+  assert.equal(api.servers, undefined, 'its address is its context\'s, which the build gives it');
 
   assert.strictEqual(api.paths['/assess-expedited-snap'].post.operationId, 'assessExpeditedSnap', 'a declared path is used');
   assert.ok(api.paths['/rules/gross-income'].post, 'each ruleset at the path it declares');
@@ -212,6 +212,25 @@ test('generateRulesResults — the endpoints are documented in an API document b
   assert.ok(api.components.schemas['ExpeditedSnapRequest'], 'request schema added');
   const responseSchema = api.components.schemas['ExpeditedSnapResponse'];
   assert.strictEqual(responseSchema.allOf[0].$ref, 'https://blueprint.codeforamerica.org/base/schemas/rules-evaluation.yaml#/EvaluationResult');
+});
+
+test('generateRulesResults — a path parameter is written inline, since the rules API defines no parameters', () => {
+  const { apis } = generateRulesResults([{
+    relativePath: 'intake-rules.yaml',
+    doc: {
+      domain: 'intake',
+      rulesets: {
+        flags: {
+          endpoint: { path: '/applications/{applicationId}/flags' },
+          inputs: {}, outputs: {}, facts: [{ path: 'a', expression: 'true' }],
+        },
+      },
+    },
+  }]);
+  const api = apis.get('intake-rules-openapi.yaml');
+  assert.deepStrictEqual(api.paths['/applications/{applicationId}/flags'].parameters, [
+    { name: 'applicationId', in: 'path', required: true, schema: { type: 'string' } },
+  ]);
 });
 
 test('generateRulesResults — a rules file declaring no paths documents nothing', () => {
@@ -301,4 +320,10 @@ describe('generateRulesResults — $ref in inputs', () => {
 
     assert.deepStrictEqual(graph.inputs, { '$.household.members[]': { type: 'array' } });
   });
+});
+
+test('generateRulesResults — a ruleset two rules files of one domain define is refused, not compiled over the first', () => {
+  const file = (relativePath) => ({ relativePath, doc: { domain: 'intake', rulesets: { flags: { inputs: {}, outputs: {}, facts: [{ path: 'a', expression: 'true' }] } } } });
+  assert.throws(() => generateRulesResults([file('domains/intake/intake-rules.yaml'), file('domains/intake/intake-rules-state.yaml')]),
+    /intake defines the ruleset "flags" twice, so its compiled graph domains\/intake\/intake-flags-graph\.yaml would be written twice/);
 });

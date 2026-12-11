@@ -81,6 +81,7 @@ $defs:
             description: The employer organization for this job.
             x-relationship:
               resource: Organization
+              domain: intake
 
   SelfEmployedJob:
     title: SelfEmployedJob

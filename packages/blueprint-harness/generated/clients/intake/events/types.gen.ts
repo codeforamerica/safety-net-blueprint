@@ -285,10 +285,10 @@ export type IntakeApplicationCreatedEvent = {
          */
         readonly slaInfo?: Array<{
             /**
-             * Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+             * Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
              *
              */
-            slaTypeCode: 'snap_standard' | 'medicaid_standard';
+            slaTypeCode: string;
             /**
              * Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.
              *
@@ -303,6 +303,8 @@ export type IntakeApplicationCreatedEvent = {
              *
              */
             readonly deadline: string;
+        } & {
+            slaTypeCode?: 'snap_standard' | 'medicaid_standard';
         }>;
         /**
          * A household member on a benefit application.

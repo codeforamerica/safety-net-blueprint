@@ -1,5 +1,7 @@
 # Minimal person fixtures for blueprint-mock-server unit tests (handlers.test.js).
 
+domain: client-management
+
 PersonFixture1:
   id: "00000001-0000-4000-8000-000000000001"
   name:

@@ -50,9 +50,9 @@ export const CONTRACT_TYPES = {
   schema:           { suffix: '-schema.yaml', domain: 'optional' },
   'mock-data':      { suffix: '-mock-data.yaml', domain: 'required' },
   config:           { suffix: '-config.yaml', domain: 'required' },
-  // Carries `actions:` to apply, a `config:` block of cross-cutting settings,
-  // or both. One type: which of the two an overlay happens to declare is a
-  // property of the document, not a different kind of document.
+  // Carries `actions:` to apply. One that still carries a `config:` block of
+  // settings is an overlay too, so the build can say those settings now go
+  // in the set's blueprint.yaml (build/settings.js).
   overlay:          { suffix: '-overlay.yaml', domain: 'none' },
   components:       { domain: 'none' },
 };
@@ -86,6 +86,19 @@ export function isDeprecated(content) {
  */
 export function extractDomain(content) {
   return content?.info?.['x-domain'] ?? content?.domain ?? null;
+}
+
+/**
+ * The API within its domain an OpenAPI or AsyncAPI document belongs to:
+ * `info.x-api`, or null for the domain's own API. A domain's documents are
+ * its own API, whatever their files are named; one deployed apart from the rest, such as communication's
+ * transcription sessions, which run in the page, declares an API of its own.
+ *
+ * @param {object} content - Parsed YAML content
+ * @returns {string|null}
+ */
+export function extractApi(content) {
+  return content?.info?.['x-api'] ?? null;
 }
 
 /**
@@ -154,6 +167,45 @@ export function isReservedResource(resource) {
   return RESERVED_RESOURCES.has(resource);
 }
 
+/**
+ * The domain whose registry an annotations document cites by a type: the one
+ * its `registryDomains` lists the type under, or else the document's own.
+ * A registry is a domain's list, so `policies` in intake's annotations is
+ * intake's unless they say it's platform's.
+ *
+ * @param {object} content - The annotations document's content
+ * @param {string} type - A registry type it cites
+ * @param {string|null} domain - The document's own domain
+ * @returns {string|null}
+ */
+export function citedRegistryDomain(content, type, domain) {
+  for (const [from, types] of Object.entries(content?.registryDomains ?? {})) {
+    if (Array.isArray(types) && types.includes(type)) return from;
+  }
+  return domain;
+}
+
+/**
+ * The resource a polymorphic reference's type value names: its discriminator's
+ * mapping, `{ resource, domain }`, or else the value as a resource name in
+ * snake_case (application_member → ApplicationMember). One with no domain is
+ * in the reference's own. Null when it maps to External, or the mapping isn't
+ * a resource (polymorphic-validator.js reports that).
+ *
+ * @param {object} relationship - The reference's x-relationship
+ * @param {*} value - A value of its type field
+ * @param {string|null} domain - The reference's own domain
+ * @returns {{ resource: string, domain: string|null }|null}
+ */
+export function typeResource(relationship, value, domain) {
+  const mapped = relationship.discriminator?.mapping?.[value];
+  if (mapped === undefined) {
+    return { resource: String(value).split('_').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(''), domain };
+  }
+  if (typeof mapped?.resource !== 'string') return null;
+  return { resource: mapped.resource, domain: mapped.domain ?? domain };
+}
+
 const BY_SCHEMA = new Map(
   Object.entries(CONTRACT_TYPES)
     .filter(([, def]) => def.schema)
@@ -217,7 +269,7 @@ export function detectType(filename, doc) {
     if (doc.openapi) return 'openapi';
     if (doc.asyncapi) return 'asyncapi';
     if (doc.arazzo) return 'arazzo';
-    // Carrying `actions:`, `config:` or both — all of them are overlays.
+    // Carrying `actions:`, or a `config:` block the build refuses.
     if (doc.overlay) return 'overlay';
   }
 
@@ -333,21 +385,16 @@ export function fileNameOf(path, suffix) {
 }
 
 /**
- * The name an API goes by: its OpenAPI document's file name without
- * `-openapi.yaml`, which the events AsyncAPI generated beside it shares
- * (`domains/workflow/workflow-events-asyncapi.yaml` → `workflow`), or a
- * hand-written AsyncAPI document's without `-asyncapi.yaml`.
+ * Whether a document is an adapter: an API answered outside the contracts,
+ * such as a state's. Its root says x-relationship type external, so every
+ * operation is.
  *
- * The one place that works it out, read as `doc.api` everywhere else: the
- * mock's routing, `$apis.<api>.<id>` references, the explorer's pages. An API
- * declares no name of its own yet; when it does, only this changes.
- *
- * @param {string|null} relativePath - The document's path, or just its file name
- * @returns {string}
+ * @param {string} type - The document's contract type
+ * @param {object} content
+ * @returns {boolean}
  */
-export function apiNameOf(relativePath) {
-  const file = (relativePath ?? '').split('/').pop();
-  return file.replace(/-events-asyncapi\.yaml$|-openapi\.yaml$|-asyncapi\.yaml$/, '');
+export function isAdapter(type, content) {
+  return (type === 'openapi' || type === 'asyncapi') && content?.['x-relationship']?.type === 'external';
 }
 
 /**

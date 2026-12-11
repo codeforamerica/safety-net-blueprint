@@ -66,11 +66,24 @@ import { extract } from '@codeforamerica/blueprint-core/browser';
 import { CONTROL_OPERATIONS } from './platform-routes.js';
 import { operationsOf } from './asyncapi-messages.js';
 
-/** The last part of a path or URL: what a source's URL and a document's path share. */
+/** The last part of a path or URL, for naming a document in a message. */
 const fileName = (path) => (path ?? '').split(/[?#]/)[0].split('/').pop();
 
-/** The key an operation has under the document it's in: `intake-openapi.yaml#createApplication`. */
-const inFile = (path, id) => `${fileName(path)}#${id}`;
+/**
+ * The document a source's `url` names, as Arazzo resolves it: an absolute URL
+ * as it is, which a package's document is known by, and a relative one against
+ * the scenario's own location, its relative path in the set.
+ *
+ * @param {string} url - A source's url
+ * @param {{ relativePath?: string|null }} document - The scenario it's in
+ * @returns {string} The document's URL or relative path
+ */
+function located(url, document) {
+  const bare = (url ?? '').split('#')[0];
+  if (/^[a-z][a-z0-9+.-]*:/i.test(bare)) return bare;
+  const base = new URL(document.relativePath ?? '', 'file:///set/');
+  return decodeURIComponent(new URL(bare, base).pathname.replace(/^\/set\//, ''));
+}
 
 const SUPPORTED_STEP_FIELDS = new Set(['stepId', 'description', 'operationId', 'workflowId', 'channelPath', 'action', 'dependsOn', 'timeout', 'parameters', 'requestBody', 'successCriteria', 'outputs', 'onFailure']);
 
@@ -79,10 +92,11 @@ const RECEIVE_TIMEOUT = 2000;
 
 /**
  * Every operation in the set's OpenAPI documents, with the method and full
- * path a request to it goes to. Each is under its document's file name and
- * id, `intake-openapi.yaml#createApplication`, which is how a step qualified
- * by its source finds it; and under its bare id too when no other API has
- * that id, as core finds it (extract(docs, 'operations')).
+ * path a request to it goes to, by its id, which is unique in the set, as
+ * core finds it (extract(docs, 'operations')). A channel is unique only within
+ * its document, so each is under its document and name,
+ * `domains/intake/intake-events-asyncapi.yaml#/channels/<name>`, and under the
+ * URL a package gives the document.
  *
  * @param {Array<{ type: string, content: object, relativePath?: string }>} docs
  * @returns {Map<string, { method: string, path: string, multipart?: boolean, files?: string[] }>}
@@ -92,10 +106,7 @@ export function operationIndex(docs) {
   const found = extract((docs ?? []).filter((doc) => doc.relativePath), 'operations');
   for (const doc of docs ?? []) {
     if (doc.type !== 'openapi') continue;
-    const servers = doc.content?.servers ?? [];
-    const local = servers.find((s) => /localhost|127\.0\.0\.1/.test(s.url)) ?? servers[0];
-    let base = '';
-    try { base = new URL(local?.url ?? '', 'http://relative.invalid').pathname.replace(/\/$/, ''); } catch { /* no base */ }
+    const base = doc.model().servers[0]?.base ?? '';
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
       for (const method of ['get', 'put', 'post', 'patch', 'delete']) {
         const id = item?.[method]?.operationId;
@@ -110,8 +121,8 @@ export function operationIndex(docs) {
           entry.multipart = true;
           entry.files = Object.entries(properties).filter(([, p]) => follow(p)?.format === 'binary').map(([name]) => name);
         }
-        index.set(inFile(doc.relativePath ?? doc.path, id), entry);
-        // A set with no paths to place it by is read as before: by id, first wins.
+        // By id, which is unique in the set; a set with no paths to place it
+        // by is read as before: first wins.
         const unique = found ? found.find(id).operation?.file === doc.relativePath : !index.has(id);
         if (unique) index.set(id, entry);
       }
@@ -130,14 +141,19 @@ export function operationIndex(docs) {
       const channel = channelOf(doc.content, operation?.channel?.$ref);
       if (!channel) continue;
       const { messages } = described.get(key);
-      index.set(inFile(path, key), {
-        async: true, action: operation.action, address: channel.address, reached, document: path,
-        messages: messages.map((m) => m.name),
-      });
+      if (!index.has(key)) {
+        index.set(key, {
+          async: true, action: operation.action, address: channel.address, reached, document: path,
+          messages: messages.map((m) => m.name),
+        });
+      }
     }
+    // A channel is unique only within its document, so it's under the
+    // document: its relative path, and the URL a package gives it.
     for (const [name, channel] of Object.entries(doc.content?.channels ?? {})) {
       const found = channelOf(doc.content, `#/channels/${name}`) ?? channel;
-      index.set(`${fileName(path)}#/channels/${name}`, { async: true, address: found.address ?? name, reached, document: path });
+      const entry = { async: true, address: found.address ?? name, reached, document: path };
+      for (const at of [doc.relativePath, doc.url].filter(Boolean)) index.set(`${at}#/channels/${name}`, entry);
     }
   }
   return index;
@@ -171,24 +187,23 @@ export function controlOperations(mock) {
     if (!mock?.routes?.has(key)) continue;
     const [method, path] = key.split(' ');
     index.set(operationId, { method, path });
-    index.set(inFile('mock-openapi.yaml', operationId), { method, path });
   }
   return index;
 }
 
 /**
  * The operation a step names: `createTranscript`, or qualified by the source
- * it belongs to, `$sourceDescriptions.transcripts.createTranscript`, which
- * is looked for in that source's document only.
+ * it belongs to, `$sourceDescriptions.transcripts.createTranscript`. An id is
+ * unique in the set, so it names the operation either way; validation checks
+ * that a qualified one is in its source.
  */
 function operationOf(step, sources, operations) {
   const qualified = /^\$sourceDescriptions\.([^.]+)\.(.+)$/.exec(step.operationId ?? '');
   if (qualified) {
-    const source = sources.get(qualified[1]);
-    if (!source) {
+    if (!sources.get(qualified[1])) {
       throw new Error(`Step ${step.stepId} names source ${qualified[1]}, which the document's sourceDescriptions do not declare`);
     }
-    return operations.get(inFile(source.url, qualified[2]));
+    return operations.get(qualified[2]);
   }
   return operations.get(step.operationId);
 }
@@ -198,18 +213,25 @@ function operationOf(step, sources, operations) {
  * Pointer to the channel, `{$sourceDescriptions.events.url}#/channels/<name>`,
  * as Arazzo writes an operationPath.
  */
-function channelPathOf(step, sources, operations) {
+function channelPathOf(step, document, operations) {
   const m = /^\{\$sourceDescriptions\.([^.}]+)\.url\}#\/channels\/(.+)$/.exec(step.channelPath ?? '');
   if (!m) throw new Error(`Step ${step.stepId}: channelPath ${step.channelPath} is not {$sourceDescriptions.<name>.url}#/channels/<channel>`);
-  const source = sources.get(m[1]);
+  const source = document.sources.get(m[1]);
   if (!source) throw new Error(`Step ${step.stepId} names source ${m[1]}, which the document's sourceDescriptions do not declare`);
   const name = m[2].replace(/~1/g, '/').replace(/~0/g, '~');
-  return operations.get(`${fileName(source.url)}#/channels/${name}`);
+  return operations.get(`${located(source.url, document)}#/channels/${name}`);
 }
 
-/** What a document's steps name things by: its sources, its components and its workflows. */
-function documentOf(arazzo) {
+/**
+ * What a document's steps name things by: its sources, its components and its
+ * workflows; and where it is, which its sources' relative URLs resolve against.
+ *
+ * @param {{ relativePath?: string|null, content: object }} doc - The scenario as core loaded it
+ */
+function documentOf(doc) {
+  const arazzo = doc.content;
   return {
+    relativePath: doc.relativePath ?? null,
     sources: new Map((arazzo?.sourceDescriptions ?? []).map((source) => [source.name, source])),
     components: arazzo?.components ?? {},
     byId: new Map((arazzo?.workflows ?? []).map((workflow) => [workflow.workflowId, workflow])),
@@ -460,7 +482,7 @@ function formOf(payload, files) {
  * throughout — as a reader steps through one in a page, each step acting on
  * what the ones before it made.
  *
- * @param {object} arazzo - The document's content
+ * @param {{ relativePath: string, content: object }} scenario - The document as core loaded it
  * @param {Object} options - As for runScenario
  * @returns {{ results: object[], next: Function, runUntil: Function, preview: Function, finished: Function }}
  *   `next()` runs the next step and returns its result, or null when there is
@@ -468,8 +490,14 @@ function formOf(payload, files) {
  *   says what a step would send, from what the steps before it produced;
  *   `results` are each workflow's run so far.
  */
-export function startScenario(arazzo, { fetch, operations, inputs = {}, origin = 'http://localhost', onStep, documents = [], workflows: chosen } = {}) {
-  const own = documentOf(arazzo);
+export function startScenario(scenario, { fetch, operations, inputs = {}, origin = 'http://localhost', onStep, documents = [], workflows: chosen } = {}) {
+  // The scenario as core loaded it, which knows where it is: its sources'
+  // relative URLs resolve against that, as Arazzo says.
+  if (!scenario || typeof scenario !== 'object' || !('content' in scenario)) {
+    throw new Error('startScenario takes the scenario as core loaded it, { relativePath, content }: its sourceDescriptions\' URLs are relative to where it is.');
+  }
+  const arazzo = scenario.content;
+  const own = documentOf(scenario);
   const results = [];
   // The workflows to run: those named, with every one they depend on, in the
   // document's order. With none named, every workflow no step runs: one
@@ -608,7 +636,7 @@ export function startScenario(arazzo, { fetch, operations, inputs = {}, origin =
    * The workflow a step runs, and the document it's in: this one's, by its
    * `workflowId`, or another Arazzo document's, by
    * `$sourceDescriptions.<name>.<workflowId>`, where `<name>` is a source of
-   * type `arazzo` whose `url` ends in one of the `documents`' file names.
+   * type `arazzo` whose `url` names one of the `documents`.
    */
   function workflowOf(step, document) {
     const qualified = /^\$sourceDescriptions\.([^.]+)\.(.+)$/.exec(step.workflowId ?? '');
@@ -620,9 +648,10 @@ export function startScenario(arazzo, { fetch, operations, inputs = {}, origin =
     const source = document.sources.get(qualified[1]);
     if (!source) throw new Error(`Step ${step.stepId} names source ${qualified[1]}, which the document's sourceDescriptions do not declare`);
     if (source.type !== 'arazzo') throw new Error(`Step ${step.stepId} runs a workflow from ${qualified[1]}, which is a source of type ${source.type}, not arazzo`);
-    const found = documents.find((doc) => fileName(doc.relativePath ?? doc.path) === fileName(source.url));
+    const at = located(source.url, document);
+    const found = documents.find((doc) => doc.relativePath === at || doc.url === at);
     if (!found) throw new Error(`Step ${step.stepId} runs a workflow from ${source.url}, which isn't among the documents given to the runner`);
-    const other = documentOf(found.content);
+    const other = documentOf(found);
     const workflow = other.byId.get(qualified[2]);
     if (!workflow) throw new Error(`Step ${step.stepId} runs workflow ${qualified[2]}, which ${source.url} does not declare`);
     return { workflow, document: other };
@@ -704,7 +733,7 @@ export function startScenario(arazzo, { fetch, operations, inputs = {}, origin =
   async function messageStep(step, scope) {
     const request = messageOf(step, scope);
     const { sources } = scope.document;
-    const operation = step.channelPath ? channelPathOf(step, sources, operations) : operationOf(step, sources, operations);
+    const operation = step.channelPath ? channelPathOf(step, scope.document, operations) : operationOf(step, sources, operations);
     if (request.action === 'receive') {
       await events.open();
       const timeout = step.timeout ?? RECEIVE_TIMEOUT;
@@ -750,7 +779,7 @@ export function startScenario(arazzo, { fetch, operations, inputs = {}, origin =
     if (step.action !== 'send' && step.action !== 'receive') throw new Error(`Step ${step.stepId}: a message step's action is send or receive, not ${step.action}`);
     if (step.onFailure) throw new Error(`Step ${step.stepId}: onFailure on a message step is not supported`);
     const { sources } = scope.document;
-    const operation = step.channelPath ? channelPathOf(step, sources, operations) : operationOf(step, sources, operations);
+    const operation = step.channelPath ? channelPathOf(step, scope.document, operations) : operationOf(step, sources, operations);
     if (!operation) throw new Error(`Step ${step.stepId} names ${step.channelPath ?? step.operationId}, which no AsyncAPI document in the set declares`);
     if (!operation.async) throw new Error(`Step ${step.stepId} has an action, but ${step.operationId} is an HTTP operation`);
     if (operation.reached === 'servers') {
@@ -874,7 +903,8 @@ function retryOf(step) {
 /**
  * Run each workflow of an Arazzo document, step by step.
  *
- * @param {object} arazzo - The document's content
+ * @param {{ relativePath: string, content: object }} scenario - The document as core loaded it,
+ *   whose sources' relative URLs resolve against where it is
  * @param {Object} options
  * @param {Function} options.fetch - `(Request) => Promise<Response>`
  * @param {Map} options.operations - From `operationIndex`
@@ -883,8 +913,7 @@ function retryOf(step) {
  * @param {Function} [options.onStep] - Called with each step's result as it finishes
  * @param {Array<{ relativePath: string, content: object }>} [options.documents] - Other
  *   Arazzo documents, whose workflows a step runs by
- *   `$sourceDescriptions.<name>.<workflowId>`; matched to a source by the file
- *   name its `url` ends in
+ *   `$sourceDescriptions.<name>.<workflowId>`; the one a source's `url` names
  * @param {string[]} [options.workflows] - The workflows to run, by workflowId,
  *   with every one they depend on, in the document's order; by default, every
  *   workflow no step runs. A workflow a step runs can be named too, to run on
@@ -892,8 +921,8 @@ function retryOf(step) {
  * @param {{ workflowId: string, stepId: string }} [options.until] - Stop after this step
  * @returns {Promise<Array<{ workflowId: string, passed: boolean, steps: object[] }>>}
  */
-export async function runScenario(arazzo, { until, ...options } = {}) {
-  const run = startScenario(arazzo, options);
+export async function runScenario(scenario, { until, ...options } = {}) {
+  const run = startScenario(scenario, options);
   try {
     return await run.runUntil(until);
   } finally {

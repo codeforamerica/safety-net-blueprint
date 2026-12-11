@@ -20,12 +20,17 @@ import { isDeprecated } from '../contract-types.js';
 const GENERATED = new Set(['state-machine-action', 'composition', 'ruleset']);
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 
-/** The path an API document's routes are served under: its localhost server's, as the mock serves it, or its first. */
-function baseOf(doc) {
-  const servers = doc.model().servers;
-  const local = servers.find((server) => /localhost|127\.0\.0\.1/.test(server.url));
-  return (local ?? servers[0])?.base ?? '';
-}
+/**
+ * What an API document's routes are served under: its server's path. In the
+ * build, before release fills in its address, the placeholder itself
+ * (`${INTAKE_URL}`): documents that share one share an address in every
+ * release, and documents that don't may be anywhere.
+ */
+const baseOf = (doc) => {
+  const [server] = doc.model().servers;
+  if (!server) return '';
+  return server.url.includes('${') ? server.url : server.base;
+};
 
 const keyOf = (method, path) => `${method.toUpperCase()} ${path.replace(/\{[^}]+\}/g, '{}')}`;
 

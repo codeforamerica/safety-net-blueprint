@@ -27,6 +27,7 @@ openapi: 3.1.0
 info:
   title: Test API
   version: 1.0.0
+  x-domain: test
 paths:
   /items:
     get:

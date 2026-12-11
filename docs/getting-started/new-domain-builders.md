@@ -110,9 +110,9 @@ A guard names who may run an action in `actors:`, and every role it names must b
 # overlays/roles.yaml
 overlay: 1.0.0
 info: {title: Permit roles, version: 1.0.0}
+extends: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
 actions:
   - target: $.$defs.RoleType.enum
-    file: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
     description: Add the roles the permit state machine names.
     append: [inspector, permit_clerk]
 ```
@@ -125,7 +125,7 @@ Give the overlay to `blueprint-build` with `--overlay` (see [Building and releas
 
 Annotations attach field-level metadata to your schemas — any additional data you want to associate with a field and serve from the backend rather than hardcode in consumers. Examples: policy guidance, regulatory citations, verification requirements, contextual help text.
 
-Annotations can be defined across one or more YAML files. Consumers retrieve and render whatever annotation types they find — annotations are exposed via generated TypeScript clients (see [Generating TypeScript Clients](#generating-typescript-clients) below).
+Annotations can be defined across one or more YAML files. Consumers retrieve and render whatever annotation types they find — annotations are exposed via generated TypeScript clients (see [Generating Clients and Collections](#generating-clients-and-collections) below).
 
 See [Contract Metadata](../architecture/cross-cutting/contract-metadata.md) for how annotations are structured and linked to fields.
 
@@ -149,21 +149,34 @@ npm run evaluate -- --spec=src/domains/eligibility/eligibility-rules.yaml --inpu
 
 See [Rules Contracts](../architecture/rules-contracts.md) for the full model, what partial evaluation enables, invocation modes, and validation rules.
 
-## Overlays (optional)
+## Settings (optional)
 
-Overlays are YAML files that apply targeted patches to your specs without modifying the source files. They're useful in two situations:
+Settings apply across all your domains — relationship styles, the URL your events are from, the framework's capabilities you include. They go in a `blueprint.yaml` beside your `src/` directory, which names `src/` as where your contracts are:
 
-### Project-level configuration
-
-A project-level `config.yaml` overlay sets defaults that apply across all your domains — casing conventions, pagination behavior, base ref resolution, relationship styles. Create an `overlays/config.yaml` alongside your `src/` directory and point `blueprint-build` at it:
-
-```bash
-npx blueprint-build --spec ./src --overlay ./overlays/config.yaml --out ./build
+```yaml
+# blueprint.yaml
+sources: [src]
+relationships:
+  style: expand
 ```
 
-See [Overlay Guide](../guides/overlay-guide.md) for the available config options.
+Build from it, so its settings apply:
 
-### Customizing an existing domain
+```bash
+npx blueprint-build --spec ./blueprint.yaml --overlay ./overlays --out ./build
+```
+
+See [Contract Sets: Settings](../guides/contract-sets.md#settings) for every setting.
+
+## Using contract packages (optional)
+
+A contract package is an npm package of another team's contracts, such as a context you build on. Install it as a dependency in your `package.json`, give your project a `blueprint.yaml` (as in [Settings](#settings-optional)), and build from the `blueprint.yaml`, which brings the package's contracts in beside yours. Refer to a package's files by their URLs, and change what it declares with an overlay. To share your own contracts the same way, publish them as a package.
+
+See [Contract Packages](../guides/contract-packages.md) for using and writing one.
+
+## Overlays (optional)
+
+Overlays are YAML files that apply targeted patches to your specs without modifying the source files.
 
 If you want to take an existing domain — say, document management — and adapt it for a different pattern or purpose, overlays let you patch the base spec without forking it. Overlays use the [OpenAPI Overlay Specification](https://github.com/OAI/Overlay-Specification) format with JSONPath targeting: modify a schema field, add states to a state machine, adjust a transition's guard, or remove endpoints that don't apply to your context.
 
@@ -176,23 +189,33 @@ See [Overlay Guide](../guides/overlay-guide.md) for syntax and examples.
 Once your contracts are in place, build them, once, with your overlays:
 
 ```bash
-npx blueprint-build --spec ./src --overlay ./overlays/config.yaml --out ./build
+npx blueprint-build --spec ./src --overlay ./overlays --out ./build
 ```
 
-Then release the build. A release is what runs: the mock server, validators, and client generator take it. With no environment, as here, it's the release for local development; see [Build and Release](../architecture/build-and-release.md#7-release) for an environment's release.
+With a `blueprint.yaml` ([Settings](#settings-optional), [Using contract packages](#using-contract-packages-optional)), give `--spec ./blueprint.yaml` instead.
+
+Then release the build for an environment. A release is what runs: the mock server, validators, and client generator take it. An environment's env file gives each context's address, which the build gives every API in it as `${INTAKE_URL}` for `intake`, and any other value that differs by environment. For the mock server on your machine:
 
 ```bash
-npx blueprint-release --spec ./build --out ./released/local
-npx blueprint-validate --spec=./released/local
+# environments/dev-localhost.env
+INTAKE_URL=http://localhost:1080/intake
+PLATFORM_URL=http://localhost:1080/platform
 ```
+
+```bash
+npx blueprint-release --spec ./build --env-variables ./environments/dev-localhost.env --out ./released/dev-localhost
+npx blueprint-validate --spec=./released/dev-localhost
+```
+
+Release names any context the env file is missing. See [Build and Release](../architecture/build-and-release.md#7-release) for an environment's overlay and values.
 
 ## Generating Clients and Collections
 
 From your release, you can generate a typed TypeScript SDK and a Postman collection:
 
 ```bash
-npx blueprint-generate-ts-clients --spec ./released/local --out ./clients
-npx blueprint-generate-postman-collection --spec ./released/local --out ./postman
+npx blueprint-generate-ts-clients --spec ./released/dev-localhost --out ./clients
+npx blueprint-generate-postman-collection --spec ./released/dev-localhost --out ./postman
 ```
 
 The TypeScript clients include typed access to annotations. See [API Clients](../guides/api-clients.md) for how to use them.
@@ -200,7 +223,7 @@ The TypeScript clients include typed access to annotations. See [API Clients](..
 ## Running the Mock Server
 
 ```bash
-npx blueprint-mock --spec ./released/local
+npx blueprint-mock --spec ./released/dev-localhost
 ```
 
 The mock auto-discovers all `*-openapi.yaml` files in the release and creates live CRUD endpoints. RPC endpoints from state machines are included in the release and served automatically.
@@ -234,6 +257,8 @@ Open `explorer/index.html`. Its API reference sends each request to a mock runni
 - [Creating APIs](../guides/creating-apis.md) — Naming conventions, schema patterns, validation rules
 - [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) — The full conceptual picture: REST vs. RPC, behavioral contracts, the adapter pattern
 - [Overlay Guide](../guides/overlay-guide.md) — Overlay syntax, JSONPath targeting, and the build pipeline
+- [Contract Packages](../guides/contract-packages.md) — Using other teams' contracts, and publishing your own
+- [Contract Sets](../guides/contract-sets.md) — Your `blueprint.yaml`'s settings
 - [Mock Server](../guides/mock-server.md) — Seeding data, querying the mock, testing event-driven behavior
 - [Explorer](../../packages/blueprint-explorer/README.md) — Generate a static reference site (API docs, state machine diagrams, event catalog) from your built specs and clients
 - [Rules Contracts](../architecture/rules-contracts.md) — The dependency graph model, partial evaluation, invocation modes, and validation rules

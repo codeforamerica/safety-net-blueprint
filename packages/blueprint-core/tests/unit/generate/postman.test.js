@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import yaml from 'js-yaml';
 import { discover, load, generate } from '../../../src/index.js';
+import { ownFiles } from '../../helpers/own-files.js';
 
 const json = (schema) => ({ content: { 'application/json': { schema } } });
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
@@ -89,8 +90,9 @@ describe('generate(docs, "postman")', () => {
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, name), yaml.dump(content));
     }
-    const collection = generate(discover(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
-    folders = Object.fromEntries(collection.item.map((folder) => [folder.name, folder.item]));
+    const collection = generate(ownFiles(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
+    assert.deepEqual(collection.item.map((folder) => folder.name), ['communication'], 'one folder per context');
+    folders = Object.fromEntries(collection.item[0].item.map((folder) => [folder.name, folder.item]));
   });
 
   after(() => rmSync(dir, { recursive: true, force: true }));
@@ -132,5 +134,84 @@ describe('generate(docs, "postman")', () => {
     // The mock refuses: config-managed records answer 409.
     assert.deepEqual(urls(folders.Profiles, 'DELETE'), []);
     assert.deepEqual(urls(folders.Transcripts, 'DELETE'), ['/communication/transcripts/t1']);
+  });
+});
+
+describe('generate(docs, "postman") — two contexts with one resource name', () => {
+  const api = (context) => ({
+    openapi: '3.1.0',
+    info: { title: `${context} API`, version: '1.0.0', 'x-domain': context },
+    servers: [{ url: `http://localhost:1080/${context}` }],
+    paths: {
+      '/applications/{applicationId}': { get: { responses: { 200: json(ref('Application')) } } },
+      '/applications/{applicationId}/submit': { post: { responses: { 200: json(ref('Application')) } } },
+      // No note is seeded, so its URL keeps `applicationId` as a variable.
+      '/applications/{applicationId}/notes/{noteId}': { get: { responses: { 200: json(ref('Note')) } } },
+    },
+    components: {
+      schemas: {
+        Application: { type: 'object', properties: { id: { type: 'string' }, status: { type: 'string' } } },
+        Note: { type: 'object', properties: { id: { type: 'string' }, applicationId: { type: 'string' } } },
+      },
+    },
+  });
+  const FILES = {
+    'intake/intake-openapi.yaml': api('intake'),
+    'intake/intake-mock-data.yaml': { domain: 'intake', ApplicationExample1: { id: 'a1', status: 'draft', assignedToId: 'worker-1' } },
+    'intake/intake-state-machine.yaml': {
+      domain: 'intake',
+      machines: [{ object: 'Application', initialState: 'draft', actions: [{ id: 'submit', transition: { from: 'draft', to: 'submitted' } }] }],
+    },
+    'eligibility/eligibility-openapi.yaml': api('eligibility'),
+    'eligibility/eligibility-mock-data.yaml': { domain: 'eligibility', ApplicationExample1: { id: 'b1', status: 'open' } },
+  };
+
+  let dir;
+  let collection;
+
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'postman-'));
+    for (const [name, content] of Object.entries(FILES)) {
+      mkdirSync(join(dir, name, '..'), { recursive: true });
+      writeFileSync(join(dir, name), yaml.dump(content));
+    }
+    collection = generate(ownFiles(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
+  });
+
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  const folder = (context) => collection.item.find((f) => f.name === context).item.find((f) => f.name === 'Applications');
+
+  test('each context has its own folder, with its own resource folder', () => {
+    assert.deepEqual(collection.item.map((f) => f.name).sort(), ['eligibility', 'intake']);
+    assert.ok(folder('intake').item.some((r) => r.request.url.raw.endsWith('/intake/applications/a1')));
+    assert.ok(folder('eligibility').item.some((r) => r.request.url.raw.endsWith('/eligibility/applications/b1')));
+  });
+
+  test('variables are named with their context, and each a URL leaves in is declared once', () => {
+    const keys = collection.variable.map((v) => v.key);
+    assert.deepEqual(keys.sort(), [
+      'baseUrl',
+      'eligibility.applicationId', 'eligibility.callerId',
+      'intake.applicationId', 'intake.callerId',
+    ]);
+    const value = (key) => collection.variable.find((v) => v.key === key).value;
+    assert.equal(value('intake.applicationId'), 'a1', "a seeded record's value, from its own context");
+    assert.equal(value('eligibility.applicationId'), 'b1');
+  });
+
+  test('every variable a request uses is declared', () => {
+    const used = new Set(JSON.stringify(collection.item).match(/\{\{[^}]+\}\}/g).map((v) => v.slice(2, -2)));
+    const declared = new Set(collection.variable.map((v) => v.key));
+    assert.deepEqual([...used].filter((v) => !declared.has(v)), []);
+  });
+
+  test("a transition uses its own context's state machine and caller", () => {
+    const submit = folder('intake').item.find((r) => r.request.method === 'POST');
+    assert.equal(submit.request.header.find((h) => h.key === 'X-Caller-Id').value, '{{intake.callerId}}');
+    assert.equal(collection.variable.find((v) => v.key === 'intake.callerId').value, 'worker-1');
+
+    const other = folder('eligibility').item.find((r) => r.request.method === 'POST');
+    assert.equal(other.request.header.find((h) => h.key === 'X-Caller-Id').value, '{{eligibility.callerId}}');
   });
 });

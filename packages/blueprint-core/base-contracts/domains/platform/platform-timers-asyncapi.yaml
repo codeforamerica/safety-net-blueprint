@@ -2,7 +2,7 @@
 # machine asks for a time-based callback, and cancels one. Whatever provides
 # scheduling — each state's own infrastructure — answers them
 # (docs/architecture/cross-cutting/timers.md). The payloads are in
-# base/schemas/events.yaml.
+# the framework's schemas/events.yaml.
 asyncapi: 3.0.0
 info:
   title: Platform Timer Events
@@ -14,9 +14,6 @@ info:
     `platform.timer.requested`, with the event to deliver when the time comes,
     and cancels one with `platform.timer.cancelled`. The scheduler that answers
     is not part of the blueprint.
-
-    The org-specific prefix is never written here — the build adds it at build
-    time via the x-event-type-prefix overlay config.
 channels:
   platform.timer.cancelled:
     address: platform.timer.cancelled

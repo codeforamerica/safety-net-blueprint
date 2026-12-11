@@ -46,6 +46,14 @@ export interface DiscoveredFile {
    * target by relative path.
    */
   relativePath: string;
+  /**
+   * What other contracts call the file in a `$ref`: the URL prefix in the
+   * `blueprint.yaml` of the package the discovered folder is in, followed by
+   * the file's path within that package's source folder. A folder's package
+   * is the nearest folder at or above it with a package.json. Null when that
+   * package has no `blueprint.yaml`, or the file is in none of its sources.
+   */
+  url: string | null;
   type: ContractType;
   /**
    * Which domain the file belongs to: `info.x-domain`, then a top-level
@@ -88,6 +96,15 @@ export interface Doc {
   path: string;
   /** Null when loaded outside a set; `generate` rejects such a document. */
   relativePath: string | null;
+  /**
+   * The URL other contracts use in a `$ref` to point at this document: its
+   * package's `url` prefix followed by its path within the package's source
+   * folder, such as
+   * `https://blueprint.codeforamerica.org/base/components/responses.yaml`.
+   * An identifier, not an address; nothing is fetched from it. Null when the
+   * document doesn't come from a contract package. From `DiscoveredFile`.
+   */
+  url: string | null;
   type: ContractType;
   /** Same derivation as `DiscoveredFile`; falls back to what the content states. */
   domain: string | null;
@@ -98,10 +115,9 @@ export interface Doc {
    */
   capability: string | null;
   /**
-   * The name of the API an OpenAPI or AsyncAPI document describes, which the
-   * mock's routing and `$apis.<api>.<id>` references use: `intake`,
-   * `communication-transcripts`. An events AsyncAPI document shares its API's
-   * name. Null for every other type.
+   * The API within its domain an OpenAPI or AsyncAPI document belongs to, as
+   * its `info.x-api` declares: null for the domain's own API, which is every
+   * document of the domain that declares none.
    */
   api: string | null;
   /**
@@ -144,7 +160,12 @@ export interface Doc {
  * operations will land on `collection` and `item`, schemas on the operations.
  */
 export interface ApiModel {
-  /** Every server the document lists, each with the path it puts the API under (e.g. `/intake`). Which to act as is the consumer's choice. */
+  /**
+   * Every server the document lists, each with the path it puts the API under
+   * (e.g. `/intake`). The build gives every API one, and release fills it in;
+   * in the build, while it's still a placeholder (`${INTAKE_URL}`), its path
+   * isn't known, so `base` is empty, as for an address with no path.
+   */
   servers: Array<{ url: string; base: string }>;
   /** Every resource, nested ones included, parents before children. */
   resources: ApiResource[];
@@ -231,7 +252,9 @@ export interface Graph {
  */
 export interface ContractsArtifact {
   artifactVersion: number;
-  docs: Array<Omit<Doc, 'path' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
+  /** As a build's, so `extract(artifact, 'docs')` gives each document its URL. */
+  manifest: BuildManifest;
+  docs: Array<Omit<Doc, 'path' | 'url' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
 }
 
 /** One example record, as `extract(docs, 'examples')` groups them. */
@@ -242,22 +265,51 @@ export interface ExampleRecord {
   name: string;
   /** The record itself. */
   data: Record<string, unknown>;
+  /**
+   * Where it's written: a mock-data file, which the mock stores as a record,
+   * or the API's inline `components.examples`, which only illustrate — a
+   * package's examples may name records a system using it doesn't have.
+   */
+  source: 'mock-data' | 'inline';
 }
 
 /** An OpenAPI Overlay document. */
 export interface Overlay {
   overlay?: string;
   info?: { title?: string; version?: string };
+  /** The one file the overlay changes, by URL or its path in the set, as the Overlay Specification defines it. */
+  extends?: string;
+  /** The context the overlay changes: each action applies to the one document of it with the action's path. */
+  'x-domain'?: string;
   actions: Array<{
     target: string;
     description?: string;
-    file?: string;
-    files?: string | string[];
     [operation: string]: unknown;
   }>;
 }
 
+/** A set's settings, as its blueprint.yaml makes them (schemas/blueprint-schema.yaml). */
+export interface BuildSettings {
+  /** The framework's optional capabilities the set includes, such as `transcripts`. */
+  capabilities?: string[];
+  /** The URL the system's events are from, such as `https://dss.ca.gov/`: each event's `source` is it followed by its context's name. */
+  events?: { source?: string };
+  /** How every x-relationship without a style of its own is written. `include` and `embed` aren't implemented yet. */
+  relationships?: { style?: 'links-only' | 'expand' | 'include' | 'embed' };
+  /** Only `camelCase` is implemented so far; any other value throws. */
+  casing?: 'camelCase' | 'snake_case';
+  /** Only `offset` is implemented so far; any other value throws. */
+  pagination?: { style?: 'offset' | 'cursor' | 'page' | 'links' };
+  /** Only `simple` is implemented so far; any other value throws. */
+  search?: { style?: 'simple' | 'filtered' | 'post-search' };
+}
+
 export interface BuildOptions {
+  /**
+   * The set's settings, from its blueprint.yaml. An overlay that still carries
+   * a `config:` block, where settings once were, throws, with the lines to move.
+   */
+  settings?: BuildSettings;
   /**
    * The state's overlays, applied in order. Not the generated ones: resolve
    * generates the rules API, events AsyncAPI and endpoint overlays itself,
@@ -274,15 +326,6 @@ export interface BuildOptions {
   domains?: string[];
   /** Keep only documents declaring these capabilities (`x-capability`), likewise. */
   capabilities?: string[];
-  /**
-   * Keep only these APIs (`doc.api`), likewise: each one's OpenAPI and events
-   * documents, and the parts of the documents beside them about its
-   * resources, followed by name — the state machines of its resources, the
-   * rulesets and compositions they use, and the annotations, sample records,
-   * metrics and SLA types about them. A document covering other resources too
-   * is cut to the entries about these.
-   */
-  apis?: string[];
 }
 
 export interface BuildResult {
@@ -291,6 +334,34 @@ export interface BuildResult {
   warnings: string[];
   /** What each pass did, for a caller that reports progress. */
   applied: string[];
+  /**
+   * Which folder of the build holds each package's files, the URL prefix
+   * they're known by, and how the build names events. A caller writing the
+   * build saves it as `.blueprint/manifest.yaml`, which marks the folder as
+   * built, lets `discover` give the built files back their URLs, and tells
+   * the mock how to name the events it sends.
+   */
+  manifest: BuildManifest;
+}
+
+/**
+ * A build's manifest: where the system's events are from, and one entry for
+ * each folder that holds files with a URL.
+ */
+export interface BuildManifest {
+  /** Where the system's events are from. Absent when the set's blueprint.yaml says nothing about them. */
+  events?: {
+    /** The set's `events.source`, such as `https://dss.ca.gov/`. */
+    source?: string;
+  };
+  packages: Array<{
+    /** The package's npm name. Absent for the set's own files, at folder `.`. */
+    name?: string;
+    /** The URL prefix of the folder's files, such as `https://example.org/documents/`. */
+    url: string;
+    /** The folder, from the build's root, such as `packages/@x/documents`. */
+    folder: string;
+  }>;
 }
 
 /** One finding. `rule` identifies the check, for grouping and filtering. */
@@ -320,9 +391,10 @@ export interface ValidationResult {
 /**
  * Find contract files, optionally of one type.
  *
- * The only function that reads a directory.
+ * The only function that reads a directory. `path` is a folder, or a set's
+ * `blueprint.yaml`, which brings the contract packages the set uses.
  */
-export function discover(dir: string, type?: ContractType): DiscoveredFile[];
+export function discover(path: string, type?: ContractType): DiscoveredFile[];
 
 /**
  * Read one contract file.
@@ -357,9 +429,26 @@ export function generate(
  * The whole contract set as one serializable object, for a browser to boot
  * from. Carries no derived facts and no integrity hash.
  */
-export function generate(docs: Doc[], type: 'artifact'): ContractsArtifact;
+export function generate(
+  docs: Doc[],
+  type: 'artifact',
+  options?: {
+    /** Keep only these domains, plus `platform`, plus whatever they reference. */
+    domains?: string[];
+    /**
+     * The manifest of the build the documents come from, carried as it is.
+     * Omit for one made from the documents' URLs, which has only their packages.
+     */
+    manifest?: BuildManifest;
+  }
+): ContractsArtifact;
 
-/** The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it. */
+/**
+ * The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.
+ *
+ * @throws When a domain, capability or API chosen is none the set declares.
+ * @throws When an `x-enum-source` names no values, listing every one that doesn't.
+ */
 export function build(docs: Doc[], options?: BuildOptions): BuildResult;
 
 /** @deprecated Use `build`. `resolve` will be removed in a future minor version. */
@@ -448,14 +537,19 @@ export interface RulesEntry {
   rulesets: Array<{ name: string; path: string }>;
 }
 
-/** One route: a domain, API or operation, and who answers it (schemas/routing-schema.yaml). */
+/**
+ * One route: a domain or operations, and who answers it
+ * (schemas/routing-schema.yaml). A domain's own API is named by the domain;
+ * one declared within it, by `domain` and `api`.
+ */
 export interface Route {
+  /** A domain, or `*` for every one. */
   domain?: string;
-  api?: string;
-  operation?: string;
+  /** An operation by id, which is unique in the set, or several. */
+  operation?: string | string[];
   /** Only the requests whose JSON body has these values, by dot path: one of several implementations, chosen per request. */
   match?: Record<string, string | number | boolean>;
-  except?: Array<{ api: string } | { operation: string }>;
+  except?: Array<{ domain: string } | { operation: string }>;
   to?: string;
   /**
    * Code that answers: in a file, a module's path; in code, a function
@@ -492,7 +586,7 @@ export function validateRouting(
  * Release a build for one environment, without building again: the release
  * step of the Twelve-Factor App's build, release, run. Applies the
  * environment's overlay, which may change only how callers sign in
- * (`base/components/security-schemes.yaml`), as Kustomize applies an
+ * (the framework's `components/security-schemes.yaml`), as Kustomize applies an
  * environment's overlay to a base; fills in every `${VAR}` with the values
  * its env file gives, a whole-value placeholder taking its value's type;
  * then makes every domain API require the release's sign-in. Reads no file,
@@ -552,17 +646,21 @@ export function extract(
   type: 'registries'
 ): Record<string, Record<string, Record<string, unknown>>>;
 /**
- * Example records grouped by the schema each exemplifies.
+ * Example records grouped by context, then by the schema each exemplifies:
+ * `result.intake.Application`.
  *
- * Keyed by schema name — `Application`, `ApplicationMember` — not by
+ * Keyed by context first because a schema name is unique only within one.
+ * Then by schema name — `Application`, `ApplicationMember` — not by
  * collection. Naming a collection is the mock server's concern; a schema is
- * something the document declares.
+ * something the document declares. Each record's `source` says whether it's
+ * mock data, which the mock stores, or an API's inline example, which only
+ * illustrates.
  *
  * Was `generate(docs, 'examples')`. It groups records the documents already
  * declare rather than producing anything they do not contain, which makes it
  * a readout by `extract`'s own definition.
  */
-export function extract(docs: Doc[], type: 'examples'): Record<string, ExampleRecord[]>;
+export function extract(docs: Doc[], type: 'examples'): Record<string, Record<string, ExampleRecord[]>>;
 /**
  * The contract set inside an artifact, with each document's methods rebuilt.
  *
@@ -576,8 +674,10 @@ export function extract(artifact: ContractsArtifact, type: 'docs'): Doc[];
 export interface Operation {
   /** The operationId, or the AsyncAPI operation's key. */
   id: string;
-  /** The API's name: its OpenAPI file's name without `-openapi.yaml`, which its events AsyncAPI shares. */
-  api: string;
+  /** The domain it's in: its own API, or one declared within it (`api`). */
+  domain: string | null;
+  /** The API within the domain it's in, as its document's `info.x-api` declares; null for the domain's own. */
+  api: string | null;
   /** The relative path of the document that declares it. */
   file: string;
   kind: 'openapi' | 'asyncapi';
@@ -596,10 +696,10 @@ export interface Operations {
   /** Operations whose id another operation in the same document already has. */
   repeated: Operation[];
   /**
-   * The operation a reference names: a bare id, `$apis.<api>.<id>`, or, with
+   * The operation a reference names: its id, unique in the set, or, with
    * `options.file` naming an Arazzo source's document, its operation there.
-   * `candidates` is empty when nothing has it, and has more than one when a
-   * bare id is in several APIs and has to be qualified.
+   * `candidates` is empty when nothing has it, and has more than one when two
+   * documents declare the id, which validation reports (duplicate-operation-id).
    */
   find(ref: string, options?: { file?: string }): { operation?: Operation; candidates: Operation[] };
 }

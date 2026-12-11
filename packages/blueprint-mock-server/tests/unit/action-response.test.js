@@ -55,7 +55,7 @@ const ask = {
  */
 function contracts() {
   const docs = discover(harness).map(load).map((doc) => {
-    if (doc.type === 'openapi' && doc.api === 'communication-transcription-sessions') {
+    if (doc.type === 'openapi' && doc.api === 'transcription-sessions' && !doc.adapter) {
       const endpoint = {
         post: {
           operationId: 'askForCredentialsTranscriptionSession',

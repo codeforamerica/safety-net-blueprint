@@ -147,7 +147,7 @@
       <span style="font-size:0.9375rem;font-weight:800;">Workflow Service API</span>
       <span style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;">v0.5.0</span>
       <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:1px 6px;border-radius:100px;flex-shrink:0;background:rgba(90,120,220,0.15);color:#8aaaf0;border:1px solid rgba(90,120,220,0.3);">Beta</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">30 endpoints</span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">28 endpoints</span>
     </div>
     <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">workflow</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/workflow/workflow-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">workflow-openapi.yaml</code></a> · State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/workflow/workflow-state-machine.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">workflow-state-machine.yaml</code></a></div>
   </div>
@@ -250,15 +250,6 @@
     </a><a href="#op-post-tasks-taskId-set-priority" class="nav-link nav-op" title="Set priority">
       <span class="nav-method nav-method-post">POST</span>
       <span class="nav-op-path"><span></span>/<wbr><span>{taskId}</span>/<wbr><span>set-priority</span></span>
-    </a>
-  </div><div class="nav-section">
-    <div class="nav-section-label nav-resource"><span></span>/<wbr><span>metrics</span></div>
-    <a href="#op-get-metrics" class="nav-link nav-op" title="List metrics">
-      <span class="nav-method nav-method-get">GET</span>
-      <span class="nav-op-path"><span></span></span>
-    </a><a href="#op-get-metrics-metricId" class="nav-link nav-op" title="Get a metric">
-      <span class="nav-method nav-method-get">GET</span>
-      <span class="nav-op-path"><span></span>/<wbr><span>{metricId}</span></span>
     </a>
   </div>
       </div>
@@ -1635,13 +1626,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -1649,16 +1640,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -1688,6 +1680,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -2003,13 +2004,13 @@
       </div>
       <div class="fdesc">The new record's id, a UUID (RFC 9562).</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfoCreate]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ slaTypeCode }</span>
               
               
@@ -2017,15 +2018,25 @@
             <span class="fdesc">Optional SLA types to track for this task. Client-provided types are merged with any types auto-assigned by autoAssignWhen evaluation — both apply. Engine populates status, clockStartedAt, and deadline.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">string</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Identifies which SLA type to track: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
+</div>
+      
+    </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
         <span class="ftype">enum</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type to track. Valid values are injected at build time from the domain's *-sla-types.yaml.
-</div>
+      
       <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
@@ -2219,13 +2230,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -2233,16 +2244,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -2272,6 +2284,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -2657,13 +2678,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -2671,16 +2692,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -2710,6 +2732,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -3216,13 +3247,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -3230,16 +3261,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -3269,6 +3301,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -3580,7 +3621,7 @@
         <code class="op-id" title="operationId">claimTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-claim" title="State machine action: claim" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-claim" title="State machine action: claim" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-claim" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -3791,13 +3832,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -3805,16 +3846,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -3844,6 +3886,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -4048,7 +4099,7 @@
         <code class="op-id" title="operationId">completeTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-complete" title="State machine action: complete" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-complete" title="State machine action: complete" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-complete" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -4294,13 +4345,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -4308,16 +4359,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -4347,6 +4399,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -4581,7 +4642,7 @@
         <code class="op-id" title="operationId">releaseTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-release" title="State machine action: release" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-release" title="State machine action: release" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-release" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -4809,13 +4870,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -4823,16 +4884,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -4862,6 +4924,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -5096,7 +5167,7 @@
         <code class="op-id" title="operationId">escalateTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-escalate" title="State machine action: escalate" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-escalate" title="State machine action: escalate" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-escalate" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -5324,13 +5395,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -5338,16 +5409,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -5377,6 +5449,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -5611,7 +5692,7 @@
         <code class="op-id" title="operationId">deEscalateTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-de-escalate" title="State machine action: de-escalate" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-de-escalate" title="State machine action: de-escalate" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-de-escalate" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -5839,13 +5920,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -5853,16 +5934,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -5892,6 +5974,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -6126,7 +6217,7 @@
         <code class="op-id" title="operationId">cancelTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-cancel" title="State machine action: cancel" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-cancel" title="State machine action: cancel" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-cancel" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -6354,13 +6445,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -6368,16 +6459,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -6407,6 +6499,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -6641,7 +6742,7 @@
         <code class="op-id" title="operationId">reopenTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-reopen" title="State machine action: reopen" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-reopen" title="State machine action: reopen" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-reopen" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -6869,13 +6970,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -6883,16 +6984,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -6922,6 +7024,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -7156,7 +7267,7 @@
         <code class="op-id" title="operationId">awaitClientTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-await-client" title="State machine action: await-client" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-await-client" title="State machine action: await-client" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-await-client" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -7384,13 +7495,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -7398,16 +7509,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -7437,6 +7549,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -7671,7 +7792,7 @@
         <code class="op-id" title="operationId">awaitVerificationTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-await-verification" title="State machine action: await-verification" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-await-verification" title="State machine action: await-verification" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-await-verification" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -7899,13 +8020,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -7913,16 +8034,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -7952,6 +8074,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -8186,7 +8317,7 @@
         <code class="op-id" title="operationId">resumeTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-resume" title="State machine action: resume" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-resume" title="State machine action: resume" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-resume" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -8397,13 +8528,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -8411,16 +8542,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -8450,6 +8582,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -8654,7 +8795,7 @@
         <code class="op-id" title="operationId">autoResumeTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-auto-resume" title="State machine action: auto-resume" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-auto-resume" title="State machine action: auto-resume" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-auto-resume" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -8883,13 +9024,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -8897,16 +9038,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -8936,6 +9078,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -9170,7 +9321,7 @@
         <code class="op-id" title="operationId">slaEscalateTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-sla-escalate" title="State machine action: sla-escalate" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-sla-escalate" title="State machine action: sla-escalate" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-sla-escalate" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -9398,13 +9549,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -9412,16 +9563,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -9451,6 +9603,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -9685,7 +9846,7 @@
         <code class="op-id" title="operationId">autoCancelTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-auto-cancel" title="State machine action: auto-cancel" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-auto-cancel" title="State machine action: auto-cancel" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-auto-cancel" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -9896,13 +10057,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -9910,16 +10071,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -9949,6 +10111,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -10153,7 +10324,7 @@
         <code class="op-id" title="operationId">submitForReviewTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-submit-for-review" title="State machine action: submit-for-review" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-submit-for-review" title="State machine action: submit-for-review" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-submit-for-review" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -10364,13 +10535,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -10378,16 +10549,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -10417,6 +10589,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -10621,7 +10802,7 @@
         <code class="op-id" title="operationId">approveTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-approve" title="State machine action: approve" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-approve" title="State machine action: approve" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-approve" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -10858,13 +11039,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -10872,16 +11053,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -10911,6 +11093,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -11145,7 +11336,7 @@
         <code class="op-id" title="operationId">returnToWorkerTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-return-to-worker" title="State machine action: return-to-worker" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-return-to-worker" title="State machine action: return-to-worker" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-return-to-worker" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -11373,13 +11564,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -11387,16 +11578,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -11426,6 +11618,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -11660,7 +11861,7 @@
         <code class="op-id" title="operationId">assignTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-assign" title="State machine action: assign" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-assign" title="State machine action: assign" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-assign" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -11897,13 +12098,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -11911,16 +12112,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -11950,6 +12152,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -12184,7 +12395,7 @@
         <code class="op-id" title="operationId">setPriorityTask</code>
         <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
           
-        <a href="../state-machine-docs/workflow.html#action-task-set-priority" title="State machine action: set-priority" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
+        <a data-pointer href="../state-machine-docs/workflow.html#action-task-set-priority" title="State machine action: set-priority" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#f0ecff;border-color:#d4c5f5;color:#6b4fa8;">State machine →</a>
           <a href="#op-post-tasks-taskId-set-priority" class="permalink" title="Link to this endpoint">#</a>
         </span>
       </span>
@@ -12421,13 +12632,13 @@
       </div>
       <div class="fdesc">Unique identifier for the task.</div>
       
-    </div><div style="padding:7px 0;">
+    </div><div class="field">
         <details>
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
               <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaInfo</a>
-              <span class="ftype">array[SlaInfo]</span>
+              <span class="ftype">array[object]</span>
               <span class="fpreview">{ clockStartedAt, deadline, slaTypeCode, +1 }</span>
               
               <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -12435,16 +12646,17 @@
             <span class="fdesc">Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track.
 </span>
           </summary>
+          
           <div class="nested"><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
-        <span class="ftype">enum</span>
+        <span class="ftype">string</span>
         <span class="freq">required</span>
         
       </div>
-      <div class="fdesc">Identifies which SLA type applies. Valid values are injected at build time from the domain's *-sla-types.yaml.
+      <div class="fdesc">Identifies which SLA type applies: one of the domain's own. This schema belongs to no domain, so a domain that uses it lists its SLA types where it does, with x-enum-source: slaTypes[].id.
 </div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
+      
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.status" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a>
@@ -12474,6 +12686,15 @@
       <div class="fdesc">Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed.
 </div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/workflow.html#field-task.slaInfo%5B%5D.slaTypeCode" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">slaTypeCode</a>
+        <span class="ftype">enum</span>
+        <span class="freq">required</span>
+        
+      </div>
+      
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">snap_expedited</code><code class="value-chip">snap_standard</code><code class="value-chip">medicaid_standard</code><code class="value-chip">medicaid_disability</code></div>
     </div></div>
         </details>
       </div><div style="padding:7px 0;">
@@ -12662,647 +12883,6 @@
       
     </div></div>
     </div><div class="resp-panel" data-resp="6" hidden>
-      <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
-      <div class="body-fields"><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Machine-readable error code.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Human-readable error description.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
-        <span class="ftype">array[object]</span>
-        
-        
-      </div>
-      <div class="fdesc">Additional error details.</div>
-      
-    </div></div>
-    </div>
-  </div></aside>
-    </div>
-  </details>
-</div>
-    </section><section id="section-metrics" style="margin-bottom:2.5rem;">
-      <div style="margin-bottom:1rem;">
-        <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Metrics</h2>
-        <p style="font-size:12px;color:#666;">Computed operational metrics derived from task and event data.</p>
-      </div>
-      <div id="op-get-metrics" class="content-item op-get" data-try-op="listMetrics" data-try-file="domains/workflow/workflow-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
-  <details>
-    <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
-      <span class="op-line">
-        <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
-        <code class="op-path"><span></span>/<wbr><span>metrics</span></code>
-      </span>
-      <span class="op-meta">
-        <span class="op-name">List metrics</span>
-        <code class="op-id" title="operationId">listMetrics</code>
-        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
-          
-        
-          <a href="#op-get-metrics" class="permalink" title="Link to this endpoint">#</a>
-        </span>
-      </span>
-    </summary>
-    <div class="op-body">
-      <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Retrieve computed values for all workflow metrics.</p></div></div>
-        <div class="op-returns">Returns <span class="schema-name">MetricList</span></div>
-        <div class="op-section params-section">
-      <h4 class="op-h">Query parameters</h4>
-      <div class="param" data-param="q" data-in="query">
-      <div class="field-head">
-        <code class="fname">q</code>
-        <span class="ftype">string</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Search query using field:value syntax. Multiple conditions separated by spaces are ANDed together.</p></div></div>
-      <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john</code> — exact match for "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*john*</code> — contains "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:*smith*</code> — name contains "smith" (case-insensitive)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*@example.com</code> — email ends with "@example.com"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved</code> — exact match on status field</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved,pending</code> — status is "approved" OR "pending"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;=1000</code> — income greater than or equal to 1000</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">created:&gt;2024-01-01</code> — created after January 1, 2024</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved income:&gt;=1000</code> — approved AND income &gt;= 1000 (multiple conditions)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-status:denied</code> — exclude records with status "denied"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-deletedAt:*</code> — only records where deletedAt does not exist</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text exact match</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text contains</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*smith</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exact match on field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Contains (case-insensitive)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*@example.com</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:"value"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Quoted value (for spaces)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:"john doe"</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field.nested:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field (dot notation)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">address.state:CA</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&gt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&gt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;=1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&lt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&lt;5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&lt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&lt;=5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:val1,val2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Match any value (OR)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved,pending</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exclude / negate</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-status:denied</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field exists (not null)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field does not exist</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-deletedAt:*</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Lists</h3><p style="margin:0 0 6px;">A condition on a list matches when any item matches. That holds for a list of values (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">programs:snap</code>) and for a list of objects anywhere along a dotted path (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">members.firstName:Jo</code>, any member named Jo).</p><p style="margin:0 0 6px;">Each condition is checked on its own. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">members.firstName:Jo members.age:&gt;60</code> matches when some member is named Jo and some member, not necessarily the same one, is over 60. There is no way to require the same item.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples in this documentation show human-readable syntax for clarity. - <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">applicant.state:CA</code> — nested field filter</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL Encoding Reference</h3><p style="margin:0 0 6px;">When manually constructing URLs, encode these characters:</p><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Character</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Encoded</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">(space)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%20</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">+</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%22</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">:</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3A</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">&gt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3E</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">&lt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3C</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">,</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%2C</code></td></tr></tbody></table></div><p style="margin:0 0 6px;"><strong>Example:</strong> ``<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;"> Human-readable: q=status:approved income:&gt;=1000 URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000 </code>``</p></div></details>
-      
-    </div><div class="param" data-param="limit" data-in="query">
-      <div class="field-head">
-        <code class="fname">limit</code>
-        <span class="ftype">integer</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Maximum number of items to return (1-100).</p></div></div>
-      
-      
-    </div><div class="param" data-param="offset" data-in="query">
-      <div class="field-head">
-        <code class="fname">offset</code>
-        <span class="ftype">integer</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Number of items to skip before collecting results.</p></div></div>
-      
-      
-    </div><div class="param" data-param="sort" data-in="query">
-      <div class="field-head">
-        <code class="fname">sort</code>
-        <span class="ftype">string</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Comma-separated list of fields to sort the response by. Prefix a field with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-</code> for descending order. The first field is the primary sort; subsequent fields are tie-breakers in declaration order.</p></div></div>
-      <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=createdAt</code> — oldest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-createdAt</code> — newest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-priority,dueDate</code> — highest priority first, then oldest due date</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=name.lastName,name.firstName</code> — alphabetical by surname, then given name</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ascending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Descending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field1,field2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Multi-field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=status,-priority</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">nested.field</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field via dot notation</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=name.lastName</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Allowed fields</h3><p style="margin:0 0 6px;">Which fields a given list endpoint allows is declared in the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">x-sortable.fields</code> extension. Sending a field name not present in that list returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">400 FIELD_NOT_SORTABLE</code>. Sending a field name that doesn't exist on the resource schema returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">400 INVALID_SORT_FIELD</code>. When this parameter is omitted, the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">x-sortable.default</code> (if declared) is applied; otherwise no client-driven sort is applied. A configured tie-breaker (default <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">id</code>) is always appended for stable pagination.</p><p style="margin:0 0 6px;">See <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">api-patterns.yaml#sorting</code> for the full convention and <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">docs/architecture/x-extensions.md</code> for the extension shape.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples above show human-readable syntax for clarity.</p></div></details>
-      
-    </div><div class="param" data-param="groupBy" data-in="query">
-      <div class="field-head">
-        <code class="fname">groupBy</code>
-        <span class="ftype">string</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Field to group results by (e.g., <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">queueId</code>, <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">programType</code>). When specified, <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">value</code> in each metric is null and <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">breakdown</code> contains a map of group value to computed metric value.</p></div></div>
-      
-      
-    </div><div class="param" data-param="from" data-in="query">
-      <div class="field-head">
-        <code class="fname">from</code>
-        <span class="ftype">string · date-time</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Start of time window for filtering events and tasks by timestamp.</p></div></div>
-      
-      
-    </div><div class="param" data-param="to" data-in="query">
-      <div class="field-head">
-        <code class="fname">to</code>
-        <span class="ftype">string · date-time</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">End of time window for filtering events and tasks by timestamp.</p></div></div>
-      
-      
-    </div><div class="param" data-param="queueId" data-in="query">
-      <div class="field-head">
-        <code class="fname">queueId</code>
-        <span class="ftype">string · uuid</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Filter to tasks and events associated with a specific queue.</p></div></div>
-      
-      
-    </div><div class="param" data-param="program" data-in="query">
-      <div class="field-head">
-        <code class="fname">program</code>
-        <span class="ftype">string</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Filter to tasks and events associated with a specific program.</p></div></div>
-      
-      
-    </div>
-    </div>
-        
-      </div>
-      <aside class="op-side"><div class="op-section responses-section">
-    <h4 class="op-h">Responses</h4>
-    <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
-    <div class="resp-panel" data-resp="0">
-      <div class="fdesc">A paginated collection of computed metrics. <span class="schema-name">MetricList</span> <span class="pill">application/json</span></div>
-      <div class="body-fields"><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">total</span>
-        <span class="ftype">integer</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Total number of items available.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">limit</span>
-        <span class="ftype">integer</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Maximum number of items requested.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">offset</span>
-        <span class="ftype">integer</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Number of items skipped before the current page.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">hasNext</span>
-        <span class="ftype">boolean</span>
-        
-        
-      </div>
-      <div class="fdesc">Whether more items are available beyond the current page.</div>
-      
-    </div><div style="padding:7px 0;">
-        <details>
-          <summary class="field-summary">
-            <span class="field-head">
-              <span class="chevron">&#x25B6;</span>
-              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">items</span>
-              <span class="ftype">array[Metric]</span>
-              <span class="fpreview">{ aggregate, breakdown, computedAt, +4 }</span>
-              <span class="freq">required</span>
-              
-            </span>
-            
-          </summary>
-          <div class="nested"><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Unique metric identifier, from the domain's *-metrics.yaml.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.name" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">name</a>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Human-readable metric name.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.aggregate" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">aggregate</a>
-        <span class="ftype">enum</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Aggregation function used to compute the value.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">count</code><code class="value-chip">ratio</code><code class="value-chip">duration</code></div>
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.value" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">value</a>
-        <span class="ftype">number</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
-</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.breakdown" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">breakdown</a>
-        <span class="ftype">object</span>
-        
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Map of group value to computed metric value. Present when groupBy is specified; null otherwise.
-</div>
-      
-    </div><div style="padding:7px 0;">
-        <details>
-          <summary class="field-summary">
-            <span class="field-head">
-              <span class="chevron">&#x25B6;</span>
-              <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">targets</a>
-              <span class="ftype">array[MetricTarget]</span>
-              <span class="fpreview">{ amount, direction, label, +3 }</span>
-              
-              <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-            </span>
-            <span class="fdesc">Thresholds and goals from the metric definition.</span>
-          </summary>
-          <div class="nested"><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.stat" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">stat</a>
-        <span class="ftype">string</span>
-        
-        
-      </div>
-      <div class="fdesc">Statistic type (e.g., p50, ratio, trend).</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.operator" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">operator</a>
-        <span class="ftype">enum</span>
-        
-        
-      </div>
-      <div class="fdesc">Comparison operator for evaluating the target.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">&lt;</code><code class="value-chip">&lt;=</code><code class="value-chip">&gt;</code><code class="value-chip">&gt;=</code><code class="value-chip">==</code></div>
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.amount" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">amount</a>
-        <span class="ftype">number</span>
-        
-        
-      </div>
-      <div class="fdesc">Machine-readable threshold value.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.unit" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">unit</a>
-        <span class="ftype">enum</span>
-        
-        
-      </div>
-      <div class="fdesc">Unit for the amount field.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">hours</code><code class="value-chip">minutes</code><code class="value-chip">days</code><code class="value-chip">percent</code><code class="value-chip">count</code></div>
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.label" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">label</a>
-        <span class="ftype">string</span>
-        
-        
-      </div>
-      <div class="fdesc">Human-readable target label (e.g., &quot;4h&quot;, &quot;10%&quot;).</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.direction" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">direction</a>
-        <span class="ftype">enum</span>
-        
-        
-      </div>
-      <div class="fdesc">Desired trend direction (for trend-type targets).</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">up</code><code class="value-chip">down</code></div>
-    </div></div>
-        </details>
-      </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.computedAt" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">computedAt</a>
-        <span class="ftype">string · date-time</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Timestamp when the value was computed.</div>
-      
-    </div></div>
-        </details>
-      </div></div>
-    </div><div class="resp-panel" data-resp="1" hidden>
-      <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
-      <div class="body-fields"><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Machine-readable error code.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Human-readable error description.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
-        <span class="ftype">array[object]</span>
-        
-        
-      </div>
-      <div class="fdesc">Additional error details.</div>
-      
-    </div></div>
-    </div><div class="resp-panel" data-resp="2" hidden>
-      <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
-      <div class="body-fields"><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Machine-readable error code.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Human-readable error description.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
-        <span class="ftype">array[object]</span>
-        
-        
-      </div>
-      <div class="fdesc">Additional error details.</div>
-      
-    </div></div>
-    </div>
-  </div></aside>
-    </div>
-  </details>
-</div><div id="op-get-metrics-metricId" class="content-item op-get" data-try-op="getMetric" data-try-file="domains/workflow/workflow-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
-  <details>
-    <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
-      <span class="op-line">
-        <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
-        <code class="op-path"><span></span>/<wbr><span>metrics</span>/<wbr><span>{metricId}</span></code>
-      </span>
-      <span class="op-meta">
-        <span class="op-name">Get a metric</span>
-        <code class="op-id" title="operationId">getMetric</code>
-        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
-          
-        
-          <a href="#op-get-metrics-metricId" class="permalink" title="Link to this endpoint">#</a>
-        </span>
-      </span>
-    </summary>
-    <div class="op-body">
-      <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Retrieve the computed value for a single workflow metric by identifier.</p></div></div>
-        <div class="op-returns">Returns <span class="schema-name">Metric</span></div>
-        <div class="op-section params-section">
-      <h4 class="op-h">Path parameters</h4>
-      <div class="param" data-param="metricId" data-in="path" data-required>
-      <div class="field-head">
-        <code class="fname">metricId</code>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Unique identifier of the metric (e.g., task_time_to_claim).</p></div></div>
-      
-      
-    </div>
-    </div><div class="op-section params-section">
-      <h4 class="op-h">Query parameters</h4>
-      <div class="param" data-param="groupBy" data-in="query">
-      <div class="field-head">
-        <code class="fname">groupBy</code>
-        <span class="ftype">string</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Field to group results by. When specified, <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">value</code> is null and <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">breakdown</code> contains a map of group value to computed metric value.</p></div></div>
-      
-      
-    </div><div class="param" data-param="from" data-in="query">
-      <div class="field-head">
-        <code class="fname">from</code>
-        <span class="ftype">string · date-time</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Start of time window for filtering events and tasks by timestamp.</p></div></div>
-      
-      
-    </div><div class="param" data-param="to" data-in="query">
-      <div class="field-head">
-        <code class="fname">to</code>
-        <span class="ftype">string · date-time</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">End of time window for filtering events and tasks by timestamp.</p></div></div>
-      
-      
-    </div><div class="param" data-param="queueId" data-in="query">
-      <div class="field-head">
-        <code class="fname">queueId</code>
-        <span class="ftype">string · uuid</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Filter to tasks and events associated with a specific queue.</p></div></div>
-      
-      
-    </div><div class="param" data-param="program" data-in="query">
-      <div class="field-head">
-        <code class="fname">program</code>
-        <span class="ftype">string</span>
-        
-      </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Filter to tasks and events associated with a specific program.</p></div></div>
-      
-      
-    </div>
-    </div>
-        
-      </div>
-      <aside class="op-side"><div class="op-section responses-section">
-    <h4 class="op-h">Responses</h4>
-    <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">404</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
-    <div class="resp-panel" data-resp="0">
-      <div class="fdesc">Metric retrieved successfully. <span class="schema-name">Metric</span> <span class="pill">application/json</span></div>
-      <div class="body-fields"><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Unique metric identifier, from the domain's *-metrics.yaml.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.name" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">name</a>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Human-readable metric name.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.aggregate" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">aggregate</a>
-        <span class="ftype">enum</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Aggregation function used to compute the value.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">count</code><code class="value-chip">ratio</code><code class="value-chip">duration</code></div>
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.value" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">value</a>
-        <span class="ftype">number</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
-</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.breakdown" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">breakdown</a>
-        <span class="ftype">object</span>
-        
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Map of group value to computed metric value. Present when groupBy is specified; null otherwise.
-</div>
-      
-    </div><div style="padding:7px 0;">
-        <details>
-          <summary class="field-summary">
-            <span class="field-head">
-              <span class="chevron">&#x25B6;</span>
-              <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">targets</a>
-              <span class="ftype">array[MetricTarget]</span>
-              <span class="fpreview">{ amount, direction, label, +3 }</span>
-              
-              <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-            </span>
-            <span class="fdesc">Thresholds and goals from the metric definition.</span>
-          </summary>
-          <div class="nested"><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.stat" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">stat</a>
-        <span class="ftype">string</span>
-        
-        
-      </div>
-      <div class="fdesc">Statistic type (e.g., p50, ratio, trend).</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.operator" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">operator</a>
-        <span class="ftype">enum</span>
-        
-        
-      </div>
-      <div class="fdesc">Comparison operator for evaluating the target.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">&lt;</code><code class="value-chip">&lt;=</code><code class="value-chip">&gt;</code><code class="value-chip">&gt;=</code><code class="value-chip">==</code></div>
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.amount" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">amount</a>
-        <span class="ftype">number</span>
-        
-        
-      </div>
-      <div class="fdesc">Machine-readable threshold value.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.unit" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">unit</a>
-        <span class="ftype">enum</span>
-        
-        
-      </div>
-      <div class="fdesc">Unit for the amount field.</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">hours</code><code class="value-chip">minutes</code><code class="value-chip">days</code><code class="value-chip">percent</code><code class="value-chip">count</code></div>
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.label" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">label</a>
-        <span class="ftype">string</span>
-        
-        
-      </div>
-      <div class="fdesc">Human-readable target label (e.g., &quot;4h&quot;, &quot;10%&quot;).</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.targets%5B%5D.direction" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">direction</a>
-        <span class="ftype">enum</span>
-        
-        
-      </div>
-      <div class="fdesc">Desired trend direction (for trend-type targets).</div>
-      <div class="values"><span class="values-label">Values</span><code class="value-chip">up</code><code class="value-chip">down</code></div>
-    </div></div>
-        </details>
-      </div><div class="field">
-      <div class="field-head">
-        <a href="../data-dictionaries/workflow.html#field-metric.computedAt" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">computedAt</a>
-        <span class="ftype">string · date-time</span>
-        <span class="freq">required</span>
-        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
-      </div>
-      <div class="fdesc">Timestamp when the value was computed.</div>
-      
-    </div></div>
-    </div><div class="resp-panel" data-resp="1" hidden>
-      <div class="fdesc">The requested resource was not found. <span class="schema-name">NotFound</span> <span class="pill">application/json</span></div>
-      <div class="body-fields"><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Machine-readable error code.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
-        <span class="ftype">string</span>
-        <span class="freq">required</span>
-        
-      </div>
-      <div class="fdesc">Human-readable error description.</div>
-      
-    </div><div class="field">
-      <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
-        <span class="ftype">array[object]</span>
-        
-        
-      </div>
-      <div class="fdesc">Additional error details.</div>
-      
-    </div></div>
-    </div><div class="resp-panel" data-resp="2" hidden>
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
@@ -13640,5 +13220,7 @@ if (globalThis.BlueprintMock && globalThis.BlueprintContracts) {
   }
 })();
 </script>
+<!-- the site's routing -->
+<script src="../site-routing.js"></script>
 </body>
 </html>

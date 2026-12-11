@@ -65,6 +65,7 @@ $defs:
             description: The employer organization offering this plan.
             x-relationship:
               resource: Organization
+              domain: intake
           coverageContact:
             $ref: "./identity.yaml#/$defs/Name"
             description: Name of the HR or benefits contact at the employer.

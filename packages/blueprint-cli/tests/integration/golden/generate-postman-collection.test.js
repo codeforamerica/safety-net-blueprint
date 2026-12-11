@@ -5,7 +5,7 @@
  * against a committed golden file in the harness. A failure here means the
  * Postman collection structure changed — regenerate if intentional.
  *
- * Inputs:          packages/blueprint-harness/generated/released/mock/
+ * Inputs:          packages/blueprint-harness/generated/released/dev-localhost/
  * Golden output:   packages/blueprint-harness/generated/postman/postman-collection.json
  *
  * To regenerate golden outputs:

@@ -54,27 +54,18 @@ export function specNameOf(path) {
  * @param {{ node: Function, schema: Function }} [resolve] - Bound to this
  *   document and its set. Omitted for an already-flat document, in which case
  *   nothing needs following.
- * @param {{ adapter?: boolean }} [about] - What core knows of the document:
- *   whether it's an adapter's (doc.adapter), so every operation is external
+ * @param {{ adapter?: boolean, serverBasePath?: string }} [about] - What core
+ *   knows of the document: whether it's an adapter's (doc.adapter), so every
+ *   operation is external, and the path it's served under, its server's
+ *   (doc.model().servers[0].base)
  * @returns {Object} Metadata about the API
  */
-export function extractMetadata(spec, resourceName, resolve = null, { adapter = false } = {}) {
+export function extractMetadata(spec, resourceName, resolve = null, { adapter = false, serverBasePath = '' } = {}) {
   // An already-flat document needs no resolution, so callers that have one —
   // the tests, and anything handed a dereferenced spec — can omit the resolver.
   const follow = resolve?.schema ?? ((schema) => schema);
   const paths = spec.paths || {};
 
-  // Extract base path from the localhost server URL (e.g., http://localhost:1080/intake -> /intake)
-  const localhostServer = spec.servers?.find(s => s.url?.includes('localhost'));
-  let serverBasePath = '';
-  if (localhostServer) {
-    try {
-      const url = new URL(localhostServer.url);
-      serverBasePath = url.pathname.replace(/\/$/, ''); // strip trailing slash
-    } catch {
-      // Ignore invalid URLs
-    }
-  }
 
   const metadata = {
     name: resourceName,
@@ -270,7 +261,7 @@ export function apiSpecsFromDocs(docs) {
       // it by; the spec's own name comes from its file and can differ.
       // `doc` is the document itself, so core's answer to what something
       // attaches to (`extract`'s `api`) finds the API loaded from it.
-      const metadata = extractMetadata(doc.content, name, resolve, { adapter: doc.adapter });
+      const metadata = extractMetadata(doc.content, name, resolve, { adapter: doc.adapter, serverBasePath: doc.model().servers[0]?.base ?? '' });
       const domain = doc.domain ?? null;
       markResources(metadata, doc, eventDomainOf({ ...metadata, domain }));
       loaded.push({ ...metadata, resolve, relativePath: doc.relativePath, domain, doc });
@@ -284,10 +275,12 @@ export function apiSpecsFromDocs(docs) {
 
 /**
  * Where each resource's records are kept, so a related record is found by its
- * resource's name without guessing at its collection — and where it is read,
- * so a link to one points at its own route, in its own API. Read from core's
- * model of the API documents, so a TranscriptionProfile served at /profiles is
- * found in `communication/profiles`. Each mock keeps its own (instance.js).
+ * domain and resource name without guessing at its collection — and where it
+ * is read, so a link to one points at its own route, in its own API. Read from
+ * core's model of the API documents, so a TranscriptionProfile served at
+ * /profiles is found in `communication/profiles`. A resource name is unique
+ * only within a domain, so both are by domain, then name. Each mock keeps its
+ * own (instance.js).
  *
  * `aliases` are the other names a step may give a collection, each to the one
  * it's kept under: the domain written as the API's server base, where the two
@@ -298,7 +291,7 @@ export function apiSpecsFromDocs(docs) {
  * nothing is classified by it.
  *
  * @param {object[]} apiSpecs - From apiSpecsFromDocs
- * @returns {{ collections: Map<string, string>, itemPaths: Map<string, { path: string, parameter: string }>, aliases: Map<string, string> }}
+ * @returns {{ collections: Map<string, Map<string, string>>, itemPaths: Map<string, Map<string, { path: string, parameter: string }>>, aliases: Map<string, string> }}
  */
 export function resourceIndex(apiSpecs) {
   const collections = new Map();
@@ -307,6 +300,8 @@ export function resourceIndex(apiSpecs) {
   for (const api of apiSpecs) {
     const domain = eventDomainOf(api);
     const base = (api.serverBasePath ?? '').replace(/^\//, '');
+    if (!collections.has(domain)) collections.set(domain, new Map());
+    if (!itemPaths.has(domain)) itemPaths.set(domain, new Map());
     for (const top of api.doc?.model?.()?.resources ?? []) {
       for (const resource of [top, ...top.singletons]) {
         const path = resource.path('collection');
@@ -321,10 +316,10 @@ export function resourceIndex(apiSpecs) {
             if (alias !== collection && !aliases.has(alias)) aliases.set(alias, collection);
           }
         }
-        if (resource.name && !collections.has(resource.name)) {
-          collections.set(resource.name, collection);
+        if (resource.name && !collections.get(domain).has(resource.name)) {
+          collections.get(domain).set(resource.name, collection);
           const item = resource.path('item');
-          if (item) itemPaths.set(resource.name, { path: `${api.serverBasePath ?? ''}${item}`, parameter: resource.item.parameter });
+          if (item) itemPaths.get(domain).set(resource.name, { path: `${api.serverBasePath ?? ''}${item}`, parameter: resource.item.parameter });
         }
       }
     }

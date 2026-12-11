@@ -37,7 +37,7 @@ See the [Mock Server guide](https://github.com/codeforamerica/safety-net-bluepri
 
 ```json
 "scripts": {
-  "mock": "blueprint-mock --spec=./build"
+  "mock": "blueprint-mock --spec=./released/dev-localhost"
 }
 ```
 
@@ -45,12 +45,12 @@ See the [Mock Server guide](https://github.com/codeforamerica/safety-net-bluepri
 |---------|------|-------------|
 | `blueprint-mock` | 1080 | Mock API server |
 
-`--spec` takes a directory of built contracts, or a single `contracts.json`
-built by `blueprint-bundle-contracts`:
+`--spec` takes a release, the folder `blueprint-release` wrote for one
+environment, or a single `contracts.json` built by `blueprint-bundle-contracts`:
 
 ```bash
-blueprint-mock --spec=./build          # walk a directory
-blueprint-mock --spec=./contracts.json    # read one file
+blueprint-mock --spec=./released/dev-localhost   # walk a release
+blueprint-mock --spec=./contracts.json            # read one file
 ```
 
 The second reads exactly the documents the artifact was built from rather than
@@ -123,7 +123,7 @@ would buy nothing and would make every handler async.
 ### Writing another store
 
 `src/stores/contract.js` documents the thirteen methods and, more usefully, the
-three behaviours that are easy to get wrong because they fall out of SQLite's
+three behaviors that are easy to get wrong because they fall out of SQLite's
 storage model rather than from the method names: reads return copies rather than
 references, ordering is `createdAt` descending rather than insertion order, and a
 `null` filter matches a missing field as well as an explicit null.
@@ -185,7 +185,7 @@ const client = await createMockClient({
   routing: [{
     domain: '*',
     to: 'https://api.example.gov',
-    except: [{ api: 'communication-transcription-sessions' }],
+    except: [{ domain: 'communication', api: 'transcription-sessions' }],
     includeHeaders: ['Authorization'],
   }],
 });
@@ -287,7 +287,7 @@ Stubs are checked against [`schemas/stubs-schema.json`](schemas/stubs-schema.jso
 ```js
 import { startMockServer, stopServer } from '@codeforamerica/blueprint-mock-server/server';
 
-await startMockServer(['./released/local'], './seed');
+await startMockServer(['./released/dev-localhost'], './seed');
 // ... run tests ...
 await stopServer();
 ```

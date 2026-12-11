@@ -12,11 +12,6 @@ info:
   contact:
     name: API Support
     email: support@example.com
-servers:
-  - url: https://api.example.com/communication
-    description: Production server
-  - url: http://localhost:1080/communication
-    description: Local development server
 
 paths: {}
 

@@ -122,75 +122,54 @@ describe('injectEnumSources', () => {
   // ---------------------------------------------------------------------------
   // Annotations that cannot be resolved
   //
-  // Each leaves the annotation in place rather than writing an empty enum — an
-  // empty enum permits nothing and fails far from the cause.
+  // Each stops the build: a field meant to have a fixed list and left open
+  // would accept anything, far from the cause.
   // ---------------------------------------------------------------------------
 
-  test('warns and keeps the annotation when the machine name is unknown', () => {
-    const result = injectEnumSources([
+  test('an unknown machine name stops the build', () => {
+    assert.throws(() => injectEnumSources([
       stateMachine({ machines: [{ object: 'Application', states: [{ id: 'draft' }] }] }),
       specWith({ source: 'states[].id', machine: 'Nonexistent' }),
-    ]);
-
-    assert.equal(field(result).enum, undefined);
-    assert.ok('x-enum-source' in field(result));
-    assert.equal(result.warnings.length, 1);
-    assert.match(result.warnings[0], /machine: Nonexistent/);
+    ]), /machine: Nonexistent/);
   });
 
-  test('warns and keeps the annotation when the collection has no values', () => {
-    const result = injectEnumSources([
+  test('a collection with no values stops the build', () => {
+    assert.throws(() => injectEnumSources([
       slaTypes([{ id: 'snap_standard' }]),
       specWith('states[].id'),
-    ]);
-
-    assert.equal(field(result).enum, undefined);
-    assert.equal(result.warnings.length, 1);
-    assert.match(result.warnings[0], /no values found for "states"/);
+    ]), /no values found for "states"/);
   });
 
-  test('warns on invalid source syntax', () => {
-    const result = injectEnumSources([
-      slaTypes([{ id: 'snap_standard' }]),
-      specWith('not valid syntax'),
-    ]);
-
-    assert.equal(field(result).enum, undefined);
-    assert.equal(result.warnings.length, 1);
-    assert.match(result.warnings[0], /invalid syntax/);
+  test('invalid source syntax stops the build', () => {
+    assert.throws(() => injectEnumSources([slaTypes([{ id: 'snap_standard' }]), specWith('not valid syntax')]), /invalid syntax/);
   });
 
-  test('warns when the object form gives no source', () => {
-    const result = injectEnumSources([
-      slaTypes([{ id: 'snap_standard' }]),
-      specWith({ machine: 'Application' }),
-    ]);
-
-    assert.equal(result.warnings.length, 1);
-    assert.match(result.warnings[0], /no source given/);
+  test('an object form with no source stops the build', () => {
+    assert.throws(() => injectEnumSources([slaTypes([{ id: 'snap_standard' }]), specWith({ machine: 'Application' })]), /no source given/);
   });
 
-  test('names the document a warning came from', () => {
-    const result = injectEnumSources([
-      slaTypes([{ id: 'snap_standard' }]),
-      specWith('states[].id'),
-    ]);
+  test('the error names the document of each annotation, every one listed', () => {
+    const other = doc(
+      { $defs: { Review: { properties: { status: { type: 'string', 'x-enum-source': 'states[].id' } } } } },
+      { relativePath: 'domains/intake/intake-schema.yaml', type: 'schema' }
+    );
+    assert.throws(() => injectEnumSources([slaTypes([{ id: 'snap_standard' }]), specWith('states[].id'), other]),
+      (error) => /intake-openapi\.yaml/.test(error.message) && /intake-schema\.yaml/.test(error.message));
+  });
 
-    assert.match(result.warnings[0], /intake-openapi\.yaml/);
+  test('a key of that name in a document holding no schemas is not an annotation', () => {
+    // A registry of patterns can have an entry called x-enum-source.
+    const patterns = doc(
+      { domain: 'platform', type: 'patterns', entries: { 'x-enum-source': { description: 'Values from another contract' } } },
+      { relativePath: 'domains/platform/platform-registry-patterns.yaml', type: 'registry' }
+    );
+    const result = injectEnumSources([patterns]);
+    assert.equal(result.docs[0], patterns);
   });
 
   // ---------------------------------------------------------------------------
   // Pass contract
   // ---------------------------------------------------------------------------
-
-  test('no source contracts in the set is a no-op', () => {
-    const input = [specWith('slaTypes[].id')];
-    const result = injectEnumSources(input);
-
-    assert.equal(result.docs, input);
-    assert.deepEqual(result.applied, []);
-    assert.deepEqual(result.warnings, []);
-  });
 
   test('a document with no annotations is returned unchanged', () => {
     const untouched = spec({ openapi: '3.1.0', paths: {} });
@@ -267,21 +246,16 @@ describe('injectEnumSources — the domains the set defines', () => {
     assert.deepEqual(domainEnum(result).enum, ['intake']);
   });
 
-  test('a set defining no domain leaves the annotation, and no enum', () => {
-    const result = injectEnumSources([enums]);
-
-    assert.equal(domainEnum(result)['x-enum-source'], 'domains');
-    assert.equal('enum' in domainEnum(result), false);
+  test('a set defining no domain stops the build', () => {
+    assert.throws(() => injectEnumSources([enums]), /no OpenAPI, AsyncAPI or rules document declares a domain/);
   });
 
-  test('a set defining domains but nothing else to draw on still warns where one is missing', () => {
-    const result = injectEnumSources([
+  test('a set defining domains but nothing else to draw on still stops where one is missing', () => {
+    assert.throws(() => injectEnumSources([
       declaring('domains/intake/intake-openapi.yaml', 'openapi', 'intake'),
       doc({ $defs: { Status: { type: 'string', 'x-enum-source': 'slaTypes[].id' } } },
         { relativePath: 'common/schemas/status.yaml', type: 'schema' }),
-    ]);
-
-    assert.match(result.warnings.join('\n'), /no values found for "slaTypes"/);
+    ]), /no values found for "slaTypes"/);
   });
 });
 
@@ -309,6 +283,36 @@ describe('injectEnumSources — states named without a machine', () => {
   });
 });
 
+describe('injectEnumSources — by domain', () => {
+  // Two domains each have a machine for Review, and only one has SLA types.
+  const machine = (domain, states) => doc(
+    { domain, machines: [{ object: 'Review', states: states.map((id) => ({ id })) }] },
+    { relativePath: `domains/${domain}/${domain}-state-machine.yaml`, type: 'state-machine' }
+  );
+  const schema = (domain, annotation) => doc(
+    { domain, $defs: { Review: { properties: { status: { type: 'string', 'x-enum-source': annotation } } } } },
+    { relativePath: `domains/${domain}/${domain}-schema.yaml`, type: 'schema' }
+  );
+  const status = (result, domain) => result.docs.find((d) => d.relativePath === `domains/${domain}/${domain}-schema.yaml`).content.$defs.Review.properties.status;
+
+  test('a machine named is the annotated document\'s own domain\'s', () => {
+    const result = injectEnumSources([
+      machine('intake', ['open', 'decided']),
+      machine('appeals', ['filed', 'heard']),
+      schema('intake', { source: 'states[].id', machine: 'Review' }),
+    ]);
+    assert.deepEqual(status(result, 'intake').enum, ['open', 'decided']);
+  });
+
+  test('a domain with none of its own takes no other domain\'s, and stops the build', () => {
+    assert.throws(() => injectEnumSources([
+      machine('intake', ['open', 'decided']),
+      doc({ domain: 'intake', slaTypes: [{ id: 'snap_standard' }] }, { relativePath: 'domains/intake/intake-sla-types.yaml', type: 'sla-types' }),
+      schema('appeals', 'slaTypes[].id'),
+    ]), /no values found for "slaTypes".*appeals-schema\.yaml/);
+  });
+});
+
 describe('injectEnumSources — registry source', () => {
   const registry = (relativePath, type, ids) => doc(
     { type, domain: 'communication', entries: Object.fromEntries(ids.map((id) => [id, { description: id }])) },
@@ -316,7 +320,7 @@ describe('injectEnumSources — registry source', () => {
   );
 
   const api = doc(
-    { components: { schemas: { TranscriptWritable: { properties: { provider: { type: 'string', 'x-enum-source': { registry: 'transcription-services' } } } } } } },
+    { info: { 'x-domain': 'communication' }, components: { schemas: { TranscriptWritable: { properties: { provider: { type: 'string', 'x-enum-source': { registry: 'transcription-services' } } } } } } },
     { relativePath: 'base/domains/communication/communication-transcripts-openapi.yaml', type: 'openapi' }
   );
 
@@ -344,9 +348,21 @@ describe('injectEnumSources — registry source', () => {
     assert.deepEqual(providers(result).enum, ['aws-transcribe']);
   });
 
-  test('a type no registry declares warns and leaves the annotation', () => {
-    const result = injectEnumSources([registry('a-registry-policies.yaml', 'policies', ['snap-clock']), api]);
-    assert.equal(providers(result)['x-enum-source'].registry, 'transcription-services');
-    assert.match(result.warnings.join('\n'), /no registry entries of type "transcription-services"/);
+  test('another domain\'s registry of the type is not this one\'s', () => {
+    const intake = doc(
+      { type: 'transcription-services', domain: 'intake', entries: { 'intake-only': { description: 'x' } } },
+      { relativePath: 'domains/intake/intake-registry-transcription-services.yaml', type: 'registry' }
+    );
+    const result = injectEnumSources([
+      registry('a-registry-transcription-services.yaml', 'transcription-services', ['aws-transcribe']),
+      intake,
+      api,
+    ]);
+    assert.deepEqual(providers(result).enum, ['aws-transcribe']);
+  });
+
+  test('a type no registry declares stops the build', () => {
+    assert.throws(() => injectEnumSources([registry('a-registry-policies.yaml', 'policies', ['snap-clock']), api]),
+      /no registry entries of type "transcription-services"/);
   });
 });

@@ -15,7 +15,6 @@ import { createUpdateHandler, buildChanges } from './handlers/update-handler.js'
 import { createDeleteHandler } from './handlers/delete-handler.js';
 import { createTransitionHandler } from './handlers/transition-handler.js';
 import { createSearchHandler } from './handlers/search-handler.js';
-import { createMetricsListHandler, createMetricsGetHandler } from './handlers/metrics-handler.js';
 import { createDocumentUploadHandler, createDocumentVersionUploadHandler } from './handlers/document-upload-handler.js';
 import { createDocumentContentHandler } from './handlers/document-content-handler.js';
 import { evaluate } from '@codeforamerica/blueprint-rules-engine';
@@ -44,22 +43,7 @@ import { storageName, eventDomainOf, extractPrimaryParam } from './collection-ut
 import { editableResources, assembleEditable, createEditablePatchHandler, registerEditableOperation } from './editable-composition.js';
 import { PAGINATION_DEFAULTS, STATE_RECORDS_LIMIT_MAX, sortItems, filterItems } from './search-engine.js';
 import { extractCallerRoles, callerHeader, traceparentOf, callerOf } from './auth-context.js';
-
-/**
- * SLA types declared for one domain.
- *
- * Moved here from `sla-loader.js`, which is gone: discovering and parsing the
- * SLA contracts is now `extract(docs, 'sla-types')` in blueprint-core, and
- * this is the only thing the old module did that was not discovery. This file
- * is its only caller.
- *
- * @param {{ domain: string, slaTypes: object[] }[]} allSlaTypes - From extract
- * @param {string} domain
- * @returns {object[]} The domain's SLA types, or empty when it declares none
- */
-function findSlaTypes(allSlaTypes, domain) {
-  return (allSlaTypes ?? []).find((entry) => entry.domain === domain)?.slaTypes ?? [];
-}
+import { slaTypesOfDomain } from './sla-engine.js';
 
 function internalError(res, error) {
   res.status(500).json({ code: 'INTERNAL_ERROR', message: 'An unexpected error occurred', details: [{ message: error.message }] });
@@ -368,7 +352,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         const smEntry = machineFor(stateMachines, resource, apiMetadata.doc);
         const smForEndpoint = smEntry?.stateMachine || null;
         const machineForEndpoint = smEntry?.machine || null;
-        const domainSlaTypes = smForEndpoint ? findSlaTypes(slaTypes, smForEndpoint.domain) : [];
+        const domainSlaTypes = smForEndpoint ? slaTypesOfDomain(slaTypes, smForEndpoint.domain) : [];
         const requiredDefaults = extractRequiredDefaults(endpoint.responseSchema, apiMetadata.resolve?.schema);
         if (machineForEndpoint?.initialState) requiredDefaults.status = machineForEndpoint.initialState;
         if (Object.keys(requiredDefaults).length > 0) store.registerCollectionDefaults(collectionName, requiredDefaults);
@@ -441,7 +425,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
             ({ items, total } = store.findAll(endpointWithCollection.collectionName, filters, { limit, offset }));
           }
           const itemSchema = getItemSchema(endpoint.responseSchema, apiMetadata.schemas, apiMetadata.resolve?.schema);
-          const expandFields = extractExpandFields(itemSchema, apiMetadata.resolve?.schema, instance.resources);
+          const expandFields = extractExpandFields(itemSchema, apiMetadata.resolve?.schema, instance.resources, eventDomainOf(apiMetadata));
           const expandedItems = expandFields.length > 0
             ? items.map(item => applyExpand(item, expandFields, (c, id) => store.findById(c, id)))
             : items;
@@ -452,7 +436,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         const subSmEntry = machineFor(stateMachines, resource, apiMetadata.doc);
         const subSmForEndpoint = subSmEntry?.stateMachine || null;
         const subMachineForEndpoint = subSmEntry?.machine || null;
-        const subDomainSlaTypes = subSmForEndpoint ? findSlaTypes(slaTypes, subSmForEndpoint.domain) : [];
+        const subDomainSlaTypes = subSmForEndpoint ? slaTypesOfDomain(slaTypes, subSmForEndpoint.domain) : [];
         const subRequiredDefaults = extractRequiredDefaults(endpoint.responseSchema, apiMetadata.resolve?.schema);
         if (subMachineForEndpoint?.initialState) subRequiredDefaults.status = subMachineForEndpoint.initialState;
         if (Object.keys(subRequiredDefaults).length > 0) store.registerCollectionDefaults(collectionName, subRequiredDefaults);
@@ -587,7 +571,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
  * @param {Array} stateMachines - Array from discoverStateMachines()
  * @returns {Array} Array of all registered endpoints grouped by API
  */
-export function registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines = [], slaTypes = [], metrics = [], deps = {}) {
+export function registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines = [], slaTypes = [], deps = {}) {
   console.log('\nRegistering API routes...');
 
   // Every operation in the set, for checking a call a write carries, and
@@ -595,18 +579,6 @@ export function registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines = [],
   deps = { ...deps, operations: operationsOf(apiSpecs), referencesTo: referencesByTarget(apiSpecs, deps.instance.resources) };
 
   const allEndpoints = [];
-
-  // Register custom metrics routes FIRST so they take priority over standard CRUD handlers
-  // for the /workflow/metrics paths declared in workflow-openapi.yaml.
-  if (metrics.length > 0) {
-    console.log('  Registering metrics routes...');
-    // The paths are fixed, so the domain is whichever contract is served there.
-    const domain = apiSpecs.find((s) => s.serverBasePath === '/workflow')?.domain ?? null;
-    addRoute(routes, 'GET', '/workflow/metrics', createMetricsListHandler(metrics, deps), { domain });
-    addRoute(routes, 'GET', '/workflow/metrics/:metricId', createMetricsGetHandler(metrics, deps), { domain });
-    console.log('    GET    /workflow/metrics - List computed metrics');
-    console.log('    GET    /workflow/metrics/:metricId - Get computed metric');
-  }
 
   for (const apiSpec of apiSpecs) {
     // Pass all state machines for this domain — there may be more than one (e.g., Application + ApplicationDocument).
@@ -663,21 +635,25 @@ function buildResourceItemPathMap(apiSpecs) {
 }
 
 /**
- * Build a map from a resource's schema name to its DB collection name.
+ * Build a map, for each domain, from a resource's schema name to its DB
+ * collection name.
  *
  * A composition names a resource by the schema its endpoints return
- * (`ApplicationMember`), as x-relationship does. Each endpoint answering with
- * a record names its schema; the collection is the one the route generator
- * stores that path's records in.
+ * (`ApplicationMember`), as x-relationship does, and finds it in its own
+ * domain: a schema name is unique only within one. Each endpoint answering
+ * with a record names its schema; the collection is the one the route
+ * generator stores that path's records in.
  *
- * e.g. "Child" → "intake/applications/children", "Application" → "intake/applications"
+ * e.g. intake: "Child" → "intake/applications/children", "Application" → "intake/applications"
  *
  * @param {Array} apiSpecs - Array of API metadata objects from loadAllSpecs()
- * @returns {Map<string, string>}
+ * @returns {Map<string, Map<string, string>>} Domain → schema name → collection
  */
 function buildResourceCollectionNameMap(apiSpecs) {
-  const map = new Map();
+  const byDomain = new Map();
   for (const spec of apiSpecs) {
+    if (!byDomain.has(spec.domain)) byDomain.set(spec.domain, new Map());
+    const map = byDomain.get(spec.domain);
     for (const endpoint of (spec.endpoints || [])) {
       const name = endpoint.responseSchemaRef?.match(/^#\/components\/schemas\/(.+)$/)?.[1];
       if (!name || map.has(name)) continue;
@@ -685,7 +661,7 @@ function buildResourceCollectionNameMap(apiSpecs) {
       if (collectionName) map.set(name, collectionName);
     }
   }
-  return map;
+  return byDomain;
 }
 
 /**
@@ -704,8 +680,8 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
   const { store, instance, stepCalls } = deps;
   const registeredEndpoints = [];
   const resourceItemPathMap = buildResourceItemPathMap(apiSpecs);
-  const resourceCollectionNameMap = buildResourceCollectionNameMap(apiSpecs);
-  const editables = editableResources(apiSpecs, resourceCollectionNameMap);
+  const collectionsByDomain = buildResourceCollectionNameMap(apiSpecs);
+  const editablesByDomain = editableResources(apiSpecs, collectionsByDomain);
 
   for (const { domain, doc, filePath, relativePath, api } of compositionFiles) {
     const table = routesFrom(routes, relativePath ?? filePath);
@@ -714,6 +690,9 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
     const apiSpec = loadedFrom(apiSpecs, api);
     const basePath = apiSpec?.serverBasePath ?? '';
     const storageDomain = eventDomainOf(apiSpec ?? { domain });
+    // The resources its compositions can name: its own domain's.
+    const resourceCollectionNameMap = collectionsByDomain.get(domain) ?? new Map();
+    const editables = editablesByDomain.get(domain) ?? new Map();
 
     // Every route this file adds belongs to its domain. Tagged once, after
     // the loop, rather than at each of the many `addRoute` calls in it — the
@@ -1069,7 +1048,7 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
       const rpcPath = `${basePath}/${entry.id}`;
       const expressPath = convertPathFormat(rpcPath);
 
-      const domainSlaTypes = findSlaTypes(slaTypes, sm.domain);
+      const domainSlaTypes = slaTypesOfDomain(slaTypes, sm.domain);
       const handler = createTransitionHandler(
         collectionName,
         sm.stateMachine,
@@ -1115,17 +1094,18 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
  * @returns {Array<{ method: string, path: string, description: string }>}
  */
 /**
- * Index compiled decision graphs by the ruleset each came from.
+ * Index compiled decision graphs by the domain and ruleset each came from
+ * (`intake/interviewFlags`): a ruleset's name is a name in its domain.
  *
  * Takes the graphs themselves, which is what setup.js produces from
- * `generate(docs, 'graph')`. A compiled graph names its own ruleset, so
- * nothing needs to carry it alongside.
+ * `generate(docs, 'graph')`. A compiled graph names its own domain and
+ * ruleset, so nothing needs to carry them alongside.
  *
  * @param {Array<Object>} graphs - Compiled graphs
- * @returns {Record<string, Object>} Ruleset name to its graph
+ * @returns {Record<string, Object>} `domain/ruleset` to its graph
  */
 export function buildRulesIndex(graphs = []) {
-  return Object.fromEntries(graphs.map((graph) => [graph.ruleset, graph]));
+  return Object.fromEntries(graphs.map((graph) => [`${graph.domain}/${graph.ruleset}`, graph]));
 }
 
 export function registerRulesRoutes(routes, rulesFiles = [], apiSpecs = [], graphs = []) {
@@ -1137,7 +1117,7 @@ export function registerRulesRoutes(routes, rulesFiles = [], apiSpecs = [], grap
     // Where core says each ruleset is evaluated: /{domain} and its endpoint
     // path, or /{domain}/rules/{ruleset-name} when it declares none.
     for (const { name: rulesetName, path: fullPath } of rulesets) {
-      const graph = byRuleset[rulesetName];
+      const graph = byRuleset[`${domain}/${rulesetName}`];
       if (!graph) continue;
 
       addRoute(table, 'POST', fullPath, async (request) => {

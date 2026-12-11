@@ -10,9 +10,6 @@ info:
     through the full mock server pipeline. Tests that GET /users/me resolves the
     caller's own record via the X-Caller-Id header, and returns appropriate error
     responses when the header is absent or references an unknown user.
-servers:
-  - url: /auth-context
-    description: Functional test server (unique prefix avoids collision with other fixture specs)
 tags:
   - name: Users
     description: Manage users.
