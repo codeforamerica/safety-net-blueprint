@@ -1,6 +1,6 @@
 $schema: state-machine-schema.yaml
-# Inherits the platform procedures — `requestTimer` is used by `submit` below.
-extends: ../platform/platform-state-machine.yaml
+# `requestTimer`, which `submit` calls below, is the framework's: every state
+# machine has its procedures.
 version: "1.0"
 domain: intake
 machines:

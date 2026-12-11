@@ -134,7 +134,8 @@ State machine validation runs as part of `npm run validate`. It performs:
 
 **Within-file consistency:**
 - Transition `from`/`to` states are declared in the machine's `states` list
-- Guard condition IDs reference declared guards (in the file or its `extends:` chain)
+- Guard condition IDs reference declared guards (in the file, or the framework's)
+- No `extends:`: every state machine has the framework's procedures, and a role check is `actors:` on a guard (`extends-removed`)
 - String-form `call:` IDs reference declared procedures or actions
 - No duplicate state, action, procedure, or guard IDs
 - `$params.field` references in procedures match declared `parameters:`

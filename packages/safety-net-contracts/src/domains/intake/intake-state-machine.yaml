@@ -1,5 +1,4 @@
 $schema: state-machine-schema.yaml
-extends: ../platform/platform-state-machine.yaml
 version: "1.0"
 domain: intake
 machines:
@@ -96,7 +95,6 @@ machines:
           - members: {from: intake/application-members, where: {applicationId: $object.id}}
         guards:
           - actors: [applicant, case_worker]
-            conditions: [{any: [callerIsApplicant, callerIsCaseworker]}]
         transition: {from: draft, to: submitted}
         steps:
           - set: {field: submittedAt, value: $now, description: Record when the application was formally submitted}
@@ -105,7 +103,6 @@ machines:
         description: POST /applications/{applicationId}/open — System marks a submitted application as under active caseworker review
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: submitted, to: under_review}
         steps:
           - emit: {event: opened, data: {programs: $object.programsAppliedFor}, description: Emit intake.application.opened — signals caseworker has begun active review}
@@ -113,7 +110,6 @@ machines:
         description: POST /applications/{applicationId}/complete-review — Caseworker signals data collection is complete and the application is ready for determination
         guards:
           - actors: [case_worker, supervisor]
-            conditions: [{any: [callerIsCaseworker, callerIsSupervisor]}]
         transition: {from: under_review}
         steps:
           - emit: {event: review_completed, description: Emit intake.application.review_completed — signals data collection is complete; triggers eligibility determination}
@@ -121,7 +117,6 @@ machines:
         description: POST /applications/{applicationId}/submit-for-approval — System routes the application to supervisor review when state-configured approval thresholds are met
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: under_review, to: pending_approval}
         steps:
           - emit: {event: approval_needed, description: Emit intake.application.approval_needed — triggers supervisor approval task creation; states configure approval thresholds via rules overlay}
@@ -129,7 +124,6 @@ machines:
         description: POST /applications/{applicationId}/approve-determination — Supervisor approves the determination; closes the application and triggers NOA and case creation
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
         transition: {from: pending_approval, to: closed}
         steps:
           - set: {field: closedAt, value: $now, description: Record when the intake phase closed}
@@ -138,7 +132,6 @@ machines:
         description: POST /applications/{applicationId}/reject-determination — Supervisor rejects the determination and returns the application to the caseworker for revision
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
         transition: {from: pending_approval, to: under_review}
         steps:
           - emit: {event: determination_rejected, description: Emit intake.application.determination_rejected — signals the determination was rejected; workflow returns the caseworker task to in_progress via return-to-worker}
@@ -146,7 +139,6 @@ machines:
         description: POST /applications/{applicationId}/close — Marks a reviewed application as closed after all determinations are complete
         guards:
           - actors: [case_worker, supervisor, system]
-            conditions: [{any: [callerIsCaseworker, callerIsSupervisor, callerIsSystem]}]
         transition: {from: under_review, to: closed}
         steps:
           - set: {field: closedAt, value: $now, description: Record when the intake phase closed}
@@ -158,7 +150,6 @@ machines:
             $ref: '#/$defs/WithdrawApplicationRequest'
         guards:
           - actors: [applicant, case_worker, supervisor]
-            conditions: [{any: [callerIsApplicant, callerIsCaseworker, callerIsSupervisor]}]
         transition: {from: [submitted, under_review], to: withdrawn}
         steps:
           - set: {field: withdrawnAt, value: $now, description: Record when the application was withdrawn}
@@ -491,7 +482,6 @@ machines:
         description: POST /applications/verifications/{verificationId}/satisfy — System marks an obligation as satisfied after receiving conclusive service call or document evidence
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: [pending, inconclusive], to: satisfied}
         steps:
           - emit: {event: satisfied, description: Emit intake.verification.satisfied — signals the obligation is fulfilled}
@@ -499,7 +489,6 @@ machines:
         description: POST /applications/verifications/{verificationId}/mark-inconclusive — System records that a service call returned inconclusive, triggering document fallback
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: pending, to: inconclusive}
         steps:
           - emit: {event: inconclusive, description: Emit intake.verification.inconclusive — triggers document fallback creation via intake rule subscription}
@@ -510,7 +499,6 @@ machines:
             $ref: '#/$defs/WaiveVerificationRequest'
         guards:
           - actors: [case_worker, supervisor]
-            conditions: [{any: [callerIsCaseworker, callerIsSupervisor]}]
         transition: {from: [pending, inconclusive], to: waived}
         steps:
           - emit: {event: waived, data: {reason: $request.reason}, description: Emit intake.verification.waived — signals the obligation is resolved without evidence}
@@ -521,7 +509,6 @@ machines:
             $ref: '#/$defs/MarkCannotVerifyRequest'
         guards:
           - actors: [case_worker, supervisor]
-            conditions: [{any: [callerIsCaseworker, callerIsSupervisor]}]
         transition: {from: [pending, inconclusive], to: cannot_verify}
         steps:
           - emit: {event: cannot_verify, description: Emit intake.verification.cannot_verify — signals all available verification methods are exhausted}
@@ -532,7 +519,6 @@ machines:
             $ref: '#/$defs/MarkAcceptVerificationRequest'
         guards:
           - actors: [case_worker, supervisor]
-            conditions: [{any: [callerIsCaseworker, callerIsSupervisor]}]
         transition: {from: [pending, inconclusive], to: satisfied}
         steps:
           - set: {field: reviewedBy, value: $actor.id, description: Record the caseworker who accepted the electronic result}
@@ -567,9 +553,6 @@ machines:
         if: has(object.verificationType) && object.verificationType == "electronic"
         then:
           - call: {operationId: createServiceCall, requestBody: {payload: {serviceId: $params.serviceId, requestingResourceId: $object.sourceId, requestingResourceType: $object.sourceType, metadata: {intake: {verificationId: $object.id, applicationId: $object.applicationId}}}}}
-guards:
-  - id: callerIsApplicant
-    condition: "\"applicant\" in caller.roles"
 
 $defs:
   MarkAcceptVerificationRequest:

@@ -11,10 +11,10 @@ description: >
 
 
   Top-level structure:
-    extends   — optional path to a platform-state-machine.yaml (or similar) file
-                whose guards and procedures are inherited by this file. Domain-level
-                guards and procedures override platform-level ones with the same id;
-                machine-level guards and procedures override domain-level ones.
+    (inherited) — every document has the framework's procedures, such as
+                requestTimer, without naming them. Domain-level guards and
+                procedures override the framework's with the same id;
+                machine-level ones override domain-level ones.
     machines  — one per governed entity type; each machine defines states,
                 events (reactions to named domain events),
                 and actions (actor- or system-triggered operations). Events
@@ -36,10 +36,8 @@ type: object
 required:
   - version
 # A document declaring machines belongs to a domain. One declaring neither
-# machines nor a top-level object is a library — guards and procedures meant to
-# be inherited via `extends` — and names no domain, because its identity is not
-# domain-scoped and a contract set is not obliged to have any particular domain
-# for it to sit in. Stated here rather than left to a loader: a document that
+# machines nor a top-level object is a library, the framework's procedures that
+# every machine has, and names no domain, because every domain inherits it. Stated here rather than left to a loader: a document that
 # declares machines without a domain is dropped by anything indexing by domain,
 # which surfaces as a missing endpoint rather than an error.
 dependentRequired:
@@ -56,18 +54,18 @@ properties:
     description: Schema version for change tracking.
 
   extends:
-    type: string
+    deprecated: true
     description: >
-      Path to a platform or shared state machine file whose guards and procedures
-      are inherited by this file. Precedence order: platform → domain → machine.
-      Domain-level definitions override platform-level ones with the same id.
+      No longer read, and refused by validation (extends-removed): every state
+      machine has the framework's procedures without it. Declare guards and
+      procedures in the document, and write a role check as actors on a guard.
 
   domain:
     type: string
     description: >
       Domain namespace (e.g., workflow, eligibility). Required of any document
-      declaring machines; omitted by a library document that exists only to be
-      inherited via extends.
+      declaring machines; omitted by the framework's library, which every
+      domain inherits.
 
   capability:
     type: string

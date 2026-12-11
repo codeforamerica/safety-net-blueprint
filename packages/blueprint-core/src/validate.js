@@ -42,7 +42,7 @@ import {
 } from './indexes.js';
 import { resolverMap, schemasDir } from './paths.js';
 import { governedResource } from './attachment.js';
-import { readConfigs, CONFIG_METADATA_KEYS } from './contract-readers.js';
+import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
 import { duplicateResources } from './validator/resource-validator.js';
 import { duplicateDomainIds } from './validator/domain-id-validator.js';
@@ -998,6 +998,16 @@ function validateDoc(doc, context) {
       break;
 
     case 'state-machine':
+      // Nothing reads it, and a guard that isn't there is treated as satisfied,
+      // so a document still naming a library is refused, not quietly unguarded.
+      if (doc.content?.extends !== undefined) {
+        errors.push({
+          rule: 'extends-removed',
+          message: `extends is no longer read: every state machine has the framework's procedures, such as requestTimer, without it. ` +
+            'Declare guards and procedures in this document, and write a role check as actors on the guard (actors: [case_worker]).',
+          path: `${doc.path}#extends`,
+        });
+      }
       if (doc.content?.eventsSpec !== undefined) {
         warnings.push({
           rule: 'deprecated-events-spec',
@@ -1029,7 +1039,7 @@ function validateDoc(doc, context) {
         });
         break;
       }
-      errors.push(...validateWithinFile(doc.path, doc.content, { validRoles: context.validRoles }));
+      errors.push(...validateWithinFile(doc.path, doc.content, { validRoles: context.validRoles, inherited: inheritedOf(context.docs.filter((d) => d.type === 'state-machine')) }));
       errors.push(
         ...validateCrossArtifact(doc.path, doc.content, context.schemaIndex, context.collectionIndex, {}, context.operations)
       );

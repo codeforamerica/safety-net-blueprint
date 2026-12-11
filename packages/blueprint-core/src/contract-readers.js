@@ -10,8 +10,8 @@
  *
  * They are readers rather than generators in `extract`'s sense: every field
  * returned is stated in the documents, with two exceptions. The state machine
- * reader follows `extends` and the `$ref`s in action schemas, resolving within
- * the set. And the state machine and composition readers report what each
+ * reader adds the framework's procedures and follows the `$ref`s in action
+ * schemas, resolving within the set. And the state machine and composition readers report what each
  * attaches to — `api`, the OpenAPI document, and `resource`, the resource in
  * its model (`attachment.js`) — and the rules reader the route each ruleset is
  * evaluated at, so a consumer serves them where resolve documented them.
@@ -27,6 +27,7 @@ import { governedResource, declaredResource } from './attachment.js';
 import { rulesetEndpointPath } from './rules.js';
 import { expandEmits } from './event-names.js';
 import { extractDomain } from './contract-types.js';
+import { FRAMEWORK_URL } from './manifest.js';
 
 /** Envelope keys a config document carries that are not catalogs. */
 export const CONFIG_METADATA_KEYS = new Set(['$schema', 'version', 'domain', 'capability']);
@@ -113,11 +114,9 @@ export function readConfigs(docs) {
  *
  * Three things are resolved against the set while reading:
  *
- *   `extends:`        the extended document's guards and procedures are
- *                     attached as `_platformGuards` / `_platformProcedures`.
- *                     Matched on filename alone, ignoring any directory part,
- *                     so moving a file does not require editing every
- *                     document that extends it.
+ *   inherited         the framework's procedures, which every machine has
+ *                     (FRAMEWORK_PROCEDURES), are attached as
+ *                     `_platformGuards` / `_platformProcedures` (inheritedOf).
  *   action `$ref`s    `schema.request`, `response.schema` and the deprecated
  *                     `schema.response` are replaced by what they point at.
  *   short emits       `emit: paused` gets its full type,
@@ -133,18 +132,14 @@ export function readConfigs(docs) {
 export function readStateMachines(docs) {
   const byRelativePath = indexByRelativePath(docs);
 
-  // Every state machine document, including one that declares only guards and
-  // procedures. Such a document is a library: it exists to be extended, has no
-  // machines of its own, and declares no domain, because its identity is not
-  // domain-scoped — a contract set is not obliged to have any particular
-  // domain for it to sit in.
+  // Every state machine document, including the framework's library, which
+  // declares only procedures, has no machines and names no domain, since every
+  // machine in every domain has its procedures.
   const machineDocs = docs.filter((d) => d.type === 'state-machine' && d.content);
 
   // An entry needs both: machines to describe, and a domain to be filed under.
-  // A library document has neither and is not an entry — but it stays in
-  // `machineDocs` above so `extends` can find it. Filtering the whole set on
-  // `domain` up front, which is what this did first, dropped the library
-  // document before `extends` ran and lost every inherited guard.
+  // The library has neither and is not an entry, but it stays in `machineDocs`
+  // above so every machine can inherit from it.
   //
   // A document with machines and no domain is invalid — the schema's
   // `dependentRequired` says so — and is skipped here rather than returned
@@ -153,16 +148,6 @@ export function readStateMachines(docs) {
   const isEntry = (d) =>
     (d.content.machines !== undefined || d.content.object !== undefined) && d.content.domain;
 
-  // Check every document's `extends`, not only the ones that become entries. A
-  // library document may itself declare one, and skipping the check there would
-  // let a broken reference through on the one kind of document whose whole
-  // purpose is to be referenced. Resolving it changes no output today —
-  // inheritance is one level deep — but an unresolvable reference is still
-  // broken, and finding out here beats finding out as a missing guard.
-  for (const doc of machineDocs) {
-    findExtended(doc.content, machineDocs, doc.relativePath);
-  }
-
   const results = [];
 
   for (const doc of machineDocs.filter(isEntry)) {
@@ -170,7 +155,7 @@ export function readStateMachines(docs) {
     // having inherited guards written onto the Doc every caller shares.
     const stateMachine = structuredClone(doc.content);
 
-    attachExtended(stateMachine, machineDocs, doc.relativePath);
+    attachInherited(stateMachine, machineDocs);
     resolveActionSchemas(stateMachine, byRelativePath, doc.relativePath);
 
     const entry = {
@@ -255,75 +240,52 @@ export function readRules(docs) {
 }
 
 /**
- * The state machine document an `extends` names, resolved by its path from
- * the extending document, as a `$ref` is; null when there is no `extends` or
- * it names no state machine in the set.
- *
- * @param {object} stateMachine - A state machine document
- * @param {string|null} from - relativePath of the extending document
- * @param {import('../types.js').Doc[]} machineDocs
- * @returns {import('../types.js').Doc|null}
- */
-export function extendedDocOf(stateMachine, from, machineDocs) {
-  if (!stateMachine?.extends) return null;
-  const found = followRef(stateMachine.extends, indexByRelativePath(machineDocs), from);
-  return found ? machineDocs.find((d) => d.relativePath === found.relativePath) ?? null : null;
-}
-
-/**
- * The document an `extends` names, or null when there is no `extends`.
- *
- * Throws when the named document is not in the set. Silence here is the worst
- * available option: an engine evaluating these treats a guard it cannot find
- * as satisfied, so a document that failed to inherit its guards would pass
- * every transition those guards were supposed to gate. A contract naming a
- * file that is not there is a broken contract, not a degraded one.
- *
- * @param {object} stateMachine - A state machine document
- * @param {import('../types.js').Doc[]} machineDocs
- * @param {string|null} from - relativePath of the extending document, for the error
- * @returns {import('../types.js').Doc|null}
- * @throws {Error} When `extends` names no document in the set
- */
-function findExtended(stateMachine, machineDocs, from) {
-  if (!stateMachine?.extends) return null;
-
-  const extended = extendedDocOf(stateMachine, from, machineDocs);
-
-  if (!extended) {
-    const available = machineDocs.map((d) => d.relativePath ?? '').sort().join(', ');
-    throw new Error(
-      `${from ?? 'a state machine'} declares extends: "${stateMachine.extends}", ` +
-        `but no state machine is at that path in the contract set. ` +
-        `Its guards and procedures would be missing, and a guard that cannot be ` +
-        `found is treated as satisfied. Available: ${available || '(none)'}.`
-    );
-  }
-
-  return extended;
-}
-
-/**
- * Attach the extended document's guards and procedures.
+ * Attach the framework's guards and procedures, which every machine has.
  *
  * @param {object} stateMachine - A copy, mutated in place
  * @param {import('../types.js').Doc[]} machineDocs
- * @param {string|null} from - relativePath of the extending document, for the error
  */
-function attachExtended(stateMachine, machineDocs, from) {
-  const extended = findExtended(stateMachine, machineDocs, from);
-  if (!extended) return;
+function attachInherited(stateMachine, machineDocs) {
+  const { guards, procedures } = inheritedOf(machineDocs);
+  if (guards.length) stateMachine._platformGuards = guards;
+  if (procedures.length) stateMachine._platformProcedures = procedures;
+}
 
-  stateMachine._platformGuards = extended.content.guards ?? [];
-  stateMachine._platformProcedures = extended.content.procedures ?? [];
+/**
+ * The framework's own guards and procedures, which every state machine has
+ * without naming them, as every Smithy model includes its prelude: timers are a
+ * framework feature every set has.
+ */
+export const FRAMEWORK_PROCEDURES = `${FRAMEWORK_URL}domains/platform/platform-state-machine.yaml`;
+
+/**
+ * The framework's library of procedures, when the set has it.
+ *
+ * @param {import('../types.js').Doc[]} machineDocs
+ * @returns {import('../types.js').Doc|null}
+ */
+export function frameworkLibraryOf(machineDocs) {
+  return machineDocs.find((doc) => doc.url === FRAMEWORK_PROCEDURES) ?? null;
+}
+
+/**
+ * The guards and procedures every state machine inherits: the framework's.
+ * A machine's own, and its document's, win over them where they're used.
+ *
+ * @param {import('../types.js').Doc[]} machineDocs
+ * @returns {{ guards: object[], procedures: object[] }}
+ */
+export function inheritedOf(machineDocs) {
+  const framework = frameworkLibraryOf(machineDocs);
+  return { guards: framework?.content.guards ?? [], procedures: framework?.content.procedures ?? [] };
 }
 
 /**
  * Replace `$ref`s in every action's request and response schema.
  *
  * A same-document ref is resolved against the state machine itself; a
- * cross-file one against the set. An unresolvable one throws, for the same
- * reason `extends` does: the alternative is a `{ $ref: … }` object left sitting
+ * cross-file one against the set. An unresolvable one throws: the
+ * alternative is a `{ $ref: … }` object left sitting
  * where a schema should be, which validates every request body against
  * nothing at all.
  *

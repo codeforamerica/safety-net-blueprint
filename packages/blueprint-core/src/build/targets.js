@@ -25,12 +25,12 @@
 
 import { checkPathExists, formatPath, parsePath } from '../overlay/overlay-resolver.js';
 import { extractDomain } from '../contract-types.js';
+import { FRAMEWORK_URL } from '../manifest.js';
 
 /** The context a document declares. */
 const domainOf = (doc) => doc.domain ?? extractDomain(doc.content);
 
 const OLD_FRAMEWORK_FOLDER = 'base/';
-const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
 
 /** Action keys that named a file before overlays named their own, and what to write instead. */
 const REMOVED = {

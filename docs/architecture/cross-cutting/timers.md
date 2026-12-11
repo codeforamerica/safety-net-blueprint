@@ -169,12 +169,12 @@ The timer service must be idempotent for timer requests with the same `timerId` 
 
 ## Shared procedures
 
-The safety-net contracts package ships two shared procedures in its `platform-state-machine.yaml`, which its domain state machine files inherit with `extends:`. The framework does not include them; a project that does not use the safety-net contracts emits the events directly, as shown above.
+The framework ships two procedures in its `domains/platform/platform-state-machine.yaml`, which every state machine has without naming that file:
 
 - `requestTimer` — emits `platform.timer.requested` with the full timer structure
 - `cancelTimer` — emits `platform.timer.cancelled`
 
-Domain and machine-level procedures with the same id override the platform definitions.
+Domain and machine-level procedures with the same id override the framework's.
 
 ## References
 

@@ -70,7 +70,7 @@ rpc_endpoints:
 #   call: <procedureId>
 #     with:
 #       <param>: <value expression>
-#     Runs a procedure the machine, its file, or a file it extends declares.
+#     Runs a procedure the machine or its file declares, or one of the framework's (requestTimer, cancelTimer).
 #
 #   call:
 #     # By method and path — the machine's own write, for its own domain's records:

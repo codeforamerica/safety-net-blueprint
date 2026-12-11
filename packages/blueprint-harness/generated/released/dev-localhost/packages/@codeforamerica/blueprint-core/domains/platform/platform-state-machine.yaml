@@ -1,0 +1,32 @@
+$schema: state-machine-schema.yaml
+version: "1.0"
+procedures:
+  - id: requestTimer
+    description: |
+      Request a time-based callback from the scheduling service. Pass fireAfter (a duration) or fireAt (an absolute timestamp); add fireOffset to fire before fireAt, and calendarType: business to count business days only. Nothing here waits: the request is an event, and whatever provides scheduling answers it, in a deployment a scheduler, in a test a mock stub, which is what makes a 72-hour deadline testable in a second.
+    parameters:
+      - timerId
+      - callback
+      - fireAfter
+      - fireAt
+      - fireOffset
+      - calendarType
+    emit:
+      type: platform.timer.requested
+      subject: $object.id
+      data:
+        timerId: $params.timerId
+        fireAfter: $params.fireAfter
+        fireAt: $params.fireAt
+        fireOffset: $params.fireOffset
+        calendarType: $params.calendarType
+        callback: $params.callback
+  - id: cancelTimer
+    description: Cancel a pending timer by its id. Nothing happens if it has already fired or doesn't exist.
+    parameters:
+      - timerId
+    emit:
+      type: platform.timer.cancelled
+      subject: $object.id
+      data:
+        timerId: $params.timerId

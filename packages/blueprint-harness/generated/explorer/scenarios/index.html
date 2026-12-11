@@ -435,17 +435,17 @@ const operations = () => {
 /** The context a document belongs to. */
 const contextOf = (doc) => doc.domain ?? doc.content?.domain ?? doc.content?.info?.['x-domain'];
 
+/** The framework's procedures, which every state machine has. */
+const FRAMEWORK_PROCEDURES = 'https://blueprint.codeforamerica.org/base/domains/platform/platform-state-machine.yaml';
+
 /**
- * A context's state machine documents, and the documents they `extend`, whose
- * guards and procedures they inherit: what a step in that context can name.
+ * A context's state machine documents, and the framework's, whose procedures
+ * every machine inherits: what a step in that context can name.
  */
 const machineDocsOf = (context) => {
   const own = docs.filter((d) => d.type === 'state-machine' && contextOf(d) === context);
-  const extended = own
-    .filter((d) => typeof d.content?.extends === 'string')
-    .map((d) => docs.find((e) => e.relativePath === resolveRelative(d.relativePath, d.content.extends)))
-    .filter(Boolean);
-  return [...new Set([...own, ...extended])];
+  const framework = docs.find((d) => d.url === FRAMEWORK_PROCEDURES);
+  return framework ? [...own, framework] : own;
 };
 
 /**

@@ -1,0 +1,41 @@
+$schema: state-machine-schema.yaml
+version: "1.0"
+
+# The framework's procedures, which every state machine in every set has
+# without naming this file, as every Smithy model includes its prelude
+# (https://smithy.io/2.0/spec/model.html). A library, not a machine: it names no
+# domain. A set's own library, named with `extends:`, can declare a procedure of
+# the same id, and a machine's own wins over both.
+
+procedures:
+  - id: requestTimer
+    description: >
+      Request a time-based callback from the scheduling service. Pass fireAfter
+      (a duration) or fireAt (an absolute timestamp); add fireOffset to fire
+      before fireAt, and calendarType: business to count business days only.
+      Nothing here waits: the request is an event, and whatever provides
+      scheduling answers it, in a deployment a scheduler, in a test a mock
+      stub, which is what makes a 72-hour deadline testable in a second.
+    parameters: [timerId, callback, fireAfter, fireAt, fireOffset, calendarType]
+    emit:
+      type: platform.timer.requested
+      # The timer is about a resource, and the callback carries the subject
+      # through unchanged, which is how a subscription with a `from` state
+      # finds the record to guard and act on.
+      subject: $object.id
+      data:
+        timerId: $params.timerId
+        fireAfter: $params.fireAfter
+        fireAt: $params.fireAt
+        fireOffset: $params.fireOffset
+        calendarType: $params.calendarType
+        callback: $params.callback
+
+  - id: cancelTimer
+    description: Cancel a pending timer by its id. Nothing happens if it has already fired or doesn't exist.
+    parameters: [timerId]
+    emit:
+      type: platform.timer.cancelled
+      subject: $object.id
+      data:
+        timerId: $params.timerId

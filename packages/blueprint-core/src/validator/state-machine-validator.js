@@ -10,9 +10,6 @@
 
 import { ambiguity } from '../operations.js';
 import { everyStep } from '../steps.js';
-import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import yaml from 'js-yaml';
 import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
 import { snakeCase } from '../event-names.js';
 import { domainsWithRuleset } from '../indexes.js';
@@ -83,43 +80,29 @@ export function collectContextBindings(contextArray) {
   return bindings;
 }
 
-export function loadExtendsDoc(filePath, extendsPath) {
-  if (!extendsPath) return null;
-  try {
-    const dir = dirname(filePath);
-    const extPath = join(dir, extendsPath.replace(/^\.\//, ''));
-    return yaml.load(readFileSync(extPath, 'utf8'), { schema: yaml.DEFAULT_SCHEMA });
-  } catch {
-    return null;
-  }
-}
-
-/** Collect all declared guard IDs (in the file + extends chain). */
-export function collectGuardIds(doc, filePath) {
+/** Collect all declared guard IDs: the document's, and those it inherits. */
+export function collectGuardIds(doc, inherited = NONE) {
   const ids = new Set();
   for (const g of (doc.guards || [])) if (g?.id) ids.add(g.id);
   for (const machine of (doc.machines || [])) {
     for (const g of (machine.guards || [])) if (g?.id) ids.add(g.id);
   }
-  if (doc.extends) {
-    const ext = loadExtendsDoc(filePath, doc.extends);
-    if (ext) for (const g of (ext.guards || [])) if (g?.id) ids.add(g.id);
-  }
+  for (const g of inherited.guards) if (g?.id) ids.add(g.id);
   return ids;
 }
 
-/** Collect all callable IDs (procedures + actions) visible from a machine. */
-export function collectCallableIds(doc, machine, filePath) {
+/** Collect all callable IDs (procedures + actions) visible from a machine, inherited ones included. */
+export function collectCallableIds(doc, machine, inherited = NONE) {
   const ids = new Set();
   for (const p of (machine.procedures || [])) if (p?.id) ids.add(p.id);
   for (const a of (machine.actions || [])) if (a?.id) ids.add(a.id);
   for (const p of (doc.procedures || [])) if (p?.id) ids.add(p.id);
-  if (doc.extends) {
-    const ext = loadExtendsDoc(filePath, doc.extends);
-    if (ext) for (const p of (ext.procedures || [])) if (p?.id) ids.add(p.id);
-  }
+  for (const p of inherited.procedures) if (p?.id) ids.add(p.id);
   return ids;
 }
+
+/** Nothing inherited. */
+const NONE = { guards: [], procedures: [] };
 
 /** Extract condition IDs from a conditions array (handles string, {any:}, {all:} forms). */
 export function extractConditionIds(conditions) {
@@ -380,19 +363,13 @@ function checkGuardClauses(guards, path, validRoles, guardIds) {
     }
     for (const condId of extractConditionIds(guard.conditions)) {
       if (!guardIds.has(condId)) {
-        errors.push({ rule: 'unknown-guard', message: `Guard condition "${condId}" is not declared in this file or its extends chain`, path });
+        errors.push({ rule: 'unknown-guard', message: `Guard condition "${condId}" is not declared in this file or by the framework`, path });
       }
     }
   }
   return errors;
 }
 
-/**
- * Validate within-file consistency of a state machine document.
- * @param {string} filePath - Path to the file (for loading extends)
- * @param {object} doc - Parsed YAML document
- * @returns {Array<{rule, message, path}>}
- */
 /**
  * The event ids a step list sends by short name, at any depth.
  *
@@ -435,16 +412,27 @@ function emitDataProblems(emit, declared) {
   return problems;
 }
 
-export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROLES } = {}) {
+/**
+ * Within-file consistency of a state machine document.
+ *
+ * @param {string} filePath - Where the document is, for messages
+ * @param {object} doc - A state machine document
+ * @param {object} [options]
+ * @param {Set<string>} [options.validRoles]
+ * @param {{ guards: object[], procedures: object[] }} [options.inherited] - What it
+ *   inherits: the framework's guards and procedures (contract-readers.js
+ *   inheritedOf), read from the set
+ */
+export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROLES, inherited = NONE } = {}) {
   const errors = [];
   if (!doc || typeof doc !== 'object') return errors;
 
-  const guardIds = collectGuardIds(doc, filePath);
+  const guardIds = collectGuardIds(doc, inherited);
 
   for (const machine of (doc.machines || [])) {
     const ctx = `machines[${machine.object ?? '?'}]`;
     const stateIds = new Set((machine.states || []).map(s => s?.id).filter(Boolean));
-    const callableIds = collectCallableIds(doc, machine, filePath);
+    const callableIds = collectCallableIds(doc, machine, inherited);
 
     // No duplicate state IDs
     const seenStates = new Set();

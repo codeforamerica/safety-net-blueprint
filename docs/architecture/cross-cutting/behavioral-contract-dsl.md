@@ -24,15 +24,15 @@ The DSL spans three artifact types. All three share the same expression syntax, 
 
 ### State machine files (`*-state-machine.yaml`)
 
-A state machine file covers one domain and may contain multiple machines — one per governed entity type. Domain files can extend `platform-state-machine.yaml` to inherit shared guards and procedures. The precedence chain is platform → domain → machine: each level can override definitions from the level above using the same id.
+A state machine file covers one domain and may contain multiple machines — one per governed entity type. Every machine has the framework's procedures, `requestTimer` and `cancelTimer`, without naming them, as every Smithy model includes its prelude. The precedence chain is framework → domain → machine: each level can override definitions from the level above using the same id. A role check is written as `actors:` on a guard.
 
-A file declaring `machines:` must declare `domain:`; a **library** file — one carrying only `guards:` and `procedures:` to be inherited, like `platform-state-machine.yaml` — declares neither. Its identity is not domain-scoped, and a contract set is not obliged to have any particular domain for it to sit in. An `extends:` naming a file that is not in the set is an error rather than a file loaded without its guards: an engine treats a guard it cannot find as satisfied, so inheriting nothing would silently pass every transition those guards were gating.
+A file declaring `machines:` must declare `domain:`. The framework's own library, `platform-state-machine.yaml`, carries only `procedures:` and declares neither, since every domain inherits it. A document that still declares `extends:` is a validation error (`extends-removed`) rather than a file loaded without the guards it named: an engine treats a guard it cannot find as satisfied.
 
 ```
 platform-state-machine.yaml          domain-state-machine.yaml
-├── guards:  (platform-wide)          ├── extends: ./platform-state-machine.yaml
-└── procedures: (platform-wide)       ├── machines:
-                                      │   └── (one per governed entity type)
+(the framework's, which every         ├── machines:
+machine inherits)                     │   └── (one per governed entity type)
+└── procedures: requestTimer, …       │
                                       │       ├── object:       entity type name
                                       │       ├── states:       valid lifecycle positions
                                       │       ├── initialState: state on creation
