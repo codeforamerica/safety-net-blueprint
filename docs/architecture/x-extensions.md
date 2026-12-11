@@ -7,7 +7,7 @@ Extensions fall into two categories:
 - **Spec extensions** — appear inside `*-openapi.yaml` files, on schemas, operations, or info nodes
 - **Overlay extensions** — appear on an overlay, beside the OpenAPI Overlay Specification's own fields: `x-domain`, naming the context the overlay changes
 
-Settings for a whole contract set — `capabilities`, `events.typePrefix`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/overlay-guide.md#settings).
+Settings for a whole contract set — `capabilities`, `events.typePrefix`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
 The machine-readable catalog is in [`docs/conventions/`](../conventions/) under `x_extensions`.
 
@@ -106,7 +106,7 @@ A contract set's domains are the ones its OpenAPI, AsyncAPI and rules documents 
 
 A domain's documents are its own API, whatever their files are named: intake's OpenAPI document and its rules document are both intake's API. A domain can also declare more APIs within it ([`x-api`](#x-api)). The domain has one address, `${INTAKE_URL}`, one client and one API reference page with all of its APIs, and routing names its own API by the domain.
 
-**On an overlay,** at its top level, `x-domain` names the context the overlay changes: each action applies to the one document of that context where its path exists. It keeps an overlay working however a package lays out its files, as naming a file wouldn't. An overlay names a context with `x-domain` or one file with the Overlay Specification's `extends`, not both; see [Naming what an overlay changes](../guides/overlay-guide.md#naming-what-an-overlay-changes).
+**On an overlay,** at its top level, `x-domain` names the context the overlay changes: each action applies to the one document of that context where its path exists. See [Naming what an overlay changes](../guides/overlay-guide.md#naming-what-an-overlay-changes) for when to use it.
 
 ```yaml
 # overlays/subject-types-communication.yaml

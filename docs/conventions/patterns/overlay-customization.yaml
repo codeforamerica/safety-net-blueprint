@@ -16,9 +16,6 @@ use_when:
     A state needs the blueprint's contracts to differ: another enum value, a
     field it collects, its own terms, a different step in a state machine, a
     composition with another section.
-  - >-
-    A state wants a different setting the blueprint offers, such as cursor
-    pagination or snake_case on the wire.
 
 do_not_use_when:
   - case: The change is something every state needs.
@@ -38,9 +35,11 @@ rules:
     with JSONPath. The same format changes OpenAPI, state machines, rulesets
     and compositions.
   - >-
-    Name what an overlay changes: its context with x-domain, or one file no
-    context owns with extends, the Overlay Specification's field. An overlay
-    that changes several is several overlays.
+    Name what an overlay changes: its context with x-domain, or one file with
+    extends, the Overlay Specification's field. Use extends for a file no
+    context owns, such as the framework's shared schemas and components, or
+    for one of a context's documents when more than one has the path. An
+    overlay that changes several is several overlays.
   - >-
     Make settings for the whole set (relationships.style, events.typePrefix,
     capabilities) in the set's blueprint.yaml, not in an overlay: they change

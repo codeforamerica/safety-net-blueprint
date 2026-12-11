@@ -111,6 +111,8 @@ If your change affects a published package, include a changeset before opening a
 ### Guides
 - [Setup Guide](./docs/guides/setup-guide.md) — Set up a repository with overlays and CI
 - [Overlay Guide](./docs/guides/overlay-guide.md) — Customize contracts with overlays
+- [Contract Packages](./docs/guides/contract-packages.md) — Use other teams' contracts, and publish your own
+- [Contract Sets](./docs/guides/contract-sets.md) — A set's blueprint.yaml settings
 - [Creating APIs](./docs/guides/creating-apis.md) — Design new API specifications
 - [Validation](./docs/guides/validation.md) — Validate specs and fix errors
 - [Mock Server](./docs/guides/mock-server.md) — Run and query the mock server

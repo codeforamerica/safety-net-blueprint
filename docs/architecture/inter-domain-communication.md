@@ -73,8 +73,6 @@ All blueprint events use the [CloudEvents 1.0](https://cloudevents.io/) envelope
 | `authtype` *(optional)* | CloudEvents Auth Context extension. Principal type of the actor who triggered the event. Required when `authid` is present. Values: `user`, `service_account`, `api_key`, `system`, `unauthenticated`, `unknown`. Required for FTI-governed events per IRS Pub. 1075. |
 | `authid` *(optional)* | CloudEvents Auth Context extension. Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. |
 
-State partners may overlay the `type` prefix to match their own namespace.
-
 ### Event contracts
 
 Event contracts for each domain live in two artifacts:
@@ -287,7 +285,6 @@ States are responsible for:
 
 ## Further Reading
 
-- [ADR: Inter-Domain Communication](../decisions/inter-domain-communication.md)
 - [CloudEvents Specification](https://cloudevents.io/)
 - [CloudEvents Extension Attributes](https://github.com/cloudevents/spec/blob/main/cloudevents/documented-extensions.md) — including `traceparent`
 - [W3C Trace Context](https://www.w3.org/TR/trace-context/)

@@ -39,7 +39,7 @@ A registry entry becomes relevant to a contract element when an annotation refer
 |------|---------|
 | `platform-registry-policies.yaml` | Baseline policy definitions, keyed by stable ID |
 | `platform-registry-policies-{name}.yaml` | Additional policy files when the baseline grows large |
-| `schemas/policies-schema.yaml` | JSON Schema that validates all policy files |
+| `schemas/registry-schema.yaml` | JSON Schema that validates every registry file, policies among them |
 | `{domain}-annotations.yaml` | Domain-specific annotations, keyed by element path |
 | `{domain}-annotations-{name}.yaml` | Additional annotation files when a domain's file grows large |
 | `schemas/annotations-schema.yaml` | JSON Schema that validates all annotation files |
@@ -118,14 +118,17 @@ properties via overlay without schema changes and without failing `npm run valid
 
 ## Policy file format
 
-Policy files (`platform-registry-policies.yaml`, `platform-registry-policies-{name}.yaml`) define
-standalone regulatory and program rules keyed by stable ID:
+Policy files (`platform-registry-policies.yaml`, `platform-registry-policies-{name}.yaml`) are
+platform's `policies` registry: standalone regulatory and program rules keyed by stable ID:
 
 ```yaml
-$schema: "./schemas/policies-schema.yaml"
+$schema: registry-schema.yaml
 version: "1.0"
 
-policies:
+domain: platform
+type: policies
+
+entries:
   snap-ssn-disclosure:
     citation: "7 CFR § 273.2(g)"
     citationUrl: "https://www.ecfr.gov/current/title-7/section-273.2"
@@ -148,8 +151,8 @@ policies:
 Policy IDs are stable across versions. Renaming a policy ID is a breaking change — add a new ID
 and deprecate the old one rather than renaming.
 
-Policies are not domain-scoped. The same policy can be referenced by annotations in any domain.
-The `programs` field indicates which benefit programs the policy applies to; omit it if the policy
+The policies registry is platform's, and annotations in any domain cite it by listing it in
+`registryDomains` (`platform: [policies]`). The `programs` field indicates which benefit programs the policy applies to; omit it if the policy
 applies universally.
 
 ## Validation
@@ -182,29 +185,38 @@ The build pipeline processes annotation and policy files alongside all other con
 States extend baseline annotations and policies using the standard overlay mechanism — the same
 JSONPath-based overlay actions used for OpenAPI specs.
 
-Examples of what states can do via overlay:
+A state adds a policy with a registry file of its own that declares the domain whose registry it
+adds to — an overlay doesn't add one:
 
 ```yaml
-# Add a state-specific annotation to an existing element
-- target: $.schema['application.members[].countyCode']
-  file: intake-annotations.yaml
-  update:
-    dataClassification: [pii]
-    programs: [snap]
+# state-registry-policies.yaml
+$schema: registry-schema.yaml
+version: "1.0"
+domain: platform
+type: policies
 
-# Add a state-specific policy
-- target: $.policies.state-county-residency
-  file: platform-registry-policies.yaml
-  update:
+entries:
+  state-county-residency:
     citation: "State Admin Code § 123.4"
     description: "County residency must be verified for all applicants."
     programs: [snap]
+```
 
-# Reference a state-specific policy from a baseline element
-- target: $.schema['application.members[].countyCode'].policies
-  file: intake-annotations.yaml
-  append:
-    - state-county-residency
+It changes baseline annotations with an overlay that names the context it changes with `x-domain`:
+
+```yaml
+x-domain: intake
+actions:
+  # Add a state-specific annotation to an existing element
+  - target: $.schema['application.members[].countyCode']
+    update:
+      dataClassification: [pii]
+      programs: [snap]
+
+  # Reference a state-specific policy from a baseline element
+  - target: $.schema['application.members[].countyCode'].policies
+    append:
+      - state-county-residency
 ```
 
 States can add new annotation properties not in the baseline vocabulary without schema changes,
@@ -240,7 +252,7 @@ GET /platform/registry/{domain}/{type}              a registry's entries — /pl
 GET /platform/registry/{domain}/{type}/{entryId}    one entry
 ```
 
-A registry is the list of the domain that owns it, so two domains can each have one of a type.
+A registry is the list of the domain that owns it ([Registry entry](platform.md#registry-entry)).
 Every file of a domain's type contributes, so a state adds entries with a file of its own that
 declares that domain; an entry id two files define is an error. See the framework's `platform-registries-openapi.yaml` for the schema. An
 entry has its `id`, its `description`, and whatever fields its type defines — for a policy,
@@ -266,7 +278,7 @@ compliance dashboard use case emerges that needs a live annotation query, an
 | 4 | [Annotation endpoint placement](#decision-4-annotation-endpoint-placement) | Domain-scoped initially; platform-level is a future option |
 | 5 | [Element path format](#decision-5-element-path-format) | Dot-and-bracket notation borrowed from JSONPath; data-root-centric; explicit array brackets |
 | 6 | [Citation URL](#decision-6-citation-url) | Optional `citationUrl` alongside the display `citation` string |
-| 7 | [dataClassification vocabulary](#decision-7-dataclassification-vocabulary) | Extensible baseline vocabulary; baseline values schema-enforced, states can extend |
+| 7 | [dataClassification vocabulary](#decision-7-dataclassification-vocabulary-and-inheritance) | Extensible baseline vocabulary; baseline values schema-enforced, states can extend |
 | 8 | [programs property and strength](#decision-8-programs-property-and-strength) | Renamed from `requiredForPrograms`; map form with per-program strength; shorthand defaults to `required` |
 | 9 | [Annotation filtering is a client-side concern](#decision-9-annotation-filtering-is-a-client-side-concern) | Consumers filter by annotation dimension using the TypeScript annotation export; no server-side annotation filter parameter. |
 
@@ -392,7 +404,7 @@ or topic without changing how tooling consumes them.
   contract artifacts. The domain-scoped URL is consistent with how other intake endpoints are
   namespaced and makes the ownership clear.
 - A platform-level endpoint would be more consistent with the policy registry
-  (`/platform/registry/policies`) and would enable cross-domain annotation queries from a single
+  (`/platform/registry/platform/policies`) and would enable cross-domain annotation queries from a single
   endpoint. Collibra and Apache Atlas both expose lineage and classification data through a single
   platform-level API regardless of which domain or schema the asset belongs to — a pattern that
   supports compliance dashboards and cross-domain reporting.

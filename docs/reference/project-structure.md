@@ -20,7 +20,7 @@ safety-net-blueprint/
 │   │   │   ├── components/         # parameters.yaml, responses.yaml, pagination.yaml, security-schemes.yaml, …
 │   │   │   ├── domains/            # communication, decision-support, platform
 │   │   │   └── schemas/            # events.yaml, enums.yaml, operations.yaml, …
-│   │   ├── schemas/                # JSON schemas for contract types (state machine, rules, blueprint.yaml, config.yaml, …)
+│   │   ├── schemas/                # JSON schemas for contract types (state machine, rules, blueprint.yaml, config-schema.yaml for domain config catalogs, …)
 │   │   ├── types.d.ts              # Public types
 │   │   └── src/
 │   │       ├── index.js            # Public entry point; browser.js is the /browser one
@@ -81,11 +81,16 @@ safety-net-blueprint/
 │   │   ├── contracts/              # common, domains, overlays, scenarios
 │   │   ├── environments/           # Each environment's env file and overlay (dev-browser.env, dev-browser-hybrid.yaml, …)
 │   │   ├── explorer/               # Its explorer's config, adapters and pages
+│   │   ├── packages/
+│   │   │   └── document-management/  # A contract package the harness's set uses
+│   │   │       ├── package.json
+│   │   │       ├── blueprint.yaml    # Its contracts' folder (contracts) and URL prefix
+│   │   │       └── contracts/
 │   │   └── generated/              # Its build, release, clients and explorer (committed)
 │   │
 │   ├── safety-net-contracts/       # Safety-net domain contracts
 │   │   ├── package.json
-│   │   ├── blueprint.yaml          # Its contracts' folder (src), URL prefix and settings
+│   │   ├── blueprint.yaml          # Its contracts' folder (src) and URL prefix
 │   │   ├── environments/           # Each environment's env file (dev-browser.env, dev-localhost.env)
 │   │   └── src/
 │   │       ├── common/             # Cross-domain shared components and schemas
@@ -215,7 +220,7 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 |------|---------|
 | `package.json` | Root workspace config and command aliases |
 | `packages/*/package.json` | Package-specific dependencies and scripts |
-| `packages/safety-net-contracts/blueprint.yaml` | Where the set's contracts are, their URL prefix, and the set's settings (casing, pagination, search) |
+| `packages/safety-net-contracts/blueprint.yaml` | Where its contracts are, and their URL prefix |
 | `docs/conventions/` | API design pattern rules |
 
 ### Source of Truth
@@ -253,7 +258,7 @@ This scaffolds a new domain spec in `packages/safety-net-contracts/src/domains/`
 
 State-specific overlays live in the state adopter's repository, not this repo. See [Overlay Guide](../guides/overlay-guide.md).
 
-The safety-net-contracts package's settings (casing, pagination, search) are in its `blueprint.yaml`. A state's own set makes its settings in its own `blueprint.yaml`; see [Settings](../guides/overlay-guide.md#settings).
+A state's own set makes its settings in its own `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
 ## Testing
 

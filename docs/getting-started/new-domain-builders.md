@@ -125,7 +125,7 @@ Give the overlay to `blueprint-build` with `--overlay` (see [Building and releas
 
 Annotations attach field-level metadata to your schemas — any additional data you want to associate with a field and serve from the backend rather than hardcode in consumers. Examples: policy guidance, regulatory citations, verification requirements, contextual help text.
 
-Annotations can be defined across one or more YAML files. Consumers retrieve and render whatever annotation types they find — annotations are exposed via generated TypeScript clients (see [Generating TypeScript Clients](#generating-typescript-clients) below).
+Annotations can be defined across one or more YAML files. Consumers retrieve and render whatever annotation types they find — annotations are exposed via generated TypeScript clients (see [Generating Clients and Collections](#generating-clients-and-collections) below).
 
 See [Contract Metadata](../architecture/cross-cutting/contract-metadata.md) for how annotations are structured and linked to fields.
 
@@ -166,7 +166,13 @@ Build from it, so its settings apply:
 npx blueprint-build --spec ./blueprint.yaml --overlay ./overlays --out ./build
 ```
 
-See [Overlay Guide: Settings](../guides/overlay-guide.md#settings) for every setting.
+See [Contract Sets: Settings](../guides/contract-sets.md#settings) for every setting.
+
+## Using contract packages (optional)
+
+A contract package is an npm package of another team's contracts, such as a context you build on. Install it as a dependency in your `package.json`, give your project a `blueprint.yaml` (as in [Settings](#settings-optional)), and build from the `blueprint.yaml`, which brings the package's contracts in beside yours. Refer to a package's files by their URLs, and change what it declares with an overlay. To share your own contracts the same way, publish them as a package.
+
+See [Contract Packages](../guides/contract-packages.md) for using and writing one.
 
 ## Overlays (optional)
 
@@ -186,7 +192,7 @@ Once your contracts are in place, build them, once, with your overlays:
 npx blueprint-build --spec ./src --overlay ./overlays --out ./build
 ```
 
-With a `blueprint.yaml` ([Settings](#settings-optional)), give `--spec ./blueprint.yaml` instead.
+With a `blueprint.yaml` ([Settings](#settings-optional), [Using contract packages](#using-contract-packages-optional)), give `--spec ./blueprint.yaml` instead.
 
 Then release the build for an environment. A release is what runs: the mock server, validators, and client generator take it. An environment's env file gives each context's address, which the build gives every API in it as `${INTAKE_URL}` for `intake`, and any other value that differs by environment. For the mock server on your machine:
 
@@ -251,6 +257,8 @@ Open `explorer/index.html`. Its API reference sends each request to a mock runni
 - [Creating APIs](../guides/creating-apis.md) — Naming conventions, schema patterns, validation rules
 - [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) — The full conceptual picture: REST vs. RPC, behavioral contracts, the adapter pattern
 - [Overlay Guide](../guides/overlay-guide.md) — Overlay syntax, JSONPath targeting, and the build pipeline
+- [Contract Packages](../guides/contract-packages.md) — Using other teams' contracts, and publishing your own
+- [Contract Sets](../guides/contract-sets.md) — Your `blueprint.yaml`'s settings
 - [Mock Server](../guides/mock-server.md) — Seeding data, querying the mock, testing event-driven behavior
 - [Explorer](../../packages/blueprint-explorer/README.md) — Generate a static reference site (API docs, state machine diagrams, event catalog) from your built specs and clients
 - [Rules Contracts](../architecture/rules-contracts.md) — The dependency graph model, partial evaluation, invocation modes, and validation rules

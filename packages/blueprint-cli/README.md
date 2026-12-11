@@ -69,9 +69,9 @@ npx blueprint-build \
   --out=./build
 ```
 
-`--spec` is the set's `blueprint.yaml`, which names where its contracts are, the contract packages it uses, and its settings, such as an event type prefix. A set with neither packages nor settings can be given as its folder instead (`--spec=./src`).
+`--spec` is the set's `blueprint.yaml`, which names where its contracts are and holds its settings, such as an event type prefix; the build brings in the contract packages its `package.json` lists. A set with neither packages nor settings can be given as its folder instead (`--spec=./src`).
 
-Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md), and its [Settings](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md#settings) for what goes in `blueprint.yaml`.
+Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md), and [Contract Sets](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/contract-sets.md) for what goes in `blueprint.yaml`.
 
 To write only part of the set, name it with `--domain` or `--capability` (a document's `x-capability`). A domain comes with its own API and any it declares within it. Each is repeatable, and they add together:
 

@@ -534,7 +534,7 @@ Status values: **Planned** = on the roadmap with a tracking issue; **Partial** =
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Delegation and impersonation | JSM, ServiceNow, and Pega support acting-as with dual-identity audit trail | **Planned** — see #181 |
+| Delegation and impersonation | JSM, ServiceNow, and Pega support acting-as with dual-identity audit trail | **Planned** |
 
 ### Contract completeness
 
@@ -546,7 +546,7 @@ Status values: **Planned** = on the roadmap with a tracking issue; **Partial** =
 
 - [User Service API](../../../packages/safety-net-contracts/src/domains/identity-access/users-openapi.yaml)
 - [CloudEvents envelope pattern](../../conventions/)
-- [Inter-domain communication architecture](inter-domain-communication.md)
+- [Inter-domain communication architecture](../inter-domain-communication.md)
 - [CloudEvents Auth Context Extension](https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/authcontext.md)
 - [CloudEvents Specification 1.0](https://cloudevents.io/)
 - IRS Publication 1075 — Safeguarding Federal Tax Information

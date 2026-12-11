@@ -77,6 +77,8 @@ await buildSite({ builtDir: './build', outDir: './site', configDir: './explorer'
 
 `configDir` defaults to `outDir`, and `only` to every page. The package's other exports, which each build one page or step, are deprecated.
 
+Output is written to the `--content` directory as static HTML files. The API reference, state machine docs, event catalog, and data dictionaries update automatically as contracts change — rebuild after each build.
+
 ### A site's own content
 
 A site built from the explorer, such as a developer portal, says what it is and who publishes it in `config.yaml`. Files it names are relative to `config.yaml`, and the build copies them into the site:
@@ -109,10 +111,11 @@ A site switches between environments, as a developer portal switches between a s
 
 ```yaml
 environments:
-  # Everything in the browser: the mock in the page answers every call.
+  # Everything in the browser: the mock in the page answers every call but
+  # those routing.yaml sends to code of the site's own.
   - name: dev-browser
     env: ../environments/dev-browser.env
-    routing: { type: mock }
+    routing: { type: mock, file: routing.yaml }
   # The mock in the page, signing in, with some calls sent out.
   - name: dev-browser-hybrid
     overlays: [../environments/dev-browser-hybrid.yaml]
@@ -135,7 +138,7 @@ environments:
 Each environment is released from the build, as `blueprint-release` releases it:
 
 - **`overlays`** names its overlay, which changes how callers sign in where that differs. One that signs in as the build does, like `dev-browser` here, has none.
-- **`env`** names its env file, of `NAME=value` lines, as `blueprint-release --env-variables` takes: each context's address (`INTAKE_URL`, which the build gives every API in `intake`) and any other `${VAR}` the contracts carry. Release stops at a value it doesn't have, naming it. The file is written into the site, so it holds nothing secret.
+- **`env`** names its env file, of `NAME=value` lines, as `blueprint-release --env-variables` takes: each API's address and any other `${VAR}` the contracts carry, as [Build and Release](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/architecture/build-and-release.md)'s OpenAPI Generation and Release describe. Release stops at a value it doesn't have, naming it. The file is written into the site, so it holds nothing secret.
 - **`routing`** says where its calls go:
   - **`type: mock`:** the mock in the page answers them, acting as the gateway. `file` names a routing file, relative to `config.yaml`, that sends some operations elsewhere instead: to a real service, or to code of the site's own. With no `file`, the mock answers every call.
   - **`type: env`:** nothing is mocked. Each call goes to its API's address in the environment's release. In the browser that's a call from the site to that address, so the server has to allow it (CORS). The mock server does. When a published site calls `localhost`, Chrome asks the reader's permission first (Local Network Access).
@@ -156,7 +159,7 @@ A `handler` is a JavaScript module that exports a handler for each operation it 
 Build the site from the build, the contracts `blueprint-build` wrote, not a release:
 
 ```bash
-blueprint-build --spec=contracts --overlay=contracts/overlays --out=built
+blueprint-build --spec=blueprint.yaml --overlay=contracts/overlays --out=built
 blueprint-build-explorer --spec=built --out=site --config=explorer
 ```
 
@@ -196,13 +199,11 @@ On the API reference, an operation whose call leaves the page has a "Real servic
 
 The mock server guide's [routing section](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md#answering-in-a-page) shows a handler that forwards a call. A real service has to accept requests from the site's address (CORS).
 
-Output is written to the `--content` directory as static HTML files. The API reference, state machine docs, event catalog, and data dictionaries update automatically as contracts change — rebuild after each build.
-
 #### Transcription session adapters
 
 On the API reference, against the mock (the site's first environment), every adapter answers with its contract's example response, so each operation is one request and one response: a session's start returns with the session connecting, and nothing goes further. The Scenarios page shows the rest of the flow. In another environment, its routing answers the adapter, by the profile a session names.
 
-An adapter is a module of routing handlers, named in an environment's routing file ([Environments](#environments)). The blueprint's harness site has one, [`packages/blueprint-harness/explorer/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/explorer/adapters/whisper.js), which transcribes in the page with Whisper, with no service or account: the whole adapter, to copy into a site and to write one for another service from. A contract set offers it with a profile naming `whisper` in its config, and a site routes to it:
+An adapter is a module of routing handlers, named in an environment's routing file ([Environments](#environments)). The blueprint's harness site has one, [`packages/blueprint-harness/explorer/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/explorer/adapters/whisper.js), which transcribes in the page with Whisper, with no service or account: the whole adapter, to copy into a site and to write one for another service from. The framework offers it with the `whisper` profile in `communication-transcripts-config.yaml`, which a contract set has when its `blueprint.yaml` lists the `transcripts` capability, and a site routes to it:
 
 ```yaml
 # routing.yaml, which dev-browser names: routing: { type: mock, file: routing.yaml }

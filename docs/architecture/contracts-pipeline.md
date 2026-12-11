@@ -40,7 +40,7 @@ Validation runs against the release rather than the source, because that is what
 
 ### Stage 1: Build and release
 
-Applies state-specific customizations to the base specs and writes fully-merged output artifacts to the directory specified by `--out` (conventionally `packages/generated/build/` in this repository; states pass their own path). `npm run release:local` then releases that build for `dev-localhost`, the mock server on this machine, into `packages/generated/released/dev-localhost/`, which is what the later stages and the mock server read. The build warns when an overlay action targets a path that does not exist in the base spec. See [Build and Release](build-and-release.md) for a full description of the overlay merge stages.
+Applies state-specific customizations to the base specs and writes fully-merged output artifacts to the directory specified by `--out` (conventionally `packages/generated/build/` in this repository; states pass their own path). `npm run release:local` then releases that build for `dev-localhost`, the mock server on this machine, into `packages/generated/released/dev-localhost/`, which is what the later stages and the mock server read. An overlay action whose target path doesn't exist in the base specs stops the build. See [Build and Release](build-and-release.md) for a full description of the overlay merge stages.
 
 ### Stage 2: Validate the release
 

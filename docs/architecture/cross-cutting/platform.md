@@ -84,14 +84,14 @@ it does not also send an event about the event.
 
 ## Contract artifacts
 
-All in `blueprint-core/base-contracts/domains/platform/`.
+All in the framework's `domains/platform/`.
 
 | Artifact | File |
 |---|---|
 | API — the event log | `platform-events-openapi.yaml` |
 | API — registries, read by domain and type | `platform-registries-openapi.yaml` |
 | API — metrics, read by domain and id | `platform-metrics-openapi.yaml` |
-| Events — requesting and cancelling a timer | `platform-timers-asyncapi.yaml` |
+| Events — requesting and canceling a timer | `platform-timers-asyncapi.yaml` |
 
 A set's own registry files — `*-registry-{type}.yaml`, in any domain — are what
 the registries API serves, and its metrics files — `*-metrics.yaml` — are what
@@ -200,8 +200,8 @@ and what a caller can filter them by.
 - A filter a metrics API names for itself — a queue, a program — is one
   domain's field, and means nothing for another domain's metrics.
 - Prometheus, OpenTelemetry and Datadog label or tag a measure with the
-  attributes it can be filtered and grouped by; dbt's MetricFlow, Cube and
-  Looker call them dimensions and declare them with the measure.
+  attributes it can be filtered and grouped by; semantic layers declare them
+  with the measure as dimensions ([Metric](#metric)).
 
 **Options:**
 - **(A)** Each domain's API declares metric endpoints, with whatever filters its
@@ -220,8 +220,9 @@ and what a caller can filter them by.
 ### Event types
 
 A state deploying alongside other systems on a shared bus can prefix every event
-type, declared once in its configuration, so its events are distinguishable from
-everyone else's.
+type, set once as `events.typePrefix` in its set's `blueprint.yaml`
+([Settings](../../guides/contract-sets.md#settings)), so its events are distinguishable
+from everyone else's.
 
 ### Registries
 
@@ -238,7 +239,8 @@ targeting a metric by its id.
 
 ### Capabilities
 
-A set lists the framework capabilities it wants in its configuration, and gets
+A set lists the framework capabilities it wants in `capabilities` in its
+`blueprint.yaml` ([Settings](../../guides/contract-sets.md#settings)), and gets
 nothing of the ones it leaves out. It adds to the domains they belong to with
 files of its own, and changes them with overlays, as it does any other
 domain's. See [Decision 3](#decision-3-the-platform-is-infrastructure-only).

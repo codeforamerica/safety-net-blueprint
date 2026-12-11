@@ -87,7 +87,7 @@ This runs:
 | Schema names | PascalCase | `CaseWorker` |
 | Property names | camelCase | `firstName` |
 
-These are the baseline conventions for base specs. The build pipeline can transform output per-state deployment — see [Overlay Guide: Settings](./overlay-guide.md#settings).
+These are the baseline conventions for base specs. The wire conventions are camelCase, offset pagination and simple search, the only values implemented so far — see [Contract Sets: Settings](./contract-sets.md#settings).
 
 ---
 

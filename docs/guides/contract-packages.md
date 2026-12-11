@@ -1,0 +1,107 @@
+# Contract Packages
+
+A contract package is an npm package that holds contracts: one or more contexts' OpenAPI documents, state machines, rules and the rest. A contract set uses a package the way code uses a library: it lists the package as a dependency, npm installs it at the version the lock file pins, and the build reads the package's contracts alongside the set's own. Nobody copies another team's files into their repository, and upgrading a package is a deliberate version change.
+
+A context is a bounded context in Domain-Driven Design's sense: a part of a system with its own model and its own words, such as intake or document management. A contract set declares a context with `info.x-domain` on its OpenAPI, AsyncAPI and Arazzo documents, and `domain` on its other files.
+
+The harness has one: its document management is a package, in `packages/blueprint-harness/packages/document-management/`, which the harness's contract set depends on.
+
+## Using packages in a contract set
+
+A contract set that uses packages has two files at its root, beside its contracts:
+
+- **`package.json`** lists the packages it uses, as any npm project does. npm installs them, and `package-lock.json` pins their versions.
+- **`blueprint.yaml`** says where the set's own contracts are, its [`sources`](contract-sets.md#sources), and holds its [settings](contract-sets.md#settings).
+
+Build from the `blueprint.yaml`:
+
+```bash
+npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
+```
+
+See [Build and Release](../architecture/build-and-release.md#2-the-framework-and-contract-packages) for how the build finds the packages and what it writes.
+
+### Changing a package's contracts
+
+Change what a package declares with an overlay, never by editing the installed files. An overlay names the context it changes with `x-domain`, so it keeps working however the package lays out its files:
+
+```yaml
+overlay: 1.0.0
+info:
+  title: Our document types
+  version: 1.0.0
+x-domain: document-management
+actions:
+  - target: $.components.schemas.DocumentWritable.properties.documentTypeId
+    update:
+      description: One of our document types.
+```
+
+See [Naming what an overlay changes](overlay-guide.md#naming-what-an-overlay-changes).
+
+### Adding to a package's lists
+
+A registry is a context's list of named entries, such as transcription services. A set adds entries to a package's registry with a registry file of its own that declares the package's domain and the registry's type. The two files' entries combine into one list, so give each entry an id the package's registry doesn't use. The harness adds a fake service to the framework's `transcription-services` this way.
+
+### Settings
+
+A set's settings apply to the packages it uses too. See [Settings](contract-sets.md#settings).
+
+## Writing a package
+
+A package is an npm package with a `blueprint.yaml` at its root, beside its `package.json`:
+
+```yaml
+# blueprint.yaml
+sources: [contracts]
+url: https://example.org/documents/
+```
+
+```json
+{
+  "name": "@example/documents",
+  "version": "1.0.0",
+  "files": ["blueprint.yaml", "contracts/"]
+}
+```
+
+- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them.
+- **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use.
+- **No settings.** Leave settings to the sets that use the package.
+- **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../architecture/build-and-release.md#1-apply-overlays) for the order.
+
+### Naming files by URL
+
+Each file in a package is known by a URL: the package's `url` followed by the file's path within its source folder. With the package above, `contracts/schemas/document.yaml` is `https://example.org/documents/schemas/document.yaml`. Another package, or a set, refers to it by that URL:
+
+```yaml
+documentId:
+  $ref: https://example.org/documents/schemas/document.yaml#/DocumentId
+```
+
+The URL is a name, as JSON Schema's `$id` is: nothing is fetched from it, and the file is read from wherever npm installed the package. So a `$ref` works however the package is installed, and whichever version is pinned. Use a domain you control, and end the prefix with `/`.
+
+A file that declares its own `$id` must use its URL. Pick a prefix no other package uses, and not one inside another package's. See [Build and Release](../architecture/build-and-release.md#2-the-framework-and-contract-packages) for what the build and validation check.
+
+A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://blueprint.codeforamerica.org/base/`.
+
+### Depending on other packages
+
+A package that uses another lists it in `peerDependencies`, not `dependencies`, so the set installs one copy that every package shares, as TypeSpec (Microsoft's language for describing APIs) requires of its libraries.
+
+### One context in several packages
+
+A context can span packages: a team can publish one context as several packages. Their definitions combine, so don't define the same route, resource name, event type, or operation id in two of them.
+
+### A context's design docs
+
+Put a context's design docs beside its contracts, one Markdown file for each kind, named for the context and the kind: `contracts/document-management-architecture.md`. Link to each from the package's README. They ship with the package. See `design_docs` in [contract files](../conventions/contract-files.yaml).
+
+## Sharing schemas between contexts
+
+Two contexts in separate packages sometimes need the same schema, such as a household that intake and eligibility both describe. There are two ways to share it, both named in Domain-Driven Design's context mapping:
+
+- **A shared kernel: a third package both depend on.** Put the shared schemas in their own package, list it in each context's `peerDependencies`, and refer to its schemas by URL. Keep it small: every change to it needs both teams, since both depend on it. The framework's shared schemas work this way for every package.
+- **Customer and supplier: one context owns the schema.** When eligibility only reads intake's household, intake publishes the schema and eligibility lists intake's package in `peerDependencies` and refers to intake's schema by URL.
+
+Before sharing, check whether the schema really belongs to one context. Many "common" schemas are one context's, which the others refer to by id. And when a word means different things in two contexts, each gets a schema of its own: sharing one would tie two models together that should change separately.

@@ -1212,7 +1212,7 @@ the server.
 ### Including transcripts
 
 A contract set includes transcripts by listing the `transcripts` capability in
-its configuration. A set that does not has none of it.
+`capabilities` in its `blueprint.yaml` ([Settings](../../guides/contract-sets.md#settings)). A set that does not has none of it.
 
 ### Speaker roles
 

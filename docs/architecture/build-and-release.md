@@ -1,6 +1,6 @@
 # Build and Release
 
-The build pipeline transforms base OpenAPI specifications and state-specific overlay files into fully-build output artifacts. It is the central mechanism by which the blueprint becomes customizable for individual state deployments.
+The build pipeline transforms base OpenAPI specifications and state-specific overlay files into fully built output artifacts. It is the central mechanism by which the blueprint becomes customizable for individual state deployments.
 
 > This document covers Stage 1 of the contracts build pipeline. For the full pipeline (build, validation, and artifact generation), see [Contracts Build and Validation Pipeline](contracts-pipeline.md).
 
@@ -71,15 +71,11 @@ contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
 
 If `--overlay` is specified, `blueprint-build` applies all overlay files in the given directory to the base specs. Overlays can target any YAML file in the spec directory — including `*-openapi.yaml`, `*-state-machine.yaml`, and `*-compositions.yaml` files.
 
-The overlay resolver (`packages/blueprint-core/src/overlay/overlay-resolver.js`) applies JSON Merge Patch-style actions from an overlay file to the base spec. Actions can:
+The overlay resolver (`packages/blueprint-core/src/overlay/overlay-resolver.js`) applies each overlay's actions; see [Overlay Actions](../guides/overlay-guide.md#overlay-actions) for what they are.
 
-- Add or replace fields at any path
-- Remove fields with `null` values
-- Add array items (using `x-merge` directives)
+The overlay path is specified via the `--overlay` flag to `blueprint-build`. It can be a single file or a directory. When given a directory, the resolver walks it recursively and discovers all `.yaml` files with `overlay: 1.0.0` at the top level, applying them in alphabetical order. `--overlay` can be given more than once, and the paths are applied in the order given. They come after the overlays of the contract packages the set uses, which the build applies itself, without being given: the overlay files in each package's sources, each package's after those of the packages it uses. This is how Kustomize applies a base's own patches before those of the overlay that uses it.
 
-The overlay path is specified via the `--overlay` flag to `blueprint-build`. It can be a single file or a directory. When given a directory, the resolver walks it recursively and discovers all `.yaml` files with `overlay: 1.0.0` at the top level, applying them in alphabetical order.
-
-Settings that apply to the whole set, such as `relationships.style`, `events.typePrefix` and `capabilities`, which chooses the framework's capabilities to include, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/overlay-guide.md#settings) for the full reference. An overlay that still has the `config:` block they were once in stops the build, with the lines to move. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out.
+Settings that apply to the whole set, such as `relationships.style`, `events.typePrefix` and `capabilities`, which chooses the framework's capabilities to include, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/contract-sets.md#settings) for the full reference. An overlay that still has the `config:` block they were once in stops the build, with the lines to move. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out. A value the schema allows but nothing implements yet, such as `casing: snake_case`, stops the build, naming the value that works.
 
 **File type identification:** Throughout the pipeline, asset types are identified from spec content rather than filename patterns. Each spec type declares its type explicitly:
 
@@ -96,15 +92,25 @@ Settings that apply to the whole set, such as `relationships.style`, `events.typ
 
 Filename patterns are only used in two places where no parsed spec is available: the startup quick-check that decides whether generators will run (avoids loading YAML for a no-op pipeline), and extracting a domain name for composition file → OpenAPI file matching.
 
-### 2. The Framework and Contract Packages {#base-ref-rewriting}
+### 2. The Framework and Contract Packages
 
 A contract set's files aren't only its own. The build starts with `discover`, which finds:
 
 - **The set's own files.** A set that uses contract packages is given as its `blueprint.yaml` (`--spec=path/to/blueprint.yaml`), and its files are those in the folders it lists as `sources` (the whole folder when it has none). A set given as a folder is that folder's files, and uses no packages, even when the folder is inside one.
-- **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `blueprint.yaml` lists that capability in `capabilities`.
+- **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `blueprint.yaml` lists that capability in `capabilities`. A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set hasn't listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
 - **Each contract package the set uses,** when it's given as its `blueprint.yaml`. A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in the `package.json` beside its `blueprint.yaml`, and a package that depends on another brings that one too.
 
-Each file is known by a URL: its package's prefix (`url` in its `blueprint.yaml`) followed by its path within its source folder. The framework's prefix is `https://blueprint.codeforamerica.org/base/`. A package others use must give a prefix; a set nobody refers to can leave it out, and its files have no URL. A contract names a file in another package by that URL, so it doesn't depend on where the package is installed. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
+Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://blueprint.codeforamerica.org/base/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
+
+The build stops, naming what's wrong, when:
+
+- a package the set uses gives no `url`;
+- two packages use the same URL prefix, or one's is inside another's, since a URL under it could then mean a file in either;
+- one package has two files at the same URL;
+- one package is installed twice, naming where each copy is;
+- a package the set uses makes settings, which only the set's own `blueprint.yaml` makes.
+
+Validation also reports a package file whose `$id` isn't its URL (`id-not-url`), a scenario source that names no document in the set (`unknown-source`), and, in a context that spans packages, two files that define the same route, resource name, event type, or operation id within one API, naming both.
 
 ```yaml
 # In source spec (intake-openapi.yaml)
@@ -142,7 +148,7 @@ The manifest does three things. It marks the folder as built, so `discover` on a
 
 This follows the JSON Schema and OpenAPI practice of naming a document by a URL that identifies it, its `$id`, rather than by where it sits. Nothing is fetched from these URLs.
 
-### 3. JSON Schema Validation {#json-schema-validation}
+### 3. JSON Schema Validation
 
 After all overlays, RPC endpoints, composition endpoints, enum source injections,
 and event type prefix injections are applied, the pipeline validates all in-memory
@@ -180,7 +186,7 @@ schemas. OpenAPI specs are validated separately by the OpenAPI validator after t
 documents in memory. `blueprint-build` calls `validate` on the built documents
 before writing them, and a document that fails its schema stops the write.
 
-### 4. OpenAPI Generation {#openapi-generation}
+### 4. OpenAPI Generation
 
 After overlays have been applied, `blueprint-build` generates OpenAPI paths and schemas from two source types, and two documents of its own:
 
@@ -210,13 +216,14 @@ The relationship resolver (`packages/blueprint-core/src/relationships.js`) proce
 
 | Style | Effect | Schema change |
 |-------|--------|---------------|
-| `links-only` (default) | `links` object added alongside FK field | `personId` + `links.person: "/persons/{id}"` |
+| none (default) | `x-relationship` stays as metadata only | `personId` unchanged |
+| `links-only` | `links` object added alongside FK field | `personId` + `links.person: "/persons/{id}"` |
 | `expand` | FK field replaced with full object (or subset via `fields`) | `personId` → `person: {...}` |
-| `include` | FK field included as-is | `personId` unchanged |
+| `include`, `embed` | Not implemented yet; the build stops | — |
 
 **`x-relationship` is preserved in the build** — both `expand` and `links-only` fields retain their `x-relationship` annotation after resolution. The mock server reads this at runtime to determine which fields to expand and which to populate with links URIs. Downstream tools that don't understand this extension (e.g. `@hey-api/openapi-ts`) strip it before processing.
 
-For the behavioral contract of each style, see [x-relationship](../x-extensions.md#x-relationship).
+For the behavioral contract of each style, see [x-relationship](x-extensions.md#x-relationship).
 
 ### 6. Example Transform
 
@@ -333,7 +340,7 @@ npm run build -- --help
 - Safety net programs are 90%+ identical across states. The variation is real but proportional: a few enum values, a handful of state-specific fields, occasionally a fundamentally different schema for one resource.
 - Any approach that requires states to maintain parallel copies of largely-identical specs creates a long-term maintenance burden — base fixes must be applied N times, and states drift apart.
 - The OpenAPI Overlay Specification (v1.0.0, 2024) provides a standard declarative format for surgical modifications. Overlay actions target JSONPath expressions in base specs; changes are proportional to actual differences; overlays are auditable diffs. This is the pattern Redocly, Bump.sh, and other tooling vendors have aligned around.
-- The blueprint extends the standard with two custom actions (`rename`, `replace`) and two-pass auto-detection (the resolver finds where each target exists rather than requiring explicit file scoping), but build output is standard OpenAPI that works with any downstream tool.
+- The blueprint extends the standard with four actions of its own (`replace`, `append`, `add`, `rename`) and lets an overlay name the one file it changes with `extends` or the one context with `x-domain`; an action that matches several documents stops the build rather than applying to each. Build output is standard OpenAPI that works with any downstream tool.
 
 **Options:**
 

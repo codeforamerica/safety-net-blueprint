@@ -15,7 +15,7 @@ curl http://localhost:1080/health
 
 ## What gets served
 
-The mock runs a release, never a build: `npm run mock:start` runs `npm run release:local`'s, for `dev-localhost`. Each API is served at its address's path in the release: with `INTAKE_URL=http://localhost:1080/intake` in the environment's env file, intake's `/applications` is at `http://localhost:1080/intake/applications`. The build gives every API in a context the same address (`${INTAKE_URL}`), so a context's APIs share its path; an adapter has an address of its own, `http://localhost:1080` in the mock's.
+The mock runs a release, never a build: `npm run mock:start` runs `npm run release:local`'s, for `dev-localhost`. Each API is served at its address's path in the release: with `INTAKE_URL=http://localhost:1080/intake` in the environment's env file, intake's `/applications` is at `http://localhost:1080/intake/applications`. How the build gives each API its address, and release fills it in, is in [Build and Release](../architecture/build-and-release.md).
 
 **REST endpoints** — generated from each OpenAPI spec (`*-openapi.yaml`): list, get, create, update, delete. Requests are validated against schemas — an update's body against its update schema, and the record it leaves against the resource's schema — and errors return the shared error shape. An id in a create or update whose field declares `x-relationship` must name a record the mock holds, in any domain, or the write is refused with a `422` naming the field. Ids marked `External` or `Polymorphic`, and ids into a collection forwarded to a real service, aren't checked.
 
@@ -38,7 +38,7 @@ At startup, the server populates its databases from two sources:
 - **Seed files** — `*-mock-data.yaml` files discovered recursively under the directory passed to `--seed`. Each declares its domain with a top-level `domain`; every other key is a record, routed to a collection by key-prefix matching (e.g. `TaskExample1` → workflow's `/tasks`). A record is an object with an `id`, and may hold an `items` list of its own; an example shaped as a list response — `items` with `total`, `limit` and `offset` — or with no `id` is left out, with a warning naming it. Without `--seed`, all collections start empty.
 - **Config files** (`*-config.yaml`) — catalog entries like queues, services, and document types that the server treats as system-managed records. These are always loaded from the spec directory regardless of `--seed`.
 
-The safety-net-contracts package ships hand-authored `*-mock-data.yaml` files alongside each domain's specs (e.g. `domains/workflow/workflow-mock-data.yaml`). To use them:
+The safety-net-contracts package ships hand-authored `*-mock-data.yaml` files alongside each domain's specs (e.g. `src/domains/workflow/workflow-mock-data.yaml`). To use them:
 
 ```bash
 npm run mock:start -- --seed=packages/safety-net-contracts
@@ -56,7 +56,7 @@ Then start the server pointing at the generated output:
 npm run mock:start -- --seed=packages/generated/mock-data
 ```
 
-The generated files are gitignored. The hand-authored files in `domains/*/` are committed and represent the canonical dev dataset. `mock:seed` is a bootstrap tool — useful when adding a new domain or when you want a valid starting point after significant schema changes. It overwrites whatever is in `--out`.
+The generated files are gitignored. The hand-authored files in `src/domains/*/` are committed and represent the canonical dev dataset. `mock:seed` is a bootstrap tool — useful when adding a new domain or when you want a valid starting point after significant schema changes. It overwrites whatever is in `--out`.
 
 **`POST /mock/reset`** clears all runtime data and restores the config-managed catalog entries. It does not reseed from the seed files — you get an empty database plus the catalog. Use it at the start of each integration test suite to start from a clean, known state.
 
@@ -407,7 +407,7 @@ handler: async (request) => {
 },
 ```
 
-A built explorer takes its routing from `routing:` in its `config.yaml`, or from a script of the site's own: see the explorer's README.
+A built explorer takes its routing from each environment's `routing: { type, file }` in its `config.yaml`, or from a script of the site's own: see the explorer README's [Environments](../../packages/blueprint-explorer/README.md#environments).
 
 What a handler answers is checked against the operation's response schema. One the schema doesn't allow is answered `502`, naming what is wrong, and logged, so a broken handler shows at once.
 
@@ -466,7 +466,7 @@ A page holds no secrets, so a route to a service from a page can reach only one 
 
 A scenario is a sequence of calls toward a goal, written as an [Arazzo](https://spec.openapis.org/arazzo/) document — the OpenAPI Initiative's format for API workflows. Each step names an operation in the contracts by its `operationId`, what it sends, what makes it a success, and what it carries to later steps. A scenario is a contract like any other: a file ending `.arazzo.yaml`, anywhere in the contract set, declaring its domain in `info.x-domain`. `validate` checks that every source names a document the set has, by its path from the scenario or, for one in a contract package, by its URL; that every step calls an operation the set has, or runs a workflow it has, refers only to earlier steps, and names only actors the scenario lists in `info.x-actors` (extensions.yaml).
 
-The same file runs as a test, is one of the scenarios on the explorer's Scenarios page, drawn a step at a time, and runs against a real implementation with any Arazzo runner, such as Redocly's Respect. The mock's own runner, `runScenario` from `@codeforamerica/blueprint-mock-server/browser`, runs the subset the blueprint's scenarios use and refuses anything else by name, so a scenario never passes by not being checked:
+The same file runs as a test, is one of the scenarios on the explorer's Scenarios page, drawn a step at a time, and runs against a real implementation with any Arazzo runner, such as Redocly's Respect. The mock's own runner, `runScenario` from `@codeforamerica/blueprint-mock-server/server`, runs the subset the blueprint's scenarios use and refuses anything else by name, so a scenario never passes by not being checked:
 
 - steps by `operationId`, with `parameters` (path, query, header) and `requestBody.payload` — sent as JSON, or for an upload as `multipart/form-data`, where a part the operation declares as a file is given as `{ fileName, contentType, content }`
 - reusable parameters, `{ reference: $components.parameters.<name> }`
@@ -475,10 +475,10 @@ The same file runs as a test, is one of the scenarios on the explorer's Scenario
 - `successCriteria` comparisons joined by `&&`, and `jsonpath` conditions, which pass when they match anything; and `outputs`
 - workflows that depend on earlier ones, `dependsOn`, reading what they produced as `$workflows.<id>.outputs.<name>` — a long scenario in sections, one workflow each, on the same mock throughout; the Scenarios page heads each section with its workflow's `summary`
 - `onFailure` actions of type `retry`, with `retryAfter` in seconds and `retryLimit` — for a step checking what the mock does after it answers, such as a state machine's reaction to an event, which may not have run the moment the step before it returns
-- steps that run another workflow, `workflowId`, passing its inputs as parameters with no `in` and reading what it produced as `$outputs.<name>` — for steps several workflows share, such as connecting. A workflow in another Arazzo document is named `$sourceDescriptions.<name>.<workflowId>`, where `<name>` is a source of type `arazzo`; give the runner that document in `documents`, matched to the source by the file name its `url` ends in. A document other scenarios run workflows from this way isn't a scenario of its own: the Scenarios page leaves it out, and shows its workflows inside the steps that run them
+- steps that run another workflow, `workflowId`, passing its inputs as parameters with no `in` and reading what it produced as `$outputs.<name>` — for steps several workflows share, such as connecting. A workflow in another Arazzo document is named `$sourceDescriptions.<name>.<workflowId>`, where `<name>` is a source of type `arazzo`; give the runner that document in `documents`. The runner finds it by the source's `url`: a relative one resolved from the scenario's own path to the document's path in the set, or an absolute one that is a contract package file's URL. A document other scenarios run workflows from this way isn't a scenario of its own: the Scenarios page leaves it out, and shows its workflows inside the steps that run them
 - a choice of workflows to run, `workflows: [<workflowId>, …]`, each with every workflow it depends on, in the document's order. By default the runner runs every workflow no step runs, since a workflow a step runs runs there. Name one to run it on its own as well — a scenario's opening, say, that is the first workflow of its main path and the first step of each other situation. A scenario that marks its workflows `x-branch: main` or `x-branch: other` is walked a branch at a time on the Scenarios page; to run all of it, name every workflow that has an `x-branch`
 - `startScenario`, which runs a scenario a step at a time on the same server, as the Scenarios page's tours do; `runScenario` runs it through, or `until` a given step
-- more than one source, with each step's operation qualified as `$sourceDescriptions.<name>.<operationId>`, as Arazzo requires. An API in a contract package the set uses is a source by its URL, such as `https://example.org/documents/documents-openapi.yaml`, so one scenario can test a system built from several packages
+- more than one source, with each step's operation qualified as `$sourceDescriptions.<name>.<operationId>`, as Arazzo requires. An API in a contract package the set uses is a source by its URL, such as `https://example.org/documents/document-management-openapi.yaml`, so one scenario can test a system built from several packages
 - steps that send or receive a message (Arazzo 1.1), naming an AsyncAPI operation with `action: send` or `receive`. On an events document, receiving waits for the event on the mock's event stream, read as `$message.payload#/<pointer>`, and sending publishes one, with the step's `header` parameters, such as `X-Caller-Id`, as the request's headers. A step on a document with `servers` of its own, reached over a connection rather than the event bus, is refused. A receive step takes the first message of its kind, not taken by an earlier step, that meets its `successCriteria`, so it can pick its own record's event out of several by `subject`. It waits up to its `timeout`, in milliseconds, or 2 seconds when it gives none. A step's `dependsOn` may name earlier steps
 
 A scenario can call the mock's own routes too — registering a stub that stands in for a scheduler, say. Name `https://blueprint.codeforamerica.org/mock/mock-openapi.yaml` as a source and call its operations by the operationIds in `contracts/mock-openapi.yaml`; `controlOperations(mock)` gives them to the runner. Such a scenario runs against the mock only. It's the one source that names no document in the set, and `validate` leaves its operations to the runner, which checks them where they are served.

@@ -325,7 +325,7 @@ compositions:
 
 ## Overlay extensibility
 
-States extend composition configs by placing an overlay file at `overlays/{state}/{domain}-compositions.yaml`. The build pipeline discovers these files alongside the base composition config and applies them automatically — no configuration needed.
+States extend composition configs with an overlay that names the domain with `x-domain` ([Naming what an overlay changes](../../guides/overlay-guide.md#naming-what-an-overlay-changes)).
 
 Overlay files use the standard `overlay: 1.0.0` header and the same JSONPath-targeted action format as OpenAPI overlays:
 
@@ -335,6 +335,7 @@ overlay: 1.0.0
 info:
   title: California intake composition overlay
   version: 1.0.0
+x-domain: intake
 actions:
   - target: $.compositions.fosterCareHistory
     description: Add a California-specific foster care history composition
@@ -346,18 +347,19 @@ actions:
       fields: [id, memberId, status, placementDate, exitReason]
 ```
 
-Use `add:` for any new key — it creates only if absent and warns rather than silently overwrites. Use `update:` to merge into an existing node. Use `remove:` to drop a baseline element that does not apply.
+Use `add:` for any new key — it creates only if absent, and stops the build rather than silently overwriting. Use `update:` to merge into an existing node. Use `remove:` to drop a baseline element that does not apply.
 
 Overlay `add:` values can reference external files via `$ref` — useful when a state-specific composition is large enough to warrant its own file rather than being inlined in the overlay:
 
 ```yaml
+x-domain: intake
 actions:
   - target: $.compositions.fosterCareHistory
     add:
       $ref: './compositions/foster-care-history.yaml'
 ```
 
-`add:` creates a key only if absent and warns rather than silently overwrites. Common targets in a composition file:
+`add:` creates a key only if absent, and stops the build rather than silently overwriting. Common targets in a composition file:
 
 | What to add | Target path |
 |---|---|
@@ -388,7 +390,7 @@ See the [Overlay Guide](../../guides/overlay-guide.md#composition-overlays) for 
 | 1 | [Declarative config over hand-authored endpoints](#decision-1-declarative-config-over-hand-authored-endpoints) | A generic runtime executing against config — the GraphQL model applied server-side — replaces per-consumer endpoint code and eliminates BFF proliferation. |
 | 2 | [Hypermedia links in composition responses](#decision-2-hypermedia-links-in-composition-responses) | First use of `_links` in the blueprint — composition responses surface write paths to assembled sub-resources, opt-in per node. |
 | 3 | [compositeType as a named discriminant](#decision-3-compositetype-as-a-named-discriminant) | Explicit `compositeType` field selects assembly behavior rather than inferring it from config shape. |
-| 4 | [sectionView: navigation index with derived panels](#decision-4-sectionview-navigation-index-with-derived-panels) | Section index defaults to link-only — a navigation surface — with panel paths derived from section keys. |
+| 4 | [sectionView: navigation index with derived panels](#decision-4-sectionview-as-a-first-class-composite-type) | Section index defaults to link-only — a navigation surface — with panel paths derived from section keys. |
 | 5 | [Composition-owned state](#decision-5-composition-owned-state) | State resources tracking composition-level progress are declared within the composition config and generated alongside the composite endpoints. |
 | 6 | [Section keys as URL path segments](#decision-6-section-keys-as-url-path-segments) | Panel paths are derived from section key names; no separate path declaration per section. |
 | 7 | [Runtime filtering via standard search params](#decision-7-runtime-filtering-via-standard-search-params) | Composition endpoints support the state's configured search, pagination, and sort params — consistent with other list endpoints. |

@@ -9,7 +9,7 @@ The blueprint has three levels of testing:
 | Unit | `npm test` | Individual modules (route generator, seeder, rules engine, etc.) |
 | Functional | `npm run test:functional` | Specific server behaviors against fixture specs + generated clients |
 | Integration | `npm run test:integration` | Full mock server + HTTP + Postman/Newman against built contracts |
-| Preflight | `npm run preflight` | All of the above plus validation, linting, and overlay freshness |
+| Preflight | `npm run preflight` | All of the above plus artifact generation, a check that committed generated artifacts are current, validation, Postman generation, and package and changeset checks |
 
 ## Unit Tests
 
@@ -125,7 +125,7 @@ Before creating a PR, always run:
 npm run preflight
 ```
 
-This runs: validation, pattern checks, unit tests, overlay resolution, Postman generation, design reference freshness, and integration tests in sequence. All checks must pass.
+This runs, in sequence: artifact generation (the build, clients, browser bundle, explorer and harness), a check that the committed generated artifacts are current, vendored dependency and test discovery checks, the package tests, validation of the contracts and their mock data, Postman generation, the mock server and contracts tests, and package contents and changeset checks. All checks must pass.
 
 ## Adding New Tests
 

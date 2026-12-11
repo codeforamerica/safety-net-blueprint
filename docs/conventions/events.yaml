@@ -113,10 +113,13 @@ events_endpoint:
 event_catalog:
   description: |
     Every event a domain sends is documented in AsyncAPI, and nearly all of it
-    is generated. The build writes `<name>-events-asyncapi.yaml` beside each
-    OpenAPI document: the created, updated and deleted events of each resource
-    its API writes, and every event the state machines attached to its
-    resources declare under `emits:`. Nobody writes these by hand, and a
+    is generated. The build writes one `{domain}-events-asyncapi.yaml` for
+    each domain that sends or receives events, plus one
+    `{domain}-{api}-events-asyncapi.yaml` for each API a document in the
+    domain declares with `info.x-api`. Each is written beside its API's first
+    OpenAPI document and holds the created, updated and deleted events of
+    each resource its API writes, and every event the state machines attached
+    to its resources declare under `emits:`. Nobody writes these by hand, and a
     hand-written channel for an event that is generated is a validation error.
 
   hand_written:
@@ -272,8 +275,9 @@ event_catalog:
     prefix: |
       Leave the prefix out of the contracts. A state that shares a bus with
       other systems sets its own reverse-DNS namespace once, as
-      events.typePrefix in its set's blueprint.yaml, and the build puts it in front
-      of every event type: gov.ca.dss.intake.application.submitted. Don't
+      events.typePrefix in its set's blueprint.yaml, with its trailing dot
+      (gov.ca.dss.), and the build puts it in front of every event type:
+      gov.ca.dss.intake.application.submitted. Don't
       write a Code for America namespace into a type; the events a state sends
       are the state's.
     rationale: |

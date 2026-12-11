@@ -12,7 +12,9 @@ description: >
   at the root of each of its dependencies. A set that uses packages is built
   from this file (`--spec=path/to/blueprint.yaml`); given its folder instead,
   it's read as a set using no packages, with no settings. A set that uses no
-  packages but has settings is built from its blueprint.yaml too.
+  packages but has settings is built from its blueprint.yaml too. A package
+  that uses another lists it in its package.json's peerDependencies, so the
+  set installs one copy that every package shares.
 type: object
 additionalProperties: false
 
@@ -36,7 +38,9 @@ properties:
       overlays]`, `contracts/schemas/a.yaml` and `overlays/schemas/a.yaml` would
       have the same URL; that's an error naming both, and the fix is to rename
       or move one. Files with the same name at different paths, such as
-      `schemas/a.yaml` and `events/a.yaml`, are fine.
+      `schemas/a.yaml` and `events/a.yaml`, are fine. Overlay files in a
+      package's sources are applied by the build wherever the package is used,
+      before the set's own overlays.
     examples:
       - [contracts]
       - [contracts, overlays]
@@ -51,7 +55,8 @@ properties:
       `contracts/schemas/shared.yaml` is
       `https://example.org/permits/schemas/shared.yaml`. Other packages use
       these URLs in a $ref. A URL is an identifier, not an address: nothing is
-      fetched from it, and the file is read from the installed package.
+      fetched from it, and the file is read from the installed package. A
+      file that declares its own $id uses its URL.
       Use a domain the package's owner controls, and end the prefix with "/".
       Required for a package other sets use; a set nobody refers to can leave
       it out, and its files have no URL.
@@ -109,8 +114,7 @@ properties:
     enum: [camelCase, snake_case]
     description: >
       The casing of property, parameter and query field names. Only
-      `camelCase`, the casing the contracts are written in, works so far; see
-      https://github.com/codeforamerica/safety-net-blueprint/issues/571.
+      `camelCase`, the casing the contracts are written in, works so far.
 
   pagination:
     type: object
@@ -119,8 +123,7 @@ properties:
       style:
         enum: [offset, cursor, page, links]
         description: >
-          How list endpoints page. Only `offset` works so far; see
-          https://github.com/codeforamerica/safety-net-blueprint/issues/571.
+          How list endpoints page. Only `offset` works so far.
 
   search:
     type: object
@@ -129,5 +132,4 @@ properties:
       style:
         enum: [simple, filtered, post-search]
         description: >
-          How list endpoints take search criteria. Only `simple` works so far;
-          see https://github.com/codeforamerica/safety-net-blueprint/issues/571.
+          How list endpoints take search criteria. Only `simple` works so far.

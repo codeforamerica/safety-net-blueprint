@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://blueprint.codeforamerica.org/schemas/routing-schema.yaml",
   "title": "Routing",
-  "description": "Where each domain and operation is answered in one deployment, when something other than the blueprint's own runtime answers it: a service at a URL, or code. Per-environment configuration, read when the runtime starts; never part of a contract set. See docs/conventions/patterns/routing.yaml.",
+  "description": "Where each domain, API declared within a domain, and operation is answered in one deployment, when something other than the blueprint's own runtime answers it: a service at a URL, or code. Per-environment configuration, read when the runtime starts; never part of a contract set. See docs/conventions/patterns/routing.yaml.",
   "type": "object",
   "required": [
     "routing"

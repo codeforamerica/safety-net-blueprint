@@ -71,8 +71,9 @@ naming:
   resource_references: schema name, PascalCase
 
   # Schema property names (field names): camelCase — always, regardless of the casing setting.
-  # The casing setting is a rendering hint that tells the runtime how to serialize field names
-  # to API clients. It does NOT rename YAML properties in source files. All spec
+  # The casing setting will tell the runtime how to serialize field names to API clients
+  # (not implemented yet: only camelCase works, and any other value stops the build).
+  # It will NOT rename YAML properties in source files. All spec
   # authoring — OpenAPI schemas, overlay additions, annotation keys — must use
   # camelCase property names.
   # Example: applicationId, dateOfBirth, submittedAt
@@ -289,8 +290,3 @@ authoring_style:
                 type: array
                 items:
                   $ref: "#/components/schemas/MyResource"
-
-# =============================================================================
-# Required Info Fields
-# =============================================================================
-# Every API spec must include these fields in its info: block.

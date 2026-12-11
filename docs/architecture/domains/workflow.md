@@ -107,7 +107,7 @@ All states have an explicit `slaClock` value — the schema requires it with no 
 - **`await-client`**: `in_progress` → `awaiting_client` — caseworker waiting on client; pauses SLA clock
 - **`await-verification`**: `in_progress` → `awaiting_verification` — caseworker waiting on third-party data; pauses SLA clock
 - **`resume`**: `awaiting_*` → `in_progress` — caseworker resumes after receiving external input; clock resumes
-- **`auto-resume`**: `awaiting_verification` → `in_progress` — automated callback from a verification service; see [Decision 6](#decision-6-automated-verification-uses-a-dedicated-system-triggered-trigger)
+- **`auto-resume`**: `awaiting_verification` → `in_progress` — automated callback from a verification service; see [Decision 6](#decision-6-automated-verification-uses-a-dedicated-system-triggered-transition)
 - **`escalate`**: `pending` | `in_progress` → `escalated` — caseworker or supervisor escalates; re-evaluates priority via `setPriority`
 - **`de-escalate`**: `escalated` → `pending` — supervisor resolves escalation; returns to queue for re-claim
 - **`submit-for-review`**: `in_progress` → `pending_review` — caseworker requests supervisor sign-off
@@ -147,9 +147,8 @@ Every state machine transition emits an immutable domain event. Events are the a
 
 | Artifact | File |
 |---|---|
-| OpenAPI spec | `workflow-openapi.yaml` — Tasks, Queues, Events |
+| OpenAPI spec | `workflow-openapi.yaml` — Tasks, Queues |
 | State machine | `workflow-state-machine.yaml` — States, transitions, guards, steps |
-| Rules | `workflow-rules.yaml` — Assignment and priority procedures |
 | SLA types | `workflow-sla-types.yaml` — Baseline SLA types for SNAP and Medicaid |
 | Metrics | `workflow-metrics.yaml` — Baseline operational metrics |
 | Config | `workflow-config.yaml` — Queue catalog and deployment-time configuration |
@@ -163,12 +162,12 @@ Every state machine transition emits an immutable domain event. Events are the a
 | 3 | [`pending_review` as dedicated supervisor sign-off state](#decision-3-pending_review-as-a-dedicated-supervisor-sign-off-state) | QC regulations require structured approval before determination |
 | 4 | [`calendarType` is explicit per timer transition](#decision-4-calendartype-is-explicit-per-timer-transition) | Regulatory deadlines are calendar days; staffing SLAs are business hours — conflating them produces incorrect enforcement |
 | 5 | [`cancel` is supervisor-only; no `notify` effect](#decision-5-cancel-is-supervisor-only-no-notify-effect) | Cancellation has federal reporting implications; notification is a consumer concern |
-| 6 | [Automated verification uses a dedicated system-triggered transition](#decision-6-automated-verification-uses-a-dedicated-system-triggered-trigger) | Keeps automated callbacks distinguishable from human actions in the audit trail |
+| 6 | [Automated verification uses a dedicated system-triggered transition](#decision-6-automated-verification-uses-a-dedicated-system-triggered-transition) | Keeps automated callbacks distinguishable from human actions in the audit trail |
 | 7 | [Guards on `taskType` enable multiple lifecycles per state machine](#decision-7-guards-on-tasktype-enable-multiple-lifecycles-per-state-machine) | One API surface and shared infrastructure serving multiple task types |
 | 8 | [Routing and priority procedures are independently replaceable](#decision-8-routing-and-priority-procedures-are-independently-replaceable) | Routing logic varies significantly across states |
 | 9 | [Numeric integer priority](#decision-9-numeric-integer-priority) | Integer enables correct sort order; matches JSM, ServiceNow, IBM Cúram |
 | 10 | [`slaClock` required on every state](#decision-10-slaclock-required-on-every-state) | No default prevents silent regressions when new states are added |
-| 11 | [`awaiting_*` states pause the SLA clock](#decision-11-awaiting-states-pause-the-sla-clock) | Federal SNAP regulations treat client-caused delays as excluded time |
+| 11 | [`awaiting_*` states pause the SLA clock](#decision-11-awaiting_-states-pause-the-sla-clock) | Federal SNAP regulations treat client-caused delays as excluded time |
 | 12 | [SLA type definitions are independently replaceable](#decision-12-sla-type-definitions-are-independently-replaceable) | Deadline values vary by program mix |
 | 13 | [Multiple SLA types can apply per task](#decision-13-multiple-sla-types-can-apply-per-task) | A SNAP task may become expedited after creation — both deadlines apply |
 | 14 | [`pauseWhen`/`resumeWhen` per SLA type](#decision-14-pausewhenresumewhen-per-sla-type) | Different SLA types can pause on different conditions |
@@ -596,27 +595,27 @@ States replace or extend `workflow-metrics.yaml`, with an overlay or a metrics f
 | State machine versioning | All major platforms handle in-flight task migration when definitions change (Pega case type versioning, ServiceNow flow versions) | **Adapter layer** — migration strategy depends on the adapter's persistence model |
 | Multi-tier approval chains | Most platforms support L1 → L2 → director chains (Pega, ServiceNow, Appian) | **Partial** — one approval tier only; states add intermediate states via overlay |
 | Parallel task processing | Fork/join for concurrent tasks on one case (ServiceNow, Pega, Appian, IBM Cúram) | **Not in scope** — parallel sub-tasks within a case are a Case Management concern |
-| Task dependencies | Blocking one task on completion of another (ServiceNow, JSM, Pega) | **Planned** — see #195 |
+| Task dependencies | Blocking one task on completion of another (ServiceNow, JSM, Pega) | **Planned** |
 
 ### Routing and assignment
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Skill-based routing | Route to agents matching required skills (JSM, ServiceNow, Pega, Appian) | **Planned** — see #199 |
-| Workload-based routing | Route to least-loaded agent (ServiceNow, Appian, Pega Get Next Work) | **Planned** — see #198 |
-| Pull routing / Get Next Work | Worker requests their next best assignment (Pega) | **Planned** — see #196 |
-| Delegation / out-of-office routing | Tasks redirect when caseworker is unavailable (JSM, ServiceNow, Pega, Appian) | **Planned** — see #188 |
-| Bulk reassignment | Supervisor reassigns multiple tasks at once (JSM, ServiceNow, IBM Cúram) | **Planned** — see #183 |
-| Weighted priority scoring | Multi-factor numeric scoring (Pega Urgency 1–100, ServiceNow urgency × impact) | **Planned** — see #200 |
+| Skill-based routing | Route to agents matching required skills (JSM, ServiceNow, Pega, Appian) | **Planned** |
+| Workload-based routing | Route to least-loaded agent (ServiceNow, Appian, Pega Get Next Work) | **Planned** |
+| Pull routing / Get Next Work | Worker requests their next best assignment (Pega) | **Planned** |
+| Delegation / out-of-office routing | Tasks redirect when caseworker is unavailable (JSM, ServiceNow, Pega, Appian) | **Planned** |
+| Bulk reassignment | Supervisor reassigns multiple tasks at once (JSM, ServiceNow, IBM Cúram) | **Planned** |
+| Weighted priority scoring | Multi-factor numeric scoring (Pega Urgency 1–100, ServiceNow urgency × impact) | **Planned** |
 
 ### SLA and deadline management
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| SLA goal tier | Soft target separate from hard deadline — Goal / Deadline / Passed Deadline (Pega) | **Planned** — see #189 |
-| Holiday calendar management | Agency-specific calendars excluding non-working days (JSM, ServiceNow, Pega) | **Planned** — required for correct regulatory deadline calculation; see #190 |
-| SLA retroactive recalculation | Recalculate deadlines when attributes change after creation (ServiceNow, Pega, IBM Cúram) | **Planned** — see #191 |
-| Deadline extensions | Formal extension process with documented justification (ServiceNow, IBM Cúram, Pega) | **Planned** — see #192 |
+| SLA goal tier | Soft target separate from hard deadline — Goal / Deadline / Passed Deadline (Pega) | **Planned** |
+| Holiday calendar management | Agency-specific calendars excluding non-working days (JSM, ServiceNow, Pega) | **Planned** — required for correct regulatory deadline calculation |
+| SLA retroactive recalculation | Recalculate deadlines when attributes change after creation (ServiceNow, Pega, IBM Cúram) | **Planned** |
+| Deadline extensions | Formal extension process with documented justification (ServiceNow, IBM Cúram, Pega) | **Planned** |
 
 ### Access control
 
@@ -637,10 +636,10 @@ States replace or extend `workflow-metrics.yaml`, with an overlay or a metrics f
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
 | Operational reporting | Built-in reports on caseload, productivity, backlog (JSM, ServiceNow, Pega, Appian, IBM Cúram) | **Not in scope** — a reporting-domain concern; workflow metrics provide the raw data |
-| Fair hearing / appeals tracking | Dedicated workflow with hearing date scheduling and statutory deadlines (IBM Cúram, Pega, ServiceNow) | **Planned** — depends on task type as lifecycle discriminator (#193) |
+| Fair hearing / appeals tracking | Dedicated workflow with hearing date scheduling and statutory deadlines (IBM Cúram, Pega, ServiceNow) | **Planned** — depends on task type as lifecycle discriminator |
 
 ## References
 
 - Regulatory: [7 CFR Part 273](https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273) (SNAP), [42 CFR Part 435](https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435) (Medicaid)
 - Standards: [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0/), [WS-HumanTask](https://www.oasis-open.org/committees/tc_home.php?wg_abbrev=bpel4people), [OpenAPI 3.x](https://spec.openapis.org/oas/v3.1.0)
-- Related docs: [Domain Design Overview](../domain-design.md), [Contract-Driven Architecture](../contract-driven-architecture.md), [Behavioral Contract DSL](../cross-cutting/behavioral-contract-dsl.md) (expression language, rule context, event subscriptions), [Case Management](case-management.md), [Scheduling](scheduling.md)
+- Related docs: [Domain Design Overview](domain-design.md), [Contract-Driven Architecture](../contract-driven-architecture.md), [Behavioral Contract DSL](../cross-cutting/behavioral-contract-dsl.md) (expression language, rule context, event subscriptions), [Case Management](case-management.md), [Scheduling](scheduling.md)

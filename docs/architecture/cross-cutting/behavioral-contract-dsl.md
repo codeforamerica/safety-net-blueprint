@@ -82,7 +82,7 @@ Named SLA definitions that specify when the processing clock starts, pauses, and
 
 ### Metrics files (`*-metrics.yaml`)
 
-Named metric definitions with filter predicates and aggregation expressions. Used for operational reporting — queue depth, processing time distributions, SLA compliance rates. A metric lists its `dimensions`: the fields of the records it counts that a caller can filter and group it by, as dbt's MetricFlow and Cube declare them. The platform's metrics API serves every domain's metrics by domain and id.
+Named metric definitions with filter predicates and aggregation expressions. Used for operational reporting — queue depth, processing time distributions, SLA compliance rates. A metric lists its `dimensions`, the fields a caller can filter and group it by ([Metric](platform.md#metric)). The platform's metrics API serves every domain's metrics by domain and id.
 
 ## The three layers
 

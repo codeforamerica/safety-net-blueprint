@@ -181,6 +181,6 @@ Domain and machine-level procedures with the same id override the platform defin
 - [Behavioral Contract DSL — Timer design](behavioral-contract-dsl.md#timer-design)
 - [ISO 8601 Duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations)
 - [CloudEvents specification](https://cloudevents.io/)
-- `blueprint-core/base-contracts/domains/platform/platform-timers-asyncapi.yaml` — the `platform.timer.requested` and `platform.timer.cancelled` channels, which every contract set gets from the framework
-- `blueprint-core/base-contracts/schemas/events.yaml` — `TimerRequestedEvent`, `TimerCancelledEvent`, `TimerCallbackEvent`
+- The framework's `domains/platform/platform-timers-asyncapi.yaml` — the `platform.timer.requested` and `platform.timer.cancelled` channels, which every contract set gets from the framework
+- The framework's `schemas/events.yaml` — `TimerRequestedEvent`, `TimerCancelledEvent`, `TimerCallbackEvent`
 - `platform-state-machine.yaml` in the safety-net contracts — `requestTimer`, `cancelTimer` shared procedures

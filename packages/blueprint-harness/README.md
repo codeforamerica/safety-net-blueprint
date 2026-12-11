@@ -6,11 +6,14 @@ This is a private, internal package. It is not published to npm.
 
 ## What it contains
 
-A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). Four domains carry resources — intake, eligibility, platform and document-management — and scheduling contributes an events channel only.
+A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has intake, eligibility, platform, communication and decision-support. Document management comes from a contract package, in `packages/document-management/`.
 
 | Directory | Contents |
 |-----------|----------|
+| `blueprint.yaml` | The contract set's `sources` and settings |
 | `contracts/` | Source contract files — the inputs that tooling packages process |
+| `packages/document-management/` | A contract package the set uses (see [Contract packages](#contract-packages)) |
+| `environments/` | Each environment's overlay and env file, which release applies |
 | `explorer/` | Explorer configuration and authored content (not generated) |
 | `generated/build/` | The build, produced by `blueprint-build` |
 | `generated/released/dev-localhost/` | The build released for dev-localhost, with no overlay and the mock server's addresses on this machine (`environments/dev-localhost.env`): what the clients, the Postman collection, the schemas and the mock server's tests come from |
@@ -18,10 +21,14 @@ A complete sample blueprint project, used as the shared test fixture across all 
 | `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
 | `generated/explorer/` | Rendered Explorer site |
 | `generated/explorer/scenarios/` | The explorer's Scenarios page: the scenarios played against the mock server running in the browser |
-| `generated/contracts.json` | The Mock release as one artifact, which the mock server's tests boot from |
-| `generated/overlays/`, `generated/postman/`, `generated/schemas/` | Generated overlays, a Postman collection, exported JSON Schemas |
+| `generated/contracts.json` | The dev-localhost release as one artifact, which the mock server's tests boot from |
+| `generated/postman/`, `generated/schemas/` | A Postman collection, exported JSON Schemas |
 
 Tests in every package name these folders through [`paths.js`](paths.js) rather than paths of their own: a test of the build reads `buildDir`, and a test that runs the contracts reads `releaseDir` or `contractsArtifact`.
+
+## Contract packages
+
+`packages/document-management/` is a contract package: its `blueprint.yaml` gives `sources: [contracts]` and `url: https://blueprint.codeforamerica.org/harness/document-management/`. The harness's `package.json` depends on it, and the build writes its files under `generated/build/packages/@codeforamerica/blueprint-harness-document-management/`. See [Contract Packages](../../docs/guides/contract-packages.md).
 
 ## What it is for
 

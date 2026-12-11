@@ -132,23 +132,12 @@ x_extensions:
       The business domain this API belongs to. Required on all API specs.
       Enables filtering, domain-specific documentation generation, and future
       folder reorganization without changing file locations.
-    location: info level (entire API) or operation level (multi-domain specs)
+    location: >
+      info level (entire API) or operation level (multi-domain specs); on an
+      overlay, at its top level, to name the context the overlay changes
+      (docs/guides/overlay-guide.md, "Naming what an overlay changes")
     type: string
     required: true
-    values:
-      - case-management
-      - client-management
-      - communication
-      - data-exchange
-      - document-management
-      - eligibility
-      - identity-access
-      - intake
-      - platform
-      - reporting
-      - scheduling
-      - search
-      - workflow
     example: |
       info:
         title: Workflow Service API
