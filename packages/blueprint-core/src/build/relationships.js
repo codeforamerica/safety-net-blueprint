@@ -3,8 +3,9 @@
  *
  * A foreign key annotated with `x-relationship` is rendered according to the
  * configured style — a `links` object of URI references, or the related
- * object expanded inline. Expanding renames the field (`memberId` → `member`),
- * so example data has to be reconciled with what changed.
+ * object expanded inline. Expanding adds the related object beside the key,
+ * named without its `Id` (`member` beside `memberId`), so example
+ * data has to be reconciled with what changed.
  *
  * Schema resolution and example reconciliation are one pass, not two. The
  * renames and link data the first produces are consumed only by the second;
@@ -27,7 +28,7 @@ import {
 
 /**
  * @param {import('../../types.js').Doc[]} docs
- * @param {string|null} [style] - From overlay config `x-relationship.style`;
+ * @param {string|null} [style] - From the set's blueprint.yaml `relationships.style`;
  *   null leaves the annotations in place as metadata
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
  */

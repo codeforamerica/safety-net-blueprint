@@ -29,7 +29,7 @@ import { injectEnumSources } from './build/enum-sources.js';
 import { prefixEventTypes } from './build/event-prefix.js';
 import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
-import { manifestOf, urlFrom } from './manifest.js';
+import { manifestOf, urlFrom, folderIn } from './manifest.js';
 import { toDoc } from './doc.js';
 import { refuseOverlayConfig } from './build/settings.js';
 import { checkSettings } from './read-package.js';
@@ -45,8 +45,9 @@ import { schemasDir } from './paths.js';
  * @param {object} [options]
  * @param {object} [options.settings] - The set's settings, as its blueprint.yaml
  *   makes them (build/settings.js): `{ events: { typePrefix }, relationships: { style }, ... }`
- * @param {object[]} [options.overlays] - The state's overlays, applied in order.
- *   Not the generated ones: the build generates those from the overlaid contracts.
+ * @param {object[]} [options.overlays] - The set's own overlays, applied in order,
+ *   after the overlays of the contract packages it uses. Not the generated
+ *   ones: the build generates those from the overlaid contracts.
  * @param {string[]} [options.domains] - Keep only these domains, with what they
  *   need to stand on their own (select.js). Adds to `capabilities`.
  * @param {string[]} [options.capabilities] - Keep only these capabilities, likewise
@@ -60,17 +61,26 @@ export function build(docs, { settings = {}, overlays = [], domains = [], capabi
   // What's built is chosen by domain or capability.
   if ('apis' in rest) throw new Error('build no longer takes apis. Choose with domains or capabilities.');
   checkSettings(settings);
-  refuseOverlayConfig(overlays);
+  // A package's own overlays are part of it, as a Kustomize base's patches
+  // are: its contracts can need them, such as roles one adds to the
+  // framework's. So they apply wherever it's used, before the set's, in the
+  // order discover lists the packages, each after the packages it uses.
+  const packageOverlays = docs
+    .filter((doc) => doc.type === 'overlay' && doc.relativePath && folderIn(doc.relativePath) !== '.')
+    .map((doc) => doc.content);
+  const allOverlays = [...packageOverlays, ...overlays];
+  refuseOverlayConfig(allOverlays);
   const typePrefix = settings.events?.typePrefix ?? null;
 
   // Order is load-bearing, not incidental:
-  //   overlays first, so every later pass sees the state's customizations
+  //   overlays first, the packages' and then the set's, so every later pass
+  //     sees them
   //   generation next, from the contracts as the state has them, so what a
   //     ruleset, state machine or composition implies follows its overlay,
   //     and every later pass covers the generated documents too
   //   choosing after the overlays, so they see the whole set
   const pipeline = [
-    (set) => applyOverlays(set, overlays),
+    (set) => applyOverlays(set, allOverlays),
     (set) => addGenerated(set),
     (set) => addServers(set),
     (set) => injectEnumSources(set),

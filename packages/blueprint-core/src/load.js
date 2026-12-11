@@ -26,10 +26,11 @@
  */
 
 import { readFileSync } from 'fs';
-import { basename } from 'path';
+import { basename, dirname } from 'path';
 import yaml from 'js-yaml';
 import { detectType } from './contract-types.js';
 import { toDoc } from './doc.js';
+import { loadReplacementRef } from './overlay/load-ref.js';
 
 /**
  * Read a contract file and build its Doc.
@@ -49,6 +50,7 @@ export function load(file) {
     typeof file === 'string' ? { path: file } : file;
 
   const content = readYaml(path);
+  const type = detectType(basename(path), content);
 
   // Reading is this function's whole job; building the Doc belongs to doc.js,
   // which an artifact can reach without a filesystem.
@@ -57,9 +59,35 @@ export function load(file) {
     relativePath,
     url,
     domain,
-    type: detectType(basename(path), content),
-    content,
+    type,
+    content: type === 'overlay' ? withRefsRead(content, path) : content,
   });
+}
+
+/**
+ * An overlay with each `replace` or `add` that's a `$ref` replaced by what it
+ * points to, read relative to the overlay's file. The build can't read files,
+ * since it runs in a page too, so the file is read here, where the overlay is.
+ *
+ * @param {object} overlay
+ * @param {string} path - The overlay's file
+ * @returns {object}
+ * @throws {Error} When a `$ref` can't be read, naming the overlay and the action
+ */
+function withRefsRead(overlay, path) {
+  if (!Array.isArray(overlay?.actions)) return overlay;
+  const actions = overlay.actions.map((action) => {
+    const read = { ...action };
+    for (const key of ['replace', 'add']) {
+      const ref = action?.[key]?.$ref;
+      if (typeof ref !== 'string') continue;
+      const { value, error } = loadReplacementRef(ref, dirname(path));
+      if (error) throw new Error(`${path}: ${error} (action: "${action.description || action.target}")`);
+      read[key] = value;
+    }
+    return read;
+  });
+  return { ...overlay, actions };
 }
 
 /**

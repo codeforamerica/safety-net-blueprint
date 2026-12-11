@@ -1,10 +1,9 @@
 /**
  * Integration tests for blueprint-build's --overlay, given more than once.
  *
- * A package's contracts can depend on the package's own overlays —
- * safety-net-contracts adds its roles that way — so a state resolving them
- * applies the package's overlays and then its own. One --overlay meant
- * copying the package's files into the state's folder (#478).
+ * A set can keep its overlays in several folders, applied in the order given,
+ * without copying one into another (#478). The overlays of the contract
+ * packages it uses aren't given: the build applies them first.
  *
  * Overlays reach everything generated from the contracts, not only the
  * documents they target: a ruleset's compiled graph, which the engine runs

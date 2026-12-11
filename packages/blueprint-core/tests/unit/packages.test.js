@@ -131,7 +131,21 @@ describe('findPackages', () => {
     writePackage(join(set, 'node_modules/tool'), { name: 'tool', dependencies: { hidden: '1.0.0' } });
     writePackage(join(set, 'node_modules/hidden'), { name: 'hidden', blueprint: blueprint('hidden') });
 
-    assert.deepEqual(findPackages(set).map((p) => p.name), ['inspections', 'permits']);
+    assert.deepEqual(findPackages(set).map((p) => p.name), ['permits', 'inspections']);
+  });
+
+  test('lists each package after the packages it uses, and otherwise by name', () => {
+    const set = writePackage(join(root, 'set'), { name: 'set', dependencies: { zoning: '1.0.0', inspections: '1.0.0', alerts: '1.0.0' } });
+    writePackage(join(set, 'node_modules/inspections'), {
+      name: 'inspections', blueprint: blueprint('inspections'), peerDependencies: { zoning: '1.0.0' },
+    });
+    writePackage(join(set, 'node_modules/zoning'), {
+      name: 'zoning', blueprint: blueprint('zoning'), peerDependencies: { permits: '1.0.0' },
+    });
+    writePackage(join(set, 'node_modules/permits'), { name: 'permits', blueprint: blueprint('permits') });
+    writePackage(join(set, 'node_modules/alerts'), { name: 'alerts', blueprint: blueprint('alerts') });
+
+    assert.deepEqual(findPackages(set).map((p) => p.name), ['alerts', 'permits', 'zoning', 'inspections']);
   });
 
   test('looks in node_modules above the set, as npm workspaces install there', () => {
@@ -150,7 +164,7 @@ describe('findPackages', () => {
     symlinkSync(real, join(root, 'repo/node_modules/permits'), 'dir');
 
     const found = findPackages(set);
-    assert.deepEqual(found.map((p) => p.name), ['inspections', 'permits']);
+    assert.deepEqual(found.map((p) => p.name), ['permits', 'inspections']);
     assert.equal(found.find((p) => p.name === 'permits').dir, real);
   });
 
@@ -186,7 +200,8 @@ describe('findPackages', () => {
     const set = writePackage(join(root, 'set'), { name: 'set', dependencies: { a: '*' } });
     writePackage(join(set, 'node_modules/a'), { name: 'a', blueprint: blueprint('a'), dependencies: { b: '*' } });
     writePackage(join(set, 'node_modules/b'), { name: 'b', blueprint: blueprint('b'), dependencies: { a: '*' } });
-    assert.deepEqual(findPackages(set).map((p) => p.name), ['a', 'b']);
+    // Neither can come after the other; the one reached first comes last.
+    assert.deepEqual(findPackages(set).map((p) => p.name), ['b', 'a']);
   });
 });
 

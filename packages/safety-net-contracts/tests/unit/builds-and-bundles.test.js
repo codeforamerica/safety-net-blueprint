@@ -6,12 +6,17 @@
  * https://blueprint.codeforamerica.org/safety-net/common/schemas/enums.yaml.
  * The build rewrites each such $ref into a relative path, as it does for the
  * framework's, so bundling reads the file instead of trying to download it.
+ *
+ * A state uses them as a contract package: it lists the package as a
+ * dependency and builds its own set, and the build applies the package's own
+ * overlays, such as the roles its state machines need, without the state
+ * passing them.
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert';
 import { spawnSync } from 'child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
@@ -22,6 +27,8 @@ const SRC = resolve(__dirname, '..', '..', 'src');
 const BLUEPRINT = resolve(__dirname, '..', '..', 'blueprint.yaml');
 const BUILD = fileURLToPath(import.meta.resolve('@codeforamerica/blueprint-cli/scripts/build.js'));
 const OWN_URL = 'https://blueprint.codeforamerica.org/safety-net/';
+const PACKAGE_DIR = resolve(__dirname, '..', '..');
+const PACKAGE_NAME = JSON.parse(readFileSync(join(PACKAGE_DIR, 'package.json'), 'utf8')).name;
 
 function yamlFiles(dir) {
   return readdirSync(dir, { withFileTypes: true, recursive: true })
@@ -45,3 +52,25 @@ for (const bundle of [false, true]) {
     }
   });
 }
+
+test('a state uses the contracts as a package, with only its own blueprint.yaml and no overlays of its own', () => {
+  const state = mkdtempSync(join(tmpdir(), 'safety-net-state-'));
+  try {
+    // A made-up state's set, with the package installed as npm would.
+    writeFileSync(join(state, 'package.json'), JSON.stringify({ name: 'made-up-state', private: true, dependencies: { [PACKAGE_NAME]: '*' } }));
+    writeFileSync(join(state, 'blueprint.yaml'), 'sources: [src]\nevents:\n  typePrefix: xx.\n');
+    mkdirSync(join(state, 'src'));
+    mkdirSync(join(state, 'node_modules/@codeforamerica'), { recursive: true });
+    symlinkSync(PACKAGE_DIR, join(state, 'node_modules', PACKAGE_NAME), 'dir');
+
+    const out = join(state, 'build');
+    const run = spawnSync(process.execPath, [BUILD, `--spec=${join(state, 'blueprint.yaml')}`, `--out=${out}`], { encoding: 'utf8' });
+    assert.strictEqual(run.status, 0, run.stderr || run.stdout);
+
+    // The package's own overlay added its roles to the framework's RoleType.
+    const enums = readFileSync(join(out, 'packages/@codeforamerica/blueprint-core/schemas/enums.yaml'), 'utf8');
+    assert.match(enums, /- supervisor/);
+  } finally {
+    rmSync(state, { recursive: true, force: true });
+  }
+});

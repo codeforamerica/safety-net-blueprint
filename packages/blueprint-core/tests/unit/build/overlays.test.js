@@ -80,6 +80,20 @@ describe('applyOverlays', () => {
     assert.deepEqual(result.docs[0].content.webhooks, { ping: {} });
   });
 
+  test('an add of a key that is already there stops the build, saying what to use instead', () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml');
+
+    assert.throws(() => applyOverlays([intake], [{ actions: [{ target: '$.info.title', add: 'Other' }] }]),
+      /An overlay can't be applied:\n  - add: \$\.info\.title already exists; use update or replace to change it .* in domains\/intake\/intake-openapi\.yaml/);
+  });
+
+  test("a $ref the overlay's file wasn't read for stops the build", () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml');
+
+    assert.throws(() => applyOverlays([intake], [{ actions: [{ target: '$.info', replace: { $ref: './info.yaml' } }] }]),
+      /An overlay can't be applied:\n  - Cannot resolve \$ref in replace action/);
+  });
+
   // ---------------------------------------------------------------------------
   // Authored content
   //

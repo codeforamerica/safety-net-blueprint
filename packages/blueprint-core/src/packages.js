@@ -13,6 +13,10 @@
  * file, so a contract package that builds on another brings it along, and
  * nothing else is read.
  *
+ * They're listed each after the packages it uses, so that a package's own
+ * overlays, which the build applies, come after those of the packages they
+ * change, as npm installs a package's dependencies before it.
+ *
  * Packages are found on disk the way Node finds them, in `node_modules` beside
  * the set and then in each folder above it, since npm workspaces install them
  * at the top. Files are read directly rather than through `require.resolve`,
@@ -39,26 +43,44 @@ const SET_FIELDS = [...PACKAGE_FIELDS, 'devDependencies'];
  * reported, by validation.
  *
  * @returns {{ name: string, version: string, dir: string, sources: string[], url: string }[]}
- *   One entry per installed copy, sorted by name. A set with no package.json,
- *   or none of whose dependencies has a `blueprint.yaml`, has none.
+ *   One entry per installed copy, each after the packages it uses, and
+ *   otherwise by name. A set with no package.json, or none of whose
+ *   dependencies has a `blueprint.yaml`, has none.
  */
 export function findPackages(setDir) {
   const found = new Map();
+  // The folders of the contract packages each package uses, by its folder.
+  const uses = new Map();
 
   function visit(fromDir, fields) {
+    const used = [];
     for (const name of dependencyNames(readPackageJson(fromDir), fields)) {
       const dir = locate(name, fromDir);
-      if (!dir || found.has(dir)) continue;
-      const contractPackage = readPackage(dir);
-      if (!contractPackage) continue;
-      found.set(dir, contractPackage);
-      visit(dir, PACKAGE_FIELDS);
+      if (!dir) continue;
+      if (!found.has(dir)) {
+        const contractPackage = readPackage(dir);
+        if (!contractPackage) continue;
+        found.set(dir, contractPackage);
+        uses.set(dir, visit(dir, PACKAGE_FIELDS));
+      }
+      used.push(dir);
     }
+    return used;
   }
 
   visit(setDir, SET_FIELDS);
 
-  return [...found.values()].sort((a, b) => a.name.localeCompare(b.name) || a.dir.localeCompare(b.dir));
+  const byName = (a, b) => found.get(a).name.localeCompare(found.get(b).name) || a.localeCompare(b);
+  const ordered = [];
+  const placed = new Set();
+  function place(dir) {
+    if (placed.has(dir)) return;
+    placed.add(dir);
+    [...uses.get(dir)].sort(byName).forEach(place);
+    ordered.push(found.get(dir));
+  }
+  [...found.keys()].sort(byName).forEach(place);
+  return ordered;
 }
 
 function dependencyNames(manifest, fields) {

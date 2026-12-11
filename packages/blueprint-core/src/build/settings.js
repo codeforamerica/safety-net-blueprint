@@ -24,8 +24,6 @@ import yaml from 'js-yaml';
 /** The fields of a `blueprint.yaml` that are settings, not where the files are. */
 export const SETTING_NAMES = ['capabilities', 'events', 'relationships', 'casing', 'pagination', 'search'];
 
-const NOT_YET_ISSUE = 'https://github.com/codeforamerica/safety-net-blueprint/issues/571';
-
 /** Values the schema allows that nothing implements yet, and what works today. */
 const NOT_YET = [
   { name: 'casing', value: (settings) => settings.casing, works: 'camelCase' },
@@ -47,14 +45,14 @@ export function settingsOf(config) {
  * Refuse a setting whose value isn't implemented yet.
  *
  * @param {object} settings
- * @throws {Error} Naming each one, the value that works today, and the issue
+ * @throws {Error} Naming each one and the value that works today
  */
 export function refuseNotYet(settings) {
   const refused = NOT_YET.filter(({ value, works }) => value(settings) !== undefined && value(settings) !== works);
   if (refused.length === 0) return;
   throw new Error(
     refused.map(({ name, value, works }) => `${name}: ${value(settings)} isn't implemented yet; only ${works} works so far.`).join('\n') +
-      `\nRemove it, or set it to the value that works. ${NOT_YET_ISSUE} tracks the rest.`,
+      '\nRemove it, or set it to the value that works.',
   );
 }
 

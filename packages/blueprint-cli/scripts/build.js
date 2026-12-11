@@ -78,8 +78,8 @@ function parseOptions() {
     console.error('Error: --spec is given more than once; blueprint-build takes one contract set');
     process.exit(1);
   }
-  // --overlay is repeatable, applied in the order given: a package's own
-  // overlays, then a state's, without copying one into the other's folder.
+  // --overlay is repeatable, applied in the order given, after the overlays
+  // of the contract packages the set uses, which the build applies itself.
   return {
     spec: flags.spec[0] ?? null,
     overlays: flags.overlay,
@@ -118,9 +118,9 @@ Flags:
   --verbose          Print a per-schema relationship-resolution summary
   -h, --help         Show this help message
 
-Overlays apply in the order given. Contracts from a package can need the
-package's own overlays — safety-net-contracts adds its roles that way — so
-pass the package's overlays first, then your own.
+Overlays apply in the order given. The overlays of the contract packages the
+set uses are part of those packages, and apply first, without being given:
+each package's after those of the packages it uses.
 
 With --bundle, every $ref is dereferenced inline, within a file as well as across files.
 This is the build, the same for every environment, as the Twelve-Factor App's
@@ -139,7 +139,6 @@ Examples:
   blueprint-build --spec=./src --overlay=./overlays --out=./build
   blueprint-build --spec=eligibility-openapi.yaml --overlay=my-overlay.yaml --out=./build
   blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
-  blueprint-build --spec=<package>/blueprint.yaml --overlay=<package>/src/overlays --overlay=./overlays --out=./build
   blueprint-build --spec=./src --overlay=./overlays --bundle --out=./bundled
   blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
 `);

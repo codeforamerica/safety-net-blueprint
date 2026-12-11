@@ -50,7 +50,7 @@ export function manifestOf(docs) {
   const byFolder = new Map();
   for (const { relativePath, url } of docs) {
     if (!relativePath || !url) continue;
-    const folder = folderOf(relativePath);
+    const folder = folderIn(relativePath);
     if (byFolder.has(folder)) continue;
     const inner = folder === '.' ? relativePath : relativePath.slice(folder.length + 1);
     if (!url.endsWith(inner)) continue;
@@ -80,8 +80,13 @@ export function urlFrom(manifest, relativePath) {
   return best.url + (best.folder === '.' ? relativePath : relativePath.slice(best.folder.length + 1));
 }
 
-/** The package folder a path in a set is in, or `.` for the set's own files. */
-function folderOf(relativePath) {
+/**
+ * The package folder a path in a set is in, or `.` for the set's own files.
+ *
+ * @param {string} relativePath - Such as `packages/@x/documents/schemas/a.yaml`
+ * @returns {string} Such as `packages/@x/documents`
+ */
+export function folderIn(relativePath) {
   const parts = relativePath.split('/');
   if (parts[0] !== PACKAGES_FOLDER || parts.length < 3) return '.';
   // A scoped name is two segments: packages/@scope/name/…

@@ -589,7 +589,7 @@ export function applyOverlay(spec, overlay, options = {}) {
         console.log(`  - Applied: ${action.description}`);
       }
     } else if (add !== undefined) {
-      // Custom extension: add action (create at path only if absent; warns and skips if key exists)
+      // Custom extension: add action (create at path only if absent; reports a key that exists)
       let addValue = add;
 
       if (add && typeof add === 'object' && add.$ref) {
@@ -609,7 +609,7 @@ export function applyOverlay(spec, overlay, options = {}) {
       if (!added) {
         const actionDesc = action.description || target;
         if (reason === 'already exists') {
-          warnings.push(`add: target already exists, skipping (action: "${actionDesc}")`);
+          warnings.push(`add: ${target} already exists; use update or replace to change it (action: "${actionDesc}")`);
         } else if (reason) {
           warnings.push(`add: ${reason} (action: "${actionDesc}")`);
         }

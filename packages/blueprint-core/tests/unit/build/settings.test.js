@@ -21,12 +21,12 @@ describe('build({ settings })', () => {
     }));
   });
 
-  test("a value the schema allows but nothing implements yet is refused, naming what works and the issue", () => {
+  test("a value the schema allows but nothing implements yet is refused, naming what works", () => {
     assert.throws(() => build([api], { settings: { casing: 'snake_case', pagination: { style: 'cursor' }, search: { style: 'filtered' } } }), (error) =>
       /casing: snake_case isn't implemented yet; only camelCase works so far\./.test(error.message)
       && /pagination\.style: cursor isn't implemented yet; only offset works so far\./.test(error.message)
       && /search\.style: filtered isn't implemented yet; only simple works so far\./.test(error.message)
-      && /issues\/571 tracks the rest/.test(error.message));
+      && /Remove it, or set it to the value that works\./.test(error.message));
   });
 
   test('a value the schema does not allow is refused, naming it', () => {

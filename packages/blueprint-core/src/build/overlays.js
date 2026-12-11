@@ -17,7 +17,8 @@ import { isAuthored } from '../contract-types.js';
  * @param {object[]} overlays - Overlay documents, applied in order
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
  * @throws {Error} When an action applies to no document, or to several without
- *   saying which, or an overlay names what it changes in a way overlays don't take
+ *   saying which, or can't be applied to one, such as an `add` of a key that's
+ *   already there, or an overlay names what it changes in a way overlays don't take
  */
 export function applyOverlays(docs, overlays) {
   const warnings = [];
@@ -80,7 +81,9 @@ function applyOne(docs, overlay) {
         );
       }
 
-      const { result } = applyOverlay(doc.content, { actions: [action] }, { silent: true });
+      // What can't be applied stops the build, as a missing target does.
+      const { result, warnings: problems } = applyOverlay(doc.content, { actions: [action] }, { silent: true });
+      errors.push(...problems.map((problem) => `${problem} in ${doc.relativePath ?? doc.path}`));
       applied.push(`${describe(action)} -> ${doc.relativePath ?? doc.path}`);
       return { ...doc, content: result };
     });
