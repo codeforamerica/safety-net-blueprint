@@ -10,6 +10,7 @@
   },
   "workspaces": [
     "packages/*",
+    "packages/blueprint-harness/packages/*",
     "packages/blueprint-explorer/service-blueprints/src/figma-plugin",
     "!packages/generated"
   ],

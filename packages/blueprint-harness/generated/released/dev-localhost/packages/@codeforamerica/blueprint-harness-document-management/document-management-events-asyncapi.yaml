@@ -43,7 +43,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/events.yaml#/$defs/Event
+          - $ref: ../blueprint-core/schemas/events.yaml#/$defs/Event
           - type: object
             required:
               - type

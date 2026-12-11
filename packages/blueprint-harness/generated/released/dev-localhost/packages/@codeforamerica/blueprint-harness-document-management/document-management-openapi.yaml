@@ -5,7 +5,7 @@ info:
   description: Uploading documents and reading back what was stored about them.
   x-domain: document-management
 servers:
-  - url: ${DOCUMENT_MANAGEMENT_URL}
+  - url: http://localhost:1080/document-management
 tags:
   - name: Documents
     description: Uploaded documents.
@@ -24,10 +24,10 @@ paths:
         - Documents
       summary: List documents
       parameters:
-        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
-        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
-        - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/SortParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/OffsetParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A page of documents.
@@ -80,7 +80,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Document"
         "422":
-          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
   /documents/{documentId}:
     parameters:
       - name: documentId
@@ -102,7 +102,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Document"
         "404":
-          $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../blueprint-core/components/responses.yaml#/NotFound
 components:
   schemas:
     DocumentWritable:
@@ -265,3 +265,8 @@ components:
           type: integer
         hasNext:
           type: boolean
+  securitySchemes:
+    callerId:
+      $ref: ../blueprint-core/components/security-schemes.yaml#/callerId
+security:
+  - callerId: []

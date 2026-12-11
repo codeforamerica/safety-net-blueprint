@@ -1,0 +1,16 @@
+{
+  "name": "@codeforamerica/blueprint-harness-document-management",
+  "version": "0.1.0",
+  "description": "The harness's document management, as a contract package its contract set uses",
+  "private": true,
+  "files": [
+    "blueprint.yaml",
+    "contracts/"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codeforamerica/safety-net-blueprint.git",
+    "directory": "packages/blueprint-harness/packages/document-management"
+  }
+}

@@ -1308,7 +1308,7 @@ components:
               readOnly: true
               description: Timestamp when the application was last updated.
             proofOfIncomeDocument:
-              $ref: ../document-management/document-management-openapi.yaml#/components/schemas/Document
+              $ref: ../../packages/@codeforamerica/blueprint-harness-document-management/document-management-openapi.yaml#/components/schemas/Document
               x-relationship:
                 type: fk
                 domain: document-management

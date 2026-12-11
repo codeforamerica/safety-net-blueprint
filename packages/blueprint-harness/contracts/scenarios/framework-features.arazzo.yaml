@@ -36,7 +36,7 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: documents
-    url: ../domains/document-management/document-management-openapi.yaml
+    url: https://blueprint.codeforamerica.org/harness/document-management/document-management-openapi.yaml
     type: openapi
     x-internal: true
   - name: eligibilityRules
