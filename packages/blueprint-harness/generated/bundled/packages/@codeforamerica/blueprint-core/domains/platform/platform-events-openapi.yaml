@@ -217,7 +217,7 @@ paths:
         - name: type
           in: query
           description: |
-            Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When a set sets an event type prefix (events.typePrefix), the prefix is prepended to all event types (e.g., `org.example.intake.*`).
+            Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
           schema:
             type: string
           example: intake.application.submitted
@@ -793,7 +793,7 @@ paths:
         - name: type
           in: query
           description: |
-            Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When a set sets an event type prefix (events.typePrefix), the prefix is prepended to all event types (e.g., `org.example.intake.*`).
+            Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
           schema:
             type: string
           example: intake.application.submitted
@@ -1146,7 +1146,7 @@ components:
       name: type
       in: query
       description: |
-        Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When a set sets an event type prefix (events.typePrefix), the prefix is prepended to all event types (e.g., `org.example.intake.*`).
+        Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
       schema:
         type: string
       example: intake.application.submitted

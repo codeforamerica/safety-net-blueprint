@@ -9,9 +9,6 @@ info:
     `platform.timer.requested`, with the event to deliver when the time comes,
     and cancels one with `platform.timer.cancelled`. The scheduler that answers
     is not part of the blueprint.
-
-    The org-specific prefix is never written here — the build adds it at build
-    time from the set's events.typePrefix, in its blueprint.yaml.
 channels:
   platform.timer.cancelled:
     address: platform.timer.cancelled

@@ -284,7 +284,7 @@ export const zMetricListWritable = z.object({
 }));
 
 /**
- * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When a set sets an event type prefix (events.typePrefix), the prefix is prepended to all event types (e.g., `org.example.intake.*`).
+ * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
  *
  */
 export const zTypeFilter = z.string();

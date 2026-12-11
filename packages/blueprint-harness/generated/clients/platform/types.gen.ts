@@ -528,7 +528,7 @@ export type MetricListWritable = {
 };
 
 /**
- * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When a set sets an event type prefix (events.typePrefix), the prefix is prepended to all event types (e.g., `org.example.intake.*`).
+ * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
  *
  */
 export type TypeFilter = string;
@@ -717,7 +717,7 @@ export type ListEventsData = {
          */
         sort?: string;
         /**
-         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When a set sets an event type prefix (events.typePrefix), the prefix is prepended to all event types (e.g., `org.example.intake.*`).
+         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
          *
          */
         type?: string;
@@ -1169,7 +1169,7 @@ export type StreamEventsData = {
     path?: never;
     query?: {
         /**
-         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`). When a set sets an event type prefix (events.typePrefix), the prefix is prepended to all event types (e.g., `org.example.intake.*`).
+         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
          *
          */
         type?: string;
