@@ -6,13 +6,14 @@ This is a private, internal package. It is not published to npm.
 
 ## What it contains
 
-A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has intake, eligibility, platform, communication and decision-support. Document management comes from a contract package, in `packages/document-management/`.
+A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has intake, eligibility, communication and decision-support. Document management comes from a contract package, in `packages/document-management/`, and the platform registries of policies and patterns that intake and eligibility both cite from another, in `packages/registries/`.
 
 | Directory | Contents |
 |-----------|----------|
 | `blueprint.yaml` | The contract set's `sources` and settings |
 | `contracts/` | Source contract files — the inputs that tooling packages process |
 | `packages/document-management/` | A contract package the set uses (see [Contract packages](#contract-packages)) |
+| `packages/registries/` | A contract package of the platform `policies` and `patterns` registries intake and eligibility cite (see [Contract packages](#contract-packages)) |
 | `environments/` | Each environment's overlay and env file, which release applies |
 | `explorer/` | Explorer configuration and authored content (not generated) |
 | `generated/build/` | The build, produced by `blueprint-build` |
@@ -28,7 +29,11 @@ Tests in every package name these folders through [`paths.js`](paths.js) rather 
 
 ## Contract packages
 
-`packages/document-management/` is a contract package: its `blueprint.yaml` gives `sources: [contracts]` and `url: https://blueprint.codeforamerica.org/harness/document-management/`. The harness's `package.json` depends on it, and the build writes its files under `generated/build/packages/@codeforamerica/blueprint-harness-document-management/`. See [Contract Packages](../../docs/guides/contract-packages.md).
+`packages/document-management/` is a contract package: its `blueprint.yaml` gives `sources: [contracts]` and `url: https://blueprint.codeforamerica.org/harness/document-management/`. The harness's `package.json` depends on it, and the build writes its files under `generated/build/packages/@codeforamerica/blueprint-harness-document-management/`.
+
+`packages/registries/` is another, with `url: https://blueprint.codeforamerica.org/harness/registries/`: the program policies and contract patterns intake and eligibility both cite, as platform registry files. It's a shared kernel, a small model several contexts use, kept in a package of its own rather than in any one of them.
+
+See [Contract Packages](../../docs/guides/contract-packages.md).
 
 ## What it is for
 
@@ -159,9 +164,11 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 
 ### Policies
 
-**[`contracts/domains/platform/platform-registry-policies.yaml`](contracts/domains/platform/platform-registry-policies.yaml)**
-- Platform-level eligibility policy definitions
-- Exercises overlay targeting of policy files
+**[`packages/registries/contracts/platform-registry-policies.yaml`](packages/registries/contracts/platform-registry-policies.yaml)**
+- Platform-level eligibility policy definitions, from a package intake and eligibility share
+
+**[`packages/registries/contracts/platform-registry-patterns.yaml`](packages/registries/contracts/platform-registry-patterns.yaml)**
+- The contract patterns the harness's contracts exercise, which their annotations cite
 
 ### Shared schemas and components
 
