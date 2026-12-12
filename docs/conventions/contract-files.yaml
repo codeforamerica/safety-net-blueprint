@@ -23,6 +23,21 @@ contract_files:
       Moving or regrouping files changes nothing. No tool reads meaning into a
       directory name or a file name beyond its type suffix.
 
+  name_schema_by_url:
+    rule: Name the schema a contract follows by its URL in $schema (https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml), never by its file name, and write no version; the URL says what the contract follows.
+    rationale: >
+      A schema's URL names it wherever it's installed, a package's own schemas
+      as well as the framework's; a file name could mean either. The build
+      refuses a file name or a version, saying what to write.
+
+  own_contract_type:
+    rule: Before declaring a kind of contract of your own, use a standard format, then one of the framework's types, then a field or annotation on an existing contract. When none fits, write a JSON Schema in your package's schemas/ folder with a title and a description saying when to write one; its contracts name it by URL and are custom. To shape the framework's registry or config for your entries, extend its schema with allOf; extend no other.
+    rationale: >
+      The framework checks a custom contract against its schema and does
+      nothing else with it, so each new type is work only its package's code
+      reads. A schema extending the registry or config schema keeps that type,
+      which the framework serves and checks. See docs/guides/contract-types.md.
+
   domain_declared:
     rule: Every file that belongs to a domain declares it — info.x-domain on OpenAPI, AsyncAPI and Arazzo, domain on everything else. Shared building blocks (schemas, components) and overlays declare none.
     rationale: >

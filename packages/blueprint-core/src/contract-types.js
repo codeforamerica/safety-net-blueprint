@@ -263,9 +263,12 @@ export const EXTENDABLE = new Set(['registry', 'config']);
  * @param {string} schemaUrl
  * @param {(url: string) => *} contentAt - A schema's content by its URL, or undefined
  * @param {string|null} frameworkUrl - The framework's URL prefix, from its blueprint.yaml
+ * @param {(ref: string, fromUrl: string) => string} [urlOf] - The URL a $ref in
+ *   the schema at fromUrl names; a build writes refs as paths to files, which
+ *   only the caller can find
  * @returns {string|null}
  */
-export function extendedType(schemaUrl, contentAt, frameworkUrl, seen = new Set()) {
+export function extendedType(schemaUrl, contentAt, frameworkUrl, urlOf = (ref, fromUrl) => new URL(ref, fromUrl).href, seen = new Set()) {
   const own = typeFromSchema(schemaUrl, frameworkUrl);
   if (own) return own;
   const schema = contentAt(schemaUrl);
@@ -273,9 +276,9 @@ export function extendedType(schemaUrl, contentAt, frameworkUrl, seen = new Set(
   seen.add(schemaUrl);
   const extended = [schema.$ref, ...(Array.isArray(schema.allOf) ? schema.allOf.map((part) => part?.$ref) : [])]
     .filter((ref) => typeof ref === 'string' && !ref.startsWith('#'))
-    .map((ref) => new URL(ref.split('#')[0], schemaUrl).href);
+    .map((ref) => urlOf(ref.split('#')[0], schemaUrl));
   for (const url of extended) {
-    const type = extendedType(url, contentAt, frameworkUrl, seen);
+    const type = extendedType(url, contentAt, frameworkUrl, urlOf, seen);
     if (type) return type;
   }
   return null;

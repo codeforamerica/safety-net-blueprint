@@ -117,6 +117,29 @@ describe("a package's schema that extends one of the framework's", () => {
     assert.equal(registrySet('alone', false).type, 'custom');
   });
 
+  test('in a build too, where the build has written its $ref as a path to the file', () => {
+    const root = join(dir, 'built');
+    const files = {
+      '.blueprint/manifest.yaml': yaml.dump({ packages: [
+        { name: '@codeforamerica/blueprint-core', url: 'https://blueprint.codeforamerica.org/core/', folder: 'packages/@codeforamerica/blueprint-core' },
+        { name: 'permits', url: 'https://example.org/permits/', folder: 'packages/permits' },
+      ] }),
+      'packages/@codeforamerica/blueprint-core/schemas/registry-schema.yaml': yaml.dump({ $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object' }),
+      'packages/permits/schemas/fee-schedule-schema.yaml': yaml.dump({
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        allOf: [{ $ref: '../../@codeforamerica/blueprint-core/schemas/registry-schema.yaml' }],
+      }),
+      'packages/permits/domains/permits/permits-fees.yaml': yaml.dump({
+        $schema: 'https://example.org/permits/schemas/fee-schedule-schema.yaml', domain: 'permits', type: 'fee-schedule', entries: {},
+      }),
+    };
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(join(root, path, '..'), { recursive: true });
+      writeFileSync(join(root, path), content);
+    }
+    assert.equal(discover(root).find((file) => file.relativePath.endsWith('permits-fees.yaml')).type, 'registry');
+  });
+
   test('load keeps the type discover found', () => {
     assert.equal(load(registrySet('loaded', true)).type, 'registry');
   });

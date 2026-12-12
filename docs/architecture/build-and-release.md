@@ -171,16 +171,18 @@ YAML files that declare a `$schema` field against their referenced schemas.
 **Schema loading order:**
 
 In-memory specs are loaded into AJV first so overlay-extended schemas win. Then
-blueprint-core validation schemas (`state-machine-schema.yaml`,
-`annotations-schema.yaml`, etc.) are loaded via `resolverMap`, skipping any `$id`
+the schemas blueprint-core ships, its contract schemas (`state-machine-schema.yaml`,
+`annotations-schema.yaml`, etc.) and its definitions, are loaded, skipping any `$id`
 already registered. This ensures the framework's `defs/enums.yaml` always uses the
 overlay-extended version.
 
 **Files validated:**
 
-Any YAML file declaring `$schema` with a non-HTTP value is validated. This includes
-state machines, annotations, policies, config files, and domain-specific config
-schemas. OpenAPI specs are validated separately by the OpenAPI validator after the build.
+Any YAML file whose `$schema` names a schema by its URL is validated against it,
+other than a JSON Schema naming its dialect. This includes state machines,
+annotations, registries, config files, and contracts of a package's own type.
+A `$schema` naming a schema by file name alone, or by its URL from before the
+framework's schemas were its own files, is an error giving the URL to use. OpenAPI specs are validated separately by the OpenAPI validator after the build.
 
 **Implementation:** core's `validate(docs)` runs it, through `validateSchemas` in
 `packages/blueprint-core/src/validator/json-schema-validator.js`, which works on

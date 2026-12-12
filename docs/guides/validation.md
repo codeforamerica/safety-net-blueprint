@@ -124,6 +124,18 @@ The contracts are validated when they're built (`blueprint-build`) and again whe
 
 ---
 
+## Schemas, Types and Extensions
+
+Every contract that names a schema is checked against it, and the build checks how it names it:
+
+- `$schema` names the schema by its URL, such as `https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml`; a file name alone, or the URL a framework schema had before it was the framework's own file, is an error giving the URL to use
+- No `version:`: `$schema` names what the document follows (`version-removed`)
+- A contract naming a package's own schema is type `custom`, checked against that schema, and belongs to a domain the set defines; a package schema may extend only the framework's registry or config schema (`extends-unsupported`). See [Contract Types](contract-types.md)
+- Every `x-` extension a contract has matches its definition in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml) (`extension-shape`); `x-visibility`, no longer read, is warned about (`x-visibility-ignored`)
+- No two files have one URL, such as two schemas declaring the same `$id` (`duplicate-url`)
+
+---
+
 ## Cross-Artifact Field Reference Validation
 
 Several artifact types reference OpenAPI schema field names by string — renames that aren't reflected across all artifacts fail silently at runtime. These validators catch mismatches after overlays are applied. See [Cross-Artifact Impact of Field Renames](overlay-guide.md#cross-artifact-impact-of-field-renames) for a checklist.

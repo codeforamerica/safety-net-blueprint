@@ -5,7 +5,6 @@ info:
   x-domain: decision-support
   x-capability: suggestions
   x-status: alpha
-  x-visibility: internal
   description: |
     Suggestions put in front of a person, and their decisions on them. A
     suggestion can come from an assistant, a rule or another person.

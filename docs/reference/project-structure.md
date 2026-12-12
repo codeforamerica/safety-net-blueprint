@@ -18,9 +18,9 @@ safety-net-blueprint/
 │   │   ├── blueprint.yaml          # The framework as a contract package: base-contracts/, at https://blueprint.codeforamerica.org/core/
 │   │   ├── base-contracts/         # The framework's contracts, known by https://blueprint.codeforamerica.org/core/ URLs
 │   │   │   ├── components/         # parameters.yaml, responses.yaml, pagination.yaml, security-schemes.yaml, …
+│   │   │   ├── defs/               # Reusable definitions: events.yaml, enums.yaml, operations.yaml, extensions.yaml (each x- extension), …
 │   │   │   ├── domains/            # communication, decision-support, platform
-│   │   │   └── schemas/            # events.yaml, enums.yaml, operations.yaml, …
-│   │   ├── schemas/                # JSON schemas for contract types (state machine, rules, blueprint.yaml, config-schema.yaml for domain config catalogs, …)
+│   │   │   └── schemas/            # A schema for each kind of contract (state machine, rules, registry, config, blueprint.yaml, …)
 │   │   ├── types.d.ts              # Public types
 │   │   └── src/
 │   │       ├── index.js            # Public entry point; browser.js is the /browser one

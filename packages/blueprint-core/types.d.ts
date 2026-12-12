@@ -547,7 +547,7 @@ export interface RulesEntry {
 
 /**
  * One route: a domain or operations, and who answers it
- * (schemas/routing-schema.yaml). A domain's own API is named by the domain;
+ * (base-contracts/schemas/routing-schema.yaml). A domain's own API is named by the domain;
  * one declared within it, by `domain` and `api`.
  */
 export interface Route {

@@ -232,13 +232,31 @@ function sourceFiles(pkg) {
  */
 function extendedTypes(files) {
   const frameworkUrl = framework().url;
-  const byUrl = new Map(files.filter((file) => file.url).map((file) => [file.url, file.content]));
+  const byUrl = new Map(files.filter((file) => file.url).map((file) => [file.url, file]));
+  const byPath = new Map(files.map((file) => [file.relativePath, file]));
+  // A ref the build wrote as a path to a file, relative to the schema's own.
+  const urlOf = (ref, fromUrl) => {
+    if (/^https?:\/\//.test(ref)) return ref;
+    const from = byUrl.get(fromUrl)?.relativePath;
+    const at = from && byPath.get(joinPath(from, ref));
+    return at?.url ?? new URL(ref, fromUrl).href;
+  };
   return files.map((file) => {
     const named = file.content?.$schema;
     if (file.type !== 'custom' || typeof named !== 'string') return file;
-    const type = extendedType(named, (url) => byUrl.get(url), frameworkUrl);
+    const type = extendedType(named, (url) => byUrl.get(url)?.content, frameworkUrl, urlOf);
     return EXTENDABLE.has(type) ? { ...file, type } : file;
   });
+}
+
+/** A relative path from a file's own, as a path within the set: `a/b/c.yaml` and `../d.yaml` give `a/d.yaml`. */
+function joinPath(from, ref) {
+  const parts = from.split('/').slice(0, -1);
+  for (const part of ref.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part !== '.' && part !== '') parts.push(part);
+  }
+  return parts.join('/');
 }
 
 /**

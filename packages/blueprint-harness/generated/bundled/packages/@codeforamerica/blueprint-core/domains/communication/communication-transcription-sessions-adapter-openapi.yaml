@@ -8,7 +8,6 @@ info:
   x-api: transcription-sessions
   x-capability: transcripts
   x-status: alpha
-  x-visibility: external
   description: |
     How a transcription session reaches one transcription service: the
     session calls it to start, pause and stop streaming, and it publishes the

@@ -36,7 +36,7 @@ rules:
   - >-
     For the blueprint's own runtime — the mock server, the explorer, an app
     running the mock in its page — write routing as a routing file
-    (blueprint-core's schemas/routing-schema.yaml), and check it with
+    (https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml), and check it with
     `blueprint validate --routing=<file>`, which the runtime and the explorer's
     build also run. A state's own services route with their own
     infrastructure — an API gateway, a load balancer, a service mesh —
