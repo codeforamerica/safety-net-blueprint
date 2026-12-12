@@ -206,7 +206,7 @@ components:
     AppointmentCreate:
       allOf:
       - $ref: "../scheduling/scheduling-schema.yaml#/$defs/Appointment"
-      - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+      - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
       - type: object
         description: |
           Payload to create a new appointment.

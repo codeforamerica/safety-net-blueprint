@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
 # The framework's own contracts, as a contract package like any other: the
 # platform's APIs (events, registries, timers) and the schemas and components

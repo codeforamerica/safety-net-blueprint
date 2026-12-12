@@ -107,7 +107,7 @@ adopted:
       nothing, and a suggestion that proposes a change to data carries one.
       An operation may carry members the RFC doesn't define, such as
       evidence; the RFC says they're ignored.
-    details: blueprint-core/schemas/compositions-schema.yaml (CompositionEditable), docs/conventions/resources.yaml (editable_composition)
+    details: blueprint-core/base-contracts/schemas/compositions-schema.yaml (CompositionEditable), docs/conventions/resources.yaml (editable_composition)
 
   - name: OData referential actions
     version: OData 4.01 CSDL, section 8.6 (OnDelete)
@@ -131,7 +131,7 @@ adopted:
       Use it for every record id (format: uuid). A caller may choose a new
       record's id on create, so one request can name a record another change
       in it creates.
-    details: blueprint-core/base-contracts/schemas/operations.yaml (NewId), docs/conventions/resources.yaml (create)
+    details: blueprint-core/base-contracts/defs/operations.yaml (NewId), docs/conventions/resources.yaml (create)
 
   - name: CEL
     url: https://github.com/google/cel-spec

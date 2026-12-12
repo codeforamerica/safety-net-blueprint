@@ -32,7 +32,6 @@ import yaml from 'js-yaml';
 import { bundleSpec } from './lib/bundle.js';
 import { parseFlags } from './lib/flags.js';
 import {
-  baseContractsDir,
   discover,
   load,
   generate,
@@ -243,8 +242,8 @@ const FRAMEWORK = '@codeforamerica/blueprint-core';
  *
  * A file's URL is the one its package gives it (`Doc.url`): with the
  * framework's `https://blueprint.codeforamerica.org/core/`,
- * `.../core/schemas/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
- * becomes `../../packages/@codeforamerica/blueprint-core/schemas/enums.yaml#/$defs/RoleType`. A URL naming no
+ * `.../core/defs/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
+ * becomes `../../packages/@codeforamerica/blueprint-core/defs/enums.yaml#/$defs/RoleType`. A URL naming no
  * file in the build is left as it is.
  *
  * @param {object} spec - The spec object to rewrite
@@ -407,7 +406,7 @@ async function main() {
   const isFramework = (doc) => doc.package === FRAMEWORK;
   const frameworkDocs = docs.filter(isFramework);
   if (frameworkDocs.length === 0) {
-    console.error(`Error: none of blueprint-core's framework contracts were found (looked in ${baseContractsDir}).`);
+    console.error("Error: none of blueprint-core's framework contracts were found.");
     console.error('This usually means blueprint-core was installed from an incomplete tarball. Re-install @codeforamerica/blueprint-core.');
     process.exit(1);
   }

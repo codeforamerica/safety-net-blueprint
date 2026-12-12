@@ -29,7 +29,7 @@ import { inputOf } from '../../../src/cel.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const schemaValidator = (file) => {
   const ajv = new Ajv2020({ strict: false, allErrors: true });
-  return ajv.compile(yaml.load(readFileSync(join(here, '../../../schemas', file), 'utf8')));
+  return ajv.compile(yaml.load(readFileSync(join(here, '../../../base-contracts/schemas', file), 'utf8')));
 };
 const rulesSchema = schemaValidator('rules-schema.yaml');
 const graphSchema = schemaValidator('graph-schema.yaml');
@@ -78,7 +78,7 @@ const NESTED = [
 ];
 
 const rulesFor = (facts) => ({
-  $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+  $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
   domain: 'eligibility',
   rulesets: { review: ruleset(facts) },
 });
@@ -116,7 +116,7 @@ test('compiling per-item facts', async (t) => {
   const deps = (fact) => [...graph.dependencies[fact]].sort();
 
   await t.test('the graph validates against the graph schema', () => {
-    const valid = graphSchema({ $schema: 'https://blueprint.codeforamerica.org/schemas/graph-schema.yaml', ...graph });
+    const valid = graphSchema({ $schema: 'https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml', ...graph });
     assert.ok(valid, JSON.stringify(graphSchema.errors));
   });
 
@@ -164,7 +164,7 @@ test('compiling per-item facts', async (t) => {
   });
 
   await t.test('the graph schema accepts an edition as major.minor, and nothing else', () => {
-    const at = (formatVersion) => graphSchema({ $schema: 'https://blueprint.codeforamerica.org/schemas/graph-schema.yaml', ...graph, formatVersion });
+    const at = (formatVersion) => graphSchema({ $schema: 'https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml', ...graph, formatVersion });
     assert.ok(at('1.0') && at('1.1') && at('12.3'));
     for (const bad of ['1', '1.1.0', 'v1.1', 1.1]) assert.equal(at(bad), false, String(bad));
   });
@@ -280,7 +280,7 @@ test('validating per-item facts', async (t) => {
 // ── Annotations ───────────────────────────────────────────────────────────────
 
 test('an annotation can be keyed to a per-item fact', () => {
-  const { pattern } = yaml.load(readFileSync(join(here, '../../../schemas/annotations-schema.yaml'), 'utf8'))
+  const { pattern } = yaml.load(readFileSync(join(here, '../../../base-contracts/schemas/annotations-schema.yaml'), 'utf8'))
     .$defs.FactsAnnotationMap.propertyNames;
   const key = new RegExp(pattern);
   for (const ok of ['review.qualifyingMonthCount', 'review.reviewMonths[].qualifies', 'review.reviewMonths[].reviewWeeks[].worked', 'flags.risks.cashIncome']) {

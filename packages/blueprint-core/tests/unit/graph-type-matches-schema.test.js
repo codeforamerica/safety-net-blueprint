@@ -24,7 +24,7 @@ const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 /** The field names `graph-schema.yaml` defines for a graph document. */
 function schemaFields() {
-  const schema = yaml.load(readFileSync(join(packageRoot, 'schemas/graph-schema.yaml'), 'utf8'));
+  const schema = yaml.load(readFileSync(join(packageRoot, 'base-contracts/schemas/graph-schema.yaml'), 'utf8'));
   return new Set(Object.keys(schema.properties ?? {}));
 }
 
@@ -63,7 +63,7 @@ describe('Graph in types.d.ts and graph-schema.yaml', () => {
   });
 
   test('every field the schema requires is non-optional in the interface', () => {
-    const schema = yaml.load(readFileSync(join(packageRoot, 'schemas/graph-schema.yaml'), 'utf8'));
+    const schema = yaml.load(readFileSync(join(packageRoot, 'base-contracts/schemas/graph-schema.yaml'), 'utf8'));
     const source = readFileSync(join(packageRoot, 'types.d.ts'), 'utf8');
     const body = source.match(/export interface Graph \{([^}]*)\}/)[1];
 

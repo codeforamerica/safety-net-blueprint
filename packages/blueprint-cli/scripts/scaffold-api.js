@@ -18,16 +18,12 @@ import { join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import pluralizeWord from 'pluralize';
 import { parseFlags } from './lib/flags.js';
-import { discover, load, baseContractsDir } from '@codeforamerica/blueprint-core';
+import { frameworkComponents } from './lib/framework.js';
 
 // NOTE: Do NOT add a --bundle flag to this generator. Source specs must use
 // $ref so that overlays propagate changes to Create/Update/List schemas.
 // Bundling (inlining $refs) is only for output — use build.js --bundle.
 
-// The framework's shared parameters and responses, as core's own contracts
-// reference them: at the URL prefix the framework's blueprint.yaml gives its
-// files. --ref points at a local copy instead.
-const BASE_COMPONENTS = `${load(discover(baseContractsDir).find((file) => file.type === 'package')).content.url}components`;
 
 // =============================================================================
 // Argument Parsing
@@ -117,7 +113,7 @@ function pluralize(str) {
 // Template Generators
 // =============================================================================
 
-function generateApiSpec(name, resource, componentsPrefix = BASE_COMPONENTS, domain = null) {
+function generateApiSpec(name, resource, componentsPrefix, domain = null) {
   const kebabName = toKebabCase(name);
   const resourcePlural = pluralize(resource);
   // Paths are kebab-case (naming.yaml): MenuItem is served at /menu-items.
@@ -426,18 +422,17 @@ async function main() {
     process.exit(1);
   }
 
-  // Compute components prefix for $ref paths.
-  // --ref points to the contracts package root; components live in {ref}/components.
-  let componentsPrefix = BASE_COMPONENTS;
+  // Compute components prefix for $ref paths: the framework's shared parameters
+  // and responses, by their URL. --ref points to the contracts package root
+  // instead; components live in {ref}/components.
+  mkdirSync(outDir, { recursive: true });
+  let componentsPrefix = frameworkComponents(outDir);
   if (options.ref) {
     const absComponents = resolve(options.ref, 'components');
     let rel = relative(outDir, absComponents);
     if (!rel.startsWith('.')) rel = './' + rel;
     componentsPrefix = rel;
   }
-
-  // Ensure output directory exists
-  mkdirSync(outDir, { recursive: true });
 
   // Generate files
   console.log('📝 Generating files...\n');
@@ -458,7 +453,7 @@ Next steps:
 }
 
 // Export for testing
-export { parseArgs, toKebabCase, toCamelCase, toPascalCase, pluralize, generateApiSpec, BASE_COMPONENTS };
+export { parseArgs, toKebabCase, toCamelCase, toPascalCase, pluralize, generateApiSpec };
 
 // Run main when executed directly
 const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(resolve(process.argv[1]));

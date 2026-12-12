@@ -1,5 +1,4 @@
-$schema: metrics-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/metrics-schema.yaml
 domain: eligibility
 metrics:
   - id: determinations_complete

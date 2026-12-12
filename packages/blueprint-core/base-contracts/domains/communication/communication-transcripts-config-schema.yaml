@@ -10,7 +10,7 @@ capability: transcripts
 description: Schema for communication-transcripts-config.yaml. Validates the profile catalog's entries.
 
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/schemas/config-schema.yaml"
+  - $ref: "https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml"
 
 type: object
 
@@ -62,7 +62,7 @@ $defs:
         minItems: 1
         uniqueItems: true
         items:
-          $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Language"
+          $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
       idleTimeout:
         type: string
         format: duration

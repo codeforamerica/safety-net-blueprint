@@ -534,9 +534,9 @@ components:
       description: Snapshot of the newly created owner resource.
       $ref: "#/components/schemas/Owner"
     OwnerUpdatedEvent:
-      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceUpdatedEvent
+      $ref: https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/ResourceUpdatedEvent
     OwnerDeletedEvent:
-      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceDeletedEvent
+      $ref: https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/ResourceDeletedEvent
 
     # ---------------------------------------------------------------------------
     # Parent — ownerId has x-relationship: expand (set on the read schema only)
@@ -641,9 +641,9 @@ components:
       description: Snapshot of the newly created parent resource.
       $ref: "#/components/schemas/Parent"
     ParentUpdatedEvent:
-      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceUpdatedEvent
+      $ref: https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/ResourceUpdatedEvent
     ParentDeletedEvent:
-      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceDeletedEvent
+      $ref: https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/ResourceDeletedEvent
 
     # ---------------------------------------------------------------------------
     # Child — parentId has x-relationship: links-only (set on the read schema only)
@@ -745,9 +745,9 @@ components:
       description: Snapshot of the newly created child resource.
       $ref: "#/components/schemas/Child"
     ChildUpdatedEvent:
-      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceUpdatedEvent
+      $ref: https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/ResourceUpdatedEvent
     ChildDeletedEvent:
-      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceDeletedEvent
+      $ref: https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/ResourceDeletedEvent
   examples:
     OwnerExample1:
       summary: Example Owner record

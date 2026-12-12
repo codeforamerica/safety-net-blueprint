@@ -264,7 +264,7 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/TranscriptionSessionWritable"
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to start a session: `transcriptId`, or `profileId`,

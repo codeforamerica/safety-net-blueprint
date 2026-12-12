@@ -9,7 +9,7 @@ domain: data-exchange
 description: Schema for data-exchange-config.yaml. Validates the ExternalService catalog.
 
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/schemas/config-schema.yaml"
+  - $ref: "https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml"
 
 type: object
 required:
@@ -78,7 +78,7 @@ $defs:
         items:
           $ref: "https://blueprint.codeforamerica.org/safety-net/common/schemas/enums.yaml#/$defs/Program"
       endpoint:
-        $ref: "https://blueprint.codeforamerica.org/core/schemas/auth.yaml#/$defs/Endpoint"
+        $ref: "https://blueprint.codeforamerica.org/core/defs/auth.yaml#/$defs/Endpoint"
         description: >
           Connection parameters for this service. States fill in this object
           via overlay. Omit in the blueprint baseline — adapters will fail to

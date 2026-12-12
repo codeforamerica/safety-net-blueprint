@@ -7,13 +7,13 @@ description: >
 
 $defs:
   DateOfBirth:
-    $ref: "https://blueprint.codeforamerica.org/core/schemas/identity.yaml#/$defs/DateOfBirth"
+    $ref: "https://blueprint.codeforamerica.org/core/defs/identity.yaml#/$defs/DateOfBirth"
 
   Name:
-    $ref: "https://blueprint.codeforamerica.org/core/schemas/identity.yaml#/$defs/Name"
+    $ref: "https://blueprint.codeforamerica.org/core/defs/identity.yaml#/$defs/Name"
 
   SocialSecurityNumber:
-    $ref: "https://blueprint.codeforamerica.org/core/schemas/identity.yaml#/$defs/SocialSecurityNumber"
+    $ref: "https://blueprint.codeforamerica.org/core/defs/identity.yaml#/$defs/SocialSecurityNumber"
 
   ImmigrationInfo:
     title: ImmigrationInfo

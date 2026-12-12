@@ -638,7 +638,7 @@ test('Route Generator Tests', async (t) => {
 // =============================================================================
 
 const minimalRulesDoc = {
-  $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+  $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
   domain: 'eligibility',
   rulesets: {
     snapEligibility: {
@@ -697,7 +697,7 @@ test('registerRulesRoutes', async (t) => {
     const table = new Map();
     // The evaluator catches CEL errors internally — they appear in result.errors, not as thrown exceptions
     const brokenDoc = {
-      $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+      $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
       domain: 'eligibility',
       rulesets: {
         broken: {

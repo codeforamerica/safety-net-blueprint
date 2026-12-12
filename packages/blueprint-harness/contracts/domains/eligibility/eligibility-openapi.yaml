@@ -252,7 +252,7 @@ components:
     DeterminationCreate:
       allOf:
         - $ref: '#/components/schemas/DeterminationWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [applicationId]
 

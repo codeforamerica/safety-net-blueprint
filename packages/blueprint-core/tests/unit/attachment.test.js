@@ -151,7 +151,7 @@ describe('an action saying what it answers with', () => {
     type: 'state-machine',
     content: {
       // Declared, as a contract file declares it, so the document is checked against it.
-      $schema: 'https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml',
+      $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
       version: '1.0',
       domain: 'intake',
       machines: [{ object: 'Application', states: [{ id: 'draft', slaClock: 'stopped' }], initialState: 'draft', actions: [{ id: 'check', transition: { from: 'draft' }, steps: [{ set: { field: 'x', value: 1 } }], ...action }] }],

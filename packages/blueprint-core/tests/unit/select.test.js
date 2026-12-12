@@ -43,7 +43,7 @@ const TREE = {
     servers: { local: { host: 'localhost:1080', protocol: 'ws' } }, channels: {},
   },
   'domains/communication/communication-transcripts-state-machine.yaml': {
-    $schema: 'state-machine-schema.yaml', domain: 'communication', capability: 'transcripts',
+    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'communication', capability: 'transcripts',
     machines: [{ object: 'Transcript', timers: [{ id: 'idle' }], states: [] }],
   },
   'schemas/enums.yaml': { $defs: { Speaker: { type: 'string' } } },
@@ -86,7 +86,7 @@ describe('selectDocs', () => {
   test('a registry brings the platform registries API, which serves it', () => {
     const withRegistry = set({
       ...TREE,
-      'domains/intake/intake-registry-terms.yaml': { $schema: 'registry-schema.yaml', version: '1.0.0', domain: 'intake', type: 'terms', entries: {} },
+      'domains/intake/intake-registry-terms.yaml': { $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml', version: '1.0.0', domain: 'intake', type: 'terms', entries: {} },
     });
     assert.ok(paths(selectDocs(withRegistry, { domains: ['intake'] })).includes('domains/platform/platform-registries-openapi.yaml'));
   });
@@ -123,7 +123,7 @@ describe('selectDocs', () => {
   test('keeps a schema file of the set a kept document\'s $schema names', () => {
     const withConfig = set({
       ...TREE,
-      'domains/intake/intake-config.yaml': { $schema: 'intake-config-schema.yaml', domain: 'intake' },
+      'domains/intake/intake-config.yaml': { $schema: './intake-config-schema.yaml', domain: 'intake' },
       'domains/intake/intake-config-schema.yaml': { $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object' },
     });
     assert.ok(paths(selectDocs(withConfig, { domains: ['intake'] })).includes('domains/intake/intake-config-schema.yaml'));
@@ -145,7 +145,7 @@ describe('selectDocs, an API a kept one calls', () => {
   const calling = set({
     ...TREE,
     'domains/intake/intake-state-machine.yaml': {
-      $schema: 'state-machine-schema.yaml', domain: 'intake',
+      $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'intake',
       machines: [{ object: 'Interview', states: [], procedures: [{ id: 'flag', steps: [{ call: { operationId: 'getTranscript' } }, { call: 'notify' }] }] }],
     },
   });
@@ -192,12 +192,12 @@ describe('resolve, choosing', () => {
   test("follows a ref to a package file's URL, to wherever the set has the file", () => {
     const FRAMEWORK = 'packages/@codeforamerica/blueprint-core';
     const canonical = set({
-      'domains/intake/intake-openapi.yaml': openapi('intake', { Interview: { type: 'object', properties: { kind: { $ref: 'https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Kind' } } } }),
-      [`${FRAMEWORK}/schemas/enums.yaml`]: { $defs: { Kind: { type: 'string' } } },
+      'domains/intake/intake-openapi.yaml': openapi('intake', { Interview: { type: 'object', properties: { kind: { $ref: 'https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Kind' } } } }),
+      [`${FRAMEWORK}/defs/enums.yaml`]: { $defs: { Kind: { type: 'string' } } },
       [`${FRAMEWORK}/schemas/unused.yaml`]: { $defs: {} },
     }).map((doc) => (doc.relativePath.startsWith(FRAMEWORK)
       ? toDoc({ ...doc, url: `https://blueprint.codeforamerica.org/core/${doc.relativePath.slice(FRAMEWORK.length + 1)}` })
       : doc));
-    assert.deepEqual(paths(selectDocs(canonical, { domains: ['intake'] })), ['domains/intake/intake-openapi.yaml', `${FRAMEWORK}/schemas/enums.yaml`]);
+    assert.deepEqual(paths(selectDocs(canonical, { domains: ['intake'] })), ['domains/intake/intake-openapi.yaml', `${FRAMEWORK}/defs/enums.yaml`]);
   });
 });

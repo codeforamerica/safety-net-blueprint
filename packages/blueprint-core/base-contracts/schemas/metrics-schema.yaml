@@ -1,0 +1,176 @@
+# JSON Schema for Metrics YAML
+# Validates structural correctness. Cross-artifact references
+# (e.g., action values in filters matching state machine transition IDs)
+# are validated by the validation script.
+
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://blueprint.codeforamerica.org/core/schemas/metrics-schema.yaml"
+title: Metrics
+description: Schema for behavioral contract metrics YAML files.
+type: object
+required:
+  - domain
+  - metrics
+additionalProperties: false
+
+properties:
+  $schema:
+    type: string
+
+  version:
+    deprecated: true
+    description: >
+      No longer read, and refused by validation (version-removed): $schema
+      names the schema the document follows, by its URL.
+
+  domain:
+    type: string
+    description: Domain namespace (e.g., workflow).
+
+  capability:
+    type: string
+    description: >
+      The framework capability this document belongs to. Only the framework's
+      own files declare one; a contract set includes them by listing the
+      capability in its blueprint.yaml's capabilities.
+
+  metrics:
+    type: array
+    description: Metric definitions.
+    items:
+      $ref: "#/$defs/Metric"
+    minItems: 1
+
+$defs:
+  Metric:
+    type: object
+    description: A single metric definition with source, aggregate, and optional targets.
+    required:
+      - id
+      - name
+      - description
+      - aggregate
+    properties:
+      id:
+        type: string
+        description: Unique identifier for overlay targeting (e.g., task_time_to_claim).
+      name:
+        type: string
+        description: Human-readable metric name.
+      description:
+        type: string
+        description: What this metric measures.
+      aggregate:
+        type: string
+        enum:
+          - count
+          - ratio
+          - duration
+        description: >
+          Aggregation function: count (total matching records), ratio (count / total),
+          duration (median seconds between paired from/to events).
+      source:
+        $ref: "#/$defs/MetricSource"
+        description: >
+          Data source for count and ratio metrics. Required when aggregate is
+          count or ratio.
+      total:
+        $ref: "#/$defs/MetricSource"
+        description: >
+          Denominator source for ratio metrics. When absent, defaults to all records
+          in the same collection as source. Explicit total allows cross-collection
+          ratios (e.g., release events / total tasks created).
+      from:
+        $ref: "#/$defs/MetricSource"
+        description: >
+          Start event source for duration metrics. Required when aggregate is duration.
+      to:
+        $ref: "#/$defs/MetricSource"
+        description: >
+          End event source for duration metrics. Required when aggregate is duration.
+      pairBy:
+        type: string
+        description: >
+          Field to correlate from/to records for duration metrics. Defaults to
+          `subject`, where an event names the record it is about.
+          Distinct from the groupBy query parameter, which controls result breakdown.
+      dimensions:
+        type: array
+        items:
+          type: string
+          minLength: 1
+        uniqueItems: true
+        description: >
+          The fields a caller can filter this metric by (the `q` parameter) and
+          group it by (the `groupBy` parameter), such as queueId or programType.
+          Each is a field of every collection the metric counts. A request that
+          filters or groups by any other field is refused with 400.
+      targets:
+        type: array
+        items:
+          $ref: "#/$defs/MetricTarget"
+        minItems: 1
+    additionalProperties: false
+
+  MetricSource:
+    type: object
+    description: A filtered collection query.
+    required:
+      - collection
+    properties:
+      collection:
+        $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/MetricCollection"
+        description: Which collection to query.
+      filter:
+        type: string
+        minLength: 1
+        description: >
+          Optional CEL condition that reads each record as `item` (e.g.,
+          `item.type == "workflow.task.created"`). When provided, only records
+          where the condition evaluates to true are included. Reading a field
+          the record doesn't have is an error, and the record does not match;
+          test for one with has() (e.g., `!has(item.assignedToId)` for an
+          unassigned task).
+    additionalProperties: false
+
+  MetricTarget:
+    type: object
+    description: A threshold or goal for the metric.
+    required:
+      - stat
+    properties:
+      stat:
+        type: string
+        description: >
+          Statistic type: p50, p95, p99, avg, max, trend, ratio, count.
+      operator:
+        type: string
+        enum:
+          - "<"
+          - "<="
+          - ">"
+          - ">="
+          - "=="
+        description: Comparison operator for evaluating the target.
+      amount:
+        type: number
+        description: Machine-readable threshold value. Used by the engine to evaluate pass/fail.
+      unit:
+        type: string
+        enum:
+          - hours
+          - minutes
+          - days
+          - percent
+          - count
+        description: Unit for the amount field.
+      label:
+        type: string
+        description: Human-readable target label (e.g., "4h", "10%", "trend down").
+      direction:
+        type: string
+        enum:
+          - up
+          - down
+        description: Desired trend direction (for trend-type targets).
+    additionalProperties: false

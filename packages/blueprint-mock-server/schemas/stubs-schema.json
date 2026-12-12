@@ -1,5 +1,5 @@
 {
-  "$id": "https://blueprint.codeforamerica.org/schemas/stubs-schema.json",
+  "$id": "https://blueprint.codeforamerica.org/core/schemas/stubs-schema.json",
   "title": "Mock stubs",
   "description": "Per-test overrides registered at runtime. An event stub answers a domain event with another event; an HTTP stub intercepts a request. Each is consumed by the first thing it matches.",
   "definitions": {

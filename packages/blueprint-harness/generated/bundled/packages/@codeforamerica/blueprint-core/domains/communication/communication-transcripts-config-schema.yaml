@@ -6,25 +6,32 @@ capability: transcripts
 description: Schema for communication-transcripts-config.yaml. Validates the profile catalog's entries.
 allOf:
   - $schema: https://json-schema.org/draft/2020-12/schema
-    $id: https://blueprint.codeforamerica.org/schemas/config-schema.yaml
+    $id: https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml
     title: Domain Config
     description: |
       Schema for domain configuration YAML files. Every key other than the envelope is a catalog: entries of a resource the domain's API serves. A deploy seeds only the entries not already there, so one changed or added through the API survives the next deploy.
     type: object
     required:
-      - version
       - domain
     properties:
       $schema:
         type: string
         description: Reference to the validating JSON Schema.
       version:
-        type: string
-        description: Schema version for change tracking.
+        deprecated: true
+        description: |
+          No longer read, and refused by validation (version-removed): $schema names the schema the document follows, by its URL.
       domain:
         type: string
         description: |
           Blueprint domain identifier. Used as the {domain} path parameter on metadata mutation endpoints and as the value type for x-domain annotations on domain OpenAPI specs. Its values are generated at build time: the domains the set's OpenAPI, AsyncAPI and rules documents declare.
+        enum:
+          - communication
+          - decision-support
+          - document-management
+          - eligibility
+          - intake
+          - platform
         x-enum-source: domains
       capability:
         type: string

@@ -9,7 +9,7 @@
  * WHY IN-MEMORY VALIDATION MATTERS
  * ---------------------------------
  * Schemas like annotations-schema.yaml reference RoleType and Domain from
- * blueprint-core/base-contracts/schemas/enums.yaml. Those enums are intentionally
+ * blueprint-core/base-contracts/defs/enums.yaml. Those enums are intentionally
  * minimal in the base package — states extend them via overlay (e.g. adding
  * case_worker, applicant to RoleType; adding intake, eligibility to Domain).
  *
@@ -27,19 +27,19 @@
  * The schemas core ships (validation schemas like state-machine-schema.yaml
  * that are not present in the in-memory specs) are loaded SECOND, skipping any
  * $id already registered. This ensures:
- *   - the framework's schemas/enums.yaml: overlay-extended version from specs wins
+ *   - the framework's defs/enums.yaml: overlay-extended version from specs wins
  *   - state-machine-schema.yaml, annotations-schema.yaml, etc.: loaded from source
  *
  * $schema RESOLUTION
  * ------------------
  * Files declare $schema as one of:
  *   - bare filename:    state-machine-schema.yaml
- *   - canonical URI:    https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml
+ *   - canonical URI:    https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
  *   - external URL:     https://json-schema.org/... (skipped — not validated locally)
  *
  * Resolution order for bare filenames:
  *   1. Direct AJV lookup (exact match)
- *   2. Blueprint-core canonical URI: https://blueprint.codeforamerica.org/schemas/<name>
+ *   2. Blueprint-core canonical URI: https://blueprint.codeforamerica.org/core/schemas/<name>
  *   3. Suffix search: any registered $id ending with /<name>
  */
 
@@ -78,6 +78,9 @@ function relativeRefsIn(spec) {
 
   return refs;
 }
+
+/** Where core's schemas were known before they were its package's files. */
+const OLD_SCHEMAS_URL = 'https://blueprint.codeforamerica.org/schemas/';
 
 // =============================================================================
 // Core validation
@@ -202,28 +205,26 @@ function validateSchemas(specs, { schemas = [] } = {}) {
     const schemaRef = spec.$schema;
 
     try {
-      // Resolve the schema by trying three strategies in order:
-      //   1. Direct lookup — works for canonical URIs declared as $schema
-      //   2. Blueprint-core prefix — for bare filenames like "state-machine-schema.yaml"
-      //   3. Suffix search — fallback for domain-specific schemas with long $id paths
-      let validate = ajv.getSchema(schemaRef);
-
-      if (!validate && !schemaRef.startsWith('https://')) {
-        validate = ajv.getSchema(`https://blueprint.codeforamerica.org/schemas/${schemaRef}`);
-      }
-
-      if (!validate && !schemaRef.startsWith('https://')) {
-        const match = Object.keys(ajv.schemas).find(id => id.endsWith(`/${schemaRef}`));
-        if (match) validate = ajv.getSchema(match);
-      }
+      // $schema names the schema by its URL: its $id, or its package's URL
+      // prefix and its path. A bare file name is how contracts named core's
+      // schemas before they had URLs, and https://blueprint.codeforamerica.org/schemas/
+      // was their URL before they were core's; say which URL either means.
+      const validate = ajv.getSchema(schemaRef);
 
       if (!validate) {
         valid = false;
+        const old = !schemaRef.includes('/') || schemaRef.startsWith(OLD_SCHEMAS_URL);
+        const name = schemaRef.split('/').pop();
+        const meant = old && Object.keys(ajv.schemas).find((id) => id.endsWith(`/${name}`));
         results.push({
           relativePath,
           schemaRef,
           valid: false,
-          errors: [{ message: `Schema not found: ${schemaRef}` }]
+          errors: [{
+            message: meant
+              ? `$schema names ${schemaRef}, which is now ${meant}. Name it by that URL: $schema: ${meant}`
+              : `Schema not found: ${schemaRef}`,
+          }],
         });
         continue;
       }

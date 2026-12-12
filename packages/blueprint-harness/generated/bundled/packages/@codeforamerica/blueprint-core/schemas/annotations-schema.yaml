@@ -1,0 +1,355 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml
+title: Domain Annotations
+description: |
+  Schema for domain annotation files ({domain}-annotations.yaml). Annotation files attach machine-readable metadata to specific elements in contract artifacts. Sections correspond to contract artifact types:
+
+    schema     — data model fields, keyed by JSON path notation
+                 (e.g., application.members[].personalInformation.ssn)
+    operations — State machine actions, keyed by {objectName}.{actionId}
+                 (e.g., application.submit, verification.satisfy)
+    events     — AsyncAPI event channels, keyed by event type
+                 (e.g., intake.application.submitted)
+    facts      — Ruleset facts, keyed by {ruleset}.{factName}
+                 (e.g., snapInterviewProbes.incomeInconsistency)
+
+  Annotations reference policies by ID from the policy registry. They never embed citation text directly.
+type: object
+required:
+  - domain
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+  version:
+    deprecated: true
+    description: |
+      No longer read, and refused by validation (version-removed): $schema names the schema the document follows, by its URL.
+  domain:
+    type: string
+    description: |
+      Blueprint domain identifier. Used as the {domain} path parameter on metadata mutation endpoints and as the value type for x-domain annotations on domain OpenAPI specs. Its values are generated at build time: the domains the set's OpenAPI, AsyncAPI and rules documents declare.
+    enum:
+      - communication
+      - decision-support
+      - document-management
+      - eligibility
+      - intake
+      - platform
+    x-enum-source: domains
+  capability:
+    type: string
+    description: |
+      The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in its blueprint.yaml's capabilities.
+  registryDomains:
+    type: object
+    description: |
+      The registry types this document cites from other domains, by domain: a registry is a domain's list, and one not listed here is this document's own domain's (e.g., platform: [policies, patterns]).
+    propertyNames:
+      type: string
+      description: |
+        Blueprint domain identifier. Used as the {domain} path parameter on metadata mutation endpoints and as the value type for x-domain annotations on domain OpenAPI specs. Its values are generated at build time: the domains the set's OpenAPI, AsyncAPI and rules documents declare.
+      enum:
+        - communication
+        - decision-support
+        - document-management
+        - eligibility
+        - intake
+        - platform
+      x-enum-source: domains
+    additionalProperties:
+      type: array
+      items:
+        type: string
+      minItems: 1
+  schema:
+    description: |
+      Annotations for data model fields, keyed by JSON path notation. Annotate at any granularity — a collection (e.g., application.incomes[]), a specific field (e.g., application.members[].citizenship.citizenshipStatus), or a sub-object (e.g., application.members[].citizenship).
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*(\[\])?)*$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+  operations:
+    description: |
+      Annotations for state machine actions and OpenAPI path operations. A state machine action and its generated path operation share a key because they represent the same behavioral event. Keys are qualified by the state machine object name using dot notation (e.g., application.submit, verification.satisfy).
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9-]*$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+  events:
+    description: |
+      Annotations for AsyncAPI event channels. Keys are the event type identifier (e.g., intake.application.submitted).
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9_-]*(\.[a-z][a-zA-Z0-9_-]*){1,}$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+  facts:
+    description: |
+      Annotations for ruleset facts, keyed by {ruleset}.{factName}. The ruleset name matches the ruleset field in the compiled graph file. (e.g., snapInterviewProbes.incomeInconsistency)
+    type: object
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9]*\.[a-zA-Z][a-zA-Z0-9]*((\.|\[\]\.)[a-zA-Z][a-zA-Z0-9]*)*$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+$defs:
+  SchemaAnnotationMap:
+    type: object
+    description: |
+      Map of JSON path keys to annotation objects. Keys use dot-and-bracket notation: segments are camelCase identifiers, array segments are suffixed with [] (e.g., application.members[].citizenship.citizenshipStatus).
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*(\[\])?)*$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+  OperationsAnnotationMap:
+    type: object
+    description: |
+      Map of qualified action IDs to annotation objects. Keys must be qualified by the state machine object name: {objectName}.{actionId} (e.g., application.submit, verification.satisfy).
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9-]*$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+  EventsAnnotationMap:
+    type: object
+    description: |
+      Map of AsyncAPI channel addresses to annotation objects. Keys are dot-separated event type identifiers with at least two segments (e.g., intake.application.submitted).
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9_-]*(\.[a-z][a-zA-Z0-9_-]*){1,}$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+  FactsAnnotationMap:
+    type: object
+    description: |
+      Map of ruleset fact keys to annotation objects. Keys are dot-separated: {ruleset}.{factName}, where ruleset matches the ruleset field in the compiled graph file (e.g., snapInterviewProbes.incomeInconsistency). A fact in a group keeps its whole path (e.g., interviewFlags.risks.earnedIncomeVaries), as does a fact on each item of a list (e.g., review.reviewMonths[].qualifies): everything after the first dot is the fact's path.
+    minProperties: 1
+    propertyNames:
+      pattern: ^[a-z][a-zA-Z0-9]*\.[a-zA-Z][a-zA-Z0-9]*((\.|\[\]\.)[a-zA-Z][a-zA-Z0-9]*)*$
+    additionalProperties:
+      type: object
+      description: |
+        Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+      additionalProperties: true
+      properties:
+        policies:
+          type: array
+          description: |
+            Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+          items:
+            type: string
+          minItems: 1
+        dataClassification:
+          type: array
+          description: |
+            Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+          items:
+            type: string
+            enum:
+              - pii
+              - fti
+              - phi
+              - phi-behavioral
+              - cjis
+          minItems: 1
+  Annotation:
+    type: object
+    description: |
+      Metadata for a specific contract element. The baseline defines policies and dataClassification; all other properties are open so adopters can attach domain-specific annotation types without schema changes.
+    additionalProperties: true
+    properties:
+      policies:
+        type: array
+        description: |
+          Policy IDs from the registry that apply to this element. Referenced policies must exist in a platform-registry-policies*.yaml file.
+        items:
+          type: string
+        minItems: 1
+      dataClassification:
+        type: array
+        description: |
+          Data sensitivity classifications. Baseline vocabulary: pii, fti, phi, phi-behavioral, cjis. States may add values via overlay.
+        items:
+          type: string
+          enum:
+            - pii
+            - fti
+            - phi
+            - phi-behavioral
+            - cjis
+        minItems: 1

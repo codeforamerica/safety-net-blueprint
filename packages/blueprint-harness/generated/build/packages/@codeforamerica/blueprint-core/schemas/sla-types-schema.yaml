@@ -1,0 +1,102 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://blueprint.codeforamerica.org/core/schemas/sla-types-schema.yaml
+title: SLA Types
+description: Schema for behavioral contract SLA types YAML files.
+type: object
+required:
+  - domain
+  - slaTypes
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+  version:
+    deprecated: true
+    description: |
+      No longer read, and refused by validation (version-removed): $schema names the schema the document follows, by its URL.
+  domain:
+    type: string
+    description: Domain namespace (e.g., workflow).
+  capability:
+    type: string
+    description: |
+      The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in its blueprint.yaml's capabilities.
+  slaTypes:
+    type: array
+    description: SLA type definitions.
+    items:
+      $ref: "#/$defs/SlaType"
+    minItems: 1
+$defs:
+  Duration:
+    type: object
+    description: A quantity with a time unit.
+    required:
+      - amount
+      - unit
+    properties:
+      amount:
+        type: number
+        minimum: 1
+      unit:
+        type: string
+        enum:
+          - minutes
+          - hours
+          - days
+        description: Federal regulatory deadlines use days; operational SLAs may use hours or minutes.
+    additionalProperties: false
+  SlaType:
+    type: object
+    description: A single SLA type with duration and optional clock conditions.
+    required:
+      - id
+      - name
+      - duration
+    properties:
+      id:
+        type: string
+        description: Unique identifier for overlay targeting (e.g., snap_expedited).
+      name:
+        type: string
+        description: Human-readable label.
+      duration:
+        $ref: "#/$defs/Duration"
+        description: Clock duration.
+      warningThresholdPercent:
+        type: integer
+        description: |
+          Percentage of SLA duration elapsed at which status transitions to `warning`. E.g., 75 means warn after 75% of duration has elapsed. Paused time is excluded from the elapsed calculation.
+        minimum: 1
+        maximum: 99
+      autoAssignWhen:
+        type: string
+        minLength: 1
+        description: |
+          Optional CEL condition evaluated at resource creation, reading the resource as `object`. When true, this SLA type is automatically assigned. Auto-assigned and client-provided SLA types are merged — both apply.
+      startWhen:
+        type: string
+        minLength: 1
+        description: |
+          Optional CEL condition. When true, the SLA clock starts. Defaults to onCreate.
+      pauseWhen:
+        type: string
+        minLength: 1
+        description: |
+          Optional CEL condition. When true, the SLA clock pauses.
+      resumeWhen:
+        type: string
+        minLength: 1
+        description: |
+          Optional CEL condition. When true, the SLA clock resumes. Defaults to: pauseWhen no longer true.
+      completedWhen:
+        type: string
+        minLength: 1
+        description: |
+          Optional CEL condition. When true, the SLA is marked completed. Defaults to resource status = completed.
+      resetWhen:
+        type: string
+        minLength: 1
+        description: |
+          Optional CEL condition. When true, completes the current SLA cycle and starts a new one.
+    additionalProperties: false

@@ -14,8 +14,7 @@
 # when it comes, a transcript still recording with nothing new since closes at
 # lastActivityAt, and one with something new asks again. A paused transcript
 # is left alone: resuming asks again.
-$schema: state-machine-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
 domain: communication
 capability: transcripts
 machines:

@@ -318,7 +318,7 @@ routing:
 npm run mock:start -- --routing=routing.yaml
 ```
 
-In a page, pass the same entries to `createMockServer({ contracts, routing })`, or to `createMockClient`, which keeps a page's own APIs and sends the rest to the server with a `*` entry (the [mock's README](../../packages/blueprint-mock-server/README.md#a-client-and-a-server)). Both are checked against [`schemas/routing-schema.yaml`](../../packages/blueprint-core/schemas/routing-schema.yaml) in blueprint-core, and against the contracts, by core's `validateRouting`.
+In a page, pass the same entries to `createMockServer({ contracts, routing })`, or to `createMockClient`, which keeps a page's own APIs and sends the rest to the server with a `*` entry (the [mock's README](../../packages/blueprint-mock-server/README.md#a-client-and-a-server)). Both are checked against [`schemas/routing-schema.yaml`](../../packages/blueprint-core/base-contracts/schemas/routing-schema.yaml) in blueprint-core, and against the contracts, by core's `validateRouting`.
 
 | Field | |
 |---|---|

@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
 # The platform registries the harness's contexts cite, the program policies and
 # the contract patterns their contracts exercise: a shared kernel, a small model

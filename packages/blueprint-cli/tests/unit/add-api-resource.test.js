@@ -11,6 +11,9 @@ import {
   mergeResource
 } from '../../scripts/add-api-resource.js';
 
+/** The framework's shared components, by the URL its blueprint.yaml gives them. */
+const COMPONENTS = 'https://blueprint.codeforamerica.org/core/components';
+
 // Helper: minimal existing spec with a /workflow prefix
 function makeWorkflowSpec() {
   return yaml.load(`
@@ -135,7 +138,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - adds new paths with prefix', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     // Existing paths preserved
     assert.ok(spec.paths['/workflow/tasks']);
@@ -147,7 +150,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - adds paths without prefix when none exists', () => {
     const spec = makeNoPrefixSpec();
-    mergeResource(spec, 'benefits', 'Category');
+    mergeResource(spec, 'benefits', 'Category', COMPONENTS);
 
     assert.ok(spec.paths['/benefits']);
     assert.ok(spec.paths['/categories']);
@@ -156,7 +159,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - new list endpoint has correct operationId', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     const listOp = spec.paths['/workflow/queues'].get;
     assert.strictEqual(listOp.operationId, 'listQueues');
@@ -164,7 +167,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - new collection has POST with create operationId', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     const createOp = spec.paths['/workflow/queues'].post;
     assert.strictEqual(createOp.operationId, 'createQueue');
@@ -176,7 +179,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - adds all four schemas', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     assert.ok(spec.components.schemas.Queue);
     assert.ok(spec.components.schemas.QueueCreate);
@@ -186,7 +189,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - preserves existing schemas', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     assert.ok(spec.components.schemas.Task);
     assert.ok(spec.components.schemas.TaskCreate);
@@ -200,7 +203,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - adds new parameter', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     assert.ok(spec.components.parameters.QueueIdParam);
     assert.strictEqual(spec.components.parameters.QueueIdParam.name, 'queueId');
@@ -208,7 +211,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - preserves existing parameters', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     assert.ok(spec.components.parameters.TaskIdParam);
   });
@@ -219,7 +222,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - appends new tag', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     assert.strictEqual(spec.tags.length, 2);
     assert.strictEqual(spec.tags[0].name, 'Tasks');
@@ -232,7 +235,7 @@ test('update-api tests', async (t) => {
 
   await t.test('mergeResource - get endpoint references inline example', () => {
     const spec = makeWorkflowSpec();
-    mergeResource(spec, 'workflow', 'Queue');
+    mergeResource(spec, 'workflow', 'Queue', COMPONENTS);
 
     const getOp = spec.paths['/workflow/queues/{queueId}'].get;
     const examples = getOp.responses['200'].content['application/json'].examples;
@@ -252,7 +255,7 @@ test('update-api tests', async (t) => {
     const spec = makeWorkflowSpec();
 
     assert.throws(
-      () => mergeResource(spec, 'workflow', 'Task'),
+      () => mergeResource(spec, 'workflow', 'Task', COMPONENTS),
       { message: 'Resource "Task" already exists in the spec (found in components.schemas).' }
     );
   });

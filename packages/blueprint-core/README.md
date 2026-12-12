@@ -46,8 +46,6 @@ const { ok, report } = validate(released.docs);
 | `release(docs, environment)` | A build's release for one environment. Also on `/browser` |
 | `validate(docs)` | Check the set against its schemas and cross-artifact rules |
 
-Also exported: `schemasDir` and `baseContractsDir`, the directories this package ships.
-
 Only `discover` reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.
 
 A `Doc` carries `path`, `relativePath`, `url` (the URL its package gives it, or null), `type`, `domain` and the parsed `content`, plus `refs()`, `externalRefs(docs)`, `resolveRef(ref, docs)` and `model()`. Those four are methods, not fields: a resolution pass produces its next document by copying the previous one, so anything computed once at load would describe content that has since been rewritten.

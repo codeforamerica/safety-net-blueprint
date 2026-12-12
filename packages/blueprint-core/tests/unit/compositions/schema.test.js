@@ -17,7 +17,7 @@ import addFormats from 'ajv-formats';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const contractsRoot = join(__dirname, '../../../');
-const schemaPath = join(contractsRoot, 'schemas/compositions-schema.yaml');
+const schemaPath = join(contractsRoot, 'base-contracts/schemas/compositions-schema.yaml');
 
 function makeValidator() {
   const raw = readFileSync(schemaPath, 'utf8');
@@ -71,10 +71,10 @@ test('compositions-schema structural requirements', async (t) => {
     assert.ok(valid, errorPaths(errors).join('\n'));
   });
 
-  await t.test('requires version', () => {
+  await t.test('needs no version: $schema names what the document follows', () => {
     const { version: _, ...doc } = base;
     const { valid } = validate(doc);
-    assert.equal(valid, false);
+    assert.equal(valid, true);
   });
 
   await t.test('domain is optional', () => {

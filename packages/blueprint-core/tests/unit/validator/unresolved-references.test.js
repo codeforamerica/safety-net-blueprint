@@ -135,7 +135,7 @@ describe('unresolved-external-ref', () => {
 
   test("a URL resolves to the file its package gives that URL, here the framework's", () => {
     const docs = withFramework({
-      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event'),
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Event'),
     });
     assert.deepEqual(intakeRefErrors(docs), []);
   });
@@ -192,7 +192,7 @@ describe('unresolved-external-ref', () => {
   test("a ruleset's input naming a schema no file has is an error, as any $ref is", () => {
     const docs = withFramework({
       'domains/intake/intake-rules.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+        $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
         domain: 'intake',
         rulesets: { screening: { inputs: { person: { $ref: 'https://example.org/schemas/person.yaml' } }, outputs: {}, facts: [] } },
       },
@@ -209,16 +209,16 @@ describe('unresolved-external-ref', () => {
     });
     assert.deepEqual(intakeRefErrors(docs), [
       '$ref "https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event" uses the framework\'s old URL. ' +
-        'Its files are now under https://blueprint.codeforamerica.org/core/: use "https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event".',
+        'Its files are now under https://blueprint.codeforamerica.org/core/: use "https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Event".',
     ]);
   });
 
   test('a URL to a file with nothing at the part after # is an error', () => {
     const docs = withFramework({
-      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Missing'),
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Missing'),
     });
     assert.deepEqual(intakeRefErrors(docs), [
-      '$ref "https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Missing" names https://blueprint.codeforamerica.org/core/schemas/events.yaml, which has nothing at #/$defs/Missing.',
+      '$ref "https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Missing" names https://blueprint.codeforamerica.org/core/defs/events.yaml, which has nothing at #/$defs/Missing.',
     ]);
   });
 

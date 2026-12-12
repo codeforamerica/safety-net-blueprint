@@ -329,7 +329,7 @@ components:
           items:
             $ref: "../../common/components/common.yaml#/Program"
         source:
-          $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource"
+          $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
         createdAt:
           type: string
           format: date-time
@@ -438,7 +438,7 @@ components:
     ExternalServiceCallCreate:
       type: object
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
       description: |
         Fields required to submit a new external service call. Exactly one of `serviceId`
         or `serviceType` must be provided to identify the target ExternalService catalog entry.

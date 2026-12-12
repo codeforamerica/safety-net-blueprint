@@ -39,7 +39,7 @@ import { extractDomain, extractCapability, extractApi } from '../contract-types.
 import { buildExamples } from '../examples.js';
 import { relativeFile } from '../ref-lookup.js';
 
-const BASE_EVENTS = 'https://blueprint.codeforamerica.org/core/schemas/events.yaml';
+const BASE_EVENTS = 'https://blueprint.codeforamerica.org/core/defs/events.yaml';
 
 /**
  * An event's schema is written as OpenAPI 3.1 writes schemas — its data is the
@@ -156,7 +156,7 @@ const receiveId = (domain, api, type) => {
 
 /** Whether a component schema is the shared CloudEvents envelope. */
 function isEventSchema(schema) {
-  return typeof schema?.$ref === 'string' && schema.$ref.endsWith('/schemas/events.yaml#/$defs/Event');
+  return typeof schema?.$ref === 'string' && schema.$ref.endsWith('/defs/events.yaml#/$defs/Event');
 }
 
 /**
@@ -190,7 +190,7 @@ function eventsOf(api, machines) {
       events.push({
         type: eventType(domain, resource.name, 'updated'),
         summary: `A ${resource.name} was changed. Carries each changed field, before and after.`,
-        data: { $ref: `${BASE_EVENTS}#/ResourceUpdatedEvent` },
+        data: { $ref: `${BASE_EVENTS}#/$defs/ResourceUpdatedEvent` },
         example: { kind: 'updated', object: resource.name },
       });
     }
@@ -198,7 +198,7 @@ function eventsOf(api, machines) {
       events.push({
         type: eventType(domain, resource.name, 'deleted'),
         summary: `A ${resource.name} was deleted. The subject is the record's id.`,
-        data: { $ref: `${BASE_EVENTS}#/ResourceDeletedEvent` },
+        data: { $ref: `${BASE_EVENTS}#/$defs/ResourceDeletedEvent` },
         example: { kind: 'deleted', object: resource.name },
       });
     }
@@ -217,7 +217,7 @@ function eventsOf(api, machines) {
       events.push({
         type: eventType(entry.domain, entry.object, timer.id),
         summary: `${timer.description ?? `The ${timer.id} timer fired.`} Published by the timer service when the timer fires; the subject is the record the timer is for.`,
-        data: { $ref: `${BASE_EVENTS}#/TimerCallbackEvent` },
+        data: { $ref: `${BASE_EVENTS}#/$defs/TimerCallbackEvent` },
         // The timer service sends it, not this API; the machine receives it.
         timer: true,
         example: { kind: 'timer', object: entry.object, timerId: timer.id },

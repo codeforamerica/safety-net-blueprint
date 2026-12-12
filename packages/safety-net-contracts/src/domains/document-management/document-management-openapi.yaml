@@ -827,7 +827,7 @@ components:
         retentionTrigger:
           $ref: "#/components/schemas/RetentionTrigger"
         source:
-          $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource"
+          $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
         createdAt:
           type: string
           format: date-time
@@ -838,7 +838,7 @@ components:
     DocumentTypeCreate:
       type: object
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
       unevaluatedProperties: false
       required:
         - name
@@ -935,7 +935,7 @@ components:
     DocumentLinkCreate:
       type: object
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
       unevaluatedProperties: false
       required:
         - documentId

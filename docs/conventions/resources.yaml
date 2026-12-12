@@ -160,7 +160,7 @@ crud_operations:
       schema_suffix: Create
       description: "Payload to create a new {resource}"
     chosen_id: >
-      Reference NewId (base schemas/operations.yaml) from every Create schema,
+      Reference NewId (the framework's defs/operations.yaml) from every Create schema,
       so a caller may choose the new record's id. Without one the server sets
       it; answer 409 when another record has it. A Create schema that closes
       its fields uses unevaluatedProperties: false, which counts the
@@ -889,8 +889,8 @@ config_managed_resources:
 
   catalog:
     description: >
-      Every key of a config file other than the envelope ($schema, version,
-      domain) is a catalog, and declares the resource its entries are. The
+      Every key of a config file other than the envelope ($schema, domain,
+      capability) is a catalog, and declares the resource its entries are. The
       resource is found by name among the OpenAPI documents of the config's
       domain, never by the catalog's key or a collection name. A key in any
       other shape is a validation error (not-a-catalog), and so is a resource
@@ -907,7 +907,7 @@ config_managed_resources:
       Required on every resource a catalog seeds; validation fails when it is
       missing (config-resource-without-source). Declared once, as the shared
       ConfigSource enum, and referenced from each resource.
-    reference: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource"
+    reference: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
     values:
       system: Seeded from *-config.yaml. Can be changed through the API where the API allows it; cannot be deleted (409).
       user: Created through the API; deletable where the API allows it.
@@ -918,7 +918,7 @@ config_managed_resources:
         required: [id, name, source, createdAt, updatedAt]
         properties:
           source:
-            $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource"
+            $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
 
   deploying:
     rule: A deploy seeds only the entries not already there. It never overwrites or removes a record.

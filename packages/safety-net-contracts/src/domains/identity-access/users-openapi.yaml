@@ -332,7 +332,7 @@ components:
     UserCreate:
       allOf:
         - $ref: "../identity-access/identity-access-schema.yaml#/$defs/User"
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to create a new user.

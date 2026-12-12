@@ -1,7 +1,6 @@
-$schema: state-machine-schema.yaml
+$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
 # `requestTimer`, which `submit` calls below, is the framework's: every state
 # machine has its procedures.
-version: "1.0"
 domain: intake
 machines:
   - object: Application

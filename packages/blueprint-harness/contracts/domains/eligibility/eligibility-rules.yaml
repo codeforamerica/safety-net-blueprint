@@ -1,4 +1,4 @@
-$schema: "https://blueprint.codeforamerica.org/schemas/rules-schema.yaml"
+$schema: "https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml"
 domain: eligibility
 rulesets:
 

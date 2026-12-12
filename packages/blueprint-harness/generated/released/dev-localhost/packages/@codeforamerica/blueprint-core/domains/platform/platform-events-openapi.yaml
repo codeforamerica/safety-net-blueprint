@@ -225,7 +225,7 @@ components:
         format: uuid
   schemas:
     Event:
-      $ref: ../../schemas/events.yaml#/$defs/Event
+      $ref: ../../defs/events.yaml#/$defs/Event
     EventList:
       description: Paginated list of domain events.
       allOf:

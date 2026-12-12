@@ -248,7 +248,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Language"
+                $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
               description: The languages the conversation may be in, from the transcript's profile.
             lastActivityAt:
               type: string
@@ -288,7 +288,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Language"
+                $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
               description: >
                 The languages the conversation may be in. The adapter maps them
                 to what its service takes — one, a list, or none to detect —

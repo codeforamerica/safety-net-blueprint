@@ -90,7 +90,7 @@ describe('detectType', () => {
 
   test('a blueprint $schema wins over the filename', () => {
     assert.equal(
-      detectType('anything.yaml', { $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml' }),
+      detectType('anything.yaml', { $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml' }),
       'rules'
     );
   });

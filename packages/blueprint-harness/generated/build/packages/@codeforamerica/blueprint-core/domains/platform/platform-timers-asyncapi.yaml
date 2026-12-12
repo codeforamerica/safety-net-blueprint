@@ -65,21 +65,21 @@ components:
   schemas:
     TimerCancelledEvent:
       allOf:
-        - $ref: ../../schemas/events.yaml#/$defs/Event
+        - $ref: ../../defs/events.yaml#/$defs/Event
         - type: object
           properties:
             type:
               type: string
               const: platform.timer.cancelled
             data:
-              $ref: ../../schemas/events.yaml#/TimerCancelledEvent
+              $ref: ../../defs/events.yaml#/$defs/TimerCancelledEvent
     TimerRequestedEvent:
       allOf:
-        - $ref: ../../schemas/events.yaml#/$defs/Event
+        - $ref: ../../defs/events.yaml#/$defs/Event
         - type: object
           properties:
             type:
               type: string
               const: platform.timer.requested
             data:
-              $ref: ../../schemas/events.yaml#/TimerRequestedEvent
+              $ref: ../../defs/events.yaml#/$defs/TimerRequestedEvent

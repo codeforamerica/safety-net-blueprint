@@ -7,7 +7,7 @@ info:
 # enum needs no overlay: it is generated from the domains the contracts declare.
 # This mirrors what a real domain package overlay would do when deploying blueprint contracts.
 
-extends: https://blueprint.codeforamerica.org/core/schemas/enums.yaml
+extends: https://blueprint.codeforamerica.org/core/defs/enums.yaml
 
 actions:
   # Extend the MetricCollection enum to include domain-specific resource collections.

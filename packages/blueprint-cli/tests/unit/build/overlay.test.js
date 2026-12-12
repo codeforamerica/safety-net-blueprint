@@ -100,7 +100,7 @@ test('resolve-overlay tests', async (t) => {
   // documents' URLs.
   const BASE = 'https://blueprint.codeforamerica.org/core/';
   const files = new Map([
-    ...['components/parameters.yaml', 'components/responses.yaml', 'schemas/enums.yaml']
+    ...['components/parameters.yaml', 'components/responses.yaml', 'defs/enums.yaml']
       .map((path) => [BASE + path, `base/${path}`]),
     ['https://example.org/permits/schemas/fees.yaml', 'schemas/fees.yaml'],
   ]);
@@ -136,9 +136,9 @@ test('resolve-overlay tests', async (t) => {
   });
 
   await t.test('rewriteUrlRefs - preserves fragment', () => {
-    const spec = { $ref: 'https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/RoleType' };
+    const spec = { $ref: 'https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/RoleType' };
     const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
-    assert.strictEqual(result.$ref, 'base/schemas/enums.yaml#/$defs/RoleType');
+    assert.strictEqual(result.$ref, 'base/defs/enums.yaml#/$defs/RoleType');
   });
 
   await t.test('rewriteUrlRefs - handles ref without fragment', () => {
@@ -164,19 +164,19 @@ test('resolve-overlay tests', async (t) => {
   });
 
   await t.test('rewriteUrlRefs - leaves a URL naming no file in the build unchanged', () => {
-    const spec = { $ref: 'https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml' };
+    const spec = { $ref: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml' };
     const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
-    assert.strictEqual(result.$ref, 'https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml');
+    assert.strictEqual(result.$ref, 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml');
   });
 
   await t.test('rewriteUrlRefs - rewrites multiple refs in one spec', () => {
     const spec = {
       a: { $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam' },
-      b: { $ref: 'https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Status' }
+      b: { $ref: 'https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Status' }
     };
     const result = rewriteUrlRefs(spec, 'foo-openapi.yaml', files);
     assert.strictEqual(result.a.$ref, 'base/components/parameters.yaml#/SortParam');
-    assert.strictEqual(result.b.$ref, 'base/schemas/enums.yaml#/$defs/Status');
+    assert.strictEqual(result.b.$ref, 'base/defs/enums.yaml#/$defs/Status');
   });
 
   // ===========================================================================

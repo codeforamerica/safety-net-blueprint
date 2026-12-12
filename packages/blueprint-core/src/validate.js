@@ -71,6 +71,9 @@ const SCHEMA_VALIDATED_ONLY = new Set([
   'overlay', 'rules-examples', 'graph', 'package',
 ]);
 
+/** The types whose documents carried a `version:`, which is now refused (version-removed). */
+const VERSIONED = new Set(['annotations', 'compositions', 'config', 'metrics', 'registry', 'sla-types', 'state-machine']);
+
 /**
  * Types checked by a tool outside this function.
  *
@@ -200,7 +203,7 @@ export function validate(docs) {
 
 /**
  * The schemas among the framework's contracts that declare an $id, such as
- * schemas/enums.yaml, which core's validation schemas refer to. A set has
+ * defs/enums.yaml, which core's validation schemas refer to. A set has
  * them as documents, overlays applied, and those win; these are for a set
  * that doesn't. Read once.
  */
@@ -325,6 +328,15 @@ function brokenFragmentRefs(doc) {
  * @param {string|null} frameworkUrl - The framework's URL prefix, from its blueprint.yaml
  * @returns {{ rule: string, message: string, path: string }[]}
  */
+/**
+ * Where a framework file named by its old URL is now: under the framework's
+ * prefix, with its shared schemas, once in schemas/, now in defs/.
+ */
+function movedTo(oldUrl, frameworkUrl, byUrl) {
+  const path = oldUrl.slice(OLD_FRAMEWORK_URL.length);
+  return [path, path.replace(/^schemas\//, 'defs/')].map((p) => frameworkUrl + p).find((url) => byUrl.has(url)) ?? null;
+}
+
 /** The URL prefix the framework's files had before its blueprint.yaml gave the one they have. */
 const OLD_FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
 
@@ -338,8 +350,8 @@ function brokenExternalRefs(doc, byRelativePath, byUrl, frameworkUrl) {
     let missing;
     if (isRemoteRef(ref.file)) {
       const content = byUrl.get(ref.file);
-      if (content === undefined && frameworkUrl && ref.file.startsWith(OLD_FRAMEWORK_URL)) {
-        const now = literal.replace(OLD_FRAMEWORK_URL, frameworkUrl);
+      if (content === undefined && frameworkUrl && ref.file.startsWith(OLD_FRAMEWORK_URL) && movedTo(ref.file, frameworkUrl, byUrl)) {
+        const now = movedTo(ref.file, frameworkUrl, byUrl) + literal.slice(ref.file.length);
         missing = `$ref "${literal}" uses the framework's old URL. Its files are now under ${frameworkUrl}: use "${now}".`;
       } else if (content === undefined) {
         missing = `$ref "${literal}" names no file in the contract set or the packages it uses.`;
@@ -726,7 +738,7 @@ function configCatalogs(doc, docs, schemaIndex) {
       errors.push({
         rule: 'config-resource-without-source',
         message: `${catalog.resourceName} is seeded by catalog "${key}" but does not declare \`source\`. ` +
-          'Add `source: { $ref: https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource }`.',
+          'Add `source: { $ref: https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource }`.',
         path: where,
       });
     }
@@ -963,6 +975,16 @@ function validateDoc(doc, context) {
   if (conformance) {
     errors.push(...conformance.errors);
     warnings.push(...conformance.warnings);
+  }
+
+  // `version:` was a number nobody updated; $schema's URL names what a
+  // document follows.
+  if (VERSIONED.has(doc.type) && doc.content?.version !== undefined) {
+    errors.push({
+      rule: 'version-removed',
+      message: 'version is no longer read: $schema names the schema this document follows, by its URL. Remove version.',
+      path: `${doc.path}#version`,
+    });
   }
 
   switch (doc.type) {

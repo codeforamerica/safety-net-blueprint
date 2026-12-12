@@ -1,5 +1,4 @@
-$schema: registry-schema.yaml
-version: "1.0.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml
 domain: platform
 type: policies
 

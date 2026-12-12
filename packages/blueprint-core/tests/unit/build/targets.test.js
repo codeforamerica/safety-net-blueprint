@@ -44,12 +44,12 @@ describe('resolveActionTargets — extends', () => {
   test('matches a JSON Schema by its canonical $id', () => {
     // A schema can be addressed without knowing path conventions.
     const schema = doc(
-      { $id: 'https://blueprint.codeforamerica.org/core/schemas/events.yaml', $defs: { Event: {} } },
+      { $id: 'https://blueprint.codeforamerica.org/core/defs/events.yaml', $defs: { Event: {} } },
       { relativePath: 'base/schemas/events.yaml', type: 'schema' }
     );
 
     const { targets } = resolveActionTargets(
-      { target: '$.$defs', update: {} }, [schema], { extends: 'https://blueprint.codeforamerica.org/core/schemas/events.yaml' });
+      { target: '$.$defs', update: {} }, [schema], { extends: 'https://blueprint.codeforamerica.org/core/defs/events.yaml' });
 
     assert.deepEqual(targets, [schema]);
   });

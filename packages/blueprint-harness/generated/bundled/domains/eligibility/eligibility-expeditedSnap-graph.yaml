@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/schemas/graph-schema.yaml
+$schema: https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml
 formatVersion: "1.0"
 domain: eligibility
 ruleset: expeditedSnap

@@ -1,5 +1,4 @@
-$schema: state-machine-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
 domain: decision-support
 capability: suggestions
 machines:
@@ -36,10 +35,10 @@ machines:
             - error
           properties:
             call:
-              $ref: ../../schemas/operations.yaml#/$defs/OperationCall
+              $ref: ../../defs/operations.yaml#/$defs/OperationCall
               description: The call that was tried, the corrected one sent or else the one proposed.
             error:
-              $ref: ../../schemas/operations.yaml#/$defs/CallError
+              $ref: ../../defs/operations.yaml#/$defs/CallError
       - id: dismissed
         description: A person said no, with a reason.
       - id: expired
@@ -177,7 +176,7 @@ $defs:
     additionalProperties: false
     properties:
       call:
-        $ref: ../../schemas/operations.yaml#/$defs/OperationCall
+        $ref: ../../defs/operations.yaml#/$defs/OperationCall
         description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
   DismissRequest:
     type: object

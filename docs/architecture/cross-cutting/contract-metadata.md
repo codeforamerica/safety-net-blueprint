@@ -58,8 +58,7 @@ registry type cites entries of that registry: the domain's own, or another domai
 `registryDomains` lists it under, as intake's cite platform's policies here:
 
 ```yaml
-$schema: "./schemas/annotations-schema.yaml"
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml
 domain: intake
 registryDomains:
   platform: [policies]
@@ -122,8 +121,7 @@ Policy files (`platform-registry-policies.yaml`, `platform-registry-policies-{na
 platform's `policies` registry: standalone regulatory and program rules keyed by stable ID:
 
 ```yaml
-$schema: registry-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml
 
 domain: platform
 type: policies
@@ -190,8 +188,7 @@ adds to — an overlay doesn't add one:
 
 ```yaml
 # state-registry-policies.yaml
-$schema: registry-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml
 domain: platform
 type: policies
 

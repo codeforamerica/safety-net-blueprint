@@ -24,7 +24,7 @@ const authSchema = {
   relativePath: 'base/schemas/auth.yaml',
   spec: {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: 'https://blueprint.codeforamerica.org/core/schemas/auth.yaml',
+    $id: 'https://blueprint.codeforamerica.org/core/defs/auth.yaml',
     $defs: {
       Endpoint: {
         type: 'object',
@@ -52,9 +52,8 @@ const configSchema = {
 
 const configDoc = (endpoint) => ({
   relativePath: 'domains/data-exchange/config.yaml',
-  // Documents name their validation schema by filename; the validator
-  // matches it against a registered $id ending in that name.
-  spec: { $schema: 'config-schema.yaml', endpoint },
+  // Documents name their validation schema by its URL, its $id.
+  spec: { $schema: `${BASE}/domains/data-exchange/config-schema.yaml`, endpoint },
 });
 
 const resultFor = (specs, relativePath) =>

@@ -14,7 +14,7 @@
  */
 
 import Ajv from 'ajv/dist/2020.js';
-import schema from '../schemas/routing-schema.json' with { type: 'json' };
+import schema from '../base-contracts/schemas/routing-schema.json' with { type: 'json' };
 import { readOperations, ambiguity } from './operations.js';
 
 /** The domain an entry names to route every domain, as a proxy's catch-all is written. */

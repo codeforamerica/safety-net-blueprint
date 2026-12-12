@@ -69,8 +69,7 @@ function contractSet(capabilities) {
     if (capabilities.includes('suggestions')) {
       mkdirSync(join(dir, 'domains/decision-support'), { recursive: true });
       writeFileSync(join(dir, 'domains/decision-support/decision-support-registry-suggestion-categories.yaml'), [
-        '$schema: https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
-        'version: "1.0.0"',
+        '$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
         'domain: decision-support',
         'type: suggestion-categories',
         'entries:',

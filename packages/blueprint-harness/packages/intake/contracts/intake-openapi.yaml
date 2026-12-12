@@ -688,7 +688,7 @@ components:
     ApplicationCreate:
       allOf:
         - $ref: '#/components/schemas/ApplicationWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [programsAppliedFor, channel]
 
@@ -758,7 +758,7 @@ components:
     IncomeVerificationCreate:
       allOf:
         - $ref: '#/components/schemas/IncomeVerificationWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [kind, memberId, amount]
 
@@ -843,7 +843,7 @@ components:
     ApplicationIncomeCreate:
       allOf:
         - $ref: '#/components/schemas/ApplicationIncomeWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [memberId, source, amount, frequency]
 
@@ -930,7 +930,7 @@ components:
     InterviewCreate:
       allOf:
         - $ref: '#/components/schemas/InterviewWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
 
     InterviewList:
       type: object
@@ -1065,7 +1065,7 @@ components:
     ApplicationMemberCreate:
       allOf:
         - $ref: '#/components/schemas/ApplicationMemberWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [firstName, lastName, relationship]
 

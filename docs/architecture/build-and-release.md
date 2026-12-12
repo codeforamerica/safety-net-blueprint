@@ -158,7 +158,7 @@ YAML files that declare a `$schema` field against their referenced schemas.
 **Why here and not earlier or later:**
 
 - **After overlays** — schemas like `annotations-schema.yaml` reference `RoleType`
-  and `Domain` from the framework's `schemas/enums.yaml`. Those enums are minimal
+  and `Domain` from the framework's `defs/enums.yaml`. Those enums are minimal
   in the base package; states extend them via overlay (e.g. adding `case_worker`,
   `applicant` to `RoleType`). Validating before overlays would reject every
   safety-net file that uses an extended value. Running here, the in-memory specs
@@ -173,7 +173,7 @@ YAML files that declare a `$schema` field against their referenced schemas.
 In-memory specs are loaded into AJV first so overlay-extended schemas win. Then
 blueprint-core validation schemas (`state-machine-schema.yaml`,
 `annotations-schema.yaml`, etc.) are loaded via `resolverMap`, skipping any `$id`
-already registered. This ensures the framework's `schemas/enums.yaml` always uses the
+already registered. This ensures the framework's `defs/enums.yaml` always uses the
 overlay-extended version.
 
 **Files validated:**

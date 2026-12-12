@@ -340,8 +340,8 @@ event_catalog:
 
     payload_schemas:
       created: The resource itself, as its API's schema declares it.
-      updated: "The shared ResourceUpdatedEvent in the framework's schemas/events.yaml."
-      deleted: "The shared ResourceDeletedEvent in the framework's schemas/events.yaml."
+      updated: "The shared ResourceUpdatedEvent in the framework's defs/events.yaml."
+      deleted: "The shared ResourceDeletedEvent in the framework's defs/events.yaml."
 
     traceparent:
       description: |

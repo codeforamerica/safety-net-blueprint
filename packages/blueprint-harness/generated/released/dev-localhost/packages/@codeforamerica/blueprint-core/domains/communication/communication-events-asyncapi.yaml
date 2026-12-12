@@ -400,7 +400,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -415,7 +415,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -425,12 +425,12 @@ components:
                 type: string
                 const: communication.transcript.updated
               data:
-                $ref: ../../schemas/events.yaml#/ResourceUpdatedEvent
+                $ref: ../../defs/events.yaml#/$defs/ResourceUpdatedEvent
     CommunicationTranscriptDeletedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -440,12 +440,12 @@ components:
                 type: string
                 const: communication.transcript.deleted
               data:
-                $ref: ../../schemas/events.yaml#/ResourceDeletedEvent
+                $ref: ../../defs/events.yaml#/$defs/ResourceDeletedEvent
     CommunicationTranscriptEntryCreatedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -460,7 +460,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -470,12 +470,12 @@ components:
                 type: string
                 const: communication.transcript_entry.updated
               data:
-                $ref: ../../schemas/events.yaml#/ResourceUpdatedEvent
+                $ref: ../../defs/events.yaml#/$defs/ResourceUpdatedEvent
     CommunicationTranscriptionProfileCreatedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -490,7 +490,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -500,12 +500,12 @@ components:
                 type: string
                 const: communication.transcription_profile.updated
               data:
-                $ref: ../../schemas/events.yaml#/ResourceUpdatedEvent
+                $ref: ../../defs/events.yaml#/$defs/ResourceUpdatedEvent
     CommunicationTranscriptPausedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -517,7 +517,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -529,7 +529,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -541,7 +541,7 @@ components:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
         allOf:
-          - $ref: ../../schemas/events.yaml#/$defs/Event
+          - $ref: ../../defs/events.yaml#/$defs/Event
           - type: object
             required:
               - type
@@ -551,4 +551,4 @@ components:
                 type: string
                 const: communication.transcript.idle_check
               data:
-                $ref: ../../schemas/events.yaml#/TimerCallbackEvent
+                $ref: ../../defs/events.yaml#/$defs/TimerCallbackEvent

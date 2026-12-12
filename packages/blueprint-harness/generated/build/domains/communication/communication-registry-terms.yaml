@@ -1,5 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/schemas/registry-schema.yaml
-version: 1.0.0
+$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml
 domain: communication
 type: terms
 entries:

@@ -310,7 +310,7 @@ components:
         kind:
           const: operation
         call:
-          $ref: ../../schemas/operations.yaml#/$defs/OperationCall
+          $ref: ../../defs/operations.yaml#/$defs/OperationCall
     InformingSuggestionFields:
       type: object
       required:
@@ -499,14 +499,14 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/SuggestionCommon"
-        - $ref: ../../schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../defs/operations.yaml#/$defs/NewId
         - $ref: "#/components/schemas/OperationSuggestionFields"
     InformingSuggestionCreate:
       description: Payload to point something out.
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/SuggestionCommon"
-        - $ref: ../../schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../defs/operations.yaml#/$defs/NewId
         - $ref: "#/components/schemas/InformingSuggestionFields"
     Suggestion:
       oneOf:
@@ -529,7 +529,7 @@ components:
             performed:
               readOnly: true
               description: The call as it was accepted, only when the person changed it first.
-              $ref: ../../schemas/operations.yaml#/$defs/OperationCall
+              $ref: ../../defs/operations.yaml#/$defs/OperationCall
     InformingSuggestion:
       description: Something pointed out, including server-managed fields.
       unevaluatedProperties: false
@@ -571,7 +571,7 @@ components:
       additionalProperties: false
       properties:
         call:
-          $ref: ../../schemas/operations.yaml#/$defs/OperationCall
+          $ref: ../../defs/operations.yaml#/$defs/OperationCall
           description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
     DismissRequest:
       type: object

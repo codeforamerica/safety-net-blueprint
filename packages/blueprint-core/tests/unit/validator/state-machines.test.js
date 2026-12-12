@@ -64,7 +64,7 @@ function makeMachine(overrides = {}) {
 
 function makeDoc(machineOverrides = {}, docOverrides = {}) {
   return {
-    $schema: './schemas/state-machine-schema.yaml',
+    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
     version: '1.0',
     domain: 'intake',
     machines: [makeMachine(machineOverrides)],

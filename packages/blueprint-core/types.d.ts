@@ -475,12 +475,6 @@ export type ResolveResult = BuildResult;
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
 
-/** Directory of the bundled blueprint validation schemas. */
-export const schemasDir: string;
-
-/** Directory of the bundled base contracts. */
-export const baseContractsDir: string;
-
 // ---------------------------------------------------------------------------
 // Reads over an already-loaded document set.
 // ---------------------------------------------------------------------------

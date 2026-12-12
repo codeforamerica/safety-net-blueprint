@@ -13,7 +13,7 @@
  *   count because the set overlays what they point to: the state machine
  *   schema checks actors against the set's roles, and the metrics schema a
  *   metric's collection against the set's collections, both in the
- *   framework's `schemas/enums.yaml`, as the set has it.
+ *   framework's `defs/enums.yaml`, as the set has it.
  * - **Platform, by use.** Nothing `$ref`s platform: a part of it is needed
  *   because of what the kept documents do. Events travel through the platform
  *   events API, timers through the platform timers document, and registries
@@ -99,10 +99,11 @@ function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
         .filter((ref) => ref.external && ref.file)
         .map((ref) => (isRemoteRef(ref.file) ? byUrl.get(ref.file) : followRef(ref.file, byRelativePath, relativePath)));
       if (doc.type === 'state-machine') found.push(frameworkLibraryOf(machineDocs));
-      // A schema the set has beside the document, named by file
-      // (workflow-config.yaml's $schema: workflow-config-schema.yaml).
+      // The schema the set has that the document's $schema names: by its URL
+      // (workflow-config.yaml's $schema: .../workflow/workflow-config-schema.yaml),
+      // or by a path relative to the document.
       const named = doc.content?.$schema;
-      if (typeof named === 'string' && !isRemoteRef(named)) found.push(followRef(named, byRelativePath, relativePath));
+      if (typeof named === 'string') found.push(isRemoteRef(named) ? byUrl.get(named) : followRef(named, byRelativePath, relativePath));
       // What the document's own blueprint schema references, in the set.
       const schema = typeof named === 'string' ? named.split('/').pop() : null;
       for (const ref of schema ? schemaRefs(schema) : []) {

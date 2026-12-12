@@ -14,7 +14,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const contractsRoot = join(__dirname, '../../../');
-const schemaPath = join(contractsRoot, 'schemas/state-machine-schema.yaml');
+const schemaPath = join(contractsRoot, 'base-contracts/schemas/state-machine-schema.yaml');
 
 function loadSchema() {
   const raw = readFileSync(schemaPath, 'utf8');
@@ -25,14 +25,14 @@ function makeValidator() {
   const schema = loadSchema();
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   // Preload referenced schemas so $ref paths resolve.
-  const platformEventsPath = join(contractsRoot, 'base-contracts/schemas/events.yaml');
+  const platformEventsPath = join(contractsRoot, 'base-contracts/defs/events.yaml');
   const platformEvents = yaml.load(readFileSync(platformEventsPath, 'utf8'));
-  ajv.addSchema(platformEvents, 'base-contracts/schemas/events.yaml');
-  const commonEnumsPath = join(contractsRoot, 'base-contracts/schemas/enums.yaml');
+  ajv.addSchema(platformEvents, 'base-contracts/defs/events.yaml');
+  const commonEnumsPath = join(contractsRoot, 'base-contracts/defs/enums.yaml');
   const commonEnums = yaml.load(readFileSync(commonEnumsPath, 'utf8'));
-  ajv.addSchema(commonEnums, 'base-contracts/schemas/enums.yaml');
-  const operationsPath = join(contractsRoot, 'base-contracts/schemas/operations.yaml');
-  ajv.addSchema(yaml.load(readFileSync(operationsPath, 'utf8')), 'base-contracts/schemas/operations.yaml');
+  ajv.addSchema(commonEnums, 'base-contracts/defs/enums.yaml');
+  const operationsPath = join(contractsRoot, 'base-contracts/defs/operations.yaml');
+  ajv.addSchema(yaml.load(readFileSync(operationsPath, 'utf8')), 'base-contracts/defs/operations.yaml');
   return ajv.compile(schema);
 }
 
@@ -71,10 +71,10 @@ test('state-machine-schema structural requirements', async (t) => {
     assert.ok(valid, errorPaths(errors).join('\n'));
   });
 
-  await t.test('requires version', () => {
+  await t.test('needs no version: $schema names what the document follows', () => {
     const { version: _, ...doc } = base;
     const { valid } = validate(doc);
-    assert.equal(valid, false);
+    assert.equal(valid, true);
   });
 
   await t.test('domain is optional for a library file, which omits machines too', () => {

@@ -332,7 +332,7 @@ components:
               description: Unique identifier for the queue.
               readOnly: true
             source:
-              $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource"
+              $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
             createdAt:
               type: string
               format: date-time
@@ -347,7 +347,7 @@ components:
     QueueCreate:
       allOf:
         - $ref: "../workflow/workflow-schema.yaml#/$defs/Queue"
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to create a new queue. Name is required.
@@ -445,7 +445,7 @@ components:
     TaskCreate:
       allOf:
         - $ref: "../workflow/workflow-schema.yaml#/$defs/Task"
-        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to create a new task. name is required; status is set by the state machine and

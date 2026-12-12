@@ -87,6 +87,6 @@ test('an operation routed apart from its domain warns; an external one does not'
 });
 
 test('a routing file can name its schema, for an editor', () => {
-  const { errors } = validateRouting({ $schema: 'https://blueprint.codeforamerica.org/schemas/routing-schema.yaml', routing: [{ domain: 'communication', to: 'https://x.example' }] }, docs);
+  const { errors } = validateRouting({ $schema: 'https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml', routing: [{ domain: 'communication', to: 'https://x.example' }] }, docs);
   assert.deepEqual(errors, []);
 });

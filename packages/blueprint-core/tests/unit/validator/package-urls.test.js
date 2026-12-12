@@ -52,7 +52,7 @@ const configSchema = {
 
 const configDoc = (fee) => ({
   relativePath: 'domains/licensing/config.yaml',
-  spec: { $schema: 'config-schema.yaml', fee },
+  spec: { $schema: 'https://example.org/licensing/domains/licensing/config-schema.yaml', fee },
 });
 
 const resultFor = (specs) =>
