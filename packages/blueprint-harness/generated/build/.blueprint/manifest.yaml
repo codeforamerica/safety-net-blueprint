@@ -1,7 +1,7 @@
 # Written by blueprint-build. Don't edit.
 packages:
   - name: '@codeforamerica/blueprint-core'
-    url: https://blueprint.codeforamerica.org/base/
+    url: https://blueprint.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
   - name: '@codeforamerica/blueprint-harness-document-management'
     url: https://blueprint.codeforamerica.org/harness/document-management/

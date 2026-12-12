@@ -6,9 +6,9 @@
  * Canonical `https://blueprint.codeforamerica.org/...` refs are identifiers,
  * not addresses — nothing is served there. They are read from disk: `schemas/`
  * from the blueprint's schema directory, which a config schema's `allOf`
- * names, and `base/` from the framework's contracts. A build has already
+ * names, and `core/` from the framework's contracts. A build has already
  * turned each ref to a contract file's URL into a path to its copy, overlays
- * applied, so only a spec bundled straight from its source meets `base/`.
+ * applied, so only a spec bundled straight from its source meets `core/`.
  *
  * @param {string} specPath - Absolute path to the YAML spec file
  * @returns {Promise<Object>} The dereferenced spec object with all $refs inlined
@@ -24,7 +24,7 @@ export async function bundleSpec(specPath) {
   const local = (url) => {
     const rest = url.slice(CANONICAL.length).split('#')[0];
     if (rest.startsWith('schemas/')) return join(schemasDir, rest.slice('schemas/'.length));
-    if (rest.startsWith('base/')) return join(baseContractsDir, rest.slice('base/'.length));
+    if (rest.startsWith('core/')) return join(baseContractsDir, rest.slice('core/'.length));
     return null;
   };
   return $RefParser.dereference(specPath, {

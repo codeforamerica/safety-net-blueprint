@@ -37,7 +37,7 @@
 import { normalizeRefPath } from '../ref-lookup.js';
 
 /** The shared schemes' URL, which finds them in a set wherever its build put them. */
-export const SHARED_URI = 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml';
+export const SHARED_URI = 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml';
 
 /** The shared schemes' document in the set, or undefined when it has none. */
 export const sharedDoc = (docs) => docs.find((doc) => doc.url === SHARED_URI);

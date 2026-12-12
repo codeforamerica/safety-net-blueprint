@@ -418,7 +418,7 @@ describe('the framework, and built folders', () => {
     contract(root, 'intake-openapi.yaml');
     const files = discover(root);
     const responses = files.find((f) => f.relativePath === `${FRAMEWORK}components/responses.yaml`);
-    assert.equal(responses?.url, 'https://blueprint.codeforamerica.org/base/components/responses.yaml');
+    assert.equal(responses?.url, 'https://blueprint.codeforamerica.org/core/components/responses.yaml');
     assert.ok(files.some((f) => f.relativePath === 'intake-openapi.yaml'));
   });
 
@@ -456,15 +456,15 @@ describe("the framework's own package", () => {
     const core = readPackage(coreDir);
     assert.equal(core.name, '@codeforamerica/blueprint-core');
     assert.deepEqual(core.sources, [join(coreDir, 'base-contracts')]);
-    assert.equal(core.url, 'https://blueprint.codeforamerica.org/base/');
+    assert.equal(core.url, 'https://blueprint.codeforamerica.org/core/');
   });
 
   test('every base contract has a URL of its own, at the path contracts already use', () => {
     const urls = new Map(discover(join(coreDir, 'base-contracts')).map((f) => [f.url, f.path]));
     assert.equal(
-      urls.get('https://blueprint.codeforamerica.org/base/components/responses.yaml'),
+      urls.get('https://blueprint.codeforamerica.org/core/components/responses.yaml'),
       join(coreDir, 'base-contracts/components/responses.yaml'),
     );
-    assert.ok(urls.has('https://blueprint.codeforamerica.org/base/domains/platform/platform-events-openapi.yaml'));
+    assert.ok(urls.has('https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml'));
   });
 });

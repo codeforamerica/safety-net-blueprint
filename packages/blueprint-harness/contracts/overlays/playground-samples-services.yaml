@@ -8,7 +8,7 @@ info:
 # playground-samples-profiles.yaml adds a profile that uses it. The harness has
 # a transcription-services registry of its own, so this names the framework's.
 
-extends: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-registry-transcription-services.yaml
+extends: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-registry-transcription-services.yaml
 
 actions:
   - target: "$.entries"

@@ -176,7 +176,7 @@ slaInfo:
   type: array
   items:
     allOf:
-      - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+      - $ref: "https://blueprint.codeforamerica.org/core/components/sla.yaml#/SlaInfo"
       - properties:
           slaTypeCode:
             x-enum-source: slaTypes[].id

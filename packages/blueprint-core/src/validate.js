@@ -42,6 +42,7 @@ import {
 } from './indexes.js';
 import { resolverMap, schemasDir } from './paths.js';
 import { governedResource } from './attachment.js';
+import { FRAMEWORK_URL } from './manifest.js';
 import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
 import { duplicateResources } from './validator/resource-validator.js';
@@ -303,6 +304,9 @@ function brokenFragmentRefs(doc) {
  * @param {Map<string, *>} byUrl - The set's documents by their URL
  * @returns {{ rule: string, message: string, path: string }[]}
  */
+/** The URL prefix the framework's files had before it was `FRAMEWORK_URL`. */
+const OLD_FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
+
 function brokenExternalRefs(doc, byRelativePath, byUrl) {
   if (doc.type === 'overlay') return [];
 
@@ -313,7 +317,10 @@ function brokenExternalRefs(doc, byRelativePath, byUrl) {
     let missing;
     if (isRemoteRef(ref.file)) {
       const content = byUrl.get(ref.file);
-      if (content === undefined) {
+      if (content === undefined && ref.file.startsWith(OLD_FRAMEWORK_URL)) {
+        const now = literal.replace(OLD_FRAMEWORK_URL, FRAMEWORK_URL);
+        missing = `$ref "${literal}" uses the framework's old URL. Its files are now under ${FRAMEWORK_URL}: use "${now}".`;
+      } else if (content === undefined) {
         missing = `$ref "${literal}" names no file in the contract set or the packages it uses.`;
       } else if (pointerInto(content, splitRef(literal).pointer) === undefined) {
         missing = `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(hash)}.`;
@@ -717,7 +724,7 @@ function configCatalogs(doc, docs, schemaIndex) {
       errors.push({
         rule: 'config-resource-without-source',
         message: `${catalog.resourceName} is seeded by catalog "${key}" but does not declare \`source\`. ` +
-          'Add `source: { $ref: https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/ConfigSource }`.',
+          'Add `source: { $ref: https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource }`.',
         path: where,
       });
     }

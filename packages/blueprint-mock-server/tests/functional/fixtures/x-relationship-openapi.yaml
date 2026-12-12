@@ -76,10 +76,10 @@ paths:
       tags:
         - Owners
       parameters:
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A paginated collection of owners.
@@ -88,9 +88,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/OwnerList"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     post:
       summary: Create an owner
       description: Create a new owner record.
@@ -117,11 +117,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/Owner"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "422":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
   /owners/{ownerId}:
     parameters:
       - $ref: "#/components/parameters/OwnerIdParam"
@@ -142,9 +142,9 @@ paths:
                 OwnerExample1:
                   $ref: "#/components/examples/OwnerExample1"
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     patch:
       summary: Update an owner
       description: Apply partial updates to an existing owner.
@@ -165,13 +165,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Owner"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "422":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     delete:
       summary: Delete an owner
       description: Permanently remove an owner record.
@@ -182,9 +182,9 @@ paths:
         "204":
           description: Owner deleted successfully.
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
   /parents:
     get:
       summary: List parents
@@ -193,10 +193,10 @@ paths:
       tags:
         - Parents
       parameters:
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A paginated collection of parents.
@@ -205,9 +205,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ParentList"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     post:
       summary: Create a parent
       description: Create a new parent record.
@@ -234,11 +234,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/Parent"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "422":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
   /parents/{parentId}:
     parameters:
       - $ref: "#/components/parameters/ParentIdParam"
@@ -259,9 +259,9 @@ paths:
                 ParentExample1:
                   $ref: "#/components/examples/ParentExample1"
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     patch:
       summary: Update a parent
       description: Apply partial updates to an existing parent.
@@ -282,13 +282,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Parent"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "422":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     delete:
       summary: Delete a parent
       description: Permanently remove a parent record.
@@ -299,9 +299,9 @@ paths:
         "204":
           description: Parent deleted successfully.
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
   /children:
     get:
       summary: List children
@@ -310,10 +310,10 @@ paths:
       tags:
         - Children
       parameters:
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam
-        - $ref: https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam
+        - $ref: https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A paginated collection of children.
@@ -322,9 +322,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChildList"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     post:
       summary: Create a child
       description: Create a new child record.
@@ -351,11 +351,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/Child"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "422":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
   /children/{childId}:
     parameters:
       - $ref: "#/components/parameters/ChildIdParam"
@@ -376,9 +376,9 @@ paths:
                 ChildExample1:
                   $ref: "#/components/examples/ChildExample1"
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     patch:
       summary: Update a child
       description: Apply partial updates to an existing child.
@@ -399,13 +399,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Child"
         "400":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "422":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
     delete:
       summary: Delete a child
       description: Permanently remove a child record.
@@ -416,9 +416,9 @@ paths:
         "204":
           description: Child deleted successfully.
         "404":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound
         "500":
-          $ref: https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError
+          $ref: https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError
 components:
   parameters:
     OwnerIdParam:
@@ -534,9 +534,9 @@ components:
       description: Snapshot of the newly created owner resource.
       $ref: "#/components/schemas/Owner"
     OwnerUpdatedEvent:
-      $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/ResourceUpdatedEvent
+      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceUpdatedEvent
     OwnerDeletedEvent:
-      $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/ResourceDeletedEvent
+      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceDeletedEvent
 
     # ---------------------------------------------------------------------------
     # Parent — ownerId has x-relationship: expand (set on the read schema only)
@@ -641,9 +641,9 @@ components:
       description: Snapshot of the newly created parent resource.
       $ref: "#/components/schemas/Parent"
     ParentUpdatedEvent:
-      $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/ResourceUpdatedEvent
+      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceUpdatedEvent
     ParentDeletedEvent:
-      $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/ResourceDeletedEvent
+      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceDeletedEvent
 
     # ---------------------------------------------------------------------------
     # Child — parentId has x-relationship: links-only (set on the read schema only)
@@ -745,9 +745,9 @@ components:
       description: Snapshot of the newly created child resource.
       $ref: "#/components/schemas/Child"
     ChildUpdatedEvent:
-      $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/ResourceUpdatedEvent
+      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceUpdatedEvent
     ChildDeletedEvent:
-      $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/ResourceDeletedEvent
+      $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/ResourceDeletedEvent
   examples:
     OwnerExample1:
       summary: Example Owner record

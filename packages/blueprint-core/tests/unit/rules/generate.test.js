@@ -211,7 +211,7 @@ test('generateRulesResults — the endpoints are documented in an API document b
 
   assert.ok(api.components.schemas['ExpeditedSnapRequest'], 'request schema added');
   const responseSchema = api.components.schemas['ExpeditedSnapResponse'];
-  assert.strictEqual(responseSchema.allOf[0].$ref, 'https://blueprint.codeforamerica.org/base/schemas/rules-evaluation.yaml#/EvaluationResult');
+  assert.strictEqual(responseSchema.allOf[0].$ref, 'https://blueprint.codeforamerica.org/core/schemas/rules-evaluation.yaml#/EvaluationResult');
 });
 
 test('generateRulesResults — a path parameter is written inline, since the rules API defines no parameters', () => {

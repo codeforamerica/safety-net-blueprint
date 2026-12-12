@@ -192,11 +192,11 @@ describe('resolve, choosing', () => {
   test("follows a ref to a package file's URL, to wherever the set has the file", () => {
     const FRAMEWORK = 'packages/@codeforamerica/blueprint-core';
     const canonical = set({
-      'domains/intake/intake-openapi.yaml': openapi('intake', { Interview: { type: 'object', properties: { kind: { $ref: 'https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Kind' } } } }),
+      'domains/intake/intake-openapi.yaml': openapi('intake', { Interview: { type: 'object', properties: { kind: { $ref: 'https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Kind' } } } }),
       [`${FRAMEWORK}/schemas/enums.yaml`]: { $defs: { Kind: { type: 'string' } } },
       [`${FRAMEWORK}/schemas/unused.yaml`]: { $defs: {} },
     }).map((doc) => (doc.relativePath.startsWith(FRAMEWORK)
-      ? toDoc({ ...doc, url: `https://blueprint.codeforamerica.org/base/${doc.relativePath.slice(FRAMEWORK.length + 1)}` })
+      ? toDoc({ ...doc, url: `https://blueprint.codeforamerica.org/core/${doc.relativePath.slice(FRAMEWORK.length + 1)}` })
       : doc));
     assert.deepEqual(paths(selectDocs(canonical, { domains: ['intake'] })), ['domains/intake/intake-openapi.yaml', `${FRAMEWORK}/schemas/enums.yaml`]);
   });

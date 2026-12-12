@@ -6,7 +6,7 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
-  // packages/blueprint-harness/explorer/adapters/whisper.js
+  // explorer/adapters/whisper.js
   var whisper_exports = {};
   __export(whisper_exports, {
     pauseStream: () => pauseStream,
@@ -14,7 +14,7 @@
     stopStream: () => stopStream
   });
 
-  // packages/blueprint-harness/explorer/adapters/whisper-model.js
+  // explorer/adapters/whisper-model.js
   var LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
   var MODEL = "onnx-community/whisper-tiny_timestamped";
   var WHISPER_RATE = 16e3;
@@ -43,7 +43,7 @@
     return loading;
   }
 
-  // packages/blueprint-harness/explorer/adapters/whisper.js
+  // explorer/adapters/whisper.js
   var SILENCE = 0.01;
   var PAUSE_MS = 700;
   var IN_PROGRESS_EVERY_MS = 1500;
@@ -216,7 +216,7 @@
     return Response.json({ metadata: body.metadata ?? {} }, { status: 202 });
   }
 
-  // packages/blueprint-harness/explorer/adapters/fake-secured.js
+  // explorer/adapters/fake-secured.js
   var fake_secured_exports = {};
   __export(fake_secured_exports, {
     pauseStream: () => pauseStream2,
@@ -310,11 +310,11 @@
     return Response.json({ metadata, provider, protocol: "websocket", url: "wss://fake-secured.invalid/stream", expiresIn: 900 });
   }
 
-  // packages/blueprint-harness/explorer/site-routing-entry.js
+  // explorer/site-routing-entry.js
   globalThis.BlueprintExplorer ??= {};
   globalThis.BlueprintExplorer.environments = [
     { ...{ "name": "dev-browser", "overlays": [], "envFile": "# dev-browser: everything runs in the browser, in the explorer's page. The\n# mock there takes calls at these paths, so they need no host.\nCOMMUNICATION_URL=/communication\nDECISION_SUPPORT_URL=/decision-support\nDOCUMENT_MANAGEMENT_URL=/document-management\nELIGIBILITY_URL=/eligibility\nINTAKE_URL=/intake\nPLATFORM_URL=/platform\n\n# The transcription sessions adapter, answered through the page's routing.\nCOMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL=/\n", "sign_in": null }, routing: { type: "mock", entries: [{ ...{ "operation": ["startStream", "pauseStream", "stopStream", "requestCredentials"], "match": { "provider": "whisper" } }, handler: whisper_exports, [/* @__PURE__ */ Symbol.for("blueprint-explorer.handler-file")]: "./adapters/whisper.js" }] } },
-    { ...{ "name": "dev-browser-hybrid", "overlays": [{ "overlay": "1.0.0", "info": { "title": "dev-browser-hybrid", "version": "1.0.0" }, "extends": "https://blueprint.codeforamerica.org/base/components/security-schemes.yaml", "actions": [{ "target": "$", "description": "Sign in through the environment's sign-in page", "update": { "bearerAuth": { "type": "oauth2", "description": "The signed-in caller's token, from the environment's sign-in page.\n", "flows": { "implicit": { "authorizationUrl": "pages/fake-sign-in.html", "scopes": {} } }, "x-caller": { "id": "sub", "roles": "roles" } } } }, { "target": "$.callerId", "description": "Callers sign in instead of naming themselves", "remove": true }] }], "envFile": "# dev-browser-hybrid: the mock in the explorer's page, signing in, with some\n# calls sent out (explorer/routing-hybrid.yaml). The page's mock takes calls\n# at these paths, so they need no host.\nCOMMUNICATION_URL=/communication\nDECISION_SUPPORT_URL=/decision-support\nDOCUMENT_MANAGEMENT_URL=/document-management\nELIGIBILITY_URL=/eligibility\nINTAKE_URL=/intake\nPLATFORM_URL=/platform\n\n# The transcription sessions adapter, answered through the page's routing.\nCOMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL=/\n", "sign_in": { "client_id": "blueprint-harness" } }, routing: { type: "mock", entries: [
+    { ...{ "name": "dev-browser-hybrid", "overlays": [{ "overlay": "1.0.0", "info": { "title": "dev-browser-hybrid", "version": "1.0.0" }, "extends": "https://blueprint.codeforamerica.org/core/components/security-schemes.yaml", "actions": [{ "target": "$", "description": "Sign in through the environment's sign-in page", "update": { "bearerAuth": { "type": "oauth2", "description": "The signed-in caller's token, from the environment's sign-in page.\n", "flows": { "implicit": { "authorizationUrl": "pages/fake-sign-in.html", "scopes": {} } }, "x-caller": { "id": "sub", "roles": "roles" } } } }, { "target": "$.callerId", "description": "Callers sign in instead of naming themselves", "remove": true }] }], "envFile": "# dev-browser-hybrid: the mock in the explorer's page, signing in, with some\n# calls sent out (explorer/routing-hybrid.yaml). The page's mock takes calls\n# at these paths, so they need no host.\nCOMMUNICATION_URL=/communication\nDECISION_SUPPORT_URL=/decision-support\nDOCUMENT_MANAGEMENT_URL=/document-management\nELIGIBILITY_URL=/eligibility\nINTAKE_URL=/intake\nPLATFORM_URL=/platform\n\n# The transcription sessions adapter, answered through the page's routing.\nCOMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL=/\n", "sign_in": { "client_id": "blueprint-harness" } }, routing: { type: "mock", entries: [
       { ...{ "operation": ["startStream", "pauseStream", "stopStream", "requestCredentials"], "match": { "provider": "whisper" } }, handler: whisper_exports, [/* @__PURE__ */ Symbol.for("blueprint-explorer.handler-file")]: "./adapters/whisper.js" },
       { ...{ "operation": ["startStream", "pauseStream", "stopStream", "requestCredentials"], "match": { "provider": "fake-secured" } }, handler: fake_secured_exports, [/* @__PURE__ */ Symbol.for("blueprint-explorer.handler-file")]: "./adapters/fake-secured.js" }
     ] } },

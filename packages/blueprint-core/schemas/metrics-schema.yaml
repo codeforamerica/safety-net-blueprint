@@ -118,7 +118,7 @@ $defs:
       - collection
     properties:
       collection:
-        $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/MetricCollection"
+        $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/MetricCollection"
         description: Which collection to query.
       filter:
         type: string

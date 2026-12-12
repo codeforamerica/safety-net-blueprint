@@ -226,8 +226,8 @@ test('generate-api tests', async (t) => {
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitList"'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitCreate"'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitUpdate"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
   });
 
   await t.test('generateApiSpec - handles multi-word resources', () => {
@@ -281,9 +281,9 @@ test('generate-api tests', async (t) => {
 
   await t.test('generateApiSpec - refers to the framework components by default', () => {
     const spec = generateApiSpec('benefits', 'Benefit');
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"'));
   });
 
   await t.test('generateApiSpec - names its context and leaves its address to the environment', () => {

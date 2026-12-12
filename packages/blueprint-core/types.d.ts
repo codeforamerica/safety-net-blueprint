@@ -100,7 +100,7 @@ export interface Doc {
    * The URL other contracts use in a `$ref` to point at this document: its
    * package's `url` prefix followed by its path within the package's source
    * folder, such as
-   * `https://blueprint.codeforamerica.org/base/components/responses.yaml`.
+   * `https://blueprint.codeforamerica.org/core/components/responses.yaml`.
    * An identifier, not an address; nothing is fetched from it. Null when the
    * document doesn't come from a contract package. From `DiscoveredFile`.
    */

@@ -3,8 +3,8 @@
 #
 # Schemas: SlaInfo, SlaInfoCreate, SlaDeadline
 SlaInfo:
-  $ref: "https://blueprint.codeforamerica.org/base/schemas/sla.yaml#/$defs/SlaInfo"
+  $ref: "https://blueprint.codeforamerica.org/core/schemas/sla.yaml#/$defs/SlaInfo"
 SlaInfoCreate:
-  $ref: "https://blueprint.codeforamerica.org/base/schemas/sla.yaml#/$defs/SlaInfoCreate"
+  $ref: "https://blueprint.codeforamerica.org/core/schemas/sla.yaml#/$defs/SlaInfoCreate"
 SlaDeadline:
-  $ref: "https://blueprint.codeforamerica.org/base/schemas/sla.yaml#/$defs/SlaDeadline"
+  $ref: "https://blueprint.codeforamerica.org/core/schemas/sla.yaml#/$defs/SlaDeadline"

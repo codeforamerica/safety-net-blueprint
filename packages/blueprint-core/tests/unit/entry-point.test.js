@@ -154,7 +154,7 @@ describe('load', () => {
     // Those resolve through the schema registry, not the file tree.
     const dir = contractsIn({
       'intake-openapi.yaml': openapi({
-        components: { schemas: { A: { $ref: 'https://blueprint.codeforamerica.org/base/x.yaml#/Y' } } },
+        components: { schemas: { A: { $ref: 'https://blueprint.codeforamerica.org/core/x.yaml#/Y' } } },
       }),
     });
     try {

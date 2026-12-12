@@ -27,10 +27,10 @@ paths:
         default: -updatedAt
         tieBreaker: id
       parameters:
-      - "$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"
-      - "$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-      - "$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
-      - "$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam"
+      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         '200':
           description: A paginated collection of persons.
@@ -39,9 +39,9 @@ paths:
               schema:
                 "$ref": "#/components/schemas/PersonList"
         '400':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Create a person
       description: Create a new person record.
@@ -68,13 +68,13 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Person"
         '400':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '409':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '422':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
   "/persons/{personId}":
     parameters:
     - "$ref": "#/components/parameters/PersonIdParam"
@@ -95,9 +95,9 @@ paths:
                 PersonExample1:
                   $ref: "#/components/examples/PersonExample1"
         '404':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: Update a person
       description: Apply partial updates to an existing person.
@@ -118,13 +118,13 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Person"
         '400':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '422':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
     delete:
       summary: Delete a person
       description: Permanently remove a person record.
@@ -135,11 +135,11 @@ paths:
         '204':
           description: Person deleted successfully.
         '404':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 components:
   parameters:
     PersonIdParam:
@@ -176,7 +176,7 @@ components:
     PersonCreate:
       allOf:
       - $ref: "../client-management/client-management-schema.yaml#/$defs/Person"
-      - $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/NewId"
+      - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
       - type: object
         description: |
           Payload to create a new person record.
@@ -193,7 +193,7 @@ components:
         minProperties: 1
     PersonList:
       allOf:
-      - $ref: "https://blueprint.codeforamerica.org/base/components/pagination.yaml#/Pagination"
+      - $ref: "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
       - type: object
         required: [items]
         properties:

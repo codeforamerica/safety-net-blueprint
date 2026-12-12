@@ -135,7 +135,7 @@ describe('unresolved-external-ref', () => {
 
   test("a URL resolves to the file its package gives that URL, here the framework's", () => {
     const docs = withFramework({
-      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event'),
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event'),
     });
     assert.deepEqual(intakeRefErrors(docs), []);
   });
@@ -157,12 +157,22 @@ describe('unresolved-external-ref', () => {
     ]);
   });
 
-  test('a URL to a file with nothing at the part after # is an error', () => {
+  test("a URL under the framework's old prefix is an error naming the new one", () => {
     const docs = withFramework({
-      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Missing'),
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event'),
     });
     assert.deepEqual(intakeRefErrors(docs), [
-      '$ref "https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Missing" names https://blueprint.codeforamerica.org/base/schemas/events.yaml, which has nothing at #/$defs/Missing.',
+      '$ref "https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event" uses the framework\'s old URL. ' +
+        'Its files are now under https://blueprint.codeforamerica.org/core/: use "https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event".',
+    ]);
+  });
+
+  test('a URL to a file with nothing at the part after # is an error', () => {
+    const docs = withFramework({
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Missing'),
+    });
+    assert.deepEqual(intakeRefErrors(docs), [
+      '$ref "https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Missing" names https://blueprint.codeforamerica.org/core/schemas/events.yaml, which has nothing at #/$defs/Missing.',
     ]);
   });
 

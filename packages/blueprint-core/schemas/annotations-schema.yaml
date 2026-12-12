@@ -41,7 +41,7 @@ properties:
     description: Schema version for change tracking.
 
   domain:
-    $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Domain"
+    $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Domain"
 
   capability:
     type: string
@@ -57,7 +57,7 @@ properties:
       a registry is a domain's list, and one not listed here is this
       document's own domain's (e.g., platform: [policies, patterns]).
     propertyNames:
-      $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Domain"
+      $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Domain"
     additionalProperties:
       type: array
       items:

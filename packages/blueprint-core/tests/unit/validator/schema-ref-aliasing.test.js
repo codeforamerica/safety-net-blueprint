@@ -24,7 +24,7 @@ const authSchema = {
   relativePath: 'base/schemas/auth.yaml',
   spec: {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: 'https://blueprint.codeforamerica.org/base/schemas/auth.yaml',
+    $id: 'https://blueprint.codeforamerica.org/core/schemas/auth.yaml',
     $defs: {
       Endpoint: {
         type: 'object',

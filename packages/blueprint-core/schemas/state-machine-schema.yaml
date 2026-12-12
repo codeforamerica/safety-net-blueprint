@@ -299,7 +299,7 @@ $defs:
                       may have none: moving the record is the reaction, as a
                       session following what its adapter publishes.
     allOf:
-      - $ref: 'https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/EventRef'
+      - $ref: 'https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/EventRef'
       - type: object
         anyOf:
           - required: [steps]
@@ -491,7 +491,7 @@ $defs:
       actors:
         type: array
         items:
-          $ref: 'https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/RoleType'
+          $ref: 'https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/RoleType'
         description: >
           Roles authorized to trigger this handler. Checked before conditions.
           Omit to allow any authenticated caller (conditions still apply).
@@ -864,7 +864,7 @@ $defs:
             description: >
               A value expression holding a call to an operation, in the
               OperationCall shape — `$request.call`.
-          - $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/OperationCall"
+          - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/OperationCall"
             description: >
               A call to an operation by its operationId, as an Arazzo step
               names one. Parameter values and the payload are value
@@ -897,7 +897,7 @@ $defs:
                 type: string
                 description: The path to DELETE.
               requestBody:
-                $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/RequestBody"
+                $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/RequestBody"
                 description: The request body; the payload's field values are value expressions resolved when the step runs.
               body:
                 deprecated: true

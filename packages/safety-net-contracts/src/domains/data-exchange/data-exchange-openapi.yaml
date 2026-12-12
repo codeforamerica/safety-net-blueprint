@@ -50,10 +50,10 @@ paths:
         default: name
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
         - name: serviceType
           in: query
           description: Filter by service type.
@@ -67,9 +67,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExternalServiceList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /services/{serviceId}:
     parameters:
@@ -89,9 +89,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExternalService"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /service-calls:
     get:
@@ -105,10 +105,10 @@ paths:
         default: -createdAt
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
         - name: requestingResourceId
           in: query
           description: Filter by the requesting resource ID.
@@ -133,9 +133,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExternalServiceCallList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     post:
       summary: Submit a service call
@@ -177,13 +177,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExternalServiceCall"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /service-calls/{serviceCallId}:
     parameters:
@@ -203,9 +203,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExternalServiceCall"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /service-calls/{serviceCallId}/metadata/{domain}:
     parameters:
@@ -249,11 +249,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExternalServiceCall"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     delete:
       summary: Remove domain metadata from a service call
@@ -265,11 +265,11 @@ paths:
         "204":
           description: Metadata removed successfully.
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   parameters:
@@ -329,7 +329,7 @@ components:
           items:
             $ref: "../../common/components/common.yaml#/Program"
         source:
-          $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/ConfigSource"
+          $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/ConfigSource"
         createdAt:
           type: string
           format: date-time
@@ -438,7 +438,7 @@ components:
     ExternalServiceCallCreate:
       type: object
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/schemas/operations.yaml#/$defs/NewId"
       description: |
         Fields required to submit a new external service call. Exactly one of `serviceId`
         or `serviceType` must be provided to identify the target ExternalService catalog entry.

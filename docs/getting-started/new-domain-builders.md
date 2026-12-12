@@ -110,7 +110,7 @@ A guard names who may run an action in `actors:`, and every role it names must b
 # overlays/roles.yaml
 overlay: 1.0.0
 info: {title: Permit roles, version: 1.0.0}
-extends: https://blueprint.codeforamerica.org/base/schemas/enums.yaml
+extends: https://blueprint.codeforamerica.org/core/schemas/enums.yaml
 actions:
   - target: $.$defs.RoleType.enum
     description: Add the roles the permit state machine names.

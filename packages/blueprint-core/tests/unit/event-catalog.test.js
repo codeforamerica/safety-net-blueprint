@@ -29,7 +29,7 @@ const api = toDoc({
     components: {
       schemas: {
         Case: { type: 'object' }, CaseList: { type: 'object' }, LogList: { type: 'object' }, Priority: { type: 'object' },
-        LogEntry: { $ref: 'https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event' },
+        LogEntry: { $ref: 'https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event' },
       },
     },
   },
@@ -104,7 +104,7 @@ describe('the generated event catalog', () => {
 
   test('has a channel for each timer its machine declares, carrying the timer service\'s callback', () => {
     const data = catalog.content.components.schemas.CaseManagementCaseReviewDueEvent.schema.allOf[1].properties.data;
-    assert.deepEqual(data, { $ref: 'https://blueprint.codeforamerica.org/base/schemas/events.yaml#/TimerCallbackEvent' });
+    assert.deepEqual(data, { $ref: 'https://blueprint.codeforamerica.org/core/schemas/events.yaml#/TimerCallbackEvent' });
     assert.match(catalog.content.components.messages.CaseManagementCaseReviewDue.summary, /^Reviews a case nobody has looked at\. Published by the timer service/);
   });
 

@@ -100,7 +100,7 @@ A contract set's files aren't only its own. The build starts with `discover`, wh
 - **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `blueprint.yaml` lists that capability in `capabilities`. A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set hasn't listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
 - **Each contract package the set uses,** when it's given as its `blueprint.yaml`. A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in the `package.json` beside its `blueprint.yaml`, and a package that depends on another brings that one too.
 
-Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://blueprint.codeforamerica.org/base/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
+Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://blueprint.codeforamerica.org/core/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
 
 The build stops, naming what's wrong, when:
 
@@ -115,8 +115,8 @@ Validation also reports a package file whose `$id` isn't its URL (`id-not-url`),
 ```yaml
 # In source spec (intake-openapi.yaml)
 parameters:
-  - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-  - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
+  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
 ```
 
 The build writes each package's files under `packages/`, in a folder named for the package (`packages/@codeforamerica/blueprint-core/` for the framework), and rewrites every `$ref`, and every scenario source's `url`, that names a file by its URL into a relative path:
@@ -140,7 +140,7 @@ packages:
   - url: https://blueprint.codeforamerica.org/safety-net/
     folder: .
   - name: '@codeforamerica/blueprint-core'
-    url: https://blueprint.codeforamerica.org/base/
+    url: https://blueprint.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
 ```
 
@@ -258,7 +258,7 @@ overlay: 1.0.0
 info:
   title: Production
   version: 1.0.0
-extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+extends: https://blueprint.codeforamerica.org/core/components/security-schemes.yaml
 actions:
   - target: $
     update:

@@ -234,7 +234,7 @@ function discoverOverlayFiles(overlaysDir) {
 // =============================================================================
 
 /** The framework's URL prefix, from blueprint-core's blueprint.yaml. */
-const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
+const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/core/';
 
 /**
  * Rewrite each `$ref` to a contract file's URL, and each scenario source's
@@ -242,9 +242,9 @@ const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
  * the build can be read file by file.
  *
  * A file's URL is the one its package gives it (`Doc.url`): with the
- * framework's `https://blueprint.codeforamerica.org/base/`,
- * `.../base/schemas/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
- * becomes `../../base/schemas/enums.yaml#/$defs/RoleType`. A URL naming no
+ * framework's `https://blueprint.codeforamerica.org/core/`,
+ * `.../core/schemas/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
+ * becomes `../../packages/@codeforamerica/blueprint-core/schemas/enums.yaml#/$defs/RoleType`. A URL naming no
  * file in the build is left as it is.
  *
  * @param {object} spec - The spec object to rewrite

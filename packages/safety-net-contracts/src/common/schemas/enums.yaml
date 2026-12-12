@@ -8,13 +8,13 @@ description: >
 
 $defs:
   Domain:
-    $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Domain"
+    $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Domain"
 
   Language:
-    $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Language"
+    $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Language"
 
   RoleType:
-    $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/RoleType"
+    $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/RoleType"
 
   Program:
     type: string

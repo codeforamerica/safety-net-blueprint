@@ -126,7 +126,7 @@ test('canResolveRef', async (t) => {
   });
 
   await t.test('returns true for a canonical base URI that exists', () => {
-    assert.ok(canResolveRef('https://blueprint.codeforamerica.org/base/schemas/rules-evaluation.yaml'));
+    assert.ok(canResolveRef('https://blueprint.codeforamerica.org/core/schemas/rules-evaluation.yaml'));
   });
 
   await t.test('returns false for a canonical URI that does not exist', () => {

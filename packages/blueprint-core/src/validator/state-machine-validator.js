@@ -356,7 +356,7 @@ function checkGuardClauses(guards, path, validRoles, guardIds) {
         // its roles by overlaying RoleType.
         errors.push({
           rule: 'invalid-actor-role',
-          message: `Actor role "${actor}" isn't in RoleType, which has: ${[...validRoles].join(', ')}. Roles beyond these are added by an overlay on RoleType in the framework's schemas/enums.yaml (https://blueprint.codeforamerica.org/base/schemas/enums.yaml).`,
+          message: `Actor role "${actor}" isn't in RoleType, which has: ${[...validRoles].join(', ')}. Roles beyond these are added by an overlay on RoleType in the framework's schemas/enums.yaml (https://blueprint.codeforamerica.org/core/schemas/enums.yaml).`,
           path,
         });
       }

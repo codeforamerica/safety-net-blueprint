@@ -24,10 +24,10 @@ paths:
       tags: [Documents]
       summary: List documents
       parameters:
-        - $ref: 'https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam'
-        - $ref: 'https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam'
-        - $ref: 'https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam'
-        - $ref: 'https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam'
+        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
+        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
+        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
+        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam'
       responses:
         '200':
           description: A page of documents.
@@ -79,7 +79,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Document'
         '422':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
   /documents/{documentId}:
     parameters:
       - name: documentId
@@ -100,7 +100,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Document'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
 components:
   schemas:
     # A document is what was filed; a version is what arrived. The split is

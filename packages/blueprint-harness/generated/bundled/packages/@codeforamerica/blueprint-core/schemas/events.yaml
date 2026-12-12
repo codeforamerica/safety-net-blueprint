@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/base/schemas/events.yaml
+$id: https://blueprint.codeforamerica.org/core/schemas/events.yaml
 $defs:
   EventRef:
     type: object

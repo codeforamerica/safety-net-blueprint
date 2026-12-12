@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/base/schemas/operations.yaml
+$id: https://blueprint.codeforamerica.org/core/schemas/operations.yaml
 title: CommonOperations
 description: |
   What an operation's request carries, shared across the contracts: an operation named by its operationId with its arguments, as a suggestion proposes it; why a call failed; the id a caller may choose for a new record; and a JSON Patch. A call is written as an Arazzo step writes one: parameters by name and location, and the request body as `requestBody` with its `payload`.

@@ -34,14 +34,14 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: suggestions
-    url: https://blueprint.codeforamerica.org/base/domains/decision-support/decision-support-suggestions-openapi.yaml
+    url: https://blueprint.codeforamerica.org/core/domains/decision-support/decision-support-suggestions-openapi.yaml
     type: openapi
   - name: events
-    url: https://blueprint.codeforamerica.org/base/domains/platform/platform-events-openapi.yaml
+    url: https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
     type: openapi
     x-internal: true
   - name: transcripts
-    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml
+    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-openapi.yaml
     type: openapi
     x-internal: true
 components:

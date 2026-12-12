@@ -16,5 +16,5 @@ export const baseContractsDir = join(__dirname, '../base-contracts');
 
 export const resolverMap = {
   'https://blueprint.codeforamerica.org/schemas/': schemasDir + '/',
-  'https://blueprint.codeforamerica.org/base/': baseContractsDir + '/',
+  'https://blueprint.codeforamerica.org/core/': baseContractsDir + '/',
 };

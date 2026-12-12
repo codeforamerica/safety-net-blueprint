@@ -72,7 +72,7 @@ components:
   schemas:
     TimerCancelledEvent:
       allOf:
-        - $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event
+        - $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event
         - type: object
           properties:
             type:
@@ -80,10 +80,10 @@ components:
               const: platform.timer.cancelled
             data:
               $ref: >-
-                https://blueprint.codeforamerica.org/base/schemas/events.yaml#/TimerCancelledEvent
+                https://blueprint.codeforamerica.org/core/schemas/events.yaml#/TimerCancelledEvent
     TimerRequestedEvent:
       allOf:
-        - $ref: https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event
+        - $ref: https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event
         - type: object
           properties:
             type:
@@ -91,4 +91,4 @@ components:
               const: platform.timer.requested
             data:
               $ref: >-
-                https://blueprint.codeforamerica.org/base/schemas/events.yaml#/TimerRequestedEvent
+                https://blueprint.codeforamerica.org/core/schemas/events.yaml#/TimerRequestedEvent

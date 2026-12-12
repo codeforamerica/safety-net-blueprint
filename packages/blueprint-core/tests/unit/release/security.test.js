@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { requireSignIn } from '../../../src/release/security.js';
 import { doc } from '../../helpers/docs.js';
 
-const SHARED = 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml';
+const SHARED = 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml';
 const schemes = (content) => doc(content, { relativePath: 'base/components/security-schemes.yaml', url: SHARED, type: 'unknown' });
 const api = (extra = {}) => doc({ openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/applications': { get: { operationId: 'listApplications' } } }, ...extra }, { relativePath: 'domains/intake/intake-openapi.yaml' });
 const adapter = () => doc({

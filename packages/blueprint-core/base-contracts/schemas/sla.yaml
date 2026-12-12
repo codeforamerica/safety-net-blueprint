@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/base/schemas/sla.yaml"
+$id: "https://blueprint.codeforamerica.org/core/schemas/sla.yaml"
 title: Sla
 description: >
   SLA tracking on a record, shared by any domain with SLA types: each SLA

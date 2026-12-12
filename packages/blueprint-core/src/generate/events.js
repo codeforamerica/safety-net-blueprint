@@ -39,7 +39,7 @@ import { extractDomain, extractCapability, extractApi } from '../contract-types.
 import { buildExamples } from '../examples.js';
 import { relativeFile } from '../ref-lookup.js';
 
-const BASE_EVENTS = 'https://blueprint.codeforamerica.org/base/schemas/events.yaml';
+const BASE_EVENTS = 'https://blueprint.codeforamerica.org/core/schemas/events.yaml';
 
 /**
  * An event's schema is written as OpenAPI 3.1 writes schemas — its data is the

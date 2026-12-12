@@ -25,7 +25,7 @@ import { parseFlags } from './lib/flags.js';
 
 // The framework's shared parameters and responses, as core's own contracts
 // reference them. --ref points at a local copy instead.
-const BASE_COMPONENTS = 'https://blueprint.codeforamerica.org/base/components';
+const BASE_COMPONENTS = 'https://blueprint.codeforamerica.org/core/components';
 
 // =============================================================================
 // Argument Parsing

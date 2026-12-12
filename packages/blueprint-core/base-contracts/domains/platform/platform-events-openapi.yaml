@@ -46,8 +46,8 @@ paths:
         default: time
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
         - $ref: "#/components/parameters/TypeFilter"
         - $ref: "#/components/parameters/SourceFilter"
         - $ref: "#/components/parameters/SubjectFilter"
@@ -82,8 +82,8 @@ paths:
           schema:
             type: string
             format: date-time
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
       responses:
         "200":
           description: Paginated list of CloudEvents envelopes, ordered by time ascending.
@@ -92,9 +92,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/EventList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     post:
       summary: Publish an event
@@ -124,11 +124,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/Event"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /events/stream:
     get:
@@ -182,13 +182,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Error"
+                $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Error"
         "410":
           description: The log no longer has the event `Last-Event-ID` names, so the events after it can't be sent.
           content:
             application/json:
               schema:
-                $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Error"
+                $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Error"
 
   /events/{eventId}:
     parameters:
@@ -214,9 +214,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/Event"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   parameters:
@@ -248,12 +248,12 @@ components:
         format: uuid
   schemas:
     Event:
-      $ref: "https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event"
+      $ref: "https://blueprint.codeforamerica.org/core/schemas/events.yaml#/$defs/Event"
 
     EventList:
       description: Paginated list of domain events.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/pagination.yaml#/Pagination"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
         - type: object
           required:
             - items

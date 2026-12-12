@@ -3,7 +3,7 @@
 # with validation of the profile catalog's entries.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-config-schema.yaml"
+$id: "https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-config-schema.yaml"
 title: Communication Config
 domain: communication
 capability: transcripts
@@ -62,7 +62,7 @@ $defs:
         minItems: 1
         uniqueItems: true
         items:
-          $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Language"
+          $ref: "https://blueprint.codeforamerica.org/core/schemas/enums.yaml#/$defs/Language"
       idleTimeout:
         type: string
         format: duration

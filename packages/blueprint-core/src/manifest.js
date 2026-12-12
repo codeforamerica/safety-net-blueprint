@@ -26,7 +26,7 @@
  */
 
 /** The URL prefix the framework's files are known by. */
-export const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
+export const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/core/';
 
 /** Where a build keeps its manifest, from the build's root. */
 export const MANIFEST_PATH = '.blueprint/manifest.yaml';

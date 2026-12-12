@@ -78,7 +78,7 @@ $defs:
         items:
           $ref: "https://blueprint.codeforamerica.org/safety-net/common/schemas/enums.yaml#/$defs/Program"
       endpoint:
-        $ref: "https://blueprint.codeforamerica.org/base/schemas/auth.yaml#/$defs/Endpoint"
+        $ref: "https://blueprint.codeforamerica.org/core/schemas/auth.yaml#/$defs/Endpoint"
         description: >
           Connection parameters for this service. States fill in this object
           via overlay. Omit in the blueprint baseline — adapters will fail to

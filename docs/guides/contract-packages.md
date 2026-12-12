@@ -85,7 +85,7 @@ The URL is a name, as JSON Schema's `$id` is: nothing is fetched from it, and th
 
 A file that declares its own `$id` must use its URL. Pick a prefix no other package uses, and not one inside another package's. See [Build and Release](../architecture/build-and-release.md#2-the-framework-and-contract-packages) for what the build and validation check.
 
-A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://blueprint.codeforamerica.org/base/`.
+A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://blueprint.codeforamerica.org/core/`.
 
 ### Depending on other packages
 
