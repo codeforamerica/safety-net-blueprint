@@ -58,6 +58,11 @@ export const CONTRACT_TYPES = {
   // A package's blueprint.yaml: its sources and the URL prefix its files are
   // known by. It describes the package, and is no contract of it.
   package:          { schema: 'blueprint-schema.yaml', domain: 'none' },
+  // A contract following a schema a package declares, not one of the
+  // framework's: the assistant's profile, say. Its $schema names that schema
+  // by URL, which says what kind of contract it is. It belongs to a domain an
+  // OpenAPI or rules document defines, as a state machine does.
+  custom:           { domain: 'required' },
 };
 
 /**
@@ -248,7 +253,8 @@ export function typeFromFilename(filename) {
  * Detect the contract file type from parsed document content and/or filename.
  *
  * Detection order:
- *   1. doc.$schema URI — canonical for all blueprint contract types
+ *   1. doc.$schema URI — canonical for all blueprint contract types; any other
+ *      schema named by URL is a package's own type, custom
  *   2. doc.openapi / doc.asyncapi version fields — OpenAPI/AsyncAPI have no $schema
  *   3. Filename suffix — fallback for files without a type marker in content
  *
@@ -266,6 +272,14 @@ export function detectType(filename, doc) {
 
     const bySchema = typeFromSchema(schema);
     if (bySchema) return bySchema;
+
+    // A $schema naming any other schema by URL is a package's own type, unless
+    // the filename says it's one of the framework's that a package's schema
+    // extends, such as a domain's config.
+    if (typeof schema === 'string' && /^https?:\/\//.test(schema)) {
+      const byFilename = typeFromFilename(filename);
+      return byFilename && byFilename !== 'schema' ? byFilename : 'custom';
+    }
 
     // Version fields are how these three declare themselves; an overlay names
     // the Overlay Specification version the same way OpenAPI and AsyncAPI do,

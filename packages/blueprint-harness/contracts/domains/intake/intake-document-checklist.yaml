@@ -1,0 +1,12 @@
+$schema: https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml
+domain: intake
+name: Application documents
+items:
+  - id: identity
+    label: Proof of identity for the person applying
+    required: true
+  - id: income
+    label: Pay stubs from the last 30 days for everyone who works
+    required: true
+  - id: rent
+    label: A lease or rent receipt

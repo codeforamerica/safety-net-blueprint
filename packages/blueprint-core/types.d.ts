@@ -36,6 +36,8 @@ export type ContractType =
   | 'overlay'
   /** A package's `blueprint.yaml`: its sources and URL prefix. It has no URL of its own. */
   | 'package'
+  /** A contract following a schema a package declares, which its `$schema` names by URL. */
+  | 'custom'
   | 'unknown';
 
 /** A contract file found on disk, with its position in the set. */

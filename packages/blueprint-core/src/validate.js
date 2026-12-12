@@ -68,7 +68,7 @@ import { join } from 'path';
  */
 const SCHEMA_VALIDATED_ONLY = new Set([
   'schema', 'components', 'registry',
-  'overlay', 'rules-examples', 'graph', 'package',
+  'overlay', 'rules-examples', 'graph', 'package', 'custom',
 ]);
 
 /** The types whose documents carried a `version:`, which is now refused (version-removed). */

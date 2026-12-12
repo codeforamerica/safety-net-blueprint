@@ -95,6 +95,20 @@ describe('detectType', () => {
     );
   });
 
+  test("any other schema named by URL is a package's own type, custom", () => {
+    assert.equal(
+      detectType('interview-helper.yaml', { $schema: 'https://example.org/assistant/assistant-profile-schema.yaml' }),
+      'custom'
+    );
+  });
+
+  test("unless the filename says it's a framework type a package's schema extends, such as a config", () => {
+    assert.equal(
+      detectType('workflow-config.yaml', { $schema: 'https://blueprint.codeforamerica.org/safety-net/domains/workflow/workflow-config-schema.yaml' }),
+      'config'
+    );
+  });
+
   describe('version fields identify the standards-defined types', () => {
     const cases = [
       ['openapi', { openapi: '3.1.0' }],
