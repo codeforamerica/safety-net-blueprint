@@ -94,3 +94,18 @@ test('a breaking changeset bumps every package it names by at least a minor', ()
   }
   assert.deepEqual(wrong, [], 'A **Breaking:** changeset names these packages at patch; make them minor');
 });
+
+test('every changeset names packages the workspace has', () => {
+  // `changeset version` stops on a name it doesn't know, so the Release job
+  // fails on main and the version packages PR stops updating, with nothing
+  // said anywhere else. Two changesets naming the safety-net contracts by an
+  // old name did this for five merges.
+  const unknown = [];
+  for (const file of readdirSync('.changeset').filter((f) => f.endsWith('.md') && f !== 'README.md')) {
+    const front = readFileSync(join('.changeset', file), 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+    for (const [, name] of front.matchAll(/^["']?([^"':\s]+)["']?\s*:\s*(major|minor|patch)\s*$/gm)) {
+      if (!allPackageNames.includes(name)) unknown.push(`${file}: ${name}`);
+    }
+  }
+  assert.deepEqual(unknown, [], `These changesets name packages the workspace doesn't have: use one of ${allPackageNames.join(', ')}`);
+});
