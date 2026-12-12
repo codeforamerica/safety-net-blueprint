@@ -91,6 +91,10 @@ A file that declares its own `$id` must use its URL. Pick a prefix no other pack
 
 A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://blueprint.codeforamerica.org/core/`.
 
+### A kind of contract of your own
+
+A package can declare a type of contract the framework doesn't have, or shape its own kind of registry or config. See [Contract Types](contract-types.md).
+
 ### Depending on other packages
 
 A package that uses another lists it in `peerDependencies`, not `dependencies`, so the set installs one copy that every package shares, as TypeSpec (Microsoft's language for describing APIs) requires of its libraries. The harness's intake package is an example: it lists document management, the shared registries and `@codeforamerica/blueprint-core` (`packages/blueprint-harness/packages/intake/package.json`).
