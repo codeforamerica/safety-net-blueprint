@@ -1,7 +1,7 @@
 /**
  * A site's environments, on every page of a built explorer: each one config.yaml
  * lists, with its routing. With type mock, its routing file (blueprint-core's
- * schemas/routing-schema.yaml), relative to config.yaml, says which operations
+ * base-contracts/schemas/routing-schema.yaml), relative to config.yaml, says which operations
  * something other than the mock in the page answers — a service at a URL, or a
  * module of handlers, such as a transcription session adapter for one provider.
  *

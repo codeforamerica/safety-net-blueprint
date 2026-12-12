@@ -3,7 +3,7 @@
  * Tests name utilities, argument parsing, and template generators.
  */
 
-import { test } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert';
 import yaml from 'js-yaml';
 import {
@@ -14,6 +14,9 @@ import {
   pluralize,
   generateApiSpec
 } from '../../scripts/scaffold-api.js';
+
+/** The framework's shared components, by the URL its blueprint.yaml gives them. */
+const COMPONENTS = 'https://blueprint.codeforamerica.org/core/components';
 
 test('generate-api tests', async (t) => {
 
@@ -209,7 +212,7 @@ test('generate-api tests', async (t) => {
   // ===========================================================================
 
   await t.test('generateApiSpec - contains expected resource names and paths', () => {
-    const spec = generateApiSpec('benefits', 'Benefit');
+    const spec = generateApiSpec('benefits', 'Benefit', COMPONENTS);
     assert.ok(spec.includes('title: Benefit API'));
     assert.ok(spec.includes('"/benefits"'));
     assert.ok(spec.includes('"/benefits/{benefitId}"'));
@@ -221,17 +224,17 @@ test('generate-api tests', async (t) => {
   });
 
   await t.test('generateApiSpec - contains $ref strings', () => {
-    const spec = generateApiSpec('benefits', 'Benefit');
+    const spec = generateApiSpec('benefits', 'Benefit', COMPONENTS);
     assert.ok(spec.includes('"$ref": "#/components/schemas/Benefit"'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitList"'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitCreate"'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitUpdate"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
   });
 
   await t.test('generateApiSpec - handles multi-word resources', () => {
-    const spec = generateApiSpec('case-workers', 'CaseWorker');
+    const spec = generateApiSpec('case-workers', 'CaseWorker', COMPONENTS);
     assert.ok(spec.includes('title: CaseWorker API'));
     assert.ok(spec.includes('"/case-workers"'));
     assert.ok(spec.includes('"/case-workers/{caseWorkerId}"'));
@@ -240,7 +243,7 @@ test('generate-api tests', async (t) => {
   });
 
   await t.test('generateApiSpec - uses correct plural for irregular resources', () => {
-    const spec = generateApiSpec('children', 'Child');
+    const spec = generateApiSpec('children', 'Child', COMPONENTS);
     assert.ok(spec.includes('"/children"'));
     assert.ok(spec.includes('"/children/{childId}"'));
     assert.ok(spec.includes('operationId: listChildren'));
@@ -249,7 +252,7 @@ test('generate-api tests', async (t) => {
   });
 
   await t.test('generateApiSpec - schemas follow the Writable pattern', () => {
-    const { components } = yaml.load(generateApiSpec('benefits', 'Benefit'));
+    const { components } = yaml.load(generateApiSpec('benefits', 'Benefit', COMPONENTS));
     const { BenefitWritable, Benefit, BenefitCreate, BenefitUpdate } = components.schemas;
     const writableRef = { $ref: '#/components/schemas/BenefitWritable' };
 
@@ -275,19 +278,19 @@ test('generate-api tests', async (t) => {
   });
 
   await t.test('generateApiSpec - examples $ref points to inline example', () => {
-    const spec = generateApiSpec('benefits', 'Benefit');
+    const spec = generateApiSpec('benefits', 'Benefit', COMPONENTS);
     assert.ok(spec.includes('$ref: "#/components/examples/BenefitExample1"'));
   });
 
   await t.test('generateApiSpec - refers to the framework components by default', () => {
-    const spec = generateApiSpec('benefits', 'Benefit');
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"'));
+    const spec = generateApiSpec('benefits', 'Benefit', COMPONENTS);
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
+    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"'));
   });
 
   await t.test('generateApiSpec - names its context and leaves its address to the environment', () => {
-    const spec = generateApiSpec('menu', 'MenuItem');
+    const spec = generateApiSpec('menu', 'MenuItem', COMPONENTS);
     assert.ok(spec.includes('x-domain: menu'));
     assert.ok(!spec.includes('servers:'), 'the build gives it ${MENU_URL}');
     assert.ok(spec.includes('"/menu-items"'));
@@ -321,10 +324,25 @@ test('generate-api tests', async (t) => {
   });
 
   await t.test('generateApiSpec - inline example in components/examples', () => {
-    const spec = generateApiSpec('benefits', 'Benefit');
+    const spec = generateApiSpec('benefits', 'Benefit', COMPONENTS);
     assert.ok(spec.includes('  examples:'));
     assert.ok(spec.includes('    BenefitExample1:'));
     assert.ok(spec.includes('      value:'));
   });
 
+});
+
+describe('frameworkComponents', () => {
+  test("is the framework's components, at the URL its blueprint.yaml gives them, from any folder", async () => {
+    const { frameworkComponents } = await import('../../scripts/lib/framework.js');
+    const { mkdtempSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const dir = mkdtempSync(join(tmpdir(), 'scaffold-'));
+    try {
+      assert.equal(frameworkComponents(dir), COMPONENTS);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: platform
   x-status: beta
-  x-visibility: internal
   description: |
     The centralized log of domain events across every domain, as CloudEvents
     1.0 envelopes. Supports REST polling and a live stream, and keeps a
@@ -225,7 +224,7 @@ components:
         format: uuid
   schemas:
     Event:
-      $ref: ../../schemas/events.yaml#/$defs/Event
+      $ref: ../../defs/events.yaml#/$defs/Event
     EventList:
       description: Paginated list of domain events.
       allOf:

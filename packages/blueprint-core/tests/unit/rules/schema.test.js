@@ -14,7 +14,7 @@ import yaml from 'js-yaml';
 import Ajv2020 from 'ajv/dist/2020.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const schemaPath = join(__dirname, '../../../schemas/rules-schema.yaml');
+const schemaPath = join(__dirname, '../../../base-contracts/schemas/rules-schema.yaml');
 
 function makeValidator() {
   const raw = readFileSync(schemaPath, 'utf8');
@@ -23,7 +23,7 @@ function makeValidator() {
   return ajv.compile(schema);
 }
 
-const SCHEMA_URI = 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml';
+const SCHEMA_URI = 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml';
 
 function validate(doc) {
   const validator = makeValidator();
@@ -61,7 +61,7 @@ const minimalRuleset = {
 };
 
 const base = {
-  $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+  $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
   domain: 'intake',
   rulesets: {
     ageCheck: minimalRuleset,
@@ -146,7 +146,7 @@ test('rules-schema ruleset structure', async (t) => {
     const { valid, errors } = validate(doc({
       test: {
         ...minimalRuleset,
-        outputs: { eligible: { $ref: 'https://blueprint.codeforamerica.org/schemas/EligibilityResult.yaml' } },
+        outputs: { eligible: { $ref: 'https://blueprint.codeforamerica.org/core/schemas/EligibilityResult.yaml' } },
       },
     }));
     assert.ok(valid, errorPaths(errors).join('\n'));
@@ -242,7 +242,7 @@ test('rules-schema inputs', async (t) => {
     const { valid, errors } = validate(doc({
       test: {
         endpoint: { path: '/test' },
-        inputs: { person: { $ref: 'https://blueprint.codeforamerica.org/schemas/Person.yaml' } },
+        inputs: { person: { $ref: 'https://blueprint.codeforamerica.org/core/schemas/Person.yaml' } },
         outputs: { eligible: { type: 'boolean' } },
         facts: [{ path: 'eligible', expression: 'person.age >= 18' }],
       },

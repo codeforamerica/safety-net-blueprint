@@ -90,9 +90,22 @@ describe('detectType', () => {
 
   test('a blueprint $schema wins over the filename', () => {
     assert.equal(
-      detectType('anything.yaml', { $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml' }),
+      detectType('anything.yaml', { $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml' }),
       'rules'
     );
+  });
+
+  test("any other schema named by URL is a package's own type, custom", () => {
+    assert.equal(
+      detectType('interview-helper.yaml', { $schema: 'https://example.org/assistant/assistant-profile-schema.yaml' }),
+      'custom'
+    );
+  });
+
+  test("a package's schema named like one of the framework's is the package's, at the framework's prefix only the framework's", () => {
+    const CORE = 'https://blueprint.codeforamerica.org/core/';
+    assert.equal(detectType('kinds.yaml', { $schema: 'https://example.org/permits/schemas/registry-schema.yaml' }, CORE), 'custom');
+    assert.equal(detectType('kinds.yaml', { $schema: `${CORE}schemas/registry-schema.yaml` }, CORE), 'registry');
   });
 
   describe('version fields identify the standards-defined types', () => {

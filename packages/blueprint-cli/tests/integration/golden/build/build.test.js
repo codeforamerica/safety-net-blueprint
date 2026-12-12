@@ -30,7 +30,7 @@ const GOLDEN_FILES = [
   'packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml',
   'domains/eligibility/eligibility-openapi.yaml',
   'packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml',
-  'packages/@codeforamerica/blueprint-core/schemas/enums.yaml',
+  'packages/@codeforamerica/blueprint-core/defs/enums.yaml',
 ];
 
 describe('build golden', () => {

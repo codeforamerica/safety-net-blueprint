@@ -42,7 +42,7 @@ const machine = (resources, guards = [{ id: 'recording', condition: 'object.stat
   relativePath: 'domains/communication/communication-state-machine.yaml',
   type: 'state-machine',
   content: {
-    $schema: 'state-machine-schema.yaml',
+    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
     version: '1.0',
     domain: 'communication',
     machines: [{ object: 'Transcript', states: [{ id: 'recording', slaClock: 'running' }], initialState: 'recording', guards, resources }],

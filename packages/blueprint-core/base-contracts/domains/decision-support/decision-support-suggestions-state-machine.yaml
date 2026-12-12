@@ -6,8 +6,7 @@
 # `expiresAt`, a day after it was proposed unless it says otherwise; an overlay
 # changes the default by replacing `$now+P1D`. See
 # docs/architecture/domains/decision-support.md.
-$schema: state-machine-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
 domain: decision-support
 capability: suggestions
 machines:
@@ -42,10 +41,10 @@ machines:
           required: [call, error]
           properties:
             call:
-              $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/OperationCall"
+              $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
               description: The call that was tried, the corrected one sent or else the one proposed.
             error:
-              $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/CallError"
+              $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/CallError"
       - id: dismissed
         description: A person said no, with a reason.
       - id: expired
@@ -175,7 +174,7 @@ $defs:
     additionalProperties: false
     properties:
       call:
-        $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/OperationCall"
+        $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
         description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
   DismissRequest:
     type: object

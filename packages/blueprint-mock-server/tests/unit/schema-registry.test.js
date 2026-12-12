@@ -99,7 +99,7 @@ const FILES = {
   // reads as the JSON Schema `type` keyword and ajv rejects it as an unknown
   // type — so registration must not try.
   'registries/policies.yaml': {
-    $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
+    $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
     type: 'policies',
     entries: { 'some-policy': { title: 'Some policy' } },
   },

@@ -14,7 +14,7 @@ For a description of all validation layers and the tools used, see [Contracts Bu
 
 ## How Validation Works
 
-Validation runs against the **released** output in `packages/generated/released/dev-localhost/`, not the raw source specs. Source specs name the framework's files by URL (e.g. `https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam`), and the build is what brings those files into the set and turns the URLs into relative paths. Always run `npm run build` and `npm run release:local` before validating.
+Validation runs against the **released** output in `packages/generated/released/dev-localhost/`, not the raw source specs. Source specs name the framework's files by URL (e.g. `https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam`), and the build is what brings those files into the set and turns the URLs into relative paths. Always run `npm run build` and `npm run release:local` before validating.
 
 `npm run validate` runs four layers in sequence:
 
@@ -121,6 +121,18 @@ Edit `packages/blueprint-cli/scripts/validate/openapi.js` to modify custom rules
 ## Automatic Validation
 
 The contracts are validated when they're built (`blueprint-build`) and again when the build is released (`blueprint-release`), which writes nothing if there's an error. The mock runs only a release, so it doesn't validate the contracts again; when it starts, it checks its seed data against their schemas. Skip that check with `SKIP_VALIDATION=true`.
+
+---
+
+## Schemas, Types and Extensions
+
+Every contract that names a schema is checked against it, and the build checks how it names it:
+
+- `$schema` names the schema by its URL, such as `https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml`; a file name alone, or the URL a framework schema had before it was the framework's own file, is an error giving the URL to use
+- No `version:`: `$schema` names what the document follows (`version-removed`)
+- A contract naming a package's own schema is type `custom`, checked against that schema, and belongs to a domain the set defines; a package schema may extend only the framework's registry or config schema (`extends-unsupported`). See [Contract Types](contract-types.md)
+- Every `x-` extension a contract has matches its definition in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml) (`extension-shape`); `x-visibility`, no longer read, is warned about (`x-visibility-ignored`)
+- No two files have one URL, such as two schemas declaring the same `$id` (`duplicate-url`)
 
 ---
 

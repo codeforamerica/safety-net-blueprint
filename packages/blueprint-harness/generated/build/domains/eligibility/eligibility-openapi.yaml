@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: eligibility
   x-status: stable
-  x-visibility: internal
 servers:
   - url: ${ELIGIBILITY_URL}
 paths:
@@ -309,7 +308,7 @@ components:
     DeterminationCreate:
       allOf:
         - $ref: "#/components/schemas/DeterminationWritable"
-        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../../packages/@codeforamerica/blueprint-core/defs/operations.yaml#/$defs/NewId
         - type: object
           required:
             - applicationId

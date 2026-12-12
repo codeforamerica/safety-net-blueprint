@@ -7,12 +7,12 @@
 
 import { readdirSync, existsSync, realpathSync } from 'fs';
 import { basename, dirname, join, relative } from 'path';
-import { detectType, isDeprecated, extractDomain } from './contract-types.js';
+import { detectType, extendedType, EXTENDABLE, isDeprecated, extractDomain } from './contract-types.js';
 import { readYaml } from './load.js';
-import { MANIFEST_PATH, packageFolder, urlFrom } from './manifest.js';
+import { MANIFEST_PATH, packageFolder, urlFrom, packageFrom, addressOf } from './manifest.js';
 import { findPackages } from './packages.js';
 import { baseContractsDir } from './paths.js';
-import { PACKAGE_FILE, packageOf, readPackage, urlIn } from './read-package.js';
+import { PACKAGE_FILE, framework, readPackage, urlIn } from './read-package.js';
 
 /**
  * Walk a directory tree for contract files, reporting each file's type.
@@ -72,22 +72,23 @@ export function discover(path, type) {
   if (basename(path) === PACKAGE_FILE) {
     const pkg = readPackage(realpathSync(dirname(path)));
     const used = findPackages(pkg.dir).filter((other) => other.dir !== core.dir);
-    const own = sourceFiles(pkg).map((file) => ({ ...file, url: pkg.url ? pkg.url + file.relativePath : null }));
-    return describe([...own, ...packageFiles(pkg, pkg.dir === core.dir ? used : [core, ...used])], type);
+    const own = sourceFiles(pkg).map((file) => ({ ...file, url: addressOf(pkg.url ? pkg.url + file.relativePath : null, file.content), package: pkg.name ?? null }));
+    return describe([packageFile(pkg, PACKAGE_FILE), ...own, ...packageFiles(pkg, pkg.dir === core.dir ? used : [core, ...used])], type);
   }
 
   const dir = path;
   const manifestPath = join(dir, MANIFEST_PATH);
   if (existsSync(manifestPath)) {
     const manifest = readYaml(manifestPath);
-    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file.relativePath) })), type);
+    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file), package: packageFrom(manifest, file) })), type);
   }
 
   // The framework's own folder, whose files keep their URLs. Matched by real
   // path, as the package's folder is.
   const realDir = realpathSync(dir);
   if (core.sources.some((source) => realDir === source || realDir.startsWith(`${source}/`))) {
-    return describe(walk(dir).map((file) => ({ ...file, url: urlIn(core, join(realDir, file.relativePath)) })), type);
+    const own = walk(dir).map((file) => ({ ...file, url: addressOf(urlIn(core, join(realDir, file.relativePath)), file.content), package: core.name ?? null }));
+    return describe([packageFile(core, PACKAGE_FILE), ...own], type);
   }
   if (existsSync(join(dir, packageFolder(core.name))) || existsSync(join(dir, 'base/components/responses.yaml'))) {
     throw new Error(
@@ -96,20 +97,13 @@ export function discover(path, type) {
     );
   }
 
-  const own = walk(dir).map((file) => ({ ...file, url: null }));
+  const own = walk(dir).map((file) => ({ ...file, url: null, package: null }));
   return describe([...own, ...packageFiles(null, [core])], type);
-}
-
-/** blueprint-core's own package: the framework's contracts, read once. */
-let frameworkPackage;
-export function framework() {
-  frameworkPackage ??= packageOf(realpathSync(baseContractsDir));
-  return frameworkPackage;
 }
 
 /** The shape discover returns, filtered by type when one is given. */
 function describe(files, type) {
-  const complete = files.map(({ content, ...file }) => ({
+  const complete = extendedTypes(files).map(({ content, ...file }) => ({
     ...file,
     domain: extractDomain(content),
   }));
@@ -171,11 +165,29 @@ export function packageFiles(set, packages) {
     }
   }
 
-  return packages.flatMap((pkg) => sourceFiles(pkg).map((file) => ({
-    ...file,
-    relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`,
-    url: pkg.url + file.relativePath,
-  })));
+  return packages.flatMap((pkg) => [
+    packageFile(pkg, `${packageFolder(pkg.name)}/${PACKAGE_FILE}`),
+    ...sourceFiles(pkg).map((file) => ({
+      ...file,
+      relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`,
+      url: addressOf(pkg.url + file.relativePath, file.content),
+      package: pkg.name ?? null,
+    })),
+  ]);
+}
+
+/**
+ * A package's `blueprint.yaml`, as a document of type `package`: it gives the
+ * build each package's URL prefix, from the one place the package states it
+ * (manifest.js, manifestOf). It describes the package, so it has no URL of
+ * its own.
+ *
+ * @param {{ dir: string }} pkg - From readPackage
+ * @param {string} relativePath - Where it sits in the set
+ */
+function packageFile(pkg, relativePath) {
+  const path = join(pkg.dir, PACKAGE_FILE);
+  return { path, relativePath, url: null, package: pkg.name ?? null, type: 'package', content: readYaml(path) };
 }
 
 /**
@@ -205,6 +217,51 @@ function sourceFiles(pkg) {
     }
   }
   return files;
+}
+
+/**
+ * A custom contract whose schema extends the framework's registry or config
+ * schema takes that type: a package's schema for a kind of registry, with
+ * `allOf: [{ $ref: .../core/schemas/registry-schema.yaml }]`, makes its
+ * contracts registries, which the framework serves and checks as it does any.
+ * The schema is found by its URL among the files (contract-types.js,
+ * extendedType). One extending another of the framework's schemas is refused
+ * by validation (extends-unsupported), and its contracts stay custom.
+ *
+ * @param {{ type: string, url: string|null, content: * }[]} files
+ */
+function extendedTypes(files) {
+  const frameworkUrl = framework().url;
+  // By URL, and by the $id a schema declares, as validation finds a schema: a
+  // set given as a folder gives its own files no URL.
+  const byUrl = new Map([
+    ...files.filter((file) => typeof file.content?.$id === 'string').map((file) => [file.content.$id, file]),
+    ...files.filter((file) => file.url).map((file) => [file.url, file]),
+  ]);
+  const byPath = new Map(files.map((file) => [file.relativePath, file]));
+  // A ref the build wrote as a path to a file, relative to the schema's own.
+  const urlOf = (ref, fromUrl) => {
+    if (/^https?:\/\//.test(ref)) return ref;
+    const from = byUrl.get(fromUrl)?.relativePath;
+    const at = from && byPath.get(joinPath(from, ref));
+    return at?.url ?? new URL(ref, fromUrl).href;
+  };
+  return files.map((file) => {
+    const named = file.content?.$schema;
+    if (file.type !== 'custom' || typeof named !== 'string') return file;
+    const type = extendedType(named, (url) => byUrl.get(url)?.content, frameworkUrl, urlOf);
+    return EXTENDABLE.has(type) ? { ...file, type } : file;
+  });
+}
+
+/** A relative path from a file's own, as a path within the set: `a/b/c.yaml` and `../d.yaml` give `a/d.yaml`. */
+function joinPath(from, ref) {
+  const parts = from.split('/').slice(0, -1);
+  for (const part of ref.split('/')) {
+    if (part === '..') parts.pop();
+    else if (part !== '.' && part !== '') parts.push(part);
+  }
+  return parts.join('/');
 }
 
 /**
@@ -242,7 +299,7 @@ function walk(dir) {
       found.push({
         path: absPath,
         relativePath: relative(dir, absPath).replace(/\\/g, '/'),
-        type: detectType(entry.name, content),
+        type: detectType(entry.name, content, framework().url),
         content,
       });
     }

@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { WITH_JSON, jsonOf } from '../../scripts/write-schema-json.js';
 
 for (const name of WITH_JSON) {
-  test(`schemas/${name}.json matches its YAML`, () => {
-    const written = readFileSync(new URL(`../../schemas/${name}.json`, import.meta.url), 'utf8');
-    assert.equal(written, jsonOf(name), `schemas/${name}.json is out of date: run node scripts/write-schema-json.js in blueprint-core`);
+  test(`base-contracts/schemas/${name}.json matches its YAML`, () => {
+    const written = readFileSync(new URL(`../../base-contracts/schemas/${name}.json`, import.meta.url), 'utf8');
+    assert.equal(written, jsonOf(name), `base-contracts/schemas/${name}.json is out of date: run node scripts/write-schema-json.js in blueprint-core`);
   });
 }

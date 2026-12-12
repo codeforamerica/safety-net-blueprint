@@ -4,7 +4,6 @@ info:
   version: 0.5.0
   x-domain: workflow
   x-status: beta
-  x-visibility: internal
   description: |
     REST API for managing workflow entities such as tasks and queues.
 
@@ -37,10 +36,10 @@ paths:
         default: name
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: A paginated collection of queues.
@@ -49,9 +48,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/QueueList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     post:
       summary: Create a queue
@@ -79,13 +78,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Queue"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   "/queues/{queueId}":
     parameters:
@@ -108,9 +107,9 @@ paths:
                 QueueExample1:
                   $ref: "#/components/examples/QueueExample1"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     patch:
       summary: Update a queue
@@ -132,13 +131,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Queue"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     delete:
       summary: Delete a queue
@@ -150,11 +149,11 @@ paths:
         "204":
           description: Queue deleted successfully.
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   "/tasks":
     get:
@@ -168,10 +167,10 @@ paths:
         default: priority,-createdAt
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: A paginated collection of tasks.
@@ -180,9 +179,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/TaskList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     post:
       summary: Create a task
@@ -213,13 +212,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Task"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   "/tasks/{taskId}":
     parameters:
@@ -242,9 +241,9 @@ paths:
                 TaskExample1:
                   $ref: "#/components/examples/TaskExample1"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     patch:
       summary: Update a task
@@ -266,13 +265,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Task"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
     delete:
       summary: Delete a task
@@ -284,11 +283,11 @@ paths:
         "204":
           description: Task deleted successfully.
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Conflict"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   parameters:
@@ -332,7 +331,7 @@ components:
               description: Unique identifier for the queue.
               readOnly: true
             source:
-              $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/ConfigSource"
+              $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
             createdAt:
               type: string
               format: date-time
@@ -347,7 +346,7 @@ components:
     QueueCreate:
       allOf:
         - $ref: "../workflow/workflow-schema.yaml#/$defs/Queue"
-        - $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to create a new queue. Name is required.
@@ -423,14 +422,14 @@ components:
                 which SLA types to track.
               items:
                 allOf:
-                  - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfo"
+                  - $ref: "https://blueprint.codeforamerica.org/core/components/sla.yaml#/SlaInfo"
                   # One of workflow's own SLA types.
                   - properties:
                       slaTypeCode:
                         x-enum-source: slaTypes[].id
               readOnly: true
             slaDeadline:
-              $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaDeadline"
+              $ref: "https://blueprint.codeforamerica.org/core/components/sla.yaml#/SlaDeadline"
             createdAt:
               type: string
               format: date-time
@@ -445,7 +444,7 @@ components:
     TaskCreate:
       allOf:
         - $ref: "../workflow/workflow-schema.yaml#/$defs/Task"
-        - $ref: "https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/NewId"
+        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to create a new task. name is required; status is set by the state machine and
@@ -463,7 +462,7 @@ components:
                 both apply. Engine populates status, clockStartedAt, and deadline.
               items:
                 allOf:
-                  - $ref: "https://blueprint.codeforamerica.org/base/components/sla.yaml#/SlaInfoCreate"
+                  - $ref: "https://blueprint.codeforamerica.org/core/components/sla.yaml#/SlaInfoCreate"
                   # One of workflow's own SLA types.
                   - properties:
                       slaTypeCode:
@@ -473,7 +472,7 @@ components:
       description: Paginated list of tasks.
       unevaluatedProperties: false
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/pagination.yaml#/Pagination"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
         - type: object
           required:
             - items

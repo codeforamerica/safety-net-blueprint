@@ -27,7 +27,7 @@ import { governedResource, declaredResource } from './attachment.js';
 import { rulesetEndpointPath } from './rules.js';
 import { expandEmits } from './event-names.js';
 import { extractDomain } from './contract-types.js';
-import { FRAMEWORK_URL } from './manifest.js';
+import { docIn, FRAMEWORK } from './manifest.js';
 
 /** Envelope keys a config document carries that are not catalogs. */
 export const CONFIG_METADATA_KEYS = new Set(['$schema', 'version', 'domain', 'capability']);
@@ -254,9 +254,9 @@ function attachInherited(stateMachine, machineDocs) {
 /**
  * The framework's own guards and procedures, which every state machine has
  * without naming them, as every Smithy model includes its prelude: timers are a
- * framework feature every set has.
+ * framework feature every set has. Its path within the framework's package.
  */
-export const FRAMEWORK_PROCEDURES = `${FRAMEWORK_URL}domains/platform/platform-state-machine.yaml`;
+export const FRAMEWORK_PROCEDURES = 'domains/platform/platform-state-machine.yaml';
 
 /**
  * The framework's library of procedures, when the set has it.
@@ -265,7 +265,7 @@ export const FRAMEWORK_PROCEDURES = `${FRAMEWORK_URL}domains/platform/platform-s
  * @returns {import('../types.js').Doc|null}
  */
 export function frameworkLibraryOf(machineDocs) {
-  return machineDocs.find((doc) => doc.url === FRAMEWORK_PROCEDURES) ?? null;
+  return docIn(machineDocs, FRAMEWORK, FRAMEWORK_PROCEDURES) ?? null;
 }
 
 /**

@@ -1,6 +1,6 @@
 /**
  * Checking routing: where each domain and operation is answered
- * in one deployment (schemas/routing-schema.yaml). A domain's documents are
+ * in one deployment (base-contracts/schemas/routing-schema.yaml). A domain's documents are
  * its API, but for those declaring one of their own within it (info.x-api),
  * which routing names with the domain; any other part of a domain is routed
  * by its operations. Routing is configuration,
@@ -14,7 +14,7 @@
  */
 
 import Ajv from 'ajv/dist/2020.js';
-import schema from '../schemas/routing-schema.json' with { type: 'json' };
+import schema from '../base-contracts/schemas/routing-schema.json' with { type: 'json' };
 import { readOperations, ambiguity } from './operations.js';
 
 /** The domain an entry names to route every domain, as a proxy's catch-all is written. */

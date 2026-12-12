@@ -34,6 +34,10 @@ export type ContractType =
   | 'mock-data'
   | 'config'
   | 'overlay'
+  /** A package's `blueprint.yaml`: its sources and URL prefix. It has no URL of its own. */
+  | 'package'
+  /** A contract following a schema a package declares, which its `$schema` names by URL. */
+  | 'custom'
   | 'unknown';
 
 /** A contract file found on disk, with its position in the set. */
@@ -47,13 +51,21 @@ export interface DiscoveredFile {
    */
   relativePath: string;
   /**
-   * What other contracts call the file in a `$ref`: the URL prefix in the
-   * `blueprint.yaml` of the package the discovered folder is in, followed by
-   * the file's path within that package's source folder. A folder's package
+   * What other contracts call the file in a `$ref`: the `$id` it declares,
+   * or else the URL prefix in the `blueprint.yaml` of the package the
+   * discovered folder is in, followed by the file's path within that
+   * package's source folder. A folder's package
    * is the nearest folder at or above it with a package.json. Null when that
    * package has no `blueprint.yaml`, or the file is in none of its sources.
    */
   url: string | null;
+  /**
+   * The npm name of the package the file comes from, such as
+   * `@codeforamerica/blueprint-core`: the package's identity, as an import
+   * names it. Null for a file in a folder that belongs to no package, or, in a
+   * build, for the set's own files when its `blueprint.yaml` gives no URL.
+   */
+  package: string | null;
   type: ContractType;
   /**
    * Which domain the file belongs to: `info.x-domain`, then a top-level
@@ -97,14 +109,16 @@ export interface Doc {
   /** Null when loaded outside a set; `generate` rejects such a document. */
   relativePath: string | null;
   /**
-   * The URL other contracts use in a `$ref` to point at this document: its
-   * package's `url` prefix followed by its path within the package's source
-   * folder, such as
-   * `https://blueprint.codeforamerica.org/base/components/responses.yaml`.
+   * The URL other contracts use in a `$ref` to point at this document: the
+   * `$id` it declares, or else its package's `url` prefix followed by its
+   * path within the package's source folder, such as
+   * `https://blueprint.codeforamerica.org/core/components/responses.yaml`.
    * An identifier, not an address; nothing is fetched from it. Null when the
    * document doesn't come from a contract package. From `DiscoveredFile`.
    */
   url: string | null;
+  /** The npm name of the package it comes from. From `DiscoveredFile`. */
+  package: string | null;
   type: ContractType;
   /** Same derivation as `DiscoveredFile`; falls back to what the content states. */
   domain: string | null;
@@ -254,7 +268,7 @@ export interface ContractsArtifact {
   artifactVersion: number;
   /** As a build's, so `extract(artifact, 'docs')` gives each document its URL. */
   manifest: BuildManifest;
-  docs: Array<Omit<Doc, 'path' | 'url' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
+  docs: Array<Omit<Doc, 'path' | 'url' | 'package' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
 }
 
 /** One example record, as `extract(docs, 'examples')` groups them. */
@@ -346,7 +360,7 @@ export interface BuildResult {
 
 /**
  * A build's manifest: where the system's events are from, and one entry for
- * each folder that holds files with a URL.
+ * each package whose `blueprint.yaml` gives a URL prefix.
  */
 export interface BuildManifest {
   /** Where the system's events are from. Absent when the set's blueprint.yaml says nothing about them. */
@@ -355,9 +369,9 @@ export interface BuildManifest {
     source?: string;
   };
   packages: Array<{
-    /** The package's npm name. Absent for the set's own files, at folder `.`. */
+    /** The package's npm name. Absent for the set's own files, at folder `.`, when the set has none. */
     name?: string;
-    /** The URL prefix of the folder's files, such as `https://example.org/documents/`. */
+    /** The package's URL prefix, from its `blueprint.yaml`, such as `https://example.org/documents/`. */
     url: string;
     /** The folder, from the build's root, such as `packages/@x/documents`. */
     folder: string;
@@ -463,12 +477,6 @@ export type ResolveResult = BuildResult;
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
 
-/** Directory of the bundled blueprint validation schemas. */
-export const schemasDir: string;
-
-/** Directory of the bundled base contracts. */
-export const baseContractsDir: string;
-
 // ---------------------------------------------------------------------------
 // Reads over an already-loaded document set.
 // ---------------------------------------------------------------------------
@@ -539,7 +547,7 @@ export interface RulesEntry {
 
 /**
  * One route: a domain or operations, and who answers it
- * (schemas/routing-schema.yaml). A domain's own API is named by the domain;
+ * (base-contracts/schemas/routing-schema.yaml). A domain's own API is named by the domain;
  * one declared within it, by `domain` and `api`.
  */
 export interface Route {

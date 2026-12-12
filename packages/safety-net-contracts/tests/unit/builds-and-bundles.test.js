@@ -68,7 +68,7 @@ test('a state uses the contracts as a package, with only its own blueprint.yaml 
     assert.strictEqual(run.status, 0, run.stderr || run.stdout);
 
     // The package's own overlay added its roles to the framework's RoleType.
-    const enums = readFileSync(join(out, 'packages/@codeforamerica/blueprint-core/schemas/enums.yaml'), 'utf8');
+    const enums = readFileSync(join(out, 'packages/@codeforamerica/blueprint-core/defs/enums.yaml'), 'utf8');
     assert.match(enums, /- supervisor/);
   } finally {
     rmSync(state, { recursive: true, force: true });

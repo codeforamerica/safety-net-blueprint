@@ -328,7 +328,7 @@ export function compileRuleset(domain, rulesetName, ruleset, resolve = () => nul
   const formatVersion = factPaths.some((p) => p.includes('[]')) || (ruleset.facts || []).some((f) => f.as) ? '1.1' : '1.0';
 
   return {
-    $schema: 'https://blueprint.codeforamerica.org/schemas/graph-schema.yaml',
+    $schema: 'https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml',
     formatVersion,
     domain,
     ruleset: rulesetName,
@@ -412,8 +412,8 @@ export function generateRulesApi(domain, rulesDoc) {
             },
           },
         },
-        '400': { $ref: 'https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest' },
-        '500': { $ref: 'https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError' },
+        '400': { $ref: 'https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest' },
+        '500': { $ref: 'https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError' },
       },
     }, new Map(), { type: 'ruleset', domain, id: rulesetName });
 
@@ -430,7 +430,7 @@ export function generateRulesApi(domain, rulesDoc) {
     for (const [outputName, outputSchema] of Object.entries(ruleset.outputs || {})) {
       responseProperties[outputName] = {
         allOf: [
-          { $ref: 'https://blueprint.codeforamerica.org/base/schemas/rules-evaluation.yaml#/EvaluationFact' },
+          { $ref: 'https://blueprint.codeforamerica.org/core/defs/rules-evaluation.yaml#/$defs/EvaluationFact' },
           { properties: { value: { anyOf: [outputSchema, { type: 'null' }] } } },
         ],
       };
@@ -438,7 +438,7 @@ export function generateRulesApi(domain, rulesDoc) {
 
     schemas[responseSchemaName] = {
       allOf: [
-        { $ref: 'https://blueprint.codeforamerica.org/base/schemas/rules-evaluation.yaml#/EvaluationResult' },
+        { $ref: 'https://blueprint.codeforamerica.org/core/defs/rules-evaluation.yaml#/$defs/EvaluationResult' },
         { type: 'object', required: Object.keys(responseProperties), properties: responseProperties },
       ],
       description: `Evaluation result for ${rulesetName}.`,

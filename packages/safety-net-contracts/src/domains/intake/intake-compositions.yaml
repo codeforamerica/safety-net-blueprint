@@ -3,8 +3,7 @@
 # Cross-artifact semantic checks (bind field resolution, resource existence)
 # are performed by the build pipeline.
 
-$schema: compositions-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml
 domain: intake
 
 compositions:

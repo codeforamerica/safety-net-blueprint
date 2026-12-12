@@ -49,12 +49,20 @@ export const CONTRACT_TYPES = {
   // A domain's own resource schemas, or a building block several share.
   schema:           { suffix: '-schema.yaml', domain: 'optional' },
   'mock-data':      { suffix: '-mock-data.yaml', domain: 'required' },
-  config:           { suffix: '-config.yaml', domain: 'required' },
+  config:           { schema: 'config-schema.yaml', suffix: '-config.yaml', domain: 'required' },
   // Carries `actions:` to apply. One that still carries a `config:` block of
   // settings is an overlay too, so the build can say those settings now go
   // in the set's blueprint.yaml (build/settings.js).
   overlay:          { suffix: '-overlay.yaml', domain: 'none' },
   components:       { domain: 'none' },
+  // A package's blueprint.yaml: its sources and the URL prefix its files are
+  // known by. It describes the package, and is no contract of it.
+  package:          { schema: 'blueprint-schema.yaml', domain: 'none' },
+  // A contract following a schema a package declares, not one of the
+  // framework's: the assistant's profile, say. Its $schema names that schema
+  // by URL, which says what kind of contract it is. It belongs to a domain an
+  // OpenAPI or rules document defines, as a state machine does.
+  custom:           { domain: 'required' },
 };
 
 /**
@@ -219,14 +227,61 @@ const BY_SUFFIX = Object.entries(CONTRACT_TYPES)
   .sort(([a], [b]) => b.length - a.length);
 
 /**
- * The type a blueprint `$schema` basename identifies.
+ * The framework's type a `$schema` names.
  *
  * @param {string} schemaRef - Value of a document's $schema
+ * @param {string|null} [frameworkUrl] - The framework's URL prefix, from its
+ *   blueprint.yaml; without it, a schema is the framework's by file name alone
  * @returns {string|null}
  */
-export function typeFromSchema(schemaRef) {
+export function typeFromSchema(schemaRef, frameworkUrl = null) {
   if (typeof schemaRef !== 'string') return null;
-  return BY_SCHEMA.get(schemaRef.split('/').pop()) ?? null;
+  const name = schemaRef.split('/').pop();
+  const type = BY_SCHEMA.get(name) ?? null;
+  // A bare file name is how contracts named the framework's schemas before
+  // they had URLs, typed so validation can say which URL it means. A URL is
+  // the framework's only at the framework's own prefix: a package's schema of
+  // the same file name is the package's.
+  if (!type || !schemaRef.includes('/') || !frameworkUrl) return type;
+  return schemaRef === `${frameworkUrl}schemas/${name}` ? type : null;
+}
+
+/**
+ * The framework types a package's schema may extend: kinds of registry and
+ * domain config, whose entries the framework leaves for a package to shape.
+ * Others the framework reads field by field, so a package writes a schema of
+ * its own instead (extends-unsupported).
+ */
+export const EXTENDABLE = new Set(['registry', 'config']);
+
+/**
+ * The framework type a schema is, or extends: through its `allOf` entries and
+ * a top-level `$ref`, followed through schemas that extend others. JSON Schema
+ * has no notion of a document's type; this reads one from what the schema
+ * already says.
+ *
+ * @param {string} schemaUrl
+ * @param {(url: string) => *} contentAt - A schema's content by its URL, or undefined
+ * @param {string|null} frameworkUrl - The framework's URL prefix, from its blueprint.yaml
+ * @param {(ref: string, fromUrl: string) => string} [urlOf] - The URL a $ref in
+ *   the schema at fromUrl names; a build writes refs as paths to files, which
+ *   only the caller can find
+ * @returns {string|null}
+ */
+export function extendedType(schemaUrl, contentAt, frameworkUrl, urlOf = (ref, fromUrl) => new URL(ref, fromUrl).href, seen = new Set()) {
+  const own = typeFromSchema(schemaUrl, frameworkUrl);
+  if (own) return own;
+  const schema = contentAt(schemaUrl);
+  if (!schema || typeof schema !== 'object' || seen.has(schemaUrl)) return null;
+  seen.add(schemaUrl);
+  const extended = [schema.$ref, ...(Array.isArray(schema.allOf) ? schema.allOf.map((part) => part?.$ref) : [])]
+    .filter((ref) => typeof ref === 'string' && !ref.startsWith('#'))
+    .map((ref) => urlOf(ref.split('#')[0], schemaUrl));
+  for (const url of extended) {
+    const type = extendedType(url, contentAt, frameworkUrl, urlOf, seen);
+    if (type) return type;
+  }
+  return null;
 }
 
 /**
@@ -237,6 +292,7 @@ export function typeFromSchema(schemaRef) {
  */
 export function typeFromFilename(filename) {
   if (typeof filename !== 'string') return null;
+  if (filename.split('/').pop() === 'blueprint.yaml') return 'package';
   return BY_SUFFIX.find(([suffix]) => filename.endsWith(suffix))?.[1] ?? null;
 }
 
@@ -244,15 +300,19 @@ export function typeFromFilename(filename) {
  * Detect the contract file type from parsed document content and/or filename.
  *
  * Detection order:
- *   1. doc.$schema URI — canonical for all blueprint contract types
+ *   1. doc.$schema URI — canonical for all blueprint contract types; any other
+ *      schema named by URL is a package's own type, custom
  *   2. doc.openapi / doc.asyncapi version fields — OpenAPI/AsyncAPI have no $schema
  *   3. Filename suffix — fallback for files without a type marker in content
  *
  * @param {string} filename
  * @param {object} [doc] - parsed YAML content (optional)
+ * @param {string|null} [frameworkUrl] - The framework's URL prefix, from its
+ *   blueprint.yaml, so a package's schema named like one of the framework's
+ *   isn't taken for it
  * @returns {string}
  */
-export function detectType(filename, doc) {
+export function detectType(filename, doc, frameworkUrl = null) {
   if (doc && typeof doc === 'object') {
     const schema = doc.$schema;
     // A JSON Schema document names a json-schema.org meta-schema. Checked
@@ -260,8 +320,13 @@ export function detectType(filename, doc) {
     // rather than falling through to the filename.
     if (typeof schema === 'string' && schema.includes('json-schema.org')) return 'schema';
 
-    const bySchema = typeFromSchema(schema);
+    const bySchema = typeFromSchema(schema, frameworkUrl);
     if (bySchema) return bySchema;
+
+    // A $schema naming any other schema by URL is a package's own type.
+    // discover, with every file in hand, gives one whose schema extends one of
+    // the framework's that type instead (extendedTypes).
+    if (typeof schema === 'string' && /^https?:\/\//.test(schema)) return 'custom';
 
     // Version fields are how these three declare themselves; an overlay names
     // the Overlay Specification version the same way OpenAPI and AsyncAPI do,

@@ -1,5 +1,4 @@
-$schema: data-exchange-config-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/safety-net/domains/data-exchange/data-exchange-config-schema.yaml
 domain: data-exchange
 
 # ExternalService catalog — all entries are config-managed and cannot be deleted via API.

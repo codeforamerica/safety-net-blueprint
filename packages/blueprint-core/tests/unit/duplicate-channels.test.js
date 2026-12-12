@@ -68,7 +68,7 @@ describe('duplicate channels', () => {
       relativePath: 'domains/intake/intake-state-machine.yaml',
       type: 'state-machine',
       content: {
-        $schema: 'state-machine-schema.yaml', version: '1.0', domain: 'intake',
+        $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'intake',
         machines: [{
           // The events a machine sends are generated from what it declares it emits.
           object: 'Application', initialState: 'draft', states: [{ id: 'draft' }, { id: 'submitted' }], emits: [{ id: 'submitted' }],

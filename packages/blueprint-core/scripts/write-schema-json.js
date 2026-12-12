@@ -14,7 +14,7 @@ import yaml from 'js-yaml';
 /** The schemas with a JSON copy, by file name without extension. */
 export const WITH_JSON = ['routing-schema'];
 
-const schemas = resolve(dirname(fileURLToPath(import.meta.url)), '../schemas');
+const schemas = resolve(dirname(fileURLToPath(import.meta.url)), '../base-contracts/schemas');
 
 /** A schema's JSON copy, as written. */
 export const jsonOf = (name) => `${JSON.stringify(yaml.load(readFileSync(resolve(schemas, `${name}.yaml`), 'utf8')), null, 2)}\n`;
@@ -22,6 +22,6 @@ export const jsonOf = (name) => `${JSON.stringify(yaml.load(readFileSync(resolve
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const name of WITH_JSON) {
     writeFileSync(resolve(schemas, `${name}.json`), jsonOf(name));
-    console.log(`Wrote schemas/${name}.json`);
+    console.log(`Wrote base-contracts/schemas/${name}.json`);
   }
 }

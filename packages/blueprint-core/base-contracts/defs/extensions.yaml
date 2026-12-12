@@ -1,0 +1,115 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://blueprint.codeforamerica.org/core/defs/extensions.yaml"
+title: Extensions
+description: >
+  What each of the framework's x- extensions may hold, one definition per
+  extension, named for it. Validation checks every x- field a contract has
+  against the definition of that name; an x- field with none, a package's
+  own, isn't checked. Where each goes in a document, and what it does, is in
+  docs/architecture/x-extensions.md.
+
+$defs:
+  x-api:
+    description: An API of its own within the document's domain, in lower case with dashes.
+    type: string
+    pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+
+  x-data-classification:
+    description: The kinds of regulated data a field holds.
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items:
+      enum: [pii, fti, phi]
+
+  x-derived:
+    description: A CEL expression, reading the record as object, that gives a read-only field its value.
+    type: string
+    minLength: 1
+
+  x-domain:
+    description: The domain an API, an operation, or an overlay belongs to.
+    type: string
+    minLength: 1
+
+  x-enum-source:
+    description: Where a field's enum values come from.
+    oneOf:
+      - description: A collection expression, such as states[].id or slaTypes[].id; or domains, the set's domains.
+        type: string
+        minLength: 1
+      - description: A collection expression scoped to one machine.
+        type: object
+        required: [source]
+        additionalProperties: false
+        properties:
+          source: { type: string, minLength: 1 }
+          machine: { type: string, minLength: 1 }
+      - description: The entry ids of a registry of the field's domain.
+        type: object
+        required: [registry]
+        additionalProperties: false
+        properties:
+          registry: { type: string, minLength: 1 }
+
+  x-relationship:
+    description: >
+      What a field or an operation is related to: the resource a foreign key
+      names (type fk, the default), the contract an operation was generated
+      from, or, for an API or operation, that something outside the contracts
+      answers it (type external).
+    type: object
+    properties:
+      type:
+        enum: [fk, state-machine-action, ruleset, composition, external]
+    allOf:
+      - if:
+          properties: { type: { const: external } }
+          required: [type]
+        then:
+          description: Answered outside the contracts; its API's info.x-domain says its domain.
+          additionalProperties: false
+          properties:
+            type: true
+      - if:
+          properties: { type: { enum: [state-machine-action, ruleset, composition] } }
+          required: [type]
+        then:
+          required: [domain, id]
+          properties:
+            domain: { type: string, minLength: 1 }
+            id: { type: string, minLength: 1 }
+            resource: { type: string, minLength: 1 }
+
+  x-sortable:
+    description: The fields a list operation's ?sort= may name, its default, and its tie-breaker.
+    type: object
+    required: [fields]
+    additionalProperties: false
+    properties:
+      fields:
+        type: array
+        minItems: 1
+        items: { $ref: "#/$defs/SortField" }
+      default:
+        type: string
+        pattern: "^-?[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*(,-?[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)*$"
+      tieBreaker:
+        oneOf:
+          - $ref: "#/$defs/SortField"
+          - type: "null"
+      maxFields:
+        type: integer
+        minimum: 1
+
+  x-status:
+    description: An API's or operation's implementation status.
+    enum: [planned, alpha, beta, stable, deprecated]
+
+  SortField:
+    description: >
+      A field name, with dots for nested fields. A security boundary as well as
+      a shape: adapters write sort fields into SQL identifiers and other
+      expressions that don't take parameters.
+    type: string
+    pattern: "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"

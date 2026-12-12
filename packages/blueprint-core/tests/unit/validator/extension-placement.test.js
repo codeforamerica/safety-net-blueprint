@@ -111,7 +111,7 @@ describe('validateExtensionPlacement', () => {
   });
 
   test('reports every misplacement, not just the first', () => {
-    assert.equal(check(spec({ 'x-status': 'deprecated', 'x-visibility': 'internal' })).length, 2);
+    assert.equal(check(spec({ 'x-status': 'deprecated', 'x-domain': 'intake' })).length, 2);
   });
 
   test('survives a spec with no info, paths or components', () => {

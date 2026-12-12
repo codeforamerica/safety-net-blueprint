@@ -7,7 +7,6 @@ info:
   version: 0.5.0
   x-domain: data-exchange
   x-status: beta
-  x-visibility: external
   description: |
     Contracted interface for data exchange adapters — state-implemented components
     that call external agencies and data sources on behalf of the blueprint.

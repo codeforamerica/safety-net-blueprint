@@ -23,7 +23,7 @@ import { buildApiModel } from './openapi/model.js';
 import { extractDomain } from './contract-types.js';
 import { schemaIndexOf } from './indexes.js';
 
-const JSON_PATCH_SCHEMA = 'https://blueprint.codeforamerica.org/base/schemas/operations.yaml#/$defs/JsonPatch';
+const JSON_PATCH_SCHEMA = 'https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/JsonPatch';
 
 const LIST_QUERY_PARAMS = [
   { $ref: './components/parameters.yaml#/SearchQueryParam' },

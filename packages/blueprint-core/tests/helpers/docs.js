@@ -18,13 +18,14 @@ import { detectType } from '../../src/contract-types.js';
  * @param {object} [options.model] - Overrides the derived model
  * @returns {import('../../types.js').Doc}
  */
-export function doc(content, { relativePath = 'domains/test/test.yaml', url = null, type, model } = {}) {
+export function doc(content, { relativePath = 'domains/test/test.yaml', url = null, package: packageName = null, type, model } = {}) {
   const resolvedType = type ?? detectType(relativePath.split('/').pop(), content);
 
   return {
     path: `/contracts/${relativePath}`,
     relativePath,
     url,
+    package: packageName,
     type: resolvedType,
     content,
     refs() { return new Map(); },

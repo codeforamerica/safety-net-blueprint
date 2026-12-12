@@ -135,7 +135,7 @@ describe('unresolved-external-ref', () => {
 
   test("a URL resolves to the file its package gives that URL, here the framework's", () => {
     const docs = withFramework({
-      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event'),
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Event'),
     });
     assert.deepEqual(intakeRefErrors(docs), []);
   });
@@ -157,12 +157,68 @@ describe('unresolved-external-ref', () => {
     ]);
   });
 
-  test('a URL to a file with nothing at the part after # is an error', () => {
+  describe("a package file's $id is its URL, wherever the file sits", () => {
+    /** A set whose blueprint.yaml gives its files a URL, with intake's events referring to `ref`. */
+    const packageSet = (ref) => {
+      const dir = mkdtempSync(join(tmpdir(), 'core-unresolved-'));
+      const files = {
+        'package.json': { name: 'set', version: '1.0.0' },
+        'blueprint.yaml': { sources: ['contracts'], url: 'https://example.org/set/' },
+        'contracts/schemas/thing-schema.yaml': {
+          $schema: 'https://json-schema.org/draft/2020-12/schema',
+          $id: 'https://example.org/set/types/v1/thing-schema.yaml',
+          $defs: { Thing: { type: 'object' } },
+        },
+        'contracts/domains/intake/intake-asyncapi.yaml': messageRef(ref),
+      };
+      for (const [relativePath, content] of Object.entries(files)) {
+        mkdirSync(join(dir, relativePath, '..'), { recursive: true });
+        writeFileSync(join(dir, relativePath), relativePath.endsWith('.json') ? JSON.stringify(content) : yaml.dump(content));
+      }
+      return discover(join(dir, 'blueprint.yaml')).map(load);
+    };
+
+    test('a $ref to the $id resolves', () => {
+      assert.deepEqual(intakeRefErrors(packageSet('https://example.org/set/types/v1/thing-schema.yaml#/$defs/Thing')), []);
+    });
+
+    test('a $ref to where the file sits is an error, since a file has one URL', () => {
+      assert.deepEqual(intakeRefErrors(packageSet('https://example.org/set/schemas/thing-schema.yaml#/$defs/Thing')), [
+        '$ref "https://example.org/set/schemas/thing-schema.yaml#/$defs/Thing" names no file in the contract set or the packages it uses.',
+      ]);
+    });
+  });
+
+  test("a ruleset's input naming a schema no file has is an error, as any $ref is", () => {
     const docs = withFramework({
-      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Missing'),
+      'domains/intake/intake-rules.yaml': {
+        $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+        domain: 'intake',
+        rulesets: { screening: { inputs: { person: { $ref: 'https://example.org/schemas/person.yaml' } }, outputs: {}, facts: [] } },
+      },
+    });
+    const messages = validate(docs).results
+      .filter((r) => r.path.endsWith('intake-rules.yaml'))
+      .flatMap((r) => r.errors.filter((e) => e.rule === 'unresolved-external-ref').map((e) => e.message));
+    assert.deepEqual(messages, ['$ref "https://example.org/schemas/person.yaml" names no file in the contract set or the packages it uses.']);
+  });
+
+  test("a URL under the framework's old prefix is an error naming the new one", () => {
+    const docs = withFramework({
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event'),
     });
     assert.deepEqual(intakeRefErrors(docs), [
-      '$ref "https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Missing" names https://blueprint.codeforamerica.org/base/schemas/events.yaml, which has nothing at #/$defs/Missing.',
+      '$ref "https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event" uses the framework\'s old URL. ' +
+        'Its files are now under https://blueprint.codeforamerica.org/core/: use "https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Event".',
+    ]);
+  });
+
+  test('a URL to a file with nothing at the part after # is an error', () => {
+    const docs = withFramework({
+      'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Missing'),
+    });
+    assert.deepEqual(intakeRefErrors(docs), [
+      '$ref "https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Missing" names https://blueprint.codeforamerica.org/core/defs/events.yaml, which has nothing at #/$defs/Missing.',
     ]);
   });
 

@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
 # Document management, as a contract package the harness's contract set uses:
 # the proof that a set builds from packages. Its files are known by this URL

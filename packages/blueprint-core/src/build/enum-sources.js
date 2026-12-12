@@ -36,6 +36,9 @@
 import { definedDomains, extractDomain } from '../contract-types.js';
 
 const ANNOTATION = 'x-enum-source';
+
+/** Keys whose values are maps of names, not of schema keywords. */
+const NAMING = new Set(['properties', 'patternProperties', '$defs', 'definitions']);
 const SOURCE_SYNTAX = /^(\w+)\[\]\.(\w+)$/;
 /** The contract types that hold schemas, where the annotation is written. */
 const HOLDS_SCHEMAS = new Set(['openapi', 'asyncapi', 'schema', 'components']);
@@ -167,22 +170,26 @@ function ids(entries) {
  * @param {*} node
  * @param {string} path - Location within the document, for warnings
  * @param {{ inDomain: Function, inSet: Function, onInjected: Function, onWarning: Function }} handlers
+ * @param {boolean} [naming] - Whether the node's keys are names
  * @returns {*}
  */
-function transform(node, path, handlers) {
+function transform(node, path, handlers, naming = false) {
   if (!node || typeof node !== 'object') return node;
 
   if (Array.isArray(node)) {
     return node.map((item, i) => transform(item, `${path}[${i}]`, handlers));
   }
 
+  // A map of names, such as a schema's $defs, can name a definition
+  // x-enum-source, as the framework's extensions.yaml does; that's a name,
+  // not an annotation.
   const children = Object.fromEntries(
     Object.entries(node)
-      .filter(([key]) => key !== ANNOTATION)
-      .map(([key, value]) => [key, transform(value, path ? `${path}.${key}` : key, handlers)])
+      .filter(([key]) => naming || key !== ANNOTATION)
+      .map(([key, value]) => [key, transform(value, path ? `${path}.${key}` : key, handlers, NAMING.has(key))])
   );
 
-  const annotation = node[ANNOTATION];
+  const annotation = naming ? undefined : node[ANNOTATION];
   if (!annotation) return children;
 
   const values = resolveAnnotation(annotation, path, handlers);

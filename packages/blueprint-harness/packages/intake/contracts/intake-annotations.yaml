@@ -1,5 +1,4 @@
-$schema: annotations-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml
 domain: intake
 registryDomains:
   platform: [policies, patterns]

@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { requireSignIn } from '../../../src/release/security.js';
 import { doc } from '../../helpers/docs.js';
 
-const SHARED = 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml';
-const schemes = (content) => doc(content, { relativePath: 'base/components/security-schemes.yaml', url: SHARED, type: 'unknown' });
+const SHARED = 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml';
+const schemes = (content) => doc(content, { relativePath: 'packages/@codeforamerica/blueprint-core/components/security-schemes.yaml', url: SHARED, package: '@codeforamerica/blueprint-core', type: 'unknown' });
 const api = (extra = {}) => doc({ openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/applications': { get: { operationId: 'listApplications' } } }, ...extra }, { relativePath: 'domains/intake/intake-openapi.yaml' });
 const adapter = () => doc({
   openapi: '3.1.0', 'x-relationship': { type: 'external' }, info: { title: 'Adapter', version: '1', 'x-domain': 'intake' },
@@ -28,8 +28,8 @@ describe('requireSignIn', () => {
     const intake = content(result, 'domains/intake/intake-openapi.yaml');
     assert.deepEqual(intake.security, [{ bearerAuth: [] }, { cookieAuth: [] }]);
     assert.deepEqual(intake.components.securitySchemes, {
-      bearerAuth: { $ref: '../../base/components/security-schemes.yaml#/bearerAuth' },
-      cookieAuth: { $ref: '../../base/components/security-schemes.yaml#/cookieAuth' },
+      bearerAuth: { $ref: '../../packages/@codeforamerica/blueprint-core/components/security-schemes.yaml#/bearerAuth' },
+      cookieAuth: { $ref: '../../packages/@codeforamerica/blueprint-core/components/security-schemes.yaml#/cookieAuth' },
     });
   });
 
@@ -39,7 +39,7 @@ describe('requireSignIn', () => {
     assert.deepEqual(adapted.paths['/credentials'].post.security, [{ bearerAuth: [] }]);
     assert.equal(adapted.paths['/streams'].post.security, undefined);
     assert.equal(adapted.security, undefined);
-    assert.deepEqual(adapted.components.securitySchemes, { bearerAuth: { $ref: '../../base/components/security-schemes.yaml#/bearerAuth' } });
+    assert.deepEqual(adapted.components.securitySchemes, { bearerAuth: { $ref: '../../packages/@codeforamerica/blueprint-core/components/security-schemes.yaml#/bearerAuth' } });
   });
 
   test('a public operation and an API\'s own scheme are left as written', () => {
@@ -73,11 +73,11 @@ describe('requireSignIn', () => {
     const written = doc({
       openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: {},
       security: [{ callerId: [] }],
-      components: { securitySchemes: { callerId: { $ref: '../../base/components/security-schemes.yaml#/callerId' } } },
+      components: { securitySchemes: { callerId: { $ref: '../../packages/@codeforamerica/blueprint-core/components/security-schemes.yaml#/callerId' } } },
     }, { relativePath: 'domains/intake/intake-openapi.yaml' });
     const intake = content(requireSignIn([schemes({ bearerAuth: { type: 'oauth2' } }), written]), 'domains/intake/intake-openapi.yaml');
     assert.deepEqual(intake.security, [{ bearerAuth: [] }]);
-    assert.deepEqual(intake.components.securitySchemes, { bearerAuth: { $ref: '../../base/components/security-schemes.yaml#/bearerAuth' } });
+    assert.deepEqual(intake.components.securitySchemes, { bearerAuth: { $ref: '../../packages/@codeforamerica/blueprint-core/components/security-schemes.yaml#/bearerAuth' } });
   });
 
   test('an AsyncAPI document is left alone', () => {

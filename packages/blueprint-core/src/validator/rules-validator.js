@@ -5,7 +5,6 @@
  *   - Cycle detection: no fact depends on itself directly or transitively
  *   - Unreachable nodes: facts not in outputs and not depended on by any other fact
  *   - CEL expression syntax: expressions are parseable
- *   - $ref resolution: input and output $refs resolve via the resolverMap
  *
  * Schema correctness (required fields, types, patterns) is handled upstream
  * by JSON Schema validation via each file's $schema declaration.
@@ -14,9 +13,7 @@
  *   { rule: string, message: string, path: string }
  */
 
-import { existsSync } from 'fs';
 import { compileRuleset, listFactOf } from '../rules.js';
-import { resolverMap } from '../paths.js';
 import { celSyntaxError, inputOf } from '../cel.js';
 
 // ── Full dependency scan ──────────────────────────────────────────────────────
@@ -98,49 +95,6 @@ export function checkCelSyntax(expression) {
   return celSyntaxError(expression);
 }
 
-// ── $ref resolution ───────────────────────────────────────────────────────────
-
-/**
- * Check whether a $ref resolves to a real file via the resolverMap.
- * Only canonical blueprint URIs are checked — relative and internal refs
- * are validated by the JSON Schema and ref validators.
- *
- * @param {string} ref
- * @returns {boolean} true if resolvable or not a canonical URI
- */
-export function canResolveRef(ref) {
-  if (!ref || typeof ref !== 'string') return true;
-  if (!ref.startsWith('http')) return true; // relative/internal refs validated elsewhere
-
-  for (const [prefix, dir] of Object.entries(resolverMap)) {
-    if (ref.startsWith(prefix)) {
-      const filePath = ref.replace(prefix, dir).split('#')[0];
-      return existsSync(filePath);
-    }
-  }
-
-  // Unknown canonical URI — not in resolverMap
-  return false;
-}
-
-/**
- * Collect all $ref values in a schema object (recursive, depth-limited).
- *
- * @param {Object} schema
- * @param {number} [depth=0]
- * @returns {string[]}
- */
-function collectRefs(schema, depth = 0) {
-  if (!schema || typeof schema !== 'object' || depth > 5) return [];
-  const refs = [];
-  if (schema.$ref) refs.push(schema.$ref);
-  for (const value of Object.values(schema)) {
-    if (value && typeof value === 'object') {
-      refs.push(...collectRefs(value, depth + 1));
-    }
-  }
-  return refs;
-}
 
 // ── Ruleset validator ─────────────────────────────────────────────────────────
 
@@ -246,24 +200,6 @@ export function validateRuleset(domain, rulesetName, ruleset) {
   }
 
   errors.push(...validatePerItemFacts(ruleset, graph, inputNames, base));
-
-  // 4. $ref resolution
-  const schemasToCheck = [
-    ...Object.values(ruleset.inputs || {}),
-    ...Object.values(ruleset.outputs || {}),
-  ].filter(Boolean);
-
-  for (const schema of schemasToCheck) {
-    for (const ref of collectRefs(schema)) {
-      if (!canResolveRef(ref)) {
-        errors.push({
-          rule: 'ref-resolution',
-          message: `$ref "${ref}" does not resolve to a known blueprint schema`,
-          path: `${base}`,
-        });
-      }
-    }
-  }
 
   return errors;
 }

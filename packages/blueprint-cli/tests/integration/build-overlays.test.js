@@ -78,7 +78,7 @@ describe('blueprint-build compiles rules graphs after overlays', () => {
     dir = mkdtempSync(join(tmpdir(), 'resolve-graph-overlays-'));
     mkdirSync(join(dir, 'spec'));
     writeFileSync(join(dir, 'spec/demo-rules.yaml'), yaml.dump({
-      $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+      $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
       domain: 'demo',
       rulesets: {
         hours: {

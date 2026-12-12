@@ -362,16 +362,10 @@ export function validateSortableExtension(spec, path, operation, errors) {
   const ext = operation['x-sortable'];
   if (ext === undefined) return;
 
-  // Structural — fields is required and non-empty
-  if (!Array.isArray(ext.fields) || ext.fields.length === 0) {
-    errors.push({
-      path,
-      rule: 'sortable-fields-required',
-      message: `GET ${path} x-sortable must declare a non-empty 'fields' array`,
-      severity: 'error'
-    });
-    return;
-  }
+  // Its shape, the lexical rule on every field name among it, is checked
+  // against its definition (base-contracts/defs/extensions.yaml). What's
+  // checked here is how it agrees with the operation and its response.
+  if (!ext || !Array.isArray(ext.fields) || ext.fields.length === 0) return;
 
   // SortParam must be referenced — match end of $ref path to avoid false
   // positives on names like "MySortParamExtended" or "LegacySortParam".
@@ -391,15 +385,7 @@ export function validateSortableExtension(spec, path, operation, errors) {
 
   // Validate each field in fields[]
   for (const fieldName of ext.fields) {
-    if (typeof fieldName !== 'string' || !SORTABLE_FIELD_REGEX.test(fieldName)) {
-      errors.push({
-        path,
-        rule: 'sortable-field-lexical',
-        message: `GET ${path} x-sortable.fields entry "${fieldName}" must match ${SORTABLE_FIELD_REGEX} (security: field names are interpolated into SQL identifiers)`,
-        severity: 'error'
-      });
-      continue;
-    }
+    if (typeof fieldName !== 'string' || !SORTABLE_FIELD_REGEX.test(fieldName)) continue;
     if (itemSchema) {
       const { found, pii } = findPropertyByPath(spec, itemSchema, fieldName);
       if (!found) {
@@ -426,24 +412,9 @@ export function validateSortableExtension(spec, path, operation, errors) {
   // Validate default
   if (ext.default !== undefined) {
     const parsed = parseSortExpression(ext.default);
-    if (parsed === null) {
-      errors.push({
-        path,
-        rule: 'sortable-default-type',
-        message: `GET ${path} x-sortable.default must be a string`,
-        severity: 'error'
-      });
-    } else {
+    if (parsed !== null) {
       for (const { name } of parsed) {
-        if (!SORTABLE_FIELD_REGEX.test(name)) {
-          errors.push({
-            path,
-            rule: 'sortable-default-lexical',
-            message: `GET ${path} x-sortable.default field "${name}" must match ${SORTABLE_FIELD_REGEX}`,
-            severity: 'error'
-          });
-          continue;
-        }
+        if (!SORTABLE_FIELD_REGEX.test(name)) continue;
         if (!ext.fields.includes(name)) {
           errors.push({
             path,
@@ -457,22 +428,8 @@ export function validateSortableExtension(spec, path, operation, errors) {
   }
 
   // Validate tieBreaker
-  if (ext.tieBreaker !== undefined && ext.tieBreaker !== null) {
-    if (typeof ext.tieBreaker !== 'string') {
-      errors.push({
-        path,
-        rule: 'sortable-tieBreaker-type',
-        message: `GET ${path} x-sortable.tieBreaker must be a string or null`,
-        severity: 'error'
-      });
-    } else if (!SORTABLE_FIELD_REGEX.test(ext.tieBreaker)) {
-      errors.push({
-        path,
-        rule: 'sortable-tieBreaker-lexical',
-        message: `GET ${path} x-sortable.tieBreaker "${ext.tieBreaker}" must match ${SORTABLE_FIELD_REGEX}`,
-        severity: 'error'
-      });
-    } else if (itemSchema) {
+  if (typeof ext.tieBreaker === 'string' && SORTABLE_FIELD_REGEX.test(ext.tieBreaker)) {
+    if (itemSchema) {
       const { found } = findPropertyByPath(spec, itemSchema, ext.tieBreaker);
       if (!found) {
         errors.push({
@@ -485,17 +442,6 @@ export function validateSortableExtension(spec, path, operation, errors) {
     }
   }
 
-  // Validate maxFields
-  if (ext.maxFields !== undefined) {
-    if (!Number.isInteger(ext.maxFields) || ext.maxFields < 1) {
-      errors.push({
-        path,
-        rule: 'sortable-maxFields-type',
-        message: `GET ${path} x-sortable.maxFields must be a positive integer`,
-        severity: 'error'
-      });
-    }
-  }
 }
 
 /**
@@ -904,103 +850,24 @@ export function isActionPath(path) {
   return path.substring(lastBrace + 1).includes('/');
 }
 
-const OPERATION_RELATIONSHIP_TYPES = new Set(['state-machine-action', 'ruleset', 'composition']);
-
 /**
- * Validates x-relationship annotations on operations. The build writes the
- * generated types on the endpoints it generates, to record which contract
- * artifact produced each; `external`, written by hand or by resolve, says
- * something outside the contracts answers the operation.
- *
- * Checks:
- *  - type is a known one, so a misspelled one isn't taken as an ordinary
- *    operation without a word (fk, a field's, is allowed and checked elsewhere)
- *  - domain and id are both present on a generated type
- *  - external carries nothing else: the operation's API already declares its
- *    domain, and there is no artifact to name
- *
- * Does not validate that the referenced artifact actually exists — that
- * requires cross-file knowledge available only at build time.
+ * A document's root x-relationship, which takes only type external: the
+ * whole API is answered outside the contracts, such as an adapter. What an
+ * x-relationship may hold anywhere is checked against its definition
+ * (base-contracts/defs/extensions.yaml); where it is, a definition can't say.
  *
  * @param {Object} spec - The OpenAPI spec object
  * @param {Array} errors - Array to push errors to
  */
-export function validateOperationRelationships(spec, errors) {
-  // At the root, only external: the whole API is answered outside the contracts.
+export function validateRootRelationship(spec, errors) {
   const root = spec['x-relationship'];
-  if (root && typeof root === 'object') {
-    if (root.type !== 'external') {
-      errors.push({
-        path: 'x-relationship',
-        rule: 'root-x-relationship-not-external',
-        message: `The document's root x-relationship has type "${root.type}"; at the root it takes only type "external", for an API answered outside the contracts, such as an adapter.`,
-        severity: 'error',
-      });
-    } else {
-      const extra = Object.keys(root).filter((key) => key !== 'type');
-      if (extra.length) {
-        errors.push({
-          path: 'x-relationship',
-          rule: 'root-x-relationship-external-fields',
-          message: `The document's root x-relationship has type "external", which takes no other field: remove ${extra.join(', ')}.`,
-          severity: 'error',
-        });
-      }
-    }
-  }
-  if (!spec.paths) return;
-
-  for (const [path, pathItem] of Object.entries(spec.paths)) {
-    for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
-      const op = pathItem[method];
-      if (!op) continue;
-
-      const rel = op['x-relationship'];
-      if (!rel || typeof rel !== 'object') continue;
-
-      const { type } = rel;
-      if (type === 'external') {
-        const extra = Object.keys(rel).filter((key) => key !== 'type');
-        if (extra.length) {
-          errors.push({
-            path: `paths/${path}/${method}/x-relationship`,
-            rule: 'operation-x-relationship-external-fields',
-            message: `Operation "${method} ${path}" has x-relationship type "external", which takes no other field: remove ${extra.join(', ')}. Its API's info.x-domain says its domain.`,
-            severity: 'error',
-          });
-        }
-        continue;
-      }
-      // fk, written or by default, is a field's, and allowed here: it is checked as one elsewhere.
-      if (!type || type === 'fk') continue;
-      if (!OPERATION_RELATIONSHIP_TYPES.has(type)) {
-        errors.push({
-          path: `paths/${path}/${method}/x-relationship`,
-          rule: 'operation-x-relationship-unknown-type',
-          message: `Operation "${method} ${path}" has x-relationship type "${type}", which is none of: fk, ${[...OPERATION_RELATIONSHIP_TYPES, 'external'].join(', ')}.`,
-          severity: 'error',
-        });
-        continue;
-      }
-
-      if (!rel.domain) {
-        errors.push({
-          path: `paths/${path}/${method}/x-relationship`,
-          rule: 'operation-x-relationship-missing-domain',
-          message: `Operation "${method} ${path}" has x-relationship type "${type}" but is missing required field "domain".`,
-          severity: 'error',
-        });
-      }
-
-      if (!rel.id) {
-        errors.push({
-          path: `paths/${path}/${method}/x-relationship`,
-          rule: 'operation-x-relationship-missing-id',
-          message: `Operation "${method} ${path}" has x-relationship type "${type}" but is missing required field "id".`,
-          severity: 'error',
-        });
-      }
-    }
+  if (root && typeof root === 'object' && root.type !== 'external') {
+    errors.push({
+      path: 'x-relationship',
+      rule: 'root-x-relationship-not-external',
+      message: `The document's root x-relationship has type "${root.type}"; at the root it takes only type "external", for an API answered outside the contracts, such as an adapter.`,
+      severity: 'error',
+    });
   }
 }
 
@@ -1043,7 +910,7 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
   validateForeignKeys(spec, errors, sameDomainSchemas);
 
   // Validate operation-level x-relationship annotations
-  validateOperationRelationships(spec, errors);
+  validateRootRelationship(spec, errors);
 
   // An adapter is named one and marked one, so neither the file name nor the
   // mark changes what the tools do on its own.

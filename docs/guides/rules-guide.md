@@ -30,7 +30,7 @@ not decide what happens next, and it has no notion of elapsed time.
 ## Anatomy
 
 ```yaml
-$schema: "https://blueprint.codeforamerica.org/schemas/rules-schema.yaml"
+$schema: "https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml"
 domain: intake
 
 rulesets:
@@ -419,7 +419,7 @@ suggestion is in [Decision Support](../architecture/domains/decision-support.md#
 A sibling `{domain}-rules-examples.yaml` provides worked input sets:
 
 ```yaml
-$schema: "https://blueprint.codeforamerica.org/schemas/rules-examples-schema.yaml"
+$schema: "https://blueprint.codeforamerica.org/core/schemas/rules-examples-schema.yaml"
 domain: intake
 
 rulesets:

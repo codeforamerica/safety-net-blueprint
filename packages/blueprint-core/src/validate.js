@@ -28,7 +28,7 @@ import { jsonLogicExpressions } from './validator/json-logic-validator.js';
 import { inlineExampleErrors } from './validator/example-validator.js';
 import { validateAnnotations } from './validator/annotation-validator.js';
 import { validateSchemas } from './validator/json-schema-validator.js';
-import { stemOf, isDeprecated, isReservedResource, requiresDomain, definedDomains, CONTRACT_TYPES } from './contract-types.js';
+import { stemOf, isDeprecated, isReservedResource, requiresDomain, definedDomains, CONTRACT_TYPES, extendedType, EXTENDABLE } from './contract-types.js';
 import { indexByRelativePath, followRef, isRemoteRef, pointerInto, splitRef } from './ref-lookup.js';
 import {
   buildSchemaIndex,
@@ -40,13 +40,16 @@ import {
   buildGraphIndex,
   buildRegistryEntryIndex,
 } from './indexes.js';
-import { resolverMap, schemasDir } from './paths.js';
+import { schemasDir, baseContractsDir } from './paths.js';
 import { governedResource } from './attachment.js';
+import { FRAMEWORK, docIn } from './manifest.js';
+import { extensionErrors } from './validator/extension-validator.js';
 import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
 import { duplicateResources } from './validator/resource-validator.js';
 import { duplicateDomainIds } from './validator/domain-id-validator.js';
 import { duplicateChannels } from './validator/channel-validator.js';
+import { duplicateUrls } from './validator/url-validator.js';
 import { duplicateOperationIds } from './validator/operation-id-validator.js';
 import { polymorphicReferenceErrors } from './validator/polymorphic-validator.js';
 import { validateArazzo } from './validator/arazzo-validator.js';
@@ -66,8 +69,11 @@ import { join } from 'path';
  */
 const SCHEMA_VALIDATED_ONLY = new Set([
   'schema', 'components', 'registry',
-  'overlay', 'rules-examples', 'graph',
+  'overlay', 'rules-examples', 'graph', 'package', 'custom',
 ]);
+
+/** The types whose documents carried a `version:`, which is now refused (version-removed). */
+const VERSIONED = new Set(['annotations', 'compositions', 'config', 'metrics', 'registry', 'sla-types', 'state-machine']);
 
 /**
  * Types checked by a tool outside this function.
@@ -111,6 +117,10 @@ export function validate(docs) {
     operations: readOperations(docs),
     definedDomains: definedDomains(docs),
     byRelativePath,
+    // What each x- extension may hold: the set's copy, overlays applied, or core's.
+    extensions: docIn(docs, FRAMEWORK, 'defs/extensions.yaml')?.content ?? frameworkExtensions(),
+    // The URL prefix the framework's blueprint.yaml gives its files, when the set has it.
+    frameworkUrl: docs.find((doc) => doc.type === 'package' && doc.package === FRAMEWORK)?.content?.url ?? null,
     // A $ref to a URL names the file a package gives that URL, or a schema
     // in the set or shipped with core by its $id, as JSON Schema resolves one.
     byUrl: new Map([
@@ -154,6 +164,7 @@ export function validate(docs) {
   const operationIdErrors = duplicateOperationIds(docs, context.operations);
   const polymorphicErrors = polymorphicReferenceErrors(docs);
   const domainIdErrors = duplicateDomainIds(docs);
+  const urlErrors = duplicateUrls(docs);
 
   const results = docs.map((doc) => {
     const { errors, warnings } = validateDoc(doc, context);
@@ -163,6 +174,7 @@ export function validate(docs) {
     errors.push(...(operationIdErrors.get(doc.path) ?? []));
     errors.push(...(polymorphicErrors.get(doc.path) ?? []));
     errors.push(...(domainIdErrors.get(doc.path) ?? []));
+    errors.push(...(urlErrors.get(doc.path) ?? []));
     return {
       path: doc.path,
       type: doc.type,
@@ -192,6 +204,28 @@ export function validate(docs) {
   };
 }
 
+/**
+ * The schemas among the framework's contracts that declare an $id, such as
+ * defs/enums.yaml, which core's validation schemas refer to. A set has
+ * them as documents, overlays applied, and those win; these are for a set
+ * that doesn't. Read once.
+ */
+let framework;
+function frameworkSchemas() {
+  framework ??= readdirSync(baseContractsDir, { recursive: true })
+    .filter((name) => name.endsWith('.yaml'))
+    .map((name) => readYaml(join(baseContractsDir, name)))
+    .filter((schema) => typeof schema?.$id === 'string');
+  return framework;
+}
+
+/** The framework's definitions of its x- extensions, for a set that doesn't have them. Read once. */
+let extensions;
+function frameworkExtensions() {
+  extensions ??= readYaml(join(baseContractsDir, 'defs/extensions.yaml'));
+  return extensions;
+}
+
 /** The JSON Schemas core ships, `schemas/`, by their $id. Read once. */
 let shipped;
 function shippedSchemas() {
@@ -209,14 +243,14 @@ function shippedSchemas() {
  * Run once for the set: AJV needs all documents registered before any is
  * validated, so that a document extended by an overlay wins over the base
  * version of the same `$id`. Core's own bundled validation schemas are added
- * from the resolver map, which is why that no longer needs to be public.
+ * after them.
  *
  * @param {{ relativePath: string, url: string|null, spec: object }[]} yamlFiles
  * @returns {Map<string, { rule: string, message: string, path: string }[]>}
  */
 function schemaConformanceByPath(yamlFiles) {
   const byPath = new Map();
-  const { results } = validateSchemas(yamlFiles, { resolverMap });
+  const { results } = validateSchemas(yamlFiles, { schemas: [...shippedSchemas().map(([, schema]) => schema), ...frameworkSchemas()] });
 
   for (const result of results) {
     // The schema could not be compiled, so conformance was not checked. This
@@ -301,9 +335,58 @@ function brokenFragmentRefs(doc) {
  * @param {import('../types.js').Doc} doc
  * @param {Map<string, *>} byRelativePath - The set
  * @param {Map<string, *>} byUrl - The set's documents by their URL
+ * @param {string|null} frameworkUrl - The framework's URL prefix, from its blueprint.yaml
  * @returns {{ rule: string, message: string, path: string }[]}
  */
-function brokenExternalRefs(doc, byRelativePath, byUrl) {
+/**
+ * Where a framework file named by its old URL is now: under the framework's
+ * prefix, with its shared schemas, once in schemas/, now in defs/.
+ */
+function movedTo(oldUrl, frameworkUrl, byUrl) {
+  const path = oldUrl.slice(OLD_FRAMEWORK_URL.length);
+  return [path, path.replace(/^schemas\//, 'defs/')].map((p) => frameworkUrl + p).find((url) => byUrl.has(url)) ?? null;
+}
+
+/** Where an OpenAPI document still has `x-visibility`: on its info, or an operation. */
+function xVisibilityIn(content) {
+  const found = [];
+  if (content?.info?.['x-visibility'] !== undefined) found.push('/info/x-visibility');
+  for (const [path, item] of Object.entries(content?.paths ?? {})) {
+    for (const [method, operation] of Object.entries(item ?? {})) {
+      if (operation && typeof operation === 'object' && operation['x-visibility'] !== undefined) {
+        found.push(`/paths/${path.replace(/~/g, '~0').replace(/\//g, '~1')}/${method}/x-visibility`);
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * A package's schema extending one of the framework's that a package can't
+ * shape: only a kind of registry or a domain's config (EXTENDABLE). The
+ * framework reads the others field by field, so a package writes a schema of
+ * its own, whose contracts are custom.
+ *
+ * @param {import('../types.js').Doc} doc
+ * @param {{ byUrl: Map<string, *>, frameworkUrl: string|null }} context
+ * @returns {{ rule: string, message: string, path: string }[]}
+ */
+function unsupportedExtension(doc, { byUrl, frameworkUrl }) {
+  if (doc.type !== 'schema' || !doc.url || doc.package === FRAMEWORK) return [];
+  const type = extendedType(doc.url, (url) => byUrl.get(url), frameworkUrl);
+  if (!type || EXTENDABLE.has(type)) return [];
+  return [{
+    rule: 'extends-unsupported',
+    message: `This schema extends the framework's ${type} schema. A package can extend only a registry's or a config's schema, ` +
+      'whose entries the framework leaves open; for another kind of contract, write a schema of its own, which makes its contracts custom.',
+    path: doc.path,
+  }];
+}
+
+/** The URL prefix the framework's files had before its blueprint.yaml gave the one they have. */
+const OLD_FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
+
+function brokenExternalRefs(doc, byRelativePath, byUrl, frameworkUrl) {
   if (doc.type === 'overlay') return [];
 
   const errors = [];
@@ -313,7 +396,10 @@ function brokenExternalRefs(doc, byRelativePath, byUrl) {
     let missing;
     if (isRemoteRef(ref.file)) {
       const content = byUrl.get(ref.file);
-      if (content === undefined) {
+      if (content === undefined && frameworkUrl && ref.file.startsWith(OLD_FRAMEWORK_URL) && movedTo(ref.file, frameworkUrl, byUrl)) {
+        const now = movedTo(ref.file, frameworkUrl, byUrl) + literal.slice(ref.file.length);
+        missing = `$ref "${literal}" uses the framework's old URL. Its files are now under ${frameworkUrl}: use "${now}".`;
+      } else if (content === undefined) {
         missing = `$ref "${literal}" names no file in the contract set or the packages it uses.`;
       } else if (pointerInto(content, splitRef(literal).pointer) === undefined) {
         missing = `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(hash)}.`;
@@ -570,9 +656,9 @@ function missingDomain(doc) {
 }
 
 /**
- * An `info.x-api` that isn't a name: the API within its domain is named the
- * way a domain is, lower case with dashes, and only an OpenAPI or AsyncAPI
- * document belongs to an API.
+ * An `info.x-api` on a document that isn't an API's: only an OpenAPI or
+ * AsyncAPI document belongs to an API. Its name, lower case with dashes, is
+ * checked against its definition (base-contracts/defs/extensions.yaml).
  */
 function badApiName(doc) {
   const declared = doc.content?.info?.['x-api'];
@@ -580,27 +666,7 @@ function badApiName(doc) {
   if (doc.type !== 'openapi' && doc.type !== 'asyncapi') {
     return [{ rule: 'invalid-api-name', message: `Only an OpenAPI or AsyncAPI document belongs to an API; a ${doc.type} document declares no \`info.x-api\`.`, path: doc.path }];
   }
-  if (typeof declared === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(declared)) return [];
-  return [{ rule: 'invalid-api-name', message: `\`info.x-api\` names an API within its domain, in lower case with dashes, like \`transcription-sessions\`; ${JSON.stringify(declared)} isn't one.`, path: doc.path }];
-}
-
-/**
- * A `$id` other than the file's URL. A package's file is known by its
- * package's URL and its path, so a `$ref` to it names that URL; a different
- * `$id` would give the same file a second name. A file outside a package has
- * no URL, and its `$id` isn't checked.
- *
- * @param {import('../types.js').Doc} doc
- * @returns {{ rule: string, message: string, path: string }[]}
- */
-function idNotUrl(doc) {
-  const id = doc.content?.$id;
-  if (!doc.url || id === undefined || id === doc.url) return [];
-  return [{
-    rule: 'id-not-url',
-    message: `$id ${id} isn't the file's URL, ${doc.url}: a package's file is known by its package's URL and its path.`,
-    path: doc.path,
-  }];
+  return [];
 }
 
 /**
@@ -717,7 +783,7 @@ function configCatalogs(doc, docs, schemaIndex) {
       errors.push({
         rule: 'config-resource-without-source',
         message: `${catalog.resourceName} is seeded by catalog "${key}" but does not declare \`source\`. ` +
-          'Add `source: { $ref: https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/ConfigSource }`.',
+          'Add `source: { $ref: https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource }`.',
         path: where,
       });
     }
@@ -942,10 +1008,9 @@ function validateDoc(doc, context) {
 
   errors.push(...missingDomain(doc));
   errors.push(...badApiName(doc));
-  errors.push(...idNotUrl(doc));
   errors.push(...undefinedDomain(doc, context.definedDomains));
   errors.push(...brokenFragmentRefs(doc));
-  errors.push(...brokenExternalRefs(doc, context.byRelativePath, context.byUrl));
+  errors.push(...brokenExternalRefs(doc, context.byRelativePath, context.byUrl, context.frameworkUrl));
   errors.push(...unresolvedRelationshipResources(doc, context.schemaIndex));
   errors.push(...undeclaredRelationships(doc));
   errors.push(...removedNullable(doc));
@@ -955,6 +1020,19 @@ function validateDoc(doc, context) {
   if (conformance) {
     errors.push(...conformance.errors);
     warnings.push(...conformance.warnings);
+  }
+
+  errors.push(...unsupportedExtension(doc, context));
+  errors.push(...extensionErrors(doc, context.extensions));
+
+  // `version:` was a number nobody updated; $schema's URL names what a
+  // document follows.
+  if (VERSIONED.has(doc.type) && doc.content?.version !== undefined) {
+    errors.push({
+      rule: 'version-removed',
+      message: 'version is no longer read: $schema names the schema this document follows, by its URL. Remove version.',
+      path: `${doc.path}#version`,
+    });
   }
 
   switch (doc.type) {
@@ -981,6 +1059,13 @@ function validateDoc(doc, context) {
       }
       warnings.push(...sortDeclaredWithoutAllowlist(doc));
       errors.push(...inlineExampleErrors(doc, context.byRelativePath, context.docsByUrl));
+      for (const at of xVisibilityIn(doc.content)) {
+        warnings.push({
+          rule: 'x-visibility-ignored',
+          message: '`x-visibility` is ignored: nothing read it. Who may call an API or operation is its OpenAPI `security`. Remove it.',
+          path: `${doc.path}#${at}`,
+        });
+      }
       if (doc.content?.['x-events'] !== undefined) {
         warnings.push({
           rule: 'x-events-ignored',

@@ -69,14 +69,14 @@ components:
               description: Liquid resource threshold for expedited eligibility (7 CFR § 273.2(i)(1)(i)).
     ExpeditedSnapResponse:
       allOf:
-        - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationResult
+        - $ref: ../../packages/@codeforamerica/blueprint-core/defs/rules-evaluation.yaml#/$defs/EvaluationResult
         - type: object
           required:
             - isExpeditedEligible
           properties:
             isExpeditedEligible:
               allOf:
-                - $ref: ../../packages/@codeforamerica/blueprint-core/schemas/rules-evaluation.yaml#/EvaluationFact
+                - $ref: ../../packages/@codeforamerica/blueprint-core/defs/rules-evaluation.yaml#/$defs/EvaluationFact
                 - properties:
                     value:
                       anyOf:

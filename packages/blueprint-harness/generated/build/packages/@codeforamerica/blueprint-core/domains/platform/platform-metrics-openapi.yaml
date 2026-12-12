@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: platform
   x-status: beta
-  x-visibility: internal
   description: |
     Operational measures the contracts declare in metrics files, such as how
     many tasks are waiting or how long a task waits to be claimed, computed

@@ -19,8 +19,7 @@
 # the transcript existed. Steps are written in the actions, not as
 # procedures, because a procedure runs after an action's steps, not where
 # it's called.
-$schema: state-machine-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
 domain: communication
 capability: transcripts
 machines:

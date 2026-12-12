@@ -32,7 +32,6 @@ import yaml from 'js-yaml';
 import { bundleSpec } from './lib/bundle.js';
 import { parseFlags } from './lib/flags.js';
 import {
-  baseContractsDir,
   discover,
   load,
   generate,
@@ -233,8 +232,8 @@ function discoverOverlayFiles(overlaysDir) {
 // Canonical URI rewriting
 // =============================================================================
 
-/** The framework's URL prefix, from blueprint-core's blueprint.yaml. */
-const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
+/** blueprint-core's npm name: each of the framework's files has it as its `package`. */
+const FRAMEWORK = '@codeforamerica/blueprint-core';
 
 /**
  * Rewrite each `$ref` to a contract file's URL, and each scenario source's
@@ -242,9 +241,9 @@ const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
  * the build can be read file by file.
  *
  * A file's URL is the one its package gives it (`Doc.url`): with the
- * framework's `https://blueprint.codeforamerica.org/base/`,
- * `.../base/schemas/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
- * becomes `../../base/schemas/enums.yaml#/$defs/RoleType`. A URL naming no
+ * framework's `https://blueprint.codeforamerica.org/core/`,
+ * `.../core/defs/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
+ * becomes `../../packages/@codeforamerica/blueprint-core/defs/enums.yaml#/$defs/RoleType`. A URL naming no
  * file in the build is left as it is.
  *
  * @param {object} spec - The spec object to rewrite
@@ -347,7 +346,7 @@ async function main() {
   let docs;
   if (specIsFile) {
     docs = discover(dirname(specPath))
-      .filter((file) => file.path === specPath || file.url?.startsWith(FRAMEWORK_URL))
+      .filter((file) => file.path === specPath || file.package === FRAMEWORK)
       .map(load);
   } else {
     docs = discover(specPath).map(load);
@@ -404,10 +403,10 @@ async function main() {
   // stays only when the set lists that capability in its blueprint.yaml's
   // `capabilities` — so a set takes the framework's transcripts without
   // anything else the framework adds to communication.
-  const isFramework = (doc) => doc.url?.startsWith(FRAMEWORK_URL);
+  const isFramework = (doc) => doc.package === FRAMEWORK;
   const frameworkDocs = docs.filter(isFramework);
   if (frameworkDocs.length === 0) {
-    console.error(`Error: none of blueprint-core's framework contracts were found (looked in ${baseContractsDir}).`);
+    console.error("Error: none of blueprint-core's framework contracts were found.");
     console.error('This usually means blueprint-core was installed from an incomplete tarball. Re-install @codeforamerica/blueprint-core.');
     process.exit(1);
   }

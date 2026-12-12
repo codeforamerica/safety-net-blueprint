@@ -48,7 +48,7 @@ function writeYaml(dir, filename, obj) {
 // ---------------------------------------------------------------------------
 
 const minimalComposition = {
-  $schema: './schemas/compositions-schema.yaml',
+  $schema: 'https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml',
   version: '1.0',
   domain: 'test',
   compositions: {
@@ -63,7 +63,7 @@ const minimalComposition = {
 };
 
 const sectionViewComposition = {
-  $schema: './schemas/compositions-schema.yaml',
+  $schema: 'https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml',
   version: '1.0',
   domain: 'intake',
   compositions: {

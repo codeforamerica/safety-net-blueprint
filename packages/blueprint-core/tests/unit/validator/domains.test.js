@@ -72,7 +72,7 @@ describe('missing-domain', () => {
     withSet({
       'common/schemas/contact.yaml': { $schema: 'https://json-schema.org/draft/2020-12/schema', $defs: { Phone: { type: 'string' } } },
       'domains/platform/platform-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
+        $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
         version: '1.0',
         guards: [{ id: 'g', condition: 'true' }],
       },
@@ -108,12 +108,12 @@ describe('undefined-domain', () => {
     // a domain, and what attaches to it is fine.
     withSet({
       'domains/screening/screening-rules.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+        $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
         domain: 'screening',
         rulesets: {},
       },
       'domains/screening/screening-rules-examples.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/schemas/rules-examples-schema.yaml',
+        $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-examples-schema.yaml',
         domain: 'screening',
       },
     }, (docs) => {

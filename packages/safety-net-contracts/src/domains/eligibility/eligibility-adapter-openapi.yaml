@@ -7,7 +7,6 @@ info:
   version: 0.5.0
   x-domain: eligibility
   x-status: beta
-  x-visibility: external
   description: |
     Contracted interface for the state-provided eligibility evaluation adapter.
     The blueprint calls these endpoints to perform program eligibility evaluations.
@@ -55,9 +54,9 @@ paths:
                 metadata: {}
                 expedited: false
         '400':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /evaluate/medicaid-ex-parte:
     post:
@@ -90,9 +89,9 @@ paths:
                 status: approved
                 path: ex_parte
         '400':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /evaluate/determination:
     post:
@@ -128,9 +127,9 @@ paths:
                 program: snap
                 status: approved
         '400':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   schemas:
@@ -205,7 +204,7 @@ components:
         ccdf). One call per applicant per program. Extends AdapterRequest with the
         program being evaluated and the applicant's context.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterRequest"
         - type: object
           required:
             - program
@@ -225,7 +224,7 @@ components:
         evaluated, all members in the household benefit unit, and household-level
         data. The returned ProgramDecision represents the household unit as a whole.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterRequest"
         - type: object
           required:
             - program
@@ -255,7 +254,7 @@ components:
         programs the decision represents the household unit as a whole. Extends
         AdapterResponse so the blueprint's metadata is echoed back for correlation.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterResponse"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterResponse"
         - type: object
           required:
             - program
@@ -285,7 +284,7 @@ components:
         and shelter costs. States needing member-level data for their rules engine
         can extend this via overlay.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterRequest"
         - type: object
           required:
             - household
@@ -297,7 +296,7 @@ components:
     ExpeditedScreeningResponse:
       description: Response from expedited SNAP screening.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterResponse"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterResponse"
         - type: object
           required:
             - expedited

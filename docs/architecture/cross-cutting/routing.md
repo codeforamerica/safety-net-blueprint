@@ -16,7 +16,7 @@ overlays the blueprint's contracts, but its server addresses, and which vendor
 it pays for, are its own.
 
 Routing still gets what any configuration a person writes should: a published
-schema, [`schemas/routing-schema.yaml`](../../../packages/blueprint-core/schemas/routing-schema.yaml)
+schema, [`schemas/routing-schema.yaml`](../../../packages/blueprint-core/base-contracts/schemas/routing-schema.yaml)
 in blueprint-core, and validation against the contracts it routes. Every
 domain, API, operation and `except` it names must exist; a `match` must name a
 field of a request it routes, with a value that field allows; each entry has

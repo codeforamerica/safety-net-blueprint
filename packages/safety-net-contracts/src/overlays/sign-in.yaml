@@ -9,7 +9,7 @@ info:
 # X-Caller-Id header, so every domain API requires it, and guards read the
 # caller from its claims. See docs/architecture/cross-cutting/identity-access.md.
 
-extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+extends: https://blueprint.codeforamerica.org/core/components/security-schemes.yaml
 
 actions:
   - target: "$"

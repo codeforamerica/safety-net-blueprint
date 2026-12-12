@@ -84,25 +84,6 @@ api_classification:
 
                 Creates a new task...
 
-    x-visibility:
-      description: Who can see/use this API
-      type: string
-      location: Info level or Operation level
-      default: internal
-      values:
-        - public        # Available to external consumers (clients, partners)
-        - partner       # Available to authorized integration partners
-        - internal      # Internal use only (staff, system-to-system)
-      example: |
-        info:
-          title: Applications API
-          x-visibility: public  # Clients can submit applications
-
-        paths:
-          /applications/{id}/internal-notes:
-            get:
-              x-visibility: internal  # Staff only
-
   usage_patterns:
     filtering_by_domain: |
       # Find all Intake domain APIs

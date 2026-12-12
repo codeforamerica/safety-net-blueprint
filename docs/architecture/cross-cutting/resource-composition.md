@@ -23,8 +23,7 @@ Each domain that uses compositions declares them in a `{domain}-compositions.yam
 Top-level structure:
 
 ```yaml
-$schema: "./schemas/compositions-schema.yaml"
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml
 domain: {domain}
 
 compositions:  # required — named composition definitions
@@ -380,7 +379,7 @@ See the [Overlay Guide](../../guides/overlay-guide.md#composition-overlays) for 
 | Artifact | Location |
 |---|---|
 | Domain composition configs | `packages/safety-net-contracts/src/domains/{domain}/{domain}-compositions.yaml` |
-| Compositions config schema (JSON Schema for the config format) | `packages/blueprint-core/schemas/compositions-schema.yaml` |
+| Compositions config schema (JSON Schema for the config format) | `packages/blueprint-core/base-contracts/schemas/compositions-schema.yaml` |
 | State machines for `state:` resources | `packages/safety-net-contracts/src/domains/{domain}/{domain}-state-machine.yaml` |
 
 ## Key design decisions
@@ -610,7 +609,7 @@ See the [Overlay Guide](../../guides/overlay-guide.md#composition-overlays) for 
 
 ## References
 
-- [Composition config schema](../../../packages/blueprint-core/schemas/compositions-schema.yaml)
+- [Composition config schema](../../../packages/blueprint-core/base-contracts/schemas/compositions-schema.yaml)
 - [Intake composition config](../../../packages/safety-net-contracts/src/domains/intake/intake-compositions.yaml)
 - [Build and Release](../build-and-release.md)
 - [Behavioral Contract DSL](behavioral-contract-dsl.md)

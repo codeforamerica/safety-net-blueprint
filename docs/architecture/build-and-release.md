@@ -61,6 +61,7 @@ contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
                     domains/
                     schemas/
                   NAME/                 (each contract package the set uses)
+                blueprint.yaml          (the set's, and each package's in its folder)
                 .blueprint/
                   manifest.yaml         (marks the folder as built)
 ```
@@ -100,7 +101,7 @@ A contract set's files aren't only its own. The build starts with `discover`, wh
 - **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `blueprint.yaml` lists that capability in `capabilities`. A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set hasn't listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
 - **Each contract package the set uses,** when it's given as its `blueprint.yaml`. A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in the `package.json` beside its `blueprint.yaml`, and a package that depends on another brings that one too.
 
-Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://blueprint.codeforamerica.org/base/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
+Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://blueprint.codeforamerica.org/core/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
 
 The build stops, naming what's wrong, when:
 
@@ -110,13 +111,13 @@ The build stops, naming what's wrong, when:
 - one package is installed twice, naming where each copy is;
 - a package the set uses makes settings, which only the set's own `blueprint.yaml` makes.
 
-Validation also reports a package file whose `$id` isn't its URL (`id-not-url`), a scenario source that names no document in the set (`unknown-source`), and, in a context that spans packages, two files that define the same route, resource name, event type, or operation id within one API, naming both.
+Validation also reports two files with the same URL, such as two schemas declaring one `$id` (`duplicate-url`), a scenario source that names no document in the set (`unknown-source`), and, in a context that spans packages, two files that define the same route, resource name, event type, or operation id within one API, naming both.
 
 ```yaml
 # In source spec (intake-openapi.yaml)
 parameters:
-  - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-  - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
+  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
 ```
 
 The build writes each package's files under `packages/`, in a folder named for the package (`packages/@codeforamerica/blueprint-core/` for the framework), and rewrites every `$ref`, and every scenario source's `url`, that names a file by its URL into a relative path:
@@ -130,7 +131,7 @@ parameters:
 
 The relative path depends on where the file is in the output, so files at different depths get different prefixes.
 
-It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, and how the build names events, as Vite writes `.vite/manifest.json`:
+It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, taken from the package's `blueprint.yaml`, and how the build names events, as Vite writes `.vite/manifest.json`:
 
 ```yaml
 # Written by blueprint-build. Don't edit.
@@ -140,7 +141,7 @@ packages:
   - url: https://blueprint.codeforamerica.org/safety-net/
     folder: .
   - name: '@codeforamerica/blueprint-core'
-    url: https://blueprint.codeforamerica.org/base/
+    url: https://blueprint.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
 ```
 
@@ -157,7 +158,7 @@ YAML files that declare a `$schema` field against their referenced schemas.
 **Why here and not earlier or later:**
 
 - **After overlays** — schemas like `annotations-schema.yaml` reference `RoleType`
-  and `Domain` from the framework's `schemas/enums.yaml`. Those enums are minimal
+  and `Domain` from the framework's `defs/enums.yaml`. Those enums are minimal
   in the base package; states extend them via overlay (e.g. adding `case_worker`,
   `applicant` to `RoleType`). Validating before overlays would reject every
   safety-net file that uses an extended value. Running here, the in-memory specs
@@ -170,16 +171,18 @@ YAML files that declare a `$schema` field against their referenced schemas.
 **Schema loading order:**
 
 In-memory specs are loaded into AJV first so overlay-extended schemas win. Then
-blueprint-core validation schemas (`state-machine-schema.yaml`,
-`annotations-schema.yaml`, etc.) are loaded via `resolverMap`, skipping any `$id`
-already registered. This ensures the framework's `schemas/enums.yaml` always uses the
+the schemas blueprint-core ships, its contract schemas (`state-machine-schema.yaml`,
+`annotations-schema.yaml`, etc.) and its definitions, are loaded, skipping any `$id`
+already registered. This ensures the framework's `defs/enums.yaml` always uses the
 overlay-extended version.
 
 **Files validated:**
 
-Any YAML file declaring `$schema` with a non-HTTP value is validated. This includes
-state machines, annotations, policies, config files, and domain-specific config
-schemas. OpenAPI specs are validated separately by the OpenAPI validator after the build.
+Any YAML file whose `$schema` names a schema by its URL is validated against it,
+other than a JSON Schema naming its dialect. This includes state machines,
+annotations, registries, config files, and contracts of a package's own type.
+A `$schema` naming a schema by file name alone, or by its URL from before the
+framework's schemas were its own files, is an error giving the URL to use. OpenAPI specs are validated separately by the OpenAPI validator after the build.
 
 **Implementation:** core's `validate(docs)` runs it, through `validateSchemas` in
 `packages/blueprint-core/src/validator/json-schema-validator.js`, which works on
@@ -258,7 +261,7 @@ overlay: 1.0.0
 info:
   title: Production
   version: 1.0.0
-extends: https://blueprint.codeforamerica.org/base/components/security-schemes.yaml
+extends: https://blueprint.codeforamerica.org/core/components/security-schemes.yaml
 actions:
   - target: $
     update:

@@ -8,7 +8,6 @@ info:
   x-api: transcription-sessions
   x-capability: transcripts
   x-status: alpha
-  x-visibility: external
   description: |
     How a transcription session reaches one transcription service: the
     session calls it to start, pause and stop streaming, and it publishes the
@@ -255,7 +254,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: ../../schemas/enums.yaml#/$defs/Language
+                $ref: ../../defs/enums.yaml#/$defs/Language
               description: The languages the conversation may be in, from the transcript's profile.
             lastActivityAt:
               type: string
@@ -322,7 +321,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: ../../schemas/enums.yaml#/$defs/Language
+                $ref: ../../defs/enums.yaml#/$defs/Language
               description: |
                 The languages the conversation may be in. The adapter maps them to what its service takes — one, a list, or none to detect — and answers 422 when it can't. Absent, the service detects the language, if it can.
               example:

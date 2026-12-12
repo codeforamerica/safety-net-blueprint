@@ -9,9 +9,6 @@
  *                         (resolve, its former name, is deprecated)
  *   validate(docs)        check contracts against their schemas
  *
- * Alongside them, `schemasDir` and `baseContractsDir` — the directories this
- * package ships.
- *
  * Only `discover` touches the filesystem for input; only the caller writes
  * output. Everything between operates on documents already in memory.
  *
@@ -27,5 +24,4 @@ export { discover } from './discover.js';
 export { load } from './load.js';
 export { build, resolve } from './build.js';
 export { validate } from './validate.js';
-export { schemasDir, baseContractsDir } from './paths.js';
 

@@ -1,5 +1,4 @@
-$schema: communication-transcripts-config-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-config-schema.yaml
 domain: communication
 capability: transcripts
 profiles:

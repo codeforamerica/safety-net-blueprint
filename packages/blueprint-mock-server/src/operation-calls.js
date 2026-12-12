@@ -3,7 +3,7 @@
  * against the operation it names.
  *
  * A call is a value in the shared `OperationCall` shape
- * (the framework's schemas/operations.yaml): an operationId, its parameters by name and
+ * (the framework's defs/operations.yaml): an operationId, its parameters by name and
  * location, and a requestBody with its payload. Wherever a request schema uses that shape, the call is
  * checked the way the operation would check the request it stands for: the
  * operationId is one the set declares, as overlays leave it; each parameter is
@@ -17,7 +17,7 @@
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { eventDomainOf } from './collection-utils.js';
 
-const OPERATION_CALL = /(^|\/)schemas\/operations\.yaml#\/\$defs\/OperationCall$/;
+const OPERATION_CALL = /(^|\/)defs\/operations\.yaml#\/\$defs\/OperationCall$/;
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 
 /**

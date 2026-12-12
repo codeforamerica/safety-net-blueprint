@@ -23,8 +23,8 @@ import {
   toKebabCase,
   toPascalCase,
   generateApiSpec,
-  BASE_COMPONENTS
 } from './scaffold-api.js';
+import { frameworkComponents } from './lib/framework.js';
 
 // =============================================================================
 // Help
@@ -94,7 +94,7 @@ function detectUrlPrefix(existingPaths) {
  * Generates a full spec template for the resource, parses it, and extracts
  * paths/schemas/parameters/tag to merge into the existing spec.
  */
-function mergeResource(existingSpec, name, resource, componentsPrefix = BASE_COMPONENTS) {
+function mergeResource(existingSpec, name, resource, componentsPrefix) {
   const kebabName = toKebabCase(name);
 
   // Check resource doesn't already exist
@@ -193,7 +193,7 @@ async function main() {
   const existingSpec = yaml.load(existingContent);
 
   // Compute components prefix for $ref paths (same logic as scaffold-api.js)
-  let componentsPrefix = BASE_COMPONENTS;
+  let componentsPrefix = frameworkComponents(outDir);
   if (options.ref) {
     const absComponents = resolve(options.ref, 'components');
     let rel = relative(outDir, absComponents);

@@ -44,12 +44,12 @@ describe('resolveActionTargets — extends', () => {
   test('matches a JSON Schema by its canonical $id', () => {
     // A schema can be addressed without knowing path conventions.
     const schema = doc(
-      { $id: 'https://blueprint.codeforamerica.org/base/schemas/events.yaml', $defs: { Event: {} } },
+      { $id: 'https://blueprint.codeforamerica.org/core/defs/events.yaml', $defs: { Event: {} } },
       { relativePath: 'base/schemas/events.yaml', type: 'schema' }
     );
 
     const { targets } = resolveActionTargets(
-      { target: '$.$defs', update: {} }, [schema], { extends: 'https://blueprint.codeforamerica.org/base/schemas/events.yaml' });
+      { target: '$.$defs', update: {} }, [schema], { extends: 'https://blueprint.codeforamerica.org/core/defs/events.yaml' });
 
     assert.deepEqual(targets, [schema]);
   });
@@ -178,9 +178,9 @@ describe('resolveActionTargets — add actions', () => {
 });
 
 describe('extends naming a file by its URL', () => {
-  const URL = 'https://blueprint.codeforamerica.org/base/components/security-schemes.yaml';
+  const URL = 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml';
   const schemes = doc({ callerId: { type: 'apiKey' } }, {
-    relativePath: 'packages/@codeforamerica/blueprint-core/components/security-schemes.yaml', url: URL, type: 'unknown',
+    relativePath: 'packages/@codeforamerica/blueprint-core/components/security-schemes.yaml', url: URL, package: '@codeforamerica/blueprint-core', type: 'unknown',
   });
 
   test("matches the file with that URL, wherever the set has it, even with no $id", () => {
@@ -194,7 +194,7 @@ describe('extends naming a file by its URL', () => {
       { target: '$.callerId', remove: true }, [schemes], { extends: 'base/components/security-schemes.yaml' });
     assert.deepEqual(targets, [schemes]);
     assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /base\/components\/security-schemes\.yaml names a framework file by its old path; name it by its URL, https:\/\/blueprint\.codeforamerica\.org\/base\/components\/security-schemes\.yaml/);
+    assert.match(warnings[0], /base\/components\/security-schemes\.yaml names a framework file by its old path; name it by its URL, https:\/\/blueprint\.codeforamerica\.org\/core\/components\/security-schemes\.yaml/);
   });
 });
 

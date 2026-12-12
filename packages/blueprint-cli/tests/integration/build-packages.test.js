@@ -14,7 +14,7 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
@@ -50,7 +50,7 @@ describe('blueprint-build with contract packages', () => {
                 content: { 'application/json': { schema: { $ref: 'https://example.org/documents/schemas/document.yaml#/Document' } } },
               },
               // The framework's, beside the packages'.
-              404: { $ref: 'https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound' },
+              404: { $ref: 'https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound' },
             },
           },
         },
@@ -83,9 +83,12 @@ describe('blueprint-build with contract packages', () => {
     spawnSync(process.execPath, [BUILD, `--spec=${spec}`, `--out=${out}`, ...args], { encoding: 'utf8' });
   const build = (out, ...args) => buildFrom(join(set, 'blueprint.yaml'), out, ...args);
   const read = (out, path) => yaml.load(readFileSync(join(out, path), 'utf8'));
+  // A package's blueprint.yaml, written with the build, states its URL prefix,
+  // and the framework's schemas give example URLs; neither is a $ref left over.
   const urlsLeft = (out) =>
     readdirSync(out, { recursive: true })
-      .filter((path) => path.endsWith('.yaml') && !path.startsWith('.blueprint/'))
+      .filter((path) => path.endsWith('.yaml') && !path.startsWith('.blueprint/') && basename(path) !== 'blueprint.yaml')
+      .filter((path) => !path.startsWith('packages/@codeforamerica/blueprint-core/'))
       .filter((path) => readFileSync(join(out, path), 'utf8').includes('https://example.org/'));
 
   test("writes each package's files under packages/<package name>/, a dependency's dependency included", () => {

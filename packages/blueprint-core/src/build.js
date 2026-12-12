@@ -134,8 +134,10 @@ function addGenerated(docs) {
   // A generated document sits beside the one it comes from, so it takes its
   // URL from the same folder's prefix, as other contracts would name it.
   const manifest = manifestOf(docs);
+  // And it comes from the package of the folder it's in.
+  const packages = new Map(docs.filter((doc) => doc.type === 'package').map((doc) => [folderIn(doc.relativePath), doc.package]));
   const added = [...rulesApis(docs), ...eventsAsyncapis(docs)]
-    .map((doc) => toDoc({ ...doc, url: urlFrom(manifest, doc.relativePath) }));
+    .map((doc) => toDoc({ ...doc, url: urlFrom(manifest, doc), package: packages.get(folderIn(doc.relativePath)) ?? null }));
   const set = [...docs, ...added];
   const result = applyOverlays(set, generatedOverlays(set));
   const applied = added.length ? [`Generated ${added.map((doc) => doc.relativePath).join(', ')}`] : [];

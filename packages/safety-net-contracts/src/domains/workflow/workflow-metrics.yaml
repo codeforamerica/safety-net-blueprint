@@ -1,5 +1,4 @@
-$schema: metrics-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/core/schemas/metrics-schema.yaml
 domain: workflow
 metrics:
   - id: task_time_to_claim

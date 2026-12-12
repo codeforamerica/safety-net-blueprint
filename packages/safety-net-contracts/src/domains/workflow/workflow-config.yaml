@@ -1,5 +1,4 @@
-$schema: workflow-config-schema.yaml
-version: "1.0"
+$schema: https://blueprint.codeforamerica.org/safety-net/domains/workflow/workflow-config-schema.yaml
 domain: workflow
 
 # Queue catalog — all entries are config-managed and cannot be deleted via API.

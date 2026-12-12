@@ -19,7 +19,6 @@ info:
   x-api: transcription-sessions
   x-capability: transcripts
   x-status: alpha
-  x-visibility: external
   description: |
     How a transcription session reaches one transcription service: the
     session calls it to start, pause and stop streaming, and it publishes the
@@ -75,9 +74,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/StreamResponse"
         '400':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /streams/{transcriptionSessionId}/pause:
     post:
       summary: Pause streaming
@@ -95,7 +94,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
+              $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterRequest"
       responses:
         '202':
           description: Pausing.
@@ -104,9 +103,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/StreamResponse"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /streams/{transcriptionSessionId}/stop:
     post:
       summary: Stop streaming
@@ -125,7 +124,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
+              $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterRequest"
       responses:
         '202':
           description: Stopping. `ended` is published when it's done.
@@ -134,9 +133,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/StreamResponse"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /credentials:
     post:
       summary: Request credentials for a transcription service
@@ -181,9 +180,9 @@ paths:
                 expiresIn: 900
                 connectionParameters: {model_id: scribe_v2_realtime, language_code: en}
         '400':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '401':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Unauthorized"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         '422':
           description: >
             The service can't take what the request asks for — several
@@ -192,9 +191,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/Error"
+                $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Error"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   parameters:
@@ -208,7 +207,7 @@ components:
         format: uuid
   securitySchemes:
     callerId:
-      $ref: "https://blueprint.codeforamerica.org/base/components/security-schemes.yaml#/callerId"
+      $ref: "https://blueprint.codeforamerica.org/core/components/security-schemes.yaml#/callerId"
   schemas:
     StreamRequest:
       description: >
@@ -216,7 +215,7 @@ components:
         adapter puts on the events it publishes, and what its credential is
         requested for, from the transcript and its profile.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterRequest"
         - type: object
           required: [transcriptionSessionId, transcriptId, provider]
           properties:
@@ -248,7 +247,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Language"
+                $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
               description: The languages the conversation may be in, from the transcript's profile.
             lastActivityAt:
               type: string
@@ -260,7 +259,7 @@ components:
     StreamResponse:
       description: The request's metadata, echoed back.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterResponse"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterResponse"
       # The session sends none, so there is none to echo.
       example:
         metadata: {}
@@ -270,7 +269,7 @@ components:
         languages the adapter was started with, and the audio and protocols
         the adapter streams with.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterRequest"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterRequest"
         - type: object
           required: [provider, audio, protocols]
           properties:
@@ -288,7 +287,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: "https://blueprint.codeforamerica.org/base/schemas/enums.yaml#/$defs/Language"
+                $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
               description: >
                 The languages the conversation may be in. The adapter maps them
                 to what its service takes — one, a list, or none to detect —
@@ -308,7 +307,7 @@ components:
       description: Where and how the adapter connects, with metadata echoed back.
       unevaluatedProperties: false
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/adapter.yaml#/AdapterResponse"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/adapter.yaml#/AdapterResponse"
         - $ref: "#/components/schemas/StreamConnectionFields"
     AudioEncoding:
       type: string

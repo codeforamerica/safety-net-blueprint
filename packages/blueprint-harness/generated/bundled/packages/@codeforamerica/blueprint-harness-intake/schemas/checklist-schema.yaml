@@ -1,0 +1,38 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Checklist
+description: |
+  The items someone works through for one task in a domain, such as the documents to collect for an application. Write one for each task, in the domain it belongs to, naming this schema's URL in $schema.
+type: object
+required:
+  - domain
+  - name
+  - items
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+  domain:
+    type: string
+    description: The domain the checklist belongs to, which an OpenAPI or rules document of the set defines.
+  name:
+    type: string
+    description: What people see the checklist called.
+  items:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required:
+        - id
+        - label
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: Unique within the checklist.
+        label:
+          type: string
+          description: What the item asks for, in plain language.
+        required:
+          type: boolean
+          description: Whether the task can't finish without it. Defaults to false.

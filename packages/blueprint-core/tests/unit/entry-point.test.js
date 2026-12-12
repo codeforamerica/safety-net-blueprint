@@ -84,7 +84,7 @@ describe('discover', () => {
   test('filters to one type', () => {
     const dir = contractsIn({
       'intake-openapi.yaml': openapi(),
-      'intake-rules.yaml': { $schema: 'rules-schema.yaml', domain: 'intake', rulesets: {} },
+      'intake-rules.yaml': { $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml', domain: 'intake', rulesets: {} },
     });
     try {
       assert.deepEqual(ownFiles(dir, 'rules').map((f) => f.type), ['rules']);
@@ -154,7 +154,7 @@ describe('load', () => {
     // Those resolve through the schema registry, not the file tree.
     const dir = contractsIn({
       'intake-openapi.yaml': openapi({
-        components: { schemas: { A: { $ref: 'https://blueprint.codeforamerica.org/base/x.yaml#/Y' } } },
+        components: { schemas: { A: { $ref: 'https://blueprint.codeforamerica.org/core/x.yaml#/Y' } } },
       }),
     });
     try {
@@ -266,7 +266,7 @@ describe('generate', () => {
   test('graph produces one compiled graph per ruleset, saying which', () => {
     const dir = contractsIn({
       'intake-rules.yaml': {
-        $schema: 'rules-schema.yaml',
+        $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
         domain: 'intake',
         rulesets: {
           expedited: {
@@ -354,7 +354,7 @@ describe('generate', () => {
     // A generated artifact is positioned beside the document it comes from,
     // so a document loaded outside a set cannot be generated from.
     const dir = contractsIn({
-      'intake-rules.yaml': { $schema: 'rules-schema.yaml', domain: 'intake', rulesets: {} },
+      'intake-rules.yaml': { $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml', domain: 'intake', rulesets: {} },
     });
     try {
       const orphan = load(join(dir, 'intake-rules.yaml'));

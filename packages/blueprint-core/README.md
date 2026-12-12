@@ -38,15 +38,13 @@ const { ok, report } = validate(released.docs);
 
 | Function | Description |
 |----------|-------------|
-| `discover(path, type?)` | Find contract files on disk, each with its type, domain and URL. Optionally filtered to one type. For a set's `blueprint.yaml`, that's the files in its `sources`, the framework's, and those of the contract packages its `package.json` says it uses; for any other folder that isn't built, its own files and the framework's; for a build (a folder with `.blueprint/manifest.yaml`), only the build's files |
+| `discover(path, type?)` | Find contract files on disk, each with its type, domain and URL. Optionally filtered to one type. For a set's `blueprint.yaml`, that's the files in its `sources`, the framework's, and those of the contract packages its `package.json` says it uses, with each package's `blueprint.yaml` as type `package`; for any other folder that isn't built, its own files and the framework's; for a build (a folder with `.blueprint/manifest.yaml`), only the build's files |
 | `load(file)` | Parse what `discover` returned into a `Doc` |
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
 | `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `sla-types`, `metrics`, `config`, `registries`, `examples` |
 | `build(docs, opts)` | The build: apply the passes below. `resolve`, its former name, is deprecated |
 | `release(docs, environment)` | A build's release for one environment. Also on `/browser` |
 | `validate(docs)` | Check the set against its schemas and cross-artifact rules |
-
-Also exported: `schemasDir` and `baseContractsDir`, the directories this package ships.
 
 Only `discover` reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.
 

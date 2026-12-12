@@ -12,7 +12,6 @@ info:
   version: 1.0.0
   x-domain: platform
   x-status: beta
-  x-visibility: internal
   description: |
     Operational measures the contracts declare in metrics files, such as how
     many tasks are waiting or how long a task waits to be claimed, computed
@@ -41,12 +40,12 @@ paths:
         default: domain
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
         - $ref: "#/components/parameters/MetricFromParam"
         - $ref: "#/components/parameters/MetricToParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/base/components/parameters.yaml#/SortParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: The metrics, by domain and then id.
@@ -55,9 +54,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/MetricList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /metrics/{domain}/{metricId}:
     parameters:
@@ -91,11 +90,11 @@ paths:
                 MetricExample1:
                   $ref: "#/components/examples/MetricExample1"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/BadRequest"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/NotFound"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/base/components/responses.yaml#/InternalError"
+          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   parameters:
@@ -226,7 +225,7 @@ components:
       description: Paginated list of computed metrics.
       unevaluatedProperties: false
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/base/components/pagination.yaml#/Pagination"
+        - $ref: "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
         - type: object
           required:
             - items

@@ -40,7 +40,6 @@ import { createRequire } from 'module';
 import yaml from 'js-yaml';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { bundleSpec } from './lib/bundle.js';
-import { schemasDir } from '@codeforamerica/blueprint-core';
 import { collectNamedEnumDefs } from './collect-named-enum-defs.js';
 import { parseFlags } from './lib/flags.js';
 
@@ -279,7 +278,12 @@ async function generateAnnotationsAndPolicies(specsDir, outputDir, annotationDom
   // Derive annotation section names from the schema $defs: entries named
   // {Section}AnnotationMap define the valid sections. Strip the suffix and
   // lowercase the first letter to get the section key (e.g. OperationsAnnotationMap → operations).
-  const annotationsSchema = yaml.load(readFileSync(join(schemasDir, 'annotations-schema.yaml'), 'utf8'));
+  // The framework's annotations schema, at the URL prefix its blueprint.yaml
+  // gives its files; discover brings them with the specs.
+  const files = discover(specsDir).map(load);
+  const framework = files.find((doc) => doc.type === 'package' && doc.package === '@codeforamerica/blueprint-core');
+  const annotationsSchema = files.find((doc) => doc.url === `${framework?.content?.url}schemas/annotations-schema.yaml`)?.content;
+  if (!annotationsSchema) throw new Error(`No framework annotations schema among the files discover finds from ${specsDir}.`);
   const annotationSections = Object.keys(annotationsSchema.$defs || {})
     .filter(k => k.endsWith('AnnotationMap') && k !== 'Annotation')
     .map(k => { const s = k.replace(/AnnotationMap$/, ''); return s[0].toLowerCase() + s.slice(1); });

@@ -48,6 +48,16 @@ describe('injectEnumSources', () => {
     assert.equal(field(result).type, 'string');
   });
 
+  test('a definition named x-enum-source, as the framework names each extension\'s, is a name, not an annotation', () => {
+    const definitions = { 'x-enum-source': { oneOf: [{ type: 'string' }] } };
+    const result = injectEnumSources([
+      slaTypes([{ id: 'snap_standard' }]),
+      doc({ $schema: 'https://json-schema.org/draft/2020-12/schema', $defs: definitions }, { relativePath: 'defs/extensions.yaml', type: 'schema' }),
+    ]);
+    const $defs = result.docs.find((d) => d.relativePath === 'defs/extensions.yaml').content.$defs;
+    assert.deepEqual($defs['x-enum-source'], { oneOf: [{ type: 'string' }] });
+  });
+
   test('injects state ids from the machines[] form', () => {
     const result = injectEnumSources([
       stateMachine({ machines: [{ object: 'Application', states: [{ id: 'draft' }, { id: 'submitted' }] }] }),

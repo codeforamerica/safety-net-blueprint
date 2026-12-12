@@ -6,7 +6,7 @@ This is a private, internal package. It is not published to npm.
 
 ## What it contains
 
-A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has eligibility, communication and decision-support. Intake comes from a contract package, in `packages/intake/`, which uses two others: document management, in `packages/document-management/`, and the platform registries of policies and patterns that intake and eligibility both cite, in `packages/registries/`.
+A complete sample blueprint project, used as the shared test fixture across all blueprint tooling packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-rules-engine`, etc.). `contracts/domains/` has eligibility, communication and decision-support, and a checklist for intake. Intake comes from a contract package, in `packages/intake/`, which uses two others: document management, in `packages/document-management/`, and the platform registries of policies and patterns that intake and eligibility both cite, in `packages/registries/`.
 
 | Directory | Contents |
 |-----------|----------|
@@ -168,10 +168,15 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 ### Policies
 
 **[`packages/registries/contracts/platform-registry-policies.yaml`](packages/registries/contracts/platform-registry-policies.yaml)**
-- Platform-level eligibility policy definitions, from a package intake and eligibility share
+- Platform-level eligibility policy definitions, from a package intake and eligibility share. It names the package's own kind of registry, [`schemas/policies-schema.yaml`](packages/registries/contracts/schemas/policies-schema.yaml), which extends core's registry schema so every policy has a `citation`: a registry like any other, with entries of its own shape
 
 **[`packages/registries/contracts/platform-registry-patterns.yaml`](packages/registries/contracts/platform-registry-patterns.yaml)**
 - The contract patterns the harness's contracts exercise, which their annotations cite
+
+### A contract type of a package's own
+
+**[`packages/intake/contracts/schemas/checklist-schema.yaml`](packages/intake/contracts/schemas/checklist-schema.yaml)** and **[`contracts/domains/intake/intake-document-checklist.yaml`](contracts/domains/intake/intake-document-checklist.yaml)**
+- Intake declares a checklist type, a schema the framework doesn't have, and the set writes a checklist of it, which the build checks against intake's schema as type `custom`. See [Contract Types](../../docs/guides/contract-types.md)
 
 ### Shared schemas and components
 

@@ -29,6 +29,7 @@ import { readFileSync } from 'fs';
 import { basename, dirname } from 'path';
 import yaml from 'js-yaml';
 import { detectType } from './contract-types.js';
+import { framework } from './read-package.js';
 import { toDoc } from './doc.js';
 import { loadReplacementRef } from './overlay/load-ref.js';
 
@@ -36,7 +37,7 @@ import { loadReplacementRef } from './overlay/load-ref.js';
  * Read a contract file and build its Doc.
  *
  * Takes what `discover` returned rather than its parts: `path`, `relativePath`,
- * `url` and `domain` are one thing — the file's identity within the set — so
+ * `url`, `package` and `domain` are one thing — the file's identity within the set — so
  * `discover(dir).map(load)` carries all of it through. A bare path is accepted
  * for a file that belongs to no set; `relativePath` is then null, and
  * `generate` rejects such a document rather than guessing at a root.
@@ -46,11 +47,12 @@ import { loadReplacementRef } from './overlay/load-ref.js';
  * @returns {import('../types.js').Doc}
  */
 export function load(file) {
-  const { path, relativePath = null, url = null, domain = null } =
+  const { path, relativePath = null, url = null, package: packageName = null, domain = null, type: found = null } =
     typeof file === 'string' ? { path: file } : file;
 
   const content = readYaml(path);
-  const type = detectType(basename(path), content);
+  // The type discover found, which can take the whole set into account.
+  const type = found ?? detectType(basename(path), content, framework().url);
 
   // Reading is this function's whole job; building the Doc belongs to doc.js,
   // which an artifact can reach without a filesystem.
@@ -58,6 +60,7 @@ export function load(file) {
     path,
     relativePath,
     url,
+    package: packageName,
     domain,
     type,
     content: type === 'overlay' ? withRefsRead(content, path) : content,

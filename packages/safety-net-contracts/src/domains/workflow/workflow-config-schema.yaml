@@ -9,7 +9,7 @@ domain: workflow
 description: Schema for workflow-config.yaml. Validates queue catalog entries.
 
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/schemas/config-schema.yaml"
+  - $ref: "https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml"
 
 type: object
 required:

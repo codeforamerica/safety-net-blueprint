@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: intake
   x-status: stable
-  x-visibility: public
 servers:
   - url: ${INTAKE_URL}
 paths:
@@ -1077,7 +1076,7 @@ paths:
         content:
           application/json-patch+json:
             schema:
-              $ref: ../blueprint-core/schemas/operations.yaml#/$defs/JsonPatch
+              $ref: ../blueprint-core/defs/operations.yaml#/$defs/JsonPatch
       responses:
         "200":
           description: applicationDetails after the patch.
@@ -1362,7 +1361,7 @@ components:
     ApplicationCreate:
       allOf:
         - $ref: "#/components/schemas/ApplicationWritable"
-        - $ref: ../blueprint-core/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
         - type: object
           required:
             - programsAppliedFor
@@ -1447,7 +1446,7 @@ components:
     IncomeVerificationCreate:
       allOf:
         - $ref: "#/components/schemas/IncomeVerificationWritable"
-        - $ref: ../blueprint-core/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
         - type: object
           required:
             - kind
@@ -1567,7 +1566,7 @@ components:
     ApplicationIncomeCreate:
       allOf:
         - $ref: "#/components/schemas/ApplicationIncomeWritable"
-        - $ref: ../blueprint-core/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
         - type: object
           required:
             - memberId
@@ -1673,7 +1672,7 @@ components:
     InterviewCreate:
       allOf:
         - $ref: "#/components/schemas/InterviewWritable"
-        - $ref: ../blueprint-core/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
     InterviewList:
       type: object
       required:
@@ -1862,7 +1861,7 @@ components:
     ApplicationMemberCreate:
       allOf:
         - $ref: "#/components/schemas/ApplicationMemberWritable"
-        - $ref: ../blueprint-core/schemas/operations.yaml#/$defs/NewId
+        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
         - type: object
           required:
             - firstName

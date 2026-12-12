@@ -27,10 +27,10 @@ info:
 sourceDescriptions:
   # The framework's documents, by their URL.
   - name: transcripts
-    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-openapi.yaml
+    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-openapi.yaml
     type: openapi
   - name: transcriptEvents
-    url: https://blueprint.codeforamerica.org/base/domains/communication/communication-events-asyncapi.yaml
+    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-events-asyncapi.yaml
     type: asyncapi
   # The mock's own routes, to stand in for the scheduler. This makes the
   # scenario one to run against the mock.

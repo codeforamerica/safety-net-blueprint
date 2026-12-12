@@ -1,11 +1,11 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/base/domains/communication/communication-transcripts-config-schema.yaml
+$id: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-config-schema.yaml
 title: Communication Config
 domain: communication
 capability: transcripts
 description: Schema for communication-transcripts-config.yaml. Validates the profile catalog's entries.
 allOf:
-  - $ref: https://blueprint.codeforamerica.org/schemas/config-schema.yaml
+  - $ref: ../../schemas/config-schema.yaml
 type: object
 properties:
   domain:
@@ -55,7 +55,7 @@ $defs:
         minItems: 1
         uniqueItems: true
         items:
-          $ref: ../../schemas/enums.yaml#/$defs/Language
+          $ref: ../../defs/enums.yaml#/$defs/Language
       idleTimeout:
         type: string
         format: duration

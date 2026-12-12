@@ -9,7 +9,7 @@ domain: document-management
 description: Schema for document-management-config.yaml. Validates document type catalog entries.
 
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/schemas/config-schema.yaml"
+  - $ref: "https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml"
 
 type: object
 required:

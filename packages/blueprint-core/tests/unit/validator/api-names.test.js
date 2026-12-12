@@ -15,15 +15,28 @@ const api = (xApi) => toDoc({
   content: { openapi: '3.1.0', info: { title: 'Sessions', version: '1.0.0', 'x-domain': 'communication', ...(xApi === undefined ? {} : { 'x-api': xApi }) }, paths: {} },
 });
 
-const messages = (doc) => validate([doc]).results.flatMap((r) => r.errors).filter((e) => e.rule === 'invalid-api-name').map((e) => e.message);
+const messages = (doc) => validate([doc]).results.flatMap((r) => r.errors)
+  .filter((e) => e.rule === 'invalid-api-name' || (e.rule === 'extension-shape' && /^x-api /.test(e.message))).map((e) => e.message);
 
 test('an API named in lower case with dashes, or none, passes', () => {
   assert.deepEqual(messages(api('transcription-sessions')), []);
   assert.deepEqual(messages(api(undefined)), []);
 });
 
-test('any other x-api is refused', () => {
+test('any other x-api is refused, against its definition', () => {
   assert.deepEqual(messages(api('TranscriptionSessions')), [
-    '`info.x-api` names an API within its domain, in lower case with dashes, like `transcription-sessions`; "TranscriptionSessions" isn\'t one.',
+    'x-api at /info/x-api: must match pattern "^[a-z0-9]+(-[a-z0-9]+)*$" (against extensions.yaml#/$defs/x-api)',
+  ]);
+});
+
+test('only an OpenAPI or AsyncAPI document belongs to an API', () => {
+  const machine = toDoc({
+    path: '/set/domains/communication/communication-state-machine.yaml',
+    relativePath: 'domains/communication/communication-state-machine.yaml',
+    type: 'state-machine',
+    content: { domain: 'communication', info: { 'x-api': 'sessions' } },
+  });
+  assert.deepEqual(validate([machine]).results.flatMap((r) => r.errors).filter((e) => e.rule === 'invalid-api-name').map((e) => e.message), [
+    'Only an OpenAPI or AsyncAPI document belongs to an API; a state-machine document declares no `info.x-api`.',
   ]);
 });
