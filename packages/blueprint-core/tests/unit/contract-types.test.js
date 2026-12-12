@@ -102,11 +102,10 @@ describe('detectType', () => {
     );
   });
 
-  test("unless the filename says it's a framework type a package's schema extends, such as a config", () => {
-    assert.equal(
-      detectType('workflow-config.yaml', { $schema: 'https://blueprint.codeforamerica.org/safety-net/domains/workflow/workflow-config-schema.yaml' }),
-      'config'
-    );
+  test("a package's schema named like one of the framework's is the package's, at the framework's prefix only the framework's", () => {
+    const CORE = 'https://blueprint.codeforamerica.org/core/';
+    assert.equal(detectType('kinds.yaml', { $schema: 'https://example.org/permits/schemas/registry-schema.yaml' }, CORE), 'custom');
+    assert.equal(detectType('kinds.yaml', { $schema: `${CORE}schemas/registry-schema.yaml` }, CORE), 'registry');
   });
 
   describe('version fields identify the standards-defined types', () => {

@@ -29,6 +29,7 @@ import { readFileSync } from 'fs';
 import { basename, dirname } from 'path';
 import yaml from 'js-yaml';
 import { detectType } from './contract-types.js';
+import { framework } from './read-package.js';
 import { toDoc } from './doc.js';
 import { loadReplacementRef } from './overlay/load-ref.js';
 
@@ -46,11 +47,12 @@ import { loadReplacementRef } from './overlay/load-ref.js';
  * @returns {import('../types.js').Doc}
  */
 export function load(file) {
-  const { path, relativePath = null, url = null, package: packageName = null, domain = null } =
+  const { path, relativePath = null, url = null, package: packageName = null, domain = null, type: found = null } =
     typeof file === 'string' ? { path: file } : file;
 
   const content = readYaml(path);
-  const type = detectType(basename(path), content);
+  // The type discover found, which can take the whole set into account.
+  const type = found ?? detectType(basename(path), content, framework().url);
 
   // Reading is this function's whole job; building the Doc belongs to doc.js,
   // which an artifact can reach without a filesystem.

@@ -8,7 +8,8 @@
  * derived from the framework's own files rather than kept as a list.
  */
 
-import { framework as frameworkPackage, packageFiles } from './discover.js';
+import { packageFiles } from './discover.js';
+import { framework as frameworkPackage } from './read-package.js';
 import { load } from './load.js';
 import { definedDomains } from './contract-types.js';
 import { readOperations } from './operations.js';

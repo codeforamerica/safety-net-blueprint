@@ -28,7 +28,7 @@ import { jsonLogicExpressions } from './validator/json-logic-validator.js';
 import { inlineExampleErrors } from './validator/example-validator.js';
 import { validateAnnotations } from './validator/annotation-validator.js';
 import { validateSchemas } from './validator/json-schema-validator.js';
-import { stemOf, isDeprecated, isReservedResource, requiresDomain, definedDomains, CONTRACT_TYPES } from './contract-types.js';
+import { stemOf, isDeprecated, isReservedResource, requiresDomain, definedDomains, CONTRACT_TYPES, extendedType, EXTENDABLE } from './contract-types.js';
 import { indexByRelativePath, followRef, isRemoteRef, pointerInto, splitRef } from './ref-lookup.js';
 import {
   buildSchemaIndex,
@@ -116,10 +116,10 @@ export function validate(docs) {
     operations: readOperations(docs),
     definedDomains: definedDomains(docs),
     byRelativePath,
-    // A $ref to a URL names the file a package gives that URL, or a schema
-    // in the set or shipped with core by its $id, as JSON Schema resolves one.
     // The URL prefix the framework's blueprint.yaml gives its files, when the set has it.
     frameworkUrl: docs.find((doc) => doc.type === 'package' && doc.package === FRAMEWORK)?.content?.url ?? null,
+    // A $ref to a URL names the file a package gives that URL, or a schema
+    // in the set or shipped with core by its $id, as JSON Schema resolves one.
     byUrl: new Map([
       ...shippedSchemas(),
       ...docs.filter((doc) => typeof doc.content?.$id === 'string').map((doc) => [doc.content.$id, doc.content]),
@@ -335,6 +335,28 @@ function brokenFragmentRefs(doc) {
 function movedTo(oldUrl, frameworkUrl, byUrl) {
   const path = oldUrl.slice(OLD_FRAMEWORK_URL.length);
   return [path, path.replace(/^schemas\//, 'defs/')].map((p) => frameworkUrl + p).find((url) => byUrl.has(url)) ?? null;
+}
+
+/**
+ * A package's schema extending one of the framework's that a package can't
+ * shape: only a kind of registry or a domain's config (EXTENDABLE). The
+ * framework reads the others field by field, so a package writes a schema of
+ * its own, whose contracts are custom.
+ *
+ * @param {import('../types.js').Doc} doc
+ * @param {{ byUrl: Map<string, *>, frameworkUrl: string|null }} context
+ * @returns {{ rule: string, message: string, path: string }[]}
+ */
+function unsupportedExtension(doc, { byUrl, frameworkUrl }) {
+  if (doc.type !== 'schema' || !doc.url || doc.package === FRAMEWORK) return [];
+  const type = extendedType(doc.url, (url) => byUrl.get(url), frameworkUrl);
+  if (!type || EXTENDABLE.has(type)) return [];
+  return [{
+    rule: 'extends-unsupported',
+    message: `This schema extends the framework's ${type} schema. A package can extend only a registry's or a config's schema, ` +
+      'whose entries the framework leaves open; for another kind of contract, write a schema of its own, which makes its contracts custom.',
+    path: doc.path,
+  }];
 }
 
 /** The URL prefix the framework's files had before its blueprint.yaml gave the one they have. */
@@ -976,6 +998,8 @@ function validateDoc(doc, context) {
     errors.push(...conformance.errors);
     warnings.push(...conformance.warnings);
   }
+
+  errors.push(...unsupportedExtension(doc, context));
 
   // `version:` was a number nobody updated; $schema's URL names what a
   // document follows.

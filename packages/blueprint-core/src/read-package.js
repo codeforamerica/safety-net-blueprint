@@ -18,7 +18,7 @@ import { existsSync, readFileSync, realpathSync } from 'fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { readYaml } from './load.js';
-import { schemasDir } from './paths.js';
+import { schemasDir, baseContractsDir } from './paths.js';
 import { SETTING_NAMES, settingsOf, refuseNotYet } from './build/settings.js';
 
 export const PACKAGE_FILE = 'blueprint.yaml';
@@ -148,4 +148,11 @@ let compiled;
 function schemaCheck() {
   compiled ??= new Ajv2020({ allErrors: true }).compile(readYaml(join(schemasDir, 'blueprint-schema.yaml')));
   return compiled;
+}
+
+/** blueprint-core's own package: the framework's contracts, read once. */
+let frameworkPackage;
+export function framework() {
+  frameworkPackage ??= packageOf(realpathSync(baseContractsDir));
+  return frameworkPackage;
 }

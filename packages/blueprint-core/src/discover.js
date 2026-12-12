@@ -7,12 +7,12 @@
 
 import { readdirSync, existsSync, realpathSync } from 'fs';
 import { basename, dirname, join, relative } from 'path';
-import { detectType, isDeprecated, extractDomain } from './contract-types.js';
+import { detectType, extendedType, EXTENDABLE, isDeprecated, extractDomain } from './contract-types.js';
 import { readYaml } from './load.js';
 import { MANIFEST_PATH, packageFolder, urlFrom, packageFrom, addressOf } from './manifest.js';
 import { findPackages } from './packages.js';
 import { baseContractsDir } from './paths.js';
-import { PACKAGE_FILE, packageOf, readPackage, urlIn } from './read-package.js';
+import { PACKAGE_FILE, framework, readPackage, urlIn } from './read-package.js';
 
 /**
  * Walk a directory tree for contract files, reporting each file's type.
@@ -101,16 +101,9 @@ export function discover(path, type) {
   return describe([...own, ...packageFiles(null, [core])], type);
 }
 
-/** blueprint-core's own package: the framework's contracts, read once. */
-let frameworkPackage;
-export function framework() {
-  frameworkPackage ??= packageOf(realpathSync(baseContractsDir));
-  return frameworkPackage;
-}
-
 /** The shape discover returns, filtered by type when one is given. */
 function describe(files, type) {
-  const complete = files.map(({ content, ...file }) => ({
+  const complete = extendedTypes(files).map(({ content, ...file }) => ({
     ...file,
     domain: extractDomain(content),
   }));
@@ -227,6 +220,28 @@ function sourceFiles(pkg) {
 }
 
 /**
+ * A custom contract whose schema extends the framework's registry or config
+ * schema takes that type: a package's schema for a kind of registry, with
+ * `allOf: [{ $ref: .../core/schemas/registry-schema.yaml }]`, makes its
+ * contracts registries, which the framework serves and checks as it does any.
+ * The schema is found by its URL among the files (contract-types.js,
+ * extendedType). One extending another of the framework's schemas is refused
+ * by validation (extends-unsupported), and its contracts stay custom.
+ *
+ * @param {{ type: string, url: string|null, content: * }[]} files
+ */
+function extendedTypes(files) {
+  const frameworkUrl = framework().url;
+  const byUrl = new Map(files.filter((file) => file.url).map((file) => [file.url, file.content]));
+  return files.map((file) => {
+    const named = file.content?.$schema;
+    if (file.type !== 'custom' || typeof named !== 'string') return file;
+    const type = extendedType(named, (url) => byUrl.get(url), frameworkUrl);
+    return EXTENDABLE.has(type) ? { ...file, type } : file;
+  });
+}
+
+/**
  * Every contract file under `dir`, parsed, with its path relative to `dir`.
  *
  * @param {string} dir
@@ -261,7 +276,7 @@ function walk(dir) {
       found.push({
         path: absPath,
         relativePath: relative(dir, absPath).replace(/\\/g, '/'),
-        type: detectType(entry.name, content),
+        type: detectType(entry.name, content, framework().url),
         content,
       });
     }

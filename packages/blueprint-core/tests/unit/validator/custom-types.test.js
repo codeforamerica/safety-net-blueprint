@@ -81,3 +81,68 @@ describe("a package's own type of contract", () => {
     assert.ok(errors.some((e) => e.startsWith('missing-domain:')), errors.join('\n'));
   });
 });
+
+describe("a package's schema that extends one of the framework's", () => {
+  /** A set whose package's schema for a kind of registry extends the framework's registry schema. */
+  function registrySet(name, extend) {
+    const root = join(dir, name);
+    const files = {
+      'package.json': JSON.stringify({ name: 'permits', version: '1.0.0' }),
+      'blueprint.yaml': yaml.dump({ sources: ['contracts'], url: 'https://example.org/permits/' }),
+      'contracts/schemas/fee-schedule-schema.yaml': yaml.dump({
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        ...(extend ? { allOf: [{ $ref: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml' }] } : {}),
+        properties: { entries: { additionalProperties: { required: ['amount'] } } },
+      }),
+      'contracts/domains/permits/permits-openapi.yaml': yaml.dump({
+        openapi: '3.1.0', info: { title: 'Permits', version: '1.0.0', 'x-domain': 'permits' }, paths: {},
+      }),
+      'contracts/domains/permits/permits-fees.yaml': yaml.dump({
+        $schema: 'https://example.org/permits/schemas/fee-schedule-schema.yaml',
+        domain: 'permits', type: 'fee-schedule', entries: { filing: { amount: 25 } },
+      }),
+    };
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(join(root, path, '..'), { recursive: true });
+      writeFileSync(join(root, path), content);
+    }
+    return discover(join(root, 'blueprint.yaml')).find((file) => file.relativePath.endsWith('permits-fees.yaml'));
+  }
+
+  test("makes its contracts that type, so the framework treats them as it does any", () => {
+    assert.equal(registrySet('extends', true).type, 'registry');
+  });
+
+  test('one that extends none of them leaves its contracts custom', () => {
+    assert.equal(registrySet('alone', false).type, 'custom');
+  });
+
+  test('load keeps the type discover found', () => {
+    assert.equal(load(registrySet('loaded', true)).type, 'registry');
+  });
+
+  test("extending another of the framework's schemas is refused, and its contracts stay custom", () => {
+    const root = join(dir, 'machines');
+    const files = {
+      'package.json': JSON.stringify({ name: 'permits', version: '1.0.0' }),
+      'blueprint.yaml': yaml.dump({ sources: ['contracts'], url: 'https://example.org/permits/' }),
+      'contracts/schemas/permit-machine-schema.yaml': yaml.dump({
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        allOf: [{ $ref: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml' }],
+      }),
+    };
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(join(root, path, '..'), { recursive: true });
+      writeFileSync(join(root, path), content);
+    }
+    const docs = discover(join(root, 'blueprint.yaml')).map(load);
+    const messages = validate(docs).results
+      .filter((r) => r.path.endsWith('permit-machine-schema.yaml'))
+      .flatMap((r) => r.errors.filter((e) => e.rule === 'extends-unsupported').map((e) => e.message));
+    assert.deepEqual(messages, [
+      "This schema extends the framework's state-machine schema. A package can extend only a registry's or a config's schema, " +
+        'whose entries the framework leaves open; for another kind of contract, write a schema of its own, which makes its contracts custom.',
+    ]);
+  });
+});
+
