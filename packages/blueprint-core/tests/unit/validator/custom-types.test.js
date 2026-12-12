@@ -140,6 +140,25 @@ describe("a package's schema that extends one of the framework's", () => {
     assert.equal(discover(root).find((file) => file.relativePath.endsWith('permits-fees.yaml')).type, 'registry');
   });
 
+  test('in a set given as a folder too, whose files have no URL but the $id a schema declares', () => {
+    const root = join(dir, 'folder');
+    const files = {
+      'schemas/fee-schedule-schema.yaml': yaml.dump({
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        $id: 'https://example.org/permits/schemas/fee-schedule-schema.yaml',
+        allOf: [{ $ref: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml' }],
+      }),
+      'domains/permits/permits-fees.yaml': yaml.dump({
+        $schema: 'https://example.org/permits/schemas/fee-schedule-schema.yaml', domain: 'permits', type: 'fee-schedule', entries: {},
+      }),
+    };
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(join(root, path, '..'), { recursive: true });
+      writeFileSync(join(root, path), content);
+    }
+    assert.equal(discover(root).find((file) => file.relativePath.endsWith('permits-fees.yaml')).type, 'registry');
+  });
+
   test('load keeps the type discover found', () => {
     assert.equal(load(registrySet('loaded', true)).type, 'registry');
   });

@@ -232,7 +232,12 @@ function sourceFiles(pkg) {
  */
 function extendedTypes(files) {
   const frameworkUrl = framework().url;
-  const byUrl = new Map(files.filter((file) => file.url).map((file) => [file.url, file]));
+  // By URL, and by the $id a schema declares, as validation finds a schema: a
+  // set given as a folder gives its own files no URL.
+  const byUrl = new Map([
+    ...files.filter((file) => typeof file.content?.$id === 'string').map((file) => [file.content.$id, file]),
+    ...files.filter((file) => file.url).map((file) => [file.url, file]),
+  ]);
   const byPath = new Map(files.map((file) => [file.relativePath, file]));
   // A ref the build wrote as a path to a file, relative to the schema's own.
   const urlOf = (ref, fromUrl) => {
