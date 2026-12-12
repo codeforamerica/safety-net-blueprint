@@ -157,6 +157,38 @@ describe('unresolved-external-ref', () => {
     ]);
   });
 
+  describe("a package file's $id is its URL, wherever the file sits", () => {
+    /** A set whose blueprint.yaml gives its files a URL, with intake's events referring to `ref`. */
+    const packageSet = (ref) => {
+      const dir = mkdtempSync(join(tmpdir(), 'core-unresolved-'));
+      const files = {
+        'package.json': { name: 'set', version: '1.0.0' },
+        'blueprint.yaml': { sources: ['contracts'], url: 'https://example.org/set/' },
+        'contracts/schemas/thing-schema.yaml': {
+          $schema: 'https://json-schema.org/draft/2020-12/schema',
+          $id: 'https://example.org/set/types/v1/thing-schema.yaml',
+          $defs: { Thing: { type: 'object' } },
+        },
+        'contracts/domains/intake/intake-asyncapi.yaml': messageRef(ref),
+      };
+      for (const [relativePath, content] of Object.entries(files)) {
+        mkdirSync(join(dir, relativePath, '..'), { recursive: true });
+        writeFileSync(join(dir, relativePath), relativePath.endsWith('.json') ? JSON.stringify(content) : yaml.dump(content));
+      }
+      return discover(join(dir, 'blueprint.yaml')).map(load);
+    };
+
+    test('a $ref to the $id resolves', () => {
+      assert.deepEqual(intakeRefErrors(packageSet('https://example.org/set/types/v1/thing-schema.yaml#/$defs/Thing')), []);
+    });
+
+    test('a $ref to where the file sits is an error, since a file has one URL', () => {
+      assert.deepEqual(intakeRefErrors(packageSet('https://example.org/set/schemas/thing-schema.yaml#/$defs/Thing')), [
+        '$ref "https://example.org/set/schemas/thing-schema.yaml#/$defs/Thing" names no file in the contract set or the packages it uses.',
+      ]);
+    });
+  });
+
   test("a URL under the framework's old prefix is an error naming the new one", () => {
     const docs = withFramework({
       'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event'),

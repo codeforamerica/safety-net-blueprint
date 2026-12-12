@@ -110,7 +110,7 @@ The build stops, naming what's wrong, when:
 - one package is installed twice, naming where each copy is;
 - a package the set uses makes settings, which only the set's own `blueprint.yaml` makes.
 
-Validation also reports a package file whose `$id` isn't its URL (`id-not-url`), a scenario source that names no document in the set (`unknown-source`), and, in a context that spans packages, two files that define the same route, resource name, event type, or operation id within one API, naming both.
+Validation also reports two files with the same URL, such as two schemas declaring one `$id` (`duplicate-url`), a scenario source that names no document in the set (`unknown-source`), and, in a context that spans packages, two files that define the same route, resource name, event type, or operation id within one API, naming both.
 
 ```yaml
 # In source spec (intake-openapi.yaml)

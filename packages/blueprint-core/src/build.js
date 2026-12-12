@@ -135,7 +135,7 @@ function addGenerated(docs) {
   // URL from the same folder's prefix, as other contracts would name it.
   const manifest = manifestOf(docs);
   const added = [...rulesApis(docs), ...eventsAsyncapis(docs)]
-    .map((doc) => toDoc({ ...doc, url: urlFrom(manifest, doc.relativePath) }));
+    .map((doc) => toDoc({ ...doc, url: urlFrom(manifest, doc.relativePath, doc.content) }));
   const set = [...docs, ...added];
   const result = applyOverlays(set, generatedOverlays(set));
   const applied = added.length ? [`Generated ${added.map((doc) => doc.relativePath).join(', ')}`] : [];

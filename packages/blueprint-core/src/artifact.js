@@ -204,5 +204,5 @@ export function docsFromArtifact(artifact) {
     throw new Error('extract(artifact, \'docs\'): artifact carries no documents.');
   }
 
-  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc.relativePath) }));
+  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc.relativePath, doc.content) }));
 }

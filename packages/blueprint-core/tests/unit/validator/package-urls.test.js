@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { validateSchemas } from '../../../src/validator/json-schema-validator.js';
 import { load } from '../../../src/index.js';
 import { toDoc } from '../../../src/doc.js';
+import { addressOf } from '../../../src/manifest.js';
 import { validate } from '../../../src/validate.js';
 
 const PERMITS = 'https://example.org/permits/';
@@ -107,27 +108,34 @@ describe('load', () => {
 });
 
 describe('a file\'s own $id', () => {
-  const doc = ({ id, url }) => toDoc({
-    path: '/set/permits/schemas/shared.yaml',
-    relativePath: 'permits/schemas/shared.yaml',
-    url,
-    type: 'schema',
-    content: { ...(id === undefined ? {} : { $id: id }), $defs: {} },
-  });
-  const messages = (d) => validate([d]).results.flatMap((r) => r.errors).filter((e) => e.rule === 'id-not-url').map((e) => e.message);
-
-  test('passes when it is the file\'s URL, or the file declares none', () => {
-    assert.deepEqual(messages(doc({ id: `${PERMITS}schemas/shared.yaml`, url: `${PERMITS}schemas/shared.yaml` })), []);
-    assert.deepEqual(messages(doc({ id: undefined, url: `${PERMITS}schemas/shared.yaml` })), []);
+  test('is its URL, wherever the file sits', () => {
+    assert.equal(addressOf(`${PERMITS}schemas/shared.yaml`, { $id: `${PERMITS}types/v1/shared.yaml` }), `${PERMITS}types/v1/shared.yaml`);
   });
 
-  test('is an error when it is any other URL', () => {
-    assert.deepEqual(messages(doc({ id: `${PERMITS}elsewhere.yaml`, url: `${PERMITS}schemas/shared.yaml` })), [
-      `$id ${PERMITS}elsewhere.yaml isn't the file's URL, ${PERMITS}schemas/shared.yaml: a package's file is known by its package's URL and its path.`,
-    ]);
+  test('is resolved against where the file sits when it is relative', () => {
+    assert.equal(addressOf(`${PERMITS}schemas/shared.yaml`, { $id: 'v1/shared.yaml' }), `${PERMITS}schemas/v1/shared.yaml`);
   });
 
-  test('isn\'t checked outside a package', () => {
-    assert.deepEqual(messages(doc({ id: 'https://example.org/anything.yaml', url: null })), []);
+  test('a file that declares none is known by its package\'s prefix and its path', () => {
+    assert.equal(addressOf(`${PERMITS}schemas/shared.yaml`, { $defs: {} }), `${PERMITS}schemas/shared.yaml`);
+  });
+
+  test('gives a file outside a package no URL', () => {
+    assert.equal(addressOf(null, { $id: 'https://example.org/anything.yaml' }), null);
+  });
+});
+
+describe('two files with one URL', () => {
+  const doc = (relativePath, url) => toDoc({ path: `/set/${relativePath}`, relativePath, url, type: 'schema', content: { $id: url, $defs: {} } });
+  const messages = (docs) => validate(docs).results.flatMap((r) => r.errors).filter((e) => e.rule === 'duplicate-url').map((e) => e.message);
+
+  test('is an error on each', () => {
+    const url = `${PERMITS}types/v1/shared.yaml`;
+    const message = `permits/a.yaml and permits/b.yaml both have the URL ${url}, so a $ref to it could mean either. Give one a different $id.`;
+    assert.deepEqual(messages([doc('permits/a.yaml', url), doc('permits/b.yaml', url)]), [message, message]);
+  });
+
+  test('passes when the URLs differ', () => {
+    assert.deepEqual(messages([doc('permits/a.yaml', `${PERMITS}a.yaml`), doc('permits/b.yaml', `${PERMITS}b.yaml`)]), []);
   });
 });

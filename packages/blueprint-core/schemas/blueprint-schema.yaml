@@ -56,7 +56,8 @@ properties:
       `https://example.org/permits/schemas/shared.yaml`. Other packages use
       these URLs in a $ref. A URL is an identifier, not an address: nothing is
       fetched from it, and the file is read from the installed package. A
-      file that declares its own $id uses its URL.
+      file that declares its own $id is known by that instead, wherever it
+      sits.
       Use a domain the package's owner controls, and end the prefix with "/".
       Required for a package other sets use; a set nobody refers to can leave
       it out, and its files have no URL.

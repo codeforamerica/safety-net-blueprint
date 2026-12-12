@@ -48,6 +48,7 @@ import { duplicateRoutes } from './validator/route-validator.js';
 import { duplicateResources } from './validator/resource-validator.js';
 import { duplicateDomainIds } from './validator/domain-id-validator.js';
 import { duplicateChannels } from './validator/channel-validator.js';
+import { duplicateUrls } from './validator/url-validator.js';
 import { duplicateOperationIds } from './validator/operation-id-validator.js';
 import { polymorphicReferenceErrors } from './validator/polymorphic-validator.js';
 import { validateArazzo } from './validator/arazzo-validator.js';
@@ -155,6 +156,7 @@ export function validate(docs) {
   const operationIdErrors = duplicateOperationIds(docs, context.operations);
   const polymorphicErrors = polymorphicReferenceErrors(docs);
   const domainIdErrors = duplicateDomainIds(docs);
+  const urlErrors = duplicateUrls(docs);
 
   const results = docs.map((doc) => {
     const { errors, warnings } = validateDoc(doc, context);
@@ -164,6 +166,7 @@ export function validate(docs) {
     errors.push(...(operationIdErrors.get(doc.path) ?? []));
     errors.push(...(polymorphicErrors.get(doc.path) ?? []));
     errors.push(...(domainIdErrors.get(doc.path) ?? []));
+    errors.push(...(urlErrors.get(doc.path) ?? []));
     return {
       path: doc.path,
       type: doc.type,
@@ -592,25 +595,6 @@ function badApiName(doc) {
 }
 
 /**
- * A `$id` other than the file's URL. A package's file is known by its
- * package's URL and its path, so a `$ref` to it names that URL; a different
- * `$id` would give the same file a second name. A file outside a package has
- * no URL, and its `$id` isn't checked.
- *
- * @param {import('../types.js').Doc} doc
- * @returns {{ rule: string, message: string, path: string }[]}
- */
-function idNotUrl(doc) {
-  const id = doc.content?.$id;
-  if (!doc.url || id === undefined || id === doc.url) return [];
-  return [{
-    rule: 'id-not-url',
-    message: `$id ${id} isn't the file's URL, ${doc.url}: a package's file is known by its package's URL and its path.`,
-    path: doc.path,
-  }];
-}
-
-/**
  * A document attaching to a domain that nothing defines.
  *
  * A domain exists because an OpenAPI, AsyncAPI or rules document declares it;
@@ -949,7 +933,6 @@ function validateDoc(doc, context) {
 
   errors.push(...missingDomain(doc));
   errors.push(...badApiName(doc));
-  errors.push(...idNotUrl(doc));
   errors.push(...undefinedDomain(doc, context.definedDomains));
   errors.push(...brokenFragmentRefs(doc));
   errors.push(...brokenExternalRefs(doc, context.byRelativePath, context.byUrl));

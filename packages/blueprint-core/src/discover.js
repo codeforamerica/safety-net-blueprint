@@ -9,7 +9,7 @@ import { readdirSync, existsSync, realpathSync } from 'fs';
 import { basename, dirname, join, relative } from 'path';
 import { detectType, isDeprecated, extractDomain } from './contract-types.js';
 import { readYaml } from './load.js';
-import { MANIFEST_PATH, packageFolder, urlFrom } from './manifest.js';
+import { MANIFEST_PATH, packageFolder, urlFrom, addressOf } from './manifest.js';
 import { findPackages } from './packages.js';
 import { baseContractsDir } from './paths.js';
 import { PACKAGE_FILE, packageOf, readPackage, urlIn } from './read-package.js';
@@ -72,7 +72,7 @@ export function discover(path, type) {
   if (basename(path) === PACKAGE_FILE) {
     const pkg = readPackage(realpathSync(dirname(path)));
     const used = findPackages(pkg.dir).filter((other) => other.dir !== core.dir);
-    const own = sourceFiles(pkg).map((file) => ({ ...file, url: pkg.url ? pkg.url + file.relativePath : null }));
+    const own = sourceFiles(pkg).map((file) => ({ ...file, url: addressOf(pkg.url ? pkg.url + file.relativePath : null, file.content) }));
     return describe([...own, ...packageFiles(pkg, pkg.dir === core.dir ? used : [core, ...used])], type);
   }
 
@@ -80,14 +80,14 @@ export function discover(path, type) {
   const manifestPath = join(dir, MANIFEST_PATH);
   if (existsSync(manifestPath)) {
     const manifest = readYaml(manifestPath);
-    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file.relativePath) })), type);
+    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file.relativePath, file.content) })), type);
   }
 
   // The framework's own folder, whose files keep their URLs. Matched by real
   // path, as the package's folder is.
   const realDir = realpathSync(dir);
   if (core.sources.some((source) => realDir === source || realDir.startsWith(`${source}/`))) {
-    return describe(walk(dir).map((file) => ({ ...file, url: urlIn(core, join(realDir, file.relativePath)) })), type);
+    return describe(walk(dir).map((file) => ({ ...file, url: addressOf(urlIn(core, join(realDir, file.relativePath)), file.content) })), type);
   }
   if (existsSync(join(dir, packageFolder(core.name))) || existsSync(join(dir, 'base/components/responses.yaml'))) {
     throw new Error(
@@ -174,7 +174,7 @@ export function packageFiles(set, packages) {
   return packages.flatMap((pkg) => sourceFiles(pkg).map((file) => ({
     ...file,
     relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`,
-    url: pkg.url + file.relativePath,
+    url: addressOf(pkg.url + file.relativePath, file.content),
   })));
 }
 

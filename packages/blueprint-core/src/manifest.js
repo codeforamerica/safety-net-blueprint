@@ -65,14 +65,16 @@ export function manifestOf(docs) {
 }
 
 /**
- * A built document's URL, from the manifest: the prefix of the most specific
- * folder holding it, followed by its path within that folder.
+ * A built document's URL, from the manifest: the `$id` it declares, or else
+ * the prefix of the most specific folder holding it, followed by its path
+ * within that folder (`addressOf`).
  *
  * @param {{ packages?: { url: string, folder: string }[] }|null|undefined} manifest
  * @param {string|null} relativePath
+ * @param {*} [content] - The document's parsed content, for its `$id`
  * @returns {string|null} Null when no folder in the manifest holds it
  */
-export function urlFrom(manifest, relativePath) {
+export function urlFrom(manifest, relativePath, content) {
   if (!manifest || !relativePath) return null;
   let best = null;
   for (const entry of manifest.packages ?? []) {
@@ -80,7 +82,23 @@ export function urlFrom(manifest, relativePath) {
     if (inside && (!best || entry.folder.length > best.folder.length || best.folder === '.')) best = entry;
   }
   if (!best) return null;
-  return best.url + (best.folder === '.' ? relativePath : relativePath.slice(best.folder.length + 1));
+  return addressOf(best.url + (best.folder === '.' ? relativePath : relativePath.slice(best.folder.length + 1)), content);
+}
+
+/**
+ * A package file's URL: the `$id` it declares, as JSON Schema identifies a
+ * schema, resolved against where the file sits when it's relative; or, when
+ * it declares none, where it sits, its package's prefix and its path. Either
+ * way a file has one URL, and a `$ref` names it by that.
+ *
+ * @param {string|null} pathUrl - The package's prefix followed by the file's path
+ * @param {*} content - The file's parsed content
+ * @returns {string|null} Null for a file outside a package
+ */
+export function addressOf(pathUrl, content) {
+  const id = content?.$id;
+  if (!pathUrl || typeof id !== 'string') return pathUrl;
+  return new URL(id, pathUrl).href;
 }
 
 /**
