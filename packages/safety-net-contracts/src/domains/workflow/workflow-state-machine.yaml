@@ -1,5 +1,4 @@
 $schema: state-machine-schema.yaml
-extends: ../platform/platform-state-machine.yaml
 version: "1.0"
 domain: workflow
 machines:
@@ -177,7 +176,6 @@ machines:
           - actors: [case_worker, supervisor]
             conditions: [callerIsAssignedWorker]
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: in_progress, to: completed}
         schema:
           request:
@@ -228,7 +226,6 @@ machines:
           - actors: [case_worker, supervisor]
             conditions: [callerIsAssignedWorker]
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
         transition: {from: [pending, in_progress], to: escalated}
         schema:
           request:
@@ -241,7 +238,6 @@ machines:
         description: "POST /tasks/{taskId}/de-escalate — Returns an escalated task to the pending queue"
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
         transition: {from: escalated, to: pending}
         schema:
           request:
@@ -254,9 +250,7 @@ machines:
         description: "POST /tasks/{taskId}/cancel — Supervisor cancels a task from any active state"
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: [pending, in_progress, escalated], to: cancelled}
         schema:
           request:
@@ -268,7 +262,6 @@ machines:
         description: "POST /tasks/{taskId}/reopen — Supervisor returns a cancelled task to the pending queue"
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
         transition: {from: cancelled, to: pending}
         schema:
           request:
@@ -322,7 +315,6 @@ machines:
         description: "POST /tasks/{taskId}/auto-resume — System resumes a verification-blocked task when the timeout fires or a verification result arrives"
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: awaiting_verification, to: in_progress}
         schema:
           request:
@@ -336,7 +328,6 @@ machines:
         description: "POST /tasks/{taskId}/sla-escalate — System escalates a task when an SLA timer fires (creation deadline, warning, or breach)"
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: [pending, in_progress, escalated], to: escalated}
         schema:
           request:
@@ -352,7 +343,6 @@ machines:
         description: "POST /tasks/{taskId}/auto-cancel — System cancels a client-blocked task after 30 days without a response"
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: awaiting_client, to: cancelled}
         steps:
           - set: {field: cancelledAt, value: $now, description: Record when the task was automatically cancelled}
@@ -363,7 +353,6 @@ machines:
           - actors: [case_worker, supervisor]
             conditions: [callerIsAssignedWorker]
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: [in_progress, escalated], to: pending_review}
         steps:
           - emit: {event: submitted_for_review, description: Emit a domain event recording the submission for review}
@@ -371,9 +360,7 @@ machines:
         description: "POST /tasks/{taskId}/approve — Supervisor approves a submitted task and records the final outcome"
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: pending_review, to: completed}
         schema:
           request:
@@ -387,9 +374,7 @@ machines:
         description: "POST /tasks/{taskId}/return-to-worker — Supervisor sends a review-pending task back to the worker with feedback"
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: pending_review, to: in_progress}
         schema:
           request:
@@ -400,7 +385,6 @@ machines:
         description: "POST /tasks/{taskId}/assign — Supervisor reassigns a task to a specific caseworker or moves it to a different queue"
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
         transition:
           from: [pending, in_progress, escalated, awaiting_client, awaiting_verification, pending_review]
         schema:
@@ -414,7 +398,6 @@ machines:
         description: "POST /tasks/{taskId}/set-priority — Supervisor manually overrides the task priority"
         guards:
           - actors: [supervisor]
-            conditions: [callerIsSupervisor]
         transition:
           from: [pending, in_progress, escalated, awaiting_client, awaiting_verification, pending_review]
         schema:
@@ -577,6 +560,9 @@ guards:
     condition: '!has(object.assignedToId) || object.assignedToId == null'
   - id: callerIsAssignedWorker
     condition: has(object.assignedToId) && object.assignedToId == caller.id
+  # For a guard that also lets the assigned worker through, which actors alone can't say.
+  - id: callerIsSupervisor
+    condition: '"supervisor" in caller.roles'
 procedures:
   - id: assignToQueue
     description: Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.

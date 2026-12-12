@@ -27,7 +27,7 @@
 
 import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
-import { extendedDocOf } from './contract-readers.js';
+import { frameworkLibraryOf } from './contract-readers.js';
 import { manifestOf, urlFrom } from './manifest.js';
 
 /**
@@ -105,12 +105,12 @@ export function domainClosure(docs, domains) {
       const doc = positioned.get(relativePath);
       if (!doc) continue;
 
-      // What it $refs, and the state machine it extends, which names a
-      // library such as platform-state-machine.yaml that has no domain.
+      // What it $refs, and the framework's library a state machine inherits
+      // from, which has no domain.
       const found = [...doc.refs().values()]
         .filter((ref) => ref.external && ref.file && !isRemoteRef(ref.file))
         .map((ref) => followRef(ref.file, byRelativePath, relativePath));
-      if (doc.type === 'state-machine') found.push(extendedDocOf(doc.content, relativePath, machineDocs));
+      if (doc.type === 'state-machine') found.push(frameworkLibraryOf(machineDocs));
       for (const reached of found) {
         if (reached && !keep.has(reached.relativePath)) {
           keep.add(reached.relativePath);

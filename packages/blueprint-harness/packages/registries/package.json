@@ -1,0 +1,16 @@
+{
+  "name": "@codeforamerica/blueprint-harness-registries",
+  "version": "0.1.0",
+  "description": "The platform registries the harness's contexts cite, program policies and contract patterns, as a contract package they share",
+  "private": true,
+  "files": [
+    "blueprint.yaml",
+    "contracts/"
+  ],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codeforamerica/safety-net-blueprint.git",
+    "directory": "packages/blueprint-harness/packages/registries"
+  }
+}

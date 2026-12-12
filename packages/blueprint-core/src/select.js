@@ -51,7 +51,7 @@
 
 import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
-import { extendedDocOf } from './contract-readers.js';
+import { frameworkLibraryOf } from './contract-readers.js';
 import { buildSchemaIndex } from './indexes.js';
 import { RESERVED_RESOURCES, typeResource, citedRegistryDomain, fileNameOf } from './contract-types.js';
 
@@ -98,7 +98,7 @@ function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
       const found = [...doc.refs().values()]
         .filter((ref) => ref.external && ref.file)
         .map((ref) => (isRemoteRef(ref.file) ? byUrl.get(ref.file) : followRef(ref.file, byRelativePath, relativePath)));
-      if (doc.type === 'state-machine') found.push(extendedDocOf(doc.content, relativePath, machineDocs));
+      if (doc.type === 'state-machine') found.push(frameworkLibraryOf(machineDocs));
       // A schema the set has beside the document, named by file
       // (workflow-config.yaml's $schema: workflow-config-schema.yaml).
       const named = doc.content?.$schema;

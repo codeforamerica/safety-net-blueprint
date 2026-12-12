@@ -1,0 +1,8 @@
+$schema: https://blueprint.codeforamerica.org/schemas/blueprint-schema.yaml
+
+# Intake, as a contract package the harness's contract set uses: a context that
+# builds on others' published contracts, document management's and the shared
+# registries', which it lists in peerDependencies. Its files are known by this
+# URL prefix plus their path under contracts/.
+sources: [contracts]
+url: https://blueprint.codeforamerica.org/harness/intake/

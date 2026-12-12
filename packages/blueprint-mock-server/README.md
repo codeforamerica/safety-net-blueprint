@@ -168,6 +168,12 @@ const response = await mock.fetch(new Request('/intake/applications'));
 to a test runner, or assigned over `window.fetch`. `/browser` is an older name
 for `/server`, and is deprecated.
 
+A request is answered as soon as its own change is made; the reactions to the
+events it sent, such as eligibility starting a determination when an
+application is submitted, run afterwards. `await mock.whenIdle()` settles once
+they're all done, so a test checks what they did at that moment, or that
+something didn't happen, rather than after a guessed wait.
+
 ### A client and a server
 
 Some APIs run in the page rather than on the server, like a transcription

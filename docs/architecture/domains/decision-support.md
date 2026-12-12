@@ -431,7 +431,7 @@ procedures:
   split.
 - **Evaluating again as the record changes** proposes nothing new for a flag
   still open, and nothing for one a person dismissed.
-- **The harness's interview** (`blueprint-harness/contracts/domains/intake/intake-state-machine.yaml`)
+- **The harness's interview** (`blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`)
   does all of this, and also expires a suggestion whose flag cleared and what's
   left open when it completes. It reads the household from the application's
   records with a call's `bind:`, and a flag that knows the corrected figure —

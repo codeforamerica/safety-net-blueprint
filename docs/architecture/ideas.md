@@ -54,3 +54,21 @@ Notes for any of these:
 - **`itty-router`.** A small `fetch`-native router, if the hand-written route matcher ever stops paying for itself.
 
 Not recommended: `@mswjs/data`. It overlaps the store seam and would mean taking on another project's data model for something the contracts already define.
+
+## Deploying a context for real
+
+A guide for a team building a real backend for a context: the contracts it has say which infrastructure it needs. On AWS, roughly:
+
+| Contract | What it needs | On AWS |
+|---|---|---|
+| REST API (OpenAPI) | Endpoints, and storage for the resources | API Gateway, Lambda, and DynamoDB or Postgres |
+| State machine | Each action checks the current state and its guards, then applies its steps | Logic inside the API's handlers, not a service of its own |
+| Timers | Something to call back later | EventBridge Scheduler |
+| Events (AsyncAPI) | A bus between contexts, and a stream for pages | EventBridge, and a websocket service for pages |
+| Rules | Evaluating a ruleset | `blueprint-rules-engine` inside a Lambda |
+| Compositions | Reading several resources and assembling them | A Lambda reading the tables they name |
+| Registries and config catalogs | Read-only lists | Static JSON in S3, or bundled with the code |
+| Metrics | Counting events and records | Queries over the events log, or CloudWatch |
+| Sign-in | Knowing who's calling | Cognito |
+
+It could grow into templates, infrastructure as code a team fills in with its own handlers, though generating backends is something the blueprint has stayed out of. Hosting the mock itself, for a pilot, is under [Where the mock server could run](#where-the-mock-server-could-run).

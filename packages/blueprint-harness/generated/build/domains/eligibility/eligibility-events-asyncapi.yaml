@@ -21,7 +21,7 @@ channels:
       EligibilityDeterminationComplete:
         $ref: "#/components/messages/EligibilityDeterminationComplete"
   intake.application.submitted:
-    $ref: ../intake/intake-events-asyncapi.yaml#/channels/intake.application.submitted
+    $ref: ../../packages/@codeforamerica/blueprint-harness-intake/intake-events-asyncapi.yaml#/channels/intake.application.submitted
 operations:
   sendEligibilityDeterminationCreated:
     action: send

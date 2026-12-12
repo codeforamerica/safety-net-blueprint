@@ -1,0 +1,21 @@
+{
+  "name": "@codeforamerica/blueprint-harness-intake",
+  "version": "0.1.0",
+  "description": "The harness's intake, as a contract package that uses document management and the shared registries",
+  "private": true,
+  "files": [
+    "blueprint.yaml",
+    "contracts/"
+  ],
+  "peerDependencies": {
+    "@codeforamerica/blueprint-core": ">=0.5.0",
+    "@codeforamerica/blueprint-harness-document-management": "0.1.0",
+    "@codeforamerica/blueprint-harness-registries": "0.1.0"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codeforamerica/safety-net-blueprint.git",
+    "directory": "packages/blueprint-harness/packages/intake"
+  }
+}

@@ -114,7 +114,7 @@ test('the session records who started it, and follows only the events that calle
     subject: session.id, partitionkey: session.id, data: { transcriptId: started.transcriptId },
   });
   assert.equal((await connected('worker-2')).status, 201);
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await quiet.whenIdle();
   assert.equal((await as('worker-1', 'GET', path)).body.status, 'connecting', 'an event someone else published is ignored');
   assert.equal((await connected('worker-1')).status, 201);
   await eventually(async () => (await as('worker-1', 'GET', path)).body.status === 'connected', 'the session never followed its starter\'s connected');

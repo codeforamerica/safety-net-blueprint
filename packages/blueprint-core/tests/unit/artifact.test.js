@@ -257,17 +257,10 @@ describe('generate(docs, \'artifact\', { domains })', () => {
       paths: { '/invoices': { get: { operationId: 'listInvoices', responses: {} } } },
       components: { schemas: { Invoice: { type: 'object' } } },
     },
-    // A library of guards: a state machine with no domain, which the
-    // domain's own machine names in `extends`, not by $ref.
     'domains/intake/intake-state-machine.yaml': {
       $schema: 'https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml',
-      extends: '../platform/platform-state-machine.yaml',
       domain: 'intake',
       machines: [],
-    },
-    'domains/platform/platform-state-machine.yaml': {
-      $schema: 'https://blueprint.codeforamerica.org/schemas/state-machine-schema.yaml',
-      guards: [{ id: 'callerIsCaseworker', condition: '"case_worker" in caller.roles' }],
     },
     'domains/platform/platform-registry-policies.yaml': {
       $schema: 'https://blueprint.codeforamerica.org/schemas/registry-schema.yaml',
@@ -297,13 +290,14 @@ describe('generate(docs, \'artifact\', { domains })', () => {
     }
   });
 
-  test('keeps the state machine a domain\'s machine extends', () => {
+  test("keeps the framework's procedures with a domain's state machine", () => {
     const dir = contractsIn(SPLIT);
     try {
-      const docs = ownFiles(dir).map(load);
+      // With the framework's files, as discover brings them.
+      const docs = discover(dir).map(load);
       const kept = pathsOf(generate(docs, 'artifact', { domains: ['intake'] }));
-      assert.ok(kept.includes('domains/platform/platform-state-machine.yaml'),
-        'without it the mock refuses to start, since the guards intake extends are missing');
+      assert.ok(kept.includes('packages/@codeforamerica/blueprint-core/domains/platform/platform-state-machine.yaml'),
+        "without it intake's machine has no requestTimer");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

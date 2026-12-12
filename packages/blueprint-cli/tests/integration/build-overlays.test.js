@@ -171,7 +171,7 @@ describe('blueprint-build generates from the contracts as overlaid', () => {
   });
 
   test('the composition\'s endpoint is generated where the overlay moved it', () => {
-    const paths = Object.keys(read('domains/intake/intake-openapi.yaml').paths);
+    const paths = Object.keys(read('packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml').paths);
     assert.ok(paths.includes('/applications/{applicationId}/overview'), 'the moved endpoint');
     assert.ok(!paths.includes('/applications/{applicationId}/summary'), 'not the base one');
   });

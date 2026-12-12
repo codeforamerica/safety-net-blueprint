@@ -28,11 +28,11 @@ info:
 # explorer doesn't link the walkthrough from their pages.
 sourceDescriptions:
   - name: intake
-    url: ../domains/intake/intake-openapi.yaml
+    url: https://blueprint.codeforamerica.org/harness/intake/intake-openapi.yaml
     type: openapi
     x-internal: true
   - name: intakeRules
-    url: ../domains/intake/intake-rules-openapi.yaml
+    url: https://blueprint.codeforamerica.org/harness/intake/intake-rules-openapi.yaml
     type: openapi
     x-internal: true
   - name: documents

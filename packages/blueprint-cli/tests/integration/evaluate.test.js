@@ -26,8 +26,8 @@ import { contractsDir, buildDir } from '@codeforamerica/blueprint-harness/paths.
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SCRIPT = join(__dirname, '../../scripts/evaluate.js');
 const GRAPH = join(buildDir, 'domains/eligibility/eligibility-expeditedSnap-graph.yaml');
-const FLAGS_GRAPH = join(buildDir, 'domains/intake/intake-interviewFlags-graph.yaml');
-const FLAGS_EXAMPLES = join(buildDir, 'domains/intake/intake-rules-examples.yaml');
+const FLAGS_GRAPH = join(buildDir, 'packages/@codeforamerica/blueprint-harness-intake/intake-interviewFlags-graph.yaml');
+const FLAGS_EXAMPLES = join(buildDir, 'packages/@codeforamerica/blueprint-harness-intake/intake-rules-examples.yaml');
 const RULES = join(contractsDir, 'domains/eligibility/eligibility-rules.yaml');
 const EXAMPLES = join(contractsDir, 'domains/eligibility/eligibility-rules-examples.yaml');
 

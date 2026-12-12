@@ -144,22 +144,23 @@ function executePendingAppend({ path, body }, { store, instance }) {
  * @param {Map<unknown, Promise<void>>} running - The mock's reactions still running, by key
  * @param {unknown} key
  * @param {() => unknown} run
+ * @returns {unknown} What the call returns, or a promise that settles when it has
  */
 export function inOrder(running, key, run) {
   if (key == null) return run();
   const before = running.get(key);
   const result = before ? before.then(run) : run();
-  if (!result || typeof result.then !== 'function') return;
+  if (!result || typeof result.then !== 'function') return result;
   const settled = result.then(() => {}, () => {});
   running.set(key, settled);
   settled.then(() => { if (running.get(key) === settled) running.delete(key); });
+  return settled;
 }
 
 /**
  * Whether an event is about a machine's own resource: its type ends
  * `{domain}.{resource}.{event}` with the machine's domain and its resource's
- * event name, which is how every event is named. A state's type prefix, if
- * any, comes before.
+ * event name, which is how every event is named.
  *
  * @param {string} type
  * @param {string} domain - The machine's domain
@@ -198,6 +199,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
     reactions.dispatch = null;
   }
   reactions.running.clear();
+  reactions.pending.clear();
   const deps = { store, instance, stepCalls };
 
   // Collect each machine's on: entries — the events it reacts to
@@ -257,6 +259,14 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
   // API's receive operation is routed doesn't run here: the event is
   // delivered to whoever answers it instead, once, however many of the API's
   // machines react to it.
+  // Every reaction until it's done, waiting its turn or running, so
+  // whenIdle (idle.js) can tell when there are none.
+  const track = (result) => {
+    if (!result || typeof result.then !== 'function') return;
+    const done = result.then(() => {}, () => {});
+    reactions.pending.add(done);
+    done.then(() => reactions.pending.delete(done));
+  };
   reactions.dispatch = (event) => {
     const routed = routedEvents.receives.filter((receive) => eventTypeMatches(event.type, receive.event));
     // One that came from a service isn't sent back to it.
@@ -269,9 +279,9 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
       // machine's records that name it, through their declared relationship.
       const related = entry.transition ? relatedRecords(smEntry, event) : null;
       if (related) {
-        for (const record of related) inOrder(reactions.running, event.partitionkey, () => react(smEntry, entry, event, record));
+        for (const record of related) track(inOrder(reactions.running, event.partitionkey, () => react(smEntry, entry, event, record)));
       } else {
-        inOrder(reactions.running, event.partitionkey, () => react(smEntry, entry, event));
+        track(inOrder(reactions.running, event.partitionkey, () => react(smEntry, entry, event)));
       }
     }
   };

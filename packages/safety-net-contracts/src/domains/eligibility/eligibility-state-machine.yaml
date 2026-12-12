@@ -1,5 +1,4 @@
 $schema: state-machine-schema.yaml
-extends: ../platform/platform-state-machine.yaml
 version: "1.0"
 domain: eligibility
 
@@ -29,7 +28,6 @@ machines:
         description: "POST /determinations/{determinationId}/flag-expedited — System flags a Determination as qualifying for expedited SNAP processing"
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: in_progress}
         steps:
           - set: {field: expeditedFlagged, value: true, description: Record that the household qualifies for expedited SNAP processing}
@@ -38,7 +36,6 @@ machines:
         description: "POST /determinations/{determinationId}/complete — System marks a Determination as complete after all program Decisions are resolved"
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: in_progress, to: completed}
         steps:
           - emit: {event: completed, subject: $object.applicationId, description: "Emit eligibility.determination.completed — signals all program Decisions are resolved; Intake subscribes to close the application"}
@@ -46,7 +43,6 @@ machines:
         description: "POST /determinations/{determinationId}/withdraw — System withdraws a Determination when the associated application is withdrawn"
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: in_progress, to: withdrawn}
         steps:
           - emit: {event: withdrawn, subject: $object.applicationId}
@@ -145,7 +141,6 @@ machines:
             $ref: '#/$defs/ApproveDecisionRequest'
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: pending, to: approved}
         steps:
           - set: {field: decidedAt, value: $now, description: Record when the Decision was finalized}
@@ -158,7 +153,6 @@ machines:
             $ref: '#/$defs/DenyDecisionRequest'
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: pending, to: denied}
         steps:
           - set: {field: decidedAt, value: $now}
@@ -172,7 +166,6 @@ machines:
             $ref: '#/$defs/MarkIneligibleRequest'
         guards:
           - actors: [system]
-            conditions: [callerIsSystem]
         transition: {from: pending, to: ineligible}
         steps:
           - set: {field: decidedAt, value: $now}

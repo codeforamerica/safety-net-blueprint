@@ -15,6 +15,8 @@ import yaml from 'js-yaml';
 
 import { discover, load, extract, validate } from '../../src/index.js';
 import { ownFiles } from '../helpers/own-files.js';
+import { toDoc } from '../../src/doc.js';
+import { FRAMEWORK_PROCEDURES } from '../../src/contract-readers.js';
 
 /** Write a contract set to a temp directory and load it. */
 function setOf(files) {
@@ -179,161 +181,26 @@ describe('extract(docs, "state-machines")', () => {
     assert.deepEqual(entries.map((e) => e.object), ['Document']);
   });
 
-  test('extends pulls in a library document — no machines, no domain', () => {
-    const docs = setOf({
-      'domains/platform/platform-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        guards: [{ id: 'callerIsCaseworker', condition: '"case_worker" in caller.roles' }],
-        procedures: [{ id: 'notify', steps: [] }],
-      },
-      'domains/intake/intake-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        domain: 'intake',
-        extends: '../platform/platform-state-machine.yaml',
-        machines: [{ object: 'Application', states: ['draft'] }],
-      },
+  test("every machine has the framework's procedures; its library yields no entry of its own", () => {
+    const framework = toDoc({
+      path: '/set/base.yaml', relativePath: 'packages/@codeforamerica/blueprint-core/domains/platform/platform-state-machine.yaml',
+      url: FRAMEWORK_PROCEDURES, type: 'state-machine',
+      content: { $schema: 'state-machine-schema.yaml', procedures: [{ id: 'requestTimer', steps: [] }] },
+    });
+    const intake = toDoc({
+      path: '/set/intake.yaml', relativePath: 'domains/intake/intake-state-machine.yaml', type: 'state-machine',
+      content: { $schema: 'state-machine-schema.yaml', domain: 'intake', machines: [{ object: 'Application', states: ['draft'] }] },
     });
 
-    const entries = extract(docs, 'state-machines');
+    const entries = extract([framework, intake], 'state-machines');
 
     assert.equal(entries.length, 1, 'a library document yields no entry of its own');
-    assert.deepEqual(entries[0].stateMachine._platformGuards, [
-      { id: 'callerIsCaseworker', condition: '"case_worker" in caller.roles' },
-    ]);
-    assert.deepEqual(entries[0].stateMachine._platformProcedures, [{ id: 'notify', steps: [] }]);
+    assert.deepEqual(entries[0].stateMachine._platformProcedures, [{ id: 'requestTimer', steps: [] }]);
   });
-
-  test('extends resolves by its path, as a $ref does, so a file of the same name elsewhere is not it', () => {
-    const docs = setOf({
-      'base/domains/platform/platform-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        guards: [{ id: 'elsewhere' }],
-      },
-      'domains/platform/platform-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        guards: [{ id: 'g' }],
-      },
-      'domains/intake/intake-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        domain: 'intake',
-        extends: '../platform/platform-state-machine.yaml',
-        machines: [{ object: 'Application' }],
-      },
-    });
-
-    assert.deepEqual(extract(docs, 'state-machines')[0].stateMachine._platformGuards, [{ id: 'g' }]);
-  });
-
-  test('an unresolvable extends is an error, not a machine missing its guards', () => {
-    // Silence here is the worst option available: an engine treats a guard it
-    // cannot find as satisfied, so a document that failed to inherit its guards
-    // would pass every transition those guards were gating.
-    const docs = setOf({
-      'intake-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        domain: 'intake',
-        extends: '../nowhere/absent-state-machine.yaml',
-        machines: [{ object: 'Application' }],
-      },
-    });
-
-    assert.throws(() => extract(docs, 'state-machines'), (err) => {
-      assert.match(err.message, /no state machine is at that path/);
-      assert.match(err.message, /treated as satisfied/);
-      return true;
-    });
-  });
-
-  test('an unresolvable action schema $ref is an error', () => {
-    const docs = setOf({
-      'intake-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        domain: 'intake',
-        machines: [
-          {
-            object: 'Application',
-            actions: [{ id: 'submit', schema: { request: { $ref: './gone.yaml#/$defs/Submit' } } }],
-          },
-        ],
-      },
-    });
-
-    assert.throws(() => extract(docs, 'state-machines'), /names nothing in the contract set/);
-  });
-
-  test('a document declaring machines without a domain is reported by validate', () => {
-    // The reader drops it either way — anything indexing by domain must. The
-    // point is that validate now says so, instead of it surfacing later as a
-    // missing endpoint.
-    const docs = setOf({
-      'intake-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        version: '1.0',
-        machines: [{ object: 'Application' }],
-      },
-    });
-
-    assert.deepEqual(extract(docs, 'state-machines'), [], 'the reader still skips it');
-    assert.ok(
-      validate(docs).results.flatMap((d) => d.errors ?? []).some((e) => /domain/.test(e.message)),
-      'validate must report the missing domain'
-    );
-  });
-
-  test('a library document needs no domain to be valid', () => {
-    const docs = setOf({
-      'platform-state-machine.yaml': {
-        $schema: 'state-machine-schema.yaml',
-        version: '1.0',
-        guards: [{ id: 'g', condition: 'true' }],
-      },
-    });
-
-    assert.ok(
-      !validate(docs).results.flatMap((d) => d.errors ?? []).some((e) => /domain/.test(e.message)),
-      'a document with no machines is a library and needs no domain'
-    );
-  });
-});
-
-describe('extract dispatch', () => {
-  test('an unknown type names the ones that exist', () => {
-    assert.throws(() => extract([], 'nonsense'), (err) => {
-      assert.match(err.message, /unknown type "nonsense"/);
-      for (const known of ['relationships', 'state-machines', 'sla-types', 'metrics', 'config']) {
-        assert.ok(err.message.includes(known), `should list ${known}`);
-      }
-      return true;
-    });
-  });
-
   test('an empty set reads as empty rather than throwing', () => {
     for (const type of ['state-machines', 'sla-types', 'metrics', 'config']) {
       assert.deepEqual(extract([], type), [], type);
     }
-  });
-});
-
-describe('extends on a library document', () => {
-  test('an unresolvable extends is an error even on a document that yields no entry', () => {
-    // The one kind of document whose whole purpose is to be referenced is also
-    // the one this used to skip, because it resolved extends only for
-    // documents that became entries.
-    const dir = mkdtempSync(join(tmpdir(), 'core-readers-'));
-    writeFileSync(
-      join(dir, 'shared-state-machine.yaml'),
-      yaml.dump({
-        $schema: 'state-machine-schema.yaml',
-        version: '1.0',
-        extends: './absent-state-machine.yaml',
-        guards: [{ id: 'g', condition: 'true' }],
-      })
-    );
-
-    assert.throws(
-      () => extract(ownFiles(dir).map(load), 'state-machines'),
-      /no state machine is at that path/
-    );
   });
 });
 

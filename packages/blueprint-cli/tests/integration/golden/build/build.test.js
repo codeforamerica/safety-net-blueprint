@@ -27,9 +27,9 @@ const GOLDENS = buildDir;
 const projectRoot = join(__dirname, '../../../..');
 
 const GOLDEN_FILES = [
-  'domains/intake/intake-openapi.yaml',
+  'packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml',
   'domains/eligibility/eligibility-openapi.yaml',
-  'domains/intake/intake-state-machine.yaml',
+  'packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml',
   'packages/@codeforamerica/blueprint-core/schemas/enums.yaml',
 ];
 

@@ -68,11 +68,11 @@ const machines = (domain, list) => ({
 });
 
 /** Boot a mock over the documents, quietly, and send it requests; `send.store` is its store. */
-async function boot(docs) {
+async function boot(docs, manifest = { packages: [] }) {
   const log = console.log; const warn = console.warn; console.log = () => {}; console.warn = () => {};
   const store = createMemoryStore();
   let mock;
-  try { mock = await createMockServer({ contracts: { artifactVersion: 2, manifest: { packages: [] }, docs }, store, seed: false }); } finally { console.log = log; console.warn = warn; }
+  try { mock = await createMockServer({ contracts: { artifactVersion: 2, manifest, docs }, store, seed: false }); } finally { console.log = log; console.warn = warn; }
   const send = async (method, path, body, roles = 'readwrite') => {
     const response = await mock.fetch(new Request(`http://localhost${path}`, {
       method,
@@ -157,7 +157,7 @@ describe('records are kept by domain', () => {
 describe('a call by path to another record\'s action', () => {
   // A dispatcher claims a job, which makes its driver busy. Only the system
   // moves a driver, so `take` names no role a dispatcher has.
-  const fleet = () => boot([
+  const fleet = (manifest) => boot([
     crudApi({ domain: 'fleet', path: '/jobs', name: 'Job', param: 'jobId' }),
     crudApi({ domain: 'fleet', path: '/drivers', name: 'Driver', param: 'driverId' }),
     machines('fleet', [
@@ -196,7 +196,7 @@ describe('a call by path to another record\'s action', () => {
         ],
       },
     ]),
-  ]);
+  ], manifest);
 
   test('runs as the system: role matching is skipped', async () => {
     const send = await fleet();
@@ -235,8 +235,9 @@ describe('a call by path to another record\'s action', () => {
     assert.strictEqual(after.stampedAt, undefined, 'the stamp before the fail is not kept');
   });
 
-  test('a later call\'s refusal undoes the calls before it in the domain, and sends none of their events', async () => {
-    const send = await fleet();
+  for (const manifest of [undefined, { events: { source: 'https://fleet.example.gov/' }, packages: [] }]) {
+  test(`a later call's refusal undoes the calls before it in the domain, and sends none of their events${manifest ? ', with events.source set' : ''}`, async () => {
+    const send = await fleet(manifest);
     const driver = (await send('POST', '/fleet/drivers', { name: 'Ana' })).body;
     const job = (await send('POST', '/fleet/jobs', { name: 'job C', driverId: driver.id })).body;
     const events = () => send.store.findAll('platform/events', {}, { limit: null }).items.length;
@@ -250,4 +251,5 @@ describe('a call by path to another record\'s action', () => {
     assert.strictEqual(after.updatedAt, driver.updatedAt, 'the driver is as she was');
     assert.strictEqual(events(), eventsBefore, 'no event from the first take');
   });
+  }
 });
