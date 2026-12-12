@@ -175,7 +175,7 @@ function asExternal(doc) {
       if (pathItem?.[method]) pathItem[method]['x-relationship'] = { type: 'external' };
     }
   }
-  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content });
+  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, domain: doc.domain, type: doc.type, content });
 }
 
 /**
@@ -256,7 +256,7 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
       }
     }
   }
-  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, domain: doc.domain, type: doc.type, content }) : doc;
+  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, domain: doc.domain, type: doc.type, content }) : doc;
 }
 
 /**
@@ -364,6 +364,9 @@ export function selectDocs(docs, { domains = [], capabilities = [], schemaRefs =
     if (sources.length && sources.every((path) => path && keep.has(path) && !external.has(path))) keep.add(doc.relativePath);
   }
   close(keep, positioned, byRelativePath, machineDocs, schemaRefs);
+
+  // Each package's blueprint.yaml stays, since it gives the kept files their URLs.
+  for (const doc of docs) if (doc.type === 'package' && doc.relativePath) keep.add(doc.relativePath);
 
   const part = docs.filter((doc) => keep.has(doc.relativePath))
     .map((doc) => (external.has(doc.relativePath) ? asExternal(doc) : doc));

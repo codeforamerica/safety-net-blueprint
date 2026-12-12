@@ -35,12 +35,10 @@
  */
 
 import { normalizeRefPath } from '../ref-lookup.js';
+import { docIn, FRAMEWORK } from '../manifest.js';
 
-/** The shared schemes' URL, which finds them in a set wherever its build put them. */
-export const SHARED_URI = 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml';
-
-/** The shared schemes' document in the set, or undefined when it has none. */
-export const sharedDoc = (docs) => docs.find((doc) => doc.url === SHARED_URI);
+/** The shared schemes' document in the set, the framework's, or undefined when it has none. */
+export const sharedDoc = (docs) => docIn(docs, FRAMEWORK, 'components/security-schemes.yaml');
 
 /** The scheme an authored requirement names to mean the caller's sign-in. */
 export const DEFAULT_SCHEME = 'callerId';
@@ -72,11 +70,11 @@ const isDomainApi = (doc) => doc.type === 'openapi'
  * as an authored document writes it, or by a path relative to the document,
  * as the build writes it out.
  */
-const refersToShared = (scheme, from, sharedPath) => {
+const refersToShared = (scheme, from, shared) => {
   const ref = scheme?.$ref;
-  if (typeof ref !== 'string' || !ref.includes('#/')) return false;
+  if (!shared || typeof ref !== 'string' || !ref.includes('#/')) return false;
   const [file] = ref.split('#');
-  return file === SHARED_URI || (sharedPath != null && normalizeRefPath(file, from) === sharedPath);
+  return file === shared.url || normalizeRefPath(file, from) === shared.relativePath;
 };
 
 /**
@@ -84,8 +82,9 @@ const refersToShared = (scheme, from, sharedPath) => {
  * writes references out, so it resolves where the set has no canonical
  * addresses to look up, as in a page.
  */
-const sharedRef = (name, from, sharedPath) => {
-  if (!from || !sharedPath) return { $ref: `${SHARED_URI}#/${name}` };
+const sharedRef = (name, from, shared) => {
+  if (!from) return { $ref: `${shared.url}#/${name}` };
+  const sharedPath = shared.relativePath;
   const fromDir = from.includes('/') ? from.slice(0, from.lastIndexOf('/')).split('/') : [];
   const target = sharedPath.split('/');
   let common = 0;
@@ -100,7 +99,7 @@ const sharedRef = (name, from, sharedPath) => {
  */
 export function requireSignIn(docs) {
   const names = sharedSchemes(docs);
-  const sharedPath = sharedDoc(docs)?.relativePath ?? null;
+  const shared = sharedDoc(docs);
   const applied = [];
 
   const result = docs.map((doc) => {
@@ -112,17 +111,17 @@ export function requireSignIn(docs) {
     const operations = operationsOf(doc);
     const expanding = operations.some((operation) => namesDefault(operation.security));
     const written = Array.isArray(content.security) && content.security.some((requirement) => Object.keys(requirement ?? {})
-      .some((name) => !refersToShared(content.components?.securitySchemes?.[name], from, sharedPath)));
+      .some((name) => !refersToShared(content.components?.securitySchemes?.[name], from, shared)));
     const requiring = isDomainApi(doc) && names.length > 0 && !written;
-    const sharedRefs = Object.values(content.components?.securitySchemes ?? {}).some((scheme) => refersToShared(scheme, from, sharedPath));
+    const sharedRefs = Object.values(content.components?.securitySchemes ?? {}).some((scheme) => refersToShared(scheme, from, shared));
     if (!expanding && !requiring && !sharedRefs) return doc;
 
     const next = structuredClone(content);
     // The document's own schemes stay; references to the shared ones become
     // the environment's.
-    const own = Object.fromEntries(Object.entries(next.components?.securitySchemes ?? {}).filter(([, scheme]) => !refersToShared(scheme, from, sharedPath)));
+    const own = Object.fromEntries(Object.entries(next.components?.securitySchemes ?? {}).filter(([, scheme]) => !refersToShared(scheme, from, shared)));
     const used = requiring || expanding ? names.filter((name) => !(name in own)) : [];
-    const schemes = { ...own, ...Object.fromEntries(used.map((name) => [name, sharedRef(name, from, sharedPath)])) };
+    const schemes = { ...own, ...Object.fromEntries(used.map((name) => [name, sharedRef(name, from, shared)])) };
     if (Object.keys(schemes).length) {
       next.components = { ...next.components, securitySchemes: schemes };
     } else if (next.components) {

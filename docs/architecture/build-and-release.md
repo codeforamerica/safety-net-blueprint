@@ -61,6 +61,7 @@ contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
                     domains/
                     schemas/
                   NAME/                 (each contract package the set uses)
+                blueprint.yaml          (the set's, and each package's in its folder)
                 .blueprint/
                   manifest.yaml         (marks the folder as built)
 ```
@@ -130,7 +131,7 @@ parameters:
 
 The relative path depends on where the file is in the output, so files at different depths get different prefixes.
 
-It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, and how the build names events, as Vite writes `.vite/manifest.json`:
+It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, taken from the package's `blueprint.yaml`, and how the build names events, as Vite writes `.vite/manifest.json`:
 
 ```yaml
 # Written by blueprint-build. Don't edit.

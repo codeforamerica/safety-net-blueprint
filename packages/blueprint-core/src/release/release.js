@@ -25,7 +25,7 @@
 
 import { applyOverlays } from '../build/overlays.js';
 import { parseEnvFile, substituteVariables } from './variables.js';
-import { requireSignIn, sharedDoc, SHARED_URI } from './security.js';
+import { requireSignIn, sharedDoc } from './security.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs - A build: what build wrote
@@ -67,7 +67,7 @@ function refuseBeyondSignIn(before, after) {
     .map((doc) => doc.relativePath);
   if (changed.length) {
     throw new Error(
-      `An environment's overlay changes only how callers sign in (${sharedPath ?? SHARED_URI}), but this one changes ${changed.join(', ')}. ` +
+      `An environment's overlay changes only how callers sign in (${sharedPath ?? "the framework's components/security-schemes.yaml"}), but this one changes ${changed.join(', ')}. ` +
       'Put that change in a build overlay, or a value that differs by environment in a ${VAR} the environment fills in.'
     );
   }

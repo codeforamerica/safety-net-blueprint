@@ -40,9 +40,9 @@ import {
   buildGraphIndex,
   buildRegistryEntryIndex,
 } from './indexes.js';
-import { resolverMap, schemasDir } from './paths.js';
+import { schemasDir, baseContractsDir } from './paths.js';
 import { governedResource } from './attachment.js';
-import { FRAMEWORK_URL } from './manifest.js';
+import { FRAMEWORK } from './manifest.js';
 import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
 import { duplicateResources } from './validator/resource-validator.js';
@@ -68,7 +68,7 @@ import { join } from 'path';
  */
 const SCHEMA_VALIDATED_ONLY = new Set([
   'schema', 'components', 'registry',
-  'overlay', 'rules-examples', 'graph',
+  'overlay', 'rules-examples', 'graph', 'package',
 ]);
 
 /**
@@ -115,6 +115,8 @@ export function validate(docs) {
     byRelativePath,
     // A $ref to a URL names the file a package gives that URL, or a schema
     // in the set or shipped with core by its $id, as JSON Schema resolves one.
+    // The URL prefix the framework's blueprint.yaml gives its files, when the set has it.
+    frameworkUrl: docs.find((doc) => doc.type === 'package' && doc.package === FRAMEWORK)?.content?.url ?? null,
     byUrl: new Map([
       ...shippedSchemas(),
       ...docs.filter((doc) => typeof doc.content?.$id === 'string').map((doc) => [doc.content.$id, doc.content]),
@@ -196,6 +198,21 @@ export function validate(docs) {
   };
 }
 
+/**
+ * The schemas among the framework's contracts that declare an $id, such as
+ * schemas/enums.yaml, which core's validation schemas refer to. A set has
+ * them as documents, overlays applied, and those win; these are for a set
+ * that doesn't. Read once.
+ */
+let framework;
+function frameworkSchemas() {
+  framework ??= readdirSync(baseContractsDir, { recursive: true })
+    .filter((name) => name.endsWith('.yaml'))
+    .map((name) => readYaml(join(baseContractsDir, name)))
+    .filter((schema) => typeof schema?.$id === 'string');
+  return framework;
+}
+
 /** The JSON Schemas core ships, `schemas/`, by their $id. Read once. */
 let shipped;
 function shippedSchemas() {
@@ -213,14 +230,14 @@ function shippedSchemas() {
  * Run once for the set: AJV needs all documents registered before any is
  * validated, so that a document extended by an overlay wins over the base
  * version of the same `$id`. Core's own bundled validation schemas are added
- * from the resolver map, which is why that no longer needs to be public.
+ * after them.
  *
  * @param {{ relativePath: string, url: string|null, spec: object }[]} yamlFiles
  * @returns {Map<string, { rule: string, message: string, path: string }[]>}
  */
 function schemaConformanceByPath(yamlFiles) {
   const byPath = new Map();
-  const { results } = validateSchemas(yamlFiles, { resolverMap });
+  const { results } = validateSchemas(yamlFiles, { schemas: [...shippedSchemas().map(([, schema]) => schema), ...frameworkSchemas()] });
 
   for (const result of results) {
     // The schema could not be compiled, so conformance was not checked. This
@@ -305,12 +322,13 @@ function brokenFragmentRefs(doc) {
  * @param {import('../types.js').Doc} doc
  * @param {Map<string, *>} byRelativePath - The set
  * @param {Map<string, *>} byUrl - The set's documents by their URL
+ * @param {string|null} frameworkUrl - The framework's URL prefix, from its blueprint.yaml
  * @returns {{ rule: string, message: string, path: string }[]}
  */
-/** The URL prefix the framework's files had before it was `FRAMEWORK_URL`. */
+/** The URL prefix the framework's files had before its blueprint.yaml gave the one they have. */
 const OLD_FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/base/';
 
-function brokenExternalRefs(doc, byRelativePath, byUrl) {
+function brokenExternalRefs(doc, byRelativePath, byUrl, frameworkUrl) {
   if (doc.type === 'overlay') return [];
 
   const errors = [];
@@ -320,9 +338,9 @@ function brokenExternalRefs(doc, byRelativePath, byUrl) {
     let missing;
     if (isRemoteRef(ref.file)) {
       const content = byUrl.get(ref.file);
-      if (content === undefined && ref.file.startsWith(OLD_FRAMEWORK_URL)) {
-        const now = literal.replace(OLD_FRAMEWORK_URL, FRAMEWORK_URL);
-        missing = `$ref "${literal}" uses the framework's old URL. Its files are now under ${FRAMEWORK_URL}: use "${now}".`;
+      if (content === undefined && frameworkUrl && ref.file.startsWith(OLD_FRAMEWORK_URL)) {
+        const now = literal.replace(OLD_FRAMEWORK_URL, frameworkUrl);
+        missing = `$ref "${literal}" uses the framework's old URL. Its files are now under ${frameworkUrl}: use "${now}".`;
       } else if (content === undefined) {
         missing = `$ref "${literal}" names no file in the contract set or the packages it uses.`;
       } else if (pointerInto(content, splitRef(literal).pointer) === undefined) {
@@ -935,7 +953,7 @@ function validateDoc(doc, context) {
   errors.push(...badApiName(doc));
   errors.push(...undefinedDomain(doc, context.definedDomains));
   errors.push(...brokenFragmentRefs(doc));
-  errors.push(...brokenExternalRefs(doc, context.byRelativePath, context.byUrl));
+  errors.push(...brokenExternalRefs(doc, context.byRelativePath, context.byUrl, context.frameworkUrl));
   errors.push(...unresolvedRelationshipResources(doc, context.schemaIndex));
   errors.push(...undeclaredRelationships(doc));
   errors.push(...removedNullable(doc));

@@ -18,14 +18,16 @@ import { join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import pluralizeWord from 'pluralize';
 import { parseFlags } from './lib/flags.js';
+import { discover, load, baseContractsDir } from '@codeforamerica/blueprint-core';
 
 // NOTE: Do NOT add a --bundle flag to this generator. Source specs must use
 // $ref so that overlays propagate changes to Create/Update/List schemas.
 // Bundling (inlining $refs) is only for output — use build.js --bundle.
 
 // The framework's shared parameters and responses, as core's own contracts
-// reference them. --ref points at a local copy instead.
-const BASE_COMPONENTS = 'https://blueprint.codeforamerica.org/core/components';
+// reference them: at the URL prefix the framework's blueprint.yaml gives its
+// files. --ref points at a local copy instead.
+const BASE_COMPONENTS = `${load(discover(baseContractsDir).find((file) => file.type === 'package')).content.url}components`;
 
 // =============================================================================
 // Argument Parsing

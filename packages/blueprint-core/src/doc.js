@@ -37,16 +37,20 @@ import { extractDomain, extractCapability, extractApi, protocolsOf, isAdapter } 
  * @param {string} [fields.path] - Where the document came from, when it came from somewhere
  * @param {string|null} [fields.relativePath] - Its path within the contract set
  * @param {string|null} [fields.url] - The URL its package gives it; null outside a package
+ * @param {string|null} [fields.package] - The npm name of the package it comes from
  * @param {string|null} [fields.domain] - Falls back to what the content declares
  * @param {string} fields.type - From `detectType`
  * @param {*} fields.content - The parsed document
  * @returns {import('../types.js').Doc}
  */
-export function toDoc({ path, relativePath = null, url = null, domain = null, type, content }) {
+export function toDoc({ path, relativePath = null, url = null, package: packageName = null, domain = null, type, content }) {
   return {
     path: path ?? relativePath,
     relativePath,
     url,
+    // The npm name of the package the file comes from, its identity, as an
+    // import names it; null for a file that belongs to none.
+    package: packageName,
     // A domain is only ever declared: info.x-domain, or domain on anything
     // that is not OpenAPI, AsyncAPI or Arazzo.
     domain: domain ?? extractDomain(content),

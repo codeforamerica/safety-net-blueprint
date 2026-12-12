@@ -9,7 +9,7 @@ import { readdirSync, existsSync, realpathSync } from 'fs';
 import { basename, dirname, join, relative } from 'path';
 import { detectType, isDeprecated, extractDomain } from './contract-types.js';
 import { readYaml } from './load.js';
-import { MANIFEST_PATH, packageFolder, urlFrom, addressOf } from './manifest.js';
+import { MANIFEST_PATH, packageFolder, urlFrom, packageFrom, addressOf } from './manifest.js';
 import { findPackages } from './packages.js';
 import { baseContractsDir } from './paths.js';
 import { PACKAGE_FILE, packageOf, readPackage, urlIn } from './read-package.js';
@@ -72,22 +72,23 @@ export function discover(path, type) {
   if (basename(path) === PACKAGE_FILE) {
     const pkg = readPackage(realpathSync(dirname(path)));
     const used = findPackages(pkg.dir).filter((other) => other.dir !== core.dir);
-    const own = sourceFiles(pkg).map((file) => ({ ...file, url: addressOf(pkg.url ? pkg.url + file.relativePath : null, file.content) }));
-    return describe([...own, ...packageFiles(pkg, pkg.dir === core.dir ? used : [core, ...used])], type);
+    const own = sourceFiles(pkg).map((file) => ({ ...file, url: addressOf(pkg.url ? pkg.url + file.relativePath : null, file.content), package: pkg.name ?? null }));
+    return describe([packageFile(pkg, PACKAGE_FILE), ...own, ...packageFiles(pkg, pkg.dir === core.dir ? used : [core, ...used])], type);
   }
 
   const dir = path;
   const manifestPath = join(dir, MANIFEST_PATH);
   if (existsSync(manifestPath)) {
     const manifest = readYaml(manifestPath);
-    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file.relativePath, file.content) })), type);
+    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file), package: packageFrom(manifest, file) })), type);
   }
 
   // The framework's own folder, whose files keep their URLs. Matched by real
   // path, as the package's folder is.
   const realDir = realpathSync(dir);
   if (core.sources.some((source) => realDir === source || realDir.startsWith(`${source}/`))) {
-    return describe(walk(dir).map((file) => ({ ...file, url: addressOf(urlIn(core, join(realDir, file.relativePath)), file.content) })), type);
+    const own = walk(dir).map((file) => ({ ...file, url: addressOf(urlIn(core, join(realDir, file.relativePath)), file.content), package: core.name ?? null }));
+    return describe([packageFile(core, PACKAGE_FILE), ...own], type);
   }
   if (existsSync(join(dir, packageFolder(core.name))) || existsSync(join(dir, 'base/components/responses.yaml'))) {
     throw new Error(
@@ -96,7 +97,7 @@ export function discover(path, type) {
     );
   }
 
-  const own = walk(dir).map((file) => ({ ...file, url: null }));
+  const own = walk(dir).map((file) => ({ ...file, url: null, package: null }));
   return describe([...own, ...packageFiles(null, [core])], type);
 }
 
@@ -171,11 +172,29 @@ export function packageFiles(set, packages) {
     }
   }
 
-  return packages.flatMap((pkg) => sourceFiles(pkg).map((file) => ({
-    ...file,
-    relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`,
-    url: addressOf(pkg.url + file.relativePath, file.content),
-  })));
+  return packages.flatMap((pkg) => [
+    packageFile(pkg, `${packageFolder(pkg.name)}/${PACKAGE_FILE}`),
+    ...sourceFiles(pkg).map((file) => ({
+      ...file,
+      relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`,
+      url: addressOf(pkg.url + file.relativePath, file.content),
+      package: pkg.name ?? null,
+    })),
+  ]);
+}
+
+/**
+ * A package's `blueprint.yaml`, as a document of type `package`: it gives the
+ * build each package's URL prefix, from the one place the package states it
+ * (manifest.js, manifestOf). It describes the package, so it has no URL of
+ * its own.
+ *
+ * @param {{ dir: string }} pkg - From readPackage
+ * @param {string} relativePath - Where it sits in the set
+ */
+function packageFile(pkg, relativePath) {
+  const path = join(pkg.dir, PACKAGE_FILE);
+  return { path, relativePath, url: null, package: pkg.name ?? null, type: 'package', content: readYaml(path) };
 }
 
 /**

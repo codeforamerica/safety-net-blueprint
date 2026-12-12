@@ -10,9 +10,13 @@ import { toDoc } from '../../src/doc.js';
 import { readStateMachines, inheritedOf, FRAMEWORK_PROCEDURES } from '../../src/contract-readers.js';
 import { validate } from '../../src/validate.js';
 
-const library = (relativePath, url, content) => toDoc({ path: `/set/${relativePath}`, relativePath, url, type: 'state-machine', content: { $schema: 'state-machine-schema.yaml', version: '1.0', ...content } });
+/** A state machine of the framework's package, at its path within it. */
+const library = (path, content) => toDoc({
+  path: `/set/${path}`, relativePath: `packages/@codeforamerica/blueprint-core/${path}`, package: '@codeforamerica/blueprint-core',
+  type: 'state-machine', content: { $schema: 'state-machine-schema.yaml', version: '1.0', ...content },
+});
 
-const framework = library('packages/@codeforamerica/blueprint-core/domains/platform/platform-state-machine.yaml', FRAMEWORK_PROCEDURES, {
+const framework = library(FRAMEWORK_PROCEDURES, {
   procedures: [
     { id: 'requestTimer', parameters: ['timerId'], emit: { type: 'platform.timer.requested' } },
     { id: 'cancelTimer', parameters: ['timerId'], emit: { type: 'platform.timer.cancelled' } },

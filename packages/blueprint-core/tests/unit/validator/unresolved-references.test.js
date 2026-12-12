@@ -189,6 +189,20 @@ describe('unresolved-external-ref', () => {
     });
   });
 
+  test("a ruleset's input naming a schema no file has is an error, as any $ref is", () => {
+    const docs = withFramework({
+      'domains/intake/intake-rules.yaml': {
+        $schema: 'https://blueprint.codeforamerica.org/schemas/rules-schema.yaml',
+        domain: 'intake',
+        rulesets: { screening: { inputs: { person: { $ref: 'https://example.org/schemas/person.yaml' } }, outputs: {}, facts: [] } },
+      },
+    });
+    const messages = validate(docs).results
+      .filter((r) => r.path.endsWith('intake-rules.yaml'))
+      .flatMap((r) => r.errors.filter((e) => e.rule === 'unresolved-external-ref').map((e) => e.message));
+    assert.deepEqual(messages, ['$ref "https://example.org/schemas/person.yaml" names no file in the contract set or the packages it uses.']);
+  });
+
   test("a URL under the framework's old prefix is an error naming the new one", () => {
     const docs = withFramework({
       'domains/intake/intake-asyncapi.yaml': messageRef('https://blueprint.codeforamerica.org/base/schemas/events.yaml#/$defs/Event'),

@@ -16,7 +16,6 @@ import yaml from 'js-yaml';
 import { discover, load, extract, validate } from '../../src/index.js';
 import { ownFiles } from '../helpers/own-files.js';
 import { toDoc } from '../../src/doc.js';
-import { FRAMEWORK_PROCEDURES } from '../../src/contract-readers.js';
 
 /** Write a contract set to a temp directory and load it. */
 function setOf(files) {
@@ -184,7 +183,7 @@ describe('extract(docs, "state-machines")', () => {
   test("every machine has the framework's procedures; its library yields no entry of its own", () => {
     const framework = toDoc({
       path: '/set/base.yaml', relativePath: 'packages/@codeforamerica/blueprint-core/domains/platform/platform-state-machine.yaml',
-      url: FRAMEWORK_PROCEDURES, type: 'state-machine',
+      package: '@codeforamerica/blueprint-core', type: 'state-machine',
       content: { $schema: 'state-machine-schema.yaml', procedures: [{ id: 'requestTimer', steps: [] }] },
     });
     const intake = toDoc({

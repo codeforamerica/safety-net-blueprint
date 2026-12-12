@@ -25,8 +25,13 @@
  * Nothing here touches the disk, so a page can use it too.
  */
 
-/** The URL prefix the framework's files are known by. */
-export const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/core/';
+/**
+ * blueprint-core's npm name: the framework's identity, as an import names it.
+ * Code that needs one of the framework's files finds it by this and its path
+ * (`docIn`); the URL the files are known by is the framework's
+ * `blueprint.yaml`'s to give.
+ */
+export const FRAMEWORK = '@codeforamerica/blueprint-core';
 
 /** Where a build keeps its manifest, from the build's root. */
 export const MANIFEST_PATH = '.blueprint/manifest.yaml';
@@ -43,46 +48,62 @@ export const PACKAGES_FOLDER = 'packages';
 export const packageFolder = (name) => `${PACKAGES_FOLDER}/${name}`;
 
 /**
- * The manifest for a set's documents: one entry for each folder that holds
- * documents with a URL.
+ * The manifest for a set's documents: one entry for each package, from its
+ * `blueprint.yaml`, which `discover` returns among them as type `package`.
+ * A package that gives its files no URL has no entry.
  *
- * @param {{ relativePath: string|null, url: string|null }[]} docs
+ * @param {{ relativePath: string|null, type: string, content: * }[]} docs
  * @returns {{ packages: { name?: string, url: string, folder: string }[] }}
  */
 export function manifestOf(docs) {
-  const byFolder = new Map();
-  for (const { relativePath, url } of docs) {
-    if (!relativePath || !url) continue;
-    const folder = folderIn(relativePath);
-    if (byFolder.has(folder)) continue;
-    const inner = folder === '.' ? relativePath : relativePath.slice(folder.length + 1);
-    if (!url.endsWith(inner)) continue;
-    const entry = { url: url.slice(0, url.length - inner.length), folder };
-    byFolder.set(folder, folder === '.' ? entry : { name: folder.slice(PACKAGES_FOLDER.length + 1), ...entry });
-  }
-  const packages = [...byFolder.values()].sort((a, b) => a.folder.localeCompare(b.folder));
+  const packages = docs
+    .filter((doc) => doc.type === 'package' && doc.relativePath && typeof doc.content?.url === 'string')
+    .map((doc) => {
+      const folder = folderIn(doc.relativePath);
+      const name = doc.package ?? (folder === '.' ? null : folder.slice(PACKAGES_FOLDER.length + 1));
+      return { ...(name ? { name } : {}), url: doc.content.url, folder };
+    })
+    .sort((a, b) => a.folder.localeCompare(b.folder));
   return { packages };
 }
 
 /**
  * A built document's URL, from the manifest: the `$id` it declares, or else
  * the prefix of the most specific folder holding it, followed by its path
- * within that folder (`addressOf`).
+ * within that folder (`addressOf`). A package's blueprint.yaml describes the
+ * package, and has none.
  *
  * @param {{ packages?: { url: string, folder: string }[] }|null|undefined} manifest
- * @param {string|null} relativePath
- * @param {*} [content] - The document's parsed content, for its `$id`
+ * @param {{ relativePath: string|null, type?: string, content?: * }} doc
  * @returns {string|null} Null when no folder in the manifest holds it
  */
-export function urlFrom(manifest, relativePath, content) {
+export function urlFrom(manifest, { relativePath, type, content }) {
+  if (type === 'package') return null;
+  const entry = entryFor(manifest, relativePath);
+  if (!entry) return null;
+  return addressOf(entry.url + (entry.folder === '.' ? relativePath : relativePath.slice(entry.folder.length + 1)), content);
+}
+
+/**
+ * The npm name of the package a built document comes from, from the manifest.
+ *
+ * @param {{ packages?: { name?: string, url: string, folder: string }[] }|null|undefined} manifest
+ * @param {{ relativePath: string|null }} doc
+ * @returns {string|null} Null when no entry in the manifest holds it, or the entry has no name
+ */
+export function packageFrom(manifest, { relativePath }) {
+  return entryFor(manifest, relativePath)?.name ?? null;
+}
+
+/** The manifest's entry for the most specific folder holding a path. */
+function entryFor(manifest, relativePath) {
   if (!manifest || !relativePath) return null;
   let best = null;
   for (const entry of manifest.packages ?? []) {
     const inside = entry.folder === '.' || relativePath.startsWith(`${entry.folder}/`);
     if (inside && (!best || entry.folder.length > best.folder.length || best.folder === '.')) best = entry;
   }
-  if (!best) return null;
-  return addressOf(best.url + (best.folder === '.' ? relativePath : relativePath.slice(best.folder.length + 1)), content);
+  return best;
 }
 
 /**
@@ -113,4 +134,24 @@ export function folderIn(relativePath) {
   // A scoped name is two segments: packages/@scope/name/…
   if (parts[1].startsWith('@')) return parts.length > 3 ? parts.slice(0, 3).join('/') : '.';
   return parts.slice(0, 2).join('/');
+}
+
+/**
+ * A package's file among the documents, by the package's npm name and the
+ * file's path within it: `docIn(docs, FRAMEWORK, 'components/responses.yaml')`.
+ * Neither depends on the URL the package gives its files.
+ *
+ * @param {{ relativePath: string|null, package?: string|null }[]} docs
+ * @param {string} packageName
+ * @param {string} path - Within the package, as it is within its source folder
+ * @returns {*} The document, or undefined when the set has none there
+ */
+export function docIn(docs, packageName, path) {
+  return docs.find((doc) => doc.package === packageName && doc.relativePath && pathIn(doc.relativePath) === path);
+}
+
+/** A path in the set, within the package folder holding it. */
+function pathIn(relativePath) {
+  const folder = folderIn(relativePath);
+  return folder === '.' ? relativePath : relativePath.slice(folder.length + 1);
 }

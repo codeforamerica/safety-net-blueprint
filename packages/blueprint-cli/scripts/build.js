@@ -233,8 +233,8 @@ function discoverOverlayFiles(overlaysDir) {
 // Canonical URI rewriting
 // =============================================================================
 
-/** The framework's URL prefix, from blueprint-core's blueprint.yaml. */
-const FRAMEWORK_URL = 'https://blueprint.codeforamerica.org/core/';
+/** blueprint-core's npm name: each of the framework's files has it as its `package`. */
+const FRAMEWORK = '@codeforamerica/blueprint-core';
 
 /**
  * Rewrite each `$ref` to a contract file's URL, and each scenario source's
@@ -347,7 +347,7 @@ async function main() {
   let docs;
   if (specIsFile) {
     docs = discover(dirname(specPath))
-      .filter((file) => file.path === specPath || file.url?.startsWith(FRAMEWORK_URL))
+      .filter((file) => file.path === specPath || file.package === FRAMEWORK)
       .map(load);
   } else {
     docs = discover(specPath).map(load);
@@ -404,7 +404,7 @@ async function main() {
   // stays only when the set lists that capability in its blueprint.yaml's
   // `capabilities` — so a set takes the framework's transcripts without
   // anything else the framework adds to communication.
-  const isFramework = (doc) => doc.url?.startsWith(FRAMEWORK_URL);
+  const isFramework = (doc) => doc.package === FRAMEWORK;
   const frameworkDocs = docs.filter(isFramework);
   if (frameworkDocs.length === 0) {
     console.error(`Error: none of blueprint-core's framework contracts were found (looked in ${baseContractsDir}).`);

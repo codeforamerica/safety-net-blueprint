@@ -10,7 +10,6 @@ import {
   detectCycles,
   detectUnreachable,
   checkCelSyntax,
-  canResolveRef,
   validateRuleset,
   validateRulesDoc,
 } from '../../../src/validator/rules-validator.js';
@@ -113,33 +112,6 @@ test('checkCelSyntax', async (t) => {
     assert.ok(checkCelSyntax(''));
     assert.ok(checkCelSyntax('   '));
     assert.ok(checkCelSyntax(null));
-  });
-
-});
-
-// ── canResolveRef ─────────────────────────────────────────────────────────────
-
-test('canResolveRef', async (t) => {
-
-  await t.test('returns true for a canonical blueprint schema URI that exists', () => {
-    assert.ok(canResolveRef('https://blueprint.codeforamerica.org/schemas/graph-schema.yaml'));
-  });
-
-  await t.test('returns true for a canonical base URI that exists', () => {
-    assert.ok(canResolveRef('https://blueprint.codeforamerica.org/core/schemas/rules-evaluation.yaml'));
-  });
-
-  await t.test('returns false for a canonical URI that does not exist', () => {
-    assert.equal(canResolveRef('https://blueprint.codeforamerica.org/schemas/nonexistent.yaml'), false);
-  });
-
-  await t.test('returns true for non-canonical refs (validated elsewhere)', () => {
-    assert.ok(canResolveRef('#/components/schemas/Foo'));
-    assert.ok(canResolveRef('./relative-path.yaml'));
-  });
-
-  await t.test('returns false for an unknown canonical URI', () => {
-    assert.equal(canResolveRef('https://blueprint.codeforamerica.org/unknown/thing.yaml'), false);
   });
 
 });
@@ -266,20 +238,6 @@ test('validateRuleset', async (t) => {
     };
     const errors = validateRuleset('test', 'backwardRefTest', ruleset);
     assert.ok(!errors.some(e => e.rule === 'no-forward-refs'));
-  });
-
-  await t.test('reports an unresolvable $ref', () => {
-    const ruleset = {
-      inputs: {
-        person: { $ref: 'https://blueprint.codeforamerica.org/schemas/nonexistent.yaml' },
-      },
-      outputs: { eligible: { type: 'boolean' } },
-      facts: [
-        { path: 'eligible', expression: 'true', type: { type: 'boolean' } },
-      ],
-    };
-    const errors = validateRuleset('test', 'refTest', ruleset);
-    assert.ok(errors.some(e => e.rule === 'ref-resolution'));
   });
 
 });

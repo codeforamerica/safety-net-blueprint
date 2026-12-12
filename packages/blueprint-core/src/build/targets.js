@@ -25,7 +25,7 @@
 
 import { checkPathExists, formatPath, parsePath } from '../overlay/overlay-resolver.js';
 import { extractDomain } from '../contract-types.js';
-import { FRAMEWORK_URL } from '../manifest.js';
+import { docIn, FRAMEWORK } from '../manifest.js';
 
 /** The context a document declares. */
 const domainOf = (doc) => doc.domain ?? extractDomain(doc.content);
@@ -130,14 +130,15 @@ function docsContaining(docs, checkTarget) {
 function matchExtends(named, candidates, target, description) {
   const warnings = [];
   // The framework's files were at base/ in a set before they were a
-  // package. Its URL names the same file wherever it now sits.
-  const wanted = named.startsWith(OLD_FRAMEWORK_FOLDER) ? FRAMEWORK_URL + named.slice(OLD_FRAMEWORK_FOLDER.length) : named;
-  if (wanted !== named) {
-    warnings.push(`${named} names a framework file by its old path; name it by its URL, ${wanted} (action: "${description}")`);
+  // package. The same file is the framework's at that path within it.
+  const old = named.startsWith(OLD_FRAMEWORK_FOLDER) ? docIn(candidates, FRAMEWORK, named.slice(OLD_FRAMEWORK_FOLDER.length)) : undefined;
+  if (old?.url) {
+    warnings.push(`${named} names a framework file by its old path; name it by its URL, ${old.url} (action: "${description}")`);
   }
-  const doc = wanted.startsWith('https://')
-    ? candidates.find((c) => c.url === wanted || c.content?.$id === wanted)
-    : candidates.find((c) => c.relativePath === wanted);
+  const doc = old
+    ?? (named.startsWith('https://')
+      ? candidates.find((c) => c.url === named || c.content?.$id === named)
+      : candidates.find((c) => c.relativePath === named));
 
   if (!doc) {
     return { targets: [], warnings, errors: [`Target ${target} does not exist in ${named}, which the overlay extends (action: "${description}")`] };

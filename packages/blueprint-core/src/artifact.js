@@ -28,7 +28,7 @@
 import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { frameworkLibraryOf } from './contract-readers.js';
-import { manifestOf, urlFrom } from './manifest.js';
+import { manifestOf, urlFrom, packageFrom } from './manifest.js';
 
 /**
  * Bumped when the layout below changes in a way a reader must notice. 2 adds
@@ -120,7 +120,8 @@ export function domainClosure(docs, domains) {
     }
   }
 
-  return docs.filter((doc) => keep.has(doc.relativePath));
+  // Each package's blueprint.yaml stays, since it gives the kept files their URLs.
+  return docs.filter((doc) => keep.has(doc.relativePath) || doc.type === 'package');
 }
 
 /**
@@ -204,5 +205,5 @@ export function docsFromArtifact(artifact) {
     throw new Error('extract(artifact, \'docs\'): artifact carries no documents.');
   }
 
-  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc.relativePath, doc.content) }));
+  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc) }));
 }

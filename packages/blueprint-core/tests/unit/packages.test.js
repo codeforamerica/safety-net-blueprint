@@ -11,10 +11,13 @@ import { tmpdir } from 'node:os';
 import { findPackages } from '../../src/packages.js';
 import { readPackage } from '../../src/read-package.js';
 import { discover, packageFiles } from '../../src/discover.js';
+import { load } from '../../src/load.js';
 
 /** Where the framework's files sit in a set: discover brings them to every folder that isn't a build. */
 const FRAMEWORK = 'packages/@codeforamerica/blueprint-core/';
 const withoutFramework = (files) => files.filter((f) => !f.relativePath.startsWith(FRAMEWORK));
+/** The contracts among what discover found, without the framework's or any package's blueprint.yaml. */
+const contractsOf = (files) => withoutFramework(files).filter((f) => f.type !== 'package');
 
 let root;
 
@@ -211,9 +214,13 @@ describe('packageFiles', () => {
     mkdirSync(join(path, '..'), { recursive: true });
     writeFileSync(path, content);
   }
-  const pkg = (name, dir, sources, url) => ({ name, dir, sources: sources.map((s) => join(dir, s)), url });
-  /** URL → { relativePath, path } for each file. */
-  const byUrl = (set, packages) => new Map(packageFiles(set, packages).map((f) => [f.url, { relativePath: f.relativePath, path: f.path }]));
+  /** A package as readPackage gives it, with the blueprint.yaml it was read from. */
+  const pkg = (name, dir, sources, url) => {
+    file(join(dir, 'blueprint.yaml'), `sources: ${JSON.stringify(sources)}\n${url ? `url: ${url}\n` : ''}`);
+    return { name, dir, sources: sources.map((s) => join(dir, s)), url };
+  };
+  /** URL → { relativePath, path } for each file with a URL. */
+  const byUrl = (set, packages) => new Map(packageFiles(set, packages).filter((f) => f.url).map((f) => [f.url, { relativePath: f.relativePath, path: f.path }]));
 
   test("each file's URL is the prefix and its path within its source folder", () => {
     const dir = join(root, 'permits');
@@ -241,13 +248,15 @@ describe('packageFiles', () => {
     );
   });
 
-  test("a package whose own folder is its source doesn't count its blueprint.yaml", () => {
+  test("a package whose own folder is its source counts its blueprint.yaml once, as the package, not a contract", () => {
     const dir = join(root, 'permits');
     file(join(dir, 'permits-openapi.yaml'));
     file(join(dir, 'package.json'), '{"name": "permits"}');
-    file(join(dir, 'blueprint.yaml'), 'url: https://example.org/permits/\n');
-    const urls = byUrl(null, [pkg('permits', dir, ['.'], 'https://example.org/permits/')]);
-    assert.deepEqual([...urls.keys()], ['https://example.org/permits/permits-openapi.yaml']);
+    const files = packageFiles(null, [pkg('permits', dir, ['.'], 'https://example.org/permits/')]);
+    assert.deepEqual(files.map((f) => [f.relativePath, f.type, f.url]), [
+      ['packages/permits/blueprint.yaml', 'package', null],
+      ['packages/permits/permits-openapi.yaml', 'openapi', 'https://example.org/permits/permits-openapi.yaml'],
+    ]);
   });
 
   test('two packages with the same URL are refused', () => {
@@ -306,12 +315,14 @@ describe("discover reads a package through its blueprint.yaml, and a folder as a
     mkdirSync(join(dir, path, '..'), { recursive: true });
     writeFileSync(join(dir, path), 'openapi: 3.1.0\ninfo: {title: Permits, version: 1.0.0}\npaths: {}\n');
   };
-  const urls = (path) => Object.fromEntries(withoutFramework(discover(path)).map((f) => [f.relativePath, f.url]));
+  const urls = (path) => Object.fromEntries(contractsOf(discover(path)).map((f) => [f.relativePath, f.url]));
 
   test("a set whose source is its own folder doesn't count its blueprint.yaml among its contracts", () => {
     const dir = writePackage(join(root, 'set'), { name: 'set', blueprint: { capabilities: ['transcripts'] } });
     contract(dir, 'domains/permits-openapi.yaml');
     assert.deepEqual(Object.keys(urls(join(dir, 'blueprint.yaml'))), ['domains/permits-openapi.yaml']);
+    const own = discover(join(dir, 'blueprint.yaml')).filter((f) => f.relativePath === 'blueprint.yaml');
+    assert.deepEqual(own.map((f) => [f.type, f.url]), [['package', null]]);
   });
 
   test("from its blueprint.yaml, each file in its sources, at its path and URL within its source folder", () => {
@@ -376,7 +387,7 @@ describe('discover brings along the contract packages a set uses', () => {
     contract(addresses, 'schemas/address-openapi.yaml');
     return set;
   }
-  const listing = (files) => Object.fromEntries(withoutFramework(files).map((f) => [f.relativePath, f.url]));
+  const listing = (files) => Object.fromEntries(contractsOf(files).map((f) => [f.relativePath, f.url]));
 
   test("from the set's blueprint.yaml: its own files, then each package's under packages/<name>/", () => {
     const set = intake();
@@ -385,6 +396,24 @@ describe('discover brings along the contract packages a set uses', () => {
       'packages/@x/addresses/schemas/address-openapi.yaml': 'https://example.org/addresses/schemas/address-openapi.yaml',
       'packages/@x/documents/documents-openapi.yaml': 'https://example.org/documents/documents-openapi.yaml',
     });
+  });
+
+  test('each file with the npm name of the package it comes from', () => {
+    const files = withoutFramework(discover(join(intake(), 'blueprint.yaml')));
+    assert.deepEqual(Object.fromEntries(contractsOf(files).map((f) => [f.relativePath, f.package])), {
+      'domains/intake/intake-openapi.yaml': 'intake',
+      'packages/@x/addresses/schemas/address-openapi.yaml': '@x/addresses',
+      'packages/@x/documents/documents-openapi.yaml': '@x/documents',
+    });
+  });
+
+  test("with the set's blueprint.yaml and each package's, which give the build each one's URL", () => {
+    const files = withoutFramework(discover(join(intake(), 'blueprint.yaml'))).map(load);
+    assert.deepEqual(files.filter((f) => f.type === 'package').map((f) => [f.relativePath, f.content.url]), [
+      ['blueprint.yaml', 'https://example.org/intake/'],
+      ['packages/@x/addresses/blueprint.yaml', 'https://example.org/addresses/'],
+      ['packages/@x/documents/blueprint.yaml', 'https://example.org/documents/'],
+    ]);
   });
 
   test('a set that gives no URL of its own still uses packages', () => {

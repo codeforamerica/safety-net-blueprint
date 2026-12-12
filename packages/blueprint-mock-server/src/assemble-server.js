@@ -160,7 +160,7 @@ export function assembleServer(
 
   // Who's calling: read each request the way the environment's shared
   // schemes say (auth-context.js).
-  const schemes = docs.find((doc) => doc.url === 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml')?.content ?? {};
+  const schemes = frameworkFile(docs, 'components/security-schemes.yaml')?.content ?? {};
   const readCaller = callerReader(schemes);
   const identifyCaller = (request) => identify(request, readCaller(request));
 
@@ -187,4 +187,15 @@ export function assembleServer(
     return Promise.race([settled.then(() => undefined), tooLong]).finally(() => clearTimeout(timer));
   };
   return { routes, fetch: identifying(createDispatcher(routes, { basePath, unmatched, beforeHandling })), identifying, schemes, endpoints, rpcEndpoints, overridden, routed, receives, stopFollowing: following.stop, instance };
+}
+
+/**
+ * One of the framework's files: the framework's blueprint.yaml gives the URL
+ * prefix its files are known by, and the file is the one at that prefix and
+ * its path.
+ */
+function frameworkFile(docs, path) {
+  const framework = docs.find((doc) => doc.type === 'package' && doc.package === '@codeforamerica/blueprint-core');
+  const prefix = framework?.content?.url;
+  return prefix ? docs.find((doc) => doc.url === prefix + path) : undefined;
 }

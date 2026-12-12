@@ -36,7 +36,7 @@ import { loadReplacementRef } from './overlay/load-ref.js';
  * Read a contract file and build its Doc.
  *
  * Takes what `discover` returned rather than its parts: `path`, `relativePath`,
- * `url` and `domain` are one thing — the file's identity within the set — so
+ * `url`, `package` and `domain` are one thing — the file's identity within the set — so
  * `discover(dir).map(load)` carries all of it through. A bare path is accepted
  * for a file that belongs to no set; `relativePath` is then null, and
  * `generate` rejects such a document rather than guessing at a root.
@@ -46,7 +46,7 @@ import { loadReplacementRef } from './overlay/load-ref.js';
  * @returns {import('../types.js').Doc}
  */
 export function load(file) {
-  const { path, relativePath = null, url = null, domain = null } =
+  const { path, relativePath = null, url = null, package: packageName = null, domain = null } =
     typeof file === 'string' ? { path: file } : file;
 
   const content = readYaml(path);
@@ -58,6 +58,7 @@ export function load(file) {
     path,
     relativePath,
     url,
+    package: packageName,
     domain,
     type,
     content: type === 'overlay' ? withRefsRead(content, path) : content,

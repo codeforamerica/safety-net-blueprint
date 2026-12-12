@@ -55,6 +55,9 @@ export const CONTRACT_TYPES = {
   // in the set's blueprint.yaml (build/settings.js).
   overlay:          { suffix: '-overlay.yaml', domain: 'none' },
   components:       { domain: 'none' },
+  // A package's blueprint.yaml: its sources and the URL prefix its files are
+  // known by. It describes the package, and is no contract of it.
+  package:          { schema: 'blueprint-schema.yaml', domain: 'none' },
 };
 
 /**
@@ -237,6 +240,7 @@ export function typeFromSchema(schemaRef) {
  */
 export function typeFromFilename(filename) {
   if (typeof filename !== 'string') return null;
+  if (filename.split('/').pop() === 'blueprint.yaml') return 'package';
   return BY_SUFFIX.find(([suffix]) => filename.endsWith(suffix))?.[1] ?? null;
 }
 

@@ -21,6 +21,10 @@ npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
 
 See [Build and Release](../architecture/build-and-release.md#2-the-framework-and-contract-packages) for how the build finds the packages and what it writes.
 
+### Teams that don't use Node
+
+Building a set needs Node and npm, which find, pin and install its packages. Using the result doesn't. A release is plain YAML, with `.blueprint/manifest.yaml` naming each package and its URL prefix, so a team writing its service in another language reads the release and implements against it. Publish the release where that team can get it, such as a GitHub release, if it can't install from npm.
+
 ### Changing a package's contracts
 
 Change what a package declares with an overlay, never by editing the installed files. An overlay names the context it changes with `x-domain`, so it keeps working however the package lays out its files:

@@ -180,7 +180,7 @@ describe('resolveActionTargets — add actions', () => {
 describe('extends naming a file by its URL', () => {
   const URL = 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml';
   const schemes = doc({ callerId: { type: 'apiKey' } }, {
-    relativePath: 'packages/@codeforamerica/blueprint-core/components/security-schemes.yaml', url: URL, type: 'unknown',
+    relativePath: 'packages/@codeforamerica/blueprint-core/components/security-schemes.yaml', url: URL, package: '@codeforamerica/blueprint-core', type: 'unknown',
   });
 
   test("matches the file with that URL, wherever the set has it, even with no $id", () => {
