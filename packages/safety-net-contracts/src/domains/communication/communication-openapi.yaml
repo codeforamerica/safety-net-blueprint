@@ -4,7 +4,6 @@ info:
   version: 0.1.0
   x-domain: communication
   x-status: alpha
-  x-visibility: internal
   description: |
     API for the Communication domain — notices and correspondence to clients.
     Full REST paths are TBD; this spec currently declares the events emitted

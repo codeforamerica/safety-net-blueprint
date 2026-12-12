@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: x-derived
   x-status: alpha
-  x-visibility: internal
   description: |
     Fixture spec for functional testing of x-derived field evaluation through
     the full mock server pipeline. Tests that fields annotated with x-derived

@@ -417,22 +417,6 @@ x_extensions:
         title: Workflow Service API
         x-status: alpha
 
-  x-visibility:
-    description: >
-      Who can access this API or operation. Drives documentation visibility,
-      API gateway policies, and client generation scoping.
-    location: info level or operation level
-    type: string
-    default: internal
-    values:
-      - public    # External consumers (clients, partners)
-      - partner   # Authorized integration partners
-      - internal  # Staff and system-to-system only
-    example: |
-      info:
-        title: Applications API
-        x-visibility: public
-
 # =============================================================================
 # Validation Rules
 # =============================================================================

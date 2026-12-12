@@ -19,7 +19,6 @@ info:
   x-api: transcription-sessions
   x-capability: transcripts
   x-status: alpha
-  x-visibility: internal
   description: |
     The transcription software's connection to its transcription service,
     for one conversation in one app.

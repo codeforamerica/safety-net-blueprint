@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: intake
   x-status: stable
-  x-visibility: public
 
 paths:
   /applications:

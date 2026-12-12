@@ -4,7 +4,6 @@ info:
   version: 0.1.0
   x-domain: scheduling
   x-status: alpha
-  x-visibility: internal
   description: |
     REST API for managing scheduling entities such as appointments.
 

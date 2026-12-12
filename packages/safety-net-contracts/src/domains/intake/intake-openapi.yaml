@@ -4,7 +4,6 @@ info:
   version: 0.11.0
   x-domain: intake
   x-status: beta
-  x-visibility: public
   description: |
     REST API for managing public assistance applications. Covers the full
     intake lifecycle: applications, household members, household data, income,

@@ -12,7 +12,6 @@ info:
   version: 1.0.0
   x-domain: platform
   x-status: beta
-  x-visibility: internal
   description: |
     The centralized log of domain events across every domain, as CloudEvents
     1.0 envelopes. Supports REST polling and a live stream, and keeps a

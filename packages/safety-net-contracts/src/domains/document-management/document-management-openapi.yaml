@@ -4,7 +4,6 @@ info:
   version: 0.5.0
   x-domain: document-management
   x-status: beta
-  x-visibility: internal
   description: |
     REST API for the Document Management domain — the central store for uploaded
     files and their metadata across all safety net programs.

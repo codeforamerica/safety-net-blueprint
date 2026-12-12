@@ -16,7 +16,7 @@ import {
   isSingleResourcePath,
   isActionPath,
   validateForeignKeys,
-  validateOperationRelationships,
+  validateRootRelationship,
   validateSpec,
   validateEventStreamResponses,
 } from '../../../src/validator/pattern-validator.js';
@@ -973,10 +973,10 @@ test('Pattern Validator Tests', async (t) => {
     console.log('  ✓ Handles specs without schemas');
   });
 
-  // validateOperationRelationships
-  await t.test('validateOperationRelationships - no error for valid non-FK annotation', () => {
+  // validateRootRelationship
+  await t.test('validateRootRelationship - no error for valid non-FK annotation', () => {
     const errors = [];
-    validateOperationRelationships({
+    validateRootRelationship({
       paths: {
         '/applications/evaluate-interview-prompts': {
           post: {
@@ -991,41 +991,9 @@ test('Pattern Validator Tests', async (t) => {
     console.log('  ✓ No error for valid operation x-relationship');
   });
 
-  await t.test('validateOperationRelationships - error when domain is missing', () => {
+  await t.test('validateRootRelationship - ignores FK-type x-relationship on operations', () => {
     const errors = [];
-    validateOperationRelationships({
-      paths: {
-        '/applications/evaluate-interview-prompts': {
-          post: {
-            'x-relationship': { type: 'ruleset', id: 'interviewPrompts' },
-            responses: {}
-          }
-        }
-      }
-    }, errors);
-    assert.ok(errors.some(e => e.rule === 'operation-x-relationship-missing-domain'));
-    console.log('  ✓ Error when domain missing on operation x-relationship');
-  });
-
-  await t.test('validateOperationRelationships - error when id is missing', () => {
-    const errors = [];
-    validateOperationRelationships({
-      paths: {
-        '/tasks/{taskId}/claim': {
-          post: {
-            'x-relationship': { type: 'state-machine-action', domain: 'workflow' },
-            responses: {}
-          }
-        }
-      }
-    }, errors);
-    assert.ok(errors.some(e => e.rule === 'operation-x-relationship-missing-id'));
-    console.log('  ✓ Error when id missing on operation x-relationship');
-  });
-
-  await t.test('validateOperationRelationships - ignores FK-type x-relationship on operations', () => {
-    const errors = [];
-    validateOperationRelationships({
+    validateRootRelationship({
       paths: {
         '/applications/{applicationId}/summary': {
           get: {
@@ -1039,32 +1007,14 @@ test('Pattern Validator Tests', async (t) => {
     console.log('  ✓ Ignores fk-type x-relationship on operations');
   });
 
-  await t.test('validateOperationRelationships - external takes only its type', () => {
+  await t.test('validateRootRelationship - a document root takes only external', () => {
     const check = (relationship) => {
       const errors = [];
-      validateOperationRelationships({ paths: { '/credentials': { post: { 'x-relationship': relationship, responses: {} } } } }, errors);
-      return errors;
-    };
-    assert.strictEqual(check({ type: 'external' }).length, 0);
-    const extra = check({ type: 'external', domain: 'communication', id: 'x' });
-    assert.ok(extra.some((e) => e.rule === 'operation-x-relationship-external-fields' && /remove domain, id/.test(e.message)));
-  });
-
-  await t.test('validateOperationRelationships - error for a type no operation takes', () => {
-    const errors = [];
-    validateOperationRelationships({ paths: { '/credentials': { post: { 'x-relationship': { type: 'extrenal' }, responses: {} } } } }, errors);
-    assert.ok(errors.some((e) => e.rule === 'operation-x-relationship-unknown-type' && /"extrenal"/.test(e.message)));
-  });
-
-  await t.test('validateOperationRelationships - a document root takes only external, with no other field', () => {
-    const check = (relationship) => {
-      const errors = [];
-      validateOperationRelationships({ 'x-relationship': relationship }, errors);
+      validateRootRelationship({ 'x-relationship': relationship }, errors);
       return errors.map((e) => e.rule);
     };
     assert.deepStrictEqual(check({ type: 'external' }), []);
     assert.deepStrictEqual(check({ type: 'ruleset', domain: 'intake', id: 'x' }), ['root-x-relationship-not-external']);
-    assert.deepStrictEqual(check({ type: 'external', domain: 'communication' }), ['root-x-relationship-external-fields']);
   });
 
   await t.test('validateSpec - an adapter is named one and marked one', () => {
@@ -1087,9 +1037,9 @@ test('Pattern Validator Tests', async (t) => {
     assert.deepStrictEqual(rules({ openapi: '3.1.0', 'x-relationship': { type: 'external' }, info, security: [{ x: [] }] }), [], 'an adapter\'s');
   });
 
-  await t.test('validateOperationRelationships - no error when no paths', () => {
+  await t.test('validateRootRelationship - no error when no paths', () => {
     const errors = [];
-    validateOperationRelationships({}, errors);
+    validateRootRelationship({}, errors);
     assert.strictEqual(errors.length, 0);
     console.log('  ✓ Handles specs without paths');
   });

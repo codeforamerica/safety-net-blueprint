@@ -13,7 +13,6 @@ info:
   version: 1.0.0
   x-domain: platform
   x-status: beta
-  x-visibility: internal
   description: |
     Named, citable entries the contracts declare in registry files — regulatory
     policies, sources, design patterns — readable by the domain that owns each

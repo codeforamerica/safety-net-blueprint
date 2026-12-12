@@ -4,7 +4,6 @@ info:
   version: 0.1.0
   x-domain: client-management
   x-status: alpha
-  x-visibility: internal
   description: |
     REST API for managing persons. The specification defines CRUD operations
     for creating, reading, updating, and deleting persons.

@@ -1,0 +1,17 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Policies
+description: |
+  A registry of the program policies contracts cite, each naming the regulation it comes from. Write one per domain that has policies, naming this schema's URL in $schema; it's a registry like any other, with type policies.
+allOf:
+  - $ref: ../../blueprint-core/schemas/registry-schema.yaml
+properties:
+  type:
+    const: policies
+  entries:
+    additionalProperties:
+      required:
+        - citation
+      properties:
+        citation:
+          type: string
+          description: The regulation the policy comes from, such as "7 CFR § 273.2(a)".

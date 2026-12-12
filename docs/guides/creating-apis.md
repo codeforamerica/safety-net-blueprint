@@ -30,7 +30,7 @@ If the spec name differs from its domain (uncommon), pass `--domain` explicitly:
 npm run api:new -- --name "households" --domain "intake" --resource "Household"
 ```
 
-This generates `{name}-openapi.yaml` with full CRUD paths, schemas, an inline example, and all required `info` fields (`x-domain`, `x-status`, `x-visibility`).
+This generates `{name}-openapi.yaml` with full CRUD paths, schemas, an inline example, and all required `info` fields (`x-domain`, `x-status`).
 
 A new domain doesn't need an event log or registry endpoints of its own: the [platform domain](../architecture/cross-cutting/platform.md) comes with the framework, and every contract set gets it. Its events are documented for it — the build generates an events AsyncAPI document beside each API — and the [contract files conventions](../conventions/contract-files.yaml) cover how its files sit beside the framework's.
 
@@ -58,7 +58,7 @@ Specs can live anywhere — the tooling takes a `--spec` argument pointing to an
 
 Create `{domain}-openapi.yaml` in your spec directory. Use the output of `api:new` as your starting point, then customize the schemas.
 
-> **x- extensions:** The `info` block requires `x-domain`, `x-status`, and `x-visibility`. `x-relationship` annotates FK fields. See the [x-extensions reference](../architecture/x-extensions.md) for the full catalog.
+> **x- extensions:** The `info` block requires `x-domain` and `x-status`. `x-relationship` annotates FK fields. See the [x-extensions reference](../architecture/x-extensions.md) for the full catalog.
 
 ### Step 3: Validate
 

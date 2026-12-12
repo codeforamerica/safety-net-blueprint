@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: x-relationship
   x-status: alpha
-  x-visibility: internal
   description: |
     Fixture spec for functional testing of x-relationship behavior through the
     full build. Tests expand (Parent.ownerId → Owner) and links-only

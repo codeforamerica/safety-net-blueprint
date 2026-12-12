@@ -37,7 +37,6 @@ export const EXTENSION_LOCATIONS = {
   'x-relationship': ['root', 'schema-property', 'operation'],
   'x-sortable': ['operation'],
   'x-status': ['info', 'operation'],
-  'x-visibility': ['info', 'operation'],
 };
 
 /** How each context reads in a diagnostic. */

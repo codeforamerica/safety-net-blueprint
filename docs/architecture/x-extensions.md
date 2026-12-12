@@ -9,6 +9,8 @@ Extensions fall into two categories:
 
 Settings for a whole contract set — `capabilities`, `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
+What each extension may hold is defined in JSON Schema, one definition per extension named for it, in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml), known by `https://blueprint.codeforamerica.org/core/defs/extensions.yaml`. Validation checks every `x-` field a contract has against the definition of that name, and reports one that doesn't match (`extension-shape`). An `x-` field the file doesn't define, a package's own, isn't checked. Where an extension may go, and what it must agree with in other contracts, a definition can't say; those are checked as each section below describes.
+
 The machine-readable catalog is in [`docs/conventions/`](../conventions/) under `x_extensions`.
 
 ---
@@ -25,7 +27,6 @@ The machine-readable catalog is in [`docs/conventions/`](../conventions/) under 
 | `x-relationship` | Spec | `*-openapi.yaml` | Schema property (FK fields) or operation level (generated endpoints); the set's default style is `relationships.style` in its `blueprint.yaml` |
 | `x-sortable` | Spec | `*-openapi.yaml` | List operation level |
 | `x-status` | Spec | `*-openapi.yaml` | `info` level or operation level |
-| `x-visibility` | Spec | `*-openapi.yaml` | `info` level or operation level |
 
 ---
 
@@ -381,7 +382,7 @@ paths:
 | `tieBreaker` | No | Single field name appended to every effective sort for stable pagination. Defaults to `id`. Explicit `null` disables it (not recommended). |
 | `maxFields` | No | Hard cap on the number of fields a client may include in `?sort=`. If absent, adapters apply an implicit ceiling (5 in the reference implementation). |
 
-**Field name lexical rule:** every entry in `fields`, `default`, and `tieBreaker` must match `^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$`. This is a security boundary — adapters typically interpolate sort field names into SQL identifiers, GraphQL field paths, or other expression languages that don't parameterize identifiers. The pattern validator enforces this at lint time; adapters MUST re-validate at runtime as defense in depth.
+**Field name lexical rule:** every entry in `fields`, `default`, and `tieBreaker` must match `^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$`. This is a security boundary — adapters typically interpolate sort field names into SQL identifiers, GraphQL field paths, or other expression languages that don't parameterize identifiers. Validation enforces it, from `x-sortable`'s definition; adapters MUST re-validate at runtime as defense in depth.
 
 **Sort order is an oracle:** fields whose ordering would leak information (SSN, dateOfBirth, internal risk scores, sensitive flags) MUST NOT appear in `x-sortable.fields` even if they're technically sortable. The pattern validator emits a warning when fields tagged `x-pii: true` or matching common sensitive name patterns appear in `x-sortable.fields`.
 
@@ -410,15 +411,4 @@ Valid values: `planned`, `alpha`, `beta`, `stable`, `deprecated`.
 
 ## x-visibility
 
-**File type:** `*-openapi.yaml` — `info` level or operation level.
-
-Who can access this API or operation. Drives documentation visibility, API gateway policies, and client generation scoping.
-
-```yaml
-# intake-openapi.yaml
-info:
-  title: Applications API
-  x-visibility: public
-```
-
-Valid values: `public` (external consumers), `partner` (authorized integration partners), `internal` (staff and system-to-system, default).
+**Removed.** It said who could reach an API or operation, and nothing read it. Who may call one is its OpenAPI `security`. Validation warns where `x-visibility` remains.

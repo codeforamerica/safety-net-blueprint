@@ -12,7 +12,18 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import yaml from 'js-yaml';
 import { validateSpec } from '../../../src/validator/pattern-validator.js';
+import { extensionErrors } from '../../../src/validator/extension-validator.js';
+import { toDoc } from '../../../src/doc.js';
+
+/** The framework's definitions of its extensions, x-sortable's shape among them. */
+const definitions = yaml.load(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../base-contracts/defs/extensions.yaml'), 'utf8'));
+/** What the definition of x-sortable says of a spec: each place its shape is wrong. */
+const shapeErrors = (spec) => extensionErrors(toDoc({ path: 'test-spec.yaml', relativePath: 'test-spec.yaml', type: 'openapi', content: spec }), definitions);
 
 // =============================================================================
 // Spec factory — minimal valid list endpoint, customize per test
@@ -128,17 +139,15 @@ test('x-sortable — happy paths', async (t) => {
 test('x-sortable — structural errors', async (t) => {
   await t.test('missing fields array errors', () => {
     const spec = buildSpec({ xSortable: { default: 'createdAt' } });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    const hits = findErrors(errors, 'sortable-fields-required');
-    assert.strictEqual(hits.length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ Missing fields rejected');
   });
 
   await t.test('empty fields array errors', () => {
     const spec = buildSpec({ xSortable: { fields: [] } });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    const hits = findErrors(errors, 'sortable-fields-required');
-    assert.strictEqual(hits.length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ Empty fields rejected');
   });
 
@@ -253,9 +262,8 @@ test('x-sortable — lexical identifier regex (security boundary)', async (t) =>
   for (const bad of badNames) {
     await t.test(`field name ${JSON.stringify(bad)} rejected`, () => {
       const spec = buildSpec({ xSortable: { fields: [bad] } });
-      const errors = validateSpec(spec, 'test-spec.yaml');
-      const hits = findErrors(errors, 'sortable-field-lexical');
-      assert.strictEqual(hits.length, 1, JSON.stringify(errors));
+      const errors = shapeErrors(spec);
+      assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     });
   }
 
@@ -263,9 +271,8 @@ test('x-sortable — lexical identifier regex (security boundary)', async (t) =>
     const spec = buildSpec({
       xSortable: { fields: ['createdAt'], default: "createdAt; DROP TABLE x" },
     });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    const hits = findErrors(errors, 'sortable-default-lexical');
-    assert.strictEqual(hits.length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ Lexical rule applies to default');
   });
 
@@ -273,9 +280,8 @@ test('x-sortable — lexical identifier regex (security boundary)', async (t) =>
     const spec = buildSpec({
       xSortable: { fields: ['createdAt'], tieBreaker: "id'" },
     });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    const hits = findErrors(errors, 'sortable-tieBreaker-lexical');
-    assert.strictEqual(hits.length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ Lexical rule applies to tieBreaker');
   });
 
@@ -304,36 +310,36 @@ test('x-sortable — lexical identifier regex (security boundary)', async (t) =>
 test('x-sortable — maxFields', async (t) => {
   await t.test('positive integer accepted', () => {
     const spec = buildSpec({ xSortable: { fields: ['createdAt'], maxFields: 3 } });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    assert.strictEqual(findErrors(errors, 'sortable-maxFields').length, 0, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 0, JSON.stringify(errors));
     console.log('  ✓ Positive integer accepted');
   });
 
   await t.test('non-integer rejected', () => {
     const spec = buildSpec({ xSortable: { fields: ['createdAt'], maxFields: 1.5 } });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    assert.strictEqual(findErrors(errors, 'sortable-maxFields-type').length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ Non-integer rejected');
   });
 
   await t.test('zero rejected', () => {
     const spec = buildSpec({ xSortable: { fields: ['createdAt'], maxFields: 0 } });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    assert.strictEqual(findErrors(errors, 'sortable-maxFields-type').length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ Zero rejected');
   });
 
   await t.test('negative rejected', () => {
     const spec = buildSpec({ xSortable: { fields: ['createdAt'], maxFields: -1 } });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    assert.strictEqual(findErrors(errors, 'sortable-maxFields-type').length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ Negative rejected');
   });
 
   await t.test('string rejected', () => {
     const spec = buildSpec({ xSortable: { fields: ['createdAt'], maxFields: '3' } });
-    const errors = validateSpec(spec, 'test-spec.yaml');
-    assert.strictEqual(findErrors(errors, 'sortable-maxFields-type').length, 1, JSON.stringify(errors));
+    const errors = shapeErrors(spec);
+    assert.strictEqual(errors.length, 1, JSON.stringify(errors));
     console.log('  ✓ String rejected');
   });
 });

@@ -21,7 +21,6 @@ info:
   x-domain: communication
   x-capability: transcripts
   x-status: alpha
-  x-visibility: internal
   description: |
     The written record of a conversation, and the profiles that say which
     transcription service and languages to use for each kind of conversation.

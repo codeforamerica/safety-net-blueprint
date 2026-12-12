@@ -131,7 +131,6 @@ info:
   version: 0.1.0
   x-domain: ${xDomain}
   x-status: alpha
-  x-visibility: internal
   description: |
     REST API for managing ${resourcePluralLower}. The specification defines CRUD operations
     for creating, reading, updating, and deleting ${resourcePluralLower}.

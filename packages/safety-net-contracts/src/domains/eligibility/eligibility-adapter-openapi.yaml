@@ -7,7 +7,6 @@ info:
   version: 0.5.0
   x-domain: eligibility
   x-status: beta
-  x-visibility: external
   description: |
     Contracted interface for the state-provided eligibility evaluation adapter.
     The blueprint calls these endpoints to perform program eligibility evaluations.

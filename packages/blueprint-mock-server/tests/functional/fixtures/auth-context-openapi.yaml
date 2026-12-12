@@ -4,7 +4,6 @@ info:
   version: 1.0.0
   x-domain: auth-context
   x-status: alpha
-  x-visibility: internal
   description: |
     Fixture spec for functional testing of the X-Caller-Id auth context mechanism
     through the full mock server pipeline. Tests that GET /users/me resolves the

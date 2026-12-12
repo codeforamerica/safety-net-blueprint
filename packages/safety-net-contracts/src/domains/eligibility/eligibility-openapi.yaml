@@ -4,7 +4,6 @@ info:
   version: 0.5.0
   x-domain: eligibility
   x-status: beta
-  x-visibility: internal
   description: |
     REST API for querying eligibility determinations and decisions. Determinations
     and Decisions are created and updated by internal event handlers — this API

@@ -42,7 +42,8 @@ import {
 } from './indexes.js';
 import { schemasDir, baseContractsDir } from './paths.js';
 import { governedResource } from './attachment.js';
-import { FRAMEWORK } from './manifest.js';
+import { FRAMEWORK, docIn } from './manifest.js';
+import { extensionErrors } from './validator/extension-validator.js';
 import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-readers.js';
 import { duplicateRoutes } from './validator/route-validator.js';
 import { duplicateResources } from './validator/resource-validator.js';
@@ -116,6 +117,8 @@ export function validate(docs) {
     operations: readOperations(docs),
     definedDomains: definedDomains(docs),
     byRelativePath,
+    // What each x- extension may hold: the set's copy, overlays applied, or core's.
+    extensions: docIn(docs, FRAMEWORK, 'defs/extensions.yaml')?.content ?? frameworkExtensions(),
     // The URL prefix the framework's blueprint.yaml gives its files, when the set has it.
     frameworkUrl: docs.find((doc) => doc.type === 'package' && doc.package === FRAMEWORK)?.content?.url ?? null,
     // A $ref to a URL names the file a package gives that URL, or a schema
@@ -214,6 +217,13 @@ function frameworkSchemas() {
     .map((name) => readYaml(join(baseContractsDir, name)))
     .filter((schema) => typeof schema?.$id === 'string');
   return framework;
+}
+
+/** The framework's definitions of its x- extensions, for a set that doesn't have them. Read once. */
+let extensions;
+function frameworkExtensions() {
+  extensions ??= readYaml(join(baseContractsDir, 'defs/extensions.yaml'));
+  return extensions;
 }
 
 /** The JSON Schemas core ships, `schemas/`, by their $id. Read once. */
@@ -335,6 +345,20 @@ function brokenFragmentRefs(doc) {
 function movedTo(oldUrl, frameworkUrl, byUrl) {
   const path = oldUrl.slice(OLD_FRAMEWORK_URL.length);
   return [path, path.replace(/^schemas\//, 'defs/')].map((p) => frameworkUrl + p).find((url) => byUrl.has(url)) ?? null;
+}
+
+/** Where an OpenAPI document still has `x-visibility`: on its info, or an operation. */
+function xVisibilityIn(content) {
+  const found = [];
+  if (content?.info?.['x-visibility'] !== undefined) found.push('/info/x-visibility');
+  for (const [path, item] of Object.entries(content?.paths ?? {})) {
+    for (const [method, operation] of Object.entries(item ?? {})) {
+      if (operation && typeof operation === 'object' && operation['x-visibility'] !== undefined) {
+        found.push(`/paths/${path.replace(/~/g, '~0').replace(/\//g, '~1')}/${method}/x-visibility`);
+      }
+    }
+  }
+  return found;
 }
 
 /**
@@ -632,9 +656,9 @@ function missingDomain(doc) {
 }
 
 /**
- * An `info.x-api` that isn't a name: the API within its domain is named the
- * way a domain is, lower case with dashes, and only an OpenAPI or AsyncAPI
- * document belongs to an API.
+ * An `info.x-api` on a document that isn't an API's: only an OpenAPI or
+ * AsyncAPI document belongs to an API. Its name, lower case with dashes, is
+ * checked against its definition (base-contracts/defs/extensions.yaml).
  */
 function badApiName(doc) {
   const declared = doc.content?.info?.['x-api'];
@@ -642,8 +666,7 @@ function badApiName(doc) {
   if (doc.type !== 'openapi' && doc.type !== 'asyncapi') {
     return [{ rule: 'invalid-api-name', message: `Only an OpenAPI or AsyncAPI document belongs to an API; a ${doc.type} document declares no \`info.x-api\`.`, path: doc.path }];
   }
-  if (typeof declared === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(declared)) return [];
-  return [{ rule: 'invalid-api-name', message: `\`info.x-api\` names an API within its domain, in lower case with dashes, like \`transcription-sessions\`; ${JSON.stringify(declared)} isn't one.`, path: doc.path }];
+  return [];
 }
 
 /**
@@ -1000,6 +1023,7 @@ function validateDoc(doc, context) {
   }
 
   errors.push(...unsupportedExtension(doc, context));
+  errors.push(...extensionErrors(doc, context.extensions));
 
   // `version:` was a number nobody updated; $schema's URL names what a
   // document follows.
@@ -1035,6 +1059,13 @@ function validateDoc(doc, context) {
       }
       warnings.push(...sortDeclaredWithoutAllowlist(doc));
       errors.push(...inlineExampleErrors(doc, context.byRelativePath, context.docsByUrl));
+      for (const at of xVisibilityIn(doc.content)) {
+        warnings.push({
+          rule: 'x-visibility-ignored',
+          message: '`x-visibility` is ignored: nothing read it. Who may call an API or operation is its OpenAPI `security`. Remove it.',
+          path: `${doc.path}#${at}`,
+        });
+      }
       if (doc.content?.['x-events'] !== undefined) {
         warnings.push({
           rule: 'x-events-ignored',
