@@ -92,7 +92,7 @@ const send = async (method, path, body) => {
 const created = async () => {
   const { body: profile } = await send('POST', '/communication/profiles', { name: 'english', provider: 'aws-transcribe', languages: ['en-US'] });
   const { body: session } = await send('POST', '/communication/transcription-sessions', {
-    profileId: profile.id, model: 'standard', client: 'interview-assistant/0.1.0', startedAt: '2026-10-12T10:00:00Z',
+    profileId: profile.id, model: 'standard', client: 'interview-assistant/0.1.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
   return session;
 };

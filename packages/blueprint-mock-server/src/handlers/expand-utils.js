@@ -427,3 +427,19 @@ export function writableFieldsOf(schema, follow = (x) => x) {
     .filter(([, prop]) => prop?.readOnly !== true && follow(prop)?.readOnly !== true)
     .map(([name]) => name));
 }
+
+/**
+ * The fields a request schema marks writeOnly: sent and checked, never kept or
+ * returned, as OpenAPI means it — a statement such as a transcript's
+ * consentGiven, whose record is the event of the call that sent it.
+ *
+ * @param {object|null} schema - An operation's request schema
+ * @param {(s: object) => object} [follow]
+ * @returns {string[]}
+ */
+export function writeOnlyFieldsOf(schema, follow = (x) => x) {
+  if (!schema) return [];
+  return propertiesOf(schema, follow).flatMap((props) => Object.entries(props)
+    .filter(([, prop]) => prop?.writeOnly === true || follow(prop)?.writeOnly === true)
+    .map(([name]) => name));
+}

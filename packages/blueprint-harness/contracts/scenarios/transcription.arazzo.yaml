@@ -90,6 +90,7 @@ workflows:
             model: whisper-tiny.en
             client: interview-assistant/0.1.0
             startedAt: '2026-10-12T10:00:00Z'
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 201
           - condition: $response.body#/status == 'created'
@@ -415,6 +416,7 @@ workflows:
             profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
             client: interview-assistant/0.1.0
             startedAt: '2026-10-12T11:00:00Z'
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 201
         outputs:
@@ -450,6 +452,7 @@ workflows:
             model: whisper-tiny.en
             client: interview-assistant/0.1.0
             startedAt: '2026-10-12T11:00:00Z'
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 201
         outputs:
@@ -587,7 +590,7 @@ workflows:
             in: path
             value: $steps.connected.outputs.sessionId
         requestBody:
-          payload: {at: '2026-10-12T10:00:20Z'}
+          payload: {at: '2026-10-12T10:00:20Z', consentGiven: true}
         successCriteria:
           - condition: $statusCode == 200
           - condition: $response.body#/status == 'connecting'
@@ -762,7 +765,7 @@ workflows:
             in: path
             value: $steps.connected.outputs.sessionId
         requestBody:
-          payload: {at: '2026-10-12T10:00:20Z'}
+          payload: {at: '2026-10-12T10:00:20Z', consentGiven: true}
         successCriteria:
           - condition: $statusCode == 200
           - condition: $response.body#/status == 'connecting'
@@ -1085,6 +1088,7 @@ workflows:
             model: whisper-tiny.en
             client: interview-assistant/0.1.0
             startedAt: '2026-10-12T12:00:00Z'
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 201
         outputs:

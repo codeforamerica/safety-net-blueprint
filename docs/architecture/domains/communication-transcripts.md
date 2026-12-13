@@ -24,15 +24,15 @@ anything else the framework adds to the domain.
 
 ## What happens during a transcribed conversation
 
-1. A staff member starts a transcript for the conversation — an interview, say —
-   under a profile: the transcription service and languages the state chose for
-   that kind of conversation. The software begins sending the audio to that
-   service.
+1. Once everyone the state requires has consented to recording, a staff member
+   starts a transcript for the conversation — an interview, say — under a
+   profile: the transcription service and languages the state chose for that
+   kind of conversation. The software begins sending the audio to that service.
 2. As each sentence is finished, the software reports it, with when it was
    said and who said it, and the transcript keeps it.
-3. If the other person asks to go off the record, the staff member pauses the
-   transcript. Nothing said while paused is kept. When they resume, recording
-   continues.
+3. If the other person asks to go off the record, or withdraws consent, the
+   staff member pauses the transcript. Nothing said while paused is kept. When
+   they resume, once everyone has consented again, recording continues.
 4. If transcription drops out — a lost connection, a service failure — the
    software records the stretch that was lost once transcription works again.
 5. Anyone following along, such as the staff member's own screen, sees each
@@ -175,11 +175,12 @@ sequenceDiagram
     participant Issuer as Credential service
     participant Service
 
-    App->>Session: create
+    Note over App: Everyone the state requires has consented
+    App->>Session: create, with consentGiven
     Session-->>App: The session
     Note over App: Follows the session's events from here
     App->>Session: start
-    Session->>Server: createTranscript, unless the session names one
+    Session->>Server: createTranscript, with consentGiven, unless the session names one
     Session->>Server: getTranscriptionProfile
     Note over Session: The profile's service, model<br/>and languages go to the adapter
     Session->>Adapter: startStream
@@ -248,9 +249,9 @@ sequenceDiagram
     Adapter--)Server: line_finished, for each
     Note over Server: Kept if it started before the pause
     Adapter--xService: The connection closes
-    Note over App: The staff member resumes
-    App->>Session: resume
-    Session->>Server: resumeTranscript
+    Note over App: The staff member resumes,<br/>once everyone has consented again
+    App->>Session: resume, with consentGiven
+    Session->>Server: resumeTranscript, with consentGiven
     Session->>Server: getTranscript, getTranscriptionProfile
     Session->>Adapter: startStream
     Session--)App: connecting
@@ -387,6 +388,17 @@ The record of one conversation.
 
 A transcript is refused when its profile does not exist, or when the profile
 names a service and the transcript does not say which model.
+
+**Consent.** Starting a transcript, and resuming one, states that everyone the
+state requires has consented to recording: `consentGiven: true`, refused with
+`422` without it. The client applies its state's policy, one-party or
+all-party; the API can't check consent, only take the client's word, so it
+takes it explicitly every time, and no integration can skip it by accident.
+The statement isn't kept on the transcript (`writeOnly`): the transcript's
+created event and each resumed event are the record that it was stated, by
+whom and when. Someone who withdraws consent is paused for, whatever the
+reason for the pause, since every resume states consent again. A transcription
+session passes it on when it starts a new transcript and when it resumes.
 
 ### Profile
 

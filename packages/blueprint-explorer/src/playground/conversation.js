@@ -565,7 +565,9 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     const path = session
       ? pathOf(action === 'pause' ? 'pauseTranscriptionSession' : 'resumeTranscriptionSession', session)
       : pathOf(action === 'pause' ? 'pauseTranscript' : 'resumeTranscript', transcriptId);
-    const done = await send('POST', path, { at: new Date().toISOString() });
+    // Resuming states consent again; the visitor speaking is the one who gives it.
+    const body = action === 'resume' ? { at: new Date().toISOString(), consentGiven: true } : { at: new Date().toISOString() };
+    const done = await send('POST', path, body);
     if (!done.ok) { say(`Couldn't ${action}: ${done.body?.message ?? done.status}`); return; }
     offTheRecord = !offTheRecord;
     showControls(true);

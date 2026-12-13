@@ -35,7 +35,7 @@ const send = async (method, path, body, headers = {}) => {
   return { status: response.status, body: text ? JSON.parse(text) : null };
 };
 const start = (profileId) => send('POST', '/communication/transcripts', {
-  profileId, model: 'standard', client: 'interview-assistant/0.1.0', startedAt: '2026-10-12T10:00:00Z',
+  profileId, model: 'standard', client: 'interview-assistant/0.1.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
 });
 const stubIdleCheck = () => send('POST', '/mock/stubs/events', {
   on: 'platform.timer.requested', match: { 'data.callback.event': 'communication.transcript.idle_check' },
@@ -71,7 +71,7 @@ test('a resumed transcript asks again, and closes at when it was last heard from
   const add = (body, key) => send('POST', `/communication/transcripts/${transcript.id}/entries`, body, { 'idempotency-key': key });
   await add({ kind: 'line', startedAt: '2026-10-12T10:00:05Z', endedAt: '2026-10-12T10:00:07Z', text: 'Hello.', speaker: 'staff' }, 'k1');
   await send('POST', `/communication/transcripts/${transcript.id}/pause`, { at: '2026-10-12T10:00:10Z' });
-  await send('POST', `/communication/transcripts/${transcript.id}/resume`, { at: '2026-10-12T10:00:20Z' });
+  await send('POST', `/communication/transcripts/${transcript.id}/resume`, { at: '2026-10-12T10:00:20Z', consentGiven: true });
   // Resuming asks again under the same timer id, so the check waiting is resume's.
   await send('POST', '/mock/stubs/events', { on: 'platform.timer.requested', match: { 'data.timerId': `communication.idle_check.${transcript.id}` } });
   const { body: after } = await send('GET', `/communication/transcripts/${transcript.id}`);

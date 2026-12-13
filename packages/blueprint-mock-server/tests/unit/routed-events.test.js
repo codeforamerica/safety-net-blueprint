@@ -117,7 +117,7 @@ async function pageWithSession(serve) {
     }],
   });
   const created = await call(mock, 'POST', '/communication/transcription-sessions', {
-    profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
+    profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
   const collection = Object.keys(mock.store.snapshot()).find((name) => mock.store.findById(name, created.body.id));

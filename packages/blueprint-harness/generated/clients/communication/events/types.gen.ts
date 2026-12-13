@@ -1419,6 +1419,10 @@ export type CommunicationTranscriptionSessionCreatedEvent = {
          */
         startedAt?: string;
         /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
+        /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
         subjectType?: 'interview' | 'chat';
@@ -2945,6 +2949,10 @@ export type CommunicationTranscriptionSessionCreatedEventWritable = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */

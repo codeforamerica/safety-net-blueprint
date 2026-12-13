@@ -64,9 +64,11 @@ paths:
     post:
       summary: Start a transcript
       description: |
-        Start recording a conversation, under a profile. The transcript begins
-        in `recording`. It is refused when the profile does not exist, or when
-        the profile names a transcription service and no `model` is given.
+        Start recording a conversation, under a profile, once everyone the
+        state requires has consented: `consentGiven: true`, or it is refused
+        with `422`. The transcript begins in `recording`. It is refused when
+        the profile does not exist, or when the profile names a transcription
+        service and no `model` is given.
       operationId: createTranscript
       tags:
         - Transcripts
@@ -82,6 +84,7 @@ paths:
               profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
               client: webchat/2.1.0
               startedAt: "2026-01-15T14:00:00Z"
+              consentGiven: true
       responses:
         "201":
           description: Transcript started.
@@ -586,8 +589,17 @@ components:
             says where its lines came from — and when it started, by the
             client's clock. id, status, createdAt and updatedAt are set by the
             server.
-          required: [profileId, client, startedAt]
+          required: [profileId, client, startedAt, consentGiven]
           properties:
+            consentGiven:
+              const: true
+              writeOnly: true
+              description: >
+                Everyone the state requires has consented to recording,
+                one-party or all-party, as the client applies its state's
+                policy. It isn't stored: the transcript's created event, and
+                each resumed one, are the record that it was stated, by whom
+                and when.
             profileId:
               type: string
               format: uuid

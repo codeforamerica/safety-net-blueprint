@@ -77,7 +77,7 @@ machines:
               event: paused
               type: communication.transcript.paused
       - id: resume
-        description: Put the conversation back on the record, at the time the client says. Already recording, nothing changes.
+        description: Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
         transition:
           from:
             - paused
@@ -85,7 +85,7 @@ machines:
           to: recording
         schema:
           request:
-            $ref: "#/$defs/AtRequest"
+            $ref: "#/$defs/ResumeRequest"
         context:
           - openPause:
               from: communication/transcripts/entries
@@ -308,3 +308,20 @@ $defs:
         type: string
         format: date-time
         description: When it happened, by the client's clock.
+  ResumeRequest:
+    type: object
+    additionalProperties: false
+    required:
+      - at
+      - consentGiven
+    example:
+      at: "2026-01-15T14:30:00Z"
+      consentGiven: true
+    properties:
+      at:
+        type: string
+        format: date-time
+        description: When it happened, by the client's clock.
+      consentGiven:
+        const: true
+        description: Everyone the state requires has consented to recording again.

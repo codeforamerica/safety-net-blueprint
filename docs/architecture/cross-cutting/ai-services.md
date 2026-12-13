@@ -352,11 +352,12 @@ evidence beside it. Its design is in [Decision Support](../domains/decision-supp
 **Interview**, in intake, extended. `safety-net-contracts` already declares an
 `Interview` in `intake-openapi.yaml` — the regulatory record that the interview
 happened, linked to scheduling appointments, as `intake.md` describes. Its
-conduct belongs on the same resource rather than a separate session: recording
-consent, starting, the applicable interview requirements, and completing,
-guarded on every applicable item being covered. It refers to its
-[transcript](../domains/communication-transcripts.md#transcript), whose recording its consent guards and its
-completion closes. Its state machine also re-runs the guidance rulesets when the interview's application changes, and
+conduct belongs on the same resource rather than a separate session: starting,
+the applicable interview requirements, and completing, guarded on every
+applicable item being covered. It refers to its
+[transcript](../domains/communication-transcripts.md#transcript), whose
+completion closes it; consent to record is the transcript's, stated each time
+it starts or resumes. Its state machine also re-runs the guidance rulesets when the interview's application changes, and
 creates the resulting suggestions. Recertification belongs to case management
 under `eligibility.md`, which does not model it yet; a recertification interview
 is the same `Interview` with a different parent, and where it lives is settled
@@ -464,8 +465,9 @@ after each finished turn, sending that turn, returning values — to have
 something concrete to follow. Calls made on a timer, sending the whole
 conversation, or returning a patch or flags would travel the same path.
 
-1. **The worker starts the interview.** The page calls `record-consent`, then
-   `start`, on the `Interview`. The interview requirements that apply to this household
+1. **The worker starts the interview.** The page calls `start` on the
+   `Interview`, and starts its transcript with `consentGiven: true` once
+   everyone the state requires has consented. The interview requirements that apply to this household
    are attached.
 2. **The applicant speaks.** The page's transcription client streams the audio
    to the provider, and adds each finished line to the interview's transcript;
@@ -894,10 +896,11 @@ obligations apply — see [Identity & Access](identity-access.md#regulatory-requ
 Two arise only here: consent to record or transcribe a conversation, and, for
 an agent, disclosure that the person is speaking with an automated system.
 
-Both are contracts. Consent is recorded on the interview and guards starting
-and resuming its transcript; whether it is required is overlayable, since states differ on
-whether every party to a recording must agree. Disclosure is a step an agent's
-session must complete before its first question. Declared that way, they are
+Both are contracts. Consent is stated each time a transcript starts or resumes
+(`consentGiven`), refused without it; the client applies its state's policy,
+since states differ on whether every party to a recording must agree.
+Disclosure is a step an agent's session must complete before its first
+question. Declared that way, they are
 reviewed once and enforced everywhere, rather than trusted to each service.
 
 ## Likely first steps
@@ -915,7 +918,7 @@ the mock serves a contract the moment it is declared.
    its events (#469). Usable at once — propose, accept and dismiss suggestions
    against the mock — with no model and no AWS.
 3. **The interview's conduct and its requirements**, in
-   `safety-net-contracts`: consent, start, its transcript, the
+   `safety-net-contracts`: start, its transcript, the
    `interview-requirements` registry, the ruleset deciding which apply, and
    complete guarded on them. Useful alone, and it can start before any ruleset
    exists: requirements that always apply need no condition.

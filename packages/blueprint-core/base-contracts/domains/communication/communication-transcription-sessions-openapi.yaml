@@ -79,6 +79,7 @@ paths:
               model: whisper-tiny.en
               client: interview-assistant/0.1.0
               startedAt: "2026-01-15T14:00:00Z"
+              consentGiven: true
       responses:
         "201":
           description: Session started.
@@ -181,6 +182,9 @@ components:
           type: string
           format: date-time
           description: When the conversation began, by the client's clock, for a new transcript.
+        consentGiven:
+          const: true
+          description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
         # What a new transcript records: the transcript's own fields, so a
         # contract set's subject types, overlaid there, apply here too.
         subjectType:
@@ -267,5 +271,5 @@ components:
         - type: object
           description: |
             Payload to start a session: `transcriptId`, or `profileId`,
-            `client` and `startedAt` for a new transcript. id, status,
+            `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
             createdAt and updatedAt are set by the server.

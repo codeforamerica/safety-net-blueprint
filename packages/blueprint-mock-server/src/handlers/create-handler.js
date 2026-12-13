@@ -7,7 +7,7 @@ import { eventDomainOf } from '../collection-utils.js';
 import { startSlaClocks, earliestDeadline } from '../sla-engine.js';
 import { emitEvent } from '../emit-event.js';
 import { extractCallerRoles, callerHeader, traceparentOf, causationOf, areSystemRoles } from '../auth-context.js';
-import { extractExpandFields, applyExpand, extractLinksFields, applyLinks, extractDerivedFields, applyDerivedFields, changedReadOnlyFields, writableFieldsOf, propertiesOf } from './expand-utils.js';
+import { extractExpandFields, applyExpand, extractLinksFields, applyLinks, extractDerivedFields, applyDerivedFields, changedReadOnlyFields, writableFieldsOf, writeOnlyFieldsOf, propertiesOf } from './expand-utils.js';
 import { assertFetchShaped, readJsonBody } from '../http/request.js';
 import { missingReferences, parentsOf } from '../references.js';
 import { callsIn, callProblems } from '../operation-calls.js';
@@ -138,9 +138,12 @@ export function createCreateHandler(apiMetadata, endpoint, baseUrl, stateMachine
         }
       }
 
-      // Merge enrichment data (catalog-derived fields, path params for sub-resources)
+      // Merge enrichment data (catalog-derived fields, path params for sub-resources).
+      // A writeOnly field is sent and checked, never kept.
+      const kept = { ...requestBody };
+      for (const field of writeOnlyFieldsOf(endpoint.requestSchema, apiMetadata.resolve?.schema)) delete kept[field];
       const mergedBody = {
-        ...requestBody,
+        ...kept,
         ...(enrichmentData ?? {}),
         ...(fingerprint ? { fingerprint } : {}),
       };
