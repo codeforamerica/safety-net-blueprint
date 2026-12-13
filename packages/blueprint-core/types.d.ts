@@ -383,7 +383,8 @@ export interface BuildManifest {
  * without its `severity`: whether it's in `errors` or `warnings` says that.
  * A package validator's rule is shown after its package's name,
  * `@x/checklists/duplicate-item-id`. `rule` identifies the check, for
- * grouping and filtering.
+ * grouping and filtering. `path` is the document's path, then `#` and a JSON
+ * Pointer to the place in it, such as `…/workflow-metrics.yaml#/metrics/0/dimensions/1`.
  */
 export interface Finding {
   rule: string;

@@ -1234,6 +1234,12 @@ function validateDoc(doc, context) {
  * @param {object[]} results
  * @returns {string}
  */
+/** Where in its document a finding is, for the report, which names the document once above its findings. */
+function placeIn(finding) {
+  const hash = finding.path.indexOf('#');
+  return hash === -1 ? '' : ` (at ${finding.path.slice(hash + 1) || '/'})`;
+}
+
 function formatReport(results) {
   const lines = [];
   let totalErrors = 0;
@@ -1247,10 +1253,10 @@ function formatReport(results) {
 
     lines.push(`  ${result.ok ? '⚠' : '✗'} ${result.path}`);
     for (const error of result.errors) {
-      lines.push(`      error   ${error.rule ?? 'error'}: ${error.message}`);
+      lines.push(`      error   ${error.rule ?? 'error'}${placeIn(error)}: ${error.message}`);
     }
     for (const warning of result.warnings) {
-      lines.push(`      warning ${warning.rule ?? 'warning'}: ${warning.message}`);
+      lines.push(`      warning ${warning.rule ?? 'warning'}${placeIn(warning)}: ${warning.message}`);
     }
   }
 

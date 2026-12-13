@@ -91,6 +91,12 @@ describe('package validators', () => {
     assert.ok(reported.errors.some((e) => e.rule === '@x/checklists/duplicate-item-id'));
   });
 
+  test("the report shows where in the document each finding is", () => {
+    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'validators/duplicates.mjs': DUPLICATES });
+    const { schema, checklist } = contracts();
+    assert.match(validate([pkg, schema, checklist]).report, /error {3}@x\/checklists\/duplicate-item-id \(at \/items\/1\/id\): Give each item/);
+  });
+
   test('a finding with severity warning is a warning', () => {
     const warn = DUPLICATES.replace("rule: 'duplicate-item-id'", "rule: 'duplicate-item-id', severity: 'warning'");
     const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': warn });

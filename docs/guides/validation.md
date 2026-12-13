@@ -38,6 +38,13 @@ Validation runs against the **released** output in `packages/generated/released/
 3. **Annotations** — dot-notation field paths in annotation files resolve to real schema properties
 4. **State machines** — within-file consistency and cross-artifact checks (see below)
 
+Every finding says where it is: its document's path, then `#` and a JSON Pointer into the document. The report names each document once, and shows the pointer after each finding's rule:
+
+```
+  ✗ …/workflow-metrics.yaml
+      error   unknown-metric-dimension (at /metrics/0/dimensions/1): Metric m lists dimension "region", …
+```
+
 ## State-Specific Validation
 
 When working with state overlays, build with the overlay first, release the build, and validate the release:
