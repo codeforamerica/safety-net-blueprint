@@ -36,7 +36,7 @@ const send = async (method, path, body) => {
   const text = await response.text();
   return { status: response.status, body: text ? JSON.parse(text) : null };
 };
-const propose = (call) => send('POST', '/decision-support/suggestions', { kind: 'operation', call });
+const propose = (call, more = {}) => send('POST', '/decision-support/suggestions', { kind: 'operation', call, ...more });
 const memberUpdate = (overrides = {}) => ({
   operationId: 'updateApplicationMember',
   parameters: [
@@ -151,6 +151,56 @@ test('a category the set does not declare is refused', async () => {
   const response = await inform({ category: 'weather' });
   assert.strictEqual(response.status, 422);
   assert.ok(fields(response).includes('category'), JSON.stringify(response.body));
+});
+
+// The renewal's interview, seeded in the harness: an author of the set's own.
+const INTERVIEW = '88888888-8888-4888-8888-888888888881';
+const SESSION = '3c9e1a7b-5d2f-4e8a-9b6c-0f1d2e3a4b5c';
+
+test("an author is kept: one of the set's records, or one outside the contracts, which isn't looked up", async () => {
+  const byInterview = await inform({ authorType: 'interview', authorId: INTERVIEW });
+  assert.strictEqual(byInterview.status, 201, JSON.stringify(byInterview.body));
+  assert.deepStrictEqual([byInterview.body.authorType, byInterview.body.authorId], ['interview', INTERVIEW]);
+  const bySession = await propose(memberUpdate(), { authorType: 'assistant_session', authorId: SESSION });
+  assert.strictEqual(bySession.status, 201, JSON.stringify(bySession.body));
+  assert.strictEqual(bySession.body.authorType, 'assistant_session');
+});
+
+test('an author type the set does not list is refused', async () => {
+  const response = await inform({ authorType: 'weather', authorId: SESSION });
+  assert.strictEqual(response.status, 422);
+  assert.ok(fields(response).includes('authorType'), JSON.stringify(response.body));
+});
+
+test("an author naming a record of the set that doesn't exist is refused", async () => {
+  const response = await inform({ authorType: 'interview', authorId: SESSION });
+  assert.strictEqual(response.status, 422);
+  assert.ok(fields(response).includes('authorId'), JSON.stringify(response.body));
+});
+
+test('an operation suggestion can have a category too, one the set declares', async () => {
+  const declared = await propose(memberUpdate(), { category: 'name-mismatch' });
+  assert.strictEqual(declared.status, 201, JSON.stringify(declared.body));
+  assert.strictEqual(declared.body.category, 'name-mismatch');
+  const undeclared = await propose(memberUpdate({ requestBody: { payload: { firstName: 'Rosalind' } } }), { category: 'weather' });
+  assert.strictEqual(undeclared.status, 422);
+  assert.ok(fields(undeclared).includes('category'), JSON.stringify(undeclared.body));
+});
+
+// One of Rosa's incomes, seeded in the harness.
+const INCOME = '11111111-1111-4111-8111-200000000001';
+
+test("one about a kind of record its category isn't about is refused, with 409", async () => {
+  const response = await inform({ subjectType: 'application_income', subjectId: INCOME, path: undefined });
+  assert.strictEqual(response.status, 409, JSON.stringify(response.body));
+  assert.match(response.body.message, /about the kind of record its category is/);
+});
+
+test("one about the kind of record its category is, or with no category, isn't compared", async () => {
+  const matching = await inform({ subjectType: 'application_income', subjectId: INCOME, path: undefined, category: 'earned-income-varies', message: undefined });
+  assert.strictEqual(matching.status, 201, JSON.stringify(matching.body));
+  const uncategorized = await inform({ subjectType: 'application_income', subjectId: INCOME, path: undefined, category: undefined });
+  assert.strictEqual(uncategorized.status, 201, JSON.stringify(uncategorized.body));
 });
 
 test('a path that is not a JSON Pointer is refused', async () => {

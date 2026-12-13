@@ -38,6 +38,35 @@ export function storageName(domain, path) {
 }
 
 /**
+ * The records a `from:` names: a collection the mock stores, or a registry's
+ * entries, `platform/registry/{domain}/{type}`, which the platform serves from
+ * the registry documents rather than storing (platform-registries-openapi.yaml),
+ * each with its id. A registry that doesn't exist has none.
+ *
+ * @param {string} from - As a context binding or forEach writes it
+ * @param {{ resources?: object, registries?: object }} [instance] - The mock's own state
+ * @param {object} store
+ * @returns {{ matching: (query?: object, limit?: number|null) => object[], byId: (id: string) => object|null }}
+ */
+export function recordsFrom(from, instance, store) {
+  const registry = /^platform\/registry\/([^/]+)\/([^/]+)$/.exec(from);
+  if (registry) {
+    const entries = Object.entries(instance?.registries?.[registry[1]]?.[registry[2]] ?? {})
+      .map(([id, entry]) => ({ ...entry, id }));
+    const matches = (query) => (entry) => Object.entries(query).every(([field, value]) => entry[field] === value);
+    return {
+      matching: (query = {}, limit = null) => entries.filter(matches(query)).slice(0, limit ?? undefined),
+      byId: (id) => entries.find((entry) => entry.id === id) ?? null,
+    };
+  }
+  const collection = collectionNamed(from, instance?.resources);
+  return {
+    matching: (query = {}, limit = null) => store.findAll(collection, query, { limit }).items,
+    byId: (id) => store.findById(collection, id) ?? null,
+  };
+}
+
+/**
  * The collection a step names, `from: intake/applications/members` or a
  * call's `POST: intake/applications/verifications`: the domain and path as
  * written, or the shorthand core's validator also accepts for a nested

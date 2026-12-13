@@ -4,7 +4,7 @@ info:
   version: 1.0.0
 
 # The framework's polymorphic references — what a transcript records, what a
-# suggestion is about, what its evidence cites — name their type in a field
+# suggestion is about, what proposed it, what its evidence cites — name their type in a field
 # the framework leaves a plain string, since only a contract set knows its
 # resources. A set that includes the capability gives each type field the
 # values it uses, as this overlay does. Each value names a resource in the
@@ -37,3 +37,15 @@ actions:
     update:
       mapping:
         transcript_entry: { resource: TranscriptEntry, domain: communication }
+
+  - target: "$.components.schemas.SuggestionCommon.properties.authorType"
+    description: What proposes a harness suggestion
+    update:
+      enum: [assistant_session, interview]
+
+  - target: "$.components.schemas.SuggestionCommon.properties.authorId.x-relationship.discriminator"
+    description: An assistant's session is outside the contracts; an interview is intake's
+    update:
+      mapping:
+        assistant_session: External
+        interview: { resource: Interview, domain: intake }

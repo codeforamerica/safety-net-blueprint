@@ -20,6 +20,8 @@ export const zSuggestionCommon = z.object({
         }).readonly())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 });
 
@@ -41,7 +43,13 @@ export const zOperationSuggestionFields = z.object({
             contentType: z.optional(z.string()),
             payload: z.optional(z.unknown())
         }))
-    })
+    }),
+    category: z.optional(z.enum([
+        'cash-or-self-employment-income',
+        'earned-income-varies',
+        'missing-income',
+        'name-mismatch'
+    ]))
 });
 
 export const zInformingSuggestionFields = z.intersection(z.unknown(), z.object({
@@ -93,6 +101,8 @@ export const zSuggestionCreate = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
         id: z.optional(z.uuid())
@@ -114,7 +124,13 @@ export const zSuggestionCreate = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })),
     z.object({
         evidence: z.optional(z.array(z.object({
@@ -126,6 +142,8 @@ export const zSuggestionCreate = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
         id: z.optional(z.uuid())
@@ -157,6 +175,8 @@ export const zOperationSuggestionCreate = z.object({
         }).readonly())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.object({
     id: z.optional(z.uuid())
@@ -178,7 +198,13 @@ export const zOperationSuggestionCreate = z.object({
             contentType: z.optional(z.string()),
             payload: z.optional(z.unknown())
         }))
-    })
+    }),
+    category: z.optional(z.enum([
+        'cash-or-self-employment-income',
+        'earned-income-varies',
+        'missing-income',
+        'name-mismatch'
+    ]))
 }));
 
 /**
@@ -194,6 +220,8 @@ export const zInformingSuggestionCreate = z.object({
         }).readonly())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.object({
     id: z.optional(z.uuid())
@@ -222,6 +250,8 @@ export const zSuggestion = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
         kind: z.literal('operation'),
@@ -241,7 +271,13 @@ export const zSuggestion = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })).and(z.object({
         id: z.uuid().readonly(),
         status: z.enum([
@@ -284,6 +320,8 @@ export const zSuggestion = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
@@ -326,6 +364,8 @@ export const zOperationSuggestion = z.object({
         }).readonly())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.object({
     kind: z.literal('operation'),
@@ -345,7 +385,13 @@ export const zOperationSuggestion = z.object({
             contentType: z.optional(z.string()),
             payload: z.optional(z.unknown())
         }))
-    })
+    }),
+    category: z.optional(z.enum([
+        'cash-or-self-employment-income',
+        'earned-income-varies',
+        'missing-income',
+        'name-mismatch'
+    ]))
 })).and(z.object({
     id: z.uuid().readonly(),
     status: z.enum([
@@ -392,6 +438,8 @@ export const zInformingSuggestion = z.object({
         }).readonly())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.intersection(z.unknown(), z.object({
     kind: z.literal('informing'),
@@ -431,6 +479,8 @@ export const zSuggestionList = z.object({
                 }).readonly())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.object({
             kind: z.literal('operation'),
@@ -450,7 +500,13 @@ export const zSuggestionList = z.object({
                     contentType: z.optional(z.string()),
                     payload: z.optional(z.unknown())
                 }))
-            })
+            }),
+            category: z.optional(z.enum([
+                'cash-or-self-employment-income',
+                'earned-income-varies',
+                'missing-income',
+                'name-mismatch'
+            ]))
         })).and(z.object({
             id: z.uuid().readonly(),
             status: z.enum([
@@ -492,6 +548,8 @@ export const zSuggestionList = z.object({
                 }).readonly())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.intersection(z.unknown(), z.object({
             kind: z.literal('informing'),
@@ -556,6 +614,8 @@ export const zSuggestionCommonWritable = z.object({
         path: z.optional(z.string())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 });
 
@@ -573,6 +633,8 @@ export const zSuggestionCreateWritable = z.union([
             path: z.optional(z.string())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
         id: z.optional(z.uuid())
@@ -594,7 +656,13 @@ export const zSuggestionCreateWritable = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })),
     z.object({
         evidence: z.optional(z.array(z.object({
@@ -603,6 +671,8 @@ export const zSuggestionCreateWritable = z.union([
             path: z.optional(z.string())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
         id: z.optional(z.uuid())
@@ -631,6 +701,8 @@ export const zOperationSuggestionCreateWritable = z.object({
         path: z.optional(z.string())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.object({
     id: z.optional(z.uuid())
@@ -652,7 +724,13 @@ export const zOperationSuggestionCreateWritable = z.object({
             contentType: z.optional(z.string()),
             payload: z.optional(z.unknown())
         }))
-    })
+    }),
+    category: z.optional(z.enum([
+        'cash-or-self-employment-income',
+        'earned-income-varies',
+        'missing-income',
+        'name-mismatch'
+    ]))
 }));
 
 /**
@@ -665,6 +743,8 @@ export const zInformingSuggestionCreateWritable = z.object({
         path: z.optional(z.string())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.object({
     id: z.optional(z.uuid())
@@ -690,6 +770,8 @@ export const zSuggestionWritable = z.union([
             path: z.optional(z.string())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
         kind: z.literal('operation'),
@@ -709,7 +791,13 @@ export const zSuggestionWritable = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })),
     z.object({
         evidence: z.optional(z.array(z.object({
@@ -718,6 +806,8 @@ export const zSuggestionWritable = z.union([
             path: z.optional(z.string())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
@@ -744,6 +834,8 @@ export const zOperationSuggestionWritable = z.object({
         path: z.optional(z.string())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.object({
     kind: z.literal('operation'),
@@ -763,7 +855,13 @@ export const zOperationSuggestionWritable = z.object({
             contentType: z.optional(z.string()),
             payload: z.optional(z.unknown())
         }))
-    })
+    }),
+    category: z.optional(z.enum([
+        'cash-or-self-employment-income',
+        'earned-income-varies',
+        'missing-income',
+        'name-mismatch'
+    ]))
 }));
 
 /**
@@ -776,6 +874,8 @@ export const zInformingSuggestionWritable = z.object({
         path: z.optional(z.string())
     }))),
     confidence: z.optional(z.number().gte(0).lte(1)),
+    authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+    authorId: z.optional(z.uuid()),
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.intersection(z.unknown(), z.object({
     kind: z.literal('informing'),
@@ -799,6 +899,8 @@ export const zSuggestionListWritable = z.object({
                 path: z.optional(z.string())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.object({
             kind: z.literal('operation'),
@@ -818,7 +920,13 @@ export const zSuggestionListWritable = z.object({
                     contentType: z.optional(z.string()),
                     payload: z.optional(z.unknown())
                 }))
-            })
+            }),
+            category: z.optional(z.enum([
+                'cash-or-self-employment-income',
+                'earned-income-varies',
+                'missing-income',
+                'name-mismatch'
+            ]))
         })), z.object({
             evidence: z.optional(z.array(z.object({
                 sourceType: z.enum(['transcript_entry']),
@@ -826,6 +934,8 @@ export const zSuggestionListWritable = z.object({
                 path: z.optional(z.string())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.intersection(z.unknown(), z.object({
             kind: z.literal('informing'),
@@ -876,6 +986,8 @@ export const zListSuggestionsResponse = z.object({
                 }).readonly())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             metadata: z.optional(z.record(z.string(), z.unknown())),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.object({
@@ -896,7 +1008,13 @@ export const zListSuggestionsResponse = z.object({
                     contentType: z.optional(z.string()),
                     payload: z.optional(z.unknown())
                 }))
-            })
+            }),
+            category: z.optional(z.enum([
+                'cash-or-self-employment-income',
+                'earned-income-varies',
+                'missing-income',
+                'name-mismatch'
+            ]))
         })).and(z.object({
             id: z.uuid().readonly(),
             status: z.enum([
@@ -938,6 +1056,8 @@ export const zListSuggestionsResponse = z.object({
                 }).readonly())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             metadata: z.optional(z.record(z.string(), z.unknown())),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.intersection(z.unknown(), z.object({
@@ -984,6 +1104,8 @@ export const zCreateSuggestionData = z.object({
                 }).readonly())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             metadata: z.optional(z.record(z.string(), z.unknown())),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.object({
@@ -1006,7 +1128,13 @@ export const zCreateSuggestionData = z.object({
                     contentType: z.optional(z.string()),
                     payload: z.optional(z.unknown())
                 }))
-            })
+            }),
+            category: z.optional(z.enum([
+                'cash-or-self-employment-income',
+                'earned-income-varies',
+                'missing-income',
+                'name-mismatch'
+            ]))
         })),
         z.object({
             evidence: z.optional(z.array(z.object({
@@ -1018,6 +1146,8 @@ export const zCreateSuggestionData = z.object({
                 }).readonly())
             }))),
             confidence: z.optional(z.number().gte(0).lte(1)),
+            authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+            authorId: z.optional(z.uuid()),
             metadata: z.optional(z.record(z.string(), z.unknown())),
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.object({
@@ -1054,6 +1184,8 @@ export const zCreateSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
@@ -1074,7 +1206,13 @@ export const zCreateSuggestionResponse = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })).and(z.object({
         id: z.uuid().readonly(),
         status: z.enum([
@@ -1117,6 +1255,8 @@ export const zCreateSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
@@ -1169,6 +1309,8 @@ export const zGetSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
@@ -1189,7 +1331,13 @@ export const zGetSuggestionResponse = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })).and(z.object({
         id: z.uuid().readonly(),
         status: z.enum([
@@ -1232,6 +1380,8 @@ export const zGetSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
@@ -1302,6 +1452,8 @@ export const zAcceptSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
@@ -1322,7 +1474,13 @@ export const zAcceptSuggestionResponse = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })).and(z.object({
         id: z.uuid().readonly(),
         status: z.enum([
@@ -1365,6 +1523,8 @@ export const zAcceptSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
@@ -1419,6 +1579,8 @@ export const zDismissSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
@@ -1439,7 +1601,13 @@ export const zDismissSuggestionResponse = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })).and(z.object({
         id: z.uuid().readonly(),
         status: z.enum([
@@ -1482,6 +1650,8 @@ export const zDismissSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
@@ -1534,6 +1704,8 @@ export const zExpireSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.object({
@@ -1554,7 +1726,13 @@ export const zExpireSuggestionResponse = z.union([
                 contentType: z.optional(z.string()),
                 payload: z.optional(z.unknown())
             }))
-        })
+        }),
+        category: z.optional(z.enum([
+            'cash-or-self-employment-income',
+            'earned-income-varies',
+            'missing-income',
+            'name-mismatch'
+        ]))
     })).and(z.object({
         id: z.uuid().readonly(),
         status: z.enum([
@@ -1597,6 +1775,8 @@ export const zExpireSuggestionResponse = z.union([
             }).readonly())
         }))),
         confidence: z.optional(z.number().gte(0).lte(1)),
+        authorType: z.optional(z.enum(['assistant_session', 'interview'])),
+        authorId: z.optional(z.uuid()),
         metadata: z.optional(z.record(z.string(), z.unknown())),
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({

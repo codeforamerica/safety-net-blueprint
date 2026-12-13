@@ -5,7 +5,7 @@
  */
 
 import { evaluateCEL as evaluateExpression } from '@codeforamerica/blueprint-core/cel';
-import { collectionNamed, resolveDotPath } from './collection-utils.js';
+import { collectionNamed, recordsFrom, resolveDotPath } from './collection-utils.js';
 import { resolveTimeToken } from './time-tokens.js';
 import { evaluate as evaluateRules } from '@codeforamerica/blueprint-rules-engine';
 
@@ -606,17 +606,17 @@ function* walkSteps(steps, resource, context, store, pending) {
         continue;
       }
 
-      const collection = collectionNamed(collectionPath, context.instance?.resources);
+      const records = recordsFrom(collectionPath, context.instance, store);
 
       let items;
       if (!where) {
         // With no where:, every record in the collection, as a binding with
         // none finds the first (state-machine-schema.yaml, ContextBinding).
-        ({ items } = store.findAll(collection, {}, { limit: null }));
+        items = records.matching();
       } else if (typeof where === 'string') {
         // A CEL where:, as a binding's: `item` is the candidate record, and
         // every other name is what a condition here reads.
-        const { items: allItems } = store.findAll(collection, {}, { limit: null });
+        const allItems = records.matching();
         const scope = expressionContext(context);
         items = allItems.filter(item => {
           try {
@@ -636,7 +636,7 @@ function* walkSteps(steps, resource, context, store, pending) {
           console.warn('forEach: where clause resolved to undefined — skipping');
           continue;
         }
-        ({ items } = store.findAll(collection, query));
+        items = records.matching(query);
       }
 
       for (const item of items) {

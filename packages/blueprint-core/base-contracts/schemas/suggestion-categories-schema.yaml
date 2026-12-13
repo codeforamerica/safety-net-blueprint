@@ -1,0 +1,25 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://blueprint.codeforamerica.org/core/schemas/suggestion-categories-schema.yaml"
+title: Suggestion Categories
+description: >
+  The kinds of thing a suggestion can point out or propose, in the domain that
+  owns them, such as decision-support. Each entry says what kind of record it's
+  about, so a suggestion in the category, and an assistant's profile using it,
+  can be checked against that. Write one per domain that has categories,
+  naming this schema's URL in $schema; it's a registry like any other, with
+  type suggestion-categories, and files of this type in one domain combine.
+allOf:
+  - $ref: "https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml"
+properties:
+  type:
+    const: suggestion-categories
+  entries:
+    additionalProperties:
+      required:
+        - subjectType
+      properties:
+        subjectType:
+          type: string
+          description: >
+            The kind of record a suggestion in this category is about, as a
+            suggestion's subjectType names it, such as application_member.

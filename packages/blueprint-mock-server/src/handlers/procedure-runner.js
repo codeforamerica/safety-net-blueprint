@@ -3,7 +3,7 @@
  * Used by transition handler, create handler, update handler, and event subscriptions.
  */
 
-import { collectionNamed, resolveDotPath } from '../collection-utils.js';
+import { collectionNamed, recordsFrom, resolveDotPath } from '../collection-utils.js';
 import { applyStepsWithCalls, fillValue, whenReady, caughtEntities } from '../state-machine-engine.js';
 import { emitEvent } from '../emit-event.js';
 import { evaluateCEL } from '@codeforamerica/blueprint-core/cel';
@@ -69,19 +69,18 @@ function resolveContextBindings(contextBindings, resource, context, store) {
     const config = binding[alias];
     if (!config || !config.from) continue;
 
-    const collection = collectionNamed(config.from, context?.instance?.resources);
+    const records = recordsFrom(config.from, context?.instance, store);
     const where = config.where;
 
     // With no where:, the first record in the collection — a domain's one
     // settings record, say (state-machine-schema.yaml, ContextBinding).
     if (!where) {
-      const { items } = store.findAll(collection, {}, { limit: 1 });
-      resolved[alias] = items[0] ?? null;
+      resolved[alias] = records.matching({}, 1)[0] ?? null;
       continue;
     }
 
     if (typeof where === 'string') {
-      const { items: candidates } = store.findAll(collection, {}, { limit: null });
+      const candidates = records.matching();
       const scope = {
         ...(context?.entities ?? {}),
         ...resolved,
@@ -112,10 +111,9 @@ function resolveContextBindings(contextBindings, resource, context, store) {
     }
 
     if (query.id) {
-      resolved[alias] = store.findById(collection, query.id) ?? null;
+      resolved[alias] = records.byId(query.id);
     } else {
-      const { items } = store.findAll(collection, query, { limit: 1 });
-      resolved[alias] = items.length > 0 ? items[0] : null;
+      resolved[alias] = records.matching(query, 1)[0] ?? null;
     }
   }
 

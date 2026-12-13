@@ -276,6 +276,8 @@ machines:
                   category: $params.category
                   subjectType: application_income
                   subjectId: $params.id
+                  authorType: interview
+                  authorId: $object.id
                   metadata:
                     intake:
                       interviewId: $object.id
@@ -292,6 +294,8 @@ machines:
               requestBody:
                 payload:
                   kind: operation
+                  authorType: interview
+                  authorId: $object.id
                   call:
                     operationId: updateApplicationIncome
                     parameters:

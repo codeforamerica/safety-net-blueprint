@@ -68,6 +68,20 @@ machines:
           || (request.call.parameters == object.call.parameters
               && request.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path])
                  == object.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path]))
+      - id: subjectMatchesCategory
+        description: a suggestion with a subject and a category is about the kind of record its category is
+        condition: '!has(request.subjectType) || !has(request.category) || category.subjectType == request.subjectType'
+    # A suggestion in a category is about the kind of record the category's
+    # registry entry says, read from the registry the platform serves.
+    resources:
+      Suggestion:
+        create:
+          context:
+            - category:
+                from: platform/registry/decision-support/suggestion-categories
+                where: item.id == request.category
+          guards:
+            - conditions: [subjectMatchesCategory]
     # No actor guards: who may decide is the set's to say, by overlay.
     actions:
       # Accepting an operation suggestion makes its call as the person

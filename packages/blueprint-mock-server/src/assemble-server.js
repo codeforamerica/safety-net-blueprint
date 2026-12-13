@@ -81,6 +81,9 @@ export function assembleServer(
   registerEventSubscriptions(stateMachines, slaTypes, apiSpecs, instance, stepCalls, routedEvents);
   // The rulesets a state machine's `evaluate:` step runs.
   instance.rulesIndex = buildRulesIndex(graphs);
+  // The registries' entries, which a context binding or forEach reads as
+  // platform/registry/{domain}/{type}.
+  instance.registries = registries ?? {};
 
   // Registration order is priority: addRoute keeps the first entry for a key.
   const routes = new Map();

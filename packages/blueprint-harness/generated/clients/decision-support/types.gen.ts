@@ -54,9 +54,19 @@ export type SuggestionCommon = {
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -105,6 +115,13 @@ export type OperationSuggestionFields = {
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 };
 
 export type InformingSuggestionFields = unknown & {
@@ -249,9 +266,19 @@ export type SuggestionCreate = ({
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -303,6 +330,13 @@ export type SuggestionCreate = ({
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 }) | ({
     /**
      * Where it came from.
@@ -337,9 +371,19 @@ export type SuggestionCreate = ({
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -415,9 +459,19 @@ export type OperationSuggestionCreate = {
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -469,6 +523,13 @@ export type OperationSuggestionCreate = {
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 };
 
 /**
@@ -508,9 +569,19 @@ export type InformingSuggestionCreate = {
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -583,9 +654,19 @@ export type Suggestion = ({
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -632,6 +713,13 @@ export type Suggestion = ({
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 } & {
     /**
      * Unique identifier, given when the record was created or else generated by the server.
@@ -754,9 +842,19 @@ export type Suggestion = ({
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -874,9 +972,19 @@ export type OperationSuggestion = {
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -923,6 +1031,13 @@ export type OperationSuggestion = {
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 } & {
     /**
      * Unique identifier, given when the record was created or else generated by the server.
@@ -1050,9 +1165,19 @@ export type InformingSuggestion = {
         };
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -1168,9 +1293,19 @@ export type SuggestionList = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
          */
@@ -1217,6 +1352,13 @@ export type SuggestionList = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     } & {
         /**
          * Unique identifier, given when the record was created or else generated by the server.
@@ -1339,9 +1481,19 @@ export type SuggestionList = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
          */
@@ -1514,9 +1666,19 @@ export type SuggestionCommonWritable = {
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -1569,9 +1731,19 @@ export type SuggestionCreateWritable = ({
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -1623,6 +1795,13 @@ export type SuggestionCreateWritable = ({
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 }) | ({
     /**
      * Where it came from.
@@ -1648,9 +1827,19 @@ export type SuggestionCreateWritable = ({
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -1717,9 +1906,19 @@ export type OperationSuggestionCreateWritable = {
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -1771,6 +1970,13 @@ export type OperationSuggestionCreateWritable = {
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 };
 
 /**
@@ -1801,9 +2007,19 @@ export type InformingSuggestionCreateWritable = {
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -1867,9 +2083,19 @@ export type SuggestionWritable = ({
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -1916,6 +2142,13 @@ export type SuggestionWritable = ({
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 }) | ({
     /**
      * Where it came from.
@@ -1941,9 +2174,19 @@ export type SuggestionWritable = ({
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -2005,9 +2248,19 @@ export type OperationSuggestionWritable = {
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -2054,6 +2307,13 @@ export type OperationSuggestionWritable = {
             payload?: unknown;
         };
     };
+    /**
+     * What kind of change it is — an entry of the
+     * `suggestion-categories` registry, which a contract set declares.
+     * Absent, it is uncategorized.
+     *
+     */
+    category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
 };
 
 /**
@@ -2084,9 +2344,19 @@ export type InformingSuggestionWritable = {
         path?: string;
     }>;
     /**
-     * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+     * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+     *
      */
     confidence?: number;
+    /**
+     * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+     *
+     */
+    authorType?: 'assistant_session' | 'interview';
+    /**
+     * What proposed it. `authorType` says what kind.
+     */
+    authorId?: string;
     /**
      * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
      */
@@ -2146,9 +2416,19 @@ export type SuggestionListWritable = {
             path?: string;
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
          */
@@ -2195,6 +2475,13 @@ export type SuggestionListWritable = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     }) | ({
         /**
          * Where it came from.
@@ -2220,9 +2507,19 @@ export type SuggestionListWritable = {
             path?: string;
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
          */
@@ -2497,9 +2794,19 @@ export type ListSuggestionsResponses = {
                 };
             }>;
             /**
-             * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+             * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+             *
              */
             confidence?: number;
+            /**
+             * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+             *
+             */
+            authorType?: 'assistant_session' | 'interview';
+            /**
+             * What proposed it. `authorType` says what kind.
+             */
+            authorId?: string;
             /**
              * Context from other domains, by the cross-domain pass-through
              * convention — `intake.interviewId`, say — so everything proposed
@@ -2555,6 +2862,13 @@ export type ListSuggestionsResponses = {
                     payload?: unknown;
                 };
             };
+            /**
+             * What kind of change it is — an entry of the
+             * `suggestion-categories` registry, which a contract set declares.
+             * Absent, it is uncategorized.
+             *
+             */
+            category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
         } & {
             /**
              * Unique identifier, given when the record was created or else generated by the server.
@@ -2677,9 +2991,19 @@ export type ListSuggestionsResponses = {
                 };
             }>;
             /**
-             * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+             * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+             *
              */
             confidence?: number;
+            /**
+             * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+             *
+             */
+            authorType?: 'assistant_session' | 'interview';
+            /**
+             * What proposed it. `authorType` says what kind.
+             */
+            authorId?: string;
             /**
              * Context from other domains, by the cross-domain pass-through
              * convention — `intake.interviewId`, say — so everything proposed
@@ -2824,9 +3148,19 @@ export type CreateSuggestionData = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -2887,6 +3221,13 @@ export type CreateSuggestionData = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     }) | ({
         /**
          * Where it came from.
@@ -2921,9 +3262,19 @@ export type CreateSuggestionData = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -3094,9 +3445,19 @@ export type CreateSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -3152,6 +3513,13 @@ export type CreateSuggestionResponses = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     } & {
         /**
          * Unique identifier, given when the record was created or else generated by the server.
@@ -3274,9 +3642,19 @@ export type CreateSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -3462,9 +3840,19 @@ export type GetSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -3520,6 +3908,13 @@ export type GetSuggestionResponses = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     } & {
         /**
          * Unique identifier, given when the record was created or else generated by the server.
@@ -3642,9 +4037,19 @@ export type GetSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -3947,9 +4352,19 @@ export type AcceptSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -4005,6 +4420,13 @@ export type AcceptSuggestionResponses = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     } & {
         /**
          * Unique identifier, given when the record was created or else generated by the server.
@@ -4127,9 +4549,19 @@ export type AcceptSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -4396,9 +4828,19 @@ export type DismissSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -4454,6 +4896,13 @@ export type DismissSuggestionResponses = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     } & {
         /**
          * Unique identifier, given when the record was created or else generated by the server.
@@ -4576,9 +5025,19 @@ export type DismissSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -4821,9 +5280,19 @@ export type ExpireSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed
@@ -4879,6 +5348,13 @@ export type ExpireSuggestionResponses = {
                 payload?: unknown;
             };
         };
+        /**
+         * What kind of change it is — an entry of the
+         * `suggestion-categories` registry, which a contract set declares.
+         * Absent, it is uncategorized.
+         *
+         */
+        category?: 'cash-or-self-employment-income' | 'earned-income-varies' | 'missing-income' | 'name-mismatch';
     } & {
         /**
          * Unique identifier, given when the record was created or else generated by the server.
@@ -5001,9 +5477,19 @@ export type ExpireSuggestionResponses = {
             };
         }>;
         /**
-         * How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+         * The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+         *
          */
         confidence?: number;
+        /**
+         * What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+         *
+         */
+        authorType?: 'assistant_session' | 'interview';
+        /**
+         * What proposed it. `authorType` says what kind.
+         */
+        authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
          * convention — `intake.interviewId`, say — so everything proposed

@@ -707,6 +707,29 @@ describe('validateCrossArtifact — context from: resolves', () => {
     const errors = validateCrossArtifact('/fake.yaml', doc, makeSchemaIndex(), makeEndpointIndex());
     assert.ok(hasRule(errors, 'unknown-endpoint'));
   });
+
+  const readingRegistry = (from) => makeDoc({
+    actions: [{
+      id: 'submit',
+      context: [{ category: { from, where: 'item.id == request.category' } }],
+      guards: [],
+      transition: { from: 'draft', to: 'submitted' },
+      steps: [],
+    }],
+  });
+
+  test("a registry's entries, platform/registry/{domain}/{type}, are a context the set has", () => {
+    const errors = validateCrossArtifact('/fake.yaml', readingRegistry('platform/registry/decision-support/suggestion-categories'),
+      makeSchemaIndex(), makeEndpointIndex(), {}, null, new Set(['decision-support/suggestion-categories']));
+    assert.deepEqual(errors.filter((e) => e.rule === 'unknown-endpoint' || e.rule === 'unknown-registry'), []);
+  });
+
+  test('a registry the set does not have is refused, naming it', () => {
+    const errors = validateCrossArtifact('/fake.yaml', readingRegistry('platform/registry/decision-support/weather'),
+      makeSchemaIndex(), makeEndpointIndex(), {}, null, new Set(['decision-support/suggestion-categories']));
+    const [error] = errors.filter((e) => e.rule === 'unknown-registry');
+    assert.match(error.message, /decision-support has no weather registry/);
+  });
 });
 
 // ---------------------------------------------------------------------------

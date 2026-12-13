@@ -184,7 +184,7 @@ $defs:
               from:
                 type: string
                 description: |
-                  Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                  Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
               where:
                 description: |
                   Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -361,7 +361,7 @@ $defs:
                         from:
                           type: string
                           description: |
-                            Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                            Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
                         where:
                           description: |
                             Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -448,7 +448,7 @@ $defs:
                         from:
                           type: string
                           description: |
-                            Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                            Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
                         where:
                           description: |
                             Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -613,7 +613,7 @@ $defs:
                   from:
                     type: string
                     description: |
-                      Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                      Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
                   where:
                     description: |
                       Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -756,7 +756,7 @@ $defs:
               from:
                 type: string
                 description: |
-                  Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                  Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
               where:
                 description: |
                   Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -870,7 +870,7 @@ $defs:
                   from:
                     type: string
                     description: |
-                      Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                      Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
                   where:
                     description: |
                       Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -957,7 +957,7 @@ $defs:
                   from:
                     type: string
                     description: |
-                      Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                      Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
                   where:
                     description: |
                       Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -1044,7 +1044,7 @@ $defs:
               from:
                 type: string
                 description: |
-                  Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                  Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
               where:
                 description: |
                   Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -1729,7 +1729,7 @@ $defs:
               from:
                 type: string
                 description: |
-                  Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+                  Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
               where:
                 description: |
                   Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -1784,7 +1784,7 @@ $defs:
           from:
             type: string
             description: |
-              Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+              Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
           where:
             description: |
               Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.
@@ -1812,7 +1812,7 @@ $defs:
         from:
           type: string
           description: |
-            Collection path to query (e.g., intake/applications, intake/application-members, workflow/tasks).
+            Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
         where:
           description: |
             Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.

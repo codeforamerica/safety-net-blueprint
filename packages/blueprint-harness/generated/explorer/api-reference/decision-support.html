@@ -370,7 +370,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -509,6 +529,18 @@ during something can be listed together.
       </div></div>
         </details>
       </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of change it is — an entry of the
+`suggestion-categories` registry, which a contract set declares.
+Absent, it is uncategorized.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">cash-or-self-employment-income</code><code class="value-chip">earned-income-varies</code><code class="value-chip">missing-income</code><code class="value-chip">name-mismatch</code></div>
+    </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
         <span class="ftype">string · uuid</span>
@@ -777,7 +809,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -1023,7 +1075,7 @@ fingerprint. Ids of existing records are kept.
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Propose a suggestion. It begins in <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">proposed</code>.</p><p style="margin:0 0 6px;">An operation suggestion is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when its operation does not exist, or its call doesn't fit the operation: a parameter the operation doesn't declare, a required parameter left out, or a parameter value or request body the operation's schemas refuse. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details</code> names the field, as <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">call.requestBody.payload.&lt;field&gt;</code> for the body. A call leaves out an <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">Idempotency-Key</code> header its operation requires: the accept supplies one, the suggestion's id.</p><p style="margin:0 0 6px;">A call whose body is a JSON Patch (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">contentType: application/json-patch+json</code>) is applied, in memory, to what its operation would change as it is now; nothing is saved. It is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">replace</code>, or a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">remove</code> of a field, doesn't come right after a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">test</code> of the same path with the value the proposer read, or when a change names a record that neither exists nor is created earlier in the same patch, or when an <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">evidence</code> entry's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">path</code> is no change's path. Each record the patch creates, changes or removes becomes a call to that record's own operation, and each call is checked as an operation suggestion's call is, refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when it doesn't fit. It is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">409</code> when a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">test</code> fails: the data changed after the proposer read it. The operations themselves aren't run until the suggestion is accepted.</p><p style="margin:0 0 6px;">An informing suggestion is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when its category does not exist, when it has neither a category nor a message, or when its <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">path</code> isn't a JSON Pointer.</p><p style="margin:0 0 6px;">One whose fingerprint matches a suggestion still open (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">proposed</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">refused</code>) or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">dismissed</code> is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">409</code>, naming that suggestion in <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details</code>. One matching an <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">accepted</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">expired</code> suggestion may be proposed again.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Propose a suggestion. It begins in <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">proposed</code>.</p><p style="margin:0 0 6px;">An operation suggestion is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when its operation does not exist, or its call doesn't fit the operation: a parameter the operation doesn't declare, a required parameter left out, or a parameter value or request body the operation's schemas refuse. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details</code> names the field, as <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">call.requestBody.payload.&lt;field&gt;</code> for the body. A call leaves out an <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">Idempotency-Key</code> header its operation requires: the accept supplies one, the suggestion's id.</p><p style="margin:0 0 6px;">A call whose body is a JSON Patch (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">contentType: application/json-patch+json</code>) is applied, in memory, to what its operation would change as it is now; nothing is saved. It is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">replace</code>, or a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">remove</code> of a field, doesn't come right after a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">test</code> of the same path with the value the proposer read, or when a change names a record that neither exists nor is created earlier in the same patch, or when an <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">evidence</code> entry's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">path</code> is no change's path. Each record the patch creates, changes or removes becomes a call to that record's own operation, and each call is checked as an operation suggestion's call is, refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when it doesn't fit. It is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">409</code> when a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">test</code> fails: the data changed after the proposer read it. The operations themselves aren't run until the suggestion is accepted.</p><p style="margin:0 0 6px;">Either kind is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when its category does not exist, when its <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">authorType</code> isn't one the set lists, or when its <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">authorId</code> names a record of the set that doesn't exist; an author outside the contracts, mapped to <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">External</code>, isn't looked up.</p><p style="margin:0 0 6px;">An informing suggestion is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code> when it has neither a category nor a message, or when its <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">path</code> isn't a JSON Pointer.</p><p style="margin:0 0 6px;">One with a subject and a category whose <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">subjectType</code> isn't its category's, such as a <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name-mismatch</code> about an income, is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">409</code>.</p><p style="margin:0 0 6px;">One whose fingerprint matches a suggestion still open (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">proposed</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">refused</code>) or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">dismissed</code> is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">409</code>, naming that suggestion in <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details</code>. One matching an <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">accepted</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">expired</code> suggestion may be proposed again.</p></div></div>
         
         
         <div class="op-section request-body-section">
@@ -1126,7 +1178,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -1273,7 +1345,19 @@ during something can be listed together.
         </details>
       </div></div>
         </details>
+      </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">enum</span>
+        
+        
       </div>
+      <div class="fdesc">What kind of change it is — an entry of the
+`suggestion-categories` registry, which a contract set declares.
+Absent, it is uncategorized.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">cash-or-self-employment-income</code><code class="value-chip">earned-income-varies</code><code class="value-chip">missing-income</code><code class="value-chip">name-mismatch</code></div>
+    </div>
     </details><details style="border-top:1px solid #ede8f5;">
       <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px 0px;background:rgba(124,92,191,0.03);">
         <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
@@ -1360,7 +1444,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -1517,7 +1621,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -1656,6 +1780,18 @@ during something can be listed together.
       </div></div>
         </details>
       </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of change it is — an entry of the
+`suggestion-categories` registry, which a contract set declares.
+Absent, it is uncategorized.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">cash-or-self-employment-income</code><code class="value-chip">earned-income-varies</code><code class="value-chip">missing-income</code><code class="value-chip">name-mismatch</code></div>
+    </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
         <span class="ftype">string · uuid</span>
@@ -1924,7 +2060,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -2307,7 +2463,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -2446,6 +2622,18 @@ during something can be listed together.
       </div></div>
         </details>
       </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of change it is — an entry of the
+`suggestion-categories` registry, which a contract set declares.
+Absent, it is uncategorized.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">cash-or-self-employment-income</code><code class="value-chip">earned-income-varies</code><code class="value-chip">missing-income</code><code class="value-chip">name-mismatch</code></div>
+    </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
         <span class="ftype">string · uuid</span>
@@ -2714,7 +2902,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -3150,7 +3358,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -3289,6 +3517,18 @@ during something can be listed together.
       </div></div>
         </details>
       </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of change it is — an entry of the
+`suggestion-categories` registry, which a contract set declares.
+Absent, it is uncategorized.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">cash-or-self-employment-income</code><code class="value-chip">earned-income-varies</code><code class="value-chip">missing-income</code><code class="value-chip">name-mismatch</code></div>
+    </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
         <span class="ftype">string · uuid</span>
@@ -3557,7 +3797,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -4017,7 +4277,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -4156,6 +4436,18 @@ during something can be listed together.
       </div></div>
         </details>
       </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of change it is — an entry of the
+`suggestion-categories` registry, which a contract set declares.
+Absent, it is uncategorized.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">cash-or-self-employment-income</code><code class="value-chip">earned-income-varies</code><code class="value-chip">missing-income</code><code class="value-chip">name-mismatch</code></div>
+    </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
         <span class="ftype">string · uuid</span>
@@ -4424,7 +4716,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -4867,7 +5179,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
@@ -5006,6 +5338,18 @@ during something can be listed together.
       </div></div>
         </details>
       </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">category</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of change it is — an entry of the
+`suggestion-categories` registry, which a contract set declares.
+Absent, it is uncategorized.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">cash-or-self-employment-income</code><code class="value-chip">earned-income-varies</code><code class="value-chip">missing-income</code><code class="value-chip">name-mismatch</code></div>
+    </div><div class="field">
       <div class="field-head">
         <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">id</span>
         <span class="ftype">string · uuid</span>
@@ -5274,7 +5618,27 @@ A path no change in the patch has is refused with `422`.
         
         
       </div>
-      <div class="fdesc">How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.</div>
+      <div class="fdesc">The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+</div>
+      
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorType</span>
+        <span class="ftype">enum</span>
+        
+        
+      </div>
+      <div class="fdesc">What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">assistant_session</code><code class="value-chip">interview</code></div>
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">authorId</span>
+        <span class="ftype">string · uuid</span>
+        
+        
+      </div>
+      <div class="fdesc">What proposed it. `authorType` says what kind.</div>
       
     </div><div class="field">
       <div class="field-head">
