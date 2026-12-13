@@ -22,6 +22,7 @@ The playground shows capabilities as a designer meets them, in a **moment**: a p
 
 ### Beyond Try it
 
+- **Organized by context, opening on the context map.** The explorer opens on the context map, with nothing to click first. Clicking a context opens its page, with tabs for everything about it, such as its APIs, state machines, rules, events, compositions and scenarios, opening on the most useful one so a second click isn't needed to see anything. The playground doesn't fit this, since a moment such as a conversation crosses contexts: it stays one click away in the header, and each context's page links to the moments it takes part in. Fewer clicks is the rule throughout.
 - **One reference for operations, behavior and events.** An operation's card would show what happens behind it: the transition it runs, the guards that can refuse it, the events it publishes and who subscribes. With Try it on, the same things appear in the log as they happen. The state machine docs and the event catalog would become views of that one reference rather than tools of their own.
 - **State machines you can walk.** The diagram is already generated. Clicking a transition could move a record, and an illegal one could be refused, so the page for `close` shows the 409 rather than describing it.
 - **Compositions previewed.** The assembled shape exists in no schema, so today the page can only describe it. The page could show one built from the sample records.
