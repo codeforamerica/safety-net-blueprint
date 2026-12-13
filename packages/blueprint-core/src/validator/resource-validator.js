@@ -12,10 +12,10 @@
 import { isDeprecated } from '../contract-types.js';
 
 /**
- * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, object[]>} Errors, keyed by the path of the document each belongs to
+ * @param {{ docs: import('../types.js').Doc[] }} input - The contract set
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateResources(docs) {
+export function duplicateResources({ docs }) {
   // context → resource name → the documents serving it, each once
   const byContext = new Map();
   for (const doc of docs) {
@@ -31,17 +31,16 @@ export function duplicateResources(docs) {
     }
   }
 
-  const errors = new Map();
+  const findings = [];
   for (const [context, byName] of byContext) {
     for (const [name, serving] of byName) {
       if (serving.size < 2) continue;
       const message = `${context} has two ${name} resources: ${[...serving.values()].join(' and ')}. `
         + 'A context\'s resources need distinct names: rename one, or move it to a context of its own.';
       for (const docPath of serving.keys()) {
-        if (!errors.has(docPath)) errors.set(docPath, []);
-        errors.get(docPath).push({ rule: 'duplicate-resource', message, path: docPath });
+        findings.push({ rule: 'duplicate-resource', message, path: docPath });
       }
     }
   }
-  return errors;
+  return findings;
 }

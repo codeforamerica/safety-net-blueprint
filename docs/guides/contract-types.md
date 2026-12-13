@@ -51,7 +51,66 @@ The framework gives such a contract the type `custom`. It:
 - requires the contract's `domain`, which an OpenAPI or rules document of the set must define
 - ships the schema and its contracts in the build and the release, so other code can read them
 
-It does nothing else with them. The mock server doesn't serve them, nothing is generated from them, and nothing checks one contract against another, such as a checklist naming an operation that doesn't exist. Code of your own does that, reading the contracts from the release.
+It does nothing else with them. The mock server doesn't serve them, and nothing is generated from them. What the schema can't state, such as a checklist naming an operation that doesn't exist, a validator of your own checks (below).
+
+## Checks across contracts
+
+A JSON Schema checks one file. A check that needs more, such as "each item's id is unique" or "the operation this names exists", is a validator: a JavaScript module in your package that validation runs on the whole contract set.
+
+List it in your package's `blueprint.yaml`, with a path relative to the package, and in `package.json`'s `files`, so it's published:
+
+```yaml
+# intake's package: blueprint.yaml
+sources: [contracts]
+url: https://blueprint.codeforamerica.org/harness/intake/
+validators: [validators/checklists.js]
+```
+
+Its default export is a function that takes the contract set and returns what it found, synchronously:
+
+```js
+// intake's package: validators/checklists.js
+const CHECKLIST = 'https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
+
+export default function checklists({ docs }) {
+  const findings = [];
+  for (const doc of docs.filter((d) => d.content?.$schema === CHECKLIST)) {
+    const seen = new Set();
+    doc.content.items.forEach((item, i) => {
+      if (seen.has(item.id)) {
+        findings.push({
+          rule: 'duplicate-item-id',
+          message: `An earlier item's id is ${item.id} too. Give each item an id of its own.`,
+          path: `${doc.path}#/items/${i}/id`,
+        });
+      }
+      seen.add(item.id);
+    });
+  }
+  return findings;
+}
+```
+
+What it's given and returns is defined in JSON Schema, in `https://blueprint.codeforamerica.org/core/defs/validators.yaml`:
+
+- **`Input`:** `{ docs }`, every document in the set, the packages' included.
+- **`Document`:** each of `docs`, a `Doc` as core's own code has it, your validator's own copy: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `type`, `domain`, `capability`, `api`, `protocols`, `adapter` and `content`, the parsed file, with core's helper methods, such as `model()`. Core's public functions take it as it is, so `extract(docs, 'operations')` gives every operation in the set, the ones the build generates included.
+- **`Output`:** a list of findings, empty when there's nothing wrong.
+- **`Finding`:**
+  - `rule`: in lower case with dashes, such as `duplicate-item-id`
+  - `message`: what's wrong and what to do about it
+  - `path`: the document's `path`, optionally followed by `#` and a JSON Pointer to the part it's about
+  - `severity`: optional, `error` or `warning`; an error when left out
+
+Core's own checks across the set, such as two files with one URL, are validators of the same shape, and run the same way. Validation runs every installed package's validators too, with nothing to turn on. It:
+
+- shows each finding with your package's name before its rule, `@codeforamerica/blueprint-harness-intake/duplicate-item-id`, so two packages can each have a rule of one name
+- refuses a finding on a contract whose `$schema` isn't one of your package's schemas, so one package can't fail another's contracts
+- gives each validator its own copy of the set, so a validator can't change what's validated
+- fails, on your package's `blueprint.yaml`, when a validator isn't there, doesn't load, has no default export that's a function, throws, returns a promise, or returns something that isn't a list of findings
+- finds your validators in your package where it's installed, so a build, which holds only contracts, is checked by the validators of the packages installed where it's validated; a package that isn't installed there fails, by name
+
+Validators run in Node, as validation does, and are loaded synchronously, so a validator module can't use top-level `await`. Write them as ES modules: a `.mjs` file, or a `.js` file in a package whose `package.json` has `"type": "module"`.
 
 ## Extending a registry or a config
 

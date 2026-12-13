@@ -10,12 +10,14 @@
  * API as well as its event.
  */
 
+import { readOperations } from '../operations.js';
+
 /**
- * @param {import('../types.js').Doc[]} docs
- * @param {ReturnType<import('../operations.js').readOperations>} operations
- * @returns {Map<string, object[]>} Errors, keyed by the path of the document each belongs to
+ * @param {{ docs: import('../types.js').Doc[] }} input - The contract set
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateOperationIds(docs, operations) {
+export function duplicateOperationIds({ docs }) {
+  const operations = readOperations(docs);
   const pathOf = new Map(docs.map((doc) => [doc.relativePath, doc.path]));
   // id → the documents declaring it, each once
   const declared = new Map();
@@ -25,16 +27,15 @@ export function duplicateOperationIds(docs, operations) {
     declared.get(operation.id).add(operation.file);
   }
 
-  const errors = new Map();
+  const findings = [];
   for (const [id, files] of declared) {
     if (files.size < 2) continue;
     const message = `operationId "${id}" is declared by ${[...files].join(' and ')}. Give each operation its own; `
       + 'one in another package can be renamed with an overlay.';
     for (const file of files) {
       const docPath = pathOf.get(file) ?? file;
-      if (!errors.has(docPath)) errors.set(docPath, []);
-      errors.get(docPath).push({ rule: 'duplicate-operation-id', message, path: docPath });
+      findings.push({ rule: 'duplicate-operation-id', message, path: docPath });
     }
   }
-  return errors;
+  return findings;
 }

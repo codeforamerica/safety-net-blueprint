@@ -44,14 +44,8 @@ import { schemasDir, baseContractsDir } from './paths.js';
 import { governedResource } from './attachment.js';
 import { FRAMEWORK, docIn } from './manifest.js';
 import { extensionErrors } from './validator/extension-validator.js';
+import { validatorFindings } from './validator/validators.js';
 import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-readers.js';
-import { duplicateRoutes } from './validator/route-validator.js';
-import { duplicateResources } from './validator/resource-validator.js';
-import { duplicateDomainIds } from './validator/domain-id-validator.js';
-import { duplicateChannels } from './validator/channel-validator.js';
-import { duplicateUrls } from './validator/url-validator.js';
-import { duplicateOperationIds } from './validator/operation-id-validator.js';
-import { polymorphicReferenceErrors } from './validator/polymorphic-validator.js';
 import { validateArazzo } from './validator/arazzo-validator.js';
 import { readOperations } from './operations.js';
 import { eventsAsyncapis } from './generate.js';
@@ -158,23 +152,17 @@ export function validate(docs) {
     },
   };
 
-  const routeErrors = duplicateRoutes(docs);
-  const resourceErrors = duplicateResources(docs);
-  const channelErrors = duplicateChannels(docs, events.generatedDocs);
-  const operationIdErrors = duplicateOperationIds(docs, context.operations);
-  const polymorphicErrors = polymorphicReferenceErrors(docs);
-  const domainIdErrors = duplicateDomainIds(docs);
-  const urlErrors = duplicateUrls(docs);
+  // Checks across the set, core's and each installed package's, against what
+  // a validator returns as the set has it, overlays applied, or core's.
+  const across = validatorFindings(
+    docs,
+    docIn(docs, FRAMEWORK, 'defs/validators.yaml')?.content ?? frameworkValidators(),
+  );
 
   const results = docs.map((doc) => {
     const { errors, warnings } = validateDoc(doc, context);
-    errors.push(...(routeErrors.get(doc.path) ?? []));
-    errors.push(...(resourceErrors.get(doc.path) ?? []));
-    errors.push(...(channelErrors.get(doc.path) ?? []));
-    errors.push(...(operationIdErrors.get(doc.path) ?? []));
-    errors.push(...(polymorphicErrors.get(doc.path) ?? []));
-    errors.push(...(domainIdErrors.get(doc.path) ?? []));
-    errors.push(...(urlErrors.get(doc.path) ?? []));
+    errors.push(...(across.errors.get(doc.path) ?? []));
+    warnings.push(...(across.warnings.get(doc.path) ?? []));
     return {
       path: doc.path,
       type: doc.type,
@@ -224,6 +212,13 @@ let extensions;
 function frameworkExtensions() {
   extensions ??= readYaml(join(baseContractsDir, 'defs/extensions.yaml'));
   return extensions;
+}
+
+/** What a package's validator is given and returns, for a set that doesn't have the definitions. Read once. */
+let validators;
+function frameworkValidators() {
+  validators ??= readYaml(join(baseContractsDir, 'defs/validators.yaml'));
+  return validators;
 }
 
 /** The JSON Schemas core ships, `schemas/`, by their $id. Read once. */

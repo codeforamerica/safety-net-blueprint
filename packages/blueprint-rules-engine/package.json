@@ -22,7 +22,7 @@
     "test:unit": "node --test tests/*.test.js"
   },
   "engines": {
-    "node": ">=22.11.0"
+    "node": ">=22.12.0"
   },
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {

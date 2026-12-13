@@ -37,10 +37,10 @@ const keyOf = (method, path) => `${method.toUpperCase()} ${path.replace(/\{[^}]+
 /**
  * Routes two contracts, or two places in one, both claim.
  *
- * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, object[]>} Errors, keyed by the path of the document each belongs to
+ * @param {{ docs: import('../types.js').Doc[] }} input - The contract set
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateRoutes(docs) {
+export function duplicateRoutes({ docs }) {
   const routes = new Map();
   const add = (method, path, source, docPath) => {
     const key = keyOf(method, path);
@@ -89,15 +89,14 @@ export function duplicateRoutes(docs) {
     }
   }
 
-  const errors = new Map();
+  const findings = [];
   for (const claims of routes.values()) {
     if (claims.length < 2) continue;
     const message = `${claims[0].method} ${claims[0].path} is claimed by ${claims.map((c) => c.source).join(' and ')}. ` +
       'A server can serve only one; give each its own path.';
     for (const docPath of new Set(claims.map((c) => c.docPath))) {
-      if (!errors.has(docPath)) errors.set(docPath, []);
-      errors.get(docPath).push({ rule: 'duplicate-route', message, path: docPath });
+      findings.push({ rule: 'duplicate-route', message, path: docPath });
     }
   }
-  return errors;
+  return findings;
 }

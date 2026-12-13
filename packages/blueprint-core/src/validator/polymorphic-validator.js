@@ -34,10 +34,10 @@ function* propertyMaps(node, trail = []) {
 }
 
 /**
- * @param {import('../../types.js').Doc[]} docs
- * @returns {Map<string, Array<{ rule: string, message: string, path: string }>>} By document path
+ * @param {{ docs: import('../../types.js').Doc[] }} input - The contract set
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function polymorphicReferenceErrors(docs) {
+export function polymorphicReferenceErrors({ docs }) {
   // The domains each resource name is in: a name is unique only within a domain.
   const domainsOf = new Map();
   for (const doc of docs) {
@@ -51,10 +51,9 @@ export function polymorphicReferenceErrors(docs) {
     }
   }
 
-  const byDoc = new Map();
+  const findings = [];
   const report = (doc, rule, message, path) => {
-    if (!byDoc.has(doc.path)) byDoc.set(doc.path, []);
-    byDoc.get(doc.path).push({ rule, message, path: `${doc.path}#/${path}` });
+    findings.push({ rule, message, path: `${doc.path}#/${path}` });
   };
 
   for (const doc of docs) {
@@ -91,5 +90,5 @@ export function polymorphicReferenceErrors(docs) {
       }
     }
   }
-  return byDoc;
+  return findings;
 }

@@ -378,7 +378,13 @@ export interface BuildManifest {
   }>;
 }
 
-/** One finding. `rule` identifies the check, for grouping and filtering. */
+/**
+ * One problem validation found, as defs/validators.yaml defines a Finding,
+ * without its `severity`: whether it's in `errors` or `warnings` says that.
+ * A package validator's rule is shown after its package's name,
+ * `@x/checklists/duplicate-item-id`. `rule` identifies the check, for
+ * grouping and filtering.
+ */
 export interface Finding {
   rule: string;
   message: string;

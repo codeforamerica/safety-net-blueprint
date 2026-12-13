@@ -30,31 +30,32 @@ const api = (domain, file, collection, schema, extra = {}) => toDoc({
   },
 });
 
-const messages = (errors) => [...errors.values()].flat().map((e) => e.message);
+const messages = (errors) => errors.map((e) => e.message);
+const pathsOf = (findings) => [...new Set(findings.map((e) => e.path))];
 
 describe('duplicate resources', () => {
   test('two documents of one context serving one name are an error on each, naming both', () => {
     const screening = api('intake', 'domains/intake/screening-openapi.yaml', '/screening-applications', 'Application');
     const applying = api('intake', 'packages/@x/applying/domains/intake/applying-openapi.yaml', '/applying-applications', 'Application');
-    const errors = duplicateResources([screening, applying]);
-    assert.deepEqual([...errors.keys()], [screening.path, applying.path]);
+    const errors = duplicateResources({ docs: [screening, applying] });
+    assert.deepEqual(pathsOf(errors), [screening.path, applying.path]);
     assert.match(messages(errors)[0], /^intake has two Application resources: domains\/intake\/screening-openapi\.yaml and packages\/@x\/applying\/domains\/intake\/applying-openapi\.yaml\./);
-    assert.equal(errors.get(screening.path)[0].rule, 'duplicate-resource');
+    assert.equal(errors.find((e) => e.path === screening.path).rule, 'duplicate-resource');
   });
 
   test('the same name in two contexts is no conflict', () => {
-    const errors = duplicateResources([
+    const errors = duplicateResources({ docs: [
       api('intake', 'domains/intake/intake-openapi.yaml', '/applications', 'Application'),
       api('eligibility', 'domains/eligibility/eligibility-openapi.yaml', '/applications', 'Application'),
-    ]);
-    assert.equal(errors.size, 0);
+    ] });
+    assert.equal(errors.length, 0);
   });
 
   test('an adapter, answered outside the contracts, and a deprecated document are left out', () => {
     const intake = api('intake', 'domains/intake/intake-openapi.yaml', '/applications', 'Application');
     const adapter = api('intake', 'domains/intake/intake-adapter-openapi.yaml', '/check', 'Application', { 'x-relationship': { type: 'external' } });
     const old = api('intake', 'domains/intake/intake-v1-openapi.yaml', '/old-applications', 'Application', { info: { title: 'old', version: '1', 'x-domain': 'intake', 'x-status': 'deprecated' } });
-    assert.equal(duplicateResources([intake, adapter, old]).size, 0);
+    assert.equal(duplicateResources({ docs: [intake, adapter, old] }).length, 0);
   });
 
   test('validate reports it, and not the events the two generate as written by hand', () => {

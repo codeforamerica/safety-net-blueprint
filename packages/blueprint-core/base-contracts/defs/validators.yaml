@@ -1,0 +1,104 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://blueprint.codeforamerica.org/core/defs/validators.yaml"
+title: Validators
+description: >
+  What a package's validator is given and what it returns. A package lists
+  its validators in its blueprint.yaml (`validators`): JavaScript modules whose
+  default export is a function that takes an Input and returns an Output,
+  synchronously. Validation runs every installed package's validators and
+  checks each one's Output against this file. Core's own checks across the
+  set are validators of the same shape. See
+  docs/guides/contract-types.md, "Checks across contracts".
+
+$defs:
+  Input:
+    description: What a validator is given.
+    type: object
+    required: [docs]
+    additionalProperties: false
+    properties:
+      docs:
+        type: array
+        description: Every document in the contract set, the packages' included.
+        items:
+          $ref: "#/$defs/Document"
+
+  Document:
+    description: >
+      One document of the contract set: a Doc, as core's own code has it
+      (types.d.ts), each validator's own copy. These are its fields. It also
+      has core's helper methods, which a schema can't describe: refs(),
+      externalRefs(docs), resolveRef(ref, docs) and model(). Core's public
+      functions take it as it is, such as extract(docs, 'operations').
+    type: object
+    required: [path, relativePath, url, package, type, domain, capability, api, protocols, adapter, content]
+    properties:
+      path:
+        type: string
+        description: Where the document is. A Finding names a document by this.
+      relativePath:
+        type: [string, "null"]
+        description: Its path within the contract set.
+      url:
+        type: [string, "null"]
+        description: The address a $ref names it by, or null when it has none.
+      package:
+        type: [string, "null"]
+        description: The npm name of the package it comes from, or null.
+      type:
+        type: string
+        description: >
+          Its contract type, such as `state-machine`, or `custom` for one
+          whose $schema is a package's own.
+      domain:
+        type: [string, "null"]
+        description: The domain it belongs to, or null.
+      capability:
+        type: [string, "null"]
+        description: The framework capability it belongs to, or null.
+      api:
+        type: [string, "null"]
+        description: The API within its domain an OpenAPI or AsyncAPI document belongs to, or null.
+      protocols:
+        type: array
+        items: { type: string }
+        description: What its API is reached over, such as `http`; empty for anything but an API.
+      adapter:
+        type: boolean
+        description: Whether it's an adapter's API, which something outside the contract set answers.
+      content:
+        description: The parsed file.
+
+  Output:
+    description: What a validator returns. Empty when it finds nothing.
+    type: array
+    items:
+      $ref: "#/$defs/Finding"
+
+  Finding:
+    description: One problem a validator found in one document.
+    type: object
+    required: [rule, message, path]
+    additionalProperties: false
+    properties:
+      rule:
+        type: string
+        pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+        description: >
+          What kind of problem, in lower case with dashes, such as
+          `duplicate-item-id`. The report shows it after the package's name,
+          as `@x/checklists/duplicate-item-id`.
+      message:
+        type: string
+        minLength: 1
+        description: What's wrong and what to do about it.
+      path:
+        type: string
+        pattern: "^[^#]+(#(/[^/]*)*)?$"
+        description: >
+          The document's `path`, optionally followed by `#` and a JSON Pointer
+          to the part of it the problem is in, such as `…/checklist.yaml#/items/2/id`.
+      severity:
+        enum: [error, warning]
+        default: error
+        description: An error fails validation; a warning is reported without failing it.

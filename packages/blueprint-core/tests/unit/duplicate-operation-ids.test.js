@@ -21,15 +21,16 @@ const api = (file, path, operationId) => toDoc({
   },
 });
 
-const check = (docs) => duplicateOperationIds(docs, readOperations(docs));
+const check = (docs) => duplicateOperationIds({ docs });
+const pathsOf = (findings) => [...new Set(findings.map((e) => e.path))];
 
 describe('duplicate operationIds', () => {
   test('one in two documents is an error on each, naming both', () => {
     const a = api('domains/intake/notes-openapi.yaml', '/notes', 'listNotes');
     const b = api('packages/@x/screening/domains/intake/memos-openapi.yaml', '/memos', 'listNotes');
     const errors = check([a, b]);
-    assert.deepEqual([...errors.keys()], [a.path, b.path]);
-    const [error] = errors.get(a.path);
+    assert.deepEqual(pathsOf(errors), [a.path, b.path]);
+    const error = errors.find((e) => e.path === a.path);
     assert.equal(error.rule, 'duplicate-operation-id');
     assert.equal(error.message, 'operationId "listNotes" is declared by domains/intake/notes-openapi.yaml and packages/@x/screening/domains/intake/memos-openapi.yaml. Give each operation its own; one in another package can be renamed with an overlay.');
   });
@@ -39,11 +40,11 @@ describe('duplicate operationIds', () => {
       api('domains/intake/notes-openapi.yaml', '/notes', 'listNotes'),
       api('packages/@x/screening/domains/intake/notes-openapi.yaml', '/screening-notes', 'listNotes'),
     ]);
-    assert.equal(errors.size, 2);
+    assert.equal(pathsOf(errors).length, 2);
   });
 
   test('distinct ids are fine', () => {
-    assert.equal(check([api('domains/intake/notes-openapi.yaml', '/notes', 'listNotes'), api('domains/intake/memos-openapi.yaml', '/memos', 'listMemos')]).size, 0);
+    assert.equal(check([api('domains/intake/notes-openapi.yaml', '/notes', 'listNotes'), api('domains/intake/memos-openapi.yaml', '/memos', 'listMemos')]).length, 0);
   });
 
   test('a reference to an id two documents declare says which', () => {

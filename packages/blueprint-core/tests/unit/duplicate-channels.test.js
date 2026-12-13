@@ -24,14 +24,15 @@ const events = (file, types, extra = {}) => toDoc({
   },
 });
 
-const messages = (errors) => [...errors.values()].flat().map((e) => e.message);
+const messages = (errors) => errors.map((e) => e.message);
+const pathsOf = (findings) => [...new Set(findings.map((e) => e.path))];
 
 describe('duplicate channels', () => {
   test('one event type in two hand-written documents is an error on each, naming both', () => {
     const a = events('domains/intake/a-asyncapi.yaml', ['intake.interview.scheduled']);
     const b = events('packages/@x/screening/domains/intake/b-asyncapi.yaml', ['intake.interview.scheduled']);
-    const errors = duplicateChannels([a, b]);
-    assert.deepEqual([...errors.keys()], [a.path, b.path]);
+    const errors = duplicateChannels({ docs: [a, b] });
+    assert.deepEqual(pathsOf(errors), [a.path, b.path]);
     assert.equal(messages(errors)[0], 'intake.interview.scheduled is declared by domains/intake/a-asyncapi.yaml and packages/@x/screening/domains/intake/b-asyncapi.yaml. An event type has one source: declare it in one, and refer to it from the other with $ref.');
   });
 
@@ -39,13 +40,13 @@ describe('duplicate channels', () => {
     const a = events('domains/intake/a-asyncapi.yaml', ['intake.interview.scheduled']);
     const b = events('domains/intake/b-asyncapi.yaml', []);
     b.content.channels['intake.interview.scheduled'] = { $ref: './a-asyncapi.yaml#/channels/intake.interview.scheduled' };
-    assert.equal(duplicateChannels([a, b]).size, 0);
+    assert.equal(duplicateChannels({ docs: [a, b] }).length, 0);
   });
 
   test('a document reached over a connection has its own addresses, not event types', () => {
     const a = events('domains/intake/a-asyncapi.yaml', ['/stream'], { servers: { live: { host: 'localhost', protocol: 'ws' } } });
     const b = events('domains/intake/b-asyncapi.yaml', ['/stream'], { servers: { live: { host: 'localhost', protocol: 'ws' } } });
-    assert.equal(duplicateChannels([a, b]).size, 0);
+    assert.equal(duplicateChannels({ docs: [a, b] }).length, 0);
   });
 
   test('once a state machine generates an event, a hand-written channel for it is reported, and only there', () => {

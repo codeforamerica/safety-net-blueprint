@@ -25,10 +25,10 @@ const LISTS = {
 };
 
 /**
- * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, object[]>} Errors, keyed by the path of the document each belongs to
+ * @param {{ docs: import('../types.js').Doc[] }} input - The contract set
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateDomainIds(docs) {
+export function duplicateDomainIds({ docs }) {
   // type → domain → id → each definition's document, once per definition
   const seen = new Map();
   for (const doc of docs) {
@@ -46,7 +46,7 @@ export function duplicateDomainIds(docs) {
     }
   }
 
-  const errors = new Map();
+  const findings = [];
   for (const { list, domain, within, id, docs: defining } of seen.values()) {
     if (defining.length < 2) continue;
     const where = defining.map((doc) => doc.relativePath ?? doc.path);
@@ -54,9 +54,8 @@ export function duplicateDomainIds(docs) {
     const message = `${domain} defines the ${what} "${id}" ${defining.length} times: ${where.join(', ')}. `
       + `Each ${list.what} is defined once in its ${within ? 'registry' : 'domain'}; to change one a package defines, use an overlay.`;
     for (const doc of new Set(defining)) {
-      if (!errors.has(doc.path)) errors.set(doc.path, []);
-      errors.get(doc.path).push({ rule: list.rule, message, path: doc.path });
+      findings.push({ rule: list.rule, message, path: doc.path });
     }
   }
-  return errors;
+  return findings;
 }

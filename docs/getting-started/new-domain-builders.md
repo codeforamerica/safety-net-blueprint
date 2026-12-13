@@ -19,7 +19,7 @@ The framework is domain-agnostic. It doesn't know or care what your domain is �
 
 ## Prerequisites
 
-- Node.js >= 22.11.0
+- Node.js >= 22.12.0
 - Git
 - The blueprint contracts span several formats — you don't need to know all of them upfront, but you'll encounter them as you build:
   - **OpenAPI** — REST API specs and generated RPC endpoints
