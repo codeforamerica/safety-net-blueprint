@@ -39,7 +39,7 @@ describe('validateExtensionPlacement', () => {
     assert.equal(rest.length, 0);
     assert.equal(finding.rule, 'extension-misplaced');
     assert.equal(finding.severity, 'error');
-    assert.equal(finding.path, '/');
+    assert.equal(finding.path, '');
     assert.match(finding.message, /x-status/);
     assert.match(finding.message, /belongs at info or an operation/);
   });
@@ -55,7 +55,7 @@ describe('validateExtensionPlacement', () => {
   test('x-sortable belongs on an operation, not in info', () => {
     const [finding] = check(spec({ info: { title: 'I', 'x-sortable': { fields: ['id'] } } }));
     assert.equal(finding.rule, 'extension-misplaced');
-    assert.equal(finding.path, 'info');
+    assert.equal(finding.path, '/info');
     assert.match(finding.message, /belongs at an operation/);
   });
 
@@ -68,7 +68,7 @@ describe('validateExtensionPlacement', () => {
 
   test('x-enum-source belongs on a schema property, not an operation', () => {
     const [finding] = check(spec({ paths: { '/a': { get: { 'x-enum-source': 'states[].id' } } } }));
-    assert.equal(finding.path, '/a GET');
+    assert.equal(finding.path, '/paths/~1a/get');
     assert.match(finding.message, /belongs at a schema property/);
   });
 

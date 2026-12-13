@@ -18,6 +18,7 @@
  * `TimerCallbackEvent` in base-contracts gives its payload.
  */
 
+import { at, pointer } from './pointer.js';
 import { eventType } from '../event-names.js';
 
 /**
@@ -106,7 +107,7 @@ export function channelNameErrors(doc, domains) {
     const address = channel?.address;
     if (typeof address !== 'string' || address.includes('/') || channel?.bindings?.ws) continue;
     const shape = eventNameError(address, domains);
-    if (shape) errors.push({ ...shape, path: `${doc.path}#channels.${key}` });
+    if (shape) errors.push({ ...shape, path: at(doc, 'channels', key) });
   }
   return errors;
 }
@@ -123,10 +124,10 @@ export function channelNameErrors(doc, domains) {
  * @returns {{ type: string, path: string }[]}
  */
 function* emittedTypes(machines, topLevelProcedures) {
-  for (const machine of machines) {
+  for (const [m, machine] of machines.entries()) {
     for (const holderKey of ['actions', 'on', 'procedures']) {
-      for (const holder of machine[holderKey] ?? []) {
-        const where = `machines[${machine.object ?? '?'}].${holderKey}[${holder.id ?? holder.type ?? '?'}]`;
+      for (const [h, holder] of (machine[holderKey] ?? []).entries()) {
+        const where = pointer('machines', m, holderKey, h);
         yield* emitsIn(holder.steps, where);
       }
     }
@@ -134,8 +135,8 @@ function* emittedTypes(machines, topLevelProcedures) {
 
   // A base state machine declares shared procedures at the top level. Those
   // are not normalized into model.machines, so they are read from content.
-  for (const procedure of topLevelProcedures ?? []) {
-    yield* emitsIn(procedure.steps, `procedures[${procedure.id ?? '?'}]`);
+  for (const [p, procedure] of (topLevelProcedures ?? []).entries()) {
+    yield* emitsIn(procedure.steps, pointer('procedures', p));
   }
 }
 
@@ -163,10 +164,10 @@ function* emitsIn(steps, where) {
  * @returns {{ type: string, path: string }[]}
  */
 function* subscribedTypes(machines) {
-  for (const machine of machines) {
-    for (const event of machine.on ?? []) {
+  for (const [m, machine] of machines.entries()) {
+    for (const [e, event] of (machine.on ?? []).entries()) {
       if (event.type) {
-        yield { type: event.type, path: `machines[${machine.object ?? '?'}].on` };
+        yield { type: event.type, path: pointer('machines', m, 'on', e) };
       }
     }
   }

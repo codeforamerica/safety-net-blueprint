@@ -45,6 +45,8 @@ import { governedResource } from './attachment.js';
 import { FRAMEWORK, docIn } from './manifest.js';
 import { extensionErrors } from './validator/extension-validator.js';
 import { validatorFindings } from './validator/validators.js';
+import { definitionCheck } from './validator/definitions.js';
+import { at, pointer, indexIn } from './validator/pointer.js';
 import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-readers.js';
 import { validateArazzo } from './validator/arazzo-validator.js';
 import { readOperations } from './operations.js';
@@ -154,10 +156,8 @@ export function validate(docs) {
 
   // Checks across the set, core's and each installed package's, against what
   // a validator returns as the set has it, overlays applied, or core's.
-  const across = validatorFindings(
-    docs,
-    docIn(docs, FRAMEWORK, 'defs/validators.yaml')?.content ?? frameworkValidators(),
-  );
+  const validatorDefinitions = docIn(docs, FRAMEWORK, 'defs/validators.yaml')?.content ?? frameworkValidators();
+  const across = validatorFindings(docs, validatorDefinitions);
 
   const results = docs.map((doc) => {
     const { errors, warnings } = validateDoc(doc, context);
@@ -167,13 +167,25 @@ export function validate(docs) {
       path: doc.path,
       type: doc.type,
       ok: errors.length === 0,
-      // Underlying validators predate a common finding shape and some return
-      // only { message, path }. Normalizing here means a caller can rely on
-      // every finding having a rule to group and filter by.
+      // Some checks leave out a rule or a path. Normalizing here means a
+      // caller can rely on every finding having both.
       errors: errors.map((finding) => normalize(finding, doc)),
       warnings: warnings.map((finding) => normalize(finding, doc)),
     };
   });
+
+  // Every finding is a Finding, as a package's validator must return one: its
+  // path the document's, then a JSON Pointer into it. One of core's that
+  // isn't is a bug in core.
+  const isFinding = definitionCheck(validatorDefinitions, 'Finding');
+  const malformed = results.flatMap((r) => [...r.errors, ...r.warnings]
+    // A package's rule is checked as its validator wrote it, without the package's name.
+    .filter((finding) => !isFinding({ ...finding, rule: finding.rule.replace(/^(@[^/]+\/)?[^/@]+\/(?=[^/]+$)/, '') })
+      || finding.path.split('#')[0] !== r.path)
+    .map((finding) => `${finding.rule} at ${finding.path}`));
+  if (malformed.length > 0) {
+    throw new Error(`validate reported findings that aren't Findings (defs/validators.yaml), each with the document's path and a JSON Pointer: ${malformed.join(', ')}`);
+  }
 
   // A finding naming something from a framework capability the set has not
   // listed says so: the unknown operation or domain is not a typo, it is a
@@ -273,7 +285,7 @@ function schemaConformanceByPath(yamlFiles) {
         message: error.instancePath
           ? `${error.instancePath} ${error.message} (against ${result.schemaRef})`
           : `${error.message} (against ${result.schemaRef})`,
-        path: error.instancePath || result.relativePath,
+        path: error.instancePath ? `${result.relativePath}#${error.instancePath}` : result.relativePath,
       })),
       warnings: [],
     });
@@ -304,7 +316,7 @@ function brokenFragmentRefs(doc) {
     .map(([literal, ref]) => ({
       rule: 'unresolved-fragment-ref',
       message: `$ref "${literal}" does not resolve within this document.`,
-      path: ref.pointer,
+      path: `${doc.path}#${ref.pointer}`,
     }));
 }
 
@@ -405,7 +417,7 @@ function brokenExternalRefs(doc, byRelativePath, byUrl, frameworkUrl) {
         ? `$ref "${literal}" names no document in the contract set. Check the path — it is resolved relative to this document's directory.`
         : `$ref "${literal}" names ${ref.file}, which has nothing at ${literal.slice(hash)}.`;
     }
-    if (missing) errors.push({ rule: 'unresolved-external-ref', message: missing, path: ref.pointer || (doc.relativePath ?? doc.path) });
+    if (missing) errors.push({ rule: 'unresolved-external-ref', message: missing, path: `${doc.path}#${ref.pointer}` });
   }
   return errors;
 }
@@ -436,7 +448,7 @@ function unresolvedRelationshipResources(doc, schemaIndex) {
   const walk = (node, path) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) {
-      node.forEach((item, i) => walk(item, `${path}/${i}`));
+      node.forEach((item, i) => walk(item, `${path}${pointer(i)}`));
       return;
     }
 
@@ -455,11 +467,11 @@ function unresolvedRelationshipResources(doc, schemaIndex) {
     }
 
     for (const [key, value] of Object.entries(node)) {
-      if (key !== 'x-relationship') walk(value, `${path}/${key}`);
+      if (key !== 'x-relationship') walk(value, `${path}${pointer(key)}`);
     }
   };
 
-  walk(doc.content, doc.relativePath ?? doc.path);
+  walk(doc.content, `${doc.path}#`);
   return findings;
 }
 
@@ -489,7 +501,7 @@ function undeclaredRelationships(doc) {
   const walk = (node, path) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) {
-      node.forEach((item, i) => walk(item, `${path}/${i}`));
+      node.forEach((item, i) => walk(item, `${path}${pointer(i)}`));
       return;
     }
 
@@ -504,17 +516,17 @@ function undeclaredRelationships(doc) {
             `"${name}" holds a uuid but declares no x-relationship, so nothing can follow it ` +
             `or check that the record it names exists. Add x-relationship with the schema it ` +
             `points at, or "External" if it names something outside the contract set.`,
-          path: `${path}/properties/${name}`,
+          path: `${path}${pointer('properties', name)}`,
         });
       }
     }
 
     for (const [key, value] of Object.entries(node)) {
-      if (key !== 'examples' && key !== 'example') walk(value, `${path}/${key}`);
+      if (key !== 'examples' && key !== 'example') walk(value, `${path}${pointer(key)}`);
     }
   };
 
-  walk(doc.content, doc.relativePath ?? doc.path);
+  walk(doc.content, `${doc.path}#`);
   return findings;
 }
 
@@ -523,6 +535,8 @@ function undeclaredRelationships(doc) {
  *
  * `rule` falls back to the contract type, so a finding from a validator that
  * does not name its rules is still groupable rather than showing as undefined.
+ * `path` falls back to the document's, and a path given within the set,
+ * `relativePath`, is given as the document's.
  *
  * @param {{ rule?: string, message: string, path?: string }} finding
  * @param {import('../types.js').Doc} doc
@@ -532,8 +546,23 @@ function normalize(finding, doc) {
   return {
     rule: finding.rule ?? `${doc.type}-validation`,
     message: finding.message,
-    path: finding.path ?? (doc.relativePath ?? doc.path),
+    path: pathOf(finding.path, doc),
   };
+}
+
+/** For a check that says where it found something only as a pointer: the document's path before it. */
+function inDoc(doc) {
+  return (finding) => ({ ...finding, path: `${doc.path}#${finding.path}` });
+}
+
+/** A finding's path as the document's path, for one given within the set or not at all. */
+function pathOf(path, doc) {
+  if (path === undefined || path === null) return doc.path;
+  if (doc.relativePath && doc.relativePath !== doc.path) {
+    if (path === doc.relativePath) return doc.path;
+    if (path.startsWith(`${doc.relativePath}#`)) return doc.path + path.slice(doc.relativePath.length);
+  }
+  return path;
 }
 
 /**
@@ -728,7 +757,7 @@ function resourcesNotNested(doc, docs) {
         message: `The ${machine.object} machine governs "${name}", which is not a resource nested under ` +
           `${machine.object}` + (nested.size ? ` (nested: ${[...nested].join(', ')})` : ', which has none') +
           '. A machine guards only its own object and the resources under it.',
-        path: `${doc.path}#machines[${machine.object}].resources`,
+        path: at(doc, 'machines', indexIn(doc.content.machines, (m) => m === machine || m.object === machine.object, machine.object), 'resources'),
       });
     }
   }
@@ -759,13 +788,13 @@ function configCatalogs(doc, docs, schemaIndex) {
         rule: 'not-a-catalog',
         message: `"${key}" is not a catalog. A catalog names the resource it seeds and lists its entries: ` +
           `\`${key}: { resource: <Resource>, entries: [...] }\`.`,
-        path: `${doc.path}#${key}`,
+        path: at(doc, key),
       });
     }
   }
   const [config] = readConfigs([doc, ...docs.filter((d) => d !== doc && d.type === 'openapi')]);
   for (const [key, catalog] of Object.entries(config?.catalogs ?? {})) {
-    const where = `${doc.path}#${key}`;
+    const where = at(doc, key);
     if (!catalog.resource) {
       errors.push({
         rule: 'unknown-config-resource',
@@ -904,7 +933,7 @@ function channelsGenerated(doc, generated, generatedDocs = new Set()) {
     errors.push({
       rule: 'channel-generated',
       message: `Channel "${type}" is generated into ${into} from the contracts. Remove it here.`,
-      path: `${doc.path}#channels.${type}`,
+      path: at(doc, 'channels', type),
     });
   }
   return errors;
@@ -953,7 +982,7 @@ function deprecatedResponseSchemas(doc) {
       warnings.push({
         rule: 'deprecated-schema-response',
         message: `${machine.object ?? 'A machine'}'s ${action.id} declares schema.response, which is deprecated: write response: {schema, payload}, giving the value it answers with beside its schema.`,
-        path: `${doc.path}#machines[${machine.object ?? '?'}].actions[${action.id}].schema.response`,
+        path: at(doc, 'machines', doc.content.machines.indexOf(machine), 'actions', machine.actions.indexOf(action), 'schema', 'response'),
       });
     }
   }
@@ -1026,7 +1055,7 @@ function validateDoc(doc, context) {
     errors.push({
       rule: 'version-removed',
       message: 'version is no longer read: $schema names the schema this document follows, by its URL. Remove version.',
-      path: `${doc.path}#version`,
+      path: at(doc, 'version'),
     });
   }
 
@@ -1066,7 +1095,7 @@ function validateDoc(doc, context) {
           rule: 'x-events-ignored',
           message: '`x-events` is ignored: the events an API sends are generated into an AsyncAPI document beside it, ' +
             'from its resources and their state machines\' `emits:`. Remove it.',
-          path: `${doc.path}#x-events`,
+          path: at(doc, 'x-events'),
         });
       }
       break;
@@ -1085,7 +1114,7 @@ function validateDoc(doc, context) {
           rule: 'extends-removed',
           message: `extends is no longer read: every state machine has the framework's procedures, such as requestTimer, without it. ` +
             'Declare guards and procedures in this document, and write a role check as actors on the guard (actors: [case_worker]).',
-          path: `${doc.path}#extends`,
+          path: at(doc, 'extends'),
         });
       }
       if (doc.content?.eventsSpec !== undefined) {
@@ -1108,7 +1137,7 @@ function validateDoc(doc, context) {
       warnings.push(...pathCallsAcrossDomains(doc));
       warnings.push(...deprecatedResponseSchemas(doc));
       // Needs no role vocabulary, so it's checked whether or not there is one.
-      errors.push(...evaluateErrors(doc, context.annotations.graphs));
+      errors.push(...evaluateErrors(doc, context.annotations.graphs).map(inDoc(doc)));
       if (context.validRoles === null) {
         errors.push({
           rule: 'missing-role-vocabulary',
@@ -1119,16 +1148,16 @@ function validateDoc(doc, context) {
         });
         break;
       }
-      errors.push(...validateWithinFile(doc.path, doc.content, { validRoles: context.validRoles, inherited: inheritedOf(context.docs.filter((d) => d.type === 'state-machine')) }));
+      errors.push(...validateWithinFile(doc.path, doc.content, { validRoles: context.validRoles, inherited: inheritedOf(context.docs.filter((d) => d.type === 'state-machine')) }).map(inDoc(doc)));
       errors.push(
-        ...validateCrossArtifact(doc.path, doc.content, context.schemaIndex, context.collectionIndex, {}, context.operations)
+        ...validateCrossArtifact(doc.path, doc.content, context.schemaIndex, context.collectionIndex, {}, context.operations).map(inDoc(doc))
       );
-      errors.push(...validateEvents(doc, context.channels, context.domains));
+      errors.push(...validateEvents(doc, context.channels, context.domains).map(inDoc(doc)));
       errors.push(...resourcesNotNested(doc, context.docs));
       break;
 
     case 'rules':
-      errors.push(...validateRulesDoc(doc.content));
+      errors.push(...validateRulesDoc(doc.content).map(inDoc(doc)));
       break;
 
     case 'config':
@@ -1148,7 +1177,7 @@ function validateDoc(doc, context) {
       break;
 
     case 'annotations':
-      errors.push(...validateAnnotations(doc, context.annotations));
+      errors.push(...validateAnnotations(doc, context.annotations).map(inDoc(doc)));
       break;
 
     case 'compositions': {
@@ -1159,11 +1188,11 @@ function validateDoc(doc, context) {
         doc: doc.content,
       };
       errors.push(
-        ...validateResourceNames(compositionDoc, context.resourceSchemaIndex),
-        ...validateEditableKeys(compositionDoc),
-        ...validateBindFields(compositionDoc, context.resourceSchemaIndex),
-        ...validateFieldsArrays(compositionDoc, context.resourceSchemaIndex),
-        ...validateSortableConfig(compositionDoc),
+        ...validateResourceNames(compositionDoc, context.resourceSchemaIndex).map(inDoc(doc)),
+        ...validateEditableKeys(compositionDoc).map(inDoc(doc)),
+        ...validateBindFields(compositionDoc, context.resourceSchemaIndex).map(inDoc(doc)),
+        ...validateFieldsArrays(compositionDoc, context.resourceSchemaIndex).map(inDoc(doc)),
+        ...validateSortableConfig(compositionDoc).map(inDoc(doc)),
         ...validateCompositionFilters(doc)
       );
       break;

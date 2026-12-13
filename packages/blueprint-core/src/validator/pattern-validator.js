@@ -11,6 +11,7 @@
 
 import { RESERVED_RESOURCES } from '../contract-types.js';
 import { EXTENSION_LOCATIONS, LOCATION_LABELS } from '../extensions.js';
+import { pointer } from './pointer.js';
 
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
 
@@ -50,13 +51,13 @@ export function validateExtensionPlacement(spec, errors) {
     }
   };
 
-  check(spec, 'root', '/');
-  check(spec.info, 'info', 'info');
+  check(spec, 'root', '');
+  check(spec.info, 'info', pointer('info'));
 
   for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
     if (!pathItem || typeof pathItem !== 'object') continue;
     for (const method of HTTP_METHODS) {
-      if (pathItem[method]) check(pathItem[method], 'operation', `${path} ${method.toUpperCase()}`);
+      if (pathItem[method]) check(pathItem[method], 'operation', pointer('paths', path, method));
     }
   }
 
@@ -86,31 +87,32 @@ export function validateExtensionPlacement(spec, errors) {
 
 /**
  * Walk all properties of a schema, recursing into allOf branches and inline
- * nested objects/arrays. Yields { propName, propSchema, propPath } for each
- * discovered property. Does NOT recurse into $ref branches (unresolved).
+ * nested objects/arrays. Yields { propName, propSchema, keys } for each
+ * discovered property, `keys` leading to it from the schema. Does NOT recurse
+ * into $ref branches (unresolved).
  */
-function* walkProperties(schema, pathPrefix = '') {
+function* walkProperties(schema, prefix = []) {
   if (!schema || typeof schema !== 'object') return;
 
-  const branches = [schema];
+  const branches = [{ branch: schema, at: prefix }];
   if (Array.isArray(schema.allOf)) {
-    for (const branch of schema.allOf) {
-      if (!branch.$ref) branches.push(branch);
-    }
+    schema.allOf.forEach((branch, i) => {
+      if (!branch.$ref) branches.push({ branch, at: [...prefix, 'allOf', i] });
+    });
   }
 
-  for (const branch of branches) {
+  for (const { branch, at } of branches) {
     if (!branch.properties) continue;
     for (const [propName, propSchema] of Object.entries(branch.properties)) {
       if (!propSchema || propSchema.$ref) continue;
-      const propPath = pathPrefix ? `${pathPrefix}.${propName}` : propName;
-      yield { propName, propSchema, propPath };
+      const keys = [...at, 'properties', propName];
+      yield { propName, propSchema, keys };
 
       if (propSchema.type === 'object' || propSchema.properties) {
-        yield* walkProperties(propSchema, propPath);
+        yield* walkProperties(propSchema, keys);
       }
       if (propSchema.type === 'array' && propSchema.items && !propSchema.items.$ref) {
-        yield* walkProperties(propSchema.items, `${propPath}[]`);
+        yield* walkProperties(propSchema.items, [...keys, 'items']);
       }
     }
   }
@@ -145,14 +147,14 @@ export function validateForeignKeys(spec, errors, sameDomainSchemas = new Set())
   const reservedResources = RESERVED_RESOURCES;
 
   for (const [schemaName, schema] of Object.entries(schemas)) {
-    for (const { propName, propSchema, propPath } of walkProperties(schema)) {
+    for (const { propName, propSchema, keys } of walkProperties(schema)) {
       if (!isFkField(propName, propSchema)) continue;
 
       const rel = propSchema['x-relationship'];
 
       if (!rel?.resource) {
         errors.push({
-          path: `components/schemas/${schemaName}/${propPath}`,
+          path: pointer('components', 'schemas', schemaName, ...keys),
           rule: 'fk-x-relationship-required',
           message: `Schema "${schemaName}": "${propName}" is a UUID FK field and must declare x-relationship: { resource: ResourceName }. Use resource: External for external system references. Use resource: Polymorphic for polymorphic associations paired with a *Type discriminator field.`,
           severity: 'error'
@@ -166,14 +168,14 @@ export function validateForeignKeys(spec, errors, sameDomainSchemas = new Set())
       if (rel.onDelete !== undefined) {
         if (rel.onDelete !== 'cascade') {
           errors.push({
-            path: `components/schemas/${schemaName}/${propPath}`,
+            path: pointer('components', 'schemas', schemaName, ...keys),
             rule: 'fk-on-delete-unknown',
             message: `Schema "${schemaName}": "${propName}" declares onDelete: ${JSON.stringify(rel.onDelete)}. The only value is cascade; leave it out to refuse deleting a record this one names.`,
             severity: 'error'
           });
         } else if (rel.resource === 'External') {
           errors.push({
-            path: `components/schemas/${schemaName}/${propPath}`,
+            path: pointer('components', 'schemas', schemaName, ...keys),
             rule: 'fk-on-delete-unknown',
             message: `Schema "${schemaName}": "${propName}" names resource External, which has no records here to delete, so onDelete has nothing to act on.`,
             severity: 'error'
@@ -195,7 +197,7 @@ export function validateForeignKeys(spec, errors, sameDomainSchemas = new Set())
         !isPathStyleResource
       ) {
         errors.push({
-          path: `components/schemas/${schemaName}/${propPath}`,
+          path: pointer('components', 'schemas', schemaName, ...keys),
           rule: 'fk-x-relationship-missing-domain',
           message: `Schema "${schemaName}": "${propName}" references resource "${rel.resource}" which is not defined in this spec. If this is a cross-domain reference, add domain: <domain> to the x-relationship annotation (e.g., domain: intake).`,
           severity: 'warn'
@@ -863,7 +865,7 @@ export function validateRootRelationship(spec, errors) {
   const root = spec['x-relationship'];
   if (root && typeof root === 'object' && root.type !== 'external') {
     errors.push({
-      path: 'x-relationship',
+      path: pointer('x-relationship'),
       rule: 'root-x-relationship-not-external',
       message: `The document's root x-relationship has type "${root.type}"; at the root it takes only type "external", for an API answered outside the contracts, such as an adapter.`,
       severity: 'error',
@@ -890,7 +892,7 @@ export function validateTopLevelSecurity(spec, errors) {
   const own = [...new Set(spec.security.flatMap((requirement) => Object.keys(requirement ?? {})))].filter((name) => !shared(name));
   if (!own.length) return;
   errors.push({
-    path: 'security',
+    path: pointer('security'),
     rule: 'top-level-security',
     message: `The API's top-level security names ${own.join(', ')}, which isn't one of the shared schemes in the framework's components/security-schemes.yaml. Release sets every domain API's security from those, as each state and environment chooses; remove it, change the shared schemes with an overlay, or set security on the operations that differ.`,
     severity: 'error',
@@ -918,7 +920,7 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
   const marked = spec['x-relationship']?.type === 'external';
   if (named !== marked) {
     errors.push({
-      path: marked ? 'x-relationship' : '/',
+      path: marked ? pointer('x-relationship') : '',
       rule: 'adapter-name-and-mark',
       message: named
         ? `${specName} is named as an adapter but its root has no x-relationship: { type: external }, so tools treat it as an ordinary API. Add the mark.`
@@ -933,53 +935,62 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
   // root or in info is worth reporting whether or not the spec has paths.
   validateExtensionPlacement(spec, errors);
 
-  if (!spec.paths) {
-    return errors.map(e => ({ ...e, spec: specName }));
-  }
+  // Each finding's path is the document's, then a pointer into it.
+  const located = () => errors.map((e) => ({ ...e, path: e.path ? `${specName}#${e.path}` : specName, spec: specName }));
+  if (!spec.paths) return located();
 
   for (const [path, methods] of Object.entries(spec.paths)) {
+    // The checks of one operation report on it: its place in paths.
+    const operation = (method, ...checks) => {
+      const found = [];
+      for (const check of checks) check(found);
+      errors.push(...found.map((e) => ({ ...e, path: pointer('paths', path, method) })));
+    };
+
     // Validate GET endpoints (skip non-JSON endpoints like SSE streams)
     if (methods.get && hasJsonResponse(methods.get)) {
       if (isListOperation(spec, path, methods.get)) {
         // List endpoint validations
-        validateListEndpointParameters(path, methods.get, errors);
-        validateListResponseSchema(path, methods.get, errors);
-        validateSortableExtension(spec, path, methods.get, errors);
+        operation('get',
+          (found) => validateListEndpointParameters(path, methods.get, found),
+          (found) => validateListResponseSchema(path, methods.get, found),
+          (found) => validateSortableExtension(spec, path, methods.get, found));
       } else if (isSingleResourcePath(path)) {
         // Single resource GET validations
-        validateSingleResourceGet(path, methods.get, errors);
+        operation('get', (found) => validateSingleResourceGet(path, methods.get, found));
       }
     }
 
     // Validate POST endpoints (skip CRUD checks for action/RPC endpoints)
     if (methods.post) {
       if (!isActionPath(path)) {
-        validatePostEndpoint(path, methods.post, errors);
+        operation('post', (found) => validatePostEndpoint(path, methods.post, found));
       }
-      validateSharedErrorResponses(path, 'post', methods.post, errors);
+      operation('post', (found) => validateSharedErrorResponses(path, 'post', methods.post, found));
     }
 
     // Validate PATCH endpoints
     if (methods.patch) {
-      validatePatchEndpoint(path, methods.patch, errors);
-      validateSharedErrorResponses(path, 'patch', methods.patch, errors);
-      validateUpdateReadOnlyFields(spec, path, methods.patch, errors);
+      operation('patch',
+        (found) => validatePatchEndpoint(path, methods.patch, found),
+        (found) => validateSharedErrorResponses(path, 'patch', methods.patch, found),
+        (found) => validateUpdateReadOnlyFields(spec, path, methods.patch, found));
     }
 
     // Validate DELETE endpoints
     if (methods.delete) {
-      validateSharedErrorResponses(path, 'delete', methods.delete, errors);
+      operation('delete', (found) => validateSharedErrorResponses(path, 'delete', methods.delete, found));
     }
 
     // Validate GET endpoints for shared error responses
     if (methods.get) {
-      validateSharedErrorResponses(path, 'get', methods.get, errors);
+      operation('get', (found) => validateSharedErrorResponses(path, 'get', methods.get, found));
     }
 
     for (const method of ['get', 'post']) {
-      if (methods[method]) validateEventStreamResponses(path, method, methods[method], errors);
+      if (methods[method]) operation(method, (found) => validateEventStreamResponses(path, method, methods[method], found));
     }
   }
 
-  return errors.map(e => ({ ...e, spec: specName }));
+  return located();
 }

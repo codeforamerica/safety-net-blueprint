@@ -405,7 +405,7 @@ describe('validateBindFields', () => {
     const errors = validateBindFields(compositionDoc, index);
     assert.equal(errors.length, 1);
     assert.ok(errors[0].message.includes('badField'));
-    assert.ok(errors[0].path.includes('include.notes'));
+    assert.ok(errors[0].path.includes('/include/notes'));
   });
 
   test('validates bind fields in panel.include nodes', () => {
@@ -426,7 +426,7 @@ describe('validateBindFields', () => {
     const index = buildResourceSchemaIndex(yamlFiles);
     const errors = validateBindFields(compositionDoc, index);
     assert.equal(errors.length, 1);
-    assert.ok(errors[0].path.includes('panel.include.notes'));
+    assert.ok(errors[0].path.includes('/panel/include/notes'));
   });
 
   test('skips nodes whose resource is not in the index', () => {
@@ -482,7 +482,7 @@ describe('validateBindFields', () => {
     const index = buildResourceSchemaIndex(yamlFiles);
     const errors = validateBindFields(compositionDoc, index);
     assert.equal(errors.length, 1);
-    assert.ok(errors[0].path.includes('test.compositions.reviewContext.sections.income'));
+    assert.ok(errors[0].path.includes('/compositions/reviewContext/sections/income'));
   });
 });
 
@@ -724,7 +724,7 @@ describe('validateSortableConfig', () => {
     const errors = validateSortableConfig(makeDoc({ sortable: { fields: ['amount', 'bad field!'] } }));
     assert.equal(errors.length, 1);
     assert.ok(errors[0].message.includes('bad field!'));
-    assert.ok(errors[0].path.includes('income.sortable'));
+    assert.ok(errors[0].path.includes('/income/sortable'));
   });
 
   test('returns error for invalid tieBreaker', () => {
@@ -1549,7 +1549,7 @@ describe('validateResourceNames', () => {
       const errors = validateResourceNames(doc(name), index);
       assert.equal(errors.length, 1, name);
       assert.match(errors[0].message, /names no resource/);
-      assert.ok(errors[0].path.endsWith('include.incomes'));
+      assert.ok(errors[0].path.endsWith('/include/incomes'));
     }
   });
 });
@@ -1672,6 +1672,6 @@ describe('editable composition generation', () => {
     const doc = { domain: 'intake', doc: { compositions: { d: { ...compositions.applicationDetails, include: { application: { resource: 'ApplicationMember' } } } } } };
     const errors = validateEditableKeys(doc);
     assert.equal(errors.length, 1);
-    assert.ok(errors[0].path.endsWith('include.application'));
+    assert.ok(errors[0].path.endsWith('/include/application'));
   });
 });

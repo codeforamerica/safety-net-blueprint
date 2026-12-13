@@ -8,6 +8,7 @@
  * Both return an array of { rule, message, path } error objects.
  */
 
+import { pointer, indexIn } from './pointer.js';
 import { ambiguity } from '../operations.js';
 import { everyStep } from '../steps.js';
 import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
@@ -196,11 +197,11 @@ export function evaluateErrors(doc, graphs) {
   const domain = doc.content?.domain;
   const errors = [];
   for (const machine of doc.content?.machines ?? []) {
-    const ctx = `machines[${machine.object ?? '?'}]`;
+    const ctx = pointer('machines', indexIn(doc.content?.machines ?? [], (m) => m === machine, machine.object ?? '?'));
     const places = [
-      ...(machine.actions ?? []).map((action) => [action.steps, `${ctx}.actions[${action.id}].steps`]),
-      ...(machine.on ?? []).map((event) => [event.steps, `${ctx}.on[${event.type}].steps`]),
-      ...(machine.procedures ?? []).map((proc) => [[...(proc.steps ?? []), ...(proc.then ?? [])], `${ctx}.procedures[${proc.id}]`]),
+      ...(machine.actions ?? []).map((action) => [action.steps, `${ctx}${pointer('actions', machine.actions.indexOf(action), 'steps')}`]),
+      ...(machine.on ?? []).map((event) => [event.steps, `${ctx}${pointer('on', machine.on.indexOf(event), 'steps')}`]),
+      ...(machine.procedures ?? []).map((proc) => [[...(proc.steps ?? []), ...(proc.then ?? [])], `${ctx}${pointer('procedures', machine.procedures.indexOf(proc))}`]),
     ];
     for (const [steps, path] of places) {
       const named = [...everyStep(steps ?? [])].map((step) => step.evaluate).filter((name) => typeof name === 'string');
@@ -430,7 +431,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
   const guardIds = collectGuardIds(doc, inherited);
 
   for (const machine of (doc.machines || [])) {
-    const ctx = `machines[${machine.object ?? '?'}]`;
+    const ctx = pointer('machines', indexIn(doc.machines || [], (m) => m === machine, machine.object ?? '?'));
     const stateIds = new Set((machine.states || []).map(s => s?.id).filter(Boolean));
     const callableIds = collectCallableIds(doc, machine, inherited);
 
@@ -438,14 +439,14 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
     const seenStates = new Set();
     for (const s of (machine.states || [])) {
       if (s?.id) {
-        if (seenStates.has(s.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate state id "${s.id}"`, path: `${ctx}.states` });
+        if (seenStates.has(s.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate state id "${s.id}"`, path: `${ctx}${pointer('states')}` });
         seenStates.add(s.id);
       }
     }
 
     // `events:` was renamed; a machine still declaring it would react to nothing.
     if (machine.events !== undefined) {
-      errors.push({ rule: 'renamed-key', message: '`events:` is now `on:` — the events this machine reacts to.', path: `${ctx}.events` });
+      errors.push({ rule: 'renamed-key', message: '`events:` is now `on:` — the events this machine reacts to.', path: `${ctx}${pointer('events')}` });
     }
 
     // Every event a step sends by id is one the machine declares under emits,
@@ -453,7 +454,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
     const emitted = new Map();
     for (const e of (machine.emits || [])) {
       if (!e?.id) continue;
-      if (emitted.has(e.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate emitted event id "${e.id}"`, path: `${ctx}.emits` });
+      if (emitted.has(e.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate emitted event id "${e.id}"`, path: `${ctx}${pointer('emits')}` });
       emitted.set(e.id, e);
     }
     for (const [key, holders] of [['actions', machine.actions], ['on', machine.on], ['procedures', machine.procedures]]) {
@@ -462,14 +463,14 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
           const name = emit.event;
           if (emitted.has(name)) {
             for (const message of emitDataProblems(emit, emitted.get(name))) {
-              errors.push({ rule: 'emit-data', message, path: `${ctx}.${key}[${holder.id ?? holder.type ?? '?'}]` });
+              errors.push({ rule: 'emit-data', message, path: `${ctx}${pointer(key, holders.indexOf(holder))}` });
             }
           } else {
             errors.push({
               rule: 'undeclared-emit',
               message: `emit "${name}" is not an event the ${machine.object} machine declares under emits` +
                 (emitted.size ? ` (declared: ${[...emitted.keys()].join(', ')})` : ', which declares none') + '.',
-              path: `${ctx}.${key}[${holder.id ?? holder.type ?? '?'}]`,
+              path: `${ctx}${pointer(key, holders.indexOf(holder))}`,
             });
           }
         }
@@ -480,7 +481,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
     const seenActions = new Set();
     for (const a of (machine.actions || [])) {
       if (a?.id) {
-        if (seenActions.has(a.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate action id "${a.id}"`, path: `${ctx}.actions` });
+        if (seenActions.has(a.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate action id "${a.id}"`, path: `${ctx}${pointer('actions')}` });
         seenActions.add(a.id);
       }
     }
@@ -489,7 +490,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
     const seenProcs = new Set();
     for (const p of (machine.procedures || [])) {
       if (p?.id) {
-        if (seenProcs.has(p.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate procedure id "${p.id}"`, path: `${ctx}.procedures` });
+        if (seenProcs.has(p.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate procedure id "${p.id}"`, path: `${ctx}${pointer('procedures')}` });
         seenProcs.add(p.id);
       }
     }
@@ -498,50 +499,50 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
     const seenMachineGuards = new Set();
     for (const g of (machine.guards || [])) {
       if (g?.id) {
-        if (seenMachineGuards.has(g.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate guard id "${g.id}"`, path: `${ctx}.guards` });
+        if (seenMachineGuards.has(g.id)) errors.push({ rule: 'duplicate-id', message: `Duplicate guard id "${g.id}"`, path: `${ctx}${pointer('guards')}` });
         seenMachineGuards.add(g.id);
       }
     }
 
     // Validate actions
     for (const action of (machine.actions || [])) {
-      const ap = `${ctx}.actions[${action.id ?? '?'}]`;
+      const ap = `${ctx}${pointer('actions', machine.actions.indexOf(action))}`;
       const tr = action.transition;
       if (tr) {
         const froms = Array.isArray(tr.from) ? tr.from : (tr.from != null ? [tr.from] : []);
         const tos = Array.isArray(tr.to) ? tr.to : (tr.to != null ? [tr.to] : []);
         for (const f of froms) {
           if (f !== '*' && !stateIds.has(f)) {
-            errors.push({ rule: 'unknown-state', message: `Transition from unknown state "${f}"`, path: `${ap}.transition.from` });
+            errors.push({ rule: 'unknown-state', message: `Transition from unknown state "${f}"`, path: `${ap}${pointer('transition', 'from')}` });
           }
         }
         for (const t of tos) {
           if (t !== '*' && !stateIds.has(t)) {
-            errors.push({ rule: 'unknown-state', message: `Transition to unknown state "${t}"`, path: `${ap}.transition.to` });
+            errors.push({ rule: 'unknown-state', message: `Transition to unknown state "${t}"`, path: `${ap}${pointer('transition', 'to')}` });
           }
         }
       }
 
-      errors.push(...checkGuardClauses(action.guards, `${ap}.guards`, validRoles, guardIds));
+      errors.push(...checkGuardClauses(action.guards, `${ap}${pointer('guards')}`, validRoles, guardIds));
 
       for (const callId of walkCallStrings(action.steps)) {
         if (!callableIds.has(callId)) {
-          errors.push({ rule: 'unknown-callable', message: `call: "${callId}" references undeclared procedure or action`, path: `${ap}.steps` });
+          errors.push({ rule: 'unknown-callable', message: `call: "${callId}" references undeclared procedure or action`, path: `${ap}${pointer('steps')}` });
         }
       }
-      for (const step of walkUnreachableFailures(action.steps)) errors.push(...unreachableFailure(step, `${ap}.steps`));
+      for (const step of walkUnreachableFailures(action.steps)) errors.push(...unreachableFailure(step, `${ap}${pointer('steps')}`));
     }
 
     // A governed resource's guards are checked as an action's are.
     for (const [name, governed] of Object.entries(machine.resources || {})) {
       for (const operation of ['create', 'update']) {
-        errors.push(...checkGuardClauses(governed?.[operation]?.guards, `${ctx}.resources[${name}].${operation}.guards`, validRoles, guardIds));
+        errors.push(...checkGuardClauses(governed?.[operation]?.guards, `${ctx}${pointer('resources', name, operation, 'guards')}`, validRoles, guardIds));
       }
     }
 
     // Validate events
     for (const event of (machine.on || [])) {
-      const ep = `${ctx}.on[${event.type ?? '?'}]`;
+      const ep = `${ctx}${pointer('on', machine.on.indexOf(event))}`;
       for (const callId of walkCallStrings(event.steps)) {
         if (!callableIds.has(callId)) {
           errors.push({ rule: 'unknown-callable', message: `call: "${callId}" references undeclared procedure or action`, path: ep });
@@ -564,7 +565,7 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
 
     // Validate procedures
     for (const proc of (machine.procedures || [])) {
-      const pp = `${ctx}.procedures[${proc.id ?? '?'}]`;
+      const pp = `${ctx}${pointer('procedures', machine.procedures.indexOf(proc))}`;
       const paramNames = new Set(proc.parameters || []);
 
       // $params.X must match declared parameters
@@ -624,13 +625,13 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
   if (!doc || typeof doc !== 'object') return errors;
 
   for (const machine of (doc.machines || [])) {
-    const ctx = `machines[${machine.object ?? '?'}]`;
+    const ctx = pointer('machines', indexIn(doc.machines || [], (m) => m === machine, machine.object ?? '?'));
 
     // Machine object: name must exist as a schema
     // The machine's object is a resource of its own context.
     const objectEntry = machine.object ? schemaIndex.get(doc.domain ?? null, machine.object) : null;
     if (machine.object && !objectEntry) {
-      errors.push({ rule: 'unknown-object', message: `Machine object "${machine.object}" not found in any OpenAPI spec`, path: `${ctx}.object` });
+      errors.push({ rule: 'unknown-object', message: `Machine object "${machine.object}" not found in any OpenAPI spec`, path: `${ctx}${pointer('object')}` });
       continue;
     }
 
@@ -655,13 +656,13 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
     }
 
     for (const action of (machine.actions || [])) {
-      registerContext(action.context, `${ctx}.actions[${action.id}].context`);
+      registerContext(action.context, `${ctx}${pointer('actions', machine.actions.indexOf(action), 'context')}`);
     }
     for (const event of (machine.on || [])) {
-      registerContext(event.context, `${ctx}.on[${event.type}].context`);
+      registerContext(event.context, `${ctx}${pointer('on', machine.on.indexOf(event), 'context')}`);
     }
     for (const proc of (machine.procedures || [])) {
-      registerContext(proc.context, `${ctx}.procedures[${proc.id}].context`);
+      registerContext(proc.context, `${ctx}${pointer('procedures', machine.procedures.indexOf(proc), 'context')}`);
     }
 
     // A transition on an event about another resource applies to this
@@ -684,7 +685,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
             message: relating.length === 0
               ? `${event.type} is about ${named ?? `"${eventObject}"`}, and no field of ${machine.object} relates to it, so there's no record to transition. Declare the field with x-relationship, or drop transition: and work from $this.subject.`
               : `${event.type} is about ${named}, and ${machine.object} relates to it through ${relating.join(' and ')}, so which records to transition is ambiguous.`,
-            path: `${ctx}.on[${event.type}].transition`,
+            path: `${ctx}${pointer('on', machine.on.indexOf(event), 'transition')}`,
           });
         }
       }
@@ -698,7 +699,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
             errors.push({
               rule: 'unknown-set-field',
               message: `set: field "${fieldName}" does not exist on ${machine.object} schema`,
-              path: `${ctx}.actions[${action.id}].steps`
+              path: `${ctx}${pointer('actions', machine.actions.indexOf(action), 'steps')}`
             });
           }
         }
@@ -794,17 +795,17 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
     }
 
     for (const action of (machine.actions || [])) {
-      validateCallPaths(action.steps, `${ctx}.actions[${action.id}].steps`);
-      validateOperationCalls(action.steps, `${ctx}.actions[${action.id}].steps`);
+      validateCallPaths(action.steps, `${ctx}${pointer('actions', machine.actions.indexOf(action), 'steps')}`);
+      validateOperationCalls(action.steps, `${ctx}${pointer('actions', machine.actions.indexOf(action), 'steps')}`);
     }
     for (const event of (machine.on || [])) {
-      validateCallPaths(event.steps, `${ctx}.on[${event.type}].steps`);
-      validateOperationCalls(event.steps, `${ctx}.on[${event.type}].steps`);
+      validateCallPaths(event.steps, `${ctx}${pointer('on', machine.on.indexOf(event), 'steps')}`);
+      validateOperationCalls(event.steps, `${ctx}${pointer('on', machine.on.indexOf(event), 'steps')}`);
     }
     for (const proc of (machine.procedures || [])) {
       const procSteps = [...(proc.steps || []), ...(proc.then || [])];
-      validateCallPaths(procSteps, `${ctx}.procedures[${proc.id}]`);
-      validateOperationCalls(procSteps.length ? procSteps : [proc], `${ctx}.procedures[${proc.id}]`);
+      validateCallPaths(procSteps, `${ctx}${pointer('procedures', machine.procedures.indexOf(proc))}`);
+      validateOperationCalls(procSteps.length ? procSteps : [proc], `${ctx}${pointer('procedures', machine.procedures.indexOf(proc))}`);
     }
 
     // Validate literal $push body field values against the target array's items schema enum.
@@ -838,7 +839,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
       const shapes = (itemsSchema.oneOf ?? itemsSchema.anyOf ?? [itemsSchema])
         .map((shape) => (shape.$ref ? resolveRef(pushSchemaEntry.spec, shape.$ref) ?? shape : shape));
 
-      const locationPath = `${ctx} (${method} ${callPath}, requestBody.payload.${bodyField}.$push)`;
+      const locationPath = ctx;
 
       for (const [pushField, pushVal] of Object.entries(pushBody)) {
         if (typeof pushVal !== 'string') continue;

@@ -37,7 +37,7 @@ test('a field of the domain\'s second API is a known schema key; a missing one i
       writeFileSync(full, yaml.dump(content));
     }
     const errors = validate(discover(dir).map(load)).results.flatMap((r) => r.errors).filter((e) => e.rule === 'unknown-annotation-schema-key');
-    assert.deepEqual(errors.map((e) => e.path), ['schema.transcriptEntry.nope']);
+    assert.deepEqual(errors.map((e) => e.path.split('#')[1]), ['/schema/transcriptEntry.nope']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

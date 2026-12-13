@@ -16,6 +16,7 @@
  * fully-shaped schema.
  */
 
+import { pointer } from './validator/pointer.js';
 import { resolveSchemaRefs, collectTopLevelProperties } from './json-schema/index.js';
 import { indexByRelativePath } from './ref-lookup.js';
 import { extractPathParams, buildParameterIndex, buildPathEntry, toPascalCase } from './openapi/utils.js';
@@ -176,7 +177,7 @@ export function validateEditableKeys(compositionDoc) {
     .filter(([, composition]) => composition?.compositeType === 'editable' && composition.include?.[rootKeyOf(composition)])
     .map(([name, composition]) => ({
       message: `include "${rootKeyOf(composition)}" has the key ${name}'s ${composition.resource} sits under. Name the include something else.`,
-      path: `${domain}.compositions.${name}.include.${rootKeyOf(composition)}`,
+      path: pointer('compositions', name, 'include', rootKeyOf(composition)),
     }));
 }
 
@@ -199,14 +200,14 @@ export function validateResourceNames(compositionDoc, resourceSchemaIndex) {
         path: nodePath,
       });
     }
-    for (const [key, child] of Object.entries(node.include ?? {})) checkNode(child, `${nodePath}.include.${key}`);
-    for (const [key, child] of Object.entries(node.sections ?? {})) checkNode(child, `${nodePath}.sections.${key}`);
-    for (const [key, child] of Object.entries(node.panel?.include ?? {})) checkNode(child, `${nodePath}.panel.include.${key}`);
+    for (const [key, child] of Object.entries(node.include ?? {})) checkNode(child, `${nodePath}${pointer('include', key)}`);
+    for (const [key, child] of Object.entries(node.sections ?? {})) checkNode(child, `${nodePath}${pointer('sections', key)}`);
+    for (const [key, child] of Object.entries(node.panel?.include ?? {})) checkNode(child, `${nodePath}${pointer('panel', 'include', key)}`);
   }
 
   const { domain, doc } = compositionDoc;
   for (const [name, composition] of Object.entries(doc.compositions || {})) {
-    checkNode(composition, `${domain}.compositions.${name}`);
+    checkNode(composition, pointer('compositions', name));
   }
   return errors;
 }
@@ -251,19 +252,19 @@ export function validateBindFields(compositionDoc, resourceSchemaIndex) {
 
     if (node.include && typeof node.include === 'object') {
       for (const [key, child] of Object.entries(node.include)) {
-        checkNode(child, `${nodePath}.include.${key}`);
+        checkNode(child, `${nodePath}${pointer('include', key)}`);
       }
     }
 
     if (node.sections && typeof node.sections === 'object') {
       for (const [key, child] of Object.entries(node.sections)) {
-        checkNode(child, `${nodePath}.sections.${key}`);
+        checkNode(child, `${nodePath}${pointer('sections', key)}`);
       }
     }
 
     if (node.panel?.include && typeof node.panel.include === 'object') {
       for (const [key, child] of Object.entries(node.panel.include)) {
-        checkNode(child, `${nodePath}.panel.include.${key}`);
+        checkNode(child, `${nodePath}${pointer('panel', 'include', key)}`);
       }
     }
   }
@@ -271,7 +272,7 @@ export function validateBindFields(compositionDoc, resourceSchemaIndex) {
   const { domain, doc } = compositionDoc;
 
   for (const [name, composition] of Object.entries(doc.compositions || {})) {
-    checkNode(composition, `${domain}.compositions.${name}`);
+    checkNode(composition, pointer('compositions', name));
   }
 
   return errors;
@@ -323,26 +324,26 @@ export function validateFieldsArrays(compositionDoc, resourceSchemaIndex) {
 
     if (node.include && typeof node.include === 'object') {
       for (const [key, child] of Object.entries(node.include)) {
-        checkNode(child, `${nodePath}.include.${key}`);
+        checkNode(child, `${nodePath}${pointer('include', key)}`);
       }
     }
 
     if (node.sections && typeof node.sections === 'object') {
       for (const [key, child] of Object.entries(node.sections)) {
-        checkNode(child, `${nodePath}.sections.${key}`);
+        checkNode(child, `${nodePath}${pointer('sections', key)}`);
       }
     }
 
     if (node.panel?.include && typeof node.panel.include === 'object') {
       for (const [key, child] of Object.entries(node.panel.include)) {
-        checkNode(child, `${nodePath}.panel.include.${key}`);
+        checkNode(child, `${nodePath}${pointer('panel', 'include', key)}`);
       }
     }
   }
 
   const { domain, doc } = compositionDoc;
   for (const [name, composition] of Object.entries(doc.compositions || {})) {
-    checkNode(composition, `${domain}.compositions.${name}`);
+    checkNode(composition, pointer('compositions', name));
   }
 
   return errors;
@@ -371,7 +372,7 @@ export function validateSortableConfig(compositionDoc) {
     for (const [sectionName, section] of Object.entries(sections)) {
       const { sortable } = section;
       if (!sortable) continue;
-      const nodePath = `${domain}.compositions.${name}.sections.${sectionName}.sortable`;
+      const nodePath = pointer('compositions', name, 'sections', sectionName, 'sortable');
       for (const field of sortable.fields || []) {
         if (!SORTABLE_FIELD_REGEX.test(field)) {
           errors.push({
