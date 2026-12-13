@@ -9,6 +9,8 @@ Adapters come in two kinds:
 - **Request and answer:** a stateless HTTP service. Each call is one request and one answer, such as an eligibility determination. Most of this page is about this kind.
 - **Running:** the implementation of one resource, working over time with an outside system, such as a transcription session streaming to a transcription service. See [A running adapter](#a-running-adapter).
 
+Whenever the state starts the work, it uses an adapter. The state calls out, and its own contracts keep what comes back, so the outside system never needs a credential to the state's environment or a path into it. Only a system that starts work on its own, such as a partner submitting an application, calls the state's API, as a client with a role of its own.
+
 Adapters are a first-class architectural element of the blueprint. They are the primary integration point between the blueprint and state-managed or vendor systems.
 
 ## Who defines the adapter contract
@@ -97,12 +99,13 @@ Use a running adapter when all of these hold:
 - **The outside side produces results and changes as they happen** — a line heard, a dropped connection, the end — not one answer.
 - **The resource's state follows what happens outside,** as a session's connected, disconnected and closed do.
 
+A long job that ends in one result, such as a document read in the background, is a running adapter too: its resource follows the job's completed or failed event.
+
 Use something else when:
 
 | Situation | Use instead |
 |---|---|
 | One request and one answer | A request-and-answer adapter |
-| A long job that ends in one result, such as a document processed in the background | An async command through Data Exchange |
 | The outside system already publishes events the blueprint can receive | Subscribe to them under `on:`, with no adapter between |
 | The adapter would have to keep data itself | Keep it in a resource that follows the adapter's events, as the transcript keeps the lines |
 
