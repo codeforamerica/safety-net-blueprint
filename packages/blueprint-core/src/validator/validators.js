@@ -79,12 +79,17 @@ function outputProblem(output, definitions) {
 
 /**
  * The folder of the package a blueprint.yaml belongs to: its own folder when
- * that's the package, as in a set read from source, or else the package
- * installed where Node would find it from there, as for a build.
+ * that's the package, as in a set read from source; a folder above it that's
+ * the package, as for a package's build of itself, the way Node lets a
+ * package import itself by name; or else the package installed where Node
+ * would find it from there, as for a build of a set that uses it.
  */
 function packageDir(doc) {
   const own = dirname(doc.path);
-  if (readPackageJson(own)?.name === doc.package) return own;
+  for (let dir = own; ; dir = dirname(dir)) {
+    if (readPackageJson(dir)?.name === doc.package) return dir;
+    if (dirname(dir) === dir) break;
+  }
   return locate(doc.package, own);
 }
 

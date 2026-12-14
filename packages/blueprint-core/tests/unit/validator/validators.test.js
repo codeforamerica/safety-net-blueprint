@@ -26,8 +26,9 @@ const FORM = 'https://example.org/forms/schemas/form-schema.yaml';
 
 /** A validator script: reads the Input from stdin, gives its docs to `body`, and prints what `body` returns. */
 const script = (body) => `
-import { readFileSync } from 'node:fs';
-const input = JSON.parse(readFileSync(0, 'utf8'));
+let text = '';
+for await (const chunk of process.stdin) text += chunk;
+const input = JSON.parse(text);
 const { docs } = input;
 const findings = (() => { ${body} })();
 process.stdout.write(JSON.stringify(findings));
@@ -179,6 +180,16 @@ describe('package validators', () => {
     const docs = extract(capturedInput([api]), 'docs');
     assert.equal(typeof docs[0].model, 'function');
     assert.ok(extract(docs, 'operations').all.some((op) => op.id === 'createIncome'));
+  });
+
+  test("in a package's build of itself, its validators are found in the package above the build", () => {
+    writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': DUPLICATES });
+    const built = toDoc({
+      path: join(root, 'checklists/build/blueprint.yaml'), relativePath: 'blueprint.yaml',
+      package: '@x/checklists', type: 'package', content: { url: 'https://example.org/checklists/', validators: [{ command: ['node', 'v.mjs'] }] },
+    });
+    const { schema, checklist } = contracts();
+    assert.deepEqual(findings([built, schema, checklist]).errors, [{ rule: '@x/checklists/duplicate-item-id', path: `${checklist.path}#/items/1/id` }]);
   });
 
   test('in a build, the validators are found in the package installed where the build is', () => {
