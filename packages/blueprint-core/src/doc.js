@@ -16,8 +16,9 @@
  * isn't a Doc's: `extract(docs, 'references')` does it.
  *
  * Because `refs` and `model` are worked out from the content, a Doc whose
- * content changes is made again, with `withContent`, never copied with new
- * content, which would keep the old `refs` and `model`.
+ * content changes is made again, with `load({ ...doc, content })`, never
+ * copied with new content, which would keep the old `refs` and `model`. A Doc
+ * is frozen, so assigning one of its fields throws.
  *
  * Deliberately free of Node imports, like `ref-lookup.js`, and for the same
  * reason: an `fs` import here would put the filesystem back into `extract`'s
@@ -48,7 +49,10 @@ import { extractDomain, extractCapability, extractApi, protocolsOf, isAdapter } 
  * @returns {import('../types.js').Doc}
  */
 export function toDoc({ path, relativePath = null, url = null, package: packageName = null, domain = null, type, content }) {
-  return {
+  // Frozen, so assigning a field, such as `doc.content`, throws rather than
+  // leaving `refs` and `model` describing the old content. What's inside the
+  // content isn't frozen.
+  return Object.freeze({
     path: path ?? relativePath,
     relativePath,
     url,
@@ -72,21 +76,7 @@ export function toDoc({ path, relativePath = null, url = null, package: packageN
     refs: indexRefs(content),
     // Its normalized view, or null for a type that has none; see buildModel.
     model: modelOf(type, content),
-  };
-}
-
-/**
- * The same document with new content: a Doc made again, so its `refs` and
- * `model` follow the content. Every pass that changes a document's content
- * makes its next one with this.
- *
- * @param {import('../types.js').Doc} doc
- * @param {*} content
- * @returns {import('../types.js').Doc}
- */
-export function withContent(doc, content) {
-  const { path, relativePath, url, package: packageName, domain, type } = doc;
-  return toDoc({ path, relativePath, url, package: packageName, domain, type, content });
+  });
 }
 
 /**

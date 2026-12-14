@@ -129,7 +129,7 @@ $defs:
                 Its normalized view: for a state machine, its machines with every step's body under `children`; for an OpenAPI document, its servers and resources, each resource naming its parent and children by their collection path and giving its two paths under `paths`; null for anything else, or for content too malformed to read.
       facts:
         description: |
-          What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document.
+          What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document. An entry names a document by its `path`, never carrying it: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for the compositions or rules document itself. Look it up in `docs`.
         type: object
         required:
           - relationships
@@ -350,7 +350,7 @@ $defs:
         description: What it points at within the document, or null.
   Facts:
     description: |
-      What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document.
+      What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document. An entry names a document by its `path`, never carrying it: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for the compositions or rules document itself. Look it up in `docs`.
     type: object
     required:
       - relationships

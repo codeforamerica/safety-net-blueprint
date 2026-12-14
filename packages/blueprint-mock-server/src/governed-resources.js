@@ -21,13 +21,15 @@ import { storageName } from './collection-utils.js';
 /**
  * The machines governing each create and update, by operation, domain and path.
  *
- * @param {Array} stateMachines - From `extract(docs, 'state-machines')`
+ * @param {Array} stateMachines - From `extract(docs, 'state-machines')`, each naming its API document by `path` as `apiPath`
+ * @param {Array} apiSpecs - The loaded APIs, whose documents those paths name
  * @returns {Map<string, Array<{ entry: object, name: string, operation: object, owner: object }>>}
  *   Keyed `${operation} ${domain} ${path}`: a create by its collection path, an
  *   update by its item path, e.g. `create communication /transcripts/{transcriptId}/entries`
  */
-export function governorsByRoute(stateMachines) {
+export function governorsByRoute(stateMachines, apiSpecs = []) {
   const governors = new Map();
+  const apiDocs = new Map(apiSpecs.map((spec) => [spec.doc?.path, spec.doc]));
   for (const entry of stateMachines ?? []) {
     const declared = entry.machine?.resources;
     if (!declared || !entry.resource) continue;
@@ -45,7 +47,7 @@ export function governorsByRoute(stateMachines) {
     if (own?.update) {
       add(`update ${entry.domain} ${entry.resource.paths.item}`, { entry, name: entry.resource.name, operation: own.update, owner: entry.resource });
     }
-    const byCollection = new Map((entry.api?.model?.resources ?? []).map((r) => [r.paths.collection, r]));
+    const byCollection = new Map((apiDocs.get(entry.apiPath)?.model?.resources ?? []).map((r) => [r.paths.collection, r]));
     const visit = (resource) => {
       for (const child of resource.children.map((path) => byCollection.get(path))) {
         const governed = child.name ? declared[child.name] : undefined;

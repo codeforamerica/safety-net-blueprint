@@ -1,7 +1,7 @@
 {
   "name": "@codeforamerica/blueprint-core",
   "version": "0.5.0",
-  "description": "Blueprint framework core \u2014 contract resolution and validation",
+  "description": "Blueprint framework core — contract resolution and validation",
   "type": "module",
   "files": [
     "src/",
@@ -46,7 +46,8 @@
     "@bufbuild/protobuf": "^2.15.0",
     "ajv": "^8.12.0",
     "ajv-formats": "^3.0.1",
-    "js-yaml": "^4.1.0"
+    "js-yaml": "^4.1.0",
+    "minimatch": "^11.0.12"
   },
   "devDependencies": {
     "@asyncapi/parser": "^3.6.6",

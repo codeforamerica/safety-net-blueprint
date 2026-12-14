@@ -10,7 +10,7 @@ import { toDoc } from '../../src/doc.js';
 import { validate } from '../../src/validate.js';
 
 const returns = (schema) => ({
-  get: { responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
+  get: { responses: { 200: { description: 'OK', content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
 });
 
 const transcripts = toDoc({

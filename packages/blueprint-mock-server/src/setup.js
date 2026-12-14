@@ -104,7 +104,8 @@ export async function performSetup({ specsDir, seedDir, docs: providedDocs = nul
   const compositions = extract(docs, 'compositions');
   if (verbose && compositions.length > 0) {
     console.log(`\n✓ Discovered ${compositions.length} composition file(s):`);
-    compositions.forEach(c => console.log(`  - ${c.domain} (${Object.keys(c.doc.compositions || {}).length} composition(s))`));
+    const byPath = new Map(docs.map((d) => [d.path, d]));
+    compositions.forEach(c => console.log(`  - ${c.domain} (${Object.keys(byPath.get(c.filePath)?.content?.compositions || {}).length} composition(s))`));
   }
 
   // Decision graphs are read from the set, not compiled here. resolve wrote
@@ -117,7 +118,7 @@ export async function performSetup({ specsDir, seedDir, docs: providedDocs = nul
   if (unresolved) console.warn(`\nWarning: ${unresolved}`);
   if (verbose && rulesFiles.length > 0) {
     console.log(`\n✓ Discovered ${rulesFiles.length} rules file(s):`);
-    rulesFiles.forEach(r => console.log(`  - ${r.domain} (${Object.keys(r.doc.rulesets || {}).length} ruleset(s))`));
+    rulesFiles.forEach(r => console.log(`  - ${r.domain} (${r.rulesets.length} ruleset(s))`));
   }
 
   // Discover metric definition contracts

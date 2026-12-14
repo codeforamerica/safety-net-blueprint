@@ -88,7 +88,7 @@ export function assembleServer(
   // Registration order is priority: addRoute keeps the first entry for a key.
   const routes = new Map();
   registerPlatformRoutes(routes, { store, instance, domains: [...new Set(apiSpecs.map((a) => a.domain).filter(Boolean))].sort(), readDocs, configs, seeded });
-  if (compositions.length > 0) registerCompositionRoutes(routes, compositions, apiSpecs, { store, instance, stepCalls });
+  if (compositions.length > 0) registerCompositionRoutes(routes, compositions, apiSpecs, { store, instance, stepCalls, docs });
   if (rulesFiles.length > 0) registerRulesRoutes(routes, rulesFiles, apiSpecs, graphs);
   const endpoints = registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines, slaTypes, { store, instance });
   const rpcEndpoints = registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaTypes, { store, instance, stepCalls });
@@ -159,7 +159,7 @@ export function assembleServer(
   });
   routedEvents.receives = receives;
   // The events routed services send that reactions here need, read from them.
-  const following = followRoutedEvents(eventsToFollow(stateMachines, sends, receives), { instance });
+  const following = followRoutedEvents(eventsToFollow(stateMachines, sends, receives, apiSpecs), { instance });
 
   // Who's calling: read each request the way the environment's shared
   // schemes say (auth-context.js).

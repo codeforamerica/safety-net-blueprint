@@ -151,7 +151,7 @@ function createSingletonUpdateHandler(apiMetadata, endpoint, parentParam, parent
  * same API document. Matched on the resource itself, so a `Delivery` served at
  * `/deliveries` finds its machine however its collection is spelled.
  *
- * @param {Array} stateMachines - Loaded state machine entries, each with the `resource` and `api` core found for it
+ * @param {Array} stateMachines - Loaded state machine entries, each with the `resource` core found for it and its API document's `path` as `apiPath`
  * @param {object|null} resource - From core's model of the API document (spec-loader.js markResources)
  * @param {object|null} [api] - The API document the resource is in
  * @returns {{ stateMachine, machine, object } | undefined}
@@ -159,7 +159,7 @@ function createSingletonUpdateHandler(apiMetadata, endpoint, parentParam, parent
 function machineFor(stateMachines, resource, api = null) {
   if (!resource) return undefined;
   return (Array.isArray(stateMachines) ? stateMachines : []).find((s) =>
-    s.resource?.paths.collection === resource.paths.collection && (!api || !s.api || s.api === api));
+    s.resource?.paths.collection === resource.paths.collection && (!api || !s.apiPath || s.apiPath === api.path));
 }
 
 /**
@@ -250,7 +250,7 @@ export function extractRequiredDefaults(responseSchema, follow = (x) => x) {
 export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaTypes = [], deps = {}) {
   const { store, instance } = deps;
   const registeredEndpoints = [];
-  const governors = governorsByRoute(stateMachines);
+  const governors = governorsByRoute(stateMachines, deps.apiSpecs ?? []);
 
   console.log(`  Registering routes for ${apiMetadata.title}...`);
 
@@ -579,7 +579,7 @@ export function registerAllRoutes(routes, apiSpecs, baseUrl, stateMachines = [],
 
   // Every operation in the set, for checking a call a write carries, and
   // every field naming a record of each resource, for what a delete does.
-  deps = { ...deps, operations: operationsOf(apiSpecs), referencesTo: referencesByTarget(apiSpecs, deps.instance.resources) };
+  deps = { ...deps, apiSpecs, operations: operationsOf(apiSpecs), referencesTo: referencesByTarget(apiSpecs, deps.instance.resources) };
 
   const allEndpoints = [];
 
@@ -680,17 +680,20 @@ function buildResourceCollectionNameMap(apiSpecs) {
  * @returns {Array} Registered endpoint info
  */
 export function registerCompositionRoutes(routes, compositionFiles = [], apiSpecs = [], deps = {}) {
-  const { store, instance, stepCalls } = deps;
+  const { store, instance, stepCalls, docs = [] } = deps;
   const registeredEndpoints = [];
   const resourceItemPathMap = buildResourceItemPathMap(apiSpecs);
+  // Each entry names its compositions document by path.
+  const docsByPath = new Map(docs.map((d) => [d.path, d]));
   const collectionsByDomain = buildResourceCollectionNameMap(apiSpecs);
   const editablesByDomain = editableResources(apiSpecs, collectionsByDomain);
 
-  for (const { domain, doc, filePath, relativePath, api } of compositionFiles) {
+  for (const { domain, filePath, relativePath, apiPath } of compositionFiles) {
+    const doc = docsByPath.get(filePath)?.content ?? {};
     const table = routesFrom(routes, relativePath ?? filePath);
     // The document core attached these compositions to, and the API loaded
     // from it — its server base, schemas and pagination.
-    const apiSpec = loadedFrom(apiSpecs, api);
+    const apiSpec = loadedFrom(apiSpecs, apiPath);
     const basePath = apiSpec?.serverBasePath ?? '';
     const storageDomain = eventDomainOf(apiSpec ?? { domain });
     // The resources its compositions can name: its own domain's.
@@ -984,11 +987,11 @@ function registerStateRoutes(routes, composition, compositionName, stateInfo, st
  * it sits beside the rest of the document's routes.
  *
  * @param {object[]} apiSpecs
- * @param {object|null} api - An OpenAPI Doc, from `extract`
+ * @param {string|null} api - An OpenAPI document's path, as `extract` names it
  * @returns {object|undefined}
  */
 function loadedFrom(apiSpecs, api) {
-  return api ? apiSpecs.find((spec) => spec.doc === api) : undefined;
+  return api ? apiSpecs.find((spec) => spec.doc?.path === api) : undefined;
 }
 
 /**
@@ -1023,7 +1026,7 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
     }
 
     // Served at the base the mock serves the machine's API at, like the rest of it.
-    const loaded = loadedFrom(apiSpecs, sm.api);
+    const loaded = loadedFrom(apiSpecs, sm.apiPath);
     const serverBase = loaded?.serverBasePath ?? '';
     const basePath = `${serverBase}${sm.resource.paths.item}`; // e.g., /workflow/tasks/{taskId}
     const paramName = sm.resource.item.parameter;
@@ -1092,7 +1095,7 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
  * the domain's API spec is prepended to endpoint.path.
  *
  * @param {Map<string, object>} routes - Route table to populate
- * @param {Array<{ domain: string, doc: Object, filePath: string }>} rulesFiles
+ * @param {Array<{ domain: string, filePath: string, rulesets: { name: string, path: string }[] }>} rulesFiles - From `extract(docs, 'rules')`
  * @param {Array<Object>} apiSpecs
  * @returns {Array<{ method: string, path: string, description: string }>}
  */
