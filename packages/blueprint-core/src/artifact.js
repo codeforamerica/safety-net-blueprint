@@ -207,3 +207,20 @@ export function docsFromArtifact(artifact) {
 
   return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc) }));
 }
+
+/**
+ * The contract set in a validator's Input, as Docs: what a validator written
+ * in JavaScript reads its stdin back into, with `extract(input, 'docs')`, to
+ * have a Doc's helpers. The fields refs() and model() give as data are left
+ * out, since the helpers compute them.
+ *
+ * @param {object} input - A parsed Input
+ * @returns {import('../types.js').Doc[]}
+ */
+export function docsFromInput(input) {
+  if (!Array.isArray(input?.docs)) {
+    throw new Error("extract(input, 'docs'): not a validator's Input, which has a docs list (defs/validators.yaml#/$defs/Input).");
+  }
+  return input.docs.map(({ path, relativePath, url, package: packageName, domain, type, content }) =>
+    toDoc({ path, relativePath, url, package: packageName, domain, type, content }));
+}

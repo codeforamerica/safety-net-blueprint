@@ -3,4 +3,6 @@ sources:
   - contracts
 url: https://blueprint.codeforamerica.org/harness/intake/
 validators:
-  - validators/checklists.js
+  - command:
+      - python3
+      - validators/checklists.py
