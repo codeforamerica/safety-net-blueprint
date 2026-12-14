@@ -96,9 +96,9 @@ In another language it's the same: read the JSON from stdin, write the findings 
 
 What it's given and returns is defined in JSON Schema, in `https://blueprint.codeforamerica.org/core/defs/validators.yaml`:
 
-- **`Input`:** `{ docs }`, every document in the set, the packages' included.
-- **`Document`:** each of `docs`, a `Doc`'s fields as core's own code has them: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `type`, `domain`, `capability`, `api`, `protocols`, `adapter` and `content`, the parsed file. It also has what a `Doc`'s helpers give, as data: `refs`, every `$ref` in it with the document it points into and what it points at there, and `model`, a state machine's or an OpenAPI document's normalized view.
-- **In JavaScript,** `extract(input, 'docs')` reads the Input back into `Doc`s, helpers included, which core's public functions take, so `extract(docs, 'operations')` gives every operation in the set, the ones the build generates included.
+- **`Input`:** `{ docs, facts }`, every document in the set, the packages' included, and what core reads out of the whole set.
+- **`Document`:** each of `docs`, a `Doc` exactly as core's own code has it, since a `Doc` is plain data: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `type`, `domain`, `capability`, `api`, `protocols`, `adapter`, `content`, the parsed file, `refs`, every `$ref` in it, and `model`, a state machine's or an OpenAPI document's normalized view, its resources naming their parent and children by collection path.
+- **`facts`:** what `extract` reads out of the whole set, one entry for each of its types: `relationships`, `stateMachines`, `compositions`, `rules`, `slaTypes`, `metrics`, `config`, `registries`, `examples`, `operations` (with `byId`, every operation each id names, the ones the build generates included) and `references` (every `$ref` into another document, with the document it points into and what it points at there). So a validator in any language has everything a JavaScript one could ask core for, and core's own checks read the same input.
 - **`Output`:** a list of findings, empty when there's nothing wrong.
 - **`Finding`:**
   - `rule`: in lower case with dashes, such as `duplicate-item-id`

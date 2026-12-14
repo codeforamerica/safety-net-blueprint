@@ -15,7 +15,7 @@
 
 import Ajv from 'ajv/dist/2020.js';
 import schema from '../base-contracts/schemas/routing-schema.json' with { type: 'json' };
-import { readOperations, ambiguity } from './operations.js';
+import { readOperations, findOperation, ambiguity } from './operations.js';
 
 /** The domain an entry names to route every domain, as a proxy's catch-all is written. */
 export const EVERY_DOMAIN = '*';
@@ -174,7 +174,7 @@ export function validateRouting(document, contracts) {
   };
 
   const find = (ref, name) => {
-    const { operation, candidates } = operations?.find(ref) ?? { candidates: [] };
+    const { operation, candidates } = findOperation(operations, ref);
     if (operation) return operation;
     errors.push(candidates.length > 1
       ? `${name} is ambiguous: ${ambiguity(ref, candidates)}`

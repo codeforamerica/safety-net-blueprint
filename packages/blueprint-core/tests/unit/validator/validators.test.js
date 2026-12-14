@@ -148,18 +148,18 @@ describe('package validators', () => {
     assert.ok(check(input), JSON.stringify(check.errors));
   });
 
-  test("an external ref names the document it points into, and what it points at there", () => {
+  test("a ref into another document is resolved in facts.references: the document and what it points at there", () => {
     const shared = toDoc({ path: join(root, 'set/shared.yaml'), relativePath: 'shared.yaml', type: 'schema', content: { $defs: { Money: { type: 'number' } } } });
     const api = toDoc({
       path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
       content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: {}, components: { schemas: { Income: { properties: { amount: { $ref: './shared.yaml#/$defs/Money' } } } } } },
     });
-    const { docs } = capturedInput([shared, api]);
-    const [ref] = docs.find((d) => d.path === api.path).refs;
-    assert.deepEqual({ document: ref.document, resolved: ref.resolved, target: ref.target }, { document: shared.path, resolved: true, target: { type: 'number' } });
+    const { facts } = capturedInput([shared, api]);
+    const [reference] = facts.references.filter((r) => r.from === api.path);
+    assert.deepEqual(reference, { from: api.path, ref: './shared.yaml#/$defs/Money', document: shared.path, resolved: true, target: { type: 'number' } });
   });
 
-  test("an OpenAPI document's model names each resource's parent by its item path", () => {
+  test("an OpenAPI document's model names each resource's parent by its collection path", () => {
     const api = toDoc({
       path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
       content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/applications/{applicationId}': {}, '/applications/{applicationId}/incomes/{incomeId}': {} } },
@@ -168,18 +168,19 @@ describe('package validators', () => {
     const { resources } = docs.find((d) => d.path === api.path).model;
     assert.deepEqual(resources.map((r) => [r.paths.item, r.parent]), [
       ['/applications/{applicationId}', null],
-      ['/applications/{applicationId}/incomes/{incomeId}', '/applications/{applicationId}'],
+      ['/applications/{applicationId}/incomes/{incomeId}', '/applications'],
     ]);
   });
 
-  test("a validator written in JavaScript reads its Input back into Docs with extract", () => {
+  test("each document is the Doc exactly as core has it, and facts hold what extract reads out", () => {
     const api = toDoc({
       path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
       content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/incomes': { post: { operationId: 'createIncome', responses: { 201: { description: 'Created' } } } } } },
     });
-    const docs = extract(capturedInput([api]), 'docs');
-    assert.equal(typeof docs[0].model, 'function');
-    assert.ok(extract(docs, 'operations').all.some((op) => op.id === 'createIncome'));
+    const { docs, facts } = capturedInput([api]);
+    assert.deepEqual(docs.find((d) => d.path === api.path), JSON.parse(JSON.stringify(api)));
+    assert.deepEqual(facts.operations.byId.createIncome.map((op) => op.file), ['intake-openapi.yaml']);
+    assert.deepEqual(facts.operations, JSON.parse(JSON.stringify(extract([api], 'operations'))));
   });
 
   test("in a package's build of itself, its validators are found in the package above the build", () => {

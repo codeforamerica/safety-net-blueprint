@@ -95,7 +95,7 @@ function close(keep, positioned, byRelativePath, machineDocs, schemaRefs) {
       const doc = positioned.get(relativePath);
       if (!doc) continue;
       // Ahead of the write, a ref to another package's file is still its URL.
-      const found = [...doc.refs().values()]
+      const found = doc.refs
         .filter((ref) => ref.external && ref.file)
         .map((ref) => (isRemoteRef(ref.file) ? byUrl.get(ref.file) : followRef(ref.file, byRelativePath, relativePath)));
       if (doc.type === 'state-machine') found.push(frameworkLibraryOf(machineDocs));
@@ -199,7 +199,7 @@ function resourceNames(docs) {
   const names = new Set();
   for (const doc of docs) {
     if (doc.type !== 'openapi') continue;
-    for (const top of doc.model?.()?.resources ?? []) {
+    for (const top of doc.model?.resources ?? []) {
       for (const resource of [top, ...top.singletons]) if (resource.name) names.add(`${doc.domain}/${resource.name}`);
     }
   }

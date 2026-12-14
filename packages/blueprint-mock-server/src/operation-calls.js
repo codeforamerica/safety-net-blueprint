@@ -75,7 +75,13 @@ export function operationsOf(apiSpecs) {
     const details = index.get(`${operation.file}#${operation.id}`);
     if (details) details.api = operation.api;
   }
-  const lookup = (ref) => found?.find(ref) ?? { candidates: [] };
+  // As core's findOperation: every operation with the id, the Arazzo prefix
+  // `$sourceDescriptions.NAME.` taken off first; one when it's found.
+  const lookup = (ref) => {
+    const id = /^\$sourceDescriptions\.[^.]+\.(.+)$/.exec(ref ?? '')?.[1] ?? ref;
+    const candidates = found?.byId[id] ?? [];
+    return { operation: candidates.length === 1 ? candidates[0] : undefined, candidates };
+  };
   return {
     get(ref) {
       const { operation } = lookup(ref);

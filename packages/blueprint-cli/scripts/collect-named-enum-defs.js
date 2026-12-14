@@ -10,7 +10,7 @@
  * pattern is handled correctly, regardless of directory depth.
  */
 
-import { load } from '@codeforamerica/blueprint-core';
+import { load, extract } from '@codeforamerica/blueprint-core';
 import { resolve as resolvePath } from 'path';
 
 /**
@@ -29,12 +29,20 @@ export function collectNamedEnumDefs(specPath, docs) {
     return [];
   }
 
-  const externalRefs = doc.externalRefs(docs);
+  // The documents its refs by relative path reach in the set, read from this
+  // document as loaded here, on its own, with no place in the set. Canonical
+  // https refs are left out: they name packages' files, not this spec's
+  // siblings.
+  const set = [...docs.filter((d) => d.path !== doc.path), doc];
+  const byPath = new Map(set.map((d) => [d.path, d]));
+  const reached = new Map(extract(set, 'references')
+    .filter((r) => r.from === doc.path && r.document && !/^https?:\/\//.test(r.ref))
+    .map((r) => [r.ref.split('#')[0], byPath.get(r.document).content]));
 
   const seen = new Set();
   const namedEnums = [];
 
-  for (const content of externalRefs.values()) {
+  for (const content of reached.values()) {
     const defs = content?.$defs ?? content?.definitions ?? {};
     for (const [defName, def] of Object.entries(defs)) {
       if (def.type === 'string' && Array.isArray(def.enum)) {

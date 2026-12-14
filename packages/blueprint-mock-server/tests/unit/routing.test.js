@@ -23,14 +23,13 @@ const OPERATIONS = [
   { domain: 'workflow', file: 'workflow-openapi.yaml', id: 'workflowReceivesIntakeApplicationSubmitted', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' },
 ];
 
-/** As extract(docs, 'operations') answers: the operation an id names, unique in the set. */
-const operations = {
-  all: OPERATIONS,
-  find(id) {
-    const candidates = OPERATIONS.filter((o) => o.id === id);
-    return { operation: candidates.length === 1 ? candidates[0] : undefined, candidates };
-  },
-};
+/** As extract(docs, 'operations') answers: every operation, and the operations each id names. */
+const operationsOf = (all) => ({
+  all,
+  repeated: [],
+  byId: all.reduce((byId, operation) => ({ ...byId, [operation.id]: [...(byId[operation.id] ?? []), operation] }), {}),
+});
+const operations = operationsOf(OPERATIONS);
 // What routing reads from the mock it routes: its stubs and its validator.
 const instance = { stubs: createStubs(), schemas: createSchemaRegistry() };
 const context = { operations, responseSchema: () => null, instance };
@@ -312,7 +311,7 @@ test('planRouting — needs exactly one of domain and operation, and an API its 
 test('planRouting — an API declared within a domain is routed apart from the domain\'s own', () => {
   // The rules operation's document declares an API of its own in intake.
   const declared = OPERATIONS.map((o) => (o.id === 'evaluateFlags' ? { ...o, api: 'rules' } : o));
-  const ops = { all: declared, find: (id) => ({ operation: declared.find((o) => o.id === id), candidates: declared.filter((o) => o.id === id) }) };
+  const ops = operationsOf(declared);
   const routes = new Map([...table()].map(([key, route]) => [key, { ...route, api: route.operationId === 'evaluateFlags' ? 'rules' : null }]));
   const { byRoute } = planRouting([{ domain: 'intake', api: 'rules', to: 'https://rules.test' }], { routes, operations: ops });
   assert.deepEqual([...byRoute.keys()], ['POST /intake/rules/flags']);
@@ -354,7 +353,7 @@ test('planRouting — refuses an id two documents declare, naming both', () => {
     { domain: 'intake', id: 'search', kind: 'openapi', method: 'GET', path: '/intake/search', file: 'domains/intake/intake-openapi.yaml' },
     { domain: 'workflow', id: 'search', kind: 'openapi', method: 'GET', path: '/workflow/search', file: 'domains/workflow/workflow-openapi.yaml' },
   ];
-  const shared = { all: [...OPERATIONS, ...twice], find: (id) => ({ candidates: twice.filter((o) => o.id === id) }) };
+  const shared = operationsOf([...OPERATIONS, ...twice]);
   assert.throws(() => planRouting([{ operation: 'search', to: 'https://x.test' }], { routes: table(), operations: shared }),
     /"search" names more than one operation \(domains\/intake\/intake-openapi\.yaml, domains\/workflow\/workflow-openapi\.yaml\)/);
 });

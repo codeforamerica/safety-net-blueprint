@@ -23,7 +23,7 @@ beforeEach(() => { instance = createInstance({ store }); });
 const APPLICATION = {
   name: 'Application',
   eventName: 'application',
-  path: (part) => (part === 'collection' ? '/applications' : '/applications/{applicationId}'),
+  paths: { collection: '/applications', item: '/applications/{applicationId}' },
 };
 
 function makeEvent(type, subject, data = null) {

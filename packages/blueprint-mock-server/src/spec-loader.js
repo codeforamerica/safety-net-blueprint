@@ -57,7 +57,7 @@ export function specNameOf(path) {
  * @param {{ adapter?: boolean, serverBasePath?: string }} [about] - What core
  *   knows of the document: whether it's an adapter's (doc.adapter), so every
  *   operation is external, and the path it's served under, its server's
- *   (doc.model().servers[0].base)
+ *   (doc.model.servers[0].base)
  * @returns {Object} Metadata about the API
  */
 export function extractMetadata(spec, resourceName, resolve = null, { adapter = false, serverBasePath = '' } = {}) {
@@ -228,15 +228,15 @@ export function extractMetadata(spec, resourceName, resolve = null, { adapter = 
  * @param {string} domain - The API's (eventDomainOf)
  */
 function markResources(metadata, doc, domain) {
-  const resources = doc.model?.()?.resources ?? [];
+  const resources = doc.model?.resources ?? [];
   const singletons = resources.flatMap((r) => r.singletons);
   const base = metadata.serverBasePath ?? '';
   for (const endpoint of metadata.endpoints) {
     const path = endpoint.path.slice(base.length);
-    const singleton = singletons.find((r) => r.path('collection') === path);
-    const collection = resources.find((r) => r.path('collection') === path);
-    const item = resources.find((r) => r.path('item') === path);
-    const me = path.endsWith('/me') ? resources.find((r) => r.path('collection') === path.slice(0, -'/me'.length)) : null;
+    const singleton = singletons.find((r) => r.paths.collection === path);
+    const collection = resources.find((r) => r.paths.collection === path);
+    const item = resources.find((r) => r.paths.item === path);
+    const me = path.endsWith('/me') ? resources.find((r) => r.paths.collection === path.slice(0, -'/me'.length)) : null;
     const [kind, resource] = singleton ? ['singleton', singleton]
       : collection ? ['collection', collection]
       : item ? ['item', item]
@@ -244,7 +244,7 @@ function markResources(metadata, doc, domain) {
       : [null, null];
     endpoint.kind = kind;
     endpoint.modelResource = resource;
-    endpoint.collectionName = storageName(domain, resource ? resource.path('collection') : path);
+    endpoint.collectionName = storageName(domain, resource ? resource.paths.collection : path);
     if (endpoint.method === 'POST' && kind !== 'collection') { endpoint.isCall = true; continue; }
     if (kind !== 'me' && resource?.name) endpoint.resource = { name: resource.name, eventName: resource.eventName };
   }
@@ -261,7 +261,7 @@ export function apiSpecsFromDocs(docs) {
       // it by; the spec's own name comes from its file and can differ.
       // `doc` is the document itself, so core's answer to what something
       // attaches to (`extract`'s `api`) finds the API loaded from it.
-      const metadata = extractMetadata(doc.content, name, resolve, { adapter: doc.adapter, serverBasePath: doc.model().servers[0]?.base ?? '' });
+      const metadata = extractMetadata(doc.content, name, resolve, { adapter: doc.adapter, serverBasePath: doc.model.servers[0]?.base ?? '' });
       const domain = doc.domain ?? null;
       markResources(metadata, doc, eventDomainOf({ ...metadata, domain }));
       loaded.push({ ...metadata, resolve, relativePath: doc.relativePath, domain, doc });
@@ -302,9 +302,9 @@ export function resourceIndex(apiSpecs) {
     const base = (api.serverBasePath ?? '').replace(/^\//, '');
     if (!collections.has(domain)) collections.set(domain, new Map());
     if (!itemPaths.has(domain)) itemPaths.set(domain, new Map());
-    for (const top of api.doc?.model?.()?.resources ?? []) {
+    for (const top of api.doc?.model?.resources ?? []) {
       for (const resource of [top, ...top.singletons]) {
-        const path = resource.path('collection');
+        const path = resource.paths.collection;
         const collection = storageName(domain, path);
         const segments = path.split('/').filter((s) => s && !s.startsWith('{'));
         const shorthand = segments.length >= 2
@@ -318,7 +318,7 @@ export function resourceIndex(apiSpecs) {
         }
         if (resource.name && !collections.get(domain).has(resource.name)) {
           collections.get(domain).set(resource.name, collection);
-          const item = resource.path('item');
+          const item = resource.paths.item;
           if (item) itemPaths.get(domain).set(resource.name, { path: `${api.serverBasePath ?? ''}${item}`, parameter: resource.item.parameter });
         }
       }
@@ -339,10 +339,12 @@ export function eventOwnersOf(apiSpecs) {
   const owners = new Map();
   for (const api of apiSpecs) {
     const domain = eventDomainOf(api);
-    for (const resource of api.doc?.model?.()?.resources ?? []) {
-      const collection = resource.path('collection');
+    const resources = api.doc?.model?.resources ?? [];
+    const byCollection = new Map(resources.map((r) => [r.paths.collection, r]));
+    for (const resource of resources) {
+      const collection = resource.paths.collection;
       if (!resource.eventName || !collection) continue;
-      const parent = resource.parent;
+      const parent = resource.parent ? byCollection.get(resource.parent) : null;
       owners.set(`${domain}.${resource.eventName}`, {
         collection: storageName(domain, collection),
         parent: parent?.eventName ? `${domain}.${parent.eventName}` : null,

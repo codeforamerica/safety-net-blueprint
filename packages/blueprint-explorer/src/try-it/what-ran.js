@@ -70,24 +70,24 @@ export function whatRanFor(docs, { routes, scope }) {
   // Each state machine, as authored and as normalized, with where it's documented.
   const machines = [];
   for (const doc of docs.filter((d) => d.type === 'state-machine')) {
-    const normalized = doc.model?.()?.machines ?? [];
+    const normalized = doc.model?.machines ?? [];
     (doc.content?.machines ?? []).forEach((raw, index) => machines.push({
       doc, raw, model: normalized[index] ?? {},
       domain: doc.content?.domain,
       guards: [...(raw.guards ?? []), ...(doc.content?.guards ?? [])],
-      procedures: [...(normalized[index]?.procedures ?? []), ...(doc.model?.()?.procedures ?? [])],
+      procedures: [...(normalized[index]?.procedures ?? []), ...(doc.model?.procedures ?? [])],
       rawProcedures: [...(raw.procedures ?? []), ...(doc.content?.procedures ?? [])],
     }));
   }
   // Each governed resource's paths, by the schema it's named for.
   const resources = [];
   for (const doc of docs.filter((d) => d.type === 'openapi')) {
-    const model = doc.model?.();
+    const model = doc.model;
     const bases = (model?.servers ?? []).map((server) => server.base ?? '');
     for (const resource of model?.resources ?? []) {
       if (!resource.name) continue;
       for (const base of bases.length ? bases : ['']) {
-        resources.push({ name: resource.name, collection: `${base}${resource.path('collection')}`, item: resource.path('item') && `${base}${resource.path('item')}` });
+        resources.push({ name: resource.name, collection: `${base}${resource.paths.collection}`, item: resource.paths.item && `${base}${resource.paths.item}` });
       }
     }
   }

@@ -103,21 +103,19 @@ describe('generate(docs, \'artifact\') and extract(artifact, \'docs\')', () => {
     }
   });
 
-  test('rebuilt documents carry the methods JSON dropped', () => {
-    const { fromArtifact } = bothWays(TREE);
+  test('rebuilt documents have the refs and model the artifact left out', () => {
+    const { fromDisk, fromArtifact } = bothWays(TREE);
     for (const doc of fromArtifact) {
-      for (const method of ['refs', 'externalRefs', 'resolveRef', 'model']) {
-        assert.equal(typeof doc[method], 'function', `${doc.relativePath} should have ${method}()`);
-      }
+      const same = fromDisk.find((d) => d.relativePath === doc.relativePath);
+      assert.deepEqual(doc.refs, same.refs, `${doc.relativePath}'s refs`);
     }
   });
 
-  test('model() gives the same normalized machine either way', () => {
-    // The specific landmine: extract(docs, 'relationships') calls model(), and
-    // a plain JSON document would throw rather than return null.
+  test('model gives the same normalized machine either way', () => {
+    // The artifact holds content only; the model is worked out again from it.
     const { fromDisk, fromArtifact } = bothWays(TREE);
     const machineOf = (docs) =>
-      docs.find((d) => d.type === 'state-machine').model();
+      docs.find((d) => d.type === 'state-machine').model;
 
     assert.deepEqual(machineOf(fromArtifact), machineOf(fromDisk));
     // Non-null, so the comparison above is not two nulls agreeing.
@@ -337,16 +335,10 @@ describe('generate(docs, \'artifact\', { domains })', () => {
       const docs = ownFiles(dir).map(load);
       const kept = extract(generate(docs, 'artifact', { domains: ['intake'] }), 'docs');
 
-      const dangling = [];
-      for (const doc of kept) {
-        for (const ref of doc.refs().values()) {
-          if (!ref.external || !ref.file) continue;
-          if (ref.file.startsWith('http://') || ref.file.startsWith('https://')) continue;
-          if (Object.keys(doc.resolveRef(ref.file + '#', kept) ?? {}).length === 0) {
-            dangling.push(`${doc.relativePath} → ${ref.file}`);
-          }
-        }
-      }
+      const byPath = new Map(kept.map((doc) => [doc.path, doc]));
+      const dangling = extract(kept, 'references')
+        .filter((r) => !/^https?:\/\//.test(r.ref) && r.document === null)
+        .map((r) => `${byPath.get(r.from).relativePath} → ${r.ref.split('#')[0]}`);
       assert.deepEqual(dangling, []);
     } finally {
       rmSync(dir, { recursive: true, force: true });

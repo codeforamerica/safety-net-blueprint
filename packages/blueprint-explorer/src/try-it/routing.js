@@ -112,7 +112,7 @@ const toAddress = ({ url, base, headers: declared }) => async (request) => {
  */
 function toAddresses(docs) {
   return docs.filter((doc) => doc.type === 'openapi').flatMap((doc) => {
-    const server = doc.model().servers[0];
+    const server = doc.model.servers[0];
     if (!server?.url) return [];
     // By the document's operations: a domain's APIs share an address, but an
     // adapter's are at an address of their own.

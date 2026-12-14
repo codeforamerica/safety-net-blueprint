@@ -15,6 +15,7 @@
 import { extractDomain, fileNameOf } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
 import { readConfigs } from '../contract-readers.js';
+import { resolveRef } from '../ref-lookup.js';
 
 /**
  * The set's state machine documents, for the duration of one build.
@@ -161,18 +162,18 @@ function listItemsOf(spec, name) {
 function apiMetadataOf(doc, docs) {
   const spec = doc.content ?? {};
   const name = fileNameOf(doc.path, '-openapi.yaml');
-  const refs = doc.refs();
+  const refs = new Map(doc.refs.map((entry) => [entry.ref, entry]));
 
   const deref = (param) => {
     if (!param?.$ref) return param;
     const entry = refs.get(param.$ref);
     if (entry && !entry.external && entry.target) return entry.target;
-    const external = doc.resolveRef(param.$ref, docs);
+    const external = resolveRef(param.$ref, docs, doc.relativePath);
     return external && Object.keys(external).length ? external : param;
   };
 
   // The path the API is under, from the address the build gave it.
-  const base = doc.model().servers[0]?.base ?? '';
+  const base = doc.model.servers[0]?.base ?? '';
 
   const responseOf = (operation, method) =>
     operation?.responses?.[method === 'post' ? '201' : '200']?.content?.['application/json']?.schema ?? null;

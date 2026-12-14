@@ -14,7 +14,7 @@ $defs:
   Input:
     description: What a validator is given.
     type: object
-    required: [docs]
+    required: [docs, facts]
     additionalProperties: false
     properties:
       docs:
@@ -22,14 +22,14 @@ $defs:
         description: Every document in the contract set, the packages' included.
         items:
           $ref: "#/$defs/Document"
+      facts:
+        $ref: "#/$defs/Facts"
 
   Document:
     description: >
-      One document of the contract set: a Doc's fields, as core's own code has
-      them (types.d.ts), with what its helpers refs() and model() return, as
-      data, so a validator in any language has them. A validator written in
-      JavaScript can read the Input back into Docs, helpers included, with
-      core's extract(input, 'docs').
+      One document of the contract set: a Doc exactly as core's own code has it
+      (types.d.ts), which is plain data, so a validator in any language reads
+      what core does.
     type: object
     required: [path, relativePath, url, package, type, domain, capability, api, protocols, adapter, content, refs, model]
     properties:
@@ -70,21 +70,23 @@ $defs:
         description: The parsed file.
       refs:
         type: array
-        description: Every $ref in the document, as refs() finds them.
+        description: >
+          Every $ref in the document, each once, in the order written. One
+          into another document is resolved in `facts.references`.
         items:
           $ref: "#/$defs/Ref"
       model:
         description: >
-          What model() returns: for a state machine, its machines with every
+          Its normalized view: for a state machine, its machines with every
           step's body under `children`; for an OpenAPI document, its servers
-          and resources (ApiModel); null for anything else. An OpenAPI
-          resource names its parent by the parent's item path, and gives its
-          paths under `paths`, since JSON can't hold the link or the function.
+          and resources, each resource naming its parent and children by
+          their collection path and giving its two paths under `paths`; null
+          for anything else, or for content too malformed to read.
 
   Ref:
-    description: One $ref in a document, and what it points at.
+    description: One $ref in a document, and what it points at within it.
     type: object
-    required: [ref, pointer, external, file, name, resolved, target, document]
+    required: [ref, pointer, external, file, name, resolved, target]
     properties:
       ref:
         type: string
@@ -102,13 +104,48 @@ $defs:
         type: [string, "null"]
         description: The last segment of its fragment.
       resolved:
-        type: boolean
-        description: Whether what it points at was found.
+        type: [boolean, "null"]
+        description: >
+          Whether it resolves within the document; null for one into another
+          document, which `facts.references` resolves.
       target:
-        description: What it points at, or null when not found.
-      document:
-        type: [string, "null"]
-        description: The `path` of the document it points into, or null when that isn't in the set.
+        description: What it points at within the document, or null.
+
+  Facts:
+    description: >
+      What core's extract() reads out of the whole set, one entry for each of
+      its types but `docs`, as types.d.ts describes them; each is null when
+      the set can't produce it, which validation reports where it fails.
+      `operations.byId` gives every operation each id names; an Arazzo step's
+      `$sourceDescriptions.NAME.ID` names ID, in the source's document or
+      another part of its domain's API. `references` resolves every $ref into
+      another document.
+    type: object
+    required: [relationships, stateMachines, compositions, rules, slaTypes, metrics, config, registries, examples, operations, references]
+    additionalProperties: false
+    properties:
+      relationships: { description: "extract(docs, 'relationships')" }
+      stateMachines: { description: "extract(docs, 'state-machines')" }
+      compositions: { description: "extract(docs, 'compositions')" }
+      rules: { description: "extract(docs, 'rules')" }
+      slaTypes: { description: "extract(docs, 'sla-types')" }
+      metrics: { description: "extract(docs, 'metrics')" }
+      config: { description: "extract(docs, 'config')" }
+      registries: { description: "extract(docs, 'registries')" }
+      examples: { description: "extract(docs, 'examples')" }
+      operations: { description: "extract(docs, 'operations'): all, repeated and byId" }
+      references:
+        type: [array, "null"]
+        description: "extract(docs, 'references')"
+        items:
+          type: object
+          required: [from, ref, document, resolved, target]
+          properties:
+            from: { type: string, description: The path of the document the ref is in. }
+            ref: { type: string, description: The ref, as written. }
+            document: { type: [string, "null"], description: The path of the document it points into, or null when that isn't in the set. }
+            resolved: { type: boolean }
+            target: { description: What it points at, or null. }
 
   Output:
     description: What a validator returns. Empty when it finds nothing.

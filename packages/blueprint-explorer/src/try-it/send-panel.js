@@ -29,6 +29,7 @@ import { routingInUse, entryFor, destinationOf } from './routing.js';
 import { inSandbox } from './environments.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
 import { signIn } from './sign-in.js';
+import { followedInto } from './references.js';
 
 const ORIGIN = 'http://mock.invalid';
 const MANAGED = new Set(['id', 'createdAt', 'updatedAt', 'status', '_links']);
@@ -41,10 +42,10 @@ const el = (tag, text = '', className = '') => {
 };
 
 /** The server prefix an OpenAPI document's paths hang off, as the mock serves them. */
-const basePathOf = (doc) => doc.model().servers[0]?.base ?? '';
+const basePathOf = (doc) => doc.model.servers[0]?.base ?? '';
 
 /** The server a snippet calls: the API's address in this environment. */
-const serverOf = (doc) => (doc.model().servers[0]?.url ?? '').replace(/\/$/, '');
+const serverOf = (doc) => (doc.model.servers[0]?.url ?? '').replace(/\/$/, '');
 
 /** The namespace the generated client exports a document's operations under: its domain's, camelCased, since a domain has one client with all of its APIs. */
 const namespaceOf = (doc) => (doc.domain ?? '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
@@ -211,7 +212,7 @@ const propertiesOf = (doc, schema, seen = new Set()) => {
 /** A `$ref`, followed into another document of the set when it points there. */
 const followed = (doc, node, docs) => {
   const at = local(doc, node);
-  return typeof at?.$ref === 'string' ? doc.resolveRef(at.$ref, docs) : at;
+  return typeof at?.$ref === 'string' ? followedInto(doc, at.$ref, docs) : at;
 };
 
 /** A same-document `$ref`, followed; anything else as it is. */

@@ -8,7 +8,6 @@
  * package's package.json.
  */
 
-import { extract } from '../extract.js';
 import { duplicateRoutes } from './route-validator.js';
 import { duplicateResources } from './resource-validator.js';
 import { duplicateChannels } from './channel-validator.js';
@@ -33,5 +32,7 @@ const CHECKS = [
 // its end under load, which Node's documentation warns of.
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
-const docs = extract(JSON.parse(input), 'docs');
-process.stdout.write(JSON.stringify(CHECKS.flatMap((check) => check({ docs }))));
+// The Docs exactly as every validator reads them: plain data, nothing rebuilt.
+// And the facts about the whole set, as every validator reads them.
+const { docs, facts } = JSON.parse(input);
+process.stdout.write(JSON.stringify(CHECKS.flatMap((check) => check({ docs, facts }))));
