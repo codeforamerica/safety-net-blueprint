@@ -29,6 +29,10 @@
           "format": "date-time",
           "description": "When the conversation began, by the client's clock, for a new transcript."
         },
+        "consentGiven": {
+          "const": true,
+          "description": "Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript."
+        },
         "subjectType": {
           "type": "string",
           "description": "What kind of thing the transcript records, e.g. `interview` or `call`.",
@@ -74,7 +78,7 @@
     },
     {
       "type": "object",
-      "description": "Payload to start a session: `transcriptId`, or `profileId`,\n`client` and `startedAt` for a new transcript. id, status,\ncreatedAt and updatedAt are set by the server.\n"
+      "description": "Payload to start a session: `transcriptId`, or `profileId`,\n`client`, `startedAt` and `consentGiven` for a new transcript. id, status,\ncreatedAt and updatedAt are set by the server.\n"
     }
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",

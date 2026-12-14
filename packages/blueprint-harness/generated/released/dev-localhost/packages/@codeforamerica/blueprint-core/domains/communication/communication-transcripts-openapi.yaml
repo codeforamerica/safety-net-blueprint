@@ -51,9 +51,11 @@ paths:
     post:
       summary: Start a transcript
       description: |
-        Start recording a conversation, under a profile. The transcript begins
-        in `recording`. It is refused when the profile does not exist, or when
-        the profile names a transcription service and no `model` is given.
+        Start recording a conversation, under a profile, once everyone the
+        state requires has consented: `consentGiven: true`, or it is refused
+        with `422`. The transcript begins in `recording`. It is refused when
+        the profile does not exist, or when the profile names a transcription
+        service and no `model` is given.
       operationId: createTranscript
       tags:
         - Transcripts
@@ -67,6 +69,7 @@ paths:
               profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
               client: webchat/2.1.0
               startedAt: "2026-01-15T14:00:00Z"
+              consentGiven: true
       responses:
         "201":
           description: Transcript started.
@@ -488,7 +491,7 @@ paths:
     post:
       summary: Resume
       description: |-
-        Put the conversation back on the record, at the time the client says. Already recording, nothing changes.
+        Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
       operationId: resumeTranscript
@@ -499,7 +502,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/AtRequest"
+              $ref: "#/components/schemas/ResumeRequest"
       responses:
         "200":
           description: Transition applied successfully.
@@ -728,7 +731,13 @@ components:
             - profileId
             - client
             - startedAt
+            - consentGiven
           properties:
+            consentGiven:
+              const: true
+              writeOnly: true
+              description: |
+                Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
             profileId:
               type: string
               format: uuid
@@ -1138,6 +1147,23 @@ components:
           type: string
           format: date-time
           description: When it happened, by the client's clock.
+    ResumeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+        - consentGiven
+      example:
+        at: "2026-01-15T14:30:00Z"
+        consentGiven: true
+      properties:
+        at:
+          type: string
+          format: date-time
+          description: When it happened, by the client's clock.
+        consentGiven:
+          const: true
+          description: Everyone the state requires has consented to recording again.
   examples:
     TranscriptExample1:
       summary: A transcript of an interview, recording

@@ -55,7 +55,7 @@ const at = '2026-10-12T10:00:00Z';
 
 test('a reaction arriving during an action on its record waits for it, and finds the record as the action left it', async () => {
   const profile = (await send(server, 'POST', '/communication/profiles', { name: 'english', provider: 'aws-transcribe', languages: ['en-US'] })).body;
-  const session = (await send(client, 'POST', '/communication/transcription-sessions', { profileId: profile.id, model: 'standard', client: 'test/1', startedAt: at })).body;
+  const session = (await send(client, 'POST', '/communication/transcription-sessions', { profileId: profile.id, model: 'standard', client: 'test/1', startedAt: at, consentGiven: true })).body;
   const path = `/communication/transcription-sessions/${session.id}`;
   assert.strictEqual((await send(client, 'POST', `${path}/start`, {})).status, 200);
   const { transcriptId } = (await send(client, 'GET', path)).body;

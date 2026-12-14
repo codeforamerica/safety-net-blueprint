@@ -67,6 +67,7 @@ workflows:
             profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
             client: chat-app/0.1.0
             startedAt: '2026-10-12T16:00:00Z'
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 201
           - condition: $response.body#/status == 'recording'
@@ -274,7 +275,7 @@ workflows:
             in: path
             value: $steps.started.outputs.transcriptId
         requestBody:
-          payload: {at: '2026-10-12T16:00:20Z'}
+          payload: {at: '2026-10-12T16:00:20Z', consentGiven: true}
         successCriteria:
           - condition: $statusCode == 200
           - condition: $response.body#/status == 'recording'
@@ -334,6 +335,7 @@ workflows:
             profileId: 00000000-0000-4000-8000-000000000000
             client: chat-app/0.1.0
             startedAt: '2026-10-12T17:00:00Z'
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 409
 
@@ -440,6 +442,7 @@ workflows:
             profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
             client: chat-app/0.1.0
             startedAt: '2026-10-12T18:00:00Z'
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 201
         outputs:

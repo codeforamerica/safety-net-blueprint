@@ -44,7 +44,7 @@ test('what the client keeps is answered in the client, and is only there', async
   const created = await client.fetch(new Request('http://localhost/communication/transcription-sessions', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-caller-id': 'worker-1' },
-    body: JSON.stringify({ profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1', startedAt: '2026-10-12T10:00:00Z' }),
+    body: JSON.stringify({ profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1', startedAt: '2026-10-12T10:00:00Z', consentGiven: true }),
   }));
   assert.strictEqual(created.status, 201);
   const { id } = await created.json();
@@ -66,7 +66,7 @@ test('an action\'s call made as the caller carries the caller\'s Authorization t
   const caller = { 'content-type': 'application/json', 'x-caller-id': 'worker-1', authorization: 'Bearer worker-token' };
   const created = await client.fetch(new Request('http://localhost/communication/transcription-sessions', {
     method: 'POST', headers: caller,
-    body: JSON.stringify({ profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1', startedAt: '2026-10-12T10:00:00Z' }),
+    body: JSON.stringify({ profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1', startedAt: '2026-10-12T10:00:00Z', consentGiven: true }),
   }));
   const { id } = await created.json();
   reached.length = 0;

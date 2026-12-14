@@ -69,7 +69,7 @@ const eventually = async (check, message) => {
 test('the profile\'s provider chooses the implementation, and stopping goes to the same one', async () => {
   const { body: profile } = await send('POST', '/communication/profiles', { name: 'english-transcribe', provider: 'aws-transcribe', languages: ['en-US'] });
   const { body: session } = await send('POST', '/communication/transcription-sessions', {
-    profileId: profile.id, model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
+    profileId: profile.id, model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
   const path = `/communication/transcription-sessions/${session.id}`;
   const started = await send('POST', `${path}/start`, {});
@@ -102,7 +102,7 @@ test('the session records who started it, and follows only the events that calle
   };
   const { body: profile } = await as('worker-1', 'POST', '/communication/profiles', { name: 'english-quiet', provider: 'whisper', languages: ['en-US'] });
   const { body: session } = await as('worker-1', 'POST', '/communication/transcription-sessions', {
-    profileId: profile.id, model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z',
+    profileId: profile.id, model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
   const path = `/communication/transcription-sessions/${session.id}`;
   assert.equal((await as('worker-1', 'POST', `${path}/start`, {})).status, 200);

@@ -46,9 +46,15 @@
       "required": [
         "profileId",
         "client",
-        "startedAt"
+        "startedAt",
+        "consentGiven"
       ],
       "properties": {
+        "consentGiven": {
+          "const": true,
+          "writeOnly": true,
+          "description": "Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.\n"
+        },
         "profileId": {
           "type": "string",
           "format": "uuid",

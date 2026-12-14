@@ -26,7 +26,7 @@ Domain: `communication` | API: [communication-transcription-sessions-openapi.yam
   - `pauseStream`
   - `pauseTranscript`
   - Emit: `communication.transcription_session.paused`
-- **resume** — Put the conversation back on the record, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+- **resume** — Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
   - Transition: `created`/`paused` → `connecting`
   - sets `startedById`
   - `resumeTranscript`
@@ -65,7 +65,7 @@ Domain: `communication` | API: [communication-transcription-sessions-openapi.yam
   - `POST communication/transcripts/$object.id/entries`
   - Emit: `communication.transcript.paused`
     - Subscribed by: [Communication/TranscriptionSession](communication.md#transcriptionsession)
-- **resume** — Put the conversation back on the record, at the time the client says. Already recording, nothing changes.
+- **resume** — Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
   - Transition: `paused`/`recording` → `recording`
   - If `openPause is not null`:
     - `PATCH communication/transcripts/$object.id/entries/$openPause.id`

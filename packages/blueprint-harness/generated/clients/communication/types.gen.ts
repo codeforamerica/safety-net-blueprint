@@ -315,6 +315,10 @@ export type TranscriptionSessionWritable = {
      */
     startedAt?: string;
     /**
+     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     */
+    consentGiven?: true;
+    /**
      * What kind of thing the transcript records, e.g. `interview` or `call`.
      */
     subjectType?: 'interview' | 'chat';
@@ -371,6 +375,10 @@ export type TranscriptionSessionList = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
@@ -471,6 +479,10 @@ export type TranscriptionSession = {
      */
     startedAt?: string;
     /**
+     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     */
+    consentGiven?: true;
+    /**
      * What kind of thing the transcript records, e.g. `interview` or `call`.
      */
     subjectType?: 'interview' | 'chat';
@@ -550,6 +562,10 @@ export type TranscriptionSessionCreate = {
      */
     startedAt?: string;
     /**
+     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     */
+    consentGiven?: true;
+    /**
      * What kind of thing the transcript records, e.g. `interview` or `call`.
      */
     subjectType?: 'interview' | 'chat';
@@ -582,6 +598,17 @@ export type AtRequest = {
      * When it happened, by the client's clock.
      */
     at: string;
+};
+
+export type ResumeRequest = {
+    /**
+     * When it happened, by the client's clock.
+     */
+    at: string;
+    /**
+     * Everyone the state requires has consented to recording again.
+     */
+    consentGiven: true;
 };
 
 /**
@@ -1581,6 +1608,10 @@ export type TranscriptionSessionWritableWritable = {
      */
     startedAt?: string;
     /**
+     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     */
+    consentGiven?: true;
+    /**
      * What kind of thing the transcript records, e.g. `interview` or `call`.
      */
     subjectType?: 'interview' | 'chat';
@@ -1621,6 +1652,10 @@ export type TranscriptionSessionListWritable = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
@@ -1685,6 +1720,10 @@ export type TranscriptionSessionWritable2 = {
      */
     startedAt?: string;
     /**
+     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     */
+    consentGiven?: true;
+    /**
      * What kind of thing the transcript records, e.g. `interview` or `call`.
      */
     subjectType?: 'interview' | 'chat';
@@ -1724,6 +1763,10 @@ export type TranscriptionSessionCreateWritable = {
      * When the conversation began, by the client's clock, for a new transcript.
      */
     startedAt?: string;
+    /**
+     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     */
+    consentGiven?: true;
     /**
      * What kind of thing the transcript records, e.g. `interview` or `call`.
      */
@@ -1809,6 +1852,50 @@ export type TranscriptWritable2 = {
          */
         idleTimeout?: string;
     };
+};
+
+export type TranscriptCreateWritable = {
+    /**
+     * What kind of thing the transcript records, e.g. `interview` or `call`.
+     */
+    subjectType?: 'interview' | 'chat';
+    /**
+     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     */
+    subjectId?: string;
+    /**
+     * The transcription service's identifier for the model that produced
+     * its lines — e.g. `scribe_v2`. Services change the model behind the
+     * same name, so this is what tells two transcripts made a month apart
+     * apart. Where a service does not report a version, the model the
+     * client requested — e.g. `standard`. Required unless the profile's
+     * service is `none`.
+     *
+     */
+    model?: string;
+    /**
+     * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+     */
+    client?: string;
+} & {
+    /**
+     * The new record's id, a UUID (RFC 9562).
+     */
+    id?: string;
+} & {
+    /**
+     * Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+     *
+     */
+    consentGiven: true;
+    /**
+     * The profile to start it under.
+     */
+    profileId: string;
+    /**
+     * When the conversation began, by the client's clock.
+     */
+    startedAt: string;
 };
 
 export type TranscriptListWritable = {
@@ -2846,6 +2933,10 @@ export type ListTranscriptionSessionsResponses = {
              */
             startedAt?: string;
             /**
+             * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+             */
+            consentGiven?: true;
+            /**
              * What kind of thing the transcript records, e.g. `interview` or `call`.
              */
             subjectType?: 'interview' | 'chat';
@@ -2945,6 +3036,10 @@ export type CreateTranscriptionSessionData = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
@@ -3097,6 +3192,10 @@ export type CreateTranscriptionSessionResponses = {
          */
         startedAt?: string;
         /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
+        /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
         subjectType?: 'interview' | 'chat';
@@ -3237,6 +3336,10 @@ export type GetTranscriptionSessionResponses = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
@@ -3454,6 +3557,10 @@ export type StartTranscriptionSessionResponses = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
@@ -3677,6 +3784,10 @@ export type PauseTranscriptionSessionResponses = {
          */
         startedAt?: string;
         /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
+        /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
         subjectType?: 'interview' | 'chat';
@@ -3734,6 +3845,10 @@ export type ResumeTranscriptionSessionData = {
          * When it happened, by the client's clock.
          */
         at: string;
+        /**
+         * Everyone the state requires has consented to recording again.
+         */
+        consentGiven: true;
     };
     path: {
         /**
@@ -3898,6 +4013,10 @@ export type ResumeTranscriptionSessionResponses = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
@@ -4120,6 +4239,10 @@ export type StopTranscriptionSessionResponses = {
          * When the conversation began, by the client's clock, for a new transcript.
          */
         startedAt?: string;
+        /**
+         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         */
+        consentGiven?: true;
         /**
          * What kind of thing the transcript records, e.g. `interview` or `call`.
          */
@@ -4527,6 +4650,11 @@ export type CreateTranscriptData = {
          */
         id?: string;
     } & {
+        /**
+         * Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+         *
+         */
+        consentGiven: true;
         /**
          * The profile to start it under.
          */
@@ -7161,6 +7289,10 @@ export type ResumeTranscriptData = {
          * When it happened, by the client's clock.
          */
         at: string;
+        /**
+         * Everyone the state requires has consented to recording again.
+         */
+        consentGiven: true;
     };
     path: {
         /**

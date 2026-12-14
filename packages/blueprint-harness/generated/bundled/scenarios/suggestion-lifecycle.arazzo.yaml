@@ -178,6 +178,7 @@ workflows:
             model: standard
             client: interview-assistant/0.1.0
             startedAt: "2026-11-03T10:00:00Z"
+            consentGiven: true
         successCriteria:
           - condition: $statusCode == 201
           - condition: $response.body#/status == 'recording'

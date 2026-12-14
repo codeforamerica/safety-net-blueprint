@@ -181,6 +181,9 @@ channels:
                               type: string
                               format: date-time
                               description: When the conversation began, by the client's clock, for a new transcript.
+                            consentGiven:
+                              const: true
+                              description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
                             subjectType:
                               type: string
                               description: What kind of thing the transcript records, e.g. `interview` or `call`.
@@ -2219,6 +2222,9 @@ operations:
                                 type: string
                                 format: date-time
                                 description: When the conversation began, by the client's clock, for a new transcript.
+                              consentGiven:
+                                const: true
+                                description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
                               subjectType:
                                 type: string
                                 description: What kind of thing the transcript records, e.g. `interview` or `call`.
@@ -2478,6 +2484,9 @@ operations:
                               type: string
                               format: date-time
                               description: When the conversation began, by the client's clock, for a new transcript.
+                            consentGiven:
+                              const: true
+                              description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
                             subjectType:
                               type: string
                               description: What kind of thing the transcript records, e.g. `interview` or `call`.
@@ -7513,6 +7522,9 @@ components:
                             type: string
                             format: date-time
                             description: When the conversation began, by the client's clock, for a new transcript.
+                          consentGiven:
+                            const: true
+                            description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
                           subjectType:
                             type: string
                             description: What kind of thing the transcript records, e.g. `interview` or `call`.
@@ -9245,6 +9257,9 @@ components:
                         type: string
                         format: date-time
                         description: When the conversation began, by the client's clock, for a new transcript.
+                      consentGiven:
+                        const: true
+                        description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
                       subjectType:
                         type: string
                         description: What kind of thing the transcript records, e.g. `interview` or `call`.

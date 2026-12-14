@@ -218,7 +218,7 @@ export const pauseTranscriptionSession = <ThrowOnError extends boolean = false>(
 /**
  * Resume
  *
- * Put the conversation back on the record, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+ * Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
  *
  * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
  */
@@ -271,9 +271,11 @@ export const listTranscripts = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Start a transcript
  *
- * Start recording a conversation, under a profile. The transcript begins
- * in `recording`. It is refused when the profile does not exist, or when
- * the profile names a transcription service and no `model` is given.
+ * Start recording a conversation, under a profile, once everyone the
+ * state requires has consented: `consentGiven: true`, or it is refused
+ * with `422`. The transcript begins in `recording`. It is refused when
+ * the profile does not exist, or when the profile names a transcription
+ * service and no `model` is given.
  *
  */
 export const createTranscript = <ThrowOnError extends boolean = false>(options: Options<CreateTranscriptData, ThrowOnError>) => (options.client ?? client).post<CreateTranscriptResponses, CreateTranscriptErrors, ThrowOnError>({
@@ -501,7 +503,7 @@ export const pauseTranscript = <ThrowOnError extends boolean = false>(options: O
 /**
  * Resume
  *
- * Put the conversation back on the record, at the time the client says. Already recording, nothing changes.
+ * Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
  *
  * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
  */

@@ -7,6 +7,7 @@ transcriptionSession.id: { type: uuid }
 transcriptionSession.model: { type: string }
 transcriptionSession.client: { type: string }
 transcriptionSession.startedAt: { type: datetime }
+transcriptionSession.consentGiven: { type: string }
 transcriptionSession.subjectType: { type: enum, values: [interview, chat] }
 transcriptionSession.links: { type: object }
 transcriptionSession.links.transcript: { type: string }

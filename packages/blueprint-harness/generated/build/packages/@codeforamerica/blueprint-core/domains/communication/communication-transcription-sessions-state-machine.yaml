@@ -31,8 +31,8 @@ machines:
     initialState: created
     guards:
       - id: transcriptOrStart
-        description: it names a transcript, or gives what to start one with — a profile, the client and when it started
-        condition: has(request.transcriptId) || (has(request.profileId) && has(request.client) && has(request.startedAt))
+        description: it names a transcript, or gives what to start one with — a profile, the client, when it started, and that consent was given
+        condition: has(request.transcriptId) || (has(request.profileId) && has(request.client) && has(request.startedAt) && has(request.consentGiven))
       - id: transcriptExists
         description: the transcript it names exists
         condition: "!has(request.transcriptId) || transcript != null"
@@ -261,6 +261,7 @@ machines:
                       model: $object.model
                       client: $object.client
                       startedAt: $object.startedAt
+                      consentGiven: $object.consentGiven
                       subjectType: $object.subjectType
                       subjectId: $object.subjectId
                 runAs: caller
@@ -319,7 +320,7 @@ machines:
               event: paused
               type: communication.transcription_session.paused
       - id: resume
-        description: Put the conversation back on the record, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+        description: Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
         transition:
           from:
             - created
@@ -327,7 +328,7 @@ machines:
           to: connecting
         schema:
           request:
-            $ref: "#/$defs/AtRequest"
+            $ref: "#/$defs/ResumeRequest"
         guards:
           - conditions:
               - hasTranscript
@@ -344,6 +345,7 @@ machines:
               requestBody:
                 payload:
                   at: $request.at
+                  consentGiven: $request.consentGiven
             runAs: caller
           - call:
               operationId: getTranscript
@@ -519,3 +521,20 @@ $defs:
         type: string
         format: date-time
         description: When it happened, by the client's clock.
+  ResumeRequest:
+    type: object
+    additionalProperties: false
+    required:
+      - at
+      - consentGiven
+    example:
+      at: "2026-01-15T14:30:00Z"
+      consentGiven: true
+    properties:
+      at:
+        type: string
+        format: date-time
+        description: When it happened, by the client's clock.
+      consentGiven:
+        const: true
+        description: Everyone the state requires has consented to recording again.

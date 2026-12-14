@@ -711,7 +711,7 @@ heard from. Absent, a transcript never closes for being idle.
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Start recording a conversation, under a profile. The transcript begins in <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">recording</code>. It is refused when the profile does not exist, or when the profile names a transcription service and no <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">model</code> is given.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Start recording a conversation, under a profile, once everyone the state requires has consented: <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">consentGiven: true</code>, or it is refused with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">422</code>. The transcript begins in <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">recording</code>. It is refused when the profile does not exist, or when the profile names a transcription service and no <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">model</code> is given.</p></div></div>
         
         
         <div class="op-section request-body-section">
@@ -772,6 +772,16 @@ service is `none`.
       </div>
       <div class="fdesc">The new record's id, a UUID (RFC 9562).</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">consentGiven</span>
+        <span class="ftype">boolean</span>
+        <span class="freq">required</span>
+        <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">write-only</span>
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcript.profileId" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">profileId</a>
@@ -2583,7 +2593,7 @@ heard from. Absent, a transcript never closes for being idle.
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Put the conversation back on the record, at the time the client says. Already recording, nothing changes.</p><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details[0]</code> is this record as it now is.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.</p><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details[0]</code> is this record as it now is.</p></div></div>
         
         <div class="op-section params-section">
       <h4 class="op-h">Path parameters</h4>
@@ -2600,7 +2610,7 @@ heard from. Absent, a transcript never closes for being idle.
     </div>
         <div class="op-section request-body-section">
     <h4 class="op-h">Body
-      <span class="schema-name">AtRequest</span>
+      <span class="schema-name">ResumeRequest</span>
       <span class="returns">→</span> <span class="schema-name">Transcript</span>
       <span class="pill">application/json</span>
       <span class="pill pill-req">required</span>
@@ -2614,6 +2624,15 @@ heard from. Absent, a transcript never closes for being idle.
       </div>
       <div class="fdesc">When it happened, by the client's clock.</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">consentGiven</span>
+        <span class="ftype">boolean</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording again.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div></div>
   </div>
       </div>
@@ -6287,7 +6306,7 @@ heard from. Absent, a transcript never closes for being idle.
               <span class="chevron">&#x25B6;</span>
               <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">items</span>
               <span class="ftype">array[TranscriptionSession]</span>
-              <span class="fpreview">{ client, createdAt, id, +10 }</span>
+              <span class="fpreview">{ client, consentGiven, createdAt, +11 }</span>
               <span class="freq">required</span>
               
             </span>
@@ -6347,6 +6366,15 @@ subject can't be found that way.
       </div>
       <div class="fdesc">When the conversation began, by the client's clock, for a new transcript.</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
@@ -6638,6 +6666,15 @@ subject can't be found that way.
       
     </div><div class="field">
       <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
+    </div><div class="field">
+      <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
         <span class="ftype">enum</span>
         
@@ -6759,6 +6796,15 @@ subject can't be found that way.
       </div>
       <div class="fdesc">When the conversation began, by the client's clock, for a new transcript.</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
@@ -7086,6 +7132,15 @@ subject can't be found that way.
       
     </div><div class="field">
       <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
+    </div><div class="field">
+      <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
         <span class="ftype">enum</span>
         
@@ -7347,6 +7402,15 @@ subject can't be found that way.
       </div>
       <div class="fdesc">When the conversation began, by the client's clock, for a new transcript.</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
@@ -7749,6 +7813,15 @@ subject can't be found that way.
       
     </div><div class="field">
       <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
+    </div><div class="field">
+      <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
         <span class="ftype">enum</span>
         
@@ -8054,7 +8127,7 @@ Absent when the session was started with no caller identified.
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Put the conversation back on the record, and start the adapter streaming again. From created, a new session carries on a paused transcript.</p><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details[0]</code> is this record as it now is.</p></div></div>
+        <div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.</p><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">details[0]</code> is this record as it now is.</p></div></div>
         
         <div class="op-section params-section">
       <h4 class="op-h">Path parameters</h4>
@@ -8071,7 +8144,7 @@ Absent when the session was started with no caller identified.
     </div>
         <div class="op-section request-body-section">
     <h4 class="op-h">Body
-      <span class="schema-name">AtRequest</span>
+      <span class="schema-name">ResumeRequest</span>
       <span class="returns">→</span> <span class="schema-name">TranscriptionSession</span>
       <span class="pill">application/json</span>
       <span class="pill pill-req">required</span>
@@ -8085,6 +8158,15 @@ Absent when the session was started with no caller identified.
       </div>
       <div class="fdesc">When it happened, by the client's clock.</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">consentGiven</span>
+        <span class="ftype">boolean</span>
+        <span class="freq">required</span>
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording again.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div></div>
   </div>
       </div>
@@ -8147,6 +8229,15 @@ subject can't be found that way.
       </div>
       <div class="fdesc">When the conversation began, by the client's clock, for a new transcript.</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
@@ -8547,6 +8638,15 @@ subject can't be found that way.
       </div>
       <div class="fdesc">When the conversation began, by the client's clock, for a new transcript.</div>
       
+    </div><div class="field">
+      <div class="field-head">
+        <a href="../data-dictionaries/communication.html#field-transcriptionSession.consentGiven" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a>
+        <span class="ftype">boolean</span>
+        
+        
+      </div>
+      <div class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</div>
+      <div class="values"><span class="values-label">Values</span><code class="value-chip">true</code></div>
     </div><div class="field">
       <div class="field-head">
         <a href="../data-dictionaries/communication.html#field-transcriptionSession.subjectType" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a>
