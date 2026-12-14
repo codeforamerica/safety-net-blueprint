@@ -4,9 +4,9 @@ $schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # builds on others' published contracts, document management's and the shared
 # registries', which it lists in peerDependencies. Its files are known by this
 # URL prefix plus their path under contracts/. Its checklist type's checks
-# that the schema can't state are in validators/, written in Python, since a
-# validator is a command in any language.
+# that the schema can't state are in validators/: a command, which could be
+# in any language.
 sources: [contracts]
 url: https://blueprint.codeforamerica.org/harness/intake/
 validators:
-  - command: [python3, validators/checklists.py]
+  - command: [node, validators/checklists.js]

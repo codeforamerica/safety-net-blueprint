@@ -16,9 +16,9 @@ beforeEach(() => { root = realpathSync(mkdtempSync(join(tmpdir(), 'package-files
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 /** A package with this package.json `files` and blueprint.yaml content; returns its blueprint.yaml as a document. */
-function packageWith(files, content = { sources: ['contracts'], validators: [{ command: ['python3', 'validators/check.py'] }] }) {
+function packageWith(files, content = { sources: ['contracts'], validators: [{ command: ['node', 'validators/check.js'] }] }) {
   mkdirSync(join(root, 'validators'), { recursive: true });
-  writeFileSync(join(root, 'validators/check.py'), '');
+  writeFileSync(join(root, 'validators/check.js'), '');
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@x/permits', ...(files ? { files } : {}) }));
   return toDoc({ path: join(root, 'blueprint.yaml'), relativePath: 'blueprint.yaml', package: '@x/permits', type: 'package', content });
 }
@@ -39,11 +39,11 @@ test("its blueprint.yaml, a source and a validator's file left out are each repo
 });
 
 test('a file named directly in files counts', () => {
-  assert.deepEqual(found(packageWith(['blueprint.yaml', './contracts', 'validators/check.py'])), []);
+  assert.deepEqual(found(packageWith(['blueprint.yaml', './contracts', 'validators/check.js'])), []);
 });
 
 test("a command's program isn't a file of the package, so it isn't checked", () => {
-  assert.deepEqual(found(packageWith(['blueprint.yaml', 'contracts'], { sources: ['contracts'], validators: [{ command: ['python3', '-c', 'print([])'] }] })), []);
+  assert.deepEqual(found(packageWith(['blueprint.yaml', 'contracts'], { sources: ['contracts'], validators: [{ command: ['node', '-e', "process.stdout.write('[]')"] }] })), []);
 });
 
 test('a package.json without files publishes everything', () => {
