@@ -53,7 +53,9 @@ import { readOperations } from './operations.js';
 import { eventsAsyncapis } from './generate.js';
 import { unlistedCapabilityNames, withCapability } from './capabilities.js';
 import { readYaml } from './load.js';
-import { readdirSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
+import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
 import { join } from 'path';
 
 /**
@@ -138,7 +140,7 @@ export function validate(docs) {
     // Schema conformance is checked for the whole set at once, because AJV
     // needs every document registered before any can be validated against a
     // sibling's $id. Results are indexed so each document collects its own.
-    schemaConformance: schemaConformanceByPath(yamlFiles),
+    schemaConformance: new Map([...schemaConformanceByPath(yamlFiles), ...openApiConformance(docs)]),
     channels: events.channels,
     generatedEvents: events.generated,
     generatedDocs: events.generatedDocs,
@@ -231,6 +233,54 @@ let validators;
 function frameworkValidators() {
   validators ??= readYaml(join(baseContractsDir, 'defs/validators.yaml'));
   return validators;
+}
+
+/**
+ * The OpenAPI Initiative's JSON Schema for OpenAPI 3.1 documents, vendored
+ * byte for byte (src/vendor/README.md), compiled once.
+ *
+ * Ajv 8 resolves `$dynamicRef` wrongly: given the schema as published, even
+ * `{ type: object }` as a response's schema fails. So its four
+ * `$dynamicRef: "#meta"` are compiled as `$ref: "#/$defs/schema"`, which
+ * means the same thing in this schema, since nothing in it extends the
+ * `meta` anchor. The file stays as published.
+ */
+let openApi;
+function openApiSchema() {
+  if (!openApi) {
+    const published = readFileSync(new URL('./vendor/openapi-3.1-schema.json', import.meta.url), 'utf8');
+    const schema = JSON.parse(published.replaceAll('"$dynamicRef": "#meta"', '"$ref": "#/$defs/schema"'));
+    const ajv = new Ajv2020({ strict: false, allErrors: true, logger: false });
+    addFormats(ajv);
+    openApi = { id: schema.$id, check: ajv.compile(schema) };
+  }
+  return openApi;
+}
+
+/**
+ * Every OpenAPI document checked against the OpenAPI 3.1 schema, as other
+ * contracts are against theirs, by the same rule: an OpenAPI document names no
+ * `$schema`, so it's found by its type.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @returns {Map<string, { errors: object[], warnings: object[] }>} By relative path
+ */
+function openApiConformance(docs) {
+  const { id, check } = openApiSchema();
+  const byPath = new Map();
+  for (const doc of docs.filter((d) => d.type === 'openapi')) {
+    if (check(doc.content)) continue;
+    const relativePath = doc.relativePath ?? doc.path;
+    byPath.set(relativePath, {
+      errors: check.errors.map((error) => ({
+        rule: 'schema-conformance',
+        message: error.instancePath ? `${error.instancePath} ${error.message} (against ${id})` : `${error.message} (against ${id})`,
+        path: error.instancePath ? `${relativePath}#${error.instancePath}` : relativePath,
+      })),
+      warnings: [],
+    });
+  }
+  return byPath;
 }
 
 /** The JSON Schemas core ships, `schemas/`, by their $id. Read once. */
@@ -659,6 +709,27 @@ function sortDeclaredWithoutAllowlist(doc) {
   return findings;
 }
 
+/** What a document whose model can't be built is, for the message, by type. */
+const MODELED = { openapi: 'an OpenAPI document', 'state-machine': 'a state machine' };
+
+/**
+ * An OpenAPI document or a state machine whose content can't be read as one:
+ * its `model` is null, which for these types means it couldn't be built, so
+ * nothing that reads the model (routes, events, the mock) can use it. The
+ * file is still loaded, so the rest of the run reports everything else.
+ *
+ * @param {import('../types.js').Doc} doc
+ * @returns {{ rule: string, message: string, path: string }[]}
+ */
+function unreadableModel(doc) {
+  if (!MODELED[doc.type] || doc.model !== null) return [];
+  return [{
+    rule: 'unreadable-model',
+    message: `This file's content can't be read as ${MODELED[doc.type]}, so nothing that reads it can use it. Fix the errors its schema reports.`,
+    path: doc.path,
+  }];
+}
+
 /**
  * A document of a type that always belongs to a domain, declaring none.
  *
@@ -1032,6 +1103,7 @@ function validateDoc(doc, context) {
   const errors = [];
   const warnings = [];
 
+  errors.push(...unreadableModel(doc));
   errors.push(...missingDomain(doc));
   errors.push(...badApiName(doc));
   errors.push(...undefinedDomain(doc, context.definedDomains));

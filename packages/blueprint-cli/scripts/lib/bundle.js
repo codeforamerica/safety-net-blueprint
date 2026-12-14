@@ -10,7 +10,12 @@
  * turned each such ref into a path to its copy, overlays applied, so only a
  * spec bundled straight from its source meets the URLs.
  *
+ * Given `spec`, that document is bundled instead of the file, its relative
+ * refs resolved as if it were at `specPath`, so a document made in memory
+ * needs no file of its own beside the one whose refs it shares.
+ *
  * @param {string} specPath - Absolute path to the YAML spec file
+ * @param {object} [spec] - A document to bundle in place of the file's, as if at `specPath`
  * @returns {Promise<Object>} The dereferenced spec object with all $refs inlined
  */
 import { readFileSync } from 'fs';
@@ -25,12 +30,12 @@ const filesFrom = (dir) => {
   return byFolder.get(dir);
 };
 
-export async function bundleSpec(specPath) {
+export async function bundleSpec(specPath, spec) {
   const local = (url) => {
     const file = url.split('#')[0];
     return filesFrom(dirname(specPath)).get(file) ?? null;
   };
-  return $RefParser.dereference(specPath, {
+  const options = {
     dereference: { circular: 'ignore' },
     resolve: {
       canonical: {
@@ -39,5 +44,6 @@ export async function bundleSpec(specPath) {
         read: (file) => readFileSync(local(file.url), 'utf8'),
       },
     },
-  });
+  };
+  return spec === undefined ? $RefParser.dereference(specPath, options) : $RefParser.dereference(specPath, structuredClone(spec), options);
 }

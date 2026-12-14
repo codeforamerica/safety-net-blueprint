@@ -478,7 +478,7 @@ export function generateSectionViewPanelEndpoints(compositionName, endpointPath,
       parameters: LIST_QUERY_PARAMS,
       responses: {
         '200': {
-          description: `${compositionName} ${sectionName} section panel retrieved successfully.`,
+          description: `The ${compositionName} ${sectionName} section panel.`,
           content: {
             'application/json': { schema: { $ref: `#/components/schemas/${sectionSchemaName}` } }
           }
@@ -574,9 +574,10 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
   const resourceRef = { $ref: `#/components/schemas/${resourceSchemaName}` };
   const listRef     = { $ref: `#/components/schemas/${listSchemaName}` };
 
-  const readBody = (schemaRef, description) => ({
+  // Only the body: each response gives its own description beside it, which a
+  // `description` here, spread after it, would replace.
+  const readBody = (schemaRef) => ({
     content: { 'application/json': { schema: schemaRef } },
-    description,
   });
 
   const pathEntries = {
@@ -587,7 +588,7 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
         operationId: `list${defsKey}BySection`,
         parameters: LIST_QUERY_PARAMS,
         responses: {
-          '200': { description: `${defsKey} state records retrieved successfully.`, ...readBody(listRef, undefined) },
+          '200': { description: `A page of ${defsKey} records.`, ...readBody(listRef) },
           '404': notFound,
           '500': internalErr,
         },
@@ -597,7 +598,7 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
         operationId: `replace${defsKey}BySection`,
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: `#/components/schemas/${writableSchemaName}` } } } },
         responses: {
-          '200': { description: `${defsKey} state replaced successfully.`, ...readBody(resourceRef, undefined) },
+          '200': { description: `The ${defsKey} record, replaced.`, ...readBody(resourceRef) },
           '400': badRequest, '404': notFound, '422': unprocessable, '500': internalErr,
         },
       },
@@ -606,7 +607,7 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
         operationId: `update${defsKey}BySection`,
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: `#/components/schemas/${writableSchemaName}` } } } },
         responses: {
-          '200': { description: `${defsKey} state updated successfully.`, ...readBody(resourceRef, undefined) },
+          '200': { description: `The ${defsKey} record, updated.`, ...readBody(resourceRef) },
           '400': badRequest, '404': notFound, '422': unprocessable, '500': internalErr,
         },
       },
@@ -617,7 +618,7 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
         summary: `Get ${defsKey} state for a collection item`,
         operationId: `get${defsKey}ByItem`,
         responses: {
-          '200': { description: `${defsKey} state retrieved successfully.`, ...readBody(resourceRef, undefined) },
+          '200': { description: `The ${defsKey} record.`, ...readBody(resourceRef) },
           '404': notFound,
           '500': internalErr,
         },
@@ -627,7 +628,7 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
         operationId: `replace${defsKey}ByItem`,
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: `#/components/schemas/${writableSchemaName}` } } } },
         responses: {
-          '200': { description: `${defsKey} state replaced successfully.`, ...readBody(resourceRef, undefined) },
+          '200': { description: `The ${defsKey} record, replaced.`, ...readBody(resourceRef) },
           '400': badRequest, '404': notFound, '422': unprocessable, '500': internalErr,
         },
       },
@@ -636,7 +637,7 @@ export function generateStateEndpoints(composition, endpointPath, paramIndex, se
         operationId: `update${defsKey}ByItem`,
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: `#/components/schemas/${writableSchemaName}` } } } },
         responses: {
-          '200': { description: `${defsKey} state updated successfully.`, ...readBody(resourceRef, undefined) },
+          '200': { description: `The ${defsKey} record, updated.`, ...readBody(resourceRef) },
           '400': badRequest, '404': notFound, '422': unprocessable, '500': internalErr,
         },
       },
@@ -933,7 +934,7 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
       operationId,
       responses: {
         '200': {
-          description: `${compositionName} retrieved successfully.`,
+          description: `The ${compositionName} composition.`,
           content: {
             'application/json': {
               schema: { $ref: `#/components/schemas/${schemaName}` }

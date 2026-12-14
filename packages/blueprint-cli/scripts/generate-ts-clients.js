@@ -707,12 +707,12 @@ function mergeDomainSpecs(domain, parts) {
  * Exported from the API's client as `Events`.
  *
  * The schemas are in OpenAPI's schema format, so they're put in a document of
- * their own beside the events document, where its relative refs resolve, and
- * bundled as the API's own spec is.
+ * their own, bundled as the API's own spec is, as if beside the events
+ * document, where its relative refs resolve. Nothing is written beside it.
  */
 async function generateEventHelpers({ eventsSpecs, domainOutputDir, outputDir, domain, preserveXExtensions, publishes }) {
-  // Each events document's schemas, bundled beside it, where its relative refs
-  // resolve, then pooled: the domain's own API's and any declared within it.
+  // Each events document's schemas, bundled as if beside it, where its
+  // relative refs resolve, then pooled: the domain's own API's and any declared within it.
   const typeOf = new Map();
   const parts = [];
   let events = [];
@@ -730,13 +730,10 @@ async function generateEventHelpers({ eventsSpecs, domainOutputDir, outputDir, d
         const name = typeof ref === 'string' ? ref.split('/').pop() : null;
         if (name && message.name) typeOf.set(name, message.name);
       }
-      const beside = eventsSpec.replace(/-events-asyncapi\.yaml$/, '-events-types.tmp.yaml');
-      try {
-        writeFileSync(beside, yaml.dump({ openapi: '3.1.0', info: { title: `${domain} events`, version: '1.0.0' }, paths: {}, components: { schemas } }, { noRefs: true }));
-        parts.push({ file: eventsSpec, spec: await bundleSpec(beside) });
-      } finally {
-        rmSync(beside, { force: true });
-      }
+      // Bundled in memory, as if beside the events document, so its relative
+      // refs resolve and nothing is written into the folder being read.
+      const document = { openapi: '3.1.0', info: { title: `${domain} events`, version: '1.0.0' }, paths: {}, components: { schemas } };
+      parts.push({ file: eventsSpec, spec: await bundleSpec(eventsSpec, document) });
     }
     if (!parts.length) return;
     const bundled = mergeDomainSpecs(domain, parts);

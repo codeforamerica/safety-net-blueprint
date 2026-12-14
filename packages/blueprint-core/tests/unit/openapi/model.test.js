@@ -5,7 +5,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApiModel } from '../../../src/openapi/model.js';
-import { toDoc, withContent } from '../../../src/doc.js';
+import { toDoc } from '../../../src/doc.js';
+import { load } from '../../../src/load.browser.js';
 
 const returns = (schema) => ({
   get: { responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
@@ -105,9 +106,9 @@ describe('Doc.model for an OpenAPI document', () => {
     assert.deepEqual(d.model.resources.map((r) => r.name), ['Application', 'Verification']);
   });
 
-  test('follows the content it has now, after a pass replaces it with withContent', () => {
+  test('follows the content it has now, after a pass makes it again with load', () => {
     const d = toDoc({ path: '/x/intake-openapi.yaml', relativePath: 'domains/intake/intake-openapi.yaml', type: 'openapi', content: intake });
-    const passed = withContent(d, { ...intake, servers: [{ url: '/elsewhere' }] });
+    const passed = load({ ...d, content: { ...intake, servers: [{ url: '/elsewhere' }] } });
     assert.equal(passed.model.servers[0].base, '/elsewhere');
   });
 

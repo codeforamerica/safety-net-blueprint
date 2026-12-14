@@ -35,13 +35,14 @@ if (!stateMachines.length) {
 // A base state machine declares shared procedures and no machines of its
 // own; there is nothing to document for it.
 // What each machine attaches to comes from core, which needs the whole set.
-const entries = extract(discover(specDir).map(load), 'state-machines');
+const set = discover(specDir).map(load);
+const entries = extract(set, 'state-machines');
 // A domain's page shows every machine its documents declare: communication
 // has one document for transcripts and one for transcription sessions.
 const byDomain = new Map();
 for (const view of stateMachines
   .filter((doc) => doc.domain && Array.isArray(doc.content?.machines))
-  .map((doc) => stateMachineView(doc, entries))) {
+  .map((doc) => stateMachineView(doc, entries, set))) {
   const seen = byDomain.get(view.domain);
   byDomain.set(view.domain, seen ? {
     ...seen,

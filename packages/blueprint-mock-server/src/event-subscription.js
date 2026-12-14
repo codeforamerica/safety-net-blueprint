@@ -267,6 +267,8 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
     reactions.pending.add(done);
     done.then(() => reactions.pending.delete(done));
   };
+  // State machine entries name their API document by path.
+  const apiDocs = new Map(apiSpecs.map((spec) => [spec.doc?.path, spec.doc]));
   reactions.dispatch = (event) => {
     const routed = routedEvents.receives.filter((receive) => eventTypeMatches(event.type, receive.event));
     // One that came from a service isn't sent back to it.
@@ -274,7 +276,7 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
     for (const receive of routed) if (receive.entry !== from) deliverEvent(event, receive);
     for (const { smEntry, entry } of machineEventSubs) {
       if (!eventTypeMatches(event.type, entry.type)) continue;
-      if (routed.some((receive) => isApiOf(receive, smEntry))) continue;
+      if (routed.some((receive) => isApiOf(receive, smEntry, apiDocs))) continue;
       // A transition on an event about another resource applies to this
       // machine's records that name it, through their declared relationship.
       const related = entry.transition ? relatedRecords(smEntry, event) : null;

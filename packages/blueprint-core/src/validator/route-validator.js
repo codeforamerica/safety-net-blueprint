@@ -47,7 +47,8 @@ export function duplicateRoutes({ docs, facts }) {
     routes.get(key).push({ method: method.toUpperCase(), path, source, docPath });
   };
 
-  for (const doc of docs.filter((d) => d.type === 'openapi' && !isDeprecated(d.content))) {
+  // A document whose model can't be built is reported as unreadable-model.
+  for (const doc of docs.filter((d) => d.type === 'openapi' && d.model && !isDeprecated(d.content))) {
     const base = baseOf(doc);
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
       for (const method of METHODS) {
@@ -58,8 +59,12 @@ export function duplicateRoutes({ docs, facts }) {
     }
   }
 
+  // The facts name documents by path.
+  const byPath = new Map(docs.map((doc) => [doc.path, doc]));
+
   // Null when the set can't produce them, which is reported where attachment is decided.
-  for (const { api, resource, machine, domain, relativePath, stateMachine } of facts.stateMachines ?? []) {
+  for (const { apiPath, resource, machine, domain, relativePath, stateMachine } of facts.stateMachines ?? []) {
+    const api = byPath.get(apiPath);
     if (!api || !resource) continue;
     const docPath = docs.find((d) => d.relativePath === relativePath)?.path ?? relativePath;
     for (const action of machine.actions ?? []) {
@@ -68,9 +73,10 @@ export function duplicateRoutes({ docs, facts }) {
     }
   }
 
-  for (const { domain, doc, api, relativePath, filePath } of facts.compositions ?? []) {
+  for (const { domain, apiPath, relativePath, filePath } of facts.compositions ?? []) {
+    const api = byPath.get(apiPath);
     const base = api ? baseOf(api) : `/${domain}`;
-    for (const [name, composition] of Object.entries(doc.compositions ?? {})) {
+    for (const [name, composition] of Object.entries(byPath.get(filePath)?.content?.compositions ?? {})) {
       const path = composition?.endpoint?.path;
       if (!path) continue;
       for (const method of composition.endpoint.methods ?? ['get']) {

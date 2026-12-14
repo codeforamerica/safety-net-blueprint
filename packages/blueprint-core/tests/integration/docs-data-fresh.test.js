@@ -1,8 +1,8 @@
 /**
  * A Doc's `refs` and `model` are data, worked out from its content when the
- * Doc is made, so every pass that changes content has to make a new Doc
- * (withContent) rather than copy the old one with `{ ...doc, content }`,
- * which would carry the old data. Nothing else enforces that, so this builds
+ * Doc is made, so every pass that changes content has to make the Doc again
+ * with `load({ ...doc, content })` rather than copy the old one with
+ * `{ ...doc, content }`, which would carry the old data. Nothing else enforces that, so this builds
  * and releases the harness, which exercises every pass, and checks that every
  * Doc's data is what its content gives.
  */
