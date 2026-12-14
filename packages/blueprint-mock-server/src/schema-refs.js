@@ -16,7 +16,37 @@
  * One hop, deliberately. A caller walking a schema tree meets refs as it goes
  * and resolves each where it meets it, which is also what keeps the cost
  * proportional to what is read rather than to the size of the set.
+ *
+ * A ref into another document is followed as core's
+ * `extract(docs, 'references')` says, read once per set.
  */
+
+import { extract } from '@codeforamerica/blueprint-core/browser';
+
+/** @type {WeakMap<object[], Map<string, *>>} */
+const referencesBySet = new WeakMap();
+
+/**
+ * What a ref in a document points at in another document of the set, or
+ * undefined. The document needn't be one of the set: its refs are read
+ * against the set the first time it's asked about.
+ */
+function followedInto(doc, ref, docs) {
+  let read = referencesBySet.get(docs);
+  if (!read) {
+    read = { targets: new Map(), from: new Set() };
+    referencesBySet.set(docs, read);
+  }
+  if (!read.from.has(doc.path)) {
+    const set = docs.includes(doc) ? docs : [doc, ...docs];
+    for (const r of extract(set, 'references')) {
+      read.from.add(r.from);
+      if (r.resolved) read.targets.set(`${r.from}\n${r.ref}`, r.target);
+    }
+    read.from.add(doc.path);
+  }
+  return read.targets.get(`${doc.path}\n${ref}`);
+}
 
 /**
  * Walk a JSON pointer into a document.
@@ -59,10 +89,7 @@ export function resolveRefNode(ref, doc, docs) {
   // Canonical https refs resolve through the schema registry, not the set.
   if (ref.startsWith('http://') || ref.startsWith('https://')) return undefined;
 
-  const found = doc.resolveRef(ref, docs);
-  // resolveRef answers `{}` for a ref it cannot place, which is
-  // indistinguishable from an empty schema — report nothing instead.
-  return found && Object.keys(found).length > 0 ? found : undefined;
+  return followedInto(doc, ref, docs);
 }
 
 /** Each object in each document of a set, mapped to its document. Built once per set. */

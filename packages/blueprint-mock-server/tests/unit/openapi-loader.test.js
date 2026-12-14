@@ -73,7 +73,7 @@ test('OpenAPI Loader Tests', async (t) => {
     const docs = discover(fixtureSpecDir).map(load);
     const [api] = apiSpecsFromDocs(docs);
 
-    const refs = [...docs.find((d) => d.type === 'openapi').refs().keys()];
+    const refs = docs.find((d) => d.type === 'openapi').refs.map((r) => r.ref);
     assert.ok(refs.length > 0, 'the fixture document should still carry refs');
 
     const internal = refs.find((r) => r.startsWith('#/components/schemas/'));

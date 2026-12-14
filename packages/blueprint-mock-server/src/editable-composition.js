@@ -38,7 +38,7 @@ export function editableResources(apiSpecs, collectionsByDomain) {
   const byRoute = new Map([...operationsOf(apiSpecs)].map(([id, op]) => [`${op.method} ${op.path}`, { id, ...op }]));
   const byDomain = new Map();
   for (const api of apiSpecs) {
-    const model = api.doc?.model?.();
+    const model = api.doc?.model;
     if (!model) continue;
     if (!byDomain.has(api.domain)) byDomain.set(api.domain, new Map());
     const resources = byDomain.get(api.domain);
@@ -47,8 +47,8 @@ export function editableResources(apiSpecs, collectionsByDomain) {
     for (const top of model.resources) {
       for (const resource of [top, ...top.singletons]) {
         if (!resource.name || resources.has(resource.name)) continue;
-        const collectionPath = `${base}${resource.path('collection')}`;
-        const itemPath = resource.path('item') ? `${base}${resource.path('item')}` : null;
+        const collectionPath = `${base}${resource.paths.collection}`;
+        const itemPath = resource.paths.item ? `${base}${resource.paths.item}` : null;
         resources.set(resource.name, {
           api,
           singleton: resource.singleton,

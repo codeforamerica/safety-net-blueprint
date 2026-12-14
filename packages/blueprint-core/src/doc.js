@@ -7,19 +7,23 @@
  * Node and serialized, and has to rebuild the same objects without touching a
  * filesystem (#448).
  *
- * A Doc carries four methods, and that is the reason this module has to exist.
- * JSON cannot hold a method, so a document read back from an artifact would be
- * data only — and `extract(docs, 'relationships')` calls `model()`, while
- * `generate(docs, 'postman')` calls `refs()` and `resolveRef()`. Rebuilding
- * them means the two paths hold the same type, instead of a page working right
- * up until it reaches one of those.
+ * A Doc is plain data: its fields, its content, every `$ref` in it (`refs`)
+ * and its normalized view (`model`), worked out here from its content. There
+ * are no methods, so a Doc is the same thing as JSON, in a page, in Node, and
+ * to a validator or generator written in any language, which reads Docs as
+ * JSON on stdin. Core reads the same fields, so a gap in them shows up in core
+ * first. Following a `$ref` into another document needs the whole set, so it
+ * isn't a Doc's: `extract(docs, 'references')` does it.
+ *
+ * Because `refs` and `model` are worked out from the content, a Doc whose
+ * content changes is made again, with `withContent`, never copied with new
+ * content, which would keep the old `refs` and `model`.
  *
  * Deliberately free of Node imports, like `ref-lookup.js`, and for the same
  * reason: an `fs` import here would put the filesystem back into `extract`'s
  * module graph, which the browser entry's guard test exists to catch.
  */
 
-import { followRef, indexByRelativePath, resolveRef, isRemoteRef } from './ref-lookup.js';
 import { buildApiModel } from './openapi/model.js';
 import { extractDomain, extractCapability, extractApi, protocolsOf, isAdapter } from './contract-types.js';
 
@@ -64,49 +68,42 @@ export function toDoc({ path, relativePath = null, url = null, package: packageN
     adapter: isAdapter(type, content),
     type,
     content,
-    refs() { return indexRefs(this.content); },
-    externalRefs(docs) { return externalRefs(this, docs); },
-    resolveRef(ref, docs) { return resolveRef(ref, docs, this.relativePath); },
-    model() { return buildModel(this.type, this.content); },
+    // Every $ref in it, in the order they're written; see indexRefs.
+    refs: indexRefs(content),
+    // Its normalized view, or null for a type that has none; see buildModel.
+    model: modelOf(type, content),
   };
 }
 
 /**
- * The sibling documents this document's external $refs point at.
- *
- * Keyed by the ref's file part exactly as written, since that is what a
- * caller has in hand when it meets the ref. Canonical https:// refs are
- * skipped — they are rewritten to relative paths at write time, and before
- * that they resolve through the schema registry, not the file tree.
- *
- * Resolves against the set's relative paths rather than by joining absolute
- * paths and normalizing them, which is what this did while it lived in
- * `load.js`. That was the third hand-rolled ref resolver in the package —
- * `ref-lookup.js` was written to replace the other two and this one was
- * missed. Going through `followRef` makes it portable, since a page has
- * documents but no directories to do path arithmetic on, and picks up the
- * candidate forms a ref can take: sibling, bare, and parent-relative.
+ * The same document with new content: a Doc made again, so its `refs` and
+ * `model` follow the content. Every pass that changes a document's content
+ * makes its next one with this.
  *
  * @param {import('../types.js').Doc} doc
- * @param {import('../types.js').Doc[]} docs - The set to resolve against
- * @returns {Map<string, object>} Ref file part to that document's content
+ * @param {*} content
+ * @returns {import('../types.js').Doc}
  */
-function externalRefs(doc, docs) {
-  const byRelativePath = indexByRelativePath(docs);
-  const found = new Map();
+export function withContent(doc, content) {
+  const { path, relativePath, url, package: packageName, domain, type } = doc;
+  return toDoc({ path, relativePath, url, package: packageName, domain, type, content });
+}
 
-  for (const ref of doc.refs().values()) {
-    if (!ref.external || !ref.file) continue;
-    // Canonical refs resolve through the schema registry, not the file tree.
-    if (isRemoteRef(ref.file)) continue;
-
-    // A ref with no fragment names a whole document, which `followRef`
-    // returns as the node — an empty JSON pointer addresses the root.
-    const target = followRef(ref.file, byRelativePath, doc.relativePath);
-    if (target) found.set(ref.file, target.content);
+/**
+ * A document's normalized view, or null when its content is too malformed to
+ * read, such as a step that isn't an object: a Doc is made for every file,
+ * and validation reports what's wrong with it against its schema.
+ *
+ * @param {string} type
+ * @param {*} content
+ * @returns {*|null}
+ */
+function modelOf(type, content) {
+  try {
+    return buildModel(type, content);
+  } catch {
+    return null;
   }
-
-  return found;
 }
 
 /**
@@ -114,10 +111,11 @@ function externalRefs(doc, docs) {
  *
  * Local refs resolve to the object they point at. External refs are recorded
  * with their file and fragment but left unresolved — resolving them needs the
- * sibling documents, which `load` deliberately does not read.
+ * sibling documents, which extract(docs, 'references') does. A ref written
+ * more than once is listed once.
  *
  * @param {*} content - Parsed document
- * @returns {Map<string, { pointer: string, external: boolean, file: string|null, target: * }>}
+ * @returns {import('../types.js').RefEntry[]}
  */
 function indexRefs(content) {
   const refs = new Map();
@@ -143,6 +141,7 @@ function indexRefs(content) {
         // there, so it's that document's to check, as an external ref is.
         const viaFile = !external && found === undefined ? fileOnTheWay(content, pointer) : null;
         refs.set(value, {
+          ref: value,
           pointer,
           external,
           file,
@@ -159,7 +158,7 @@ function indexRefs(content) {
   }
 
   walk(content);
-  return refs;
+  return [...refs.values()];
 }
 
 /**

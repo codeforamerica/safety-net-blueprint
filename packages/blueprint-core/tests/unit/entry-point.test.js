@@ -118,7 +118,7 @@ describe('load', () => {
     }
   });
 
-  test('refs() names the schema each ref points at', () => {
+  test('refs names the schema each ref points at', () => {
     const dir = contractsIn({
       'intake-openapi.yaml': openapi({
         components: { schemas: { Application: { properties: { x: { $ref: '#/components/schemas/Member' } }, }, Member: { type: 'object' } } },
@@ -126,13 +126,13 @@ describe('load', () => {
     });
     try {
       const doc = load(join(dir, 'intake-openapi.yaml'));
-      assert.equal(doc.refs().get('#/components/schemas/Member').name, 'Member');
+      assert.equal(doc.refs.find((r) => r.ref === '#/components/schemas/Member').name, 'Member');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  test('externalRefs() returns the sibling documents a spec points at', () => {
+  test("extract(docs, 'references') names the document an external ref points into, and what's there", () => {
     const dir = contractsIn({
       'domains/intake/intake-openapi.yaml': openapi({
         components: { schemas: { Application: { $ref: '../../common/shared.yaml#/$defs/Base' } } },
@@ -142,16 +142,16 @@ describe('load', () => {
     try {
       const docs = ownFiles(dir).map(load);
       const spec = docs.find((d) => d.type === 'openapi');
-      const siblings = spec.externalRefs(docs);
-      assert.deepEqual([...siblings.keys()], ['../../common/shared.yaml']);
-      assert.ok(siblings.get('../../common/shared.yaml').$defs.Base);
+      const shared = docs.find((d) => d.relativePath === 'common/shared.yaml');
+      assert.deepEqual(extract(docs, 'references'), [
+        { from: spec.path, ref: '../../common/shared.yaml#/$defs/Base', document: shared.path, resolved: true, target: { type: 'object' } },
+      ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
-  test('externalRefs() skips canonical https refs', () => {
-    // Those resolve through the schema registry, not the file tree.
+  test("extract(docs, 'references') finds a canonical https ref by the URL a document in the set has, and none when it has none", () => {
     const dir = contractsIn({
       'intake-openapi.yaml': openapi({
         components: { schemas: { A: { $ref: 'https://blueprint.codeforamerica.org/core/x.yaml#/Y' } } },
@@ -159,22 +159,8 @@ describe('load', () => {
     });
     try {
       const docs = ownFiles(dir).map(load);
-      assert.equal(docs[0].externalRefs(docs).size, 0);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  test('resolveRef() follows an external ref to the schema it names', () => {
-    const dir = contractsIn({
-      'domains/intake/intake-openapi.yaml': openapi(),
-      'common/shared.yaml': { $defs: { Base: { type: 'object', title: 'Base' } } },
-    });
-    try {
-      const docs = ownFiles(dir).map(load);
-      const spec = docs.find((d) => d.type === 'openapi');
-      const found = spec.resolveRef('common/shared.yaml#/$defs/Base', docs);
-      assert.equal(found.title, 'Base');
+      const [reference] = extract(docs, 'references');
+      assert.deepEqual({ document: reference.document, resolved: reference.resolved }, { document: null, resolved: false });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -187,73 +173,46 @@ describe('load', () => {
    * that did not work. Shared resolution, so it is tested here rather than
    * only through the rules compiler that surfaced it.
    */
-  describe('resolveRef() resolves relative to the referring document', () => {
-    const tree = {
-      'domains/intake/intake-openapi.yaml': openapi(),
-      'domains/intake/intake-schemas.yaml': { $defs: { Member: { type: 'object', title: 'Member' } } },
-      'common/shared.yaml': { $defs: { Base: { type: 'object', title: 'Base' } } },
-    };
-    const referrer = (docs) => docs.find((d) => d.relativePath === 'domains/intake/intake-openapi.yaml');
-
-    test('a sibling ref', () => {
-      const dir = contractsIn(tree);
+  describe("extract(docs, 'references') resolves relative to the referring document", () => {
+    const targetOf = (ref) => {
+      const dir = contractsIn({
+        'domains/intake/intake-openapi.yaml': openapi({ components: { schemas: { Ref: { $ref: ref } } } }),
+        'domains/intake/intake-schemas.yaml': { $defs: { Member: { type: 'object', title: 'Member' } } },
+        'common/shared.yaml': { $defs: { Base: { type: 'object', title: 'Base' } } },
+      });
       try {
-        const docs = ownFiles(dir).map(load);
-        assert.equal(referrer(docs).resolveRef('./intake-schemas.yaml#/$defs/Member', docs).title, 'Member');
+        const [reference] = extract(ownFiles(dir).map(load), 'references');
+        return reference;
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
+    };
+
+    test('a sibling ref', () => {
+      assert.equal(targetOf('./intake-schemas.yaml#/$defs/Member').target.title, 'Member');
     });
 
     test('a sibling ref written without the leading ./', () => {
-      const dir = contractsIn(tree);
-      try {
-        const docs = ownFiles(dir).map(load);
-        assert.equal(referrer(docs).resolveRef('intake-schemas.yaml#/$defs/Member', docs).title, 'Member');
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      assert.equal(targetOf('intake-schemas.yaml#/$defs/Member').target.title, 'Member');
     });
 
     test('a parent-relative ref still resolves', () => {
-      const dir = contractsIn(tree);
-      try {
-        const docs = ownFiles(dir).map(load);
-        assert.equal(referrer(docs).resolveRef('../../common/shared.yaml#/$defs/Base', docs).title, 'Base');
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      assert.equal(targetOf('../../common/shared.yaml#/$defs/Base').target.title, 'Base');
     });
 
     test('a ref naming the full path still resolves', () => {
-      const dir = contractsIn(tree);
-      try {
-        const docs = ownFiles(dir).map(load);
-        assert.equal(referrer(docs).resolveRef('common/shared.yaml#/$defs/Base', docs).title, 'Base');
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      assert.equal(targetOf('common/shared.yaml#/$defs/Base').target.title, 'Base');
     });
 
-    test('an unresolvable ref returns empty rather than throwing', () => {
-      const dir = contractsIn(tree);
-      try {
-        const docs = ownFiles(dir).map(load);
-        assert.deepEqual(referrer(docs).resolveRef('./nowhere.yaml#/$defs/Member', docs), {});
-        assert.deepEqual(referrer(docs).resolveRef('./intake-schemas.yaml#/$defs/Missing', docs), {});
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+    test('an unresolvable ref is unresolved rather than throwing', () => {
+      assert.deepEqual(
+        [targetOf('./nowhere.yaml#/$defs/Member'), targetOf('./intake-schemas.yaml#/$defs/Missing')].map(({ resolved, target }) => ({ resolved, target })),
+        [{ resolved: false, target: null }, { resolved: false, target: null }],
+      );
     });
 
-    test('a ref with no fragment returns empty', () => {
-      const dir = contractsIn(tree);
-      try {
-        const docs = ownFiles(dir).map(load);
-        assert.deepEqual(referrer(docs).resolveRef('./intake-schemas.yaml', docs), {});
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+    test('a ref with no fragment names the whole document', () => {
+      assert.deepEqual(targetOf('./intake-schemas.yaml').target, { $defs: { Member: { type: 'object', title: 'Member' } } });
     });
   });
 });
@@ -420,7 +379,7 @@ describe('the pipeline end to end', () => {
 
       // The released document reports its own state, not the one it was
       // loaded with — the reason refs() and model() are methods.
-      assert.equal(released.docs[0].refs().size, 0);
+      assert.equal(released.docs[0].refs.length, 0);
 
       assert.equal(typeof validate(released.docs).ok, 'boolean');
     } finally {

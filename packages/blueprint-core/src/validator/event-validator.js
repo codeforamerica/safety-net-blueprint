@@ -29,7 +29,7 @@ import { eventType } from '../event-names.js';
  */
 export function validateEvents(doc, channels, domains = new Set()) {
   const errors = [];
-  const machines = doc.model()?.machines ?? [];
+  const machines = doc.model?.machines ?? [];
 
   for (const { type, path } of [...emittedTypes(machines, doc.content?.procedures), ...subscribedTypes(machines)]) {
     const shape = eventNameError(type, domains);
@@ -203,7 +203,7 @@ function timerCallbackTypes(doc) {
   if (!domain) return new Set();
 
   return new Set(
-    (doc.model()?.machines ?? []).flatMap((machine) => (machine.timers ?? [])
+    (doc.model?.machines ?? []).flatMap((machine) => (machine.timers ?? [])
       .filter((timer) => timer.id && machine.object)
       .map((timer) => eventType(domain, machine.object, timer.id)))
   );

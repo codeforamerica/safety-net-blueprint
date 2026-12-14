@@ -40,19 +40,20 @@ export function governorsByRoute(stateMachines) {
     // an update's record is the one being updated.
     const own = declared[entry.resource.name];
     if (own?.create) {
-      add(`create ${entry.domain} ${entry.resource.path('collection')}`, { entry, name: entry.resource.name, operation: own.create, owner: null });
+      add(`create ${entry.domain} ${entry.resource.paths.collection}`, { entry, name: entry.resource.name, operation: own.create, owner: null });
     }
     if (own?.update) {
-      add(`update ${entry.domain} ${entry.resource.path('item')}`, { entry, name: entry.resource.name, operation: own.update, owner: entry.resource });
+      add(`update ${entry.domain} ${entry.resource.paths.item}`, { entry, name: entry.resource.name, operation: own.update, owner: entry.resource });
     }
+    const byCollection = new Map((entry.api?.model?.resources ?? []).map((r) => [r.paths.collection, r]));
     const visit = (resource) => {
-      for (const child of resource.children) {
+      for (const child of resource.children.map((path) => byCollection.get(path))) {
         const governed = child.name ? declared[child.name] : undefined;
         if (governed?.create) {
-          add(`create ${entry.domain} ${child.path('collection')}`, { entry, name: child.name, operation: governed.create, owner: entry.resource });
+          add(`create ${entry.domain} ${child.paths.collection}`, { entry, name: child.name, operation: governed.create, owner: entry.resource });
         }
         if (governed?.update) {
-          add(`update ${entry.domain} ${child.path('item')}`, { entry, name: child.name, operation: governed.update, owner: entry.resource });
+          add(`update ${entry.domain} ${child.paths.item}`, { entry, name: child.name, operation: governed.update, owner: entry.resource });
         }
         visit(child);
       }
@@ -80,7 +81,7 @@ export function checkGoverned({ governors, verb, params, body, caller, store, in
   for (const { entry, name, operation, owner } of governors ?? []) {
     let record = null;
     if (owner) {
-      const collection = storageName(entry.domain, owner.path('collection'));
+      const collection = storageName(entry.domain, owner.paths.collection);
       record = store.findById(collection, params[owner.item.parameter]);
       if (!record) {
         return { status: 404, code: 'NOT_FOUND', message: `${entry.object} not found` };

@@ -11,6 +11,8 @@
  * nothing connects it. In another environment, the site's routing answers it.
  */
 
+import { followedInto } from './references.js';
+
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 
 /** The documents of the APIs answered outside the contracts. */
@@ -56,7 +58,7 @@ function exampleHandlers(doc, docs) {
 /** A node, its `$ref` followed within its document or into another of the set. */
 const followed = (doc, node, docs) => {
   const at = inDocument(doc, node);
-  return typeof at?.$ref === 'string' ? doc.resolveRef(at.$ref, docs) : at;
+  return typeof at?.$ref === 'string' ? followedInto(doc, at.$ref, docs) : at;
 };
 
 /** A response's example body, from the contract: its own, a named one, or its schema's. */

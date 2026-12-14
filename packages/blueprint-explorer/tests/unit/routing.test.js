@@ -55,7 +55,7 @@ describe('an environment with nothing mocked', () => {
   const api = (id, domain, url, base, content = {}) => ({
     type: 'openapi', domain, protocols: ['http'],
     content: { servers: [{ url }], paths: { [`/${id}`]: { post: { operationId: id } } }, ...content },
-    model: () => ({ servers: [{ url, base }] }),
+    model: { servers: [{ url, base }], resources: [] },
   });
   const docs = [
     api('createApplication', 'intake', 'https://gateway.example.org/benefits/intake', '/benefits/intake'),

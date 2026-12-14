@@ -9,7 +9,7 @@
  */
 
 import { pointer, indexIn } from './pointer.js';
-import { ambiguity } from '../operations.js';
+import { ambiguity, findOperation } from '../operations.js';
 import { everyStep } from '../steps.js';
 import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
 import { snakeCase } from '../event-names.js';
@@ -792,7 +792,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
     function validateOperationCalls(steps, locationPath) {
       if (!operations) return;
       for (const ref of new Set(walkOperationCalls(steps))) {
-        const { candidates } = operations.find(ref);
+        const { candidates } = findOperation(operations, ref);
         if (candidates.length === 0) {
           errors.push({ rule: 'unknown-operation', message: `call: operationId "${ref}" names no operation in the set.`, path: locationPath });
         } else if (candidates.length > 1) {

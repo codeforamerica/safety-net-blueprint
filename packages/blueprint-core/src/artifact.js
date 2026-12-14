@@ -107,7 +107,7 @@ export function domainClosure(docs, domains) {
 
       // What it $refs, and the framework's library a state machine inherits
       // from, which has no domain.
-      const found = [...doc.refs().values()]
+      const found = doc.refs
         .filter((ref) => ref.external && ref.file && !isRemoteRef(ref.file))
         .map((ref) => followRef(ref.file, byRelativePath, relativePath));
       if (doc.type === 'state-machine') found.push(frameworkLibraryOf(machineDocs));
@@ -143,7 +143,7 @@ function contractDocs(docs) {
   const referenced = new Set();
   for (const doc of docs) {
     if (doc.type === 'unknown') continue;
-    for (const ref of doc.refs().values()) {
+    for (const ref of doc.refs) {
       if (!ref.external || !ref.file || isRemoteRef(ref.file)) continue;
       const found = followRef(ref.file, byRelativePath, doc.relativePath);
       if (found) referenced.add(found.relativePath);
@@ -206,21 +206,4 @@ export function docsFromArtifact(artifact) {
   }
 
   return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc) }));
-}
-
-/**
- * The contract set in a validator's Input, as Docs: what a validator written
- * in JavaScript reads its stdin back into, with `extract(input, 'docs')`, to
- * have a Doc's helpers. The fields refs() and model() give as data are left
- * out, since the helpers compute them.
- *
- * @param {object} input - A parsed Input
- * @returns {import('../types.js').Doc[]}
- */
-export function docsFromInput(input) {
-  if (!Array.isArray(input?.docs)) {
-    throw new Error("extract(input, 'docs'): not a validator's Input, which has a docs list (defs/validators.yaml#/$defs/Input).");
-  }
-  return input.docs.map(({ path, relativePath, url, package: packageName, domain, type, content }) =>
-    toDoc({ path, relativePath, url, package: packageName, domain, type, content }));
 }

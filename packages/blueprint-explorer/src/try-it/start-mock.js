@@ -38,7 +38,7 @@ function loggingHandlers(routing, docs, where) {
   const operations = new Map();
   for (const doc of docs) {
     // Where the page's mock serves the API: its server's path.
-    const base = doc.type === 'openapi' ? doc.model().servers[0]?.base ?? '' : '';
+    const base = doc.type === 'openapi' ? doc.model.servers[0]?.base ?? '' : '';
     for (const [path, item] of Object.entries(doc.type === 'openapi' ? doc.content?.paths ?? {} : {})) {
       for (const method of METHODS) {
         const id = item?.[method]?.operationId;

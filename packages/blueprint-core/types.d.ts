@@ -75,8 +75,10 @@ export interface DiscoveredFile {
   domain: string | null;
 }
 
-/** One `$ref` occurrence and what it points at. */
+/** One `$ref` in a document and what it points at within it. */
 export interface RefEntry {
+  /** The ref, as written. */
+  ref: string;
   /** The fragment, e.g. `/components/schemas/Application`. */
   pointer: string;
   /** True when the ref names another file. */
@@ -87,8 +89,8 @@ export interface RefEntry {
   name: string | null;
   /**
    * Whether the pointer resolves within this document. Null for external
-   * refs, which cannot be checked from one document alone. Tracked apart
-   * from `target` because a pointer can legitimately address a null node.
+   * refs, which `extract(docs, 'references')` resolves across the set. Tracked
+   * apart from `target` because a pointer can legitimately address a null node.
    */
   resolved: boolean | null;
   /** The referenced value, or null if external or unresolved. */
@@ -98,11 +100,13 @@ export interface RefEntry {
 /**
  * A loaded contract document.
  *
- * `content` is the document in its native shape — what was parsed is what
- * gets written back — and is the source of truth. `refs()` and `model()` are
- * derived views, computed per call from the current `content`, so a document
- * produced by a resolve pass reports its own state rather than the one it
- * was loaded with. To change a document, change `content`.
+ * Plain data, with no methods: the same as JSON, in Node, in a page, and to
+ * a validator or generator in any language. `content` is the document in its
+ * native shape — what was parsed is what gets written back — and is the
+ * source of truth. `refs` and `model` are worked out from it when the Doc is
+ * made, so a document with new content is made again (`withContent` in core),
+ * never copied with new content. Following a `$ref` into another document
+ * needs the set: `extract(docs, 'references')`.
  */
 export interface Doc {
   path: string;
@@ -150,23 +154,17 @@ export interface Doc {
    */
   adapter: boolean;
   content: Record<string, unknown>;
-  /** Every `$ref` in the document, keyed by the literal ref string. */
-  refs(): Map<string, RefEntry>;
-  /**
-   * The sibling documents this one's external `$ref`s point at, keyed by the
-   * ref's file part as written. Canonical `https://` refs are skipped.
-   */
-  externalRefs(docs: Doc[]): Map<string, Record<string, unknown>>;
-  /** Follow one external `$ref` to the schema it names, within the set. */
-  resolveRef(ref: string, docs: Doc[]): Record<string, unknown>;
+  /** Every `$ref` in the document, each once, in the order written. */
+  refs: RefEntry[];
   /**
    * Normalized view of blueprint-authored types; for an OpenAPI document, the
    * resources it serves; null for AsyncAPI and JSON Schema. The OpenAPI model
    * is a read-only view of what the document states, never written back —
    * the document stays the source, and tools that speak OpenAPI read it as
-   * before.
+   * before. Null too for content too malformed to read, which validation
+   * reports.
    */
-  model(): StateMachineModel | ApiModel | null;
+  model: StateMachineModel | ApiModel | null;
 }
 
 /**
@@ -187,17 +185,28 @@ export interface ApiModel {
 
 /**
  * A resource: every `segment/{param}` pair in the document's paths, so a
- * nested resource always has its ancestors.
+ * nested resource always has its ancestors. Plain data: its parent and
+ * children are named by their collection path, which every resource has, and
+ * a reader looks them up in `resources` by `paths.collection`.
  */
 export interface ApiResource {
-  /** The schema its item endpoint's GET returns; null when none is stated. */
+  /** The schema its item endpoint returns, changed or read; null when none is stated. */
   name: string | null;
-  parent: ApiResource | null;
-  children: ApiResource[];
+  /** `name` in snake_case, as its events name it: `application_member`. */
+  eventName: string | null;
+  /** True for one of a parent's singletons. */
+  singleton: boolean;
   collection: { segment: string };
-  item: { parameter: string };
-  /** The path, relative to the server, as OpenAPI writes it. */
-  path(part: 'item' | 'collection'): string;
+  /** No parameter for a collection with no item endpoint. */
+  item: { parameter: string | null };
+  /** Relative to the server, as OpenAPI writes paths; `item` is null for a resource with no item endpoint. */
+  paths: { collection: string; item: string | null };
+  /** The parent's collection path; null for a top-level resource. */
+  parent: string | null;
+  /** Each child's collection path. */
+  children: string[];
+  /** One record each per item of this resource, at a path with no id of its own; not in `resources`. */
+  singletons: ApiResource[];
 }
 
 /** A step in a state machine, with branch and loop bodies under `children`. */
@@ -523,7 +532,7 @@ export interface StateMachineEntry {
   apiSpec: string | null;
   /** The OpenAPI document declaring the resource the machine governs; null when nothing in its domain serves it. */
   api: Doc | null;
-  /** That resource, in `api.model()`; null with `api`. */
+  /** That resource, in `api.model`; null with `api`. */
   resource: ApiResource | null;
   stateMachine: Record<string, unknown>;
   machine: Record<string, unknown>;
@@ -538,7 +547,7 @@ export interface CompositionsEntry {
   relativePath: string | null;
   /** The OpenAPI document declaring the resource its compositions name; null when the domain declares none of them. */
   api: Doc | null;
-  /** That resource, in `api.model()`. */
+  /** That resource, in `api.model`. */
   resource: ApiResource | null;
 }
 
@@ -684,12 +693,6 @@ export function extract(docs: Doc[], type: 'examples'): Record<string, Record<st
  * with `readFileSync` or `await (await fetch(…)).json()`.
  */
 export function extract(artifact: ContractsArtifact, type: 'docs'): Doc[];
-/**
- * The contract set in a validator's Input (defs/validators.yaml), as a
- * validator written in JavaScript reads it from stdin, with each document's
- * methods rebuilt.
- */
-export function extract(input: { docs: object[] }, type: 'docs'): Doc[];
 
 /** One operation a contract set has, OpenAPI or AsyncAPI. */
 export interface Operation {
@@ -717,12 +720,13 @@ export interface Operations {
   /** Operations whose id another operation in the same document already has. */
   repeated: Operation[];
   /**
-   * The operation a reference names: its id, unique in the set, or, with
-   * `options.file` naming an Arazzo source's document, its operation there.
-   * `candidates` is empty when nothing has it, and has more than one when two
-   * documents declare the id, which validation reports (duplicate-operation-id).
+   * For each id, every operation that has it: one when the id is unique in
+   * the set, more than one when two documents declare it, which validation
+   * reports (duplicate-operation-id). An Arazzo step's
+   * `$sourceDescriptions.NAME.ID` names `ID`, in the source's document or
+   * another part of its domain's API.
    */
-  find(ref: string, options?: { file?: string }): { operation?: Operation; candidates: Operation[] };
+  byId: Record<string, Operation[]>;
 }
 
 /**
@@ -730,4 +734,24 @@ export interface Operations {
  * not the set is resolved yet; null when the set can't be generated.
  */
 export function extract(docs: Doc[], type: 'operations'): Operations | null;
+
+/** A `$ref` that points into another document, with what it points at there. */
+export interface Reference {
+  /** The `path` of the document the ref is in. */
+  from: string;
+  /** The ref, as written. */
+  ref: string;
+  /** The `path` of the document it points into; null when that isn't in the set. */
+  document: string | null;
+  /** Whether what it points at was found. */
+  resolved: boolean;
+  /** What it points at; null when not found. */
+  target: unknown;
+}
+
+/**
+ * Every `$ref` in the set that points into another document, found by the URL
+ * or `$id` it names or by its path relative to the document holding it.
+ */
+export function extract(docs: Doc[], type: 'references'): Reference[];
 

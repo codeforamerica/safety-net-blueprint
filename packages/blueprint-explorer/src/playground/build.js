@@ -59,7 +59,7 @@ const OPERATIONS = [
 ];
 
 /** The path an API's paths are served under: its server's, which the build gives it. */
-const servedBase = (doc) => doc.model().servers[0]?.base ?? '';
+const servedBase = (doc) => doc.model.servers[0]?.base ?? '';
 
 /** A same-document `$ref`, followed; anything else as it is. */
 const local = (doc, node) => (typeof node?.$ref === 'string' && node.$ref.startsWith('#/')
