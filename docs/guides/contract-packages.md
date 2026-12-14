@@ -23,7 +23,7 @@ See [Build and Release](../architecture/build-and-release.md#2-the-framework-and
 
 ### Teams that don't use Node
 
-Building a set needs Node and npm, which find, pin and install its packages. Using the result doesn't. A release is plain YAML, with `.blueprint/manifest.yaml` naming each package and its URL prefix, so a team writing its service in another language reads the release and implements against it. Publish the release where that team can get it, such as a GitHub release, if it can't install from npm.
+Writing a package doesn't need JavaScript; see [If you don't work in JavaScript](../getting-started/new-domain-builders.md#if-you-dont-work-in-javascript). Building a set needs Node and npm, which find, pin and install its packages. Using the result doesn't. A release is plain YAML, with `.blueprint/manifest.yaml` naming each package and its URL prefix, so a team writing its service in another language reads the release and implements against it. Publish the release where that team can get it, such as a GitHub release, if it can't install from npm.
 
 ### Changing a package's contracts
 
@@ -55,7 +55,13 @@ A set's settings apply to the packages it uses too. See [Settings](contract-sets
 
 ## Writing a package
 
-A package is an npm package with a `blueprint.yaml` at its root, beside its `package.json`:
+A package is an npm package with a `blueprint.yaml` at its root, beside its `package.json`. Start one with:
+
+```bash
+npx -p @codeforamerica/blueprint-cli blueprint-scaffold-project --name @example/documents --url https://example.org/documents/ --out documents
+```
+
+which writes both files, and a `contracts/` folder:
 
 ```yaml
 # blueprint.yaml
@@ -71,8 +77,9 @@ url: https://example.org/documents/
 }
 ```
 
-- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them.
+- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs.
 - **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use.
+- **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
 - **No settings.** Leave settings to the sets that use the package.
 - **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../architecture/build-and-release.md#1-apply-overlays) for the order.
 

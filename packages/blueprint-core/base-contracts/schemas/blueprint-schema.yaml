@@ -67,6 +67,37 @@ properties:
     examples:
       - "https://example.org/permits/"
 
+  validators:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [command]
+      additionalProperties: false
+      properties:
+        command:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+          description: >
+            The program and its arguments, run with the package's folder as
+            its working directory, such as [python3, validators/forms.py].
+    description: >
+      Checks across contracts for the package's own contract types, which a
+      schema can't state, such as "the operation this names exists". Each is
+      a command, in any language, that reads the contract set as JSON on stdin
+      and writes what it found as JSON on stdout, as
+      https://blueprint.codeforamerica.org/core/defs/validators.yaml
+      describes. Validation runs every installed package's validators, and
+      reports each finding under the package's name. A validator reports only
+      on contracts whose $schema is one of its own package's schemas. List
+      the files a command runs in package.json's `files`, so they're published
+      with the package.
+    examples:
+      - [{ command: [node, validators/checklists.js] }]
+
   # The set's settings: choices that apply to the whole contract set, the
   # packages it uses included. Only the set's own blueprint.yaml makes them; a
   # package a set uses that sets one is an error, since a package doesn't

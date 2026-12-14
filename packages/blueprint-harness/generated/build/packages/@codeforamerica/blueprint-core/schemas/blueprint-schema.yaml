@@ -30,6 +30,29 @@ properties:
       The URL prefix the package's files are known by. A file's URL is this prefix followed by its path within its source folder: with `url: https://example.org/permits/` and `sources: [contracts]`, `contracts/schemas/shared.yaml` is `https://example.org/permits/schemas/shared.yaml`. Other packages use these URLs in a $ref. A URL is an identifier, not an address: nothing is fetched from it, and the file is read from the installed package. A file that declares its own $id is known by that instead, wherever it sits. Use a domain the package's owner controls, and end the prefix with "/". Required for a package other sets use; a set nobody refers to can leave it out, and its files have no URL. No two packages in a contract set may share a prefix, or have one inside another's (`.../x/` and `.../x/y/`), since a URL could then mean a file in either.
     examples:
       - https://example.org/permits/
+  validators:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required:
+        - command
+      additionalProperties: false
+      properties:
+        command:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+          description: |
+            The program and its arguments, run with the package's folder as its working directory, such as [python3, validators/forms.py].
+    description: |
+      Checks across contracts for the package's own contract types, which a schema can't state, such as "the operation this names exists". Each is a command, in any language, that reads the contract set as JSON on stdin and writes what it found as JSON on stdout, as https://blueprint.codeforamerica.org/core/defs/validators.yaml describes. Validation runs every installed package's validators, and reports each finding under the package's name. A validator reports only on contracts whose $schema is one of its own package's schemas. List the files a command runs in package.json's `files`, so they're published with the package.
+    examples:
+      - - command:
+            - node
+            - validators/checklists.js
   capabilities:
     type: array
     items:

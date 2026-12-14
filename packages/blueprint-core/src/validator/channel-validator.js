@@ -12,12 +12,21 @@
  * WebSocket, and its channels are that API's addresses, not event types.
  */
 
+import { eventsAsyncapis } from '../generate.js';
+
 /**
- * @param {import('../types.js').Doc[]} docs
- * @param {Set<string>} generatedDocs - The documents the build generates (validate's eventIndex)
- * @returns {Map<string, object[]>} Errors, keyed by the path of the document each belongs to
+ * @param {{ docs: import('../types.js').Doc[] }} input - The contract set
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateChannels(docs, generatedDocs = new Set()) {
+export function duplicateChannels({ docs }) {
+  // The events documents the build generates, whose channels are generated,
+  // not written by hand.
+  let generatedDocs = new Set();
+  try {
+    generatedDocs = new Set(eventsAsyncapis(docs.filter((d) => d.relativePath !== null)).map((d) => d.relativePath));
+  } catch {
+    // The set does not generate; that is reported where it fails.
+  }
   // event type → the documents declaring it, each once
   const declared = new Map();
   for (const doc of docs) {
@@ -30,15 +39,14 @@ export function duplicateChannels(docs, generatedDocs = new Set()) {
     }
   }
 
-  const errors = new Map();
+  const findings = [];
   for (const [type, declaring] of declared) {
     if (declaring.size < 2) continue;
     const files = [...declaring.values()];
     const message = `${type} is declared by ${files.join(' and ')}. An event type has one source: declare it in one, and refer to it from the other with $ref.`;
     for (const docPath of declaring.keys()) {
-      if (!errors.has(docPath)) errors.set(docPath, []);
-      errors.get(docPath).push({ rule: 'duplicate-channel', message, path: docPath });
+      findings.push({ rule: 'duplicate-channel', message, path: docPath });
     }
   }
-  return errors;
+  return findings;
 }

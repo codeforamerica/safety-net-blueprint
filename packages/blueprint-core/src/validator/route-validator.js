@@ -13,7 +13,6 @@
  * `/applications/{applicationId}` are one route.
  */
 
-import { readStateMachines, readCompositions, readRules } from '../contract-readers.js';
 import { isDeprecated } from '../contract-types.js';
 
 /** Operations resolve generates from another contract, which are counted from that contract instead. */
@@ -27,7 +26,7 @@ const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
  * release, and documents that don't may be anywhere.
  */
 const baseOf = (doc) => {
-  const [server] = doc.model().servers;
+  const [server] = doc.model.servers;
   if (!server) return '';
   return server.url.includes('${') ? server.url : server.base;
 };
@@ -37,10 +36,10 @@ const keyOf = (method, path) => `${method.toUpperCase()} ${path.replace(/\{[^}]+
 /**
  * Routes two contracts, or two places in one, both claim.
  *
- * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, object[]>} Errors, keyed by the path of the document each belongs to
+ * @param {{ docs: import('../types.js').Doc[], facts: object }} input - The contract set and its facts, as a validator reads them (defs/validators.yaml, Input)
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateRoutes(docs) {
+export function duplicateRoutes({ docs, facts }) {
   const routes = new Map();
   const add = (method, path, source, docPath) => {
     const key = keyOf(method, path);
@@ -48,7 +47,8 @@ export function duplicateRoutes(docs) {
     routes.get(key).push({ method: method.toUpperCase(), path, source, docPath });
   };
 
-  for (const doc of docs.filter((d) => d.type === 'openapi' && !isDeprecated(d.content))) {
+  // A document whose model can't be built is reported as unreadable-model.
+  for (const doc of docs.filter((d) => d.type === 'openapi' && d.model && !isDeprecated(d.content))) {
     const base = baseOf(doc);
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
       for (const method of METHODS) {
@@ -59,22 +59,24 @@ export function duplicateRoutes(docs) {
     }
   }
 
-  let machines = [];
-  try { machines = readStateMachines(docs); } catch { /* reported where attachment is decided */ }
-  for (const { api, resource, machine, domain, relativePath, stateMachine } of machines) {
+  // The facts name documents by path.
+  const byPath = new Map(docs.map((doc) => [doc.path, doc]));
+
+  // Null when the set can't produce them, which is reported where attachment is decided.
+  for (const { apiPath, resource, machine, domain, relativePath, stateMachine } of facts.stateMachines ?? []) {
+    const api = byPath.get(apiPath);
     if (!api || !resource) continue;
     const docPath = docs.find((d) => d.relativePath === relativePath)?.path ?? relativePath;
     for (const action of machine.actions ?? []) {
-      add('post', `${baseOf(api)}${resource.path('item')}/${action.id}`,
+      add('post', `${baseOf(api)}${resource.paths.item}/${action.id}`,
         `the ${domain} state machine's "${action.id}" action (${relativePath ?? stateMachine.domain})`, docPath);
     }
   }
 
-  let compositionFiles = [];
-  try { compositionFiles = readCompositions(docs); } catch { /* reported where attachment is decided */ }
-  for (const { domain, doc, api, relativePath, filePath } of compositionFiles) {
+  for (const { domain, apiPath, relativePath, filePath } of facts.compositions ?? []) {
+    const api = byPath.get(apiPath);
     const base = api ? baseOf(api) : `/${domain}`;
-    for (const [name, composition] of Object.entries(doc.compositions ?? {})) {
+    for (const [name, composition] of Object.entries(byPath.get(filePath)?.content?.compositions ?? {})) {
       const path = composition?.endpoint?.path;
       if (!path) continue;
       for (const method of composition.endpoint.methods ?? ['get']) {
@@ -83,21 +85,20 @@ export function duplicateRoutes(docs) {
     }
   }
 
-  for (const { domain, rulesets, relativePath, filePath } of readRules(docs)) {
+  for (const { domain, rulesets, relativePath, filePath } of facts.rules ?? []) {
     for (const { name, path } of rulesets) {
       add('post', path, `the ${domain} ruleset "${name}" (${relativePath ?? filePath})`, filePath);
     }
   }
 
-  const errors = new Map();
+  const findings = [];
   for (const claims of routes.values()) {
     if (claims.length < 2) continue;
     const message = `${claims[0].method} ${claims[0].path} is claimed by ${claims.map((c) => c.source).join(' and ')}. ` +
       'A server can serve only one; give each its own path.';
     for (const docPath of new Set(claims.map((c) => c.docPath))) {
-      if (!errors.has(docPath)) errors.set(docPath, []);
-      errors.get(docPath).push({ rule: 'duplicate-route', message, path: docPath });
+      findings.push({ rule: 'duplicate-route', message, path: docPath });
     }
   }
-  return errors;
+  return findings;
 }

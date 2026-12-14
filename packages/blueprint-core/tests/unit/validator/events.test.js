@@ -14,7 +14,8 @@ import assert from 'node:assert/strict';
 import { validateEvents, eventNameError } from '../../../src/validator/event-validator.js';
 
 /**
- * A state-machine Doc, with `model()` as a method the way `load` builds it.
+ * A state-machine Doc, its `model` worked out from its content the way `load`
+ * builds it.
  *
  * @param {object} content - Document content
  * @returns {object}
@@ -25,7 +26,8 @@ function stateMachineDoc(content) {
     relativePath: 'domains/intake/intake-state-machine.yaml',
     type: 'state-machine',
     content,
-    model() { return { machines: this.content.machines ?? [] }; },
+    refs: [],
+    model: { machines: content.machines ?? [] },
   };
 }
 

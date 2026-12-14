@@ -12,7 +12,7 @@ import { generateRpcOverlays } from '../../src/generate/rpc.js';
 import { generatedOverlays } from '../../src/generate.js';
 
 const returns = (schema) => ({
-  get: { responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
+  get: { responses: { 200: { description: 'OK', content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
 });
 
 const api = (relativePath, domain, base, paths, extra = {}) => toDoc({
@@ -37,7 +37,7 @@ describe('governedResource', () => {
   test('finds the resource named for the object, in whichever document of the domain declares it', () => {
     const docs = [intake, transcripts];
 
-    assert.equal(governedResource(docs, 'intake', 'Verification').resource.path('item'),
+    assert.equal(governedResource(docs, 'intake', 'Verification').resource.paths.item,
       '/applications/{applicationId}/verifications/{verificationId}');
     assert.equal(governedResource(docs, 'intake', 'Transcript').api, transcripts);
   });

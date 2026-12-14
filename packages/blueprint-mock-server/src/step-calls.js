@@ -44,19 +44,19 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
   let fetchHere = null;
 
   const apis = (apiSpecs ?? [])
-    .filter((spec) => typeof spec.doc?.model === 'function')
+    .filter((spec) => spec.doc?.model)
     .map((spec) => ({
       base: (spec.serverBasePath ?? '').split('/').filter(Boolean),
       domain: spec.domain,
       // The domain its records are kept under (storageName).
       storedIn: eventDomainOf(spec),
       doc: spec.doc,
-      model: spec.doc.model(),
+      model: spec.doc.model,
       follow: spec.resolve?.schema ?? ((x) => x),
     }));
 
   const machineFor = (api, resource) => (stateMachines ?? []).find((entry) =>
-    entry.domain === api.domain && entry.resource?.path('item') === resource.path('item'));
+    entry.domain === api.domain && entry.resource?.paths.item === resource.paths.item);
 
   /**
    * What a call means.
@@ -80,12 +80,14 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
       const params = {};
       let i = 0;
       while (i < rest.length) {
-        const candidates = resource ? resource.children : api.model.resources.filter((r) => !r.parent);
+        const candidates = resource
+          ? api.model.resources.filter((r) => r.parent === resource.paths.collection)
+          : api.model.resources.filter((r) => !r.parent);
         const next = candidates.find((r) => r.collection.segment === rest[i]);
         if (!next) break;
         if (i + 1 === rest.length) {
           // A collection: a POST there is its create, if the document declares one.
-          const declared = api.doc.content?.paths?.[next.path('collection')];
+          const declared = api.doc.content?.paths?.[next.paths.collection];
           if (method === 'POST' && declared?.post) return { kind: 'create', api, resource: next, params };
           break;
         }
@@ -95,7 +97,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
       }
 
       if (!resource) continue;
-      if (i === rest.length && method === 'PATCH' && api.doc.content?.paths?.[resource.path('item')]?.patch) {
+      if (i === rest.length && method === 'PATCH' && api.doc.content?.paths?.[resource.paths.item]?.patch) {
         return { kind: 'update', api, resource, params, id: params[resource.item.parameter] };
       }
       if (i + 1 === rest.length && method === 'POST') {
@@ -108,7 +110,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
   }
 
   /** The collection a call's resource is stored in, as its routes keep it. */
-  const collectionOf = (resolved) => storageName(resolved.api.storedIn, resolved.resource.path('collection'));
+  const collectionOf = (resolved) => storageName(resolved.api.storedIn, resolved.resource.paths.collection);
 
   /** A resource's schema, and how to follow a `$ref` from it. */
   function schemaOf(resolved) {
@@ -130,9 +132,9 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
   function fitBody(method, path, body) {
     let resolved;
     try { resolved = resolve(method, path); } catch { return body; }
-    const at = resolved.kind === 'create' ? resolved.resource.path('collection')
-      : resolved.kind === 'update' ? resolved.resource.path('item')
-      : `${resolved.resource.path('item')}/${resolved.action}`;
+    const at = resolved.kind === 'create' ? resolved.resource.paths.collection
+      : resolved.kind === 'update' ? resolved.resource.paths.item
+      : `${resolved.resource.paths.item}/${resolved.action}`;
     const schema = resolved.api.doc.content?.paths?.[at]?.[method.toLowerCase()]?.requestBody?.content?.['application/json']?.schema;
     return fitToSchema(body, schema, resolved.api.follow);
   }
@@ -168,7 +170,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
    */
   function schemasFor(machine) {
     const entry = machine ? (stateMachines ?? []).find((e) => e.machine === machine) : null;
-    const api = entry ? apis.find((a) => a.doc === entry.api) : null;
+    const api = entry ? apis.find((a) => a.doc.path === entry.apiPath) : null;
     const record = api && entry.resource?.name ? api.doc.content?.components?.schemas?.[entry.resource.name] : null;
     return {
       body: (method, path, body) => fitBody(method, path, body),

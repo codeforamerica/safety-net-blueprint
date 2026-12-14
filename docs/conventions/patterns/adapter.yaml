@@ -6,16 +6,20 @@ version: "1.0"
 
 pattern: Adapter
 summary: >
-  Code a state runs between the blueprint and a system it doesn't control — a
+  Code a consumer runs between the blueprint and a system it doesn't control — a
   rules engine, a legacy platform, a vendor — implementing a contract so the
-  blueprint never depends on the system's own API. Most adapters answer one
-  request at a time; a running adapter works over time for one resource, as
-  its implementation, and reports by publishing that resource's events.
+  blueprint never depends on the system's own API. Whenever the consumer starts
+  the work, the consumer calls out through an adapter and its own contracts keep
+  the results; the system outside never calls into the consumer. Most adapters
+  answer one request at a time; a running adapter works over time for one
+  resource, as its implementation, and reports by publishing that resource's
+  events.
 
 use_when:
   - >-
-    The blueprint needs something from a system outside it, which a state runs
-    or buys.
+    The consumer starts work with a system outside it, which a consumer runs or
+    buys. Use an adapter every time: the system answers the adapter, so it
+    needs no credential to the consumer's environment and no path into it.
   - >-
     For a request-and-answer adapter: each call is one request and one answer,
     with no effect on the blueprint's own data.
@@ -26,6 +30,10 @@ use_when:
     connection or the end, and the resource's state follows them, as a
     transcription session's does.
   - >-
+    For a long job that ends in one result, such as a document read in the
+    background: a running adapter whose resource follows the job's completed
+    or failed event.
+  - >-
     The system holds a secret the blueprint and the page shouldn't, such as a
     vendor's key.
 
@@ -34,8 +42,8 @@ do_not_use_when:
     use_instead: The cross-domain communication pattern (patterns/cross-domain-communication.yaml).
   - case: The browser and a vendor exchange a live stream.
     use_instead: The browser-to-vendor stream pattern (patterns/browser-vendor-stream.yaml), which builds on a running adapter.
-  - case: A long job that ends in one result, such as a document processed in the background.
-    use_instead: An async command through Data Exchange (patterns/cross-domain-communication.yaml, async_command).
+  - case: The system outside starts the work on its own, such as a partner submitting an application or a vendor sending a new wage record.
+    use_instead: It calls the consumer's API as a client, with a role of its own that allows only the operations it needs.
   - case: The system already publishes events the blueprint can receive.
     use_instead: Subscribe to them under on:, with no adapter between.
   - case: A running adapter would have to keep data itself.
@@ -44,8 +52,8 @@ do_not_use_when:
 rules:
   - >-
     Define the contract in the blueprint when the call is stateless and the
-    data shape is well constrained across states, as program rules make it;
-    otherwise the state defines it.
+    data shape is well constrained across consumers, as program rules make it;
+    otherwise the consumer defines it.
   - >-
     Put the contract beside the API it serves, named for it with -adapter, as
     eligibility-adapter-openapi.yaml, communication-transcription-sessions-adapter-openapi.yaml.
@@ -61,7 +69,7 @@ rules:
     configuration, not request fields.
   - >-
     For a running adapter, the resource calls the adapter's operations —
-    start, pause, stop — and the adapter reports only by publishing the
+    start, pause, stop, or to hand it more work — and the adapter reports only by publishing the
     resource's own events with publishEvent, declared under the resource's
     emits. List what it sends in the adapter's own AsyncAPI document,
     <api>-adapter-asyncapi.yaml, marked x-relationship external, with a send
@@ -79,6 +87,26 @@ rules:
     gives each report a key when it may be published again after a network
     error, so whatever keeps it keeps it once.
   - >-
+    A running adapter's resource is the consumer's, and keeps the state of the
+    work: at least running, closed and failed, and whatever else the
+    connection needs, as a transcription session's connecting, connected and
+    disconnected. The adapter keeps nothing; what's worth keeping is another
+    resource's record, as the lines are the transcript's.
+  - >-
+    A running adapter's resource records who started it (startedById). The
+    adapter runs as that caller, and the resource accepts the adapter's events
+    only when that caller published them.
+  - >-
+    Give a running adapter's work an idle timeout, after which it closes
+    itself, as a transcript closes after its profile's idleTimeout.
+  - >-
+    Keep the system's secret in the consumer's credential service. An adapter
+    running in a browser connects with a short-lived credential it issues
+    (patterns/browser-vendor-stream.yaml).
+  - >-
+    Let routing decide where an adapter runs: a consumer's service, or a handler
+    module in the page (patterns/routing.yaml).
+  - >-
     When the resource follows something that already happened elsewhere —
     its record closed by someone else — and tells its adapter, catch a failed
     call to the adapter and follow anyway.
@@ -95,11 +123,11 @@ rules:
     (naming.yaml, operation_ids).
   - >-
     Ship a reference implementation of an adapter when the other side is a
-    common vendor service that many states use the same way, such as Amazon
-    Transcribe or Textract, so a state can run one rather than write one.
-    Don't ship one when the other side is a state's own system, such as its
+    common vendor service that many consumers use the same way, such as Amazon
+    Transcribe or Textract, so a consumer can run one rather than write one.
+    Don't ship one when the other side is a consumer's own system, such as its
     rules engine or a legacy platform; nothing about it carries over between
-    states. Either way the contract is the authority, and the state runs the
+    consumers. Either way the contract is the authority, and the consumer runs the
     adapter and holds its secrets.
   - >-
     Put a reference adapter in the package for its capability, beside the

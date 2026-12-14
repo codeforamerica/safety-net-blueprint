@@ -18,7 +18,7 @@ Validation runs against the **released** output in `packages/generated/released/
 
 `npm run validate` runs four layers in sequence:
 
-1. **OpenAPI** — valid OpenAPI 3.x format, all `$ref` references resolve, examples match their schemas
+1. **OpenAPI** — every OpenAPI document conforms to the OpenAPI Initiative's JSON Schema for OpenAPI 3.1 (`schema-conformance`; the schema is vendored in core, `src/vendor/`), its `$ref` references resolve, and its examples match their schemas
 2. **References** — every reference names something that is actually there:
    - fragment refs resolve within their own document (no dangling `#/components/...` pointers)
    - external `$ref`s name a document in the contract set — a path missing a
@@ -37,6 +37,13 @@ Validation runs against the **released** output in `packages/generated/released/
      set declares `resource: External`
 3. **Annotations** — dot-notation field paths in annotation files resolve to real schema properties
 4. **State machines** — within-file consistency and cross-artifact checks (see below)
+
+Every finding says where it is: its document's path, then `#` and a JSON Pointer into the document. The report names each document once, and shows the pointer after each finding's rule:
+
+```
+  ✗ …/workflow-metrics.yaml
+      error   unknown-metric-dimension (at /metrics/0/dimensions/1): Metric m lists dimension "region", …
+```
 
 ## State-Specific Validation
 
@@ -133,6 +140,9 @@ Every contract that names a schema is checked against it, and the build checks h
 - A contract naming a package's own schema is type `custom`, checked against that schema, and belongs to a domain the set defines; a package schema may extend only the framework's registry or config schema (`extends-unsupported`). See [Contract Types](contract-types.md)
 - Every `x-` extension a contract has matches its definition in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml) (`extension-shape`); `x-visibility`, no longer read, is warned about (`x-visibility-ignored`)
 - No two files have one URL, such as two schemas declaring the same `$id` (`duplicate-url`)
+- An OpenAPI document or a state machine whose content can't be read as one is an error on that file, and validation goes on to report everything else (`unreadable-model`)
+- Every installed package's validators run, and each finding shows the package's name before its rule, such as `@codeforamerica/blueprint-harness-intake/duplicate-item-id`. A validator whose command can't be run, exits with an error or writes something that isn't a list of findings, or that reports on a contract that isn't of its own package's types, is an error on its package's `blueprint.yaml` (`validator-failed`, `validator-out-of-scope` and the like). See [Contract Types](contract-types.md#checks-across-contracts)
+- A package's `package.json` `files` publishes its `blueprint.yaml`, its sources and the files its validators run, reading `files` as npm does, patterns and `!` included (`unpublished-file`). See [Contract Packages](contract-packages.md#writing-a-package)
 
 ---
 

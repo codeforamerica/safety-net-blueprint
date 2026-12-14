@@ -1,0 +1,185 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://blueprint.codeforamerica.org/core/defs/validators.yaml"
+title: Validators
+description: >
+  What a package's validator is given and what it returns. A package lists
+  its validators in its blueprint.yaml (`validators`): commands, in any
+  language, each reading an Input as JSON on stdin and writing an Output as
+  JSON on stdout. Validation runs every installed package's validators and
+  checks each one's Output against this file. Core's own checks across the
+  set are a validator of the same kind. See docs/guides/contract-types.md,
+  "Checks across contracts".
+
+$defs:
+  Input:
+    description: What a validator is given.
+    type: object
+    required: [docs, facts]
+    additionalProperties: false
+    properties:
+      docs:
+        type: array
+        description: Every document in the contract set, the packages' included.
+        items:
+          $ref: "#/$defs/Document"
+      facts:
+        $ref: "#/$defs/Facts"
+
+  Document:
+    description: >
+      One document of the contract set: a Doc exactly as core's own code has it
+      (types.d.ts), which is plain data, so a validator in any language reads
+      what core does.
+    type: object
+    required: [path, relativePath, url, package, type, domain, capability, api, protocols, adapter, content, refs, model]
+    properties:
+      path:
+        type: string
+        description: Where the document is. A Finding names a document by this.
+      relativePath:
+        type: [string, "null"]
+        description: Its path within the contract set.
+      url:
+        type: [string, "null"]
+        description: The address a $ref names it by, or null when it has none.
+      package:
+        type: [string, "null"]
+        description: The npm name of the package it comes from, or null.
+      type:
+        type: string
+        description: >
+          Its contract type, such as `state-machine`, or `custom` for one
+          whose $schema is a package's own.
+      domain:
+        type: [string, "null"]
+        description: The domain it belongs to, or null.
+      capability:
+        type: [string, "null"]
+        description: The framework capability it belongs to, or null.
+      api:
+        type: [string, "null"]
+        description: The API within its domain an OpenAPI or AsyncAPI document belongs to, or null.
+      protocols:
+        type: array
+        items: { type: string }
+        description: What its API is reached over, such as `http`; empty for anything but an API.
+      adapter:
+        type: boolean
+        description: Whether it's an adapter's API, which something outside the contract set answers.
+      content:
+        description: The parsed file.
+      refs:
+        type: array
+        description: >
+          Every $ref in the document, each once, in the order written. One
+          into another document is resolved in `facts.references`.
+        items:
+          $ref: "#/$defs/Ref"
+      model:
+        description: >
+          Its normalized view: for a state machine, its machines with every
+          step's body under `children`; for an OpenAPI document, its servers
+          and resources, each resource naming its parent and children by
+          their collection path and giving its two paths under `paths`; null
+          for anything else, or for content too malformed to read.
+
+  Ref:
+    description: One $ref in a document, and what it points at within it.
+    type: object
+    required: [ref, pointer, external, file, name, resolved, target]
+    properties:
+      ref:
+        type: string
+        description: The ref, as written.
+      pointer:
+        type: string
+        description: Its fragment, such as `/components/schemas/Application`.
+      external:
+        type: boolean
+        description: Whether it names another file.
+      file:
+        type: [string, "null"]
+        description: Its file part, as written, or null for a ref within the document.
+      name:
+        type: [string, "null"]
+        description: The last segment of its fragment.
+      resolved:
+        type: [boolean, "null"]
+        description: >
+          Whether it resolves within the document; null for one into another
+          document, which `facts.references` resolves.
+      target:
+        description: What it points at within the document, or null.
+
+  Facts:
+    description: >
+      What core's extract() reads out of the whole set, one entry for each of
+      its types but `docs`, as types.d.ts describes them; each is null when
+      the set can't produce it, which validation reports where it fails.
+      `operations.byId` gives every operation each id names; an Arazzo step's
+      `$sourceDescriptions.NAME.ID` names ID, in the source's document or
+      another part of its domain's API. `references` resolves every $ref into
+      another document. An entry names a document by its `path`, never
+      carrying it: `apiPath` for the OpenAPI document a state machine,
+      composition or config catalog is about, and `filePath` for the
+      compositions or rules document itself. Look it up in `docs`.
+    type: object
+    required: [relationships, stateMachines, compositions, rules, slaTypes, metrics, config, registries, examples, operations, references]
+    additionalProperties: false
+    properties:
+      relationships: { description: "extract(docs, 'relationships')" }
+      stateMachines: { description: "extract(docs, 'state-machines')" }
+      compositions: { description: "extract(docs, 'compositions')" }
+      rules: { description: "extract(docs, 'rules')" }
+      slaTypes: { description: "extract(docs, 'sla-types')" }
+      metrics: { description: "extract(docs, 'metrics')" }
+      config: { description: "extract(docs, 'config')" }
+      registries: { description: "extract(docs, 'registries')" }
+      examples: { description: "extract(docs, 'examples')" }
+      operations: { description: "extract(docs, 'operations'): all, repeated and byId" }
+      references:
+        type: [array, "null"]
+        description: "extract(docs, 'references')"
+        items:
+          type: object
+          required: [from, ref, document, resolved, target]
+          properties:
+            from: { type: string, description: The path of the document the ref is in. }
+            ref: { type: string, description: The ref, as written. }
+            document: { type: [string, "null"], description: The path of the document it points into, or null when that isn't in the set. }
+            resolved: { type: boolean }
+            target: { description: What it points at, or null. }
+
+  Output:
+    description: What a validator returns. Empty when it finds nothing.
+    type: array
+    items:
+      $ref: "#/$defs/Finding"
+
+  Finding:
+    description: One problem a validator found in one document.
+    type: object
+    required: [rule, message, path]
+    additionalProperties: false
+    properties:
+      rule:
+        type: string
+        pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
+        description: >
+          What kind of problem, in lower case with dashes, such as
+          `duplicate-item-id`. The report shows it after the package's name,
+          as `@x/checklists/duplicate-item-id`.
+      message:
+        type: string
+        minLength: 1
+        description: What's wrong and what to do about it.
+      path:
+        type: string
+        pattern: "^[^#]+(#(/[^/]*)*)?$"
+        description: >
+          The document's `path`, optionally followed by `#` and a JSON Pointer
+          to the part of it the problem is in, such as `…/checklist.yaml#/items/2/id`.
+      severity:
+        enum: [error, warning]
+        default: error
+        description: An error fails validation; a warning is reported without failing it.

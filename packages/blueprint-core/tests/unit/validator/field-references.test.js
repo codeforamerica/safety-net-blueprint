@@ -60,7 +60,7 @@ test('a metric filter reading a field the resource lacks names it', () => {
   const [error] = findings(metric('item.state == "pending"'));
   assert.equal(error.rule, 'unknown-field-reference');
   assert.match(error.message, /reads "item\.state", and state is not a field of the tasks resource/);
-  assert.equal(error.path, 'metrics[m].source.filter');
+  assert.match(error.path, /workflow-metrics\.yaml#\/metrics\/0\/source\/filter$/);
 });
 
 test('a metric filter reading a field bare is refused, with the form to write', () => {
@@ -86,7 +86,7 @@ test('a metric dimension that is a field of the collection it counts is clean', 
 test('a metric dimension the collection it counts lacks names it', () => {
   const [error] = dimensionErrors(withDimensions(['status', 'queueId']));
   assert.equal(error.message, 'Metric m lists dimension "queueId", and queueId is not a field of the tasks resource it counts.');
-  assert.equal(error.path, 'metrics[m].dimensions');
+  assert.match(error.path, /workflow-metrics\.yaml#\/metrics\/0\/dimensions\/1$/);
 });
 
 test('an SLA condition reads its record as object', () => {
@@ -98,13 +98,13 @@ test('an SLA condition reads its record as object', () => {
 test('an SLA condition reading a field the resource lacks names it', () => {
   const [error] = findings(slaType('object.stage in ["awaiting_client"]'));
   assert.match(error.message, /reads "object\.stage", and stage is not a field of the tasks resource/);
-  assert.equal(error.path, 'slaTypes[snap].pauseWhen');
+  assert.match(error.path, /workflow-sla-types\.yaml#\/slaTypes\/0\/pauseWhen$/);
 });
 
 test('a condition that is not CEL is reported', () => {
   const [error] = findings(slaType('status in ['));
   assert.equal(error.rule, 'cel-syntax');
-  assert.equal(error.path, 'slaTypes[snap].pauseWhen');
+  assert.match(error.path, /workflow-sla-types\.yaml#\/slaTypes\/0\/pauseWhen$/);
 });
 
 test('an x-derived field reads its record as object, and this is refused', () => {

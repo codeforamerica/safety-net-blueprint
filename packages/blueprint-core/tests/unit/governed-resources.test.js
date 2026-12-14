@@ -10,7 +10,7 @@ import { toDoc } from '../../src/doc.js';
 import { validate } from '../../src/validate.js';
 
 const returns = (schema) => ({
-  get: { responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
+  get: { responses: { 200: { description: 'OK', content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
 });
 
 const transcripts = toDoc({
@@ -74,12 +74,12 @@ describe('resources a machine governs', () => {
 
   test('have their update guards checked too', () => {
     const doc = machine({ TranscriptEntry: { update: { guards: [{ actors: ['clerk'] }] } } });
-    assert.match(errorsOf(doc, 'invalid-actor-role')[0].path, /resources\[TranscriptEntry\]\.update\.guards/);
+    assert.match(errorsOf(doc, 'invalid-actor-role')[0].path, /#\/machines\/0\/resources\/TranscriptEntry\/update\/guards$/);
   });
 
   test('have their guard clauses checked as an action\'s are', () => {
     const doc = machine({ TranscriptEntry: { create: { guards: [{ actors: ['clerk'], conditions: ['undeclared'] }] } } });
-    assert.match(errorsOf(doc, 'invalid-actor-role')[0].path, /resources\[TranscriptEntry\]\.create\.guards/);
+    assert.match(errorsOf(doc, 'invalid-actor-role')[0].path, /#\/machines\/0\/resources\/TranscriptEntry\/create\/guards$/);
     assert.equal(errorsOf(doc, 'unknown-guard').length, 1);
   });
 });

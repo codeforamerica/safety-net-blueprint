@@ -12,7 +12,7 @@ Common issues and solutions.
 error engine: Wanted: node >=22.11.0
 ```
 
-**Solution:** Update Node.js to version 20 or higher.
+**Solution:** Update Node.js to version 22.11.0 or later.
 
 ```bash
 # Using nvm

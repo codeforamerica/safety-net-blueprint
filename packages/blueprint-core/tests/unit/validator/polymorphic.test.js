@@ -51,7 +51,7 @@ const link = ({ type = { type: 'string', enum: ['application', 'case'] }, relati
   },
 });
 
-const rules = (docs) => [...polymorphicReferenceErrors(docs).values()].flat().map((e) => e.rule);
+const rules = (docs) => polymorphicReferenceErrors({ docs }).map((e) => e.rule);
 
 test('values that name resources in snake_case pass', () => {
   assert.deepEqual(rules(set(link())), []);

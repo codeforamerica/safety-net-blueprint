@@ -101,7 +101,7 @@ describe('selectDocs', () => {
     const transcripts = part.find((doc) => doc.relativePath?.endsWith('/communication-transcripts-openapi.yaml'));
     const { mapping } = transcripts.content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator;
     assert.deepEqual(mapping, { call: 'External', interview: 'External' });
-    assert.equal(polymorphicReferenceErrors(part).size, 0);
+    assert.equal(polymorphicReferenceErrors({ docs: part }).length, 0);
     // The set it came from is unchanged.
     assert.deepEqual(docs.find((doc) => doc.relativePath?.endsWith('/communication-transcripts-openapi.yaml')).content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator.mapping, { interview: { resource: 'Interview', domain: 'intake' }, call: 'External' });
   });

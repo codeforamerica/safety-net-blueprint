@@ -12811,7 +12811,7 @@ paths:
       operationId: getApplicationSummary
       responses:
         "200":
-          description: applicationSummary retrieved successfully.
+          description: The applicationSummary composition.
           content:
             application/json:
               schema:
@@ -12884,7 +12884,7 @@ paths:
       operationId: getInterviewFlagsInputs
       responses:
         "200":
-          description: interviewFlagsInputs retrieved successfully.
+          description: The interviewFlagsInputs composition.
           content:
             application/json:
               schema:
@@ -12957,7 +12957,7 @@ paths:
       operationId: getApplicationReview
       responses:
         "200":
-          description: applicationReview retrieved successfully.
+          description: The applicationReview composition.
           content:
             application/json:
               schema:
@@ -13221,7 +13221,7 @@ paths:
               value: name.lastName
       responses:
         "200":
-          description: applicationReview demographics section panel retrieved successfully.
+          description: The applicationReview demographics section panel.
           content:
             application/json:
               schema:
@@ -13479,7 +13479,7 @@ paths:
               value: name.lastName
       responses:
         "200":
-          description: applicationReview contact section panel retrieved successfully.
+          description: The applicationReview contact section panel.
           content:
             application/json:
               schema:
@@ -13748,6 +13748,7 @@ paths:
               value: name.lastName
       responses:
         "200":
+          description: A page of ReviewProgress records.
           content:
             application/json:
               schema:
@@ -13895,6 +13896,7 @@ paths:
                   default: not_started
       responses:
         "200":
+          description: The ReviewProgress record, replaced.
           content:
             application/json:
               schema:
@@ -14068,6 +14070,7 @@ paths:
                   default: not_started
       responses:
         "200":
+          description: The ReviewProgress record, updated.
           content:
             application/json:
               schema:
@@ -14252,6 +14255,7 @@ paths:
       operationId: getReviewProgressByItem
       responses:
         "200":
+          description: The ReviewProgress record.
           content:
             application/json:
               schema:
@@ -14379,6 +14383,7 @@ paths:
                   default: not_started
       responses:
         "200":
+          description: The ReviewProgress record, replaced.
           content:
             application/json:
               schema:
@@ -14552,6 +14557,7 @@ paths:
                   default: not_started
       responses:
         "200":
+          description: The ReviewProgress record, updated.
           content:
             application/json:
               schema:
@@ -14718,7 +14724,7 @@ paths:
       operationId: getApplicationDetails
       responses:
         "200":
-          description: applicationDetails retrieved successfully.
+          description: The applicationDetails composition.
           content:
             application/json:
               schema:

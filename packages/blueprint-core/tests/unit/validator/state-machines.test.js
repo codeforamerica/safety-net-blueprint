@@ -1201,7 +1201,7 @@ describe('catch on a call that cannot report a failure', () => {
     const error = errors.find((e) => e.rule === 'catch-never-runs');
     assert.ok(error, JSON.stringify(errors));
     assert.match(error.message, /POST decision-support\/suggestions/);
-    assert.equal(error.path, 'machines[Application].on[intake.application.created]');
+    assert.equal(error.path, '/machines/0/on/0');
   });
 
   test('catch on a call to a procedure is refused, in an action or a procedure', () => {

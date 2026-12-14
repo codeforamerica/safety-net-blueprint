@@ -14,8 +14,10 @@
  *   examples         example records, by context and then by the schema each
  *                    exemplifies
  *   docs             the documents inside an artifact, as a contract set
- *   operations       every operation, OpenAPI and AsyncAPI, by API, and finding
- *                    one by a bare or qualified id (operations.js)
+ *   operations       every operation, OpenAPI and AsyncAPI, and the operations
+ *                    each id names, `byId` (operations.js)
+ *   references       every $ref that points into another document, with what
+ *                    it points at there (references.js)
  *
  * `state-machines` through `config` name contract types, so they read the same
  * vocabulary as `discover(dir, type)`. Each replaces a loader in
@@ -42,6 +44,7 @@ import { readStateMachines, readSlaTypes, readMetrics, readConfigs, readRegistri
 import { buildExamples } from './examples.js';
 import { docsFromArtifact } from './artifact.js';
 import { readOperations } from './operations.js';
+import { readReferences } from './references.js';
 
 /** What `extract` knows how to read. */
 const READERS = {
@@ -56,6 +59,7 @@ const READERS = {
   examples: buildExamples,
   docs: docsFromArtifact,
   operations: readOperations,
+  references: readReferences,
 };
 
 /**

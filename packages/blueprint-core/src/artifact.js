@@ -107,7 +107,7 @@ export function domainClosure(docs, domains) {
 
       // What it $refs, and the framework's library a state machine inherits
       // from, which has no domain.
-      const found = [...doc.refs().values()]
+      const found = doc.refs
         .filter((ref) => ref.external && ref.file && !isRemoteRef(ref.file))
         .map((ref) => followRef(ref.file, byRelativePath, relativePath));
       if (doc.type === 'state-machine') found.push(frameworkLibraryOf(machineDocs));
@@ -143,7 +143,7 @@ function contractDocs(docs) {
   const referenced = new Set();
   for (const doc of docs) {
     if (doc.type === 'unknown') continue;
-    for (const ref of doc.refs().values()) {
+    for (const ref of doc.refs) {
       if (!ref.external || !ref.file || isRemoteRef(ref.file)) continue;
       const found = followRef(ref.file, byRelativePath, doc.relativePath);
       if (found) referenced.add(found.relativePath);

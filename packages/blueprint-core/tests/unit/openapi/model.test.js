@@ -6,6 +6,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApiModel } from '../../../src/openapi/model.js';
 import { toDoc } from '../../../src/doc.js';
+import { load } from '../../../src/load.browser.js';
 
 const returns = (schema) => ({
   get: { responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
@@ -45,14 +46,19 @@ describe('buildApiModel', () => {
     assert.deepEqual(model.resources.map((r) => r.name), ['Application', 'Verification']);
   });
 
-  test('resources link to their parent and children', () => {
+  test('resources name their parent and children by collection path', () => {
     const model = buildApiModel(intake);
     const application = byName(model, 'Application');
     const verification = byName(model, 'Verification');
 
-    assert.equal(verification.parent, application);
-    assert.deepEqual(application.children, [verification]);
+    assert.equal(verification.parent, application.paths.collection);
+    assert.deepEqual(application.children, [verification.paths.collection]);
     assert.equal(application.parent, null);
+  });
+
+  test('is plain data, the same after JSON', () => {
+    const model = buildApiModel(intake);
+    assert.deepEqual(JSON.parse(JSON.stringify(model)), model);
   });
 
   test('a resource knows its collection segment and item parameter', () => {
@@ -61,10 +67,10 @@ describe('buildApiModel', () => {
     assert.deepEqual(verification.item, { parameter: 'verificationId' });
   });
 
-  test('path() writes the item and collection paths from the links', () => {
+  test('paths gives the item and collection paths', () => {
     const verification = byName(buildApiModel(intake), 'Verification');
-    assert.equal(verification.path('item'), '/applications/{applicationId}/verifications/{verificationId}');
-    assert.equal(verification.path('collection'), '/applications/{applicationId}/verifications');
+    assert.equal(verification.paths.item, '/applications/{applicationId}/verifications/{verificationId}');
+    assert.equal(verification.paths.collection, '/applications/{applicationId}/verifications');
   });
 
   test('actions and singletons are not resources', () => {
@@ -80,9 +86,10 @@ describe('buildApiModel', () => {
     });
     const member = byName(model, 'Member');
 
-    assert.equal(member.parent.name, null);
-    assert.equal(member.parent.collection.segment, 'households');
-    assert.equal(member.path('item'), '/households/{householdId}/members/{memberId}');
+    const household = model.resources.find((r) => r.paths.collection === member.parent);
+    assert.equal(household.name, null);
+    assert.equal(household.collection.segment, 'households');
+    assert.equal(member.paths.item, '/households/{householdId}/members/{memberId}');
   });
 
   test('a schema returned inline names nothing', () => {
@@ -93,21 +100,21 @@ describe('buildApiModel', () => {
   });
 });
 
-describe('Doc.model() for an OpenAPI document', () => {
+describe('Doc.model for an OpenAPI document', () => {
   test('is the API model', () => {
     const d = toDoc({ path: '/x/intake-openapi.yaml', relativePath: 'domains/intake/intake-openapi.yaml', type: 'openapi', content: intake });
-    assert.deepEqual(d.model().resources.map((r) => r.name), ['Application', 'Verification']);
+    assert.deepEqual(d.model.resources.map((r) => r.name), ['Application', 'Verification']);
   });
 
-  test('reads the content it has now, after a pass replaces it', () => {
+  test('follows the content it has now, after a pass makes it again with load', () => {
     const d = toDoc({ path: '/x/intake-openapi.yaml', relativePath: 'domains/intake/intake-openapi.yaml', type: 'openapi', content: intake });
-    const passed = { ...d, content: { ...intake, servers: [{ url: '/elsewhere' }] } };
-    assert.equal(passed.model().servers[0].base, '/elsewhere');
+    const passed = load({ ...d, content: { ...intake, servers: [{ url: '/elsewhere' }] } });
+    assert.equal(passed.model.servers[0].base, '/elsewhere');
   });
 
   test('stays null for AsyncAPI and JSON Schema', () => {
-    assert.equal(toDoc({ path: '/x/a.yaml', type: 'asyncapi', content: { asyncapi: '3.0.0' } }).model(), null);
-    assert.equal(toDoc({ path: '/x/s.yaml', type: 'schema', content: { $defs: {} } }).model(), null);
+    assert.equal(toDoc({ path: '/x/a.yaml', type: 'asyncapi', content: { asyncapi: '3.0.0' } }).model, null);
+    assert.equal(toDoc({ path: '/x/s.yaml', type: 'schema', content: { $defs: {} } }).model, null);
   });
 });
 
@@ -127,7 +134,7 @@ describe('singletons', () => {
   const application = byName(buildApiModel(doc), 'Application');
 
   test('a path with no id of its own, read but never created, is its parent\'s singleton', () => {
-    assert.deepEqual(application.singletons.map((s) => [s.name, s.singleton, s.path('collection')]),
+    assert.deepEqual(application.singletons.map((s) => [s.name, s.singleton, s.paths.collection]),
       [['HouseholdInfo', true, '/applications/{applicationId}/household-info']]);
   });
 

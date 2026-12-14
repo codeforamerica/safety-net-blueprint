@@ -51,7 +51,69 @@ The framework gives such a contract the type `custom`. It:
 - requires the contract's `domain`, which an OpenAPI or rules document of the set must define
 - ships the schema and its contracts in the build and the release, so other code can read them
 
-It does nothing else with them. The mock server doesn't serve them, nothing is generated from them, and nothing checks one contract against another, such as a checklist naming an operation that doesn't exist. Code of your own does that, reading the contracts from the release.
+It does nothing else with them. The mock server doesn't serve them, and nothing is generated from them. What the schema can't state, such as a checklist naming an operation that doesn't exist, a validator of your own checks (below).
+
+## Checks across contracts
+
+A JSON Schema checks one file. A check that needs more, such as "each item's id is unique" or "the operation this names exists", is a validator: a command in your package, in any language, that validation runs on the whole contract set. It reads the set as JSON on stdin and writes what it found as JSON on stdout, as a protoc plugin does.
+
+List its command in your package's `blueprint.yaml`, run with your package's folder as its working directory, and the files it runs in `package.json`'s `files`, so they're published:
+
+```yaml
+# intake's package: blueprint.yaml
+sources: [contracts]
+url: https://blueprint.codeforamerica.org/harness/intake/
+validators:
+  - command: [node, validators/checklists.js]
+```
+
+```js
+// intake's package: validators/checklists.js
+const CHECKLIST = 'https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
+
+let text = '';
+for await (const chunk of process.stdin) text += chunk;
+const { docs } = JSON.parse(text);
+
+const findings = [];
+for (const doc of docs.filter((d) => d.content?.$schema === CHECKLIST)) {
+  const seen = new Set();
+  (doc.content.items ?? []).forEach((item, i) => {
+    if (seen.has(item.id)) {
+      findings.push({
+        rule: 'duplicate-item-id',
+        message: `An earlier item's id is ${item.id} too. Give each item an id of its own.`,
+        path: `${doc.path}#/items/${i}/id`,
+      });
+    }
+    seen.add(item.id);
+  });
+}
+process.stdout.write(JSON.stringify(findings));
+```
+
+In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`.
+
+What it's given and returns is defined in JSON Schema, in `https://blueprint.codeforamerica.org/core/defs/validators.yaml`:
+
+- **`Input`:** `{ docs, facts }`, every document in the set, the packages' included, and what core reads out of the whole set.
+- **`Document`:** each of `docs`, a `Doc` exactly as core's own code has it, since a `Doc` is plain data: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `type`, `domain`, `capability`, `api`, `protocols`, `adapter`, `content`, the parsed file, `refs`, every `$ref` in it, and `model`, a state machine's or an OpenAPI document's normalized view, its resources naming their parent and children by collection path.
+- **`facts`:** what `extract` reads out of the whole set, one entry for each of its types: `relationships`, `stateMachines`, `compositions`, `rules`, `slaTypes`, `metrics`, `config`, `registries`, `examples`, `operations` (with `byId`, every operation each id names, the ones the build generates included) and `references` (every `$ref` into another document, with the document it points into and what it points at there). An entry names a document by its `path` rather than carrying it, to look up in `docs`: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for a compositions or rules document itself. So a validator in any language has everything a JavaScript one could ask core for, and core's own checks read the same input.
+- **`Output`:** a list of findings, empty when there's nothing wrong.
+- **`Finding`:**
+  - `rule`: in lower case with dashes, such as `duplicate-item-id`
+  - `message`: what's wrong and what to do about it
+  - `path`: the document's `path`, optionally followed by `#` and a JSON Pointer to the part it's about
+  - `severity`: optional, `error` or `warning`; an error when left out
+
+Core's own checks across the set, such as two files with one URL, are a validator of the same kind, a command run the same way. Validation runs every installed package's validators too, with nothing to turn on. It:
+
+- shows each finding with your package's name before its rule, `@codeforamerica/blueprint-harness-intake/duplicate-item-id`, so two packages can each have a rule of one name
+- refuses a finding on a contract whose `$schema` isn't one of your package's schemas, so one package can't fail another's contracts
+- fails, on your package's `blueprint.yaml`, when a command can't be run, exits with an error (showing what it wrote to stderr), or writes something that isn't a list of findings
+- finds your validators in your package where it's installed, so a build, which holds only contracts, is checked by the validators of the packages installed where it's validated; a package that isn't installed there fails, by name
+
+Whatever a command runs has to be installed where validation runs, such as `python3`.
 
 ## Extending a registry or a config
 

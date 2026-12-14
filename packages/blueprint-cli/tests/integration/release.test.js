@@ -21,14 +21,15 @@ const RELEASE = join(__dirname, '../../scripts/release.js');
 
 const DEMO = 'domains/demo/demo-openapi.yaml';
 
-/** A contract set of one API, with the description given, which may hold a placeholder. */
-function contractsWith({ description = 'Demo.' } = {}) {
+/** A contract set of one API, with the description given and a schema's `maximum`, either of which may hold a placeholder. */
+function contractsWith({ description = 'Demo.', maximum = 10 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'release-contracts-'));
   mkdirSync(join(dir, 'domains/demo'), { recursive: true });
   writeFileSync(join(dir, DEMO), yaml.dump({
     openapi: '3.1.0',
     info: { title: 'Demo', version: '1.0.0', 'x-domain': 'demo', description },
     paths: {},
+    components: { schemas: { Count: { type: 'integer', maximum } } },
   }), 'utf8');
   return dir;
 }
@@ -171,9 +172,11 @@ describe('the env file fills in every ${VAR}', () => {
   });
 
   test('a whole-value ${VAR} takes its value\'s type', () => {
-    const result = release(build(contractsWith({ description: '${LIMIT}' })), { envFile: envFileWith(`${DEMO_URL}LIMIT=150\n`) });
+    // A number where OpenAPI takes one: a string field, such as a description,
+    // given a number would no longer be valid OpenAPI, so nothing is released.
+    const result = release(build(contractsWith({ maximum: '${LIMIT}' })), { envFile: envFileWith(`${DEMO_URL}LIMIT=150\n`) });
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(read(result.out).info.description, 150);
+    assert.equal(read(result.out).components.schemas.Count.maximum, 150);
   });
 
   test('the process environment overrides a value the file declares', () => {

@@ -34,6 +34,7 @@
  */
 
 import { definedDomains, extractDomain } from '../contract-types.js';
+import { load } from '../load.browser.js';
 
 const ANNOTATION = 'x-enum-source';
 
@@ -71,7 +72,7 @@ export function injectEnumSources(docs) {
     if (count === 0) return doc;
 
     applied.push(`Injected ${count} enum(s) from source contracts -> ${where}`);
-    return { ...doc, content };
+    return load({ ...doc, content });
   });
 
   if (problems.length) {

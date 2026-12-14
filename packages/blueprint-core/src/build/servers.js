@@ -17,6 +17,7 @@
  */
 
 import { extractDomain, extractApi, isAdapter } from '../contract-types.js';
+import { load } from '../load.browser.js';
 
 /**
  * The variable a document's address is in: its domain's, `INTAKE_URL`, for
@@ -55,7 +56,7 @@ export function addServers(docs) {
       warnings.push(`${where} declares servers; the build replaces them with \${${variable}}, which each environment's env file sets.`);
     }
     applied.push(`Server \${${variable}} -> ${where}`);
-    return { ...doc, content: withServers(doc.content, servers) };
+    return load({ ...doc, content: withServers(doc.content, servers) });
   });
   return { docs: result, warnings, applied };
 }

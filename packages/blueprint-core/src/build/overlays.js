@@ -12,6 +12,7 @@ import { resolveActionTargets, overlayTargetErrors } from './targets.js';
 
 import { isAuthored } from '../contract-types.js';
 import { exampleErrorsIn } from '../validator/example-validator.js';
+import { load } from '../load.browser.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
@@ -106,7 +107,7 @@ function applyOne(docs, overlay) {
       const { result, warnings: problems } = applyOverlay(doc.content, { actions: [action] }, { silent: true });
       errors.push(...problems.map((problem) => `${problem} in ${doc.relativePath ?? doc.path}`));
       applied.push(`${describe(action)} -> ${doc.relativePath ?? doc.path}`);
-      return { ...doc, content: result };
+      return load({ ...doc, content: result });
     });
   }
 

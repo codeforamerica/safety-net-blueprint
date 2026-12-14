@@ -9,7 +9,9 @@
  * and their names are never worked out a second time.
  */
 
+import { pointer } from './pointer.js';
 import { normalizeRefPath } from '../ref-lookup.js';
+import { findOperation } from '../operations.js';
 
 /**
  * The routes the mock server serves itself (blueprint-mock-server's
@@ -29,15 +31,16 @@ const MOCK_ROUTES = 'https://blueprint.codeforamerica.org/mock/mock-openapi.yaml
 export function validateArazzo(doc, operations, docs = null) {
   const errors = [];
   const c = doc.content ?? {};
+  // Where each problem is, as a JSON Pointer into the document.
   const at = (where) => `${doc.path}#${where}`;
   const err = (rule, message, where) => errors.push({ rule, message, path: at(where) });
 
-  if (typeof c.arazzo !== 'string') err('arazzo-shape', 'An Arazzo document declares its specification version in `arazzo`.', 'arazzo');
-  if (!c.info?.title || !c.info?.version) err('arazzo-shape', '`info` needs a title and a version.', 'info');
+  if (typeof c.arazzo !== 'string') err('arazzo-shape', 'An Arazzo document declares its specification version in `arazzo`.', pointer('arazzo'));
+  if (!c.info?.title || !c.info?.version) err('arazzo-shape', '`info` needs a title and a version.', pointer('info'));
   if (!Array.isArray(c.sourceDescriptions) || c.sourceDescriptions.length === 0) {
-    err('arazzo-shape', '`sourceDescriptions` names at least one API the scenario calls.', 'sourceDescriptions');
+    err('arazzo-shape', '`sourceDescriptions` names at least one API the scenario calls.', pointer('sourceDescriptions'));
   }
-  if (!Array.isArray(c.workflows) || c.workflows.length === 0) err('arazzo-shape', '`workflows` has at least one workflow.', 'workflows');
+  if (!Array.isArray(c.workflows) || c.workflows.length === 0) err('arazzo-shape', '`workflows` has at least one workflow.', pointer('workflows'));
 
   const sources = new Map((c.sourceDescriptions ?? []).map((source) => [source.name, source]));
   // A source named by URL is a document in the set when one has that URL, as
@@ -55,7 +58,7 @@ export function validateArazzo(doc, operations, docs = null) {
       if (typeof source?.url !== 'string' || source.url === MOCK_ROUTES) continue;
       const found = remote(source) ? byUrl(source) : docs.some((d) => d.relativePath === fileOf(source));
       if (!found) {
-        err('unknown-source', `Source "${source.name}" names ${source.url}, which no file in the contract set or the packages it uses has.`, `sourceDescriptions[${i}]`);
+        err('unknown-source', `Source "${source.name}" names ${source.url}, which no file in the contract set or the packages it uses has.`, pointer('sourceDescriptions', i));
       }
     }
   }
@@ -64,10 +67,10 @@ export function validateArazzo(doc, operations, docs = null) {
   // under info, then named by id on the steps they act in.
   const actors = new Set();
   if (c.info?.['x-actors'] !== undefined && !Array.isArray(c.info['x-actors'])) {
-    err('arazzo-shape', '`info.x-actors` is a list of actors.', 'info.x-actors');
+    err('arazzo-shape', '`info.x-actors` is a list of actors.', pointer('info', 'x-actors'));
   }
   for (const [i, actor] of (Array.isArray(c.info?.['x-actors']) ? c.info['x-actors'] : []).entries()) {
-    const where = `info.x-actors[${i}]`;
+    const where = pointer('info', 'x-actors', i);
     if (!actor?.id || !actor?.name) err('arazzo-shape', 'Each actor has an id and a name.', where);
     else if (actors.has(actor.id)) err('arazzo-shape', `Actor "${actor.id}" is listed twice.`, where);
     if (actor?.id) actors.add(actor.id);
@@ -98,8 +101,8 @@ export function validateArazzo(doc, operations, docs = null) {
       }
     }
   };
-  for (const workflow of c.workflows ?? []) {
-    const where = `workflows[${workflow.workflowId ?? '?'}]`;
+  for (const [w, workflow] of (c.workflows ?? []).entries()) {
+    const where = pointer('workflows', w);
     if (!workflow.workflowId) err('arazzo-shape', 'Each workflow has a workflowId.', where);
     for (const dependency of workflow.dependsOn ?? []) {
       if (!workflowsById.has(dependency)) err('unknown-workflow', `Workflow "${workflow.workflowId}" depends on "${dependency}", which this document does not declare.`, where);
@@ -113,8 +116,8 @@ export function validateArazzo(doc, operations, docs = null) {
       }
     };
     const seen = new Set();
-    for (const step of workflow.steps ?? []) {
-      const stepWhere = `${where}.steps[${step.stepId ?? '?'}]`;
+    for (const [n, step] of (workflow.steps ?? []).entries()) {
+      const stepWhere = `${where}${pointer('steps', n)}`;
       if (!step.stepId) err('arazzo-shape', 'Each step has a stepId.', stepWhere);
       else if (seen.has(step.stepId)) err('arazzo-shape', `stepId "${step.stepId}" appears twice in this workflow.`, stepWhere);
 
@@ -135,9 +138,9 @@ export function validateArazzo(doc, operations, docs = null) {
           // in the set. A source outside the set — the mock's own routes, by
           // URL — is checked where it is served, not here.
           const file = fileOf(source);
-          const { candidates } = operations.find(id, { file });
+          const { candidates } = findOperation(operations, id, { file });
           if (candidates.length === 0) {
-            const elsewhere = operations.find(id).candidates;
+            const elsewhere = findOperation(operations, id).candidates;
             err('unknown-operation', elsewhere.length
               ? `Step "${step.stepId}" calls ${id}, which ${source.url} doesn't declare; ${elsewhere.map((o) => o.file).join(' and ')} does.`
               : `Step "${step.stepId}" calls ${id}, which no API in the set declares.`, stepWhere);

@@ -41,14 +41,14 @@ const { ok, report } = validate(released.docs);
 | `discover(path, type?)` | Find contract files on disk, each with its type, domain and URL. Optionally filtered to one type. For a set's `blueprint.yaml`, that's the files in its `sources`, the framework's, and those of the contract packages its `package.json` says it uses, with each package's `blueprint.yaml` as type `package`; for any other folder that isn't built, its own files and the framework's; for a build (a folder with `.blueprint/manifest.yaml`), only the build's files |
 | `load(file)` | Parse what `discover` returned into a `Doc` |
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
-| `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `sla-types`, `metrics`, `config`, `registries`, `examples` |
+| `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `compositions`, `rules`, `sla-types`, `metrics`, `config`, `registries`, `examples`, `operations`, `references` |
 | `build(docs, opts)` | The build: apply the passes below. `resolve`, its former name, is deprecated |
 | `release(docs, environment)` | A build's release for one environment. Also on `/browser` |
 | `validate(docs)` | Check the set against its schemas and cross-artifact rules |
 
 Only `discover` reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.
 
-A `Doc` carries `path`, `relativePath`, `url` (the URL its package gives it, or null), `type`, `domain` and the parsed `content`, plus `refs()`, `externalRefs(docs)`, `resolveRef(ref, docs)` and `model()`. Those four are methods, not fields: a resolution pass produces its next document by copying the previous one, so anything computed once at load would describe content that has since been rewritten.
+A `Doc` is plain data: `path`, `relativePath`, `url` (the URL its package gives it, or null), `type`, `domain`, the parsed `content`, `refs` (every `$ref` in it) and `model` (its normalized view, or null). The same data is what a validator or generator in any language reads as JSON. `refs` and `model` are worked out from the content when the `Doc` is made, so to change a document's content, make it again with `load({ ...doc, content })`, which reads no file; a copy with new content keeps the old `refs` and `model`. A `Doc` is frozen, so assigning one of its fields throws. Following a `$ref` into another document needs the set: `extract(docs, 'references')`.
 
 ### Build
 

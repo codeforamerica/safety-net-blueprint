@@ -10,6 +10,7 @@
  */
 
 import { expandEmits } from '../event-names.js';
+import { load } from '../load.browser.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
@@ -19,7 +20,7 @@ export function expandEmitTypes(docs) {
   const expanded = docs.map((doc) => {
     if (doc.type !== 'state-machine' || !Array.isArray(doc.content?.machines) || !doc.content.domain) return doc;
     const machines = doc.content.machines.map((m) => expandEmits(m, doc.content.domain));
-    return machines.every((m, i) => m === doc.content.machines[i]) ? doc : { ...doc, content: { ...doc.content, machines } };
+    return machines.every((m, i) => m === doc.content.machines[i]) ? doc : load({ ...doc, content: { ...doc.content, machines } });
   });
   return { docs: expanded, warnings: [], applied: [] };
 }

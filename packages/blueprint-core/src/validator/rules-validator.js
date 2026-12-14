@@ -14,6 +14,7 @@
  */
 
 import { compileRuleset, listFactOf } from '../rules.js';
+import { pointer, indexIn } from './pointer.js';
 import { celSyntaxError, inputOf } from '../cel.js';
 
 // ── Full dependency scan ──────────────────────────────────────────────────────
@@ -108,7 +109,8 @@ export function checkCelSyntax(expression) {
  */
 export function validateRuleset(domain, rulesetName, ruleset) {
   const errors = [];
-  const base = `rulesets.${rulesetName}`;
+  const base = pointer('rulesets', rulesetName);
+  const factAt = factPointer(ruleset, base);
 
   // Compile to get the dependency graph (used for unreachable detection)
   const graph = compileRuleset(domain, rulesetName, ruleset);
@@ -124,7 +126,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
     errors.push({
       rule: 'no-cycles',
       message: `Fact "${fact}" is part of a dependency cycle`,
-      path: `${base}.facts`,
+      path: `${base}${pointer('facts')}`,
     });
   }
 
@@ -133,7 +135,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
     errors.push({
       rule: 'no-unreachable',
       message: `Fact "${fact}" is never used and not declared in outputs`,
-      path: `${base}.facts.${fact}`,
+      path: factAt(fact),
     });
   }
 
@@ -144,7 +146,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
       errors.push({
         rule: 'cel-syntax',
         message: `Fact "${factDecl.path}" has invalid expression: ${syntaxError}`,
-        path: `${base}.facts.${factDecl.path}`,
+        path: factAt(factDecl.path),
       });
     }
   }
@@ -160,7 +162,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
       errors.push({
         rule: 'constants-input',
         message: 'An input named "constants" would hide the ruleset\'s constants, which facts read as `constants.<name>`. Rename the input.',
-        path: `${base}.inputs.constants`,
+        path: `${base}${pointer('inputs', 'constants')}`,
       });
     }
     inputNames.add('constants');
@@ -172,7 +174,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
       errors.push({
         rule: 'duplicate-fact',
         message: `Fact "${path}" is declared more than once.`,
-        path: `${base}.facts.${path}`,
+        path: factAt(path),
       });
     }
     paths.add(path);
@@ -181,7 +183,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
       errors.push({
         rule: 'fact-shadows-input',
         message: `Fact "${path}" starts with the input "${first}", so the two can't be told apart in an expression. Rename the fact.`,
-        path: `${base}.facts.${path}`,
+        path: factAt(path),
       });
     }
   }
@@ -193,7 +195,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
         errors.push({
           rule: 'fact-is-a-group',
           message: `"${group}" is a fact and also groups "${path}". A path is one or the other: rename the fact, or the group.`,
-          path: `${base}.facts.${group}`,
+          path: factAt(group),
         });
       }
     }
@@ -221,6 +223,7 @@ export function validateRuleset(domain, rulesetName, ruleset) {
  * @returns {{ rule: string, message: string, path: string }[]}
  */
 function validatePerItemFacts(ruleset, graph, inputNames, base) {
+  const factAt = factPointer(ruleset, base);
   const errors = [];
   const decls = Object.fromEntries((ruleset.facts || []).filter((f) => typeof f.path === 'string').map((f) => [f.path, f]));
   const taken = new Set([...inputNames, 'constants', ...Object.keys(decls).filter((p) => !p.includes('[]')).map((p) => p.split('.')[0])]);
@@ -231,7 +234,7 @@ function validatePerItemFacts(ruleset, graph, inputNames, base) {
       errors.push({
         rule: 'per-item-without-list',
         message: `Fact "${path}" is on the items of "${list}", which is not a list fact. Declare "${list}" with \`as\`, naming its items.`,
-        path: `${base}.facts.${path}`,
+        path: factAt(path),
       });
     }
     if (!as) continue;
@@ -241,7 +244,7 @@ function validatePerItemFacts(ruleset, graph, inputNames, base) {
       errors.push({
         rule: 'as-name-in-use',
         message: `Fact "${path}" names its items "${as}", which is already an input, a fact, \`constants\` or an enclosing item's name. Choose another name.`,
-        path: `${base}.facts.${path}`,
+        path: factAt(path),
       });
     }
   }
@@ -258,7 +261,7 @@ function validatePerItemFacts(ruleset, graph, inputNames, base) {
       errors.push({
         rule: 'item-field-name-in-use',
         message: `Fact "${path}" has the name of a field "${list}"'s items already have, so \`${decls[list].as}.${name}\` would mean two things. Rename the fact.`,
-        path: `${base}.facts.${path}`,
+        path: factAt(path),
       });
     }
   }
@@ -271,6 +274,11 @@ function validatePerItemFacts(ruleset, graph, inputNames, base) {
  * @param {Object} doc - parsed *-rules.yaml document
  * @returns {{ rule: string, message: string, path: string }[]}
  */
+/** Where a fact is, by its path: a pointer to its place in the ruleset's facts, or to the facts when it's a group. */
+function factPointer(ruleset, base) {
+  return (factPath) => `${base}${pointer('facts', indexIn(ruleset.facts, (f) => f.path === factPath, factPath))}`;
+}
+
 export function validateRulesDoc(doc) {
   const errors = [];
   const domain = doc.domain || '(unknown)';

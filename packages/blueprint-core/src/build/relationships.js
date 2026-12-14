@@ -25,6 +25,7 @@ import {
   resolveExampleRelationships,
   summarizeResolverDecisions,
 } from '../relationships.js';
+import { load } from '../load.browser.js';
 
 /**
  * @param {import('../../types.js').Doc[]} docs
@@ -54,7 +55,7 @@ export function resolveRelationshipAnnotations(docs, style = null) {
       summarize(result.decisions)
     );
 
-    return { ...doc, content: result.result };
+    return load({ ...doc, content: result.result });
   });
 
   if (renames.length === 0) {
@@ -115,7 +116,7 @@ function reconcileExamples(docs, renames, warnings, applied) {
     if (!changed) return doc;
 
     applied.push(`Reconciled examples with renamed relationship fields -> ${doc.relativePath ?? doc.path}`);
-    return { ...doc, content };
+    return load({ ...doc, content });
   });
 
   return { docs: reconciled, warnings, applied };

@@ -93,7 +93,7 @@ function dependencyNames(manifest, fields) {
  * installed. The real path, since a workspace package is a symlink in
  * node_modules and one package mustn't count as two copies.
  */
-function locate(name, fromDir) {
+export function locate(name, fromDir) {
   let dir = resolve(fromDir);
   for (;;) {
     const candidate = join(dir, 'node_modules', name);

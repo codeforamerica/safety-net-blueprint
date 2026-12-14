@@ -50,6 +50,23 @@ npx blueprint-scaffold-api \
 
 `--name` is the spec file name; `--domain` sets the `x-domain` field in the spec and defaults to `--name` if omitted.
 
+### `blueprint-scaffold-project`
+
+Starts a blueprint project, a contract set of your own or a package other projects use: its `blueprint.yaml`, a `package.json` whose `files` publishes it, and a `contracts/` folder. Refuses to overwrite a `blueprint.yaml` or `package.json` that's already there.
+
+```bash
+npx -p @codeforamerica/blueprint-cli blueprint-scaffold-project \
+  --name @your-org/permits \
+  --url https://your-org.example/permits/ \
+  --out ./permits
+```
+
+- `--name`: the npm package name, which other projects install it by and validation names your checks' findings by. Use a scope your organization owns on npm.
+- `--url`: only for a package other projects use. The URL prefix its files are known by, ending in `/`: another project's `$ref` names a file by this prefix plus its path under `contracts/`. It's an identifier, not an address, so it needn't be a live site, but use a domain your organization controls. Leave it out for a set no one else refers to.
+- `--out`: where to write; the current folder by default.
+
+`--help` explains each. See [Contract Packages](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/contract-packages.md#writing-a-package).
+
 ### `blueprint-add-api-resource`
 
 Adds a new resource to an existing domain spec — generates the paths, schema variants, and operation IDs following Blueprint conventions.

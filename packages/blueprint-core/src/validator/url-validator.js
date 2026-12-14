@@ -8,10 +8,10 @@
  */
 
 /**
- * @param {import('../types.js').Doc[]} docs
- * @returns {Map<string, object[]>} Errors, keyed by the path of the document each belongs to
+ * @param {{ docs: import('../types.js').Doc[] }} input - The contract set
+ * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateUrls(docs) {
+export function duplicateUrls({ docs }) {
   // URL → the documents that have it
   const having = new Map();
   for (const doc of docs) {
@@ -20,15 +20,14 @@ export function duplicateUrls(docs) {
     having.get(doc.url).push(doc);
   }
 
-  const errors = new Map();
+  const findings = [];
   for (const [url, same] of having) {
     if (same.length < 2) continue;
     const files = same.map((doc) => doc.relativePath ?? doc.path);
     const message = `${files.join(' and ')} both have the URL ${url}, so a $ref to it could mean either. Give one a different $id.`;
     for (const doc of same) {
-      if (!errors.has(doc.path)) errors.set(doc.path, []);
-      errors.get(doc.path).push({ rule: 'duplicate-url', message, path: doc.path });
+      findings.push({ rule: 'duplicate-url', message, path: doc.path });
     }
   }
-  return errors;
+  return findings;
 }

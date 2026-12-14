@@ -36,6 +36,7 @@
 
 import { normalizeRefPath } from '../ref-lookup.js';
 import { docIn, FRAMEWORK } from '../manifest.js';
+import { load } from '../load.browser.js';
 
 /** The shared schemes' document in the set, the framework's, or undefined when it has none. */
 export const sharedDoc = (docs) => docIn(docs, FRAMEWORK, 'components/security-schemes.yaml');
@@ -128,13 +129,13 @@ export function requireSignIn(docs) {
       delete next.components.securitySchemes;
     }
     if (requiring) next.security = requirementFor(names);
-    for (const operation of operationsOf({ ...doc, content: next })) {
+    for (const operation of operationsOf(load({ ...doc, content: next }))) {
       if (!namesDefault(operation.security)) continue;
       const others = operation.security.filter((requirement) => !isDefault(requirement));
       operation.security = [...requirementFor(names), ...others];
     }
     applied.push(`Required ${names.length ? names.join(' or ') : 'no sign-in'} -> ${doc.relativePath ?? doc.path}`);
-    return { ...doc, content: next };
+    return load({ ...doc, content: next });
   });
 
   return { docs: result, warnings: [], applied };

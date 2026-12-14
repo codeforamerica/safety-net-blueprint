@@ -1,6 +1,6 @@
 # Ideas
 
-Possibilities for the mock server and the explorer that nobody is working on. They're kept here so they aren't lost. When someone takes one up, it becomes an issue, and its entry here is removed.
+Possibilities for the blueprint that nobody is working on. They're kept here so they aren't lost. When someone takes one up, it becomes an issue, and its entry here is removed.
 
 ## The explorer
 
@@ -22,6 +22,7 @@ The playground shows capabilities as a designer meets them, in a **moment**: a p
 
 ### Beyond Try it
 
+- **Organized by context, opening on the context map.** The explorer opens on the context map, with nothing to click first. Clicking a context opens its page, with tabs for everything about it, such as its APIs, state machines, rules, events, compositions and scenarios, opening on the most useful one so a second click isn't needed to see anything. The playground doesn't fit this, since a moment such as a conversation crosses contexts: it stays one click away in the header, and each context's page links to the moments it takes part in. Fewer clicks is the rule throughout.
 - **One reference for operations, behavior and events.** An operation's card would show what happens behind it: the transition it runs, the guards that can refuse it, the events it publishes and who subscribes. With Try it on, the same things appear in the log as they happen. The state machine docs and the event catalog would become views of that one reference rather than tools of their own.
 - **State machines you can walk.** The diagram is already generated. Clicking a transition could move a record, and an illegal one could be refused, so the page for `close` shows the 409 rather than describing it.
 - **Compositions previewed.** The assembled shape exists in no schema, so today the page can only describe it. The page could show one built from the sample records.
@@ -72,3 +73,20 @@ A guide for a team building a real backend for a context: the contracts it has s
 | Sign-in | Knowing who's calling | Cognito |
 
 It could grow into templates, infrastructure as code a team fills in with its own handlers, though generating backends is something the blueprint has stayed out of. Hosting the mock itself, for a pilot, is under [Where the mock server could run](#where-the-mock-server-could-run).
+
+## Contracts
+
+- **Base definitions for running adapters.** Pieces every running adapter repeats, such as who started it (`startedById`), the key on each event, and accepting events only from whoever started it, could be defined once in core and referred to, as `components/adapter.yaml` defines `metadata` for request-and-answer adapters. Transcription is the only running adapter so far, so what they share can't be told yet. Compare it with the next one first.
+- **Checking a build against the package versions it was made with.** A build validated where a different version of a package is installed is checked by that version's validators, which may not fit its contracts. Recording each package's version in the build's manifest, and comparing it with the installed one, would catch it. The cost: the harness's build is committed, so every release's version bump would change it, and the release's version step would have to regenerate it. Look for a way to record and compare versions that doesn't put them in committed output.
+- **Service types instead of Data Exchange.** Data Exchange mixes how a consumer calls an outside system, which the adapter kinds now cover for any system, with what it calls for: checking facts about a person with outside authorities, such as SSA, IRS, SAVE and wage records. AI services fit its current definition too. Instead, conventions would define the types of outside service, each with the adapter kind it uses:
+
+  | Service type | Adapter kind | The state's resource |
+  |---|---|---|
+  | Verification (SSA, IRS, SAVE, wages) | Request and answer, or a job when the source answers later | A verification call, with its audit trail |
+  | Rules and eligibility | Request and answer | None; the result lands on the caller's record |
+  | Transcription | Running | Transcription session |
+  | AI assistance | Running | Assistant session |
+  | Document reading | Job | A document-reading job |
+  | Notifications | Request and answer | The notice |
+
+  A system that starts work on its own, such as a partner submitting an application, isn't a service type: it calls the consumer's API as a client. What Data Exchange did that still matters would move: the audit of every call comes from each kind's resource and its events, keeping personal data out of the API becomes a rule on adapters, and the catalog is per service type. Verification's federal requirements (7 CFR § 272.8) move with it; whether it needs a domain of its own is part of the rethink.

@@ -16,6 +16,7 @@
   "scripts": {
     "build:browser": "node scripts/build-browser.js",
     "prepare": "node scripts/build-browser.js",
+    "pretest": "node scripts/build-browser.js",
     "test": "node --test",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
     "test:integration": "node --test \"tests/integration/**/*.test.js\""

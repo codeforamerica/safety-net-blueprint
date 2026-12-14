@@ -10,6 +10,7 @@
  * Every key kind is checked against the artifact that defines it.
  */
 
+import { pointer } from './pointer.js';
 import { resolveSchemaRefs, resolveRef, collectTopLevelProperties, getPropertyAtPath } from '../json-schema/index.js';
 import { citedRegistryDomain } from '../contract-types.js';
 import { domainsWithRuleset } from '../indexes.js';
@@ -51,7 +52,7 @@ function checkKeys(section, check, sectionName) {
   for (const key of Object.keys(section ?? {})) {
     const message = check(key);
     if (message) {
-      errors.push({ rule: `unknown-annotation-${sectionName}-key`, message, path: `${sectionName}.${key}` });
+      errors.push({ rule: `unknown-annotation-${sectionName}-key`, message, path: pointer(sectionName, key) });
     }
   }
 
@@ -286,13 +287,13 @@ function citationErrors(doc, registryEntryIds) {
         errors.push({
           rule: 'registry-domains',
           message: `registryDomains lists "${type}" under both ${listedUnder.get(type)} and ${from}. A type is cited from one domain.`,
-          path: `registryDomains.${from}`,
+          path: pointer('registryDomains', from, types.indexOf(type)),
         });
       } else if (!registryEntryIds.has(`${from}/${type}`)) {
         errors.push({
           rule: 'registry-domains',
           message: `registryDomains lists "${type}" under ${from}, but ${from} has no ${type} registry.`,
-          path: `registryDomains.${from}`,
+          path: pointer('registryDomains', from, types.indexOf(type)),
         });
       }
       listedUnder.set(type, from);
@@ -311,7 +312,7 @@ function citationErrors(doc, registryEntryIds) {
             errors.push({
               rule: 'unknown-registry-citation',
               message: `${field}: ${domain} has no ${field} registry; ${elsewhere.join(' and ')} ${elsewhere.length > 1 ? 'have' : 'has'} one. Cite it with registryDomains: { ${elsewhere[0]}: [${field}] }.`,
-              path: `${section}.${key}.${field}`,
+              path: pointer(section, key, field),
             });
           }
           continue;
@@ -322,7 +323,7 @@ function citationErrors(doc, registryEntryIds) {
           errors.push({
             rule: 'unknown-registry-citation',
             message: `${field}: "${id}" is not an entry in ${domain}'s ${field} registry.`,
-            path: `${section}.${key}.${field}`,
+            path: pointer(section, key, field, value.indexOf(id)),
           });
         }
       }

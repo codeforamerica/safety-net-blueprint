@@ -29,6 +29,7 @@
  * json-logic-validator.js and skipped here.
  */
 
+import { at, pointer } from './pointer.js';
 import { parse } from '@bufbuild/cel';
 import { celSyntaxError } from '../cel.js';
 
@@ -63,10 +64,10 @@ export function validateSlaTypeFields(doc, propertiesByCollection) {
   const properties = propertiesByCollection.get(qualify(doc, SLA_COLLECTION));
   const errors = [];
 
-  for (const slaType of doc.content?.slaTypes ?? []) {
+  for (const [i, slaType] of (doc.content?.slaTypes ?? []).entries()) {
     for (const key of SLA_CONDITIONS) {
       if (typeof slaType?.[key] !== 'string') continue;
-      errors.push(...checkExpression(slaType[key], properties, SLA_COLLECTION, `slaTypes[${slaType.id}].${key}`, 'object'));
+      errors.push(...checkExpression(slaType[key], properties, SLA_COLLECTION, at(doc, 'slaTypes', i, key), 'object'));
     }
   }
 
@@ -81,7 +82,7 @@ export function validateSlaTypeFields(doc, propertiesByCollection) {
 export function validateMetricFields(doc, propertiesByCollection) {
   const errors = [];
 
-  for (const metric of doc.content?.metrics ?? []) {
+  for (const [i, metric] of (doc.content?.metrics ?? []).entries()) {
     // A metric can draw from up to four collections, each with its own filter.
     for (const key of ['source', 'total', 'from', 'to']) {
       const clause = metric[key];
@@ -90,7 +91,7 @@ export function validateMetricFields(doc, propertiesByCollection) {
       // A collection the domain does not expose as an OpenAPI resource has no
       // schema to check against — a metric over the runtime event stream, say.
       const properties = propertiesByCollection.get(qualify(doc, clause.collection));
-      errors.push(...checkExpression(clause.filter, properties, clause.collection, `metrics[${metric.id}].${key}.filter`, 'item'));
+      errors.push(...checkExpression(clause.filter, properties, clause.collection, at(doc, 'metrics', i, key, 'filter'), 'item'));
     }
 
     // A dimension filters and groups every collection the metric counts, so
@@ -103,7 +104,7 @@ export function validateMetricFields(doc, propertiesByCollection) {
         errors.push({
           rule: 'unknown-metric-dimension',
           message: `Metric ${metric.id} lists dimension "${dimension}", and ${dimension} is not a field of the ${collection} resource it counts.`,
-          path: `metrics[${metric.id}].dimensions`,
+          path: at(doc, 'metrics', i, 'dimensions', metric.dimensions.indexOf(dimension)),
         });
       }
     }
@@ -119,18 +120,18 @@ export function validateMetricFields(doc, propertiesByCollection) {
 export function validateCompositionFilters(doc) {
   const errors = [];
   // Every filter: a node's, an include's, a section index's and a view's.
-  const walk = (node, at) => {
-    if (Array.isArray(node)) { node.forEach((item, i) => walk(item, `${at}[${i}]`)); return; }
+  const walk = (node, where) => {
+    if (Array.isArray(node)) { node.forEach((item, i) => walk(item, `${where}${pointer(i)}`)); return; }
     if (!node || typeof node !== 'object') return;
     for (const [key, value] of Object.entries(node)) {
       if (key === 'filter' && typeof value === 'string') {
-        errors.push(...checkExpression(value, undefined, null, `${at}.filter`, 'item', ['section']));
+        errors.push(...checkExpression(value, undefined, null, `${where}${pointer('filter')}`, 'item', ['section']));
       } else {
-        walk(value, at ? `${at}.${key}` : key);
+        walk(value, `${where}${pointer(key)}`);
       }
     }
   };
-  walk(doc.content?.compositions, 'compositions');
+  walk(doc.content?.compositions, at(doc, 'compositions'));
   return errors;
 }
 
@@ -140,18 +141,18 @@ export function validateCompositionFilters(doc) {
  */
 export function validateDerivedFields(doc) {
   const errors = [];
-  const walk = (node, at) => {
-    if (Array.isArray(node)) { node.forEach((item, i) => walk(item, `${at}/${i}`)); return; }
+  const walk = (node, where) => {
+    if (Array.isArray(node)) { node.forEach((item, i) => walk(item, `${where}/${i}`)); return; }
     if (!node || typeof node !== 'object') return;
     for (const [key, value] of Object.entries(node)) {
       if (key === 'x-derived' && typeof value === 'string') {
-        errors.push(...checkExpression(value, undefined, null, `${at}/x-derived`, 'object'));
+        errors.push(...checkExpression(value, undefined, null, `${where}/x-derived`, 'object'));
       } else {
-        walk(value, `${at}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`);
+        walk(value, `${where}/${key.replace(/~/g, '~0').replace(/\//g, '~1')}`);
       }
     }
   };
-  walk(doc.content?.components, '#/components');
+  walk(doc.content?.components, at(doc, 'components'));
   return errors;
 }
 

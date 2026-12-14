@@ -2,29 +2,31 @@
 
 ## Overview
 
-An adapter connects the blueprint to an external system a state may not control — a rules engine, a legacy case management platform, a workflow system, a transcription service, or any other backend with its own API. The adapter contract defines the interface between the blueprint and that system; the state implements whatever translation is needed to satisfy it.
+An adapter connects the blueprint to an external system a consumer may not control — a rules engine, a legacy case management platform, a workflow system, a transcription service, or any other backend with its own API. The adapter contract defines the interface between the blueprint and that system; the consumer implements whatever translation is needed to satisfy it.
 
 Adapters come in two kinds:
 
 - **Request and answer:** a stateless HTTP service. Each call is one request and one answer, such as an eligibility determination. Most of this page is about this kind.
 - **Running:** the implementation of one resource, working over time with an outside system, such as a transcription session streaming to a transcription service. See [A running adapter](#a-running-adapter).
 
-Adapters are a first-class architectural element of the blueprint. They are the primary integration point between the blueprint and state-managed or vendor systems.
+Whenever the consumer starts the work, it uses an adapter. The consumer calls out, and its own contracts keep what comes back, so the outside system never needs a credential to the consumer's environment or a path into it. Only a system that starts work on its own, such as a partner submitting an application, calls the consumer's API, as a client with a role of its own.
+
+Adapters are a first-class architectural element of the blueprint. They are the primary integration point between the blueprint and consumer-managed or vendor systems.
 
 ## Who defines the adapter contract
 
-The blueprint, the state, or the open source community can define an adapter contract.
+The blueprint, the consumer, or the open source community can define an adapter contract.
 
-**The blueprint defines the contract** when the integration is a core part of the blueprint's own flow and the data shape is stable enough to specify across states. Two conditions make this feasible:
+**The blueprint defines the contract** when the integration is a core part of the blueprint's own flow and the data shape is stable enough to specify across consumers. Two conditions make this feasible:
 
 1. **The call is stateless** — the external system evaluates inputs and returns a result with no side effects on the blueprint's data.
 2. **The data shape is well-constrained** — the domain (regulatory requirements, program rules) defines what inputs are needed and what the result looks like.
 
-The eligibility adapter is an example: program eligibility criteria are federally defined, so the request and response shapes are stable across states.
+The eligibility adapter is an example: program eligibility criteria are federally defined, so the request and response shapes are stable across consumers.
 
-**The state defines the contract** for integrations that are complex, business-rules-heavy, or deeply tied to state-specific systems — for example, a workflow system where process logic varies significantly by state. These integrations are too variable for the blueprint to standardize. The blueprint imposes no requirements on the request or response shape. States can adopt the metadata passthrough pattern and base schemas if they find them useful, but are not required to.
+**The consumer defines the contract** for integrations that are complex, business-rules-heavy, or deeply tied to consumer-specific systems — for example, a workflow system where process logic varies significantly by consumer. These integrations are too variable for the blueprint to standardize. The blueprint imposes no requirements on the request or response shape. States can adopt the metadata passthrough pattern and base schemas if they find them useful, but are not required to.
 
-**The community can contribute contracts** for common third-party systems — cloud storage, document services, notification providers, and similar infrastructure. Since the blueprint is open source, adapter contracts for widely used vendors can be contributed back and adopted by any state, just as states can publish their own adapter implementations for others to build on.
+**The community can contribute contracts** for common third-party systems — cloud storage, document services, notification providers, and similar infrastructure. Since the blueprint is open source, adapter contracts for widely used vendors can be contributed back and adopted by any consumer, just as consumers can publish their own adapter implementations for others to build on.
 
 ## Metadata passthrough
 
@@ -42,10 +44,10 @@ This separation means:
 
 All adapter request and response schemas extend the base schemas defined in `packages/blueprint-core/base-contracts/components/adapter.yaml`:
 
-- **`AdapterRequest`** — defines the `metadata` field as optional (the blueprint always sets it; `additionalProperties: true` allows states to pass additional context to their backend system)
+- **`AdapterRequest`** — defines the `metadata` field as optional (the blueprint always sets it; `additionalProperties: true` allows consumers to pass additional context to their backend system)
 - **`AdapterResponse`** — defines `metadata` as required, echoed back unchanged
 
-States implementing an adapter must return `metadata` exactly as received. The simplest correct implementation:
+Consumers implementing an adapter must return `metadata` exactly as received. The simplest correct implementation:
 
 ```js
 // Express handler example
@@ -61,7 +63,7 @@ app.post('/evaluate/determination', (req, res) => {
 
 ## Responsibilities
 
-For blueprint-defined adapter contracts, the state is responsible for:
+For blueprint-defined adapter contracts, the consumer is responsible for:
 
 1. Implementing the contract the blueprint defines
 2. Translating the blueprint's request into whatever shape their backend system expects
@@ -74,7 +76,7 @@ The blueprint is responsible for:
 2. Setting `metadata` with the correlation data it needs
 3. Reading `metadata` from the response to update internal records
 
-For state-defined adapter contracts, the state defines both sides of the contract and is responsible for all of the above. Using the base schemas is optional but recommended — the metadata passthrough pattern is useful for any adapter that needs to correlate responses to internal records.
+For consumer-defined adapter contracts, the consumer defines both sides of the contract and is responsible for all of the above. Using the base schemas is optional but recommended — the metadata passthrough pattern is useful for any adapter that needs to correlate responses to internal records.
 
 ## A running adapter
 
@@ -82,8 +84,8 @@ Some work doesn't fit one request and one answer. A transcription session stream
 
 A running adapter works in two directions:
 
-- **Calls in.** The resource calls the adapter's operations to start, pause and stop it. They're in the adapter's contract, so a state can write an adapter from the contract alone. Each answers at once (`202`), and the work goes on after.
-- **Events out.** The adapter reports only by publishing the resource's own events with `publishEvent`: connected, a line finished, disconnected, ended. They're declared under the resource's `emits:`, and the resource follows them under `on:`. The adapter's own AsyncAPI document lists what it sends: a `send` operation per event, each channel a `$ref` to the resource's generated one, so the events are described once and a state can see the adapter's whole contract — calls in, events out — in its own files.
+- **Calls in.** The resource calls the adapter's operations to start, pause and stop it. They're in the adapter's contract, so a consumer can write an adapter from the contract alone. Each answers at once (`202`), and the work goes on after.
+- **Events out.** The adapter reports only by publishing the resource's own events with `publishEvent`: connected, a line finished, disconnected, ended. They're declared under the resource's `emits:`, and the resource follows them under `on:`. The adapter's own AsyncAPI document lists what it sends: a `send` operation per event, each channel a `$ref` to the resource's generated one, so the events are described once and a consumer can see the adapter's whole contract — calls in, events out — in its own files.
 
 Prior art: hexagonal architecture (ports and adapters, from Alistair Cockburn). An application defines its own interfaces at its edges, called ports. A *driving* port is how the outside uses the application, as an app calls the session's start and stop. A *driven* port is how the application uses the outside: an interface the application defines and calls, which an adapter implements for one outside system, as the session's `startStream`, `pauseStream` and `stopStream` are. In the classic pattern, a driven adapter answers through the port's return values. Here the adapter reports by publishing the application's events instead, because what it reports goes on happening after the call returns.
 
@@ -97,12 +99,13 @@ Use a running adapter when all of these hold:
 - **The outside side produces results and changes as they happen** — a line heard, a dropped connection, the end — not one answer.
 - **The resource's state follows what happens outside,** as a session's connected, disconnected and closed do.
 
+A long job that ends in one result, such as a document read in the background, is a running adapter too: its resource follows the job's completed or failed event.
+
 Use something else when:
 
 | Situation | Use instead |
 |---|---|
 | One request and one answer | A request-and-answer adapter |
-| A long job that ends in one result, such as a document processed in the background | An async command through Data Exchange |
 | The outside system already publishes events the blueprint can receive | Subscribe to them under `on:`, with no adapter between |
 | The adapter would have to keep data itself | Keep it in a resource that follows the adapter's events, as the transcript keeps the lines |
 

@@ -42,9 +42,11 @@ const QUALIFIED = /^\$sourceDescriptions\.([^.]+)\.(.+)$/;
  * @param {import('../types.js').Doc[]} docs - A contract set, resolved or not
  * @returns {{
  *   all: Operation[],
- *   find: (ref: string, options?: { file?: string }) => { operation?: Operation, candidates: Operation[] },
  *   repeated: Operation[],
- * } | null} Null when the set can't be generated, so nothing can be said about it
+ *   byId: Object<string, Operation[]>,
+ * } | null} Null when the set can't be generated, so nothing can be said about it.
+ *   Plain data, as everything extract reads out is: `byId` gives, for each id,
+ *   every operation that has it, which is what findOperation chooses from.
  */
 export function readOperations(docs) {
   const positioned = docs.filter((d) => d.relativePath !== null);
@@ -107,29 +109,36 @@ export function readOperations(docs) {
     }
   }
 
-  return { all, repeated, find: (ref, options) => findIn(all, ref, { ...options, domainOf }) };
+  const byId = {};
+  for (const operation of all) (byId[operation.id] ??= []).push(operation);
+  return { all, repeated, byId };
 }
 
 /**
- * The operation a reference names. `candidates` holds every operation it
- * could mean: one when it's found, none when nothing has it, and more than
- * one when two documents declare the id, which validation reports
- * (duplicate-operation-id).
+ * The operation a reference names, from what readOperations reads out: the
+ * operations with its id (`byId`), the Arazzo prefix `$sourceDescriptions.
+ * <name>.` taken off first, and, given `options.file`, only those in that
+ * document or another part of its domain's API. `candidates` holds every
+ * operation it could mean: one when it's found, none when nothing has it, and
+ * more than one when two documents declare the id, which validation reports
+ * (duplicate-operation-id). A program in another language does the same with
+ * the data.
  *
  * `$sourceDescriptions.<name>` can't be looked up here, since only the Arazzo
  * document knows which file its source is: pass that file as `options.file`.
  *
- * @param {Operation[]} all
+ * @param {ReturnType<typeof readOperations>} operations
  * @param {string} ref
  * @param {{ file?: string }} [options]
+ * @returns {{ operation?: Operation, candidates: Operation[] }}
  */
-function findIn(all, ref, { file, domainOf = () => null } = {}) {
+export function findOperation(operations, ref, { file } = {}) {
   const qualified = QUALIFIED.exec(ref ?? '');
   const id = qualified ? qualified[2] : ref;
-  let candidates = all.filter((operation) => operation.id === id);
+  let candidates = operations?.byId[id] ?? [];
   if (file) {
     // The document named, or another part of its domain's API.
-    const domain = domainOf(file);
+    const domain = operations.all.find((operation) => operation.file === file)?.domain ?? null;
     candidates = candidates.filter((operation) => operation.file === file || (domain && operation.domain === domain));
   }
   return { operation: candidates.length === 1 ? candidates[0] : undefined, candidates };

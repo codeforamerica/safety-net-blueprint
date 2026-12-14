@@ -1,7 +1,7 @@
 /**
  * Walking a state machine's steps.
  *
- * `Doc.model()` normalizes the authored shape — `then`/`else` on if, `when`
+ * `Doc.model` normalizes the authored shape — `then`/`else` on if, `when`
  * on match, `do` on forEach — so every step is `{ kind, ...fields, children }`
  * and walking is plain recursion. These helpers name the few structural
  * questions the renderers ask of that tree, so each renderer does not
@@ -26,14 +26,16 @@
  * resources in more than one.
  *
  * @param {import('@codeforamerica/blueprint-core').Doc} doc
- * @param {{ relativePath: string|null, api: object|null }[]} entries - Every state machine entry in the set
+ * @param {{ relativePath: string|null, apiPath: string|null }[]} entries - Every state machine entry in the set, each naming its API document by `path`
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} [docs] - The set, whose documents those paths name
  * @returns {{ path: string, domain: string, apis: string[], machines: object[], procedures: object[] }}
  */
-export function stateMachineView(doc, entries = []) {
-  const model = doc.model();
+export function stateMachineView(doc, entries = [], docs = []) {
+  const model = doc.model;
+  const byPath = new Map(docs.map((d) => [d.path, d]));
   const apis = entries
-    .filter((entry) => entry.relativePath === doc.relativePath && entry.api)
-    .map((entry) => entry.api.relativePath ?? entry.api.path);
+    .filter((entry) => entry.relativePath === doc.relativePath && entry.apiPath)
+    .map((entry) => byPath.get(entry.apiPath)?.relativePath ?? entry.apiPath);
   return {
     path: doc.path,
     domain: doc.domain,

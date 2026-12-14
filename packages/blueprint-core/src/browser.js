@@ -2,6 +2,8 @@
  * The portable half of blueprint-core.
  *
  *   extract(docs, type)      read out a fact the documents already state
+ *   load({ ...doc, content }) make a Doc from content in hand, as when a
+ *                            document's content changes
  *   extract(artifact, 'docs') rebuild a contract set from a bundled artifact
  *   generate(docs, type)     derive an artifact from them
  *   release(docs, environment)  release a build for one environment, as the
@@ -25,8 +27,8 @@
  * condition would resolve `discover` to undefined in a page and fail somewhere
  * unrelated; an absent export fails at the import.
  *
- * `discover` and `load` are missing because they read the contract set, and a
- * page has no directory to read — `blueprint-bundle-contracts` does that work
+ * `discover` is missing, and `load` here only makes a Doc from content, because
+ * reading the contract set needs a directory, and a page has none to read — `blueprint-bundle-contracts` does that work
  * ahead of time and ships the result. `validate` and `build` are missing for
  * a different reason: they read resources this package ships (the schemas to
  * validate against, overlay documents) rather than anything the caller
@@ -38,6 +40,7 @@
  */
 
 export { extract } from './extract.js';
+export { load } from './load.browser.js';
 export { generate } from './generate.js';
 export { validateRouting } from './routing.js';
 export { release } from './release/release.js';

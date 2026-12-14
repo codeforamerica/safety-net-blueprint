@@ -1,8 +1,9 @@
 /**
  * A set's settings come from its blueprint.yaml, and the build is run from it.
  * A folder is a set with none, so one whose blueprint.yaml makes settings is
- * refused rather than built without them; and an overlay still carrying the
- * old config: block is refused, with the lines to move.
+ * refused rather than built without them; a package's own fields aren't
+ * settings; and an overlay still carrying the old config: block is refused,
+ * with the lines to move.
  */
 
 import { test, describe, before, after } from 'node:test';
@@ -44,6 +45,16 @@ describe('blueprint-build and a set\'s settings', () => {
     const { status, stderr } = build(`--spec=${dir}`, `--out=${join(dir, 'out-folder')}`);
     assert.notEqual(status, 0);
     assert.match(stderr, /blueprint\.yaml makes settings \(events\), which apply only when the set is built from it\. Build with --spec=.*blueprint\.yaml\./);
+  });
+
+  test("a package's own fields, such as its validators, aren't settings, so a package builds itself", () => {
+    const pkg = join(dir, 'pkg');
+    mkdirSync(join(pkg, 'contracts'), { recursive: true });
+    writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@x/pkg', files: ['blueprint.yaml', 'contracts/', 'check.mjs'] }));
+    writeFileSync(join(pkg, 'check.mjs'), "process.stdout.write('[]');\n");
+    writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\nvalidators:\n  - command: [node, check.mjs]\n');
+    const { status, stderr } = build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${join(pkg, 'build')}`);
+    assert.equal(status, 0, stderr);
   });
 
   test("an overlay's config: block is refused, with the lines for blueprint.yaml", () => {
