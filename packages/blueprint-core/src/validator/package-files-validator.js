@@ -1,7 +1,7 @@
 /**
  * Files a package needs that its package.json's `files` leaves out of what
  * it publishes: its blueprint.yaml, its sources, and the files its
- * validators' commands run.
+ * validators' and generators' commands run.
  *
  * Without this, a package works where it's written and is broken where it's
  * installed: npm publishes only what `files` names, so a validator's script,
@@ -47,16 +47,18 @@ export function unpublishedFiles({ docs }) {
       const path = tidy(source);
       if (!published(path)) missing(path, 'one of its sources', 'sources', i);
     });
-    (doc.content?.validators ?? []).forEach(({ command = [] }, i) => {
-      command.forEach((arg, j) => {
-        const inside = relative(dir, join(dir, arg));
-        if (inside.startsWith('..') || isAbsolute(arg)) return;
-        const file = join(dir, inside);
-        if (!existsSync(file) || !statSync(file).isFile()) return;
-        const path = tidy(inside);
-        if (!published(path)) missing(path, 'which a validator runs', 'validators', i, 'command', j);
+    for (const [field, kind] of [['validators', 'a validator'], ['generators', 'a generator']]) {
+      (doc.content?.[field] ?? []).forEach(({ command = [] }, i) => {
+        command.forEach((arg, j) => {
+          const inside = relative(dir, join(dir, arg));
+          if (inside.startsWith('..') || isAbsolute(arg)) return;
+          const file = join(dir, inside);
+          if (!existsSync(file) || !statSync(file).isFile()) return;
+          const path = tidy(inside);
+          if (!published(path)) missing(path, `which ${kind} runs`, field, i, 'command', j);
+        });
       });
-    });
+    }
   }
   return findings;
 }

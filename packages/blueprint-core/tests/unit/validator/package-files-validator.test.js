@@ -58,3 +58,10 @@ test("a build's copy of a blueprint.yaml, with no package.json of its own beside
   const built = toDoc({ path: join(root, 'build/packages/@x/permits/blueprint.yaml'), relativePath: 'packages/@x/permits/blueprint.yaml', package: '@x/permits', type: 'package', content: { sources: ['contracts'] } });
   assert.deepEqual(found(built), []);
 });
+
+test("a generator's file left out is reported too, where it's named", () => {
+  mkdirSync(join(root, 'generators'), { recursive: true });
+  writeFileSync(join(root, 'generators/tools.js'), '');
+  const doc = packageWith(['blueprint.yaml', 'contracts/'], { sources: ['contracts'], generators: [{ command: ['node', 'generators/tools.js'], phase: 'validate' }] });
+  assert.deepEqual(found(doc), [{ rule: 'unpublished-file', path: `${doc.path}#/generators/0/command/1` }]);
+});
