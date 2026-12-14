@@ -1,13 +1,14 @@
 /**
- * A package's validators (blueprint.yaml, validators): each runs on the whole
- * set, its findings are shown under its package's name, it reports only on
- * contracts of its own package's types, and anything wrong with a validator
- * itself fails validation on its package's blueprint.yaml.
+ * A package's validators (blueprint.yaml, validators): each is a command that
+ * reads the set as JSON on stdin and writes what it found on stdout, its
+ * findings are shown under its package's name, it reports only on contracts
+ * of its own package's types, and anything wrong with a validator itself
+ * fails validation on its package's blueprint.yaml.
  */
 
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { validatorFindings } from '../../../src/validator/validators.js';
@@ -23,9 +24,17 @@ const definitions = readYaml(join(baseContractsDir, 'defs/validators.yaml'));
 const CHECKLIST = 'https://example.org/checklists/schemas/checklist-schema.yaml';
 const FORM = 'https://example.org/forms/schemas/form-schema.yaml';
 
+/** A validator script: reads the Input from stdin, gives its docs to `body`, and prints what `body` returns. */
+const script = (body) => `
+import { readFileSync } from 'node:fs';
+const input = JSON.parse(readFileSync(0, 'utf8'));
+const { docs } = input;
+const findings = (() => { ${body} })();
+process.stdout.write(JSON.stringify(findings));
+`;
+
 /** Reports every item whose id an earlier item has, in each checklist. */
-const DUPLICATES = `
-export default function ({ docs }) {
+const DUPLICATES = script(`
   const findings = [];
   for (const doc of docs.filter((d) => d.content?.$schema === ${JSON.stringify(CHECKLIST)})) {
     const seen = new Set();
@@ -35,18 +44,23 @@ export default function ({ docs }) {
     });
   }
   return findings;
-}
-`;
+`);
+
+/** Saves the Input it's given beside itself, and finds nothing. */
+const CAPTURES = script(`
+  (await import('node:fs')).writeFileSync('input.json', JSON.stringify(input));
+  return [];
+`).replace('const findings = (() => {', 'const findings = await (async () => {');
 
 let root;
 beforeEach(() => { root = realpathSync(mkdtempSync(join(tmpdir(), 'package-validators-'))); });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-/** A package folder with a package.json and the given validator modules; returns its blueprint.yaml as a document. */
-function writePackage(dir, name, modules, validators = Object.keys(modules)) {
+/** A package folder with a package.json and the given files; returns its blueprint.yaml as a document. */
+function writePackage(dir, name, files, validators = Object.keys(files).map((file) => ({ command: ['node', file] }))) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name }));
-  for (const [file, source] of Object.entries(modules)) {
+  for (const [file, source] of Object.entries(files)) {
     mkdirSync(join(dir, file, '..'), { recursive: true });
     writeFileSync(join(dir, file), source);
   }
@@ -70,6 +84,14 @@ function findings(docs) {
   const { errors, warnings } = validatorFindings(docs, definitions);
   const flat = (map) => [...map.values()].flat().map(({ rule, path }) => ({ rule, path }));
   return { errors: flat(errors), warnings: flat(warnings) };
+}
+
+/** The Input the capturing validator was given, run on these documents. */
+function capturedInput(docs) {
+  const dir = join(root, 'checklists');
+  const pkg = writePackage(dir, '@x/checklists', { 'v.mjs': CAPTURES });
+  findings([pkg, ...docs]);
+  return JSON.parse(readFileSync(join(dir, 'input.json'), 'utf8'));
 }
 
 describe('package validators', () => {
@@ -107,55 +129,64 @@ describe('package validators', () => {
   });
 
   test("a finding on a contract of another package's type is refused", () => {
-    const reportsForms = `export default ({ docs }) => docs.filter((d) => d.content?.$schema === ${JSON.stringify(FORM)}).map((d) => ({ rule: 'bad', message: 'm', path: d.path }));`;
+    const reportsForms = script(`return docs.filter((d) => d.content?.$schema === ${JSON.stringify(FORM)}).map((d) => ({ rule: 'bad', message: 'm', path: d.path }));`);
     const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': reportsForms });
     const { schema, form, otherForm } = contracts();
     assert.deepEqual(findings([pkg, schema, form, otherForm]).errors, [{ rule: 'validator-out-of-scope', path: pkg.path }]);
   });
 
   test('a finding on a document not in the set is refused', () => {
-    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': "export default () => [{ rule: 'bad', message: 'm', path: '/nowhere.yaml' }];" });
+    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': script("return [{ rule: 'bad', message: 'm', path: '/nowhere.yaml' }];") });
     assert.deepEqual(findings([pkg]).errors, [{ rule: 'validator-unknown-document', path: pkg.path }]);
   });
 
   test('what a validator is given matches Input', () => {
-    const captures = "export default (input) => { globalThis.validatorInput = input; return []; };";
-    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': captures });
     const { schema, checklist } = contracts();
-    findings([pkg, schema, checklist]);
     const check = definitionCheck(definitions, 'Input');
-    assert.ok(check(globalThis.validatorInput), JSON.stringify(check.errors));
-    delete globalThis.validatorInput;
+    const input = capturedInput([schema, checklist]);
+    assert.ok(check(input), JSON.stringify(check.errors));
   });
 
-  test("each document is a Doc, which core's public functions read", () => {
-    const captures = "export default (input) => { globalThis.validatorInput = input; return []; };";
-    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': captures });
+  test("an external ref names the document it points into, and what it points at there", () => {
+    const shared = toDoc({ path: join(root, 'set/shared.yaml'), relativePath: 'shared.yaml', type: 'schema', content: { $defs: { Money: { type: 'number' } } } });
+    const api = toDoc({
+      path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
+      content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: {}, components: { schemas: { Income: { properties: { amount: { $ref: './shared.yaml#/$defs/Money' } } } } } },
+    });
+    const { docs } = capturedInput([shared, api]);
+    const [ref] = docs.find((d) => d.path === api.path).refs;
+    assert.deepEqual({ document: ref.document, resolved: ref.resolved, target: ref.target }, { document: shared.path, resolved: true, target: { type: 'number' } });
+  });
+
+  test("an OpenAPI document's model names each resource's parent by its item path", () => {
+    const api = toDoc({
+      path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
+      content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/applications/{applicationId}': {}, '/applications/{applicationId}/incomes/{incomeId}': {} } },
+    });
+    const { docs } = capturedInput([api]);
+    const { resources } = docs.find((d) => d.path === api.path).model;
+    assert.deepEqual(resources.map((r) => [r.paths.item, r.parent]), [
+      ['/applications/{applicationId}', null],
+      ['/applications/{applicationId}/incomes/{incomeId}', '/applications/{applicationId}'],
+    ]);
+  });
+
+  test("a validator written in JavaScript reads its Input back into Docs with extract", () => {
     const api = toDoc({
       path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
       content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/incomes': { post: { operationId: 'createIncome', responses: { 201: { description: 'Created' } } } } } },
     });
-    findings([pkg, api]);
-    const { docs } = globalThis.validatorInput;
-    delete globalThis.validatorInput;
+    const docs = extract(capturedInput([api]), 'docs');
     assert.equal(typeof docs[0].model, 'function');
     assert.ok(extract(docs, 'operations').all.some((op) => op.id === 'createIncome'));
   });
 
-  test("each validator gets its own copy of the set, so it can't change what's validated", () => {
-    const mutates = "export default ({ docs }) => { for (const d of docs) d.content = null; return []; };";
-    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': mutates });
-    const { schema, checklist } = contracts();
-    findings([pkg, schema, checklist]);
-    assert.equal(checklist.content.items.length, 2);
-  });
-
   test('in a build, the validators are found in the package installed where the build is', () => {
     writePackage(join(root, 'node_modules/@x/checklists'), '@x/checklists', { 'v.mjs': DUPLICATES });
-    // The build's copy of the package's blueprint.yaml, with no JavaScript beside it.
+    // The build's copy of the package's blueprint.yaml, with no scripts beside it.
     const built = toDoc({
       path: join(root, 'build/packages/@x/checklists/blueprint.yaml'), relativePath: 'packages/@x/checklists/blueprint.yaml',
-      package: '@x/checklists', type: 'package', content: { url: 'https://example.org/checklists/', validators: ['v.mjs'] },
+      package: '@x/checklists', type: 'package', content: { url: 'https://example.org/checklists/', validators: [{ command: ['node', 'v.mjs'] }] },
     });
     const { schema, checklist } = contracts();
     assert.deepEqual(findings([built, schema, checklist]).errors, [{ rule: '@x/checklists/duplicate-item-id', path: `${checklist.path}#/items/1/id` }]);
@@ -164,56 +195,50 @@ describe('package validators', () => {
 
 describe("what's wrong with a validator fails validation on its package's blueprint.yaml", () => {
   const failing = (source, validators) => {
-    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', source === undefined ? {} : { 'v.mjs': source }, validators ?? ['v.mjs']);
+    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', source === undefined ? {} : { 'v.mjs': source }, validators ?? [{ command: ['node', 'v.mjs'] }]);
     const { schema, checklist } = contracts();
     return { pkg, rules: findings([pkg, schema, checklist]).errors };
   };
 
-  test('a file that isn\'t there', () => {
+  test("a program that isn't there", () => {
+    const { pkg, rules } = failing(undefined, [{ command: ['no-such-program-for-blueprint'] }]);
+    assert.deepEqual(rules, [{ rule: 'validator-not-run', path: pkg.path }]);
+  });
+
+  test('a command that exits with an error, with what it said', () => {
+    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': "console.error('boom'); process.exit(3);" });
+    const { schema, checklist } = contracts();
+    const { errors } = validatorFindings([pkg, schema, checklist], definitions);
+    const [finding] = errors.get(pkg.path);
+    assert.equal(finding.rule, 'validator-failed');
+    assert.match(finding.message, /exited with 3: boom/);
+  });
+
+  test("a script that isn't there", () => {
     const { pkg, rules } = failing(undefined);
-    assert.deepEqual(rules, [{ rule: 'validator-not-found', path: pkg.path }]);
+    assert.deepEqual(rules, [{ rule: 'validator-failed', path: pkg.path }]);
   });
 
-  test('a file outside the package', () => {
-    const { pkg, rules } = failing(undefined, ['../elsewhere.mjs']);
-    assert.deepEqual(rules, [{ rule: 'validator-outside-package', path: pkg.path }]);
-  });
-
-  test("a module that doesn't load", () => {
-    const { pkg, rules } = failing('export default (');
-    assert.deepEqual(rules, [{ rule: 'validator-not-loaded', path: pkg.path }]);
-  });
-
-  test('no default export that is a function', () => {
-    const { pkg, rules } = failing('export const check = () => [];');
-    assert.deepEqual(rules, [{ rule: 'validator-not-a-function', path: pkg.path }]);
-  });
-
-  test('a validator that throws', () => {
-    const { pkg, rules } = failing("export default () => { throw new Error('boom'); };");
-    assert.deepEqual(rules, [{ rule: 'validator-threw', path: pkg.path }]);
-  });
-
-  test('a validator that returns a promise', () => {
-    const { pkg, rules } = failing('export default async () => [];');
-    assert.deepEqual(rules, [{ rule: 'validator-not-synchronous', path: pkg.path }]);
+  test("output that isn't JSON", () => {
+    const { pkg, rules } = failing("process.stdout.write('not json');");
+    assert.deepEqual(rules, [{ rule: 'validator-output-invalid', path: pkg.path }]);
   });
 
   test("output that isn't a list of findings", () => {
-    const { pkg, rules } = failing("export default () => [{ rule: 'Not Dashes', message: 'm', path: 'p' }];");
+    const { pkg, rules } = failing(script("return [{ rule: 'Not Dashes', message: 'm', path: 'p' }];"));
     assert.deepEqual(rules, [{ rule: 'validator-output-invalid', path: pkg.path }]);
   });
 
   test("a package that isn't installed where a build is validated", () => {
     const built = toDoc({
       path: join(root, 'build/packages/@x/missing/blueprint.yaml'), relativePath: 'packages/@x/missing/blueprint.yaml',
-      package: '@x/missing', type: 'package', content: { validators: ['v.mjs'] },
+      package: '@x/missing', type: 'package', content: { validators: [{ command: ['node', 'v.mjs'] }] },
     });
     assert.deepEqual(findings([built]).errors, [{ rule: 'validator-package-not-installed', path: built.path }]);
   });
 
   test('a blueprint.yaml with no package name', () => {
-    const unnamed = toDoc({ path: join(root, 'set/blueprint.yaml'), relativePath: 'blueprint.yaml', type: 'package', content: { validators: ['v.mjs'] } });
+    const unnamed = toDoc({ path: join(root, 'set/blueprint.yaml'), relativePath: 'blueprint.yaml', type: 'package', content: { validators: [{ command: ['node', 'v.mjs'] }] } });
     assert.deepEqual(findings([unnamed]).errors, [{ rule: 'validator-without-package', path: unnamed.path }]);
   });
 });

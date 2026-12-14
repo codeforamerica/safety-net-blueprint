@@ -73,7 +73,7 @@ url: https://example.org/documents/
 
 - **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them.
 - **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use.
-- **`validators`**, optional, lists JavaScript modules that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List them in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
+- **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
 - **No settings.** Leave settings to the sets that use the package.
 - **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../architecture/build-and-release.md#1-apply-overlays) for the order.
 

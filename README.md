@@ -136,7 +136,7 @@ If your change affects a published package, include a changeset before opening a
 
 ## Requirements
 
-Node.js >= 22.12.0
+Node.js >= 22.11.0
 
 ## License
 

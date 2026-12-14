@@ -684,6 +684,12 @@ export function extract(docs: Doc[], type: 'examples'): Record<string, Record<st
  * with `readFileSync` or `await (await fetch(…)).json()`.
  */
 export function extract(artifact: ContractsArtifact, type: 'docs'): Doc[];
+/**
+ * The contract set in a validator's Input (defs/validators.yaml), as a
+ * validator written in JavaScript reads it from stdin, with each document's
+ * methods rebuilt.
+ */
+export function extract(input: { docs: object[] }, type: 'docs'): Doc[];
 
 /** One operation a contract set has, OpenAPI or AsyncAPI. */
 export interface Operation {

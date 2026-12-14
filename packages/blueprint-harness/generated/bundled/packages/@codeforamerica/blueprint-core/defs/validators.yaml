@@ -2,7 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://blueprint.codeforamerica.org/core/defs/validators.yaml
 title: Validators
 description: |
-  What a package's validator is given and what it returns. A package lists its validators in its blueprint.yaml (`validators`): JavaScript modules whose default export is a function that takes an Input and returns an Output, synchronously. Validation runs every installed package's validators and checks each one's Output against this file. Core's own checks across the set are validators of the same shape. See docs/guides/contract-types.md, "Checks across contracts".
+  What a package's validator is given and what it returns. A package lists its validators in its blueprint.yaml (`validators`): commands, in any language, each reading an Input as JSON on stdin and writing an Output as JSON on stdout. Validation runs every installed package's validators and checks each one's Output against this file. Core's own checks across the set are a validator of the same kind. See docs/guides/contract-types.md, "Checks across contracts".
 $defs:
   Input:
     description: What a validator is given.
@@ -16,7 +16,7 @@ $defs:
         description: Every document in the contract set, the packages' included.
         items:
           description: |
-            One document of the contract set: a Doc, as core's own code has it (types.d.ts), each validator's own copy. These are its fields. It also has core's helper methods, which a schema can't describe: refs(), externalRefs(docs), resolveRef(ref, docs) and model(). Core's public functions take it as it is, such as extract(docs, 'operations').
+            One document of the contract set: a Doc's fields, as core's own code has them (types.d.ts), with what its helpers refs() and model() return, as data, so a validator in any language has them. A validator written in JavaScript can read the Input back into Docs, helpers included, with core's extract(input, 'docs').
           type: object
           required:
             - path
@@ -30,6 +30,8 @@ $defs:
             - protocols
             - adapter
             - content
+            - refs
+            - model
           properties:
             path:
               type: string
@@ -78,9 +80,57 @@ $defs:
               description: Whether it's an adapter's API, which something outside the contract set answers.
             content:
               description: The parsed file.
+            refs:
+              type: array
+              description: Every $ref in the document, as refs() finds them.
+              items:
+                description: One $ref in a document, and what it points at.
+                type: object
+                required:
+                  - ref
+                  - pointer
+                  - external
+                  - file
+                  - name
+                  - resolved
+                  - target
+                  - document
+                properties:
+                  ref:
+                    type: string
+                    description: The ref, as written.
+                  pointer:
+                    type: string
+                    description: Its fragment, such as `/components/schemas/Application`.
+                  external:
+                    type: boolean
+                    description: Whether it names another file.
+                  file:
+                    type:
+                      - string
+                      - "null"
+                    description: Its file part, as written, or null for a ref within the document.
+                  name:
+                    type:
+                      - string
+                      - "null"
+                    description: The last segment of its fragment.
+                  resolved:
+                    type: boolean
+                    description: Whether what it points at was found.
+                  target:
+                    description: What it points at, or null when not found.
+                  document:
+                    type:
+                      - string
+                      - "null"
+                    description: The `path` of the document it points into, or null when that isn't in the set.
+            model:
+              description: |
+                What model() returns: for a state machine, its machines with every step's body under `children`; for an OpenAPI document, its servers and resources (ApiModel); null for anything else. An OpenAPI resource names its parent by the parent's item path, and gives its paths under `paths`, since JSON can't hold the link or the function.
   Document:
     description: |
-      One document of the contract set: a Doc, as core's own code has it (types.d.ts), each validator's own copy. These are its fields. It also has core's helper methods, which a schema can't describe: refs(), externalRefs(docs), resolveRef(ref, docs) and model(). Core's public functions take it as it is, such as extract(docs, 'operations').
+      One document of the contract set: a Doc's fields, as core's own code has them (types.d.ts), with what its helpers refs() and model() return, as data, so a validator in any language has them. A validator written in JavaScript can read the Input back into Docs, helpers included, with core's extract(input, 'docs').
     type: object
     required:
       - path
@@ -94,6 +144,8 @@ $defs:
       - protocols
       - adapter
       - content
+      - refs
+      - model
     properties:
       path:
         type: string
@@ -142,6 +194,96 @@ $defs:
         description: Whether it's an adapter's API, which something outside the contract set answers.
       content:
         description: The parsed file.
+      refs:
+        type: array
+        description: Every $ref in the document, as refs() finds them.
+        items:
+          description: One $ref in a document, and what it points at.
+          type: object
+          required:
+            - ref
+            - pointer
+            - external
+            - file
+            - name
+            - resolved
+            - target
+            - document
+          properties:
+            ref:
+              type: string
+              description: The ref, as written.
+            pointer:
+              type: string
+              description: Its fragment, such as `/components/schemas/Application`.
+            external:
+              type: boolean
+              description: Whether it names another file.
+            file:
+              type:
+                - string
+                - "null"
+              description: Its file part, as written, or null for a ref within the document.
+            name:
+              type:
+                - string
+                - "null"
+              description: The last segment of its fragment.
+            resolved:
+              type: boolean
+              description: Whether what it points at was found.
+            target:
+              description: What it points at, or null when not found.
+            document:
+              type:
+                - string
+                - "null"
+              description: The `path` of the document it points into, or null when that isn't in the set.
+      model:
+        description: |
+          What model() returns: for a state machine, its machines with every step's body under `children`; for an OpenAPI document, its servers and resources (ApiModel); null for anything else. An OpenAPI resource names its parent by the parent's item path, and gives its paths under `paths`, since JSON can't hold the link or the function.
+  Ref:
+    description: One $ref in a document, and what it points at.
+    type: object
+    required:
+      - ref
+      - pointer
+      - external
+      - file
+      - name
+      - resolved
+      - target
+      - document
+    properties:
+      ref:
+        type: string
+        description: The ref, as written.
+      pointer:
+        type: string
+        description: Its fragment, such as `/components/schemas/Application`.
+      external:
+        type: boolean
+        description: Whether it names another file.
+      file:
+        type:
+          - string
+          - "null"
+        description: Its file part, as written, or null for a ref within the document.
+      name:
+        type:
+          - string
+          - "null"
+        description: The last segment of its fragment.
+      resolved:
+        type: boolean
+        description: Whether what it points at was found.
+      target:
+        description: What it points at, or null when not found.
+      document:
+        type:
+          - string
+          - "null"
+        description: The `path` of the document it points into, or null when that isn't in the set.
   Output:
     description: What a validator returns. Empty when it finds nothing.
     type: array
