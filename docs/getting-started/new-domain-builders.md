@@ -65,7 +65,15 @@ To write a contract package of your own and publish it:
    ```
 
    Validation runs your checks too, and fails if `package.json`'s `files` leaves out something the package needs, so it won't be missing from what you publish.
-6. **Publish:** `npm login`, then `npm publish`. That's the only npm you need to know. See [Contract Packages](../guides/contract-packages.md#writing-a-package) for what else a package can declare.
+6. **Share it,** if other projects will use it. The simplest way needs no publishing at all: push the project to GitHub and tag a version, and another project installs it from there. When you're ready for a registry, publish to npm with two commands. Either way, that's the only npm you need to know.
+
+   | Way | You run | Another project runs |
+   |---|---|---|
+   | From its Git repository | `git tag v0.1.0`, then `git push --tags` | `npm install github:your-org/permits#v0.1.0` |
+   | npm | `npm login` once, then `npm publish` | `npm install @your-org/permits` |
+   | GitHub Packages, for packages only your organization should see | `npm publish`, with your scope pointed at GitHub's registry in `.npmrc` | the same, with a GitHub token |
+
+   To publish without anyone running npm by hand, have CI, such as a GitHub Action, run `npm publish` when you push a tag. See [Contract Packages](../guides/contract-packages.md#writing-a-package) for what else a package can declare.
 
 ## Setup
 
