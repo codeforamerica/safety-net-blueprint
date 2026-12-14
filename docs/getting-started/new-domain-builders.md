@@ -28,6 +28,45 @@ The framework is domain-agnostic. It doesn't know or care what your domain is �
   - **CEL (Common Expression Language)** — expressions in state machine guards, rules facts, and field conditions
   - **Dependency graphs** — the structure underlying rules contracts; facts declared as a DAG of CEL expressions
 
+## If you don't work in JavaScript
+
+You don't need to. Node runs the blueprint's tools, the way any command-line tool needs its runtime, but you never write JavaScript: contracts are YAML, and checks of your own can be in any language, such as Python or Ruby. What the tools produce, OpenAPI and JSON Schema, is read by your own language's tools, such as a Django or Rails app's.
+
+To write a contract package of your own and publish it:
+
+1. **Install Node** 22.11 or later, from [nodejs.org](https://nodejs.org/). That's all the JavaScript tooling you install by hand.
+2. **Create the project:**
+
+   ```bash
+   npx -p @codeforamerica/blueprint-cli blueprint-scaffold-project --name @your-org/permits --url https://your-org.example/permits/ --out permits
+   cd permits
+   npm install --save-dev @codeforamerica/blueprint-cli
+   ```
+
+   This writes `blueprint.yaml`, `package.json` and a `contracts/` folder.
+   - `--name` is the npm name other projects install it by. Use a scope your organization owns on npm.
+   - `--url` is only for a package other projects use: the prefix another project's `$ref` names your files by. It's an identifier, not an address, so it needn't be a live site, but use a domain your organization controls. Leave it out for contracts no one else refers to.
+   - `--out` is the folder to write to; the current folder if you leave it out.
+   - `--help` explains each of these.
+3. **Write your contracts** in `contracts/`.
+4. **Add a check in your language,** if your contracts need one a schema can't state. It reads the contracts as JSON on stdin and writes what it found as JSON on stdout. List it in `blueprint.yaml`, and its folder in `package.json`'s `files`:
+
+   ```yaml
+   validators:
+     - command: [python3, validators/checks.py]
+   ```
+
+   See [Checks across contracts](../guides/contract-types.md#checks-across-contracts) for what it reads and writes, with an example in Python.
+5. **Build and validate:**
+
+   ```bash
+   npx blueprint-build --spec=./blueprint.yaml --out=./build
+   npx blueprint-validate --spec=./build
+   ```
+
+   Validation runs your checks too, and fails if `package.json`'s `files` leaves out something the package needs, so it won't be missing from what you publish.
+6. **Publish:** `npm login`, then `npm publish`. That's the only npm you need to know. See [Contract Packages](../guides/contract-packages.md#writing-a-package) for what else a package can declare.
+
 ## Setup
 
 Install the framework packages into your project:

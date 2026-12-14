@@ -141,6 +141,8 @@ Every contract that names a schema is checked against it, and the build checks h
 - Every `x-` extension a contract has matches its definition in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml) (`extension-shape`); `x-visibility`, no longer read, is warned about (`x-visibility-ignored`)
 - No two files have one URL, such as two schemas declaring the same `$id` (`duplicate-url`)
 - Every installed package's validators run, and each finding shows the package's name before its rule, such as `@codeforamerica/blueprint-harness-intake/duplicate-item-id`. A validator whose command can't be run, exits with an error or writes something that isn't a list of findings, or that reports on a contract that isn't of its own package's types, is an error on its package's `blueprint.yaml` (`validator-failed`, `validator-out-of-scope` and the like). See [Contract Types](contract-types.md#checks-across-contracts)
+- A package's `package.json` `files` publishes its `blueprint.yaml`, its sources and the files its validators run (`unpublished-file`). See [Contract Packages](contract-packages.md#writing-a-package)
+- A package's `package.json` `files` publishes its `blueprint.yaml`, its sources and the files its validators run (`unpublished-file`). See [Contract Packages](contract-packages.md#writing-a-package)
 
 ---
 
