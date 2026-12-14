@@ -62,6 +62,7 @@ function contractSet(capabilities) {
       subjectTypes('decision-support', [
         ...outside('InformingSuggestionFields', 'subjectType', 'subjectId'),
         ...outside('SuggestionEvidence', 'sourceType', 'sourceId'),
+        ...outside('SuggestionCommon', 'authorType', 'authorId'),
         ...example('SuggestionExample1.value.evidence[0].sourceType', 'outside'),
       ]);
     }

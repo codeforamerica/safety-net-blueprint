@@ -190,7 +190,29 @@ channels:
                                   type: number
                                   minimum: 0
                                   maximum: 1
-                                  description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                  description: |
+                                    The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                authorType:
+                                  type: string
+                                  description: |
+                                    What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                  example: interview
+                                  enum:
+                                    - assistant_session
+                                    - interview
+                                authorId:
+                                  type: string
+                                  format: uuid
+                                  description: What proposed it. `authorType` says what kind.
+                                  x-relationship:
+                                    resource: Polymorphic
+                                    discriminator:
+                                      propertyName: authorType
+                                      mapping:
+                                        assistant_session: External
+                                        interview:
+                                          resource: Interview
+                                          domain: intake
                                 metadata:
                                   type: object
                                   description: |
@@ -257,6 +279,19 @@ channels:
                                           example: application/json
                                         payload:
                                           description: The request body, in the operation's request schema.
+                                category:
+                                  type: string
+                                  description: |
+                                    What kind of change it is — an entry of the
+                                    `suggestion-categories` registry, which a contract set declares.
+                                    Absent, it is uncategorized.
+                                  enum:
+                                    - cash-or-self-employment-income
+                                    - earned-income-varies
+                                    - missing-income
+                                    - name-mismatch
+                                  x-enum-source:
+                                    registry: suggestion-categories
                             - type: object
                               required:
                                 - id
@@ -433,7 +468,29 @@ channels:
                                   type: number
                                   minimum: 0
                                   maximum: 1
-                                  description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                  description: |
+                                    The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                authorType:
+                                  type: string
+                                  description: |
+                                    What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                  example: interview
+                                  enum:
+                                    - assistant_session
+                                    - interview
+                                authorId:
+                                  type: string
+                                  format: uuid
+                                  description: What proposed it. `authorType` says what kind.
+                                  x-relationship:
+                                    resource: Polymorphic
+                                    discriminator:
+                                      propertyName: authorType
+                                      mapping:
+                                        assistant_session: External
+                                        interview:
+                                          resource: Interview
+                                          domain: intake
                                 metadata:
                                   type: object
                                   description: |
@@ -1580,7 +1637,29 @@ operations:
                                     type: number
                                     minimum: 0
                                     maximum: 1
-                                    description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                    description: |
+                                      The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                  authorType:
+                                    type: string
+                                    description: |
+                                      What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                    example: interview
+                                    enum:
+                                      - assistant_session
+                                      - interview
+                                  authorId:
+                                    type: string
+                                    format: uuid
+                                    description: What proposed it. `authorType` says what kind.
+                                    x-relationship:
+                                      resource: Polymorphic
+                                      discriminator:
+                                        propertyName: authorType
+                                        mapping:
+                                          assistant_session: External
+                                          interview:
+                                            resource: Interview
+                                            domain: intake
                                   metadata:
                                     type: object
                                     description: |
@@ -1647,6 +1726,19 @@ operations:
                                             example: application/json
                                           payload:
                                             description: The request body, in the operation's request schema.
+                                  category:
+                                    type: string
+                                    description: |
+                                      What kind of change it is — an entry of the
+                                      `suggestion-categories` registry, which a contract set declares.
+                                      Absent, it is uncategorized.
+                                    enum:
+                                      - cash-or-self-employment-income
+                                      - earned-income-varies
+                                      - missing-income
+                                      - name-mismatch
+                                    x-enum-source:
+                                      registry: suggestion-categories
                               - type: object
                                 required:
                                   - id
@@ -1823,7 +1915,29 @@ operations:
                                     type: number
                                     minimum: 0
                                     maximum: 1
-                                    description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                    description: |
+                                      The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                  authorType:
+                                    type: string
+                                    description: |
+                                      What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                    example: interview
+                                    enum:
+                                      - assistant_session
+                                      - interview
+                                  authorId:
+                                    type: string
+                                    format: uuid
+                                    description: What proposed it. `authorType` says what kind.
+                                    x-relationship:
+                                      resource: Polymorphic
+                                      discriminator:
+                                        propertyName: authorType
+                                        mapping:
+                                          assistant_session: External
+                                          interview:
+                                            resource: Interview
+                                            domain: intake
                                   metadata:
                                     type: object
                                     description: |
@@ -2182,7 +2296,29 @@ operations:
                                   type: number
                                   minimum: 0
                                   maximum: 1
-                                  description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                  description: |
+                                    The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                authorType:
+                                  type: string
+                                  description: |
+                                    What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                  example: interview
+                                  enum:
+                                    - assistant_session
+                                    - interview
+                                authorId:
+                                  type: string
+                                  format: uuid
+                                  description: What proposed it. `authorType` says what kind.
+                                  x-relationship:
+                                    resource: Polymorphic
+                                    discriminator:
+                                      propertyName: authorType
+                                      mapping:
+                                        assistant_session: External
+                                        interview:
+                                          resource: Interview
+                                          domain: intake
                                 metadata:
                                   type: object
                                   description: |
@@ -2249,6 +2385,19 @@ operations:
                                           example: application/json
                                         payload:
                                           description: The request body, in the operation's request schema.
+                                category:
+                                  type: string
+                                  description: |
+                                    What kind of change it is — an entry of the
+                                    `suggestion-categories` registry, which a contract set declares.
+                                    Absent, it is uncategorized.
+                                  enum:
+                                    - cash-or-self-employment-income
+                                    - earned-income-varies
+                                    - missing-income
+                                    - name-mismatch
+                                  x-enum-source:
+                                    registry: suggestion-categories
                             - type: object
                               required:
                                 - id
@@ -2425,7 +2574,29 @@ operations:
                                   type: number
                                   minimum: 0
                                   maximum: 1
-                                  description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                  description: |
+                                    The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                authorType:
+                                  type: string
+                                  description: |
+                                    What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                  example: interview
+                                  enum:
+                                    - assistant_session
+                                    - interview
+                                authorId:
+                                  type: string
+                                  format: uuid
+                                  description: What proposed it. `authorType` says what kind.
+                                  x-relationship:
+                                    resource: Polymorphic
+                                    discriminator:
+                                      propertyName: authorType
+                                      mapping:
+                                        assistant_session: External
+                                        interview:
+                                          resource: Interview
+                                          domain: intake
                                 metadata:
                                   type: object
                                   description: |
@@ -4035,7 +4206,29 @@ operations:
                                     type: number
                                     minimum: 0
                                     maximum: 1
-                                    description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                    description: |
+                                      The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                  authorType:
+                                    type: string
+                                    description: |
+                                      What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                    example: interview
+                                    enum:
+                                      - assistant_session
+                                      - interview
+                                  authorId:
+                                    type: string
+                                    format: uuid
+                                    description: What proposed it. `authorType` says what kind.
+                                    x-relationship:
+                                      resource: Polymorphic
+                                      discriminator:
+                                        propertyName: authorType
+                                        mapping:
+                                          assistant_session: External
+                                          interview:
+                                            resource: Interview
+                                            domain: intake
                                   metadata:
                                     type: object
                                     description: |
@@ -4102,6 +4295,19 @@ operations:
                                             example: application/json
                                           payload:
                                             description: The request body, in the operation's request schema.
+                                  category:
+                                    type: string
+                                    description: |
+                                      What kind of change it is — an entry of the
+                                      `suggestion-categories` registry, which a contract set declares.
+                                      Absent, it is uncategorized.
+                                    enum:
+                                      - cash-or-self-employment-income
+                                      - earned-income-varies
+                                      - missing-income
+                                      - name-mismatch
+                                    x-enum-source:
+                                      registry: suggestion-categories
                               - type: object
                                 required:
                                   - id
@@ -4278,7 +4484,29 @@ operations:
                                     type: number
                                     minimum: 0
                                     maximum: 1
-                                    description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                    description: |
+                                      The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                  authorType:
+                                    type: string
+                                    description: |
+                                      What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                    example: interview
+                                    enum:
+                                      - assistant_session
+                                      - interview
+                                  authorId:
+                                    type: string
+                                    format: uuid
+                                    description: What proposed it. `authorType` says what kind.
+                                    x-relationship:
+                                      resource: Polymorphic
+                                      discriminator:
+                                        propertyName: authorType
+                                        mapping:
+                                          assistant_session: External
+                                          interview:
+                                            resource: Interview
+                                            domain: intake
                                   metadata:
                                     type: object
                                     description: |
@@ -4637,7 +4865,29 @@ operations:
                                   type: number
                                   minimum: 0
                                   maximum: 1
-                                  description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                  description: |
+                                    The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                authorType:
+                                  type: string
+                                  description: |
+                                    What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                  example: interview
+                                  enum:
+                                    - assistant_session
+                                    - interview
+                                authorId:
+                                  type: string
+                                  format: uuid
+                                  description: What proposed it. `authorType` says what kind.
+                                  x-relationship:
+                                    resource: Polymorphic
+                                    discriminator:
+                                      propertyName: authorType
+                                      mapping:
+                                        assistant_session: External
+                                        interview:
+                                          resource: Interview
+                                          domain: intake
                                 metadata:
                                   type: object
                                   description: |
@@ -4704,6 +4954,19 @@ operations:
                                           example: application/json
                                         payload:
                                           description: The request body, in the operation's request schema.
+                                category:
+                                  type: string
+                                  description: |
+                                    What kind of change it is — an entry of the
+                                    `suggestion-categories` registry, which a contract set declares.
+                                    Absent, it is uncategorized.
+                                  enum:
+                                    - cash-or-self-employment-income
+                                    - earned-income-varies
+                                    - missing-income
+                                    - name-mismatch
+                                  x-enum-source:
+                                    registry: suggestion-categories
                             - type: object
                               required:
                                 - id
@@ -4880,7 +5143,29 @@ operations:
                                   type: number
                                   minimum: 0
                                   maximum: 1
-                                  description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                  description: |
+                                    The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                                authorType:
+                                  type: string
+                                  description: |
+                                    What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                  example: interview
+                                  enum:
+                                    - assistant_session
+                                    - interview
+                                authorId:
+                                  type: string
+                                  format: uuid
+                                  description: What proposed it. `authorType` says what kind.
+                                  x-relationship:
+                                    resource: Polymorphic
+                                    discriminator:
+                                      propertyName: authorType
+                                      mapping:
+                                        assistant_session: External
+                                        interview:
+                                          resource: Interview
+                                          domain: intake
                                 metadata:
                                   type: object
                                   description: |
@@ -5554,7 +5839,29 @@ components:
                                 type: number
                                 minimum: 0
                                 maximum: 1
-                                description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                description: |
+                                  The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                              authorType:
+                                type: string
+                                description: |
+                                  What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                example: interview
+                                enum:
+                                  - assistant_session
+                                  - interview
+                              authorId:
+                                type: string
+                                format: uuid
+                                description: What proposed it. `authorType` says what kind.
+                                x-relationship:
+                                  resource: Polymorphic
+                                  discriminator:
+                                    propertyName: authorType
+                                    mapping:
+                                      assistant_session: External
+                                      interview:
+                                        resource: Interview
+                                        domain: intake
                               metadata:
                                 type: object
                                 description: |
@@ -5621,6 +5928,19 @@ components:
                                         example: application/json
                                       payload:
                                         description: The request body, in the operation's request schema.
+                              category:
+                                type: string
+                                description: |
+                                  What kind of change it is — an entry of the
+                                  `suggestion-categories` registry, which a contract set declares.
+                                  Absent, it is uncategorized.
+                                enum:
+                                  - cash-or-self-employment-income
+                                  - earned-income-varies
+                                  - missing-income
+                                  - name-mismatch
+                                x-enum-source:
+                                  registry: suggestion-categories
                           - type: object
                             required:
                               - id
@@ -5797,7 +6117,29 @@ components:
                                 type: number
                                 minimum: 0
                                 maximum: 1
-                                description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                                description: |
+                                  The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                              authorType:
+                                type: string
+                                description: |
+                                  What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                                example: interview
+                                enum:
+                                  - assistant_session
+                                  - interview
+                              authorId:
+                                type: string
+                                format: uuid
+                                description: What proposed it. `authorType` says what kind.
+                                x-relationship:
+                                  resource: Polymorphic
+                                  discriminator:
+                                    propertyName: authorType
+                                    mapping:
+                                      assistant_session: External
+                                      interview:
+                                        resource: Interview
+                                        domain: intake
                               metadata:
                                 type: object
                                 description: |
@@ -6919,7 +7261,29 @@ components:
                             type: number
                             minimum: 0
                             maximum: 1
-                            description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                            description: |
+                              The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                          authorType:
+                            type: string
+                            description: |
+                              What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                            example: interview
+                            enum:
+                              - assistant_session
+                              - interview
+                          authorId:
+                            type: string
+                            format: uuid
+                            description: What proposed it. `authorType` says what kind.
+                            x-relationship:
+                              resource: Polymorphic
+                              discriminator:
+                                propertyName: authorType
+                                mapping:
+                                  assistant_session: External
+                                  interview:
+                                    resource: Interview
+                                    domain: intake
                           metadata:
                             type: object
                             description: |
@@ -6986,6 +7350,19 @@ components:
                                     example: application/json
                                   payload:
                                     description: The request body, in the operation's request schema.
+                          category:
+                            type: string
+                            description: |
+                              What kind of change it is — an entry of the
+                              `suggestion-categories` registry, which a contract set declares.
+                              Absent, it is uncategorized.
+                            enum:
+                              - cash-or-self-employment-income
+                              - earned-income-varies
+                              - missing-income
+                              - name-mismatch
+                            x-enum-source:
+                              registry: suggestion-categories
                       - type: object
                         required:
                           - id
@@ -7162,7 +7539,29 @@ components:
                             type: number
                             minimum: 0
                             maximum: 1
-                            description: How sure a model was. Absent for rules and people. For display and review only; nothing in the lifecycle reads it.
+                            description: |
+                              The probability its source gives that it's right, from a source whose scores are measured, such as a document-reading service. Absent for rules, people, and language models, whose own estimate is text they generated, not a measured probability. For display and review only; nothing in the lifecycle reads it.
+                          authorType:
+                            type: string
+                            description: |
+                              What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.
+                            example: interview
+                            enum:
+                              - assistant_session
+                              - interview
+                          authorId:
+                            type: string
+                            format: uuid
+                            description: What proposed it. `authorType` says what kind.
+                            x-relationship:
+                              resource: Polymorphic
+                              discriminator:
+                                propertyName: authorType
+                                mapping:
+                                  assistant_session: External
+                                  interview:
+                                    resource: Interview
+                                    domain: intake
                           metadata:
                             type: object
                             description: |

@@ -615,9 +615,11 @@ export function validateWithinFile(filePath, doc, { validRoles = VALID_ACTOR_ROL
  * @param {Object} [exceptions]
  * @param {ReturnType<import('../operations.js').readOperations>} [operations] - The
  *   set's, from extract(docs, 'operations'); null skips checking calls to operations
+ * @param {Set<string>} [registries] - The set's registries, as `{domain}/{type}`,
+ *   which a context reads as platform/registry/{domain}/{type}
  * @returns {Array<{rule, message, path}>}
  */
-export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex, exceptions = {}, operations = null) {
+export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex, exceptions = {}, operations = null, registries = new Set()) {
   const exceptedFields = new Set(
     (exceptions.unknownFields || []).map(e => `${e.schema}:${e.field}`)
   );
@@ -645,6 +647,15 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
 
     function registerContext(contextArray, locationPath) {
       for (const [varName, fromPath] of collectContextBindings(contextArray)) {
+        // A registry's entries, which the platform serves: no schema to check fields against.
+        const registry = /^platform\/registry\/([^/]+)\/([^/]+)$/.exec(fromPath);
+        if (registry) {
+          if (!registries.has(`${registry[1]}/${registry[2]}`)) {
+            errors.push({ rule: 'unknown-registry', message: `Context "${varName}" from: "${fromPath}" names no registry: ${registry[1]} has no ${registry[2]} registry`, path: locationPath });
+          }
+          allContextEntries.set(varName, { fromPath, schemaEntry: null });
+          continue;
+        }
         if (!endpointIndex.has(fromPath)) {
           errors.push({ rule: 'unknown-endpoint', message: `Context "${varName}" from: "${fromPath}" does not resolve to a known endpoint`, path: locationPath });
         }

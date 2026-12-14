@@ -63,9 +63,17 @@ export const listSuggestions = <ThrowOnError extends boolean = false>(options?: 
  * changed after the proposer read it. The operations themselves aren't
  * run until the suggestion is accepted.
  *
- * An informing suggestion is refused with `422` when its category does
- * not exist, when it has neither a category nor a message, or when its
- * `path` isn't a JSON Pointer.
+ * Either kind is refused with `422` when its category does not exist,
+ * when its `authorType` isn't one the set lists, or when its `authorId`
+ * names a record of the set that doesn't exist; an author outside the
+ * contracts, mapped to `External`, isn't looked up.
+ *
+ * An informing suggestion is refused with `422` when it has neither a
+ * category nor a message, or when its `path` isn't a JSON Pointer.
+ *
+ * One with a subject and a category whose `subjectType` isn't its
+ * category's, such as a `name-mismatch` about an income, is refused with
+ * `409`.
  *
  * One whose fingerprint matches a suggestion still open (`proposed` or
  * `refused`) or `dismissed` is refused with `409`, naming that suggestion

@@ -1224,7 +1224,7 @@ function validateDoc(doc, context) {
       }
       errors.push(...validateWithinFile(doc.path, doc.content, { validRoles: context.validRoles, inherited: inheritedOf(context.docs.filter((d) => d.type === 'state-machine')) }).map(inDoc(doc)));
       errors.push(
-        ...validateCrossArtifact(doc.path, doc.content, context.schemaIndex, context.collectionIndex, {}, context.operations).map(inDoc(doc))
+        ...validateCrossArtifact(doc.path, doc.content, context.schemaIndex, context.collectionIndex, {}, context.operations, new Set(context.annotations.registryEntryIds.keys())).map(inDoc(doc))
       );
       errors.push(...validateEvents(doc, context.channels, context.domains).map(inDoc(doc)));
       errors.push(...resourcesNotNested(doc, context.docs));

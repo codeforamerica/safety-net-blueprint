@@ -123,6 +123,8 @@ rpc_endpoints:
 #     forEach: {in: <value expression>, as: <alias>} runs it once per item of a list.
 #     Use a CEL where: string, as a context binding takes, for more than
 #     equality: where: 'item.applicationId == object.id && item.status != "closed"'
+#     A from:, here or in a context binding, can also read a registry's
+#     entries, each with its id: from: platform/registry/<domain>/<type>.
 #
 # Expressions (paths, body values, and set: value: all use the same syntax):
 #   $alias.field    — value from a context binding alias (e.g. $application.id, usable in paths and bodies)

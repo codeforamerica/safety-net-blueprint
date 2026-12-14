@@ -66,6 +66,16 @@
           }
         }
       }
+    },
+    "category": {
+      "type": "string",
+      "description": "What kind of change it is — an entry of the\n`suggestion-categories` registry, which a contract set declares.\nAbsent, it is uncategorized.\n",
+      "enum": [
+        "cash-or-self-employment-income",
+        "earned-income-varies",
+        "missing-income",
+        "name-mismatch"
+      ]
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

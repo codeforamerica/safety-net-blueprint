@@ -56,6 +56,19 @@ machines:
           !has(request.call) || object.kind != "operation" || !has(object.call.requestBody) || !has(object.call.requestBody.contentType) || object.call.requestBody.contentType != "application/json-patch+json" || (request.call.parameters == object.call.parameters
               && request.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path])
                  == object.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path]))
+      - id: subjectMatchesCategory
+        description: a suggestion with a subject and a category is about the kind of record its category is
+        condition: "!has(request.subjectType) || !has(request.category) || category.subjectType == request.subjectType"
+    resources:
+      Suggestion:
+        create:
+          context:
+            - category:
+                from: platform/registry/decision-support/suggestion-categories
+                where: item.id == request.category
+          guards:
+            - conditions:
+                - subjectMatchesCategory
     actions:
       - id: accept
         description: Say yes. For an operation suggestion, make its call — or the corrected one sent — as the person accepting.

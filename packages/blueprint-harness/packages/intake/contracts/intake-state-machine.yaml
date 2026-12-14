@@ -123,8 +123,9 @@ machines:
   # flags to suggestions"): it evaluates interviewFlags when it starts and
   # again as the household's incomes change, proposes a suggestion for each
   # flagged record, expires one whose flag cleared, and expires what's left
-  # when it completes. Each suggestion carries the interview, the flag and the
-  # record in metadata.intake, which is how the machine finds its own.
+  # when it completes. Each suggestion's author is the interview, and it
+  # carries the interview, the flag and the record in metadata.intake, which is
+  # how the machine finds its own.
   - object: Interview
     states:
       - id: scheduled
@@ -261,6 +262,8 @@ machines:
                   category: $params.category
                   subjectType: application_income
                   subjectId: $params.id
+                  authorType: interview
+                  authorId: $object.id
                   metadata:
                     intake: {interviewId: $object.id, flag: $params.flag, recordId: $params.id}
             catch: {do: []}
@@ -274,6 +277,8 @@ machines:
               requestBody:
                 payload:
                   kind: operation
+                  authorType: interview
+                  authorId: $object.id
                   call:
                     operationId: updateApplicationIncome
                     parameters:
