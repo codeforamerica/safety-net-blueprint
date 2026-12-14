@@ -356,7 +356,9 @@ async function main() {
   // A folder is read as a set with none, so one whose blueprint.yaml makes
   // some is refused rather than built without them.
   const blueprintPath = specIsFile ? null : basename(specPath) === 'blueprint.yaml' ? specPath : join(specPath, 'blueprint.yaml');
-  const { $schema: _schema, sources: _sources, url: _url, ...setSettings } = blueprintPath && existsSync(blueprintPath)
+  // Its other fields are the package's, not settings: where its contracts are,
+  // its URL prefix, and its validators.
+  const { $schema: _schema, sources: _sources, url: _url, validators: _validators, ...setSettings } = blueprintPath && existsSync(blueprintPath)
     ? yaml.load(readFileSync(blueprintPath, 'utf8')) ?? {}
     : {};
   if (blueprintPath !== specPath && Object.keys(setSettings).length > 0) {

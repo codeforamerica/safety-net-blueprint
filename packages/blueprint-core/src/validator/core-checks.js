@@ -3,10 +3,11 @@
  * Core's own checks across the contract set, as a validator like any
  * package's (defs/validators.yaml): it reads the Input as JSON on stdin and
  * writes the Output as JSON on stdout. validators.js runs it for every
- * validate, through the same runner as packages' validators.
+ * validate, through the same runner as packages' validators. Like any
+ * validator, it may read more than its input: unpublishedFiles reads each
+ * package's package.json.
  */
 
-import { readFileSync } from 'fs';
 import { extract } from '../extract.js';
 import { duplicateRoutes } from './route-validator.js';
 import { duplicateResources } from './resource-validator.js';
@@ -15,6 +16,7 @@ import { duplicateOperationIds } from './operation-id-validator.js';
 import { polymorphicReferenceErrors } from './polymorphic-validator.js';
 import { duplicateDomainIds } from './domain-id-validator.js';
 import { duplicateUrls } from './url-validator.js';
+import { unpublishedFiles } from './package-files-validator.js';
 
 const CHECKS = [
   duplicateRoutes,
@@ -24,7 +26,12 @@ const CHECKS = [
   polymorphicReferenceErrors,
   duplicateDomainIds,
   duplicateUrls,
+  unpublishedFiles,
 ];
 
-const docs = extract(JSON.parse(readFileSync(0, 'utf8')), 'docs');
+// Read stdin as a stream: a synchronous read of a pipe can wait forever for
+// its end under load, which Node's documentation warns of.
+let input = '';
+for await (const chunk of process.stdin) input += chunk;
+const docs = extract(JSON.parse(input), 'docs');
 process.stdout.write(JSON.stringify(CHECKS.flatMap((check) => check({ docs }))));

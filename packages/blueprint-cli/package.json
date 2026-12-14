@@ -18,6 +18,7 @@
     "blueprint-release": "./scripts/release.js",
     "blueprint-resolve": "./scripts/resolve.js",
     "blueprint-scaffold-api": "./scripts/scaffold-api.js",
+    "blueprint-scaffold-project": "./scripts/scaffold-project.js",
     "blueprint-bundle-contracts": "./scripts/bundle-contracts.js"
   },
   "scripts": {
