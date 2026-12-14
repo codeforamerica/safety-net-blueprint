@@ -33,4 +33,12 @@ $defs:
           package can't write over another's files or the build's own.
       content:
         type: string
-        description: The file's text.
+        description: >
+          The file's text, or, with `encoding: base64`, a binary file's bytes
+          in base64.
+      encoding:
+        enum: [base64]
+        description: >
+          For a binary file, such as an image or a font: `content` is its
+          bytes in base64, which the build decodes before writing it. Leave it
+          out for a text file.

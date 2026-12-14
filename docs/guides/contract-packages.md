@@ -80,6 +80,7 @@ url: https://example.org/documents/
 - **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs.
 - **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use.
 - **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
+- **`generators`**, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in `files` too. See [Adding to the build](#adding-to-the-build).
 - **No settings.** Leave settings to the sets that use the package.
 - **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../architecture/build-and-release.md#1-apply-overlays) for the order.
 
@@ -97,6 +98,26 @@ The URL is a name, as JSON Schema's `$id` is: nothing is fetched from it, and th
 A file that declares its own `$id` must use its URL. Pick a prefix no other package uses, and not one inside another package's. See [Build and Release](../architecture/build-and-release.md#2-the-framework-and-contract-packages) for what the build and validation check.
 
 A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://blueprint.codeforamerica.org/core/`.
+
+### Adding to the build
+
+A generator is a command in your package, in any language, that adds files to the build of every set that uses the package. It reads the contract set as JSON on stdin, the same input a validator reads, and writes the files it adds as JSON on stdout, as `https://blueprint.codeforamerica.org/core/defs/generators.yaml` defines:
+
+```yaml
+# blueprint.yaml
+generators:
+  - command: [node, generators/tools.js]
+    phase: build:validate
+```
+
+```json
+[{ "path": "tools/interview.json", "content": "{ … }" }]
+```
+
+- **`phase`** says when it runs, named after the step of the build or release it follows: `build:load`, `build:overlay`, `build:validate` or `release`. Only `build:validate` runs today: at the end of the build, once the set passes validation. The build doesn't run generators on a set with validation errors, so nothing is made from contracts known to be wrong. A generator in another phase is refused, by name, until that phase is built.
+- **Each package's files go in its own folder,** `generated/PACKAGE-NAME/` in the build's output. A `path` can't start with `/` or climb out with `..`, and one package can't return two files at one path; any of these fails the build, naming the package and the command.
+- **A generator returns its files; it never writes them.** The build checks every path before writing anything. A program can write to disk on its own, and nothing can stop it, so don't: a file written that way skips those checks.
+- **A file is text,** or, for a binary file such as an image, its bytes in base64 with `"encoding": "base64"`, which the build decodes before writing it.
 
 ### A kind of contract of your own
 

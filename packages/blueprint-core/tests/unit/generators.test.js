@@ -1,10 +1,11 @@
 /**
  * A package's generators (blueprint.yaml, generators): commands that read the
  * set as JSON on stdin, the same input a validator reads, and write the files
- * they add as JSON on stdout. `generate(docs, 'generators')` runs the validate
- * phase's, each package's files under generated/PACKAGE-NAME/; a phase no
- * function runs yet is refused by the build; and anything wrong with a
- * generator throws, naming its package and command.
+ * they add as JSON on stdout. `build` runs the build:validate phase's at its end,
+ * once the set it built passes validation, and returns their files, each
+ * package's under generated/PACKAGE-NAME/; a phase no function runs yet is
+ * refused by the build; and anything wrong with a generator throws, naming
+ * its package and command.
  */
 
 import { test, describe, beforeEach, afterEach } from 'node:test';
@@ -12,8 +13,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { generate, build } from '../../src/index.js';
-import { generate as generateInBrowser } from '../../src/browser.js';
+import { build } from '../../src/index.js';
 import { toDoc } from '../../src/doc.js';
 
 /** A generator script: reads the Input from stdin, and prints what `body` returns. */
@@ -43,22 +43,22 @@ function writePackage(name, files, generators) {
   }
   return toDoc({
     path: join(dir, 'blueprint.yaml'), relativePath: `packages/${name}/blueprint.yaml`, package: name, type: 'package',
-    content: { generators: generators ?? Object.keys(files).map((file) => ({ command: ['node', file], phase: 'validate' })) },
+    content: { generators: generators ?? Object.keys(files).map((file) => ({ command: ['node', file], phase: 'build:validate' })) },
   });
 }
 
-/** A small contract set the generators read. */
+/** A small contract set the generators read, which passes validation. */
 function contracts() {
   return [toDoc({
     path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
-    content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/incomes': { post: { operationId: 'createIncome', responses: { 201: { description: 'Created' } } } } } },
+    content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/health': { get: { operationId: 'checkHealth', responses: { 200: { description: 'OK' } } } } } },
   })];
 }
 
-describe("generate(docs, 'generators')", () => {
-  test("runs each package's validate-phase generators, its files under generated/PACKAGE-NAME/", () => {
+describe("build's build:validate phase", () => {
+  test("runs each package's build:validate-phase generators, its files under generated/PACKAGE-NAME/", () => {
     const pkg = writePackage('@x/tools', { 'generators/count.mjs': COUNTS });
-    assert.deepEqual(generate([pkg, ...contracts()], 'generators'), [
+    assert.deepEqual(build([pkg, ...contracts()]).files, [
       { package: '@x/tools', path: 'generated/@x/tools/count.json', content: JSON.stringify({ documents: 2 }) },
     ]);
   });
@@ -66,36 +66,44 @@ describe("generate(docs, 'generators')", () => {
   test('a generator reads the same input as a validator: the Docs as they are, and the facts', () => {
     const captures = script("(await import('node:fs')).writeFileSync('input.json', JSON.stringify(input)); return [];");
     const pkg = writePackage('@x/tools', { 'v.mjs': captures });
-    generate([pkg, ...contracts()], 'generators');
+    build([pkg, ...contracts()]).files;
     const input = JSON.parse(readFileSync(join(root, '@x-tools/input.json'), 'utf8'));
     assert.ok(input.docs.some((doc) => doc.model?.servers), 'a Doc with its model');
-    assert.ok(input.facts.operations.byId.createIncome, 'the facts');
+    assert.ok(input.facts.operations.byId.checkHealth, 'the facts');
   });
 
   test('two packages each write a file of one name, each in its own folder', () => {
     const one = writePackage('@x/one', { 'g.mjs': COUNTS });
     const two = writePackage('@x/two', { 'g.mjs': COUNTS });
-    assert.deepEqual(generate([one, two, ...contracts()], 'generators').map((file) => file.path), ['generated/@x/one/count.json', 'generated/@x/two/count.json']);
+    assert.deepEqual(build([one, two, ...contracts()]).files.map((file) => file.path), ['generated/@x/one/count.json', 'generated/@x/two/count.json']);
   });
 
-  test('generators of other phases are left to their functions', () => {
-    const pkg = writePackage('@x/tools', { 'g.mjs': COUNTS }, [{ command: ['node', 'g.mjs'], phase: 'release' }]);
-    assert.deepEqual(generate([pkg, ...contracts()], 'generators'), []);
+  test("don't run when validation reports an error, so nothing is made from contracts known to be wrong", () => {
+    const pkg = writePackage('@x/tools', { 'g.mjs': COUNTS });
+    const broken = toDoc({
+      path: join(root, 'set/broken-openapi.yaml'), relativePath: 'broken-openapi.yaml', type: 'openapi',
+      content: { openapi: '3.1.0', info: { title: 'Broken', version: '1', 'x-domain': 'intake' }, paths: ['not a map'] },
+    });
+    const built = build([pkg, ...contracts(), broken]);
+    assert.ok(built.validation.results.some((result) => result.errors.length > 0));
+    assert.deepEqual(built.files, []);
   });
 
-  test('the browser entry refuses it, since it runs programs', () => {
-    assert.throws(() => generateInBrowser(contracts(), 'generators'), /in Node only/);
+  test('a binary file comes back as base64, marked so', () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString('base64');
+    const pkg = writePackage('@x/tools', { 'g.mjs': script(`return [{ path: 'logo.png', content: ${JSON.stringify(png)}, encoding: 'base64' }];`) });
+    assert.deepEqual(build([pkg, ...contracts()]).files, [{ package: '@x/tools', path: 'generated/@x/tools/logo.png', content: png, encoding: 'base64' }]);
   });
 });
 
 describe("what's wrong with a generator throws, naming its package and command", () => {
   const failing = (source, generators) => {
     const pkg = writePackage('@x/tools', source === undefined ? {} : { 'g.mjs': source }, generators);
-    return () => generate([pkg, ...contracts()], 'generators');
+    return () => build([pkg, ...contracts()]).files;
   };
 
   test("a program that isn't there", () => {
-    assert.throws(failing(undefined, [{ command: ['no-such-program-for-blueprint'], phase: 'validate' }]), /@x\/tools's generator no-such-program-for-blueprint couldn't be run/);
+    assert.throws(failing(undefined, [{ command: ['no-such-program-for-blueprint'], phase: 'build:validate' }]), /@x\/tools's generator no-such-program-for-blueprint couldn't be run/);
   });
 
   test('a command that exits with an error, with what it said', () => {
@@ -117,7 +125,7 @@ describe("what's wrong with a generator throws, naming its package and command",
 
 describe('a phase no function runs yet', () => {
   test('is refused by the build, naming the generator', () => {
-    const pkg = writePackage('@x/tools', { 'g.mjs': COUNTS }, [{ command: ['node', 'g.mjs'], phase: 'load' }]);
-    assert.throws(() => build([pkg, ...contracts()]), /Generators in the load phase aren't run yet: @x\/tools's node g\.mjs \(load\)/);
+    const pkg = writePackage('@x/tools', { 'g.mjs': COUNTS }, [{ command: ['node', 'g.mjs'], phase: 'build:load' }]);
+    assert.throws(() => build([pkg, ...contracts()]), /Generators in the build:load phase aren't run yet: @x\/tools's node g\.mjs \(build:load\)/);
   });
 });

@@ -27,7 +27,4 @@ export { discover } from './discover.js';
 export { load } from './load.js';
 export { build, resolve } from './build.js';
 export { validate } from './validate.js';
-// Node's generate adds 'generators', which runs programs; it takes the
-// place of the browser's, which export * would otherwise bring in.
-export { generate } from './generate.node.js';
 

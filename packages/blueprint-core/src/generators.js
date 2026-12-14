@@ -4,11 +4,16 @@
  * on stdin, the same input a validator reads, and write the files they add
  * as JSON on stdout (base-contracts/defs/generators.yaml).
  *
- * A generator names its phase, after core's functions, and the function a
- * phase is named for runs its generators, so a caller can't run one at the
- * wrong moment: `generate(docs, 'generators')` runs the `validate` phase's,
- * once the set is validated. The `load`, `build` and `release` phases are
- * refused until their functions run them.
+ * A generator names its phase, after the step of the build or release it
+ * follows, and core's build or release runs it there, so no caller runs one
+ * at the wrong moment: `build` runs the build:validate phase's at its end,
+ * once the set it assembled passes validation, and returns their files. The
+ * build:load, build:overlay and release phases are refused until they're
+ * run.
+ *
+ * A generator returns its files; it never writes them, and core checks every
+ * path before the caller writes anything. A file is text, or a binary file's
+ * bytes in base64 with `encoding: base64`.
  *
  * Each package's files go under its own folder, generated/PACKAGE-NAME/, so
  * two packages can't write over each other. What goes wrong with one — not
@@ -24,11 +29,11 @@ import { FRAMEWORK, docIn } from './manifest.js';
 import { commandInput, packageDir, run } from './package-commands.js';
 import { definitionCheck, describeFailure } from './validator/definitions.js';
 
-/** The phases a generator can name, each after the core function that runs it. */
-export const PHASES = ['load', 'build', 'validate', 'release'];
+/** The phases a generator can name, each after the step of the build or release it follows. */
+export const PHASES = ['build:load', 'build:overlay', 'build:validate', 'release'];
 
-/** The phases no function runs yet. */
-const NOT_YET = ['load', 'build', 'release'];
+/** The phases nothing runs yet. */
+const NOT_YET = ['build:load', 'build:overlay', 'release'];
 
 /** What a generator returns, for a set that doesn't have the definitions. Read once. */
 let framework;
@@ -70,7 +75,7 @@ export function refuseUnrunPhases(docs) {
   const unrun = packageGenerators(docs).filter((g) => NOT_YET.includes(g.phase));
   if (unrun.length === 0) return;
   const named = unrun.map((g) => `${g.package}'s ${g.command.join(' ')} (${g.phase})`);
-  throw new Error(`Generators in the ${[...new Set(unrun.map((g) => g.phase))].join(', ')} phase aren't run yet: ${named.join('; ')}. Only the validate phase is.`);
+  throw new Error(`Generators in the ${[...new Set(unrun.map((g) => g.phase))].join(', ')} phase aren't run yet: ${named.join('; ')}. Only the build:validate phase is.`);
 }
 
 /**
@@ -78,8 +83,8 @@ export function refuseUnrunPhases(docs) {
  *
  * @param {import('../types.js').Doc[]} docs
  * @param {string} phase
- * @returns {{ package: string, path: string, content: string }[]} The files
- *   they add, each `path` under generated/PACKAGE-NAME/
+ * @returns {{ package: string, path: string, content: string, encoding?: 'base64' }[]}
+ *   The files they add, each `path` under generated/PACKAGE-NAME/
  * @throws {Error} When a generator can't run, fails, or returns something
  *   that isn't an Output, or two of a package's files share a path
  */
@@ -104,11 +109,11 @@ export function runGenerators(docs, phase) {
     if (!check(output)) {
       throw new Error(`${named} printed something that isn't a list of files: ${describeFailure(check.errors)} (against generators.yaml#/$defs/Output).`);
     }
-    for (const { path, content } of output) {
+    for (const { path, content, encoding } of output) {
       const where = `generated/${packageName}/${path}`;
       if (taken.has(where)) throw new Error(`${named} and ${taken.get(where)} both write ${where}.`);
       taken.set(where, named);
-      files.push({ package: packageName, path: where, content });
+      files.push({ package: packageName, path: where, content, ...(encoding ? { encoding } : {}) });
     }
   }
   return files;

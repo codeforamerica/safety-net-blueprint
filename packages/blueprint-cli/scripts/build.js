@@ -36,7 +36,6 @@ import {
   load,
   generate,
   build as coreBuild,
-  validate,
 } from '@codeforamerica/blueprint-core';
 
 
@@ -451,7 +450,7 @@ async function main() {
   // mid-edit, and would hide the very artifacts you need to see to understand
   // why they are wrong. They are written, reported, and the command still
   // exits non-zero so CI cannot mistake them for good.
-  const validation = validate(built.docs);
+  const { validation } = built;
   console.log('');
   console.log(validation.report);
 
@@ -502,16 +501,15 @@ async function main() {
     `# Written by blueprint-build. Don't edit.\n${yaml.dump(built.manifest, { lineWidth: -1 })}`,
   );
 
-  // What installed packages' generators add once the set is validated, each
-  // package's files under generated/PACKAGE-NAME/. They run on a valid set
-  // only, since what they read is what validation checked.
+  // What installed packages' generators added once the set passed
+  // validation, each package's files under generated/PACKAGE-NAME/; core
+  // runs them only on a set that passed. A binary file comes as base64.
   if (errors.length === 0) {
-    const added = generate(built.docs, 'generators');
-    for (const { path: filePath, content } of added) {
+    for (const { path: filePath, content, encoding } of built.files) {
       mkdirSync(dirname(join(outDir, filePath)), { recursive: true });
-      writeFileSync(join(outDir, filePath), content);
+      writeFileSync(join(outDir, filePath), encoding === 'base64' ? Buffer.from(content, 'base64') : content);
     }
-    if (added.length > 0) console.log(`\nGenerators wrote ${added.length} file(s) under ${join(outDir, 'generated')}`);
+    if (built.files.length > 0) console.log(`\nGenerators wrote ${built.files.length} file(s) under ${join(outDir, 'generated')}`);
   } else if (built.docs.some((doc) => doc.type === 'package' && doc.content?.generators)) {
     console.log("\nGenerators didn't run, since validation failed.");
   }

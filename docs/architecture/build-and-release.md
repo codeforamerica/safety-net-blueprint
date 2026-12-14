@@ -237,6 +237,10 @@ After resolving relationships, `resolveExampleRelationships` applies the same tr
 
 The examples index is built from all examples files by resource type so cross-API lookups work.
 
+### Packages' generators
+
+A contract package can add files to the build with generators (`blueprint.yaml`, `generators`): commands in any language that read the set as JSON and return the files they add. Each names the step of the build or release it runs after: `build:load`, `build:overlay`, `build:validate` or `release`. Today only `build:validate` runs: once the build passes validation, core's `build` runs those generators and returns their files, and `blueprint-build` writes each package's under `generated/PACKAGE-NAME/`. A build with validation errors runs none. See [Adding to the build](../guides/contract-packages.md#adding-to-the-build).
+
 ### 7. Release
 
 Everything above is the build: `blueprint-build`, once, the same for every environment. Nothing runs the build. `blueprint-release` releases it for one environment, and the mock, the explorer or an implementation runs the release. Release never builds again: it reads the build's folder, writes the documents it changes, and copies the rest as built.

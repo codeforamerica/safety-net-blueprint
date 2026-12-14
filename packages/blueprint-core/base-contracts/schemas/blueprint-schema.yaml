@@ -116,14 +116,15 @@ properties:
             The program and its arguments, run with the package's folder as
             its working directory, such as [node, generators/tools.js].
         phase:
-          enum: [load, build, validate, release]
+          enum: ["build:load", "build:overlay", "build:validate", release]
           description: >
-            When it runs, named after core's functions. load: once every
-            contract is in one set, before any overlay. build: during the
-            build, right after overlays. validate: once the build is
-            validated. release: once an environment's release is written.
-            What a generator adds in load and build joins the set; what it
-            adds in validate and release is files for people and other tools.
+            When it runs, named after the step of the build or release it
+            follows. build:load: once every contract is in one set, before
+            any overlay. build:overlay: right after overlays. build:validate:
+            once the build passes validation. release: once an environment's
+            release is made. What a generator adds in build:load and
+            build:overlay joins the set; what it adds in build:validate and
+            release is files for people and other tools.
     description: >
       What the package adds to the build, such as tool definitions generated
       from a set's contracts. Each is a command, in any language, that reads
@@ -135,7 +136,7 @@ properties:
       List the files a command runs in package.json's `files`, so they're
       published with the package.
     examples:
-      - [{ command: [node, generators/tools.js], phase: validate }]
+      - [{ command: [node, generators/tools.js], phase: "build:validate" }]
 
   # The set's settings: choices that apply to the whole contract set, the
   # packages it uses included. Only the set's own blueprint.yaml makes them; a

@@ -367,6 +367,16 @@ export interface BuildResult {
    * the mock how to name the events it sends.
    */
   manifest: BuildManifest;
+  /** What `validate` reports on the built set, as `validate(docs)` returns it. */
+  validation: ValidationResult;
+  /**
+   * What installed packages' `validate`-phase generators add (blueprint.yaml,
+   * `generators`), each `path` under `generated/PACKAGE-NAME/`. Empty when
+   * validation reported an error, since they run only on a set that passed.
+   * `encoding` is `base64` for a binary file, whose `content` is its bytes in
+   * base64; otherwise `content` is the file's text.
+   */
+  files: Array<{ package: string; path: string; content: string; encoding?: 'base64' }>;
 }
 
 /**
@@ -458,16 +468,6 @@ export function load(file: DiscoveredFile | string | (Partial<DiscoveredFile> & 
  * @throws If `type` is not a known artifact kind.
  */
 export function generate(docs: Doc[], type: 'graph'): Array<{ path: string; graph: Graph }>;
-/**
- * The files installed packages' generators of the `validate` phase add, run
- * once the set is validated (blueprint.yaml, `generators`), each `path` under
- * `generated/PACKAGE-NAME/`. In Node only, from the package's main entry,
- * since it runs programs; the `/browser` entry's `generate` refuses it.
- *
- * @throws If a generator can't run, fails, writes something that isn't a list
- *   of files (defs/generators.yaml), or two files share a path
- */
-export function generate(docs: Doc[], type: 'generators'): Array<{ package: string; path: string; content: string }>;
 export function generate(
   docs: Doc[],
   type: 'postman',

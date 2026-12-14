@@ -2,7 +2,9 @@
  * Build a contract set.
  *
  * Applies overlays, adds what the contracts generate, injects cross-file enum
- * values and gives emitted events their full types. This is the build, the same for every
+ * values and gives emitted events their full types, then validates the result
+ * and, when it passes, runs installed packages' build:validate-phase generators.
+ * This is the build, the same for every
  * environment; `release` (release/release.js) releases it for one
  * environment afterward, without building again: its overlay, its values for
  * the `${VAR}`s the build carried through as written, and the sign-in every
@@ -39,9 +41,36 @@ import { join } from 'path';
 import yaml from 'js-yaml';
 import { selectDocs } from './select.js';
 import { schemasDir } from './paths.js';
-import { refuseUnrunPhases } from './generators.js';
+import { refuseUnrunPhases, runGenerators } from './generators.js';
+import { validate } from './validate.js';
 
 /**
+ * Build a contract set: put it together (assemble), validate what that gives,
+ * and, when it passes, run installed packages' build:validate-phase
+ * generators, so a caller writes the result and nothing more. The CLI's build
+ * is that caller; it knows nothing about phases or generators.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @param {object} [options] - As `assemble` takes them
+ * @returns {import('../types.js').BuildResult}
+ * @throws {Error} As `assemble` does, and when a generator fails (generators.js)
+ */
+export function build(docs, options = {}) {
+  const assembled = assemble(docs, options);
+  // The assembled set, checked; then what generators of the build:validate
+  // phase add, only when the check passes, since they read what it checked
+  // and would otherwise make files from contracts known to be wrong.
+  const validation = validate(assembled.docs);
+  const passed = validation.results.every((result) => result.errors.length === 0);
+  const files = passed ? runGenerators(assembled.docs, 'build:validate') : [];
+  return { ...assembled, validation, files };
+}
+
+/**
+ * Put a contract set together: the passes below, with no checking. Internal:
+ * `build` runs it and then validates; core's own tests of the passes call it
+ * directly.
+ *
  * @param {import('../types.js').Doc[]} docs
  * @param {object} [options]
  * @param {object} [options.settings] - The set's settings, as its blueprint.yaml
@@ -52,14 +81,14 @@ import { refuseUnrunPhases } from './generators.js';
  * @param {string[]} [options.domains] - Keep only these domains, with what they
  *   need to stand on their own (select.js). Adds to `capabilities`.
  * @param {string[]} [options.capabilities] - Keep only these capabilities, likewise
- * @returns {import('../types.js').BuildResult}
+ * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[], manifest: object }}
  * @throws {Error} When a domain or capability is none the set declares
  * @throws {Error} When an `x-enum-source` names no values, listing every one that doesn't
  * @throws {Error} When a setting isn't one, or its value isn't allowed or implemented,
  *   or an overlay still carries a `config:` block
  * @throws {Error} When a package lists a generator in a phase nothing runs yet
  */
-export function build(docs, { settings = {}, overlays = [], domains = [], capabilities = [], ...rest } = {}) {
+export function assemble(docs, { settings = {}, overlays = [], domains = [], capabilities = [], ...rest } = {}) {
   // What's built is chosen by domain or capability.
   if ('apis' in rest) throw new Error('build no longer takes apis. Choose with domains or capabilities.');
   checkSettings(settings);

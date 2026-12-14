@@ -22,7 +22,8 @@ import { release } from '@codeforamerica/blueprint-core/browser';
 
 const docs = discover(contractsDir).map(load);
 
-// The build, once, for every environment.
+// The build, once, for every environment: put together, validated, and what
+// installed packages' generators add (built.validation, built.files).
 const built = build(docs, { overlays: stateOverlays });
 
 // Its release for one environment, without building again: how its callers
@@ -42,7 +43,7 @@ const { ok, report } = validate(released.docs);
 | `load(file)` | Parse what `discover` returned into a `Doc` |
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
 | `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `compositions`, `rules`, `sla-types`, `metrics`, `config`, `registries`, `examples`, `operations`, `references` |
-| `build(docs, opts)` | The build: apply the passes below. `resolve`, its former name, is deprecated |
+| `build(docs, opts)` | The build: apply the passes below, validate the result, and, when it passes, run installed packages' `build:validate` generators. `resolve`, its former name, is deprecated |
 | `release(docs, environment)` | A build's release for one environment. Also on `/browser` |
 | `validate(docs)` | Check the set against its schemas and cross-artifact rules |
 
