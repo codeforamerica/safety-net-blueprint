@@ -7,6 +7,9 @@
  *   graph     compiled decision graphs, one per ruleset
  *   postman   a Postman collection exercising every endpoint
  *   artifact  the whole contract set as one serializable object
+ *   generators  the files installed packages' generators add once the set
+ *               is validated (generators.js); in Node only, since it runs
+ *               programs, so core's Node entry adds it (generate.node.js)
  *
  * What a contract set generates for itself isn't here: the endpoints a
  * composition, ruleset or state machine action implies, the API document
@@ -57,12 +60,15 @@ const BUILDERS = {
 
 /**
  * @param {import('../types.js').Doc[]} docs
- * @param {'graph'|'postman'|'artifact'} type - Which artifact to build
+ * @param {'graph'|'postman'|'artifact'|'generators'} type - Which artifact to build
  * @param {object} [options] - Passed to the builder that needs them
  * @returns {*} Whatever that artifact is
  */
 export function generate(docs, type, options) {
   const builder = BUILDERS[type];
+  if (type === 'generators') {
+    throw new Error("generate(docs, 'generators') runs programs, so it's in Node only: import generate from '@codeforamerica/blueprint-core', not its /browser entry.");
+  }
   if (!builder) {
     throw new Error(
       `generate: unknown artifact type "${type}". Known types: ${Object.keys(BUILDERS).join(', ')}.`
@@ -111,7 +117,7 @@ export function eventsAsyncapis(docs) {
 }
 
 /** The documents, refusing any that don't know where they sit in the set. */
-function positionedOnly(docs) {
+export function positionedOnly(docs) {
   const positioned = docs.filter((doc) => doc.relativePath !== null);
   assertPositioned(docs, positioned);
   return positioned;

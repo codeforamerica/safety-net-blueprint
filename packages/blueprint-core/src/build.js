@@ -39,6 +39,7 @@ import { join } from 'path';
 import yaml from 'js-yaml';
 import { selectDocs } from './select.js';
 import { schemasDir } from './paths.js';
+import { refuseUnrunPhases } from './generators.js';
 
 /**
  * @param {import('../types.js').Doc[]} docs
@@ -56,11 +57,15 @@ import { schemasDir } from './paths.js';
  * @throws {Error} When an `x-enum-source` names no values, listing every one that doesn't
  * @throws {Error} When a setting isn't one, or its value isn't allowed or implemented,
  *   or an overlay still carries a `config:` block
+ * @throws {Error} When a package lists a generator in a phase nothing runs yet
  */
 export function build(docs, { settings = {}, overlays = [], domains = [], capabilities = [], ...rest } = {}) {
   // What's built is chosen by domain or capability.
   if ('apis' in rest) throw new Error('build no longer takes apis. Choose with domains or capabilities.');
   checkSettings(settings);
+  // A generator in a phase nothing runs yet would be left out of the build
+  // silently; refuse it instead (generators.js).
+  refuseUnrunPhases(docs);
   // A package's own overlays are part of it, as a Kustomize base's patches
   // are: its contracts can need them, such as roles one adds to the
   // framework's. So they apply wherever it's used, before the set's, in the

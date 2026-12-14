@@ -357,8 +357,8 @@ async function main() {
   // some is refused rather than built without them.
   const blueprintPath = specIsFile ? null : basename(specPath) === 'blueprint.yaml' ? specPath : join(specPath, 'blueprint.yaml');
   // Its other fields are the package's, not settings: where its contracts are,
-  // its URL prefix, and its validators.
-  const { $schema: _schema, sources: _sources, url: _url, validators: _validators, ...setSettings } = blueprintPath && existsSync(blueprintPath)
+  // its URL prefix, its validators and its generators.
+  const { $schema: _schema, sources: _sources, url: _url, validators: _validators, generators: _generators, ...setSettings } = blueprintPath && existsSync(blueprintPath)
     ? yaml.load(readFileSync(blueprintPath, 'utf8')) ?? {}
     : {};
   if (blueprintPath !== specPath && Object.keys(setSettings).length > 0) {
@@ -501,6 +501,20 @@ async function main() {
     join(outDir, '.blueprint/manifest.yaml'),
     `# Written by blueprint-build. Don't edit.\n${yaml.dump(built.manifest, { lineWidth: -1 })}`,
   );
+
+  // What installed packages' generators add once the set is validated, each
+  // package's files under generated/PACKAGE-NAME/. They run on a valid set
+  // only, since what they read is what validation checked.
+  if (errors.length === 0) {
+    const added = generate(built.docs, 'generators');
+    for (const { path: filePath, content } of added) {
+      mkdirSync(dirname(join(outDir, filePath)), { recursive: true });
+      writeFileSync(join(outDir, filePath), content);
+    }
+    if (added.length > 0) console.log(`\nGenerators wrote ${added.length} file(s) under ${join(outDir, 'generated')}`);
+  } else if (built.docs.some((doc) => doc.type === 'package' && doc.content?.generators)) {
+    console.log("\nGenerators didn't run, since validation failed.");
+  }
 
   // Bundle: dereference all external $refs to produce self-contained specs
   // Done after overlays so that $ref targets reflect overlay changes
