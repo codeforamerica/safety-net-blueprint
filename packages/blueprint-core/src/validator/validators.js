@@ -52,7 +52,10 @@ const CORE = [process.execPath, join(dirname(fileURLToPath(import.meta.url)), 'c
 function run(command, cwd, input) {
   const fail = (rule, message) => Object.assign(new Error(message), { rule });
   const result = spawnSync(command[0], command.slice(1), { cwd, input, encoding: 'utf8', maxBuffer: 1024 ** 3 });
-  if (result.error) throw fail('validator-not-run', `couldn't be run: ${result.error.message}`);
+  // A broken pipe from a program that ran and exited only means it didn't read
+  // all of its input, which it needn't; it's judged by how it exited.
+  const ranAndExited = result.error?.code === 'EPIPE' && (result.status !== null || result.signal !== null);
+  if (result.error && !ranAndExited) throw fail('validator-not-run', `couldn't be run: ${result.error.message}`);
   if (result.status !== 0) {
     const said = result.stderr.trim();
     throw fail('validator-failed', `exited with ${result.status ?? result.signal}${said ? `: ${said}` : '.'}`);

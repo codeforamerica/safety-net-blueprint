@@ -51,8 +51,8 @@ properties:
       Checks across contracts for the package's own contract types, which a schema can't state, such as "the operation this names exists". Each is a command, in any language, that reads the contract set as JSON on stdin and writes what it found as JSON on stdout, as https://blueprint.codeforamerica.org/core/defs/validators.yaml describes. Validation runs every installed package's validators, and reports each finding under the package's name. A validator reports only on contracts whose $schema is one of its own package's schemas. List the files a command runs in package.json's `files`, so they're published with the package.
     examples:
       - - command:
-            - python3
-            - validators/checklists.py
+            - node
+            - validators/checklists.js
   capabilities:
     type: array
     items:

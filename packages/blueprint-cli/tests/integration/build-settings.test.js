@@ -50,9 +50,9 @@ describe('blueprint-build and a set\'s settings', () => {
   test("a package's own fields, such as its validators, aren't settings, so a package builds itself", () => {
     const pkg = join(dir, 'pkg');
     mkdirSync(join(pkg, 'contracts'), { recursive: true });
-    writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@x/pkg', files: ['blueprint.yaml', 'contracts/', 'check.py'] }));
-    writeFileSync(join(pkg, 'check.py'), 'import json, sys\njson.load(sys.stdin)\njson.dump([], sys.stdout)\n');
-    writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\nvalidators:\n  - command: [python3, check.py]\n');
+    writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@x/pkg', files: ['blueprint.yaml', 'contracts/', 'check.mjs'] }));
+    writeFileSync(join(pkg, 'check.mjs'), "process.stdout.write('[]');\n");
+    writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\nvalidators:\n  - command: [node, check.mjs]\n');
     const { status, stderr } = build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${join(pkg, 'build')}`);
     assert.equal(status, 0, stderr);
   });

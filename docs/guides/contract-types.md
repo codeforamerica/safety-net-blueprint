@@ -64,35 +64,35 @@ List its command in your package's `blueprint.yaml`, run with your package's fol
 sources: [contracts]
 url: https://blueprint.codeforamerica.org/harness/intake/
 validators:
-  - command: [python3, validators/checklists.py]
+  - command: [node, validators/checklists.js]
 ```
 
-```python
-# intake's package: validators/checklists.py
-import json
-import sys
+```js
+// intake's package: validators/checklists.js
+const CHECKLIST = 'https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
 
-CHECKLIST = "https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml"
+let text = '';
+for await (const chunk of process.stdin) text += chunk;
+const { docs } = JSON.parse(text);
 
-docs = json.load(sys.stdin)["docs"]
-
-findings = []
-for doc in docs:
-    content = doc["content"]
-    if not isinstance(content, dict) or content.get("$schema") != CHECKLIST:
-        continue
-    seen = set()
-    for i, item in enumerate(content.get("items") or []):
-        if item["id"] in seen:
-            findings.append({
-                "rule": "duplicate-item-id",
-                "message": f"An earlier item's id is {item['id']} too. Give each item an id of its own.",
-                "path": f"{doc['path']}#/items/{i}/id",
-            })
-        seen.add(item["id"])
-
-json.dump(findings, sys.stdout)
+const findings = [];
+for (const doc of docs.filter((d) => d.content?.$schema === CHECKLIST)) {
+  const seen = new Set();
+  (doc.content.items ?? []).forEach((item, i) => {
+    if (seen.has(item.id)) {
+      findings.push({
+        rule: 'duplicate-item-id',
+        message: `An earlier item's id is ${item.id} too. Give each item an id of its own.`,
+        path: `${doc.path}#/items/${i}/id`,
+      });
+    }
+    seen.add(item.id);
+  });
+}
+process.stdout.write(JSON.stringify(findings));
 ```
+
+In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`.
 
 What it's given and returns is defined in JSON Schema, in `https://blueprint.codeforamerica.org/core/defs/validators.yaml`:
 

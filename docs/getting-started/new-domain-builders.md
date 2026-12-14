@@ -56,7 +56,7 @@ To write a contract package of your own and publish it:
      - command: [python3, validators/checks.py]
    ```
 
-   See [Checks across contracts](../guides/contract-types.md#checks-across-contracts) for what it reads and writes, with an example in Python.
+   See [Checks across contracts](../guides/contract-types.md#checks-across-contracts) for what it reads and writes, with an example.
 5. **Build and validate:**
 
    ```bash
