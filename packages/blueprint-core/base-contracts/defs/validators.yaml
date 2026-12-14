@@ -119,7 +119,10 @@ $defs:
       `operations.byId` gives every operation each id names; an Arazzo step's
       `$sourceDescriptions.NAME.ID` names ID, in the source's document or
       another part of its domain's API. `references` resolves every $ref into
-      another document.
+      another document. An entry names a document by its `path`, never
+      carrying it: `apiPath` for the OpenAPI document a state machine,
+      composition or config catalog is about, and `filePath` for the
+      compositions or rules document itself. Look it up in `docs`.
     type: object
     required: [relationships, stateMachines, compositions, rules, slaTypes, metrics, config, registries, examples, operations, references]
     additionalProperties: false

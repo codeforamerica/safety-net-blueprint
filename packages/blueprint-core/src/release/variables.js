@@ -19,7 +19,7 @@
  * passes as text (parseEnvFile).
  */
 
-import { withContent } from '../doc.js';
+import { load } from '../load.browser.js';
 
 const PLACEHOLDER = /\$\{([^}]+)\}/g;
 const WHOLE = /^\$\{([^}]+)\}$/;
@@ -61,7 +61,7 @@ export function substituteVariables(docs, variables = {}) {
     if (!JSON.stringify(doc.content ?? null).includes('${')) return doc;
     const content = substituteNode(doc.content, variables, (name) => unresolved.add(name));
     applied.push(`Filled in variables -> ${doc.relativePath ?? doc.path}`);
-    return withContent(doc, content);
+    return load({ ...doc, content });
   });
   const names = [...unresolved].sort();
   const warnings = names.map((name) => `No value for \${${name}}; left as written.`);

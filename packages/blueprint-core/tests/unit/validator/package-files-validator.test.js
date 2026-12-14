@@ -19,6 +19,9 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 function packageWith(files, content = { sources: ['contracts'], validators: [{ command: ['node', 'validators/check.js'] }] }) {
   mkdirSync(join(root, 'validators'), { recursive: true });
   writeFileSync(join(root, 'validators/check.js'), '');
+  mkdirSync(join(root, 'contracts/schemas'), { recursive: true });
+  writeFileSync(join(root, 'contracts/permits-openapi.yaml'), '');
+  writeFileSync(join(root, 'contracts/schemas/permit.yaml'), '');
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@x/permits', ...(files ? { files } : {}) }));
   return toDoc({ path: join(root, 'blueprint.yaml'), relativePath: 'blueprint.yaml', package: '@x/permits', type: 'package', content });
 }
@@ -50,8 +53,15 @@ test('a package.json without files publishes everything', () => {
   assert.deepEqual(found(packageWith(null)), []);
 });
 
-test('files with a glob in it is left alone', () => {
-  assert.deepEqual(found(packageWith(['*.yaml'])), []);
+test('patterns in files are matched as npm matches them', () => {
+  assert.deepEqual(found(packageWith(['blueprint.yaml', 'contracts/**/*.yaml', 'validators/*.js'])), []);
+});
+
+test("a pattern that leaves out part of a source reports the source, naming what's left out", () => {
+  const doc = packageWith(['blueprint.yaml', 'contracts/*.yaml', 'validators/']);
+  const findings = unpublishedFiles({ docs: [doc] });
+  assert.deepEqual(findings.map(({ rule, path }) => ({ rule, path })), [{ rule: 'unpublished-file', path: `${doc.path}#/sources/0` }]);
+  assert.match(findings[0].message, /leaves out contracts\/schemas\/permit\.yaml/);
 });
 
 test("a build's copy of a blueprint.yaml, with no package.json of its own beside it, isn't checked", () => {

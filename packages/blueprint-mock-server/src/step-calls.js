@@ -170,7 +170,7 @@ export function createStepCalls({ apiSpecs, stateMachines, slaTypes = [], store,
    */
   function schemasFor(machine) {
     const entry = machine ? (stateMachines ?? []).find((e) => e.machine === machine) : null;
-    const api = entry ? apis.find((a) => a.doc === entry.api) : null;
+    const api = entry ? apis.find((a) => a.doc.path === entry.apiPath) : null;
     const record = api && entry.resource?.name ? api.doc.content?.components?.schemas?.[entry.resource.name] : null;
     return {
       body: (method, path, body) => fitBody(method, path, body),

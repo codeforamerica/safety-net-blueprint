@@ -104,9 +104,11 @@ export interface RefEntry {
  * a validator or generator in any language. `content` is the document in its
  * native shape — what was parsed is what gets written back — and is the
  * source of truth. `refs` and `model` are worked out from it when the Doc is
- * made, so a document with new content is made again (`withContent` in core),
- * never copied with new content. Following a `$ref` into another document
- * needs the set: `extract(docs, 'references')`.
+ * made, so a document with new content is made again, with
+ * `load({ ...doc, content })`, never copied with new content. A Doc is frozen,
+ * so assigning one of its fields throws; what's inside `content` isn't frozen.
+ * Following a `$ref` into another document needs the set:
+ * `extract(docs, 'references')`.
  */
 export interface Doc {
   path: string;
@@ -427,13 +429,19 @@ export interface ValidationResult {
 export function discover(path: string, type?: ContractType): DiscoveredFile[];
 
 /**
- * Read one contract file.
+ * Read one contract file, or make a Doc from content in hand.
  *
  * Takes what `discover` returned, so `discover(dir).map(load)` keeps the
  * file's position and domain. A bare path is accepted for a file in no set;
  * `relativePath` is then null and `generate` will refuse the document.
+ *
+ * Given `content`, nothing is read: the Doc is made from it, which is how a
+ * document's content is changed, as `load({ ...doc, content })`, so its `refs`
+ * and `model` follow. Its type is found from the content when not given. In a
+ * page (the `/browser` entry), `load` takes content only, with its `type`, and
+ * refuses a path.
  */
-export function load(file: DiscoveredFile | string): Doc;
+export function load(file: DiscoveredFile | string | (Partial<DiscoveredFile> & { type?: ContractType | string; content: unknown })): Doc;
 
 /**
  * Generate an artifact from a contract set.
@@ -522,11 +530,19 @@ export interface MetricsEntry {
   relativePath: string | null;
 }
 
-/** One config contract's catalogs, keyed by the top-level array that holds them. */
+/** One config contract's catalogs, keyed by the top-level entry that holds each. */
 export interface ConfigEntry {
   domain: string;
   version: string;
-  catalogs: Record<string, object[]>;
+  catalogs: Record<string, {
+    /** The resource the catalog seeds, as it names it. */
+    resourceName: string;
+    entries: object[];
+    /** The `path` of the OpenAPI document of the domain declaring that resource; null when none does. Look the Doc up in the set by its path. */
+    apiPath: string | null;
+    /** That resource, in that document's `model`; null with `apiPath`. */
+    resource: ApiResource | null;
+  }>;
   relativePath: string | null;
 }
 
@@ -540,9 +556,9 @@ export interface StateMachineEntry {
   object: string;
   /** @deprecated Ignored. A machine governs the resource in its domain named for its object; see `api` and `resource`. */
   apiSpec: string | null;
-  /** The OpenAPI document declaring the resource the machine governs; null when nothing in its domain serves it. */
-  api: Doc | null;
-  /** That resource, in `api.model`; null with `api`. */
+  /** The `path` of the OpenAPI document declaring the resource the machine governs; null when nothing in its domain serves it. Look the Doc up in the set by its path. */
+  apiPath: string | null;
+  /** That resource, in that document's `model`; null with `api`. */
   resource: ApiResource | null;
   stateMachine: Record<string, unknown>;
   machine: Record<string, unknown>;
@@ -552,19 +568,19 @@ export interface StateMachineEntry {
 /** A compositions document, with what it is about. */
 export interface CompositionsEntry {
   domain: string;
-  doc: Record<string, unknown>;
+  /** The compositions document's `path`. Look the Doc up in the set by its path. */
   filePath: string;
   relativePath: string | null;
-  /** The OpenAPI document declaring the resource its compositions name; null when the domain declares none of them. */
-  api: Doc | null;
-  /** That resource, in `api.model`. */
+  /** The `path` of the OpenAPI document declaring the resource its compositions name; null when the domain declares none of them. */
+  apiPath: string | null;
+  /** That resource, in that document's `model`. */
   resource: ApiResource | null;
 }
 
 /** A rules document, with the route each ruleset is evaluated at. */
 export interface RulesEntry {
   domain: string;
-  doc: Record<string, unknown>;
+  /** The rules document's `path`. Look the Doc up in the set by its path. */
   filePath: string;
   relativePath: string | null;
   /** `/{domain}` and the ruleset's endpoint path, or `/{domain}/rules/{ruleset-name}` when it declares none. Rulesets with `endpoint: false` are absent. */

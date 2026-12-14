@@ -51,18 +51,20 @@ export function arrivedThrough(instance, event) {
  * domain's own, or the one its document declares within the domain.
  *
  * @param {{ domain: string, api: string|null }} receive
- * @param {{ domain: string, api: object|null }} smEntry - From extract(docs, 'state-machines'); `api` is its OpenAPI document
+ * @param {{ domain: string, apiPath: string|null }} smEntry - From extract(docs, 'state-machines'); `apiPath` is its OpenAPI document's path
+ * @param {Map<string, object>} apiDocs - The loaded APIs' documents, by path
  */
-export function isApiOf(receive, smEntry) {
-  return receive.domain === smEntry.domain && (receive.api ?? null) === (smEntry.api?.api ?? null);
+export function isApiOf(receive, smEntry, apiDocs) {
+  return receive.domain === smEntry.domain && (receive.api ?? null) === (apiDocs.get(smEntry.apiPath)?.api ?? null);
 }
 
-export function eventsToFollow(stateMachines, sends, receives) {
+export function eventsToFollow(stateMachines, sends, receives, apiSpecs = []) {
+  const apiDocs = new Map(apiSpecs.map((spec) => [spec.doc?.path, spec.doc]));
   const wanted = new Map();
   for (const smEntry of stateMachines) {
     for (const on of smEntry.machine?.on ?? []) {
       // A reaction whose API's receive is routed runs over there, not here.
-      if (receives.some((receive) => isApiOf(receive, smEntry) && receive.event === on.type)) continue;
+      if (receives.some((receive) => isApiOf(receive, smEntry, apiDocs) && receive.event === on.type)) continue;
       for (const send of sends) {
         if (send.event !== on.type) continue;
         if (!wanted.has(send.entry)) wanted.set(send.entry, new Set());

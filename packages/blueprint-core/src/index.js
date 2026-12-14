@@ -2,7 +2,8 @@
  * Blueprint core — the contract pipeline.
  *
  *   discover(path, type?) find contract files on disk
- *   load(file)            parse what discover found into a Doc
+ *   load(file)            parse what discover found into a Doc, or make one
+ *                         from content in hand; the browser's takes content only
  *   generate(docs, type)  derive an artifact: 'graph', 'postman', 'artifact'
  *   extract(docs, type)   read out a fact the documents already state
  *   build(docs, opts)     the build: apply overlays, generate, resolve relationships
@@ -21,6 +22,8 @@
 export * from './browser.js';
 
 export { discover } from './discover.js';
+// Node's load also reads a file by its path; it takes the place of the
+// browser's, which export * would otherwise bring in.
 export { load } from './load.js';
 export { build, resolve } from './build.js';
 export { validate } from './validate.js';
