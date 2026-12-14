@@ -5,7 +5,7 @@
  *
  * Shared by the state machine docs (generate-html.js), built in Node, and by
  * Activity's "What ran" (try-it/what-ran.js), in the page, so both say the
- * same thing the same way. Steps are the normalized ones `Doc.model()` gives.
+ * same thing the same way. Steps are the normalized ones `Doc.model` gives.
  */
 
 import { COLORS } from '../lib/theme.js';

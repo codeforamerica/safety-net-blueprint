@@ -63,7 +63,7 @@ export function buildChanges(before, after) {
 export function createUpdateHandler(apiMetadata, endpoint, stateMachine = null, slaTypes = [], machine = null, { store, instance } = {}) {
   const paramName = extractPrimaryParam(endpoint.path) ?? 'id';
   // The resource updated, in the API's model, for the records it's under.
-  const model = apiMetadata.doc?.model?.();
+  const model = apiMetadata.doc?.model;
   const written = model?.resources.find((r) => r.name && r.name === endpoint.resource?.name);
   return async (request, ctx = {}) => {
     const { params = {}, body: bodyOverride } = ctx;
@@ -149,7 +149,7 @@ export function createUpdateHandler(apiMetadata, endpoint, stateMachine = null, 
 
       // Only the ids the client sent: one already stored was checked when it was written.
       const missing = missingReferences(requestBody, endpoint.requestSchema, apiMetadata.resolve?.schema, store, {
-        parents: parentsOf(written, params), resources: model?.resources, schemas: apiMetadata.schemas, domain: eventDomainOf(apiMetadata), instance,
+        parents: parentsOf(written, params, model?.resources), resources: model?.resources, schemas: apiMetadata.schemas, domain: eventDomainOf(apiMetadata), instance,
       });
       if (missing.length > 0) {
         return Response.json(createErrorResponse(missing, 422), { status: 422 });

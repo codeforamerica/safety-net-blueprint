@@ -43,7 +43,7 @@ function eventTypeMatches(eventType, onValue) {
  * @returns {string|null}
  */
 function collectionOf(smEntry) {
-  const path = smEntry.resource?.path?.('collection');
+  const path = smEntry.resource?.paths?.collection;
   return path ? storageName(smEntry.domain, path) : null;
 }
 
@@ -227,8 +227,8 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
   const resourceOfEvent = new Map();
   for (const api of apiSpecs) {
     const domain = eventDomainOf(api);
-    for (const top of api.doc?.model?.()?.resources ?? []) {
-      for (const resource of [top, ...top.children, ...top.singletons]) {
+    for (const top of api.doc?.model?.resources ?? []) {
+      for (const resource of [top, ...top.singletons]) {
         if (resource.name && resource.eventName) resourceOfEvent.set(`${domain}.${resource.eventName}`, targetKey(domain, resource.name));
       }
     }

@@ -112,6 +112,6 @@ describe('the API model names a resource', () => {
         '/evaluate/priority': { post: { responses: ok('Priority', 200) } },
       },
     });
-    assert.deepEqual(model.resources.map((r) => [r.name, r.path('collection'), r.path('item')]), [['Tag', '/tags', null]]);
+    assert.deepEqual(model.resources.map((r) => [r.name, r.paths.collection, r.paths.item]), [['Tag', '/tags', null]]);
   });
 });

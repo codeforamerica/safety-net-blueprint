@@ -20,8 +20,8 @@ export function duplicateResources({ docs }) {
   const byContext = new Map();
   for (const doc of docs) {
     if (doc.type !== 'openapi' || doc.adapter || !doc.domain || isDeprecated(doc.content)) continue;
-    let resources = [];
-    try { resources = doc.model().resources; } catch { continue; }
+    const resources = doc.model?.resources;
+    if (!resources) continue;
     for (const { name } of resources) {
       if (!name) continue;
       if (!byContext.has(doc.domain)) byContext.set(doc.domain, new Map());

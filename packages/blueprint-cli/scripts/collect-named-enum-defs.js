@@ -10,7 +10,7 @@
  * pattern is handled correctly, regardless of directory depth.
  */
 
-import { load } from '@codeforamerica/blueprint-core';
+import { load, extract } from '@codeforamerica/blueprint-core';
 import { resolve as resolvePath } from 'path';
 
 /**
@@ -22,19 +22,31 @@ import { resolve as resolvePath } from 'path';
  * @returns {{ name: string, values: string[] }[]}
  */
 export function collectNamedEnumDefs(specPath, docs) {
-  let doc;
-  try {
-    doc = load({ path: resolvePath(specPath) });
-  } catch {
-    return [];
+  // The spec as the set holds it, with its place in the set, so a relative
+  // ref such as ../../defs/enums.yaml resolves from where it sits; read alone,
+  // it would have no place and those refs would reach nothing.
+  let doc = docs.find((d) => d.path === resolvePath(specPath));
+  if (!doc) {
+    try {
+      doc = load({ path: resolvePath(specPath) });
+    } catch {
+      return [];
+    }
   }
 
-  const externalRefs = doc.externalRefs(docs);
+  // The documents its refs by relative path reach in the set. Canonical
+  // https refs are left out: they name packages' files, not this spec's
+  // siblings.
+  const set = [...docs.filter((d) => d.path !== doc.path), doc];
+  const byPath = new Map(set.map((d) => [d.path, d]));
+  const reached = new Map(extract(set, 'references')
+    .filter((r) => r.from === doc.path && r.document && !/^https?:\/\//.test(r.ref))
+    .map((r) => [r.ref.split('#')[0], byPath.get(r.document).content]));
 
   const seen = new Set();
   const namedEnums = [];
 
-  for (const content of externalRefs.values()) {
+  for (const content of reached.values()) {
     const defs = content?.$defs ?? content?.definitions ?? {};
     for (const [defName, def] of Object.entries(defs)) {
       if (def.type === 'string' && Array.isArray(def.enum)) {

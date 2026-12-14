@@ -28,8 +28,8 @@ export function doc(content, { relativePath = 'domains/test/test.yaml', url = nu
     package: packageName,
     type: resolvedType,
     content,
-    refs() { return new Map(); },
-    model() { return model ?? null; },
+    refs: [],
+    model: model ?? null,
   };
 }
 

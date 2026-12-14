@@ -18,10 +18,10 @@ import yaml from 'js-yaml';
 import { emittedTypes, stateMachineView } from './state-machine-docs/walk.js';
 
 /**
- * `doc.refs()` rebuilds its index from `content` on every call — that is what
- * keeps it honest across resolve passes. Enumerating paths asks for the same
- * index once per property, so it is cached per Doc here. A Doc is replaced,
- * never mutated, so a stale entry cannot outlive the content it describes.
+ * A Doc lists its refs (`doc.refs`); enumerating paths looks one up once per
+ * property, so they're indexed by the ref as written, once per Doc, here. A
+ * Doc is replaced, never mutated, so a stale entry cannot outlive the content
+ * it describes.
  *
  * @type {WeakMap<object, Map<string, object>>}
  */
@@ -30,7 +30,7 @@ const refIndexes = new WeakMap();
 function refsFor(doc) {
   let refs = refIndexes.get(doc);
   if (!refs) {
-    refs = doc.refs();
+    refs = new Map(doc.refs.map((entry) => [entry.ref, entry]));
     refIndexes.set(doc, refs);
   }
   return refs;

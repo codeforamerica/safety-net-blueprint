@@ -42,7 +42,7 @@ export function polymorphicReferenceErrors({ docs }) {
   const domainsOf = new Map();
   for (const doc of docs) {
     if (doc.type !== 'openapi') continue;
-    for (const top of doc.model?.()?.resources ?? []) {
+    for (const top of doc.model?.resources ?? []) {
       for (const resource of [top, ...top.singletons]) {
         if (!resource.name) continue;
         if (!domainsOf.has(resource.name)) domainsOf.set(resource.name, new Set());

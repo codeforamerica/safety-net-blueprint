@@ -112,7 +112,7 @@ test('an event about alpha\'s note reaches the comments that name alpha\'s note'
   const store = createMemoryStore();
   const instance = createInstance({ store });
   const apiSpecs = apiSpecsFromDocs(extract(contracts, 'docs'));
-  const comment = apiSpecs.find((api) => api.domain === 'beta').doc.model().resources.find((r) => r.name === 'Comment');
+  const comment = apiSpecs.find((api) => api.domain === 'beta').doc.model.resources.find((r) => r.name === 'Comment');
   const machine = { object: 'Comment', on: [{ type: 'alpha.note.archived', transition: { from: 'open', to: 'closed' } }] };
   registerEventSubscriptions([{ domain: 'beta', machine, resource: comment, stateMachine: { domain: 'beta', context: null, rules: [], guards: [] } }], [], apiSpecs, instance);
 

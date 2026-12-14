@@ -106,7 +106,7 @@ export function operationIndex(docs) {
   const found = extract((docs ?? []).filter((doc) => doc.relativePath), 'operations');
   for (const doc of docs ?? []) {
     if (doc.type !== 'openapi') continue;
-    const base = doc.model().servers[0]?.base ?? '';
+    const base = doc.model.servers[0]?.base ?? '';
     for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
       for (const method of ['get', 'put', 'post', 'patch', 'delete']) {
         const id = item?.[method]?.operationId;
@@ -123,7 +123,7 @@ export function operationIndex(docs) {
         }
         // By id, which is unique in the set; a set with no paths to place it
         // by is read as before: first wins.
-        const unique = found ? found.find(id).operation?.file === doc.relativePath : !index.has(id);
+        const unique = found ? (found.byId[id]?.length === 1 && found.byId[id][0].file === doc.relativePath) : !index.has(id);
         if (unique) index.set(id, entry);
       }
     }

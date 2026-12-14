@@ -11,6 +11,7 @@
 
 import { pointer } from './pointer.js';
 import { normalizeRefPath } from '../ref-lookup.js';
+import { findOperation } from '../operations.js';
 
 /**
  * The routes the mock server serves itself (blueprint-mock-server's
@@ -137,9 +138,9 @@ export function validateArazzo(doc, operations, docs = null) {
           // in the set. A source outside the set — the mock's own routes, by
           // URL — is checked where it is served, not here.
           const file = fileOf(source);
-          const { candidates } = operations.find(id, { file });
+          const { candidates } = findOperation(operations, id, { file });
           if (candidates.length === 0) {
-            const elsewhere = operations.find(id).candidates;
+            const elsewhere = findOperation(operations, id).candidates;
             err('unknown-operation', elsewhere.length
               ? `Step "${step.stepId}" calls ${id}, which ${source.url} doesn't declare; ${elsewhere.map((o) => o.file).join(' and ')} does.`
               : `Step "${step.stepId}" calls ${id}, which no API in the set declares.`, stepWhere);

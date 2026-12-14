@@ -174,10 +174,10 @@ function eventsOf(api, machines) {
   const fileName = (api.relativePath ?? '').split('/').pop();
   const events = [];
 
-  for (const resource of api.model()?.resources ?? []) {
+  for (const resource of api.model?.resources ?? []) {
     if (!resource.name || isEventSchema(schemas[resource.name])) continue;
-    const collection = paths[resource.path('collection')];
-    const item = resource.path('item') ? paths[resource.path('item')] : null;
+    const collection = paths[resource.paths.collection];
+    const item = resource.paths.item ? paths[resource.paths.item] : null;
     if (collection?.post) {
       events.push({
         type: eventType(domain, resource.name, 'created'),

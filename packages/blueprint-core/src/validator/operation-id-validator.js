@@ -10,14 +10,13 @@
  * API as well as its event.
  */
 
-import { readOperations } from '../operations.js';
 
 /**
- * @param {{ docs: import('../types.js').Doc[] }} input - The contract set
+ * @param {{ docs: import('../types.js').Doc[], facts: object }} input - The contract set and its facts, as a validator reads them (defs/validators.yaml, Input)
  * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateOperationIds({ docs }) {
-  const operations = readOperations(docs);
+export function duplicateOperationIds({ docs, facts }) {
+  const operations = facts.operations;
   const pathOf = new Map(docs.map((doc) => [doc.relativePath, doc.path]));
   // id → the documents declaring it, each once
   const declared = new Map();

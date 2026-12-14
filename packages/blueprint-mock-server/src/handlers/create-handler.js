@@ -27,7 +27,7 @@ import { checkProposedPatch } from '../suggestion-patches.js';
  */
 export function createCreateHandler(apiMetadata, endpoint, baseUrl, stateMachine, slaTypes = [], machine = null, { store, instance, operations } = {}, options = {}) {
   // The resource created, in the API's model, for the records it's made under.
-  const model = apiMetadata.doc?.model?.();
+  const model = apiMetadata.doc?.model;
   const written = model?.resources.find((r) => r.name && r.name === endpoint.resource?.name);
   return async (request, ctx = {}) => {
     const { params = {}, enrichmentData, body: bodyOverride } = ctx;
@@ -107,7 +107,7 @@ export function createCreateHandler(apiMetadata, endpoint, baseUrl, stateMachine
 
       // An id that names no record is refused, like any other invalid value.
       const missing = missingReferences(requestBody, endpoint.requestSchema, apiMetadata.resolve?.schema, store, {
-        parents: parentsOf(written, params), resources: model?.resources, schemas: apiMetadata.schemas, domain: eventDomainOf(apiMetadata), instance,
+        parents: parentsOf(written, params, model?.resources), resources: model?.resources, schemas: apiMetadata.schemas, domain: eventDomainOf(apiMetadata), instance,
       });
       if (missing.length > 0) {
         return Response.json(createErrorResponse(missing, 422), { status: 422 });

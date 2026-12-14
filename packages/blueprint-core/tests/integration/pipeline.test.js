@@ -180,7 +180,7 @@ describe('discover and load', () => {
 
   test('a state machine normalizes into a walkable tree', () => {
     const sm = docs.find((d) => d.type === 'state-machine');
-    const [step] = sm.model().machines[0].actions[0].steps;
+    const [step] = sm.model.machines[0].actions[0].steps;
     assert.equal(step.kind, 'emit');
     assert.deepEqual(step.children, []);
   });
@@ -280,7 +280,7 @@ describe('resolve', () => {
     // The defect this guards: refs() and model() were fields computed at
     // load, so every pass after the first handed validate stale content.
     const machine = resolved.docs.find((d) => d.type === 'state-machine');
-    const emitted = machine.model().machines[0].actions[0].steps[0];
+    const emitted = machine.model.machines[0].actions[0].steps[0];
     assert.equal(emitted.type, 'intake.application.submitted');
   });
 
@@ -313,7 +313,8 @@ describe('validate', () => {
     // schema composed of a sibling's $defs looked like it had no properties
     // and every field reference against it was reported missing.
     const spec = docs.find((d) => d.type === 'openapi');
-    const address = spec.resolveRef('../../common/schemas/shared.yaml#/$defs/Address', docs);
-    assert.ok(address.properties.line1, 'sibling schema resolved');
+    const address = extract(docs, 'references')
+      .find((r) => r.from === spec.path && r.ref.endsWith('shared.yaml#/$defs/Address'));
+    assert.ok(address?.target.properties.line1, 'sibling schema resolved');
   });
 });

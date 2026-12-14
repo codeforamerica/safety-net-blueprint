@@ -110,7 +110,7 @@ describe('extract(docs, "config")', () => {
     });
 
     const { catalogs } = extract(docs, 'config')[0];
-    assert.equal(catalogs['document-types'].resource.path('collection'), '/kinds-of-document');
+    assert.equal(catalogs['document-types'].resource.paths.collection, '/kinds-of-document');
     assert.equal(catalogs['document-types'].api.relativePath, 'intake-openapi.yaml');
     assert.equal(catalogs.missing.resource, null);
   });
