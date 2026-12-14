@@ -230,6 +230,12 @@ describe("what's wrong with a validator fails validation on its package's bluepr
     assert.deepEqual(rules, [{ rule: 'validator-failed', path: pkg.path }]);
   });
 
+  test("a validator that doesn't read its input is judged by what it writes", () => {
+    const pkg = writePackage(join(root, 'checklists'), '@x/checklists', { 'v.mjs': "process.stdout.write('[]');" });
+    const { schema, checklist } = contracts();
+    assert.deepEqual(findings([pkg, schema, checklist]).errors, []);
+  });
+
   test("output that isn't JSON", () => {
     const { pkg, rules } = failing("process.stdout.write('not json');");
     assert.deepEqual(rules, [{ rule: 'validator-output-invalid', path: pkg.path }]);

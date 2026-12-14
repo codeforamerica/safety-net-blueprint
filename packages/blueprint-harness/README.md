@@ -175,8 +175,8 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 
 ### A contract type of a package's own
 
-**[`packages/intake/contracts/schemas/checklist-schema.yaml`](packages/intake/contracts/schemas/checklist-schema.yaml)**, **[`packages/intake/validators/checklists.py`](packages/intake/validators/checklists.py)** and **[`contracts/domains/intake/intake-document-checklist.yaml`](contracts/domains/intake/intake-document-checklist.yaml)**
-- Intake declares a checklist type, a schema the framework doesn't have, and the set writes a checklist of it, which the build checks against intake's schema as type `custom`. Intake's validator, written in Python, checks what the schema can't, that each item's id is unique, and validation reports a duplicate as `@codeforamerica/blueprint-harness-intake/duplicate-item-id`. See [Contract Types](../../docs/guides/contract-types.md)
+**[`packages/intake/contracts/schemas/checklist-schema.yaml`](packages/intake/contracts/schemas/checklist-schema.yaml)**, **[`packages/intake/validators/checklists.js`](packages/intake/validators/checklists.js)** and **[`contracts/domains/intake/intake-document-checklist.yaml`](contracts/domains/intake/intake-document-checklist.yaml)**
+- Intake declares a checklist type, a schema the framework doesn't have, and the set writes a checklist of it, which the build checks against intake's schema as type `custom`. Intake's validator checks what the schema can't, that each item's id is unique, and validation reports a duplicate as `@codeforamerica/blueprint-harness-intake/duplicate-item-id`. See [Contract Types](../../docs/guides/contract-types.md)
 
 ### Shared schemas and components
 

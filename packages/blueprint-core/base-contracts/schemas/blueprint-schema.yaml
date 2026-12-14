@@ -96,7 +96,7 @@ properties:
       the files a command runs in package.json's `files`, so they're published
       with the package.
     examples:
-      - [{ command: [python3, validators/checklists.py] }]
+      - [{ command: [node, validators/checklists.js] }]
 
   # The set's settings: choices that apply to the whole contract set, the
   # packages it uses included. Only the set's own blueprint.yaml makes them; a
