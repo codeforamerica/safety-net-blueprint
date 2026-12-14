@@ -4,5 +4,5 @@ sources:
 url: https://blueprint.codeforamerica.org/harness/intake/
 validators:
   - command:
-      - python3
-      - validators/checklists.py
+      - node
+      - validators/checklists.js
