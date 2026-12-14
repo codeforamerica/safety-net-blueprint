@@ -9,10 +9,10 @@ Common issues and solutions.
 ### Node Version Error
 
 ```
-error engine: Wanted: node >=22.12.0
+error engine: Wanted: node >=22.11.0
 ```
 
-**Solution:** Update Node.js to version 22.12.0 or later.
+**Solution:** Update Node.js to version 22.11.0 or later.
 
 ```bash
 # Using nvm

@@ -13,7 +13,8 @@
  *   registries       registry entries, keyed by the type each registry claims
  *   examples         example records, by context and then by the schema each
  *                    exemplifies
- *   docs             the documents inside an artifact, as a contract set
+ *   docs             the documents inside an artifact, or a validator's
+ *                    Input, as a contract set
  *   operations       every operation, OpenAPI and AsyncAPI, by API, and finding
  *                    one by a bare or qualified id (operations.js)
  *
@@ -30,7 +31,9 @@
  * artifact: `generate(docs, 'artifact')` serializes a set, and this reads it
  * back. It belongs here rather than with `load` because the caller has already
  * read and parsed the file — in a page, `await (await fetch(…)).json()` — so
- * there is nothing left to load, only documents to rebuild (#448).
+ * there is nothing left to load, only documents to rebuild (#448). A
+ * validator's Input, which a validator written in JavaScript reads from stdin,
+ * is read back the same way, told apart by having no artifactVersion.
  *
  * Takes the whole set because the questions are cross-document by nature —
  * a single document cannot say whether its key is the first declaration, and
@@ -40,7 +43,7 @@
 import { buildRelationshipIndex } from './indexes.js';
 import { readStateMachines, readSlaTypes, readMetrics, readConfigs, readRegistries, readCompositions, readRules } from './contract-readers.js';
 import { buildExamples } from './examples.js';
-import { docsFromArtifact } from './artifact.js';
+import { docsFromArtifact, docsFromInput } from './artifact.js';
 import { readOperations } from './operations.js';
 
 /** What `extract` knows how to read. */
@@ -54,13 +57,13 @@ const READERS = {
   config: readConfigs,
   registries: readRegistries,
   examples: buildExamples,
-  docs: docsFromArtifact,
+  docs: (from) => (from && typeof from === 'object' && !('artifactVersion' in from) && Array.isArray(from.docs) ? docsFromInput(from) : docsFromArtifact(from)),
   operations: readOperations,
 };
 
 /**
  * @param {import('../types.js').Doc[]|object} docs - A contract set, or an
- *   artifact when reading `docs`
+ *   artifact or a validator's Input when reading `docs`
  * @param {'relationships'|'state-machines'|'compositions'|'rules'|'sla-types'|'metrics'|'config'|'registries'|'examples'|'docs'|'operations'} type - Which fact to read out
  * @param {object} [options] - Passed to the reader that needs them
  * @returns {*} Whatever that fact is

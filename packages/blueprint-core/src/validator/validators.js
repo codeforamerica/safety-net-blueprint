@@ -2,58 +2,67 @@
  * Checks that look across the contract set: core's own, and the ones each
  * package brings for its own contract types, such as "the operation this
  * names exists". Both have one interface, which base-contracts/defs/
- * validators.yaml defines: a function that takes the set (Input) and returns
- * what it found (Output). Both run here, and each one's Output is checked
- * against that definition before anything is reported.
+ * validators.yaml defines: a command, in any language, that reads the set
+ * (Input) as JSON on stdin and writes what it found (Output) as JSON on
+ * stdout, as a protoc plugin reads its request and writes its response. Both
+ * run here, and each one's Output is checked against that definition before
+ * anything is reported.
  *
  * A package lists its validators in its blueprint.yaml (`validators`), each a
- * JavaScript module whose default export is the function. Every installed
- * package's validators run, with no opt-in, as a TypeSpec library's
- * $onValidate runs when the library is imported. Each module is found in the
- * installed package the way discover finds the package, so a build, which
- * holds only contracts, is checked by the validators of the packages
- * installed where it's validated. Modules are loaded with Node's require of
- * an ES module, which keeps validate synchronous.
+ * command run with the package's folder as its working directory. Every
+ * installed package's validators run, with no opt-in, as a TypeSpec library's
+ * $onValidate runs when the library is imported. The package's folder is found
+ * the way discover finds the package, so a build, which holds only contracts,
+ * is checked by the validators of the packages installed where it's
+ * validated. Commands run with spawnSync, which keeps validate synchronous.
  *
- * A package's validator gets its own copy of the set, shows each finding
- * under its package's name (`@x/checklists/duplicate-item-id`), and reports
- * only on contracts whose $schema is one of its own package's schemas, so one
- * package can't fail another's contracts. What goes wrong with one — not
- * found, not loaded, throwing, returning something that isn't an Output — is
- * an error on its package's blueprint.yaml.
+ * A package's validator shows each finding under its package's name
+ * (`@x/checklists/duplicate-item-id`), and reports only on contracts whose
+ * $schema is one of its own package's schemas, so one package can't fail
+ * another's contracts. What goes wrong with one — not run, exiting with an
+ * error, printing something that isn't an Output — is an error on its
+ * package's blueprint.yaml.
  *
- * Core's validators get the documents as validate has them. One that
- * throws, or returns something that isn't an Output, is a bug in core, and
+ * Core's checks are one command of the same kind (core-checks.js). One that
+ * fails, or prints something that isn't an Output, is a bug in core, and
  * throws.
  */
 
-import { createRequire } from 'module';
-import { existsSync } from 'fs';
-import { dirname, isAbsolute, relative, resolve } from 'path';
+import { spawnSync } from 'child_process';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
 import { locate } from '../packages.js';
 import { readPackageJson } from '../read-package.js';
-import { toDoc } from '../doc.js';
+import { followRef, indexByRelativePath, pointerInto, splitRef } from '../ref-lookup.js';
 import { definitionCheck, describeFailure } from './definitions.js';
-import { duplicateRoutes } from './route-validator.js';
-import { duplicateResources } from './resource-validator.js';
-import { duplicateChannels } from './channel-validator.js';
-import { duplicateOperationIds } from './operation-id-validator.js';
-import { polymorphicReferenceErrors } from './polymorphic-validator.js';
-import { duplicateDomainIds } from './domain-id-validator.js';
-import { duplicateUrls } from './url-validator.js';
 
-const require = createRequire(import.meta.url);
+/** Core's own checks, as a validator like any package's. */
+const CORE = [process.execPath, join(dirname(fileURLToPath(import.meta.url)), 'core-checks.js')];
 
-/** Core's own validators. */
-const CORE = [
-  duplicateRoutes,
-  duplicateResources,
-  duplicateChannels,
-  duplicateOperationIds,
-  polymorphicReferenceErrors,
-  duplicateDomainIds,
-  duplicateUrls,
-];
+/**
+ * Run a validator's command on the set, as JSON, and return what it printed.
+ * Throws an error with the rule to report when the command can't run, exits
+ * with an error, or prints something that isn't JSON.
+ *
+ * @param {string[]} command - The program and its arguments
+ * @param {string} cwd - The folder it runs in
+ * @param {string} input - The Input, as JSON
+ * @returns {*} What it printed, parsed
+ */
+function run(command, cwd, input) {
+  const fail = (rule, message) => Object.assign(new Error(message), { rule });
+  const result = spawnSync(command[0], command.slice(1), { cwd, input, encoding: 'utf8', maxBuffer: 1024 ** 3 });
+  if (result.error) throw fail('validator-not-run', `couldn't be run: ${result.error.message}`);
+  if (result.status !== 0) {
+    const said = result.stderr.trim();
+    throw fail('validator-failed', `exited with ${result.status ?? result.signal}${said ? `: ${said}` : '.'}`);
+  }
+  try {
+    return JSON.parse(result.stdout);
+  } catch (err) {
+    throw fail('validator-output-invalid', `printed something that isn't JSON: ${err.message}`);
+  }
+}
 
 /**
  * What's wrong with a validator's output, or null when it's an Output.
@@ -63,9 +72,8 @@ const CORE = [
  * @returns {string|null}
  */
 function outputProblem(output, definitions) {
-  if (typeof output?.then === 'function') return 'returned a promise. A validator returns its findings, synchronously.';
   const check = definitionCheck(definitions, 'Output');
-  if (!check(output)) return `returned something that isn't a list of findings: ${describeFailure(check.errors)} (against validators.yaml#/$defs/Output).`;
+  if (!check(output)) return `printed something that isn't a list of findings: ${describeFailure(check.errors)} (against validators.yaml#/$defs/Output).`;
   return null;
 }
 
@@ -80,14 +88,78 @@ function packageDir(doc) {
   return locate(doc.package, own);
 }
 
-/** A document for a package's validator: a Doc, as core's own code has it, but its own copy. */
-function documentOf(doc) {
-  const { path, relativePath, url, package: packageName, domain, type, content } = doc;
-  return toDoc(structuredClone({ path, relativePath, url, package: packageName, domain, type, content }));
+/**
+ * The Input, as JSON: each document's fields, and what its refs() and
+ * model() return, as data, so a validator in any language has what a Doc's
+ * helpers give. An external ref also names the document it points at, and
+ * its target there, as resolveRef finds it. An OpenAPI model's resources name
+ * their parent by its item path instead of linking it, since JSON can't hold
+ * the loop.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @returns {string}
+ */
+export function inputOf(docs) {
+  const byRelativePath = indexByRelativePath(docs);
+  const pathByRelativePath = new Map(docs.filter((d) => d.relativePath).map((d) => [d.relativePath, d.path]));
+  const byUrl = new Map([
+    ...docs.filter((d) => typeof d.content?.$id === 'string').map((d) => [d.content.$id, d]),
+    ...docs.filter((d) => d.url).map((d) => [d.url, d]),
+  ]);
+
+  const refsOf = (doc) => {
+    let refs;
+    try { refs = doc.refs(); } catch { return []; }
+    return [...refs].map(([ref, entry]) => {
+      if (!entry.external) return { ref, ...entry, document: doc.path };
+      const { file, pointer } = splitRef(ref);
+      const byAddress = byUrl.get(file);
+      if (byAddress) {
+        const target = pointerInto(byAddress.content, pointer);
+        return { ref, ...entry, resolved: target !== undefined, target: target ?? null, document: byAddress.path };
+      }
+      const found = followRef(ref, byRelativePath, doc.relativePath);
+      return { ref, ...entry, resolved: Boolean(found), target: found?.node ?? null, document: found ? pathByRelativePath.get(found.relativePath) ?? null : null };
+    });
+  };
+
+  const modelOf = (doc) => {
+    let model;
+    try { model = doc.model(); } catch { return null; }
+    if (!model?.resources) return model ?? null;
+    return {
+      ...model,
+      resources: model.resources.map((r) => ({
+        name: r.name,
+        parent: r.parent ? r.parent.path('item') : null,
+        collection: r.collection,
+        item: r.item,
+        paths: { collection: r.path('collection'), item: r.path('item') },
+      })),
+    };
+  };
+
+  return JSON.stringify({
+    docs: docs.map((doc) => ({
+      path: doc.path,
+      relativePath: doc.relativePath,
+      url: doc.url,
+      package: doc.package,
+      type: doc.type,
+      domain: doc.domain,
+      capability: doc.capability,
+      api: doc.api,
+      protocols: doc.protocols,
+      adapter: doc.adapter,
+      content: doc.content,
+      refs: refsOf(doc),
+      model: modelOf(doc),
+    })),
+  });
 }
 
-/** One package's validators, loaded: each its listed path and function, or the finding saying why it can't run. */
-function loadValidators(doc) {
+/** One package's validators: each its command, or the finding saying why none can run. */
+function packageValidators(doc) {
   const problem = (rule, message) => ({ problem: { rule, message, path: doc.path } });
 
   if (!doc.package) {
@@ -97,27 +169,7 @@ function loadValidators(doc) {
   if (!dir) {
     return [problem('validator-package-not-installed', `${doc.package} lists validators, but isn't installed where this is validated, so they can't run. Install it, or validate where it's installed.`)];
   }
-
-  return doc.content.validators.map((listed) => {
-    const file = resolve(dir, listed);
-    const inside = relative(dir, file);
-    if (inside.startsWith('..') || isAbsolute(inside)) {
-      return problem('validator-outside-package', `validators lists ${listed}, which is outside ${doc.package}.`);
-    }
-    if (!existsSync(file)) {
-      return problem('validator-not-found', `${doc.package} lists the validator ${listed}, which isn't in the package at ${file}.`);
-    }
-    let validator;
-    try {
-      validator = require(file).default;
-    } catch (err) {
-      return problem('validator-not-loaded', `${doc.package}'s validator ${listed} couldn't be loaded: ${err.message}`);
-    }
-    if (typeof validator !== 'function') {
-      return problem('validator-not-a-function', `${doc.package}'s validator ${listed} has no default export that's a function. Export one that takes the contract set and returns what it found.`);
-    }
-    return { listed, validator };
-  });
+  return doc.content.validators.map(({ command }) => ({ command, dir }));
 }
 
 /**
@@ -138,17 +190,21 @@ export function validatorFindings(docs, definitions) {
     map.set(docPath, [...(map.get(docPath) ?? []), reported]);
   };
   const byPath = new Map(docs.map((doc) => [doc.path, doc]));
+  const input = inputOf(docs);
 
-  for (const validator of CORE) {
-    const output = validator({ docs });
-    const problem = outputProblem(output, definitions);
-    if (problem) throw new Error(`Core's ${validator.name} ${problem}`);
-    for (const finding of output) {
-      if (!byPath.has(finding.path.split('#')[0])) {
-        throw new Error(`Core's ${validator.name} reported ${finding.rule} on ${finding.path}, which isn't a document in the set.`);
-      }
-      add(finding);
+  let core;
+  try {
+    core = run(CORE, process.cwd(), input);
+  } catch (err) {
+    throw new Error(`Core's checks ${err.message}`);
+  }
+  const coreProblem = outputProblem(core, definitions);
+  if (coreProblem) throw new Error(`Core's checks ${coreProblem}`);
+  for (const finding of core) {
+    if (!byPath.has(finding.path.split('#')[0])) {
+      throw new Error(`Core's checks reported ${finding.rule} on ${finding.path}, which isn't a document in the set.`);
     }
+    add(finding);
   }
 
   const declaring = docs.filter((doc) => doc.type === 'package' && Array.isArray(doc.content?.validators));
@@ -160,20 +216,21 @@ export function validatorFindings(docs, definitions) {
   ]);
 
   for (const doc of declaring) {
-    for (const { problem, listed, validator } of loadValidators(doc)) {
+    for (const { problem, command, dir } of packageValidators(doc)) {
       if (problem) { add(problem); continue; }
+      const listed = command.join(' ');
       const fail = (rule, message) => add({ rule, message, path: doc.path });
 
       let output;
       try {
-        output = validator({ docs: docs.map(documentOf) });
+        output = run(command, dir, input);
       } catch (err) {
-        fail('validator-threw', `${doc.package}'s validator ${listed} threw: ${err.message}`);
+        fail(err.rule, `${doc.package}'s validator ${listed} ${err.message}`);
         continue;
       }
       const problemWithOutput = outputProblem(output, definitions);
       if (problemWithOutput) {
-        fail(typeof output?.then === 'function' ? 'validator-not-synchronous' : 'validator-output-invalid', `${doc.package}'s validator ${listed} ${problemWithOutput}`);
+        fail('validator-output-invalid', `${doc.package}'s validator ${listed} ${problemWithOutput}`);
         continue;
       }
 

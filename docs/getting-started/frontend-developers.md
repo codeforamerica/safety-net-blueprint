@@ -21,7 +21,7 @@ See also: [Contract-Driven Architecture](../architecture/contract-driven-archite
 
 ## Prerequisites
 
-- Node.js >= 22.12.0
+- Node.js >= 22.11.0
 - A frontend project (React, Vue, etc.)
 - Familiarity with TypeScript
 

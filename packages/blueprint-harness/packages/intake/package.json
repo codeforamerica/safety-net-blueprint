@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "description": "The harness's intake, as a contract package that uses document management and the shared registries",
   "private": true,
-  "type": "module",
   "files": [
     "blueprint.yaml",
     "contracts/",
