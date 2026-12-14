@@ -129,6 +129,8 @@ This runs, in sequence: artifact generation (the build, clients, browser bundle,
 
 ## Adding New Tests
 
+A test writes only to a temporary folder of its own, such as one from `mkdtempSync(join(tmpdir(), ...))`, never into the committed generated folders (the harness's `generated/` and `packages/safety-net-explorer/`) or a package's `dist/`: other test suites read those at the same time, and a file appearing or disappearing under them makes those tests fail at random.
+
 ### New unit test
 
 Create a file in `packages/blueprint-mock-server/tests/unit/` or `packages/blueprint-cli/tests/`. The custom runner auto-discovers `*.test.js` files.

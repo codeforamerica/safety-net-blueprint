@@ -298,7 +298,7 @@ export function buildEventCatalogs(positioned) {
     const sent = [];
     const received = new Set();
     for (const api of apis) {
-      const attached = machines.filter((m) => m.api?.relativePath === api.relativePath);
+      const attached = machines.filter((m) => m.apiPath === api.path);
       for (const type of receivedBy(attached)) received.add(type);
       const apiSchemas = api.content?.components?.schemas ?? {};
       for (const { type, summary, data, timer, example } of eventsOf(api, attached)) {

@@ -11,7 +11,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +29,6 @@ const specDir = buildDir;
 const configOf = (html) => JSON.parse(html.match(/<script type="application\/json" id="page-config">([^<]*)<\/script>/)[1]);
 
 const built = await (async () => {
-  await buildBrowser();
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   writeFileSync(join(contentDir, 'config.yaml'), [
     'first_tour: scenarios/framework-features.arazzo.yaml',
@@ -90,8 +89,15 @@ test('the page knows which API reference pages were built, for steps to link to'
 });
 
 test('the bundle carries the notices of every third-party package inside it', async () => {
-  const { packages } = await buildBrowser();
-  assert.deepEqual(noticeProblems(packages), []);
+  // Its own copy, so the dist/ bundle other tests read, built once by pretest,
+  // isn't rewritten while they run.
+  const dir = mkdtempSync(join(tmpdir(), 'try-it-bundle-'));
+  try {
+    const { packages } = await buildBrowser(join(dir, 'try-it-mock.js'));
+    assert.deepEqual(noticeProblems(packages), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the page leads back to the explorer, as every other page does', () => {

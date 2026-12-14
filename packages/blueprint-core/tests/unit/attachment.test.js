@@ -12,7 +12,7 @@ import { generateRpcOverlays } from '../../src/generate/rpc.js';
 import { generatedOverlays } from '../../src/generate.js';
 
 const returns = (schema) => ({
-  get: { responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
+  get: { responses: { 200: { description: 'OK', content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } },
 });
 
 const api = (relativePath, domain, base, paths, extra = {}) => toDoc({
