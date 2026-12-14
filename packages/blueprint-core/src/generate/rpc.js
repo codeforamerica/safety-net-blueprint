@@ -303,7 +303,7 @@ export function generateRpcOverlays(docs) {
       if (!governed) continue;
       const { api, resource } = governed;
 
-      const itemPath = resource.path('item');
+      const itemPath = resource.paths.item;
       const getOperation = api.content.paths?.[itemPath]?.get;
       const overlay = generateOverlay(
         { ...stateMachine, machines: [machine] },

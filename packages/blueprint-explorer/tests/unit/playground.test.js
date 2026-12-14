@@ -8,6 +8,10 @@ import assert from 'node:assert/strict';
 import { transcriptRows, lineInProgress, durationMs, dueAt, stateName } from '../../src/playground/conversation.js';
 import { reachableByEnvironment, conversationOperations, conversationCapability } from '../../src/playground/build.js';
 import { readEnvironments } from '../../src/lib/environments.js';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import yaml from 'js-yaml';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { explorerConfigDir, releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
@@ -78,10 +82,20 @@ describe('what the conversation takes from the contracts', () => {
   });
 
   it('follows a set that serves the API somewhere else', () => {
+    // A Doc is made from its content, so the moved document is loaded again
+    // from a copy with its server changed, not changed in place.
     const moved = docs();
-    const transcripts = moved.find((doc) => doc.content?.paths?.['/transcripts']);
-    transcripts.content.servers = [{ url: 'http://localhost:1080/talk' }];
-    assert.equal(conversationOperations(moved).createTranscript.path, '/talk/transcripts');
+    const at = moved.findIndex((doc) => doc.content?.paths?.['/transcripts']);
+    const { path, content, ...rest } = moved[at];
+    const dir = mkdtempSync(join(tmpdir(), 'playground-'));
+    try {
+      const copy = join(dir, 'transcripts-openapi.yaml');
+      writeFileSync(copy, yaml.dump({ ...content, servers: [{ url: 'http://localhost:1080/talk' }] }));
+      moved[at] = load({ path: copy, relativePath: rest.relativePath, url: rest.url, package: rest.package, domain: rest.domain, type: rest.type });
+      assert.equal(conversationOperations(moved).createTranscript.path, '/talk/transcripts');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('fails the build, naming them, when the contracts lack an operation it calls', () => {

@@ -28,8 +28,8 @@ function graphFor(ruleset) {
     type: 'rules',
     domain: 'eligibility',
     content: { domain: 'eligibility', rulesets: { review: ruleset } },
-    refs: () => new Map(),
-    model: () => null,
+    refs: [],
+    model: null,
     resolved: false,
     provenance: null,
   }], 'graph');

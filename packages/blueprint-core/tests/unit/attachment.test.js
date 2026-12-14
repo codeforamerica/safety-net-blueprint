@@ -37,7 +37,7 @@ describe('governedResource', () => {
   test('finds the resource named for the object, in whichever document of the domain declares it', () => {
     const docs = [intake, transcripts];
 
-    assert.equal(governedResource(docs, 'intake', 'Verification').resource.path('item'),
+    assert.equal(governedResource(docs, 'intake', 'Verification').resource.paths.item,
       '/applications/{applicationId}/verifications/{verificationId}');
     assert.equal(governedResource(docs, 'intake', 'Transcript').api, transcripts);
   });

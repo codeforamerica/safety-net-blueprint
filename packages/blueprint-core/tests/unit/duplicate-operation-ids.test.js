@@ -6,8 +6,9 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { toDoc } from '../../src/doc.js';
-import { readOperations, ambiguity } from '../../src/operations.js';
+import { readOperations, findOperation, ambiguity } from '../../src/operations.js';
 import { duplicateOperationIds } from '../../src/validator/operation-id-validator.js';
+import { factsOf } from '../../src/package-commands.js';
 
 /** An OpenAPI document at the path given, with one operation. */
 const api = (file, path, operationId) => toDoc({
@@ -21,7 +22,7 @@ const api = (file, path, operationId) => toDoc({
   },
 });
 
-const check = (docs) => duplicateOperationIds({ docs });
+const check = (docs) => duplicateOperationIds({ docs, facts: factsOf(docs) });
 const pathsOf = (findings) => [...new Set(findings.map((e) => e.path))];
 
 describe('duplicate operationIds', () => {
@@ -49,7 +50,7 @@ describe('duplicate operationIds', () => {
 
   test('a reference to an id two documents declare says which', () => {
     const docs = [api('domains/intake/notes-openapi.yaml', '/notes', 'listNotes'), api('domains/intake/memos-openapi.yaml', '/memos', 'listNotes')];
-    assert.equal(ambiguity('listNotes', readOperations(docs).find('listNotes').candidates),
+    assert.equal(ambiguity('listNotes', findOperation(readOperations(docs), 'listNotes').candidates),
       '"listNotes" names more than one operation (domains/intake/notes-openapi.yaml, domains/intake/memos-openapi.yaml); give each its own operationId');
   });
 });

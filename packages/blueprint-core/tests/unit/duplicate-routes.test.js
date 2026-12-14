@@ -7,6 +7,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { toDoc } from '../../src/doc.js';
 import { duplicateRoutes } from '../../src/validator/route-validator.js';
+import { factsOf } from '../../src/package-commands.js';
 
 const ok = (schema) => ({ responses: { 200: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${schema}` } } } } } });
 
@@ -35,13 +36,13 @@ const messages = (errors) => errors.map((e) => e.message);
 
 describe('duplicate routes', () => {
   test('a ruleset on a path an OpenAPI document already has', () => {
-    const errors = duplicateRoutes({ docs: [intake({ '/applications/check': { post: ok('Application') } }), rules({ check: ruleset('/applications/check') })] });
+    const errors = duplicateRoutes({ docs: [intake({ '/applications/check': { post: ok('Application') } }), rules({ check: ruleset('/applications/check') })], facts: factsOf([intake({ '/applications/check': { post: ok('Application') } }), rules({ check: ruleset('/applications/check') })]) });
     assert.match(messages(errors)[0], /POST \/intake\/applications\/check is claimed by domains\/intake\/intake-openapi\.yaml and the intake ruleset "check"/);
     assert.equal(new Set(errors.map((e) => e.path)).size, 2, 'reported on both documents');
   });
 
   test('two rulesets in the same file on one path', () => {
-    const errors = duplicateRoutes({ docs: [intake({}), rules({ one: ruleset('/evaluate'), two: ruleset('/evaluate') })] });
+    const errors = duplicateRoutes({ docs: [intake({}), rules({ one: ruleset('/evaluate'), two: ruleset('/evaluate') })], facts: factsOf([intake({}), rules({ one: ruleset('/evaluate'), two: ruleset('/evaluate') })]) });
     assert.match(messages(errors)[0], /the intake ruleset "one" .* and the intake ruleset "two"/);
   });
 
@@ -58,18 +59,18 @@ describe('duplicate routes', () => {
       type: 'compositions',
       content: { domain: 'intake', compositions: { review: { resource: 'applications', endpoint: { path: '/applications/{id}/review', methods: ['post'] } } } },
     });
-    const errors = duplicateRoutes({ docs: [intake({}), machine, compositions] });
+    const errors = duplicateRoutes({ docs: [intake({}), machine, compositions], facts: factsOf([intake({}), machine, compositions]) });
     assert.match(messages(errors)[0], /POST \/intake\/applications\/\{applicationId\}\/review is claimed by the intake state machine's "review" action .* and the intake composition "review"/);
   });
 
   test('one path with different methods is two routes', () => {
-    const errors = duplicateRoutes({ docs: [intake({ '/applications/check': { get: ok('Application') } }), rules({ check: ruleset('/applications/check') })] });
+    const errors = duplicateRoutes({ docs: [intake({ '/applications/check': { get: ok('Application') } }), rules({ check: ruleset('/applications/check') })], facts: factsOf([intake({ '/applications/check': { get: ok('Application') } }), rules({ check: ruleset('/applications/check') })]) });
     assert.equal(errors.length, 0);
   });
 
   test('a generated operation is counted once, from the contract it came from', () => {
     const generated = { post: { ...ok('Application'), 'x-relationship': { type: 'ruleset', domain: 'intake', id: 'check' } } };
-    const errors = duplicateRoutes({ docs: [intake({ '/applications/check': generated }), rules({ check: ruleset('/applications/check') })] });
+    const errors = duplicateRoutes({ docs: [intake({ '/applications/check': generated }), rules({ check: ruleset('/applications/check') })], facts: factsOf([intake({ '/applications/check': generated }), rules({ check: ruleset('/applications/check') })]) });
     assert.equal(errors.length, 0);
   });
 });

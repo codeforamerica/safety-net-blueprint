@@ -1,7 +1,7 @@
 /**
  * Walking a state machine's steps.
  *
- * `Doc.model()` normalizes the authored shape — `then`/`else` on if, `when`
+ * `Doc.model` normalizes the authored shape — `then`/`else` on if, `when`
  * on match, `do` on forEach — so every step is `{ kind, ...fields, children }`
  * and walking is plain recursion. These helpers name the few structural
  * questions the renderers ask of that tree, so each renderer does not
@@ -30,7 +30,7 @@
  * @returns {{ path: string, domain: string, apis: string[], machines: object[], procedures: object[] }}
  */
 export function stateMachineView(doc, entries = []) {
-  const model = doc.model();
+  const model = doc.model;
   const apis = entries
     .filter((entry) => entry.relativePath === doc.relativePath && entry.api)
     .map((entry) => entry.api.relativePath ?? entry.api.path);

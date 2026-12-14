@@ -73,17 +73,19 @@ export const targetKey = (domain, resource) => `${domain}/${resource}`;
 /**
  * The records a write is made under, by resource name.
  *
- * Read from the API model's parent links and the route's parameters, so a
- * write to an application's incomes under application B is under
+ * Read from the API model's parents and the route's parameters, so a write to
+ * an application's incomes under application B is under
  * `{ Application: 'B' }`. Empty for a write that isn't nested.
  *
- * @param {{ name: string|null, parent: object|null, item: { parameter: string|null } }|undefined} resource - The model resource written
+ * @param {{ name: string|null, parent: string|null, item: { parameter: string|null } }|undefined} resource - The model resource written
  * @param {Object<string, string>} params - The route's parameters, by name
+ * @param {object[]} [resources] - The model's resources, where a parent is looked up by its collection path
  * @returns {Object<string, string>}
  */
-export function parentsOf(resource, params) {
+export function parentsOf(resource, params, resources = []) {
   const parents = {};
-  for (let parent = resource?.parent; parent; parent = parent.parent) {
+  const byCollection = new Map(resources.map((r) => [r.paths.collection, r]));
+  for (let parent = byCollection.get(resource?.parent); parent; parent = byCollection.get(parent.parent)) {
     const id = params[parent.item.parameter];
     if (parent.name && id !== undefined) parents[parent.name] = id;
   }
@@ -181,7 +183,8 @@ function otherParent(record, resource, follow, { parents = {}, resources = [], s
   // A relationship resolve expanded is read as the related record, but the
   // record is stored under its key.
   const storedAs = new Map(extractExpandFields(schema, follow).map(({ fieldName, fkField }) => [fieldName, fkField]));
-  for (let parent = nested.parent; parent; parent = parent.parent) {
+  const byCollection = new Map(resources.map((r) => [r.paths.collection, r]));
+  for (let parent = byCollection.get(nested.parent); parent; parent = byCollection.get(parent.parent)) {
     if (!(parent.name in parents)) continue;
     for (const props of propertiesOf(schema, follow)) {
       for (const [name, definition] of Object.entries(props)) {
@@ -222,7 +225,7 @@ export function referencesByTarget(apiSpecs, resources = resourceIndex(apiSpecs)
   };
   for (const api of apiSpecs) {
     const follow = api.resolve?.schema ?? ((x) => x);
-    const model = api.doc?.model?.();
+    const model = api.doc?.model;
     if (!model) continue;
     const domain = eventDomainOf(api);
     for (const top of model.resources) {

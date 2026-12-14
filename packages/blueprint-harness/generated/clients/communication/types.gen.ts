@@ -7806,3 +7806,45 @@ export type CloseTranscriptResponses = {
 };
 
 export type CloseTranscriptResponse = CloseTranscriptResponses[keyof CloseTranscriptResponses];
+
+export const Domain = {
+  COMMUNICATION: 'communication',
+  DECISION_SUPPORT: 'decision-support',
+  DOCUMENT_MANAGEMENT: 'document-management',
+  ELIGIBILITY: 'eligibility',
+  INTAKE: 'intake',
+  PLATFORM: 'platform',
+} as const;
+export type Domain = (typeof Domain)[keyof typeof Domain];
+
+export const MetricCollection = {
+  APPLICATIONS: 'applications',
+  DETERMINATIONS: 'determinations',
+  EVENTS: 'events',
+} as const;
+export type MetricCollection = (typeof MetricCollection)[keyof typeof MetricCollection];
+
+export const Frequency = {
+  DAILY: 'daily',
+  WEEKLY: 'weekly',
+  EVERY_TWO_WEEKS: 'every_two_weeks',
+  TWICE_MONTHLY: 'twice_monthly',
+  MONTHLY: 'monthly',
+  YEARLY: 'yearly',
+  VARIABLE: 'variable',
+} as const;
+export type Frequency = (typeof Frequency)[keyof typeof Frequency];
+
+export const ConfigSource = {
+  SYSTEM: 'system',
+  USER: 'user',
+} as const;
+export type ConfigSource = (typeof ConfigSource)[keyof typeof ConfigSource];
+
+export const RoleType = {
+  APPLICANT: 'applicant',
+  CASE_WORKER: 'case_worker',
+  SUPERVISOR: 'supervisor',
+  SYSTEM: 'system',
+} as const;
+export type RoleType = (typeof RoleType)[keyof typeof RoleType];

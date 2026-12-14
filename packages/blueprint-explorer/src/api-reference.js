@@ -23,7 +23,7 @@ import { esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, expand
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
 import { twoColumnPage } from './lib/layout.js';
 import { specSourcePairs, specDirOption } from './lib/paths.js';
-import { discover, load } from '@codeforamerica/blueprint-core';
+import { discover, load, extract } from '@codeforamerica/blueprint-core';
 import { loadConfig } from './lib/config.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, MOUNT_SEND_PANELS } from './lib/operation-page.js';
 import { toursIn } from './try-it/build.js';
@@ -39,8 +39,8 @@ const __dirname  = dirname(fileURLToPath(import.meta.url));
 /**
  * Follow an external `$defs` ref to the schema it names.
  *
- * `fileMap` is what `doc.externalRefs(docs)` returned — the sibling
- * documents this spec points at, keyed by the ref's file part as written.
+ * `fileMap` is the sibling documents this spec points at, keyed by the ref's
+ * file part as written, from `extract(docs, 'references')`.
  *
  * @param {string} ref
  * @param {Map<string, object>} fileMap
@@ -110,6 +110,10 @@ const sharedResponses = componentsWhere(v => v?.description && !v?.type);
 
 // ── Load + dereference all OpenAPI specs ──────────────────────────────────
 
+// Where each document's refs into the others of the set lead.
+const references = extract(docs, 'references');
+const byPath = new Map(docs.map((d) => [d.path, d]));
+
 const specs = (
   await Promise.all(
     docs
@@ -123,9 +127,10 @@ const specs = (
           const raw  = doc.content;
           const spec = await $RefParser.dereference(absPath);
           if (!spec?.info || !spec?.paths) return null;
-          // The Doc answers for its own refs; the set is the pool it
-          // resolves them against.
-          const fileMap = doc.externalRefs(docs);
+          // The documents its refs by relative path reach in the set.
+          const fileMap = new Map(references
+            .filter((r) => r.from === doc.path && r.document && !/^https?:\/\//.test(r.ref))
+            .map((r) => [r.ref.split('#')[0], byPath.get(r.document).content]));
           return { slug, domain: doc.domain ?? spec.info?.['x-domain'], spec, raw, fileMap, doc };
         } catch {
           return null;

@@ -159,7 +159,7 @@ function createSingletonUpdateHandler(apiMetadata, endpoint, parentParam, parent
 function machineFor(stateMachines, resource, api = null) {
   if (!resource) return undefined;
   return (Array.isArray(stateMachines) ? stateMachines : []).find((s) =>
-    s.resource?.path('collection') === resource.path('collection') && (!api || !s.api || s.api === api));
+    s.resource?.paths.collection === resource.paths.collection && (!api || !s.api || s.api === api));
 }
 
 /**
@@ -275,8 +275,11 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
     // collection.
     const kind = endpoint.kind ?? null;
     const resource = endpoint.modelResource ?? null;
-    const parent = resource?.parent
-      ? { collection: storageName(eventDomainOf(apiMetadata), resource.parent.path('collection')), name: resource.parent.name }
+    const parentResource = resource?.parent
+      ? (apiMetadata.doc?.model?.resources ?? []).find((r) => r.paths.collection === resource.parent)
+      : null;
+    const parent = parentResource
+      ? { collection: storageName(eventDomainOf(apiMetadata), parentResource.paths.collection), name: parentResource.name }
       : null;
     const collectionName = endpoint.collectionName ?? storageName(eventDomainOf(apiMetadata), relativePath);
     const endpointWithCollection = { ...endpoint, collectionName };
@@ -1022,11 +1025,11 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
     // Served at the base the mock serves the machine's API at, like the rest of it.
     const loaded = loadedFrom(apiSpecs, sm.api);
     const serverBase = loaded?.serverBasePath ?? '';
-    const basePath = `${serverBase}${sm.resource.path('item')}`; // e.g., /workflow/tasks/{taskId}
+    const basePath = `${serverBase}${sm.resource.paths.item}`; // e.g., /workflow/tasks/{taskId}
     const paramName = sm.resource.item.parameter;
 
     // Kept where the resource's records are, as its routes keep them
-    const collectionName = storageName(eventDomainOf(loaded ?? { domain: sm.domain }), sm.resource.path('collection'));
+    const collectionName = storageName(eventDomainOf(loaded ?? { domain: sm.domain }), sm.resource.paths.collection);
 
     console.log(`  Registering state machine routes for ${sm.domain}/${sm.object}...`);
 
@@ -1057,7 +1060,7 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
         domainSlaTypes,
         sm.machine,
         deps,
-        actionResponseSchema(loaded, `${sm.resource.path('item')}/${entry.id}`)
+        actionResponseSchema(loaded, `${sm.resource.paths.item}/${entry.id}`)
       );
 
       addRoute(routesFrom(routes, sm.relativePath ?? `${sm.domain} state machine`), 'POST', expressPath, handler, {

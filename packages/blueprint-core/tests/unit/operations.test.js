@@ -10,6 +10,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { toDoc } from '../../src/doc.js';
 import { extract } from '../../src/index.js';
+import { findOperation } from '../../src/operations.js';
 import { validateCrossArtifact } from '../../src/validator/state-machine-validator.js';
 import { schemaIndexOf } from '../../src/indexes.js';
 
@@ -45,29 +46,34 @@ describe('extract(docs, \'operations\')', () => {
   const operations = extract([intake, workflow, events], 'operations');
 
   test('has each OpenAPI and AsyncAPI operation, under the domain whose API it is in', () => {
-    assert.deepEqual(operations.find('listTasks').operation,
+    assert.deepEqual(findOperation(operations, 'listTasks').operation,
       { id: 'listTasks', domain: 'workflow', api: null, file: 'domains/workflow/workflow-openapi.yaml', kind: 'openapi', method: 'GET', path: '/tasks' });
-    assert.deepEqual(operations.find('workflowReceivesIntakeApplicationSubmitted').operation,
+    assert.deepEqual(findOperation(operations, 'workflowReceivesIntakeApplicationSubmitted').operation,
       { id: 'workflowReceivesIntakeApplicationSubmitted', domain: 'workflow', api: null, file: 'domains/workflow/workflow-events-asyncapi.yaml', kind: 'asyncapi', action: 'receive', event: 'intake.application.submitted' });
   });
 
   test('an id two documents declare finds nothing, and lists both', () => {
-    const found = operations.find('search');
+    const found = findOperation(operations, 'search');
     assert.equal(found.operation, undefined);
     assert.deepEqual(found.candidates.map((o) => o.file), ['domains/intake/intake-openapi.yaml', 'domains/workflow/workflow-openapi.yaml']);
   });
 
   test('an events document\'s operations are in its domain\'s API', () => {
-    assert.equal(operations.find('workflowReceivesIntakeApplicationSubmitted').operation.domain, 'workflow');
+    assert.equal(findOperation(operations, 'workflowReceivesIntakeApplicationSubmitted').operation.domain, 'workflow');
   });
 
   test('a document named looks only there, and in the rest of its domain\'s API', () => {
-    assert.equal(operations.find('search', { file: 'domains/intake/intake-openapi.yaml' }).operation.domain, 'intake');
-    assert.equal(operations.find('workflowReceivesIntakeApplicationSubmitted', { file: 'domains/workflow/workflow-openapi.yaml' }).operation.kind, 'asyncapi');
+    assert.equal(findOperation(operations, 'search', { file: 'domains/intake/intake-openapi.yaml' }).operation.domain, 'intake');
+    assert.equal(findOperation(operations, 'workflowReceivesIntakeApplicationSubmitted', { file: 'domains/workflow/workflow-openapi.yaml' }).operation.kind, 'asyncapi');
+  });
+
+  test('is plain data: byId gives every operation each id names', () => {
+    assert.deepEqual(JSON.parse(JSON.stringify(operations)), operations);
+    assert.deepEqual(operations.byId.search.map((o) => o.file), ['domains/intake/intake-openapi.yaml', 'domains/workflow/workflow-openapi.yaml']);
   });
 
   test('nothing has an id no document declares', () => {
-    assert.deepEqual(operations.find('nope').candidates, []);
+    assert.deepEqual(findOperation(operations, 'nope').candidates, []);
   });
 
   test('includes what the build will generate, on a set not yet built', () => {
@@ -90,7 +96,7 @@ describe('extract(docs, \'operations\')', () => {
     });
     tasks.content.components = { schemas: { Task: { type: 'object' }, TaskList: { type: 'object' } } };
     const generated = extract([intake, tasks, machine], 'operations');
-    assert.equal(generated.find('sendWorkflowTaskCreated').operation?.kind, 'asyncapi');
+    assert.equal(findOperation(generated, 'sendWorkflowTaskCreated').operation?.kind, 'asyncapi');
   });
 
   test('an id on two operations in one document is reported', () => {

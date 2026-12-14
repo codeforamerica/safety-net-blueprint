@@ -4,8 +4,14 @@
  * The document states its API as path strings — `/applications/{applicationId}/
  * verifications/{verificationId}` — and every consumer that needed to know what
  * a path meant used to take the string apart itself. This reads the paths once
- * into linked objects: a resource has a parent and children, a collection and
- * an item. Strings come back only at the edge, from `path()`.
+ * into resources: each with its collection and item, its two paths, and its
+ * parent and children.
+ *
+ * A resource is plain data, with no functions and no links between objects:
+ * its parent and children are named by their collection path, which every
+ * resource has, and a reader that walks them looks them up by it. That's the
+ * shape every validator and generator reads as JSON, in any language, and core
+ * reads the same shape, so a gap in it shows up in core first.
  *
  * Built only as far as attachment needs. The organization is meant to hold as
  * it grows: operations will land on `collection` and `item`, request and
@@ -97,20 +103,42 @@ export function buildApiModel(content) {
     parent.singletons.push(node);
   }
 
-  return { servers: serversOf(content), resources };
+  return { servers: serversOf(content), resources: resources.map(asData) };
+}
+
+/**
+ * A resource as data: its fields, its two paths, and its parent and children
+ * named by their collection path. Its singletons aren't in the model's list of
+ * resources, so they're given whole.
+ *
+ * @param {object} node - A resource as it's built, with its links
+ * @returns {Resource}
+ */
+function asData(node) {
+  return {
+    name: node.name,
+    eventName: node.eventName,
+    singleton: node.singleton,
+    collection: node.collection,
+    item: node.item,
+    paths: { collection: node.path('collection'), item: node.path('item') },
+    parent: node.parent ? node.parent.path('collection') : null,
+    children: node.children.map((child) => child.path('collection')),
+    singletons: node.singletons.map(asData),
+  };
 }
 
 /**
  * @typedef {object} Resource
  * @property {string|null} name - The schema its item endpoint returns, changed or read; null when none is stated
  * @property {string|null} eventName - `name` in snake_case, as its events name it: `application_member`
- * @property {Resource|null} parent
- * @property {Resource[]} children
+ * @property {string|null} parent - The parent's collection path; null for a top-level resource
+ * @property {string[]} children - Each child's collection path
  * @property {Resource[]} singletons - One record each per item of this resource, at a path with no id of its own
  * @property {boolean} singleton - True for one of a parent's singletons
  * @property {{ segment: string }} collection
  * @property {{ parameter: string|null }} item - No parameter for a collection with no item endpoint
- * @property {(part: 'item'|'collection') => string|null} path - Relative to the server, as OpenAPI writes paths; null for an item that has no endpoint
+ * @property {{ collection: string, item: string|null }} paths - Relative to the server, as OpenAPI writes paths; item is null for a resource that has no item endpoint
  */
 
 /**

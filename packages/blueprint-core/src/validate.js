@@ -311,11 +311,11 @@ function schemaConformanceByPath(yamlFiles) {
 function brokenFragmentRefs(doc) {
   if (doc.type === 'overlay') return [];
 
-  return [...doc.refs()]
-    .filter(([, ref]) => ref.resolved === false)
-    .map(([literal, ref]) => ({
+  return doc.refs
+    .filter((ref) => ref.resolved === false)
+    .map((ref) => ({
       rule: 'unresolved-fragment-ref',
-      message: `$ref "${literal}" does not resolve within this document.`,
+      message: `$ref "${ref.ref}" does not resolve within this document.`,
       path: `${doc.path}#${ref.pointer}`,
     }));
 }
@@ -397,7 +397,8 @@ function brokenExternalRefs(doc, byRelativePath, byUrl, frameworkUrl) {
   if (doc.type === 'overlay') return [];
 
   const errors = [];
-  for (const [literal, ref] of doc.refs()) {
+  for (const ref of doc.refs) {
+    const literal = ref.ref;
     if (!ref.external || !ref.file) continue;
     const hash = literal.indexOf('#');
     let missing;
@@ -743,8 +744,9 @@ function resourcesNotNested(doc, docs) {
     }
 
     const nested = new Set();
+    const byCollection = new Map((governed?.api.model?.resources ?? []).map((r) => [r.paths.collection, r]));
     const walk = (resource) => {
-      for (const child of resource.children) {
+      for (const child of resource.children.map((path) => byCollection.get(path))) {
         if (child.name) nested.add(child.name);
         walk(child);
       }

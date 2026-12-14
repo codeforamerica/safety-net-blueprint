@@ -34,8 +34,8 @@ function graphFor(rulesDoc, rulesetName) {
     type: 'rules',
     domain: rulesDoc.domain ?? null,
     content: rulesDoc,
-    refs: () => new Map(),
-    model: () => null,
+    refs: [],
+    model: null,
     resolved: false,
     provenance: null,
   }], 'graph');

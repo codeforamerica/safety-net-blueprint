@@ -11,7 +11,7 @@ import { spawnSync } from 'child_process';
 import { dirname } from 'path';
 import { locate } from './packages.js';
 import { readPackageJson } from './read-package.js';
-import { followRef, indexByRelativePath, pointerInto, splitRef } from './ref-lookup.js';
+import { extract } from './extract.js';
 
 /**
  * Run a validator's or generator's command on the set, as JSON, and return
@@ -59,71 +59,45 @@ export function packageDir(doc) {
 }
 
 /**
- * The Input, as JSON: each document's fields, and what its refs() and
- * model() return, as data, so a validator or generator in any language has what a Doc's
- * helpers give. An external ref also names the document it points at, and
- * its target there, as resolveRef finds it. An OpenAPI model's resources name
- * their parent by its item path instead of linking it, since JSON can't hold
- * the loop.
+ * The Input, as JSON: the Docs as they are, since a Doc is plain data (its
+ * fields, its `refs` and its `model`), and `facts`, everything core's
+ * extract() reads out of the whole set, so a validator or generator in any
+ * language has what a JavaScript one could ask core for.
  *
  * @param {import('./types.js').Doc[]} docs
  * @returns {string}
  */
 export function commandInput(docs) {
-  const byRelativePath = indexByRelativePath(docs);
-  const pathByRelativePath = new Map(docs.filter((d) => d.relativePath).map((d) => [d.relativePath, d.path]));
-  const byUrl = new Map([
-    ...docs.filter((d) => typeof d.content?.$id === 'string').map((d) => [d.content.$id, d]),
-    ...docs.filter((d) => d.url).map((d) => [d.url, d]),
-  ]);
+  return JSON.stringify({ docs, facts: factsOf(docs) });
+}
 
-  const refsOf = (doc) => {
-    let refs;
-    try { refs = doc.refs(); } catch { return []; }
-    return [...refs].map(([ref, entry]) => {
-      if (!entry.external) return { ref, ...entry, document: doc.path };
-      const { file, pointer } = splitRef(ref);
-      const byAddress = byUrl.get(file);
-      if (byAddress) {
-        const target = pointerInto(byAddress.content, pointer);
-        return { ref, ...entry, resolved: target !== undefined, target: target ?? null, document: byAddress.path };
-      }
-      const found = followRef(ref, byRelativePath, doc.relativePath);
-      return { ref, ...entry, resolved: Boolean(found), target: found?.node ?? null, document: found ? pathByRelativePath.get(found.relativePath) ?? null : null };
-    });
+/**
+ * Everything core's extract() reads out of the whole set, one entry for each
+ * of its types but `docs`: the `facts` of a command's Input. An entry is null
+ * when the set can't produce it, which validation reports where it fails.
+ *
+ * @param {import('./types.js').Doc[]} docs
+ * @returns {object}
+ */
+export function factsOf(docs) {
+  const read = (type) => {
+    try {
+      return extract(docs, type) ?? null;
+    } catch {
+      return null;
+    }
   };
-
-  const modelOf = (doc) => {
-    let model;
-    try { model = doc.model(); } catch { return null; }
-    if (!model?.resources) return model ?? null;
-    return {
-      ...model,
-      resources: model.resources.map((r) => ({
-        name: r.name,
-        parent: r.parent ? r.parent.path('item') : null,
-        collection: r.collection,
-        item: r.item,
-        paths: { collection: r.path('collection'), item: r.path('item') },
-      })),
-    };
+  return {
+    relationships: read('relationships'),
+    stateMachines: read('state-machines'),
+    compositions: read('compositions'),
+    rules: read('rules'),
+    slaTypes: read('sla-types'),
+    metrics: read('metrics'),
+    config: read('config'),
+    registries: read('registries'),
+    examples: read('examples'),
+    operations: read('operations'),
+    references: read('references'),
   };
-
-  return JSON.stringify({
-    docs: docs.map((doc) => ({
-      path: doc.path,
-      relativePath: doc.relativePath,
-      url: doc.url,
-      package: doc.package,
-      type: doc.type,
-      domain: doc.domain,
-      capability: doc.capability,
-      api: doc.api,
-      protocols: doc.protocols,
-      adapter: doc.adapter,
-      content: doc.content,
-      refs: refsOf(doc),
-      model: modelOf(doc),
-    })),
-  });
 }

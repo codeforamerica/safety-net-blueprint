@@ -43,7 +43,7 @@ function apisOf(docs, domain) {
 export function governedResource(docs, domain, object) {
   const hits = [];
   for (const api of apisOf(docs, domain)) {
-    for (const resource of api.model().resources) {
+    for (const resource of api.model.resources) {
       if (resource.name === object) hits.push({ api, resource });
     }
   }
@@ -51,7 +51,7 @@ export function governedResource(docs, domain, object) {
   if (hits.length > 1) {
     throw new Error(
       `The ${object} state machine in domain "${domain}" matches ${hits.length} resources ` +
-      `(${hits.map(({ api, resource }) => `${resource.path('item')} in ${api.relativePath ?? api.path}`).join('; ')}). ` +
+      `(${hits.map(({ api, resource }) => `${resource.paths.item} in ${api.relativePath ?? api.path}`).join('; ')}). ` +
       'A state machine governs one resource.'
     );
   }
@@ -78,7 +78,7 @@ export function declaredResource(docs, domain, names, subject) {
   for (const name of new Set(names)) {
     const hits = [];
     for (const api of apisOf(docs, domain)) {
-      for (const resource of api.model().resources) {
+      for (const resource of api.model.resources) {
         if (resource.parent === null && resource.name === name) hits.push({ api, resource });
       }
     }

@@ -397,7 +397,7 @@ const loadContracts = async () => {
 const openapiDocs = () => docs.filter((doc) => doc.type === 'openapi');
 
 /** The server prefix an OpenAPI document's paths hang off: its server's, which the build gives it. */
-const prefixOf = (doc) => doc.model().servers[0]?.base ?? '';
+const prefixOf = (doc) => doc.model.servers[0]?.base ?? '';
 
 /**
  * Every operation the loaded documents declare, with where it came from.

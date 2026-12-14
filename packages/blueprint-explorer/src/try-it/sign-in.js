@@ -21,6 +21,7 @@ const keyFor = (scope) => `blueprint-mock-sign-in:${scope}`;
 
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { currentEnvironment } from './environments.js';
+import { followedInto } from './references.js';
 
 /**
  * The picked environment's sign_in settings (environments.js). Null when it
@@ -54,7 +55,7 @@ const keep = ({ scope }, token) => {
 const followed = (doc, node, docs) => {
   if (typeof node?.$ref !== 'string') return node;
   if (node.$ref.startsWith('#/')) return node.$ref.slice(2).split('/').reduce((at, key) => at?.[key], doc.content);
-  return doc.resolveRef(node.$ref, docs);
+  return followedInto(doc, node.$ref, docs);
 };
 
 /** Whether a scheme says how to sign in. */
