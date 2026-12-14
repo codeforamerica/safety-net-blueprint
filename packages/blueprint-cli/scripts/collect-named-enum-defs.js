@@ -22,15 +22,19 @@ import { resolve as resolvePath } from 'path';
  * @returns {{ name: string, values: string[] }[]}
  */
 export function collectNamedEnumDefs(specPath, docs) {
-  let doc;
-  try {
-    doc = load({ path: resolvePath(specPath) });
-  } catch {
-    return [];
+  // The spec as the set holds it, with its place in the set, so a relative
+  // ref such as ../../defs/enums.yaml resolves from where it sits; read alone,
+  // it would have no place and those refs would reach nothing.
+  let doc = docs.find((d) => d.path === resolvePath(specPath));
+  if (!doc) {
+    try {
+      doc = load({ path: resolvePath(specPath) });
+    } catch {
+      return [];
+    }
   }
 
-  // The documents its refs by relative path reach in the set, read from this
-  // document as loaded here, on its own, with no place in the set. Canonical
+  // The documents its refs by relative path reach in the set. Canonical
   // https refs are left out: they name packages' files, not this spec's
   // siblings.
   const set = [...docs.filter((d) => d.path !== doc.path), doc];
