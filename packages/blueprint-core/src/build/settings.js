@@ -9,6 +9,7 @@
  *   casing: camelCase
  *   pagination: { style: offset }
  *   search: { style: simple }
+ *   outputs: { generators: generated }
  *
  * `schemas/blueprint-schema.yaml` says what each may be. Some values it
  * allows aren't implemented yet, and are refused here rather than ignored, so
@@ -22,7 +23,7 @@
 import yaml from 'js-yaml';
 
 /** The fields of a `blueprint.yaml` that are settings, not where the files are. */
-export const SETTING_NAMES = ['capabilities', 'events', 'relationships', 'casing', 'pagination', 'search'];
+export const SETTING_NAMES = ['capabilities', 'events', 'relationships', 'casing', 'pagination', 'search', 'outputs'];
 
 /** Values the schema allows that nothing implements yet, and what works today. */
 const NOT_YET = [

@@ -16,6 +16,11 @@
  *              context rather than a file keeps an overlay working however a
  *              package lays out its files.
  *
+ * A package's blueprint.yaml is changed only by an overlay that extends it,
+ * which the build applies while loading, before any generator reads it
+ * (build.js); every other overlay changes contracts, never a blueprint.yaml
+ * or another overlay.
+ *
  * With neither, the action applies to the one document in the set where its
  * path exists. An action that resolves to no document, or to several, is an
  * error saying why: patching an arbitrary one of several would be worse than
@@ -39,6 +44,17 @@ const REMOVED = {
   'target-api': 'name the context with x-domain: NAME on the overlay; the path tells its documents apart',
   'target-version': 'name the context with x-domain: NAME on the overlay; the path tells its documents apart',
 };
+
+/**
+ * Whether an overlay changes a package's blueprint.yaml: it extends one.
+ *
+ * @param {object} overlay
+ * @param {import('../../types.js').Doc[]} docs
+ * @returns {boolean}
+ */
+export function changesPackage(overlay, docs) {
+  return typeof overlay?.extends === 'string' && docs.some((doc) => doc.type === 'package' && doc.relativePath === overlay.extends);
+}
 
 /**
  * What's wrong with how an overlay names what it changes, before any action
@@ -71,13 +87,15 @@ export function overlayTargetErrors(overlay, docs) {
  * @param {import('../../types.js').Doc[]} docs
  * @param {object} [overlay] - The overlay the action is in, which may name
  *   the file it changes (`extends`) or its context (`x-domain`)
+ * @param {{ packages?: boolean }} [options] - `packages`: the action changes
+ *   a package's blueprint.yaml, not a contract
  * @returns {{ targets: import('../../types.js').Doc[], warnings: string[], errors: string[] }}
  */
-export function resolveActionTargets(action, docs, overlay = {}) {
+export function resolveActionTargets(action, docs, overlay = {}, { packages = false } = {}) {
   if (!action?.target) return { targets: [], warnings: [], errors: [] };
 
   const description = action.description || action.target;
-  const candidates = docsContaining(docs, checkTargetFor(action));
+  const candidates = docsContaining(docs.filter((doc) => (doc.type === 'package') === packages), checkTargetFor(action));
 
   if (overlay.extends !== undefined) {
     return matchExtends(overlay.extends, candidates, action.target, description);
@@ -113,9 +131,13 @@ function checkTargetFor(action) {
  * @returns {import('../../types.js').Doc[]}
  */
 function docsContaining(docs, checkTarget) {
+  // An overlay changes contracts, never another overlay. An overlay a package
+  // or generator brings stays in the set, and has an `info` like the
+  // contracts it changes, so it would otherwise be a target too.
+  const contracts = docs.filter((doc) => doc.type !== 'overlay');
   // `$` is the whole document, which every document has.
-  if (parsePath(checkTarget).length === 0) return docs.filter((doc) => doc.content && typeof doc.content === 'object' && !Array.isArray(doc.content));
-  return docs.filter((doc) => checkPathExists(doc.content, checkTarget).fullPathExists);
+  if (parsePath(checkTarget).length === 0) return contracts.filter((doc) => doc.content && typeof doc.content === 'object' && !Array.isArray(doc.content));
+  return contracts.filter((doc) => checkPathExists(doc.content, checkTarget).fullPathExists);
 }
 
 /**

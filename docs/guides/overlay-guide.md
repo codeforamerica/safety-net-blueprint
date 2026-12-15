@@ -524,6 +524,25 @@ actions:
 
 An overlay has one or the other, not both, and one that changes several files or contexts is several overlays. An action that matches no document, or several, stops the build, listing every such action and what to name. It doesn't apply to nothing with a warning: an action that stops applying, because a package added a document with the same path, has to be noticed. `file:`, `files:`, `target-api` and `target-version` on an action stop the build too, each saying what to write instead.
 
+An overlay changes contracts. It never changes another overlay, and it changes a package's `blueprint.yaml` only when it names one with `extends`; see the next section.
+
+### Changing a package's blueprint.yaml
+
+A set's overlay can change how a package it uses is configured, such as replacing one of the package's generators with the set's own. Name the package's `blueprint.yaml` with `extends`, by its path in the set:
+
+```yaml
+overlay: 1.0.0
+info:
+  title: Use our own tool generator
+  version: 1.0.0
+extends: packages/@x/assistant/blueprint.yaml
+actions:
+  - target: $.generators[?(@.phase == 'build:validate')]
+    remove: true
+```
+
+Then list the set's own generator under `generators` in its `blueprint.yaml`. The build applies these overlays as it loads the set, before any generator runs, so every generator and validator reads each package as the set has it. Only the set's own overlays can do this: a package's overlay, or an overlay a generator returns, that extends a `blueprint.yaml` stops the build, since generators would already have read it.
+
 ## Creating a New Overlay
 
 Copy an example overlay as a starting point, then add actions for each modification needed:

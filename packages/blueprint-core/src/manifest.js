@@ -48,22 +48,47 @@ export const PACKAGES_FOLDER = 'packages';
 export const packageFolder = (name) => `${PACKAGES_FOLDER}/${name}`;
 
 /**
+ * The folder, in a build, that holds what packages' generators add: the set's
+ * `outputs.generators` setting, or `generated`.
+ *
+ * @param {{ generators?: string }} [outputs] - The set's `outputs` setting
+ * @returns {string}
+ */
+export const generatorsFolder = (outputs) => outputs?.generators ?? 'generated';
+
+/**
+ * Where what a package's generators add sits in a build (generators.js).
+ *
+ * @param {{ generators?: string }|undefined} outputs - The set's `outputs` setting
+ * @param {string} name - The package's npm name, such as `@x/tools`
+ * @returns {string} Such as `generated/@x/tools`
+ */
+export const generatedFolder = (outputs, name) => `${generatorsFolder(outputs)}/${name}`;
+
+/**
  * The manifest for a set's documents: one entry for each package, from its
- * `blueprint.yaml`, which `discover` returns among them as type `package`.
- * A package that gives its files no URL has no entry.
+ * `blueprint.yaml`, which `discover` returns among them as type `package`,
+ * and one for the contracts its generators added, which have the package's
+ * URL prefix as its own files do. A package that gives its files no URL has
+ * no entry.
  *
  * @param {{ relativePath: string|null, type: string, content: * }[]} docs
+ * @param {{ generators?: string }} [outputs] - The set's `outputs` setting,
+ *   which says where generators' contracts are
  * @returns {{ packages: { name?: string, url: string, folder: string }[] }}
  */
-export function manifestOf(docs) {
-  const packages = docs
+export function manifestOf(docs, outputs) {
+  const own = docs
     .filter((doc) => doc.type === 'package' && doc.relativePath && typeof doc.content?.url === 'string')
     .map((doc) => {
       const folder = folderIn(doc.relativePath);
       const name = doc.package ?? (folder === '.' ? null : folder.slice(PACKAGES_FOLDER.length + 1));
       return { ...(name ? { name } : {}), url: doc.content.url, folder };
-    })
-    .sort((a, b) => a.folder.localeCompare(b.folder));
+    });
+  const generated = own
+    .filter(({ name }) => name && docs.some((doc) => doc.relativePath?.startsWith(`${generatedFolder(outputs, name)}/`)))
+    .map(({ name, url }) => ({ name, url, folder: generatedFolder(outputs, name) }));
+  const packages = [...own, ...generated].sort((a, b) => a.folder.localeCompare(b.folder));
   return { packages };
 }
 

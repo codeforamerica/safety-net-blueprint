@@ -4,6 +4,8 @@
  * Applies overlays, adds what the contracts generate, injects cross-file enum
  * values and gives emitted events their full types, then validates the result
  * and, when it passes, runs installed packages' build:validate-phase generators.
+ * Packages' build:load, build:overlay and build:core generators run at the
+ * points they're named for, and what they add joins the set (generators.js).
  * This is the build, the same for every
  * environment; `release` (release/release.js) releases it for one
  * environment afterward, without building again: its overlay, its values for
@@ -27,11 +29,12 @@
  */
 
 import { applyOverlays } from './build/overlays.js';
+import { changesPackage } from './build/targets.js';
 import { injectEnumSources } from './build/enum-sources.js';
 import { expandEmitTypes } from './build/emits.js';
 import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
-import { manifestOf, urlFrom, folderIn } from './manifest.js';
+import { manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder } from './manifest.js';
 import { toDoc } from './doc.js';
 import { refuseOverlayConfig } from './build/settings.js';
 import { checkSettings } from './read-package.js';
@@ -41,7 +44,7 @@ import { join } from 'path';
 import yaml from 'js-yaml';
 import { selectDocs } from './select.js';
 import { schemasDir } from './paths.js';
-import { refuseUnrunPhases, runGenerators } from './generators.js';
+import { refuseUnrunPhases, runGenerators, addFromGenerators } from './generators.js';
 import { validate } from './validate.js';
 
 /**
@@ -62,7 +65,8 @@ export function build(docs, options = {}) {
   // and would otherwise make files from contracts known to be wrong.
   const validation = validate(assembled.docs);
   const passed = validation.results.every((result) => result.errors.length === 0);
-  const files = passed ? runGenerators(assembled.docs, 'build:validate') : [];
+  const outputs = options.settings?.outputs;
+  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', outputs) : [])];
   return { ...assembled, validation, files };
 }
 
@@ -81,7 +85,7 @@ export function build(docs, options = {}) {
  * @param {string[]} [options.domains] - Keep only these domains, with what they
  *   need to stand on their own (select.js). Adds to `capabilities`.
  * @param {string[]} [options.capabilities] - Keep only these capabilities, likewise
- * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[], manifest: object }}
+ * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[], manifest: object, files: object[] }}
  * @throws {Error} When a domain or capability is none the set declares
  * @throws {Error} When an `x-enum-source` names no values, listing every one that doesn't
  * @throws {Error} When a setting isn't one, or its value isn't allowed or implemented,
@@ -92,17 +96,33 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
   // What's built is chosen by domain or capability.
   if ('apis' in rest) throw new Error('build no longer takes apis. Choose with domains or capabilities.');
   checkSettings(settings);
+  // Loading ends with the set's changes to its packages' blueprint.yaml, the
+  // overlays that extend one, so every generator and validator reads each
+  // package as the set has it.
+  const packageConfigOverlays = overlays.filter((o) => changesPackage(o, docs));
+  const contractOverlays = overlays.filter((o) => !changesPackage(o, docs));
+  refuseOverlayConfig(packageConfigOverlays);
+  const configured = applyOverlays(docs, packageConfigOverlays, { packages: true });
+  docs = configured.docs;
   // A generator in a phase nothing runs yet would be left out of the build
   // silently; refuse it instead (generators.js).
   refuseUnrunPhases(docs);
+  const { outputs } = settings;
+  refuseFilesInGeneratorsFolder(docs, outputs);
+  // What build:load generators add, before anything else, so overlays and
+  // every pass after them apply to it.
+  const loaded = addFromGenerators(docs, 'build:load', outputs);
+  const generatedOverlays = loaded.docs.filter((doc) => doc.type === 'overlay' && !docs.includes(doc)).map((doc) => doc.content);
+  docs = loaded.docs;
   // A package's own overlays are part of it, as a Kustomize base's patches
   // are: its contracts can need them, such as roles one adds to the
   // framework's. So they apply wherever it's used, before the set's, in the
-  // order discover lists the packages, each after the packages it uses.
+  // order discover lists the packages, each after the packages it uses; then
+  // those packages' build:load generators returned.
   const packageOverlays = docs
     .filter((doc) => doc.type === 'overlay' && doc.relativePath && folderIn(doc.relativePath) !== '.')
     .map((doc) => doc.content);
-  const allOverlays = [...packageOverlays, ...overlays];
+  const allOverlays = [...packageOverlays, ...generatedOverlays, ...contractOverlays];
   refuseOverlayConfig(allOverlays);
 
   // Order is load-bearing, not incidental:
@@ -112,31 +132,38 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
   //     ruleset, state machine or composition implies follows its overlay,
   //     and every later pass covers the generated documents too
   //   choosing after the overlays, so they see the whole set
+  //   the build:overlay and build:core generators at the points they're named
+  //     for, so what they add joins the set there
   const pipeline = [
     (set) => applyOverlays(set, allOverlays),
-    (set) => addGenerated(set),
+    (set) => addFromGenerators(set, 'build:overlay', outputs),
+    (set) => addGenerated(set, outputs),
     (set) => addServers(set),
     (set) => injectEnumSources(set),
     (set) => expandEmitTypes(set),
     (set) => resolveRelationshipAnnotations(set, settings.relationships?.style ?? null),
     (set) => choose(set, { domains, capabilities }),
+    (set) => addFromGenerators(set, 'build:core', outputs),
   ];
 
-  const warnings = [];
-  const applied = [];
+  const warnings = [...configured.warnings, ...loaded.warnings];
+  const applied = [...configured.applied, ...loaded.applied];
+  // What generators returned that isn't a contract, written as it is.
+  const files = [...loaded.files];
 
   const resolved = pipeline.reduce((set, pass) => {
     const result = pass(set);
     warnings.push(...result.warnings);
     applied.push(...result.applied);
+    files.push(...(result.files ?? []));
     return result.docs;
   }, docs);
 
   // Which folder holds each package's files, and their URL prefix, and the
   // source events are sent from, for the caller to write beside the build (manifest.js).
   const source = settings.events?.source ?? null;
-  const manifest = { ...(source ? { events: { source } } : {}), ...manifestOf(resolved) };
-  return { docs: resolved, warnings, applied, manifest };
+  const manifest = { ...(source ? { events: { source } } : {}), ...manifestOf(resolved, outputs) };
+  return { docs: resolved, warnings, applied, manifest, files };
 }
 
 /**
@@ -162,20 +189,42 @@ export function resolve(docs, options) {
  * reads.
  *
  * @param {import('../types.js').Doc[]} docs
+ * @param {{ generators?: string }} [outputs] - The set's `outputs` setting
  * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[] }}
  */
-function addGenerated(docs) {
+function addGenerated(docs, outputs) {
   // A generated document sits beside the one it comes from, so it takes its
   // URL from the same folder's prefix, as other contracts would name it.
-  const manifest = manifestOf(docs);
-  // And it comes from the package of the folder it's in.
-  const packages = new Map(docs.filter((doc) => doc.type === 'package').map((doc) => [folderIn(doc.relativePath), doc.package]));
+  const manifest = manifestOf(docs, outputs);
+  // And it comes from the package of the folder it's in, its generators' folder included.
+  const packages = new Map(docs.filter((doc) => doc.type === 'package').flatMap((doc) => [
+    [folderIn(doc.relativePath), doc.package],
+    ...(doc.package ? [[generatedFolder(outputs, doc.package), doc.package]] : []),
+  ]));
   const added = [...rulesApis(docs), ...eventsAsyncapis(docs)]
     .map((doc) => toDoc({ ...doc, url: urlFrom(manifest, doc), package: packages.get(folderIn(doc.relativePath)) ?? null }));
   const set = [...docs, ...added];
   const result = applyOverlays(set, generatedOverlays(set));
   const applied = added.length ? [`Generated ${added.map((doc) => doc.relativePath).join(', ')}`] : [];
   return { ...result, applied: [...applied, ...result.applied] };
+}
+
+/**
+ * Refuse a set whose own files are in the folder generators' files go in,
+ * where they'd be taken for a package's.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @param {{ generators?: string }} [outputs] - The set's `outputs` setting
+ * @throws {Error} Naming the files, and the setting to choose another folder with
+ */
+function refuseFilesInGeneratorsFolder(docs, outputs) {
+  const folder = generatorsFolder(outputs);
+  const inside = docs.filter((doc) => doc.relativePath?.startsWith(`${folder}/`)).map((doc) => doc.relativePath);
+  if (inside.length === 0) return;
+  throw new Error(
+    `${folder}/ is where generators' files go in the build, but the set has files there: ${inside.join(', ')}. ` +
+      'Choose another folder for generators with outputs.generators in blueprint.yaml, such as outputs: { generators: generated-files }.',
+  );
 }
 
 /**

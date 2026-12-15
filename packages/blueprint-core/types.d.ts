@@ -370,9 +370,13 @@ export interface BuildResult {
   /** What `validate` reports on the built set, as `validate(docs)` returns it. */
   validation: ValidationResult;
   /**
-   * What installed packages' `validate`-phase generators add (blueprint.yaml,
-   * `generators`), each `path` under `generated/PACKAGE-NAME/`. Empty when
-   * validation reported an error, since they run only on a set that passed.
+   * The files installed packages' generators add (blueprint.yaml,
+   * `generators`), each `path` under `generated/PACKAGE-NAME/`, or the
+   * folder the `outputs.generators` setting names: the
+   * build:validate phase's, only when validation reported no error, since
+   * they run only on a set that passed; and what the build:load,
+   * build:overlay and build:core phases' return that isn't `.yaml`, since
+   * their contracts join `docs`.
    * `encoding` is `base64` for a binary file, whose `content` is its bytes in
    * base64; otherwise `content` is the file's text.
    */

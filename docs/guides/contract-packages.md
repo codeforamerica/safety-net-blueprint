@@ -114,8 +114,16 @@ generators:
 [{ "path": "tools/interview.json", "content": "{ … }" }]
 ```
 
-- **`phase`** says when it runs, named after the step of the build or release it follows: `build:load`, `build:overlay`, `build:validate` or `release`. Only `build:validate` runs today: at the end of the build, once the set passes validation. The build doesn't run generators on a set with validation errors, so nothing is made from contracts known to be wrong. A generator in another phase is refused, by name, until that phase is built.
-- **Each package's files go in its own folder,** `generated/PACKAGE-NAME/` in the build's output. A `path` can't start with `/` or climb out with `..`, and one package can't return two files at one path; any of these fails the build, naming the package and the command.
+- **`phase`** says when it runs, named after the step of the build or release it follows:
+  - `build:load`: once every contract is in one set, before any overlay.
+  - `build:overlay`: right after overlays, before core's steps, such as adding endpoints and filling in enum values. Use it to add contracts based on the set as overlays change it; core's steps then finish them.
+  - `build:core`: after core's steps, before validation.
+  - `build:validate`: once the set passes validation. The build doesn't run these on a set with validation errors, so nothing is made from contracts known to be wrong.
+  - `release`: once an environment's release is made. Not run yet: a generator in it is refused, by name.
+- **In `build:load`, `build:overlay` and `build:core`, what a generator returns joins the set.** Each `.yaml` file is a contract, and the steps after the phase apply to it, validation included. It has your package's URL prefix followed by its path, as your own files do, or the `$id` it declares; a URL another file already has fails the build. Any other file is only written. In `build:validate` and `release`, every file is only written.
+- **A set that doesn't want one of your generators** can replace it with its own, with an overlay on your `blueprint.yaml`; see [Changing a package's blueprint.yaml](overlay-guide.md#changing-a-packages-blueprintyaml). A generator in another language needs that language wherever the build runs, on developer machines and in CI, never where the application runs; say so in your README.
+- **To change a document already in the set, return an overlay,** never a new copy of the document. An overlay from `build:load` is applied with your package's own overlays; one from a later phase right away. It can change any contract in the set, including ones generators added, but not another overlay. Its `replace` or `add` can `$ref` a file your generator also returns, relative to the overlay, as your package's own overlays name a file beside them.
+- **Each package's files go in its own folder,** `generated/PACKAGE-NAME/` in the build's output. A set can choose another folder than `generated` with the setting `outputs.generators` in its `blueprint.yaml`; it must, if any of its own files would be in that folder, and the build says so. A `path` can't start with `/` or climb out with `..`, and one package can't return two files at one path; any of these fails the build, naming the package and the command.
 - **A generator returns its files; it never writes them.** The build checks every path before writing anything. A program can write to disk on its own, and nothing can stop it, so don't: a file written that way skips those checks.
 - **A file is text,** or, for a binary file such as an image, its bytes in base64 with `"encoding": "base64"`, which the build decodes before writing it.
 

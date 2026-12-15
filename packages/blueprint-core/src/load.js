@@ -78,17 +78,20 @@ export function load(file) {
  *
  * @param {object} overlay
  * @param {string} path - The overlay's file
+ * @param {(ref: string) => { value: *, error: string|null }} [readRef] - How a
+ *   `$ref` is read: from disk, beside the overlay's file, unless the overlay
+ *   has none, as a generator's doesn't (generators.js)
  * @returns {object}
  * @throws {Error} When a `$ref` can't be read, naming the overlay and the action
  */
-function withRefsRead(overlay, path) {
+export function withRefsRead(overlay, path, readRef = (ref) => loadReplacementRef(ref, dirname(path))) {
   if (!Array.isArray(overlay?.actions)) return overlay;
   const actions = overlay.actions.map((action) => {
     const read = { ...action };
     for (const key of ['replace', 'add']) {
       const ref = action?.[key]?.$ref;
       if (typeof ref !== 'string') continue;
-      const { value, error } = loadReplacementRef(ref, dirname(path));
+      const { value, error } = readRef(ref);
       if (error) throw new Error(`${path}: ${error} (action: "${action.description || action.target}")`);
       read[key] = value;
     }

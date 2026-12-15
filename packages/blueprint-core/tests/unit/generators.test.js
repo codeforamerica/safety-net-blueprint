@@ -1,11 +1,13 @@
 /**
  * A package's generators (blueprint.yaml, generators): commands that read the
  * set as JSON on stdin, the same input a validator reads, and write the files
- * they add as JSON on stdout. `build` runs the build:validate phase's at its end,
- * once the set it built passes validation, and returns their files, each
- * package's under generated/PACKAGE-NAME/; a phase no function runs yet is
- * refused by the build; and anything wrong with a generator throws, naming
- * its package and command.
+ * they add as JSON on stdout. In build:load, build:overlay and build:core
+ * what they add joins the set, contracts and overlays, at the point each is
+ * named for. `build` runs the build:validate phase's at its end, once the set
+ * it built passes validation, and returns their files, each package's under
+ * generated/PACKAGE-NAME/; a phase no function runs yet is refused by the
+ * build; and anything wrong with a generator throws, naming its package and
+ * command.
  */
 
 import { test, describe, beforeEach, afterEach } from 'node:test';
@@ -33,7 +35,7 @@ beforeEach(() => { root = realpathSync(mkdtempSync(join(tmpdir(), 'package-gener
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 /** A package folder with a package.json and the given files; returns its blueprint.yaml as a document. */
-function writePackage(name, files, generators) {
+function writePackage(name, files, generators, url) {
   const dir = join(root, name.replace('/', '-'));
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name }));
@@ -43,7 +45,10 @@ function writePackage(name, files, generators) {
   }
   return toDoc({
     path: join(dir, 'blueprint.yaml'), relativePath: `packages/${name}/blueprint.yaml`, package: name, type: 'package',
-    content: { generators: generators ?? Object.keys(files).map((file) => ({ command: ['node', file], phase: 'build:validate' })) },
+    content: {
+      ...(url ? { url } : {}),
+      generators: generators ?? Object.keys(files).map((file) => ({ command: ['node', file], phase: 'build:validate' })),
+    },
   });
 }
 
@@ -125,7 +130,157 @@ describe("what's wrong with a generator throws, naming its package and command",
 
 describe('a phase no function runs yet', () => {
   test('is refused by the build, naming the generator', () => {
-    const pkg = writePackage('@x/tools', { 'g.mjs': COUNTS }, [{ command: ['node', 'g.mjs'], phase: 'build:load' }]);
-    assert.throws(() => build([pkg, ...contracts()]), /Generators in the build:load phase aren't run yet: @x\/tools's node g\.mjs \(build:load\)/);
+    const pkg = writePackage('@x/tools', { 'g.mjs': COUNTS }, [{ command: ['node', 'g.mjs'], phase: 'release' }]);
+    assert.throws(() => build([pkg, ...contracts()]), /Generators in the release phase aren't run yet: @x\/tools's node g\.mjs \(release\)/);
+  });
+});
+
+/** An OpenAPI document of its own domain, as YAML. */
+const AUDIT = `openapi: 3.1.0
+info: { title: Audit, version: '1', x-domain: audit }
+paths:
+  /audit-health:
+    get:
+      operationId: checkAuditHealth
+      responses: { '200': { description: OK } }
+`;
+
+/** An overlay that describes intake's API. */
+const DESCRIBES = `overlay: 1.0.0
+info: { title: Describe intake, version: '1', x-domain: intake }
+actions:
+  - target: $.info
+    update: { description: Described by a generator. }
+`;
+
+/** A package whose one generator, in the phase, returns the files. */
+const generating = (phase, files) => writePackage(
+  '@x/audit',
+  { 'g.mjs': script(`return ${JSON.stringify(Object.entries(files).map(([path, content]) => ({ path, content })))};`) },
+  [{ command: ['node', 'g.mjs'], phase }],
+  'https://example.org/audit/',
+);
+
+describe('the phases whose contracts join the set', () => {
+  for (const phase of ['build:load', 'build:overlay', 'build:core']) {
+    test(`${phase}: a contract joins the set under generated/PACKAGE-NAME/, with its package's URL, and is validated`, () => {
+      const built = build([generating(phase, { 'audit-openapi.yaml': AUDIT }), ...contracts()]);
+      const doc = built.docs.find((d) => d.relativePath === 'generated/@x/audit/audit-openapi.yaml');
+      assert.equal(doc?.type, 'openapi');
+      assert.equal(doc.url, 'https://example.org/audit/audit-openapi.yaml');
+      assert.equal(doc.package, '@x/audit');
+      assert.ok(built.validation.results.some((result) => result.path === doc.path), 'validated');
+      assert.deepEqual(built.manifest.packages.find((entry) => entry.folder === 'generated/@x/audit'), { name: '@x/audit', url: 'https://example.org/audit/', folder: 'generated/@x/audit' });
+    });
+
+    test(`${phase}: an overlay changes a document already in the set`, () => {
+      const built = build([generating(phase, { 'describe.yaml': DESCRIBES }), ...contracts()]);
+      assert.equal(built.docs.find((d) => d.relativePath === 'intake-openapi.yaml').content.info.description, 'Described by a generator.');
+    });
+  }
+
+  test("an overlay's $ref names a file the generator returned, relative to the overlay", () => {
+    const replacing = `overlay: 1.0.0
+info: { title: Describe intake, version: '1', x-domain: intake }
+actions:
+  - target: $.info.description
+    replace: { $ref: ./replacements/info.yaml#/Description }
+`;
+    const withDescription = DESCRIBES;
+    const built = build([generating('build:overlay', {
+      'overlays/describe.yaml': withDescription,
+      'overlays/replace.yaml': replacing,
+      'overlays/replacements/info.yaml': 'Description: Replaced by a generator.\n',
+    }), ...contracts()]);
+    assert.equal(built.docs.find((d) => d.relativePath === 'intake-openapi.yaml').content.info.description, 'Replaced by a generator.');
+  });
+
+  test("an overlay's $ref to a file no generator returned throws, naming it", () => {
+    const replacing = `overlay: 1.0.0
+info: { title: Describe intake, version: '1', x-domain: intake }
+actions:
+  - target: $.info
+    replace: { $ref: ./missing.yaml }
+`;
+    assert.throws(() => build([generating('build:overlay', { 'replace.yaml': replacing }), ...contracts()]), /Replacement file not found among the generators' files: generated\/@x\/audit\/missing\.yaml/);
+  });
+
+  test('outputs.generators chooses the folder, and the manifest follows it', () => {
+    const built = build([generating('build:load', { 'audit-openapi.yaml': AUDIT, 'notes.txt': 'Not a contract.' }), ...contracts()], { settings: { outputs: { generators: 'out/gen' } } });
+    assert.ok(built.docs.some((d) => d.relativePath === 'out/gen/@x/audit/audit-openapi.yaml'));
+    assert.deepEqual(built.files.map((file) => file.path), ['out/gen/@x/audit/notes.txt']);
+    assert.ok(built.manifest.packages.some((entry) => entry.folder === 'out/gen/@x/audit'));
+  });
+
+  test("the set's own files in the generators' folder fail the build, saying how to choose another", () => {
+    const own = toDoc({ path: join(root, 'set/generated/forms/intake.yaml'), relativePath: 'generated/forms/intake.yaml', type: 'schema', content: { type: 'object' } });
+    assert.throws(() => build([...contracts(), own]), /generated\/ is where generators' files go in the build, but the set has files there: generated\/forms\/intake\.yaml\. Choose another folder for generators with outputs\.generators in blueprint\.yaml/);
+  });
+
+  test("core's steps finish what build:overlay adds, and not what build:core adds", () => {
+    const servers = (phase) => build([generating(phase, { 'audit-openapi.yaml': AUDIT }), ...contracts()])
+      .docs.find((d) => d.relativePath === 'generated/@x/audit/audit-openapi.yaml').content.servers;
+    assert.deepEqual(servers('build:overlay'), [{ url: '${AUDIT_URL}' }]);
+    assert.equal(servers('build:core'), undefined);
+  });
+
+  test("a contract that's wrong is reported by validation, so build:validate's generators don't run", () => {
+    const broken = "openapi: 3.1.0\ninfo: { title: Broken, version: '1', x-domain: audit }\npaths: [not a map]\n";
+    const built = build([generating('build:core', { 'broken-openapi.yaml': broken }), writePackage('@x/tools', { 'g.mjs': COUNTS }), ...contracts()]);
+    assert.ok(built.validation.results.some((result) => result.errors.length > 0));
+    assert.deepEqual(built.files, []);
+  });
+
+  test("a file that isn't .yaml is written as it is, not added to the set", () => {
+    const built = build([generating('build:load', { 'notes.txt': 'Not a contract.' }), ...contracts()]);
+    assert.deepEqual(built.files, [{ package: '@x/audit', path: 'generated/@x/audit/notes.txt', content: 'Not a contract.' }]);
+    assert.ok(!built.docs.some((d) => d.relativePath?.endsWith('notes.txt')));
+  });
+
+  test("a .yaml file that isn't YAML throws, naming the package and file", () => {
+    assert.throws(() => build([generating('build:load', { 'bad.yaml': 'a: [' }), ...contracts()]), /@x\/audit's generator returned generated\/@x\/audit\/bad\.yaml, which isn't YAML/);
+  });
+
+  test('a contract with a URL a document already has throws, naming both', () => {
+    const own = toDoc({ path: join(root, 'audit-openapi.yaml'), relativePath: 'packages/@x/audit/audit-openapi.yaml', url: 'https://example.org/audit/audit-openapi.yaml', package: '@x/audit', type: 'openapi', content: { openapi: '3.1.0', info: { title: 'A', version: '1', 'x-domain': 'audit' }, paths: {} } });
+    assert.throws(() => build([generating('build:load', { 'audit-openapi.yaml': AUDIT }), own, ...contracts()]), /URL https:\/\/example\.org\/audit\/audit-openapi\.yaml is packages\/@x\/audit\/audit-openapi\.yaml's too/);
+  });
+});
+
+describe("the set's overlays on a package's blueprint.yaml", () => {
+  /** The set's own blueprint.yaml, with its own generator. */
+  const ownSet = () => {
+    const pkg = writePackage('@x/set', { 'own.mjs': script("return [{ path: 'tools.json', content: 'ours' }];") }, [{ command: ['node', 'own.mjs'], phase: 'build:validate' }]);
+    return toDoc({ ...pkg, relativePath: 'blueprint.yaml' });
+  };
+  const removesTools = {
+    overlay: '1.0.0',
+    info: { title: 'Use our own tool generator', version: '1' },
+    extends: 'packages/@x/tools/blueprint.yaml',
+    actions: [{ target: "$.generators[?(@.phase == 'build:validate')]", remove: true }],
+  };
+
+  test("apply while loading, so a package's generator can be replaced with the set's own", () => {
+    const tools = writePackage('@x/tools', { 'g.mjs': script("return [{ path: 'tools.json', content: 'theirs' }];") });
+    const built = build([tools, ownSet(), ...contracts()], { overlays: [removesTools] });
+    assert.deepEqual(built.files.map(({ path, content }) => ({ path, content })), [{ path: 'generated/@x/set/tools.json', content: 'ours' }]);
+  });
+
+  test("a package's own overlay that changes a blueprint.yaml is refused", () => {
+    const tools = writePackage('@x/tools', { 'g.mjs': COUNTS });
+    const own = toDoc({ path: join(root, 'o.yaml'), relativePath: 'packages/@x/other/overlays/o.yaml', package: '@x/other', type: 'overlay', content: removesTools });
+    assert.throws(() => build([tools, own, ...contracts()]), /Use our own tool generator changes packages\/@x\/tools\/blueprint\.yaml, a package's blueprint\.yaml, which only the set's own overlays can/);
+  });
+
+  test("a generator's overlay that changes a blueprint.yaml is refused", () => {
+    const tools = writePackage('@x/tools', { 'g.mjs': COUNTS });
+    const overlay = `overlay: 1.0.0\ninfo: { title: Use our own tool generator, version: '1' }\nextends: packages/@x/tools/blueprint.yaml\nactions:\n  - target: $.generators\n    remove: true\n`;
+    assert.throws(() => build([tools, generating('build:overlay', { 'o.yaml': overlay }), ...contracts()]), /changes packages\/@x\/tools\/blueprint\.yaml, a package's blueprint\.yaml, which only the set's own overlays can/);
+  });
+
+  test("an overlay that doesn't extend a blueprint.yaml never changes one", () => {
+    const tools = writePackage('@x/tools', { 'g.mjs': COUNTS });
+    const loose = { ...removesTools, extends: undefined, actions: [{ target: '$.generators', remove: true }] };
+    assert.throws(() => build([tools, ...contracts()], { overlays: [loose] }), /Target \$\.generators does not exist in any file/);
   });
 });

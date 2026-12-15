@@ -501,18 +501,17 @@ async function main() {
     `# Written by blueprint-build. Don't edit.\n${yaml.dump(built.manifest, { lineWidth: -1 })}`,
   );
 
-  // What installed packages' generators added once the set passed
-  // validation, each package's files under generated/PACKAGE-NAME/; core
-  // runs them only on a set that passed. A binary file comes as base64.
-  if (errors.length === 0) {
-    for (const { path: filePath, content, encoding } of built.files) {
-      mkdirSync(dirname(join(outDir, filePath)), { recursive: true });
-      writeFileSync(join(outDir, filePath), encoding === 'base64' ? Buffer.from(content, 'base64') : content);
-    }
-    if (built.files.length > 0) console.log(`\nGenerators wrote ${built.files.length} file(s) under ${join(outDir, 'generated')}`);
-  } else if (built.docs.some((doc) => doc.type === 'package' && doc.content?.generators)) {
-    console.log("\nGenerators didn't run, since validation failed.");
+  // The files installed packages' generators added, each package's under
+  // generated/PACKAGE-NAME/; their contracts are among the built documents
+  // above. Core runs the build:validate phase's only on a set that passed. A
+  // binary file comes as base64.
+  for (const { path: filePath, content, encoding } of built.files) {
+    mkdirSync(dirname(join(outDir, filePath)), { recursive: true });
+    writeFileSync(join(outDir, filePath), encoding === 'base64' ? Buffer.from(content, 'base64') : content);
   }
+  if (built.files.length > 0) console.log(`\nGenerators wrote ${built.files.length} file(s) in ${outDir}`);
+  const validatePhase = built.docs.some((doc) => doc.type === 'package' && doc.content?.generators?.some((g) => g.phase === 'build:validate'));
+  if (errors.length > 0 && validatePhase) console.log("\nThe build:validate phase's generators didn't run, since validation failed.");
 
   // Bundle: dereference all external $refs to produce self-contained specs
   // Done after overlays so that $ref targets reflect overlay changes

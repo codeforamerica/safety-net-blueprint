@@ -244,3 +244,16 @@ describe('applyOverlays — an action that applies to nothing', () => {
     assert.throws(() => applyOverlays([intake], [overlay]), /Old: an action has file, which overlays no longer take/);
   });
 });
+
+describe('resolveActionTargets — overlays in the set', () => {
+  test('never targets an overlay, which has an info like the contracts it changes', () => {
+    const intake = apiSpec('domains/intake/intake-openapi.yaml', { domain: 'intake' });
+    const overlay = { overlay: '1.0.0', info: { title: 'Describe intake', version: '1', 'x-domain': 'intake' }, actions: [{ target: '$.info', update: { description: 'Described.' } }] };
+    const inSet = doc(overlay, { relativePath: 'packages/@x/a/overlays/describe.yaml', type: 'overlay' });
+
+    const { targets, errors } = resolveActionTargets(overlay.actions[0], [intake, inSet], overlay);
+
+    assert.deepEqual(targets, [intake]);
+    assert.deepEqual(errors, []);
+  });
+});

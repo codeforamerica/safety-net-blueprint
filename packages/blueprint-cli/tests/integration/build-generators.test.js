@@ -49,6 +49,6 @@ test("when validation fails, the generators don't run, and the build says so", (
   const { status, stdout } = build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${out}`);
   rmSync(join(pkg, 'contracts/broken-openapi.yaml'));
   assert.notEqual(status, 0);
-  assert.match(stdout, /Generators didn't run, since validation failed/);
+  assert.match(stdout, /The build:validate phase's generators didn't run, since validation failed/);
   assert.equal(existsSync(join(out, 'generated')), false);
 });

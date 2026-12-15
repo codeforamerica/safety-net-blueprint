@@ -10,8 +10,9 @@
  *   blueprint-scaffold-project --name @org/permits --url https://example.org/permits/ --out ./permits
  *
  * Writes, in --out (the current folder by default):
- *   blueprint.yaml  sources: [contracts], and the URL prefix its files are
- *                   known by when --url is given
+ *   blueprint.yaml  sources: [contracts], the URL prefix its files are known
+ *                   by when --url is given, and the outputs.generators setting,
+ *                   commented out, with its default
  *   package.json    its name, files that publish blueprint.yaml and contracts/,
  *                   and a peer dependency on blueprint-core
  *   contracts/      where its contracts go
@@ -91,6 +92,12 @@ export function scaffoldProject({ name, url, out }) {
     ...(url
       ? ['', '# The URL prefix its files are known by: another project\'s $ref names one', '# by this prefix plus its path under contracts/.', `url: ${url}`]
       : ['', '# For a package other projects use, add the URL prefix its files are known', '# by, such as url: https://your-org.example/permits/']),
+    '',
+    '# Where packages\' generators put their files in the build, each package\'s',
+    '# under its own folder: generated/ unless you choose another. A setting,',
+    '# so only for a contract set, not a package other projects use.',
+    '# outputs:',
+    '#   generators: generated',
     '',
   ].join('\n'));
   writeFileSync(files.pkg, `${JSON.stringify({

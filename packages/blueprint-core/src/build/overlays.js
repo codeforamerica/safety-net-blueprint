@@ -8,7 +8,7 @@
  */
 
 import { applyOverlay } from '../overlay/overlay-resolver.js';
-import { resolveActionTargets, overlayTargetErrors } from './targets.js';
+import { resolveActionTargets, overlayTargetErrors, changesPackage } from './targets.js';
 
 import { isAuthored } from '../contract-types.js';
 import { exampleErrorsIn } from '../validator/example-validator.js';
@@ -17,19 +17,30 @@ import { load } from '../load.browser.js';
 /**
  * @param {import('../../types.js').Doc[]} docs
  * @param {object[]} overlays - Overlay documents, applied in order
+ * @param {{ packages?: boolean }} [options] - `packages`: the overlays change
+ *   packages' blueprint.yaml, each extending one, rather than contracts
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
  * @throws {Error} When an action applies to no document, or to several without
  *   saying which, or can't be applied to one, such as an `add` of a key that's
- *   already there, or an overlay names what it changes in a way overlays don't take
+ *   already there, or an overlay names what it changes in a way overlays don't
+ *   take, or one changes a package's blueprint.yaml where it can't
  */
-export function applyOverlays(docs, overlays) {
+export function applyOverlays(docs, overlays, { packages = false } = {}) {
   const warnings = [];
   const applied = [];
   const errors = [];
 
+  // A package's blueprint.yaml is changed only while the build loads, before
+  // any generator reads it, and only by the set's own overlays (build.js).
+  if (!packages) {
+    for (const overlay of overlays.filter((o) => changesPackage(o, docs))) {
+      errors.push(`${overlay.info?.title ?? 'An overlay'} changes ${overlay.extends}, a package's blueprint.yaml, which only the set's own overlays can, while the build loads, before any generator runs.`);
+    }
+  }
+
   const resolved = overlays.reduce(
     (set, overlay) => {
-      const result = applyOne(set, overlay);
+      const result = applyOne(set, overlay, packages);
       warnings.push(...result.warnings);
       applied.push(...result.applied);
       errors.push(...result.errors);
@@ -69,9 +80,10 @@ export function applyOverlays(docs, overlays) {
  *
  * @param {import('../../types.js').Doc[]} docs
  * @param {object} overlay
+ * @param {boolean} packages - It changes a package's blueprint.yaml
  * @returns {{ docs: object[], warnings: string[], applied: string[] }}
  */
-function applyOne(docs, overlay) {
+function applyOne(docs, overlay, packages) {
   const warnings = [];
   const applied = [];
   const errors = [];
@@ -86,7 +98,7 @@ function applyOne(docs, overlay) {
   let current = docs;
 
   for (const action of overlay.actions) {
-    const { targets, warnings: targetWarnings, errors: targetErrors } = resolveActionTargets(action, current, overlay);
+    const { targets, warnings: targetWarnings, errors: targetErrors } = resolveActionTargets(action, current, overlay, { packages });
     warnings.push(...targetWarnings);
     errors.push(...targetErrors);
 

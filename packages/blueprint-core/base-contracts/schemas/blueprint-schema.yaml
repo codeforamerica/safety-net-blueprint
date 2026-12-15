@@ -116,15 +116,17 @@ properties:
             The program and its arguments, run with the package's folder as
             its working directory, such as [node, generators/tools.js].
         phase:
-          enum: ["build:load", "build:overlay", "build:validate", release]
+          enum: ["build:load", "build:overlay", "build:core", "build:validate", release]
           description: >
             When it runs, named after the step of the build or release it
             follows. build:load: once every contract is in one set, before
-            any overlay. build:overlay: right after overlays. build:validate:
+            any overlay. build:overlay: right after overlays, before core's
+            steps. build:core: after core's steps, such as adding endpoints
+            and filling in enum values, before validation. build:validate:
             once the build passes validation. release: once an environment's
-            release is made. What a generator adds in build:load and
-            build:overlay joins the set; what it adds in build:validate and
-            release is files for people and other tools.
+            release is made. What a generator adds in build:load,
+            build:overlay and build:core joins the set; what it adds in
+            build:validate and release is files for people and other tools.
     description: >
       What the package adds to the build, such as tool definitions generated
       from a set's contracts. Each is a command, in any language, that reads
@@ -132,7 +134,10 @@ properties:
       on stdout, as
       https://blueprint.codeforamerica.org/core/defs/generators.yaml
       describes. The build runs every installed package's generators in their
-      phase, and writes each package's files under generated/PACKAGE-NAME/.
+      phase, and writes each package's files under generated/PACKAGE-NAME/,
+      or the folder outputs.generators names.
+      To change a document already in the set, a generator returns an
+      overlay, never a new copy of it.
       List the files a command runs in package.json's `files`, so they're
       published with the package.
     examples:
@@ -209,3 +214,19 @@ properties:
         enum: [simple, filtered, post-search]
         description: >
           How list endpoints take search criteria. Only `simple` works so far.
+
+  outputs:
+    type: object
+    additionalProperties: false
+    properties:
+      generators:
+        type: string
+        pattern: "^(?![./])(?!.*(^|/)\\.\\.?(/|$))(?!.*/$).+$"
+        description: >
+          The folder in the build's output that holds what packages'
+          generators add, each package's under its own folder in it, such as
+          generated/@x/tools/. Relative to the build's output, with no "." or
+          ".." in it. Without it, `generated`. The set's own files can't be in
+          it: the build fails if any would be, and says to choose another.
+        examples:
+          - generated
