@@ -136,10 +136,10 @@ export function packageFiles(set, packages) {
           'packages it uses as peerDependencies, so that the set installs one copy.',
       );
     }
-    if (!a.url) {
+    if (!a.url && a.sources.length > 0) {
       throw new Error(
         `${a.name} is a contract package the set uses, and its blueprint.yaml gives no url. Its files are ` +
-          'referred to by that URL prefix; add one.',
+          'referred to by that URL prefix; add one, or, for a package with no contracts, sources: [].',
       );
     }
     const settings = Object.keys(a.settings ?? {});
@@ -152,7 +152,7 @@ export function packageFiles(set, packages) {
     }
   }
 
-  const all = set?.url ? [set, ...packages] : packages;
+  const all = [set, ...packages].filter((pkg) => pkg?.url);
   for (const a of all) {
     for (const b of all) {
       if (a !== b && b.url.startsWith(a.url) && (a.url !== b.url || a.name < b.name)) {

@@ -92,7 +92,7 @@ for (const doc of docs.filter((d) => d.content?.$schema === CHECKLIST)) {
 process.stdout.write(JSON.stringify(findings));
 ```
 
-In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`.
+In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`. Write nothing else to stdout. Anything for people, such as progress or an error, goes to stderr, which shows in the terminal as it's written.
 
 What it's given and returns is defined in JSON Schema, in `https://blueprint.codeforamerica.org/core/defs/validators.yaml`:
 
@@ -110,7 +110,7 @@ Core's own checks across the set, such as two files with one URL, are a validato
 
 - shows each finding with your package's name before its rule, `@codeforamerica/blueprint-harness-intake/duplicate-item-id`, so two packages can each have a rule of one name
 - refuses a finding on a contract whose `$schema` isn't one of your package's schemas, so one package can't fail another's contracts
-- fails, on your package's `blueprint.yaml`, when a command can't be run, exits with an error (showing what it wrote to stderr), or writes something that isn't a list of findings
+- fails, on your package's `blueprint.yaml`, when a command can't be run, exits with an error (what it wrote to stderr is in the terminal, above the report), or writes something that isn't a list of findings
 - finds your validators in your package where it's installed, so a build, which holds only contracts, is checked by the validators of the packages installed where it's validated; a package that isn't installed there fails, by name
 
 Whatever a command runs has to be installed where validation runs, such as `python3`.

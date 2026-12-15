@@ -13,12 +13,13 @@
  *   -h, --help     Show this help message
  */
 
-import { discover, generate, load } from '@codeforamerica/blueprint-core';
-import { readFileSync, writeFileSync, existsSync, mkdirSync, realpathSync, statSync } from 'fs';
+import { discover, load } from '@codeforamerica/blueprint-core';
+import { writeFileSync, existsSync, mkdirSync, realpathSync, statSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve, basename } from 'path';
 import yaml from 'js-yaml';
 import { parseFlags } from './lib/flags.js';
+import { postmanCollection } from './lib/postman.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -109,23 +110,8 @@ Flags:
     }));
   console.log(`✓ Loaded ${apiSpecs.length} API(s)`);
 
-  // Check for existing collection to preserve _postman_id
-  let existingPostmanId = null;
-
-  if (existsSync(outputPath)) {
-    try {
-      const existingCollection = JSON.parse(readFileSync(outputPath, 'utf8'));
-      existingPostmanId = existingCollection?.info?._postman_id;
-      if (existingPostmanId) {
-        console.log('✓ Preserving existing Postman collection ID');
-      }
-    } catch (error) {
-      // If we can't read/parse the existing file, just generate a new ID
-      console.log('⚠ Could not read existing collection, will generate new ID');
-    }
-  }
-
-  const collection = generate(docs, 'postman', { baseUrl: BASE_URL, collectionId: existingPostmanId });
+  // Its ID comes from the set's name, so it's the same every time.
+  const collection = postmanCollection(docs, { baseUrl: BASE_URL });
 
   // Write output
   if (!existsSync(outputDir)) {

@@ -30,6 +30,7 @@ export const releaseDir = join(harnessDir, 'generated/released/dev-localhost');
 /** The release as one artifact, which a page or the mock boots from. */
 export const contractsArtifact = join(harnessDir, 'generated/contracts.json');
 export const clientsDir = join(harnessDir, 'generated/clients');
-export const postmanDir = join(harnessDir, 'generated/postman');
+/** The release's Postman collection, which the CLI's release-phase generator makes. */
+export const postmanDir = join(releaseDir, 'generated/@codeforamerica/blueprint-cli');
 export const schemasDir = join(harnessDir, 'generated/schemas');
 export const explorerDir = join(harnessDir, 'generated/explorer');

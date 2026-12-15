@@ -27,6 +27,7 @@
     "@codeforamerica/blueprint-harness-registries": "0.1.0"
   },
   "devDependencies": {
+    "@codeforamerica/blueprint-cli": "*",
     "esbuild": "^0.28.2"
   }
 }

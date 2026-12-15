@@ -77,8 +77,8 @@ url: https://example.org/documents/
 }
 ```
 
-- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs.
-- **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use.
+- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs. A package with no contracts, one that only adds validators or generators, lists none: `sources: []`.
+- **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use, unless it has no contracts.
 - **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
 - **`generators`**, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in `files` too. See [Adding to the build](#adding-to-the-build).
 - **No settings.** Leave settings to the sets that use the package.
@@ -101,7 +101,7 @@ A package refers to the framework's shared schemas, such as pagination and error
 
 ### Adding to the build
 
-A generator is a command in your package, in any language, that adds files to the build of every set that uses the package. It reads the contract set as JSON on stdin, the same input a validator reads, and writes the files it adds as JSON on stdout, as `https://blueprint.codeforamerica.org/core/defs/generators.yaml` defines:
+A generator is a command in your package, in any language, that adds files to the build of every set that uses the package. It reads the contract set as JSON on stdin, the same input a validator reads, and writes the files it adds as JSON on stdout, and nothing else there, as `https://blueprint.codeforamerica.org/core/defs/generators.yaml` defines; anything for people, such as progress, goes to stderr, which shows in the terminal as it's written:
 
 ```yaml
 # blueprint.yaml

@@ -223,7 +223,7 @@ describe("what's wrong with a validator fails validation on its package's bluepr
     const { errors } = validatorFindings([pkg, schema, checklist], definitions);
     const [finding] = errors.get(pkg.path);
     assert.equal(finding.rule, 'validator-failed');
-    assert.match(finding.message, /exited with 3: boom/);
+    assert.match(finding.message, /exited with 3\. What it wrote to stderr is above\./);
   });
 
   test("a script that isn't there", () => {

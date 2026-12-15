@@ -5,6 +5,8 @@ packages:
   - name: '@codeforamerica/blueprint-harness-intake'
     url: https://blueprint.codeforamerica.org/harness/intake/
     folder: generated/@codeforamerica/blueprint-harness-intake
+  - name: '@codeforamerica/blueprint-cli'
+    folder: packages/@codeforamerica/blueprint-cli
   - name: '@codeforamerica/blueprint-core'
     url: https://blueprint.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core

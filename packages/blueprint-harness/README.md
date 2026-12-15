@@ -18,13 +18,13 @@ A complete sample blueprint project, used as the shared test fixture across all 
 | `environments/` | Each environment's overlay and env file, which release applies |
 | `explorer/` | Explorer configuration and authored content (not generated) |
 | `generated/build/` | The build, produced by `blueprint-build` |
-| `generated/released/dev-localhost/` | The build released for dev-localhost, with no overlay and the mock server's addresses on this machine (`environments/dev-localhost.env`): what the clients, the Postman collection, the schemas and the mock server's tests come from |
+| `generated/released/dev-localhost/` | The build released for dev-localhost, with no overlay and the mock server's addresses on this machine (`environments/dev-localhost.env`): what the clients, the schemas and the mock server's tests come from. Its `generated/@codeforamerica/blueprint-cli/postman-collection.json` is the Postman collection, which the CLI's release-phase generator makes, as the harness uses the CLI |
 | `generated/bundled/` | Dereferenced specs |
 | `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
 | `generated/explorer/` | Rendered Explorer site |
 | `generated/explorer/scenarios/` | The explorer's Scenarios page: the scenarios played against the mock server running in the browser |
 | `generated/contracts.json` | The dev-localhost release as one artifact, which the mock server's tests boot from |
-| `generated/postman/`, `generated/schemas/` | A Postman collection, exported JSON Schemas |
+| `generated/schemas/` | Exported JSON Schemas |
 
 Tests in every package name these folders through [`paths.js`](paths.js) rather than paths of their own: a test of the build reads `buildDir`, and a test that runs the contracts reads `releaseDir` or `contractsArtifact`.
 
@@ -206,7 +206,7 @@ Generated outputs are committed to this repo as golden files. Regenerate them wh
 node packages/blueprint-harness/scripts/regenerate.js
 ```
 
-It builds the contracts into `generated/build/`, releases that build for `dev-localhost` (`environments/dev-localhost.env`), as the mock server runs it, into `generated/released/dev-localhost/`, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
+It builds the contracts into `generated/build/`, releases that build for `dev-localhost` (`environments/dev-localhost.env`), as the mock server runs it, into `generated/released/dev-localhost/`, and generates the clients, the schemas and `generated/contracts.json` from the release. The release makes its own Postman collection, with the CLI's generator. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
 
 Review the git diff before committing — a golden update should match an intentional contract or script change.
 

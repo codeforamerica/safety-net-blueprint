@@ -62,7 +62,12 @@ describe('readPackage', () => {
     assert.equal(readPackage(dir), null);
   });
 
-  for (const sources of ['contracts', [], [''], [3]]) {
+  test('sources of [] is a package with no contracts', () => {
+    const dir = writePackage(join(root, 'p'), { name: 'p', blueprint: { sources: [] } });
+    assert.deepEqual(readPackage(dir).sources, []);
+  });
+
+  for (const sources of ['contracts', [''], [3]]) {
     test(`sources of ${JSON.stringify(sources)} is refused`, () => {
       const dir = writePackage(join(root, 'p'), { name: 'p', blueprint: { sources, url: 'https://example.org/p/' } });
       assert.throws(() => readPackage(dir), /blueprint\.yaml doesn't match blueprint-schema\.yaml: sources/);
@@ -293,6 +298,15 @@ describe('packageFiles', () => {
       () => packageFiles(null, [pkg('a', join(root, 'a'), ['.'], null)]),
       /a is a contract package the set uses, and its blueprint\.yaml gives no url/,
     );
+  });
+
+  test('a package with no contracts, sources: [], needs no URL, and brings only its blueprint.yaml', () => {
+    mkdirSync(join(root, 'tools'), { recursive: true });
+    writeFileSync(join(root, 'tools/blueprint.yaml'), 'sources: []\n');
+    const files = packageFiles(null, [pkg('@x/tools', join(root, 'tools'), [], null), pkg('b', join(root, 'b'), ['.'], 'https://example.org/b/')]);
+    assert.deepEqual(files.filter((f) => f.relativePath.startsWith('packages/@x/tools/')).map((f) => [f.relativePath, f.url]), [
+      ['packages/@x/tools/blueprint.yaml', null],
+    ]);
   });
 
   test("a package the set uses can't make settings: they're the set's to choose", () => {

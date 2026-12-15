@@ -113,7 +113,7 @@ describe("what's wrong with a generator throws, naming its package and command",
   });
 
   test('a command that exits with an error, with what it said', () => {
-    assert.throws(failing("console.error('boom'); process.exit(3);"), /@x\/tools's generator node g\.mjs exited with 3: boom/);
+    assert.throws(failing("console.error('boom'); process.exit(3);"), /@x\/tools's generator node g\.mjs exited with 3\. What it wrote to stderr is above\./);
   });
 
   test("output that isn't a list of files", () => {

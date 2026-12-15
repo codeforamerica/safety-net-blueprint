@@ -18,6 +18,10 @@ import { extract } from './extract.js';
  * what it printed. Throws an error with the rule to report when the command
  * can't run, exits with an error, or prints something that isn't JSON.
  *
+ * Its stdout is the JSON it returns, and nothing else. Its stderr is for
+ * people, such as progress and errors, and goes straight to the terminal as it
+ * writes it, as an npm script's or a git hook's does.
+ *
  * @param {string[]} command - The program and its arguments
  * @param {string} cwd - The folder it runs in
  * @param {string} input - The Input, as JSON
@@ -26,14 +30,13 @@ import { extract } from './extract.js';
  */
 export function run(command, cwd, input, kind) {
   const fail = (rule, message) => Object.assign(new Error(message), { rule });
-  const result = spawnSync(command[0], command.slice(1), { cwd, input, encoding: 'utf8', maxBuffer: 1024 ** 3 });
+  const result = spawnSync(command[0], command.slice(1), { cwd, input, encoding: 'utf8', maxBuffer: 1024 ** 3, stdio: ['pipe', 'pipe', 'inherit'] });
   // A broken pipe from a program that ran and exited only means it didn't read
   // all of its input, which it needn't; it's judged by how it exited.
   const ranAndExited = result.error?.code === 'EPIPE' && (result.status !== null || result.signal !== null);
   if (result.error && !ranAndExited) throw fail(`${kind}-not-run`, `couldn't be run: ${result.error.message}`);
   if (result.status !== 0) {
-    const said = result.stderr.trim();
-    throw fail(`${kind}-failed`, `exited with ${result.status ?? result.signal}${said ? `: ${said}` : '.'}`);
+    throw fail(`${kind}-failed`, `exited with ${result.status ?? result.signal}. What it wrote to stderr is above.`);
   }
   try {
     return JSON.parse(result.stdout);
