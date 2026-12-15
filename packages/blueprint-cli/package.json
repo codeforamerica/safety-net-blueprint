@@ -4,7 +4,6 @@
   "description": "CLI tooling for the Blueprint framework — validate, resolve, scaffold, and generate artifacts across all contract types",
   "type": "module",
   "files": [
-    "blueprint.yaml",
     "scripts/"
   ],
   "bin": {

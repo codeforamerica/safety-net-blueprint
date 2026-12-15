@@ -11,23 +11,23 @@ properties:
     description: Reference to the validating JSON Schema.
   sources:
     type: array
+    minItems: 1
     items:
       type: string
       minLength: 1
     default:
       - .
     description: |
-      The folders that hold the package's contracts, relative to the package and inside it, as Smithy's `sources` lists its model folders. Defaults to the package's own folder, leaving out this file. A file's URL leaves out its source folder's name (see `url`). So with `sources: [contracts, overlays]`, `contracts/schemas/a.yaml` and `overlays/schemas/a.yaml` would have the same URL; that's an error naming both, and the fix is to rename or move one. Files with the same name at different paths, such as `schemas/a.yaml` and `events/a.yaml`, are fine. Overlay files in a package's sources are applied by the build wherever the package is used, before the set's own overlays. A package with no contracts, one that only adds validators or generators, lists none: `sources: []`.
+      The folders that hold the package's contracts, relative to the package and inside it, as Smithy's `sources` lists its model folders. Defaults to the package's own folder, leaving out this file. A file's URL leaves out its source folder's name (see `url`). So with `sources: [contracts, overlays]`, `contracts/schemas/a.yaml` and `overlays/schemas/a.yaml` would have the same URL; that's an error naming both, and the fix is to rename or move one. Files with the same name at different paths, such as `schemas/a.yaml` and `events/a.yaml`, are fine. Overlay files in a package's sources are applied by the build wherever the package is used, before the set's own overlays.
     examples:
       - - contracts
       - - contracts
         - overlays
-      - []
   url:
     type: string
     pattern: ^https?://[^/]+/(.*/)?$
     description: |
-      The URL prefix the package's files are known by. A file's URL is this prefix followed by its path within its source folder: with `url: https://example.org/permits/` and `sources: [contracts]`, `contracts/schemas/shared.yaml` is `https://example.org/permits/schemas/shared.yaml`. Other packages use these URLs in a $ref. A URL is an identifier, not an address: nothing is fetched from it, and the file is read from the installed package. A file that declares its own $id is known by that instead, wherever it sits. Use a domain the package's owner controls, and end the prefix with "/". Required for a package other sets use that has contracts; a set nobody refers to, or a package with `sources: []`, can leave it out, and its files, if any, have no URL. No two packages in a contract set may share a prefix, or have one inside another's (`.../x/` and `.../x/y/`), since a URL could then mean a file in either.
+      The URL prefix the package's files are known by. A file's URL is this prefix followed by its path within its source folder: with `url: https://example.org/permits/` and `sources: [contracts]`, `contracts/schemas/shared.yaml` is `https://example.org/permits/schemas/shared.yaml`. Other packages use these URLs in a $ref. A URL is an identifier, not an address: nothing is fetched from it, and the file is read from the installed package. A file that declares its own $id is known by that instead, wherever it sits. Use a domain the package's owner controls, and end the prefix with "/". Required for a package other sets use; a set nobody refers to can leave it out, and its files have no URL. No two packages in a contract set may share a prefix, or have one inside another's (`.../x/` and `.../x/y/`), since a URL could then mean a file in either.
     examples:
       - https://example.org/permits/
   validators:

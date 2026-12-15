@@ -25,6 +25,7 @@ properties:
 
   sources:
     type: array
+    minItems: 1
     items:
       type: string
       minLength: 1
@@ -39,12 +40,10 @@ properties:
       or move one. Files with the same name at different paths, such as
       `schemas/a.yaml` and `events/a.yaml`, are fine. Overlay files in a
       package's sources are applied by the build wherever the package is used,
-      before the set's own overlays. A package with no contracts, one that
-      only adds validators or generators, lists none: `sources: []`.
+      before the set's own overlays.
     examples:
       - [contracts]
       - [contracts, overlays]
-      - []
 
   url:
     type: string
@@ -60,9 +59,8 @@ properties:
       file that declares its own $id is known by that instead, wherever it
       sits.
       Use a domain the package's owner controls, and end the prefix with "/".
-      Required for a package other sets use that has contracts; a set nobody
-      refers to, or a package with `sources: []`, can leave it out, and its
-      files, if any, have no URL.
+      Required for a package other sets use; a set nobody refers to can leave
+      it out, and its files have no URL.
       No two packages in a contract set may share a prefix, or have one inside
       another's (`.../x/` and `.../x/y/`), since a URL could then mean a file
       in either.

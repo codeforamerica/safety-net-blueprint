@@ -1,7 +1,0 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
-sources: []
-generators:
-  - command:
-      - node
-      - scripts/generators/postman.js
-    phase: release

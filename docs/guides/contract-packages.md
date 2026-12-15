@@ -77,8 +77,8 @@ url: https://example.org/documents/
 }
 ```
 
-- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs. A package with no contracts, one that only adds validators or generators, lists none: `sources: []`.
-- **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use, unless it has no contracts.
+- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs.
+- **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use.
 - **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
 - **`generators`**, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in `files` too. See [Adding to the build](#adding-to-the-build).
 - **No settings.** Leave settings to the sets that use the package.

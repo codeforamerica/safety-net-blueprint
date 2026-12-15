@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import {
   blueprintFile, contractOverlaysDir, environmentsDir, explorerConfigDir, buildDir, bundledDir, releaseDir,
-  contractsArtifact, clientsDir, schemasDir, explorerDir,
+  contractsArtifact, clientsDir, postmanDir, schemasDir, explorerDir,
 } from '../paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -24,25 +24,24 @@ function run(script, args) {
 
 console.log('Regenerating blueprint-harness golden outputs...');
 
-console.log('  [1/7] Building contracts...');
+console.log('  [1/8] Building contracts...');
 run(join(CLI, 'build.js'), [`--spec=${blueprintFile}`, `--overlay=${contractOverlaysDir}`, `--out=${buildDir}`]);
 
-console.log('  [2/7] Releasing the build for dev-localhost...');
+console.log('  [2/8] Releasing the build for dev-localhost...');
 // What runs the contracts takes a release, never the build: dev-localhost's,
 // which has no overlay, and its addresses from environments/dev-localhost.env,
-// the mock server's on this machine. The clients, the schemas and the
-// artifact the mock server's tests boot from come from it, and the tests that
-// run the contracts read it. Its Postman collection is made in it, by the
-// CLI's release-phase generator, as the harness uses the CLI.
+// the mock server's on this machine. The clients, the Postman collection, the
+// schemas and the artifact the mock server's tests boot from come from it,
+// and the tests that run the contracts read it.
 run(join(CLI, 'release.js'), [`--spec=${buildDir}`, `--out=${releaseDir}`, `--env-variables=${join(environmentsDir, 'dev-localhost.env')}`]);
 
-console.log('  [3/7] Bundling contracts...');
+console.log('  [3/8] Bundling contracts...');
 run(join(CLI, 'build.js'), [`--spec=${blueprintFile}`, `--overlay=${contractOverlaysDir}`, `--out=${bundledDir}`, '--bundle']);
 
-console.log('  [4/7] Generating TypeScript clients...');
+console.log('  [4/8] Generating TypeScript clients...');
 run(join(CLI, 'generate-ts-clients.js'), [`--spec=${releaseDir}`, `--out=${clientsDir}`]);
 
-console.log('  [5/7] Building explorer...');
+console.log('  [5/8] Building explorer...');
 // The rules pages copy the engine's browser bundle, which `npm install` builds
 // and nothing else rebuilds — so after a change to the engine, the pages ran
 // the engine as it was at the last install. generate-artifacts.sh does the
@@ -54,10 +53,13 @@ run(resolve(__dirname, '../../blueprint-explorer/scripts/build-browser.js'), [])
 // explorer/config.yaml lists, so it takes the build.
 run(join(CLI, 'build-explorer.js'), [`--spec=${buildDir}`, `--out=${explorerDir}`, `--config=${explorerConfigDir}`]);
 
-console.log('  [6/7] Exporting JSON schemas...');
+console.log('  [6/8] Generating Postman collection...');
+run(join(CLI, 'generate-postman-collection.js'), [`--spec=${releaseDir}`, `--out=${join(postmanDir, 'postman-collection.json')}`]);
+
+console.log('  [7/8] Exporting JSON schemas...');
 run(join(CLI, 'export-schemas.js'), [`--spec=${releaseDir}`, `--out=${schemasDir}`]);
 
-console.log('  [7/7] Bundling the contract set into one artifact...');
+console.log('  [8/8] Bundling the contract set into one artifact...');
 // The contract set as one file, which the mock server's tests boot from.
 run(join(CLI, 'bundle-contracts.js'), [`--spec=${releaseDir}`, `--out=${contractsArtifact}`]);
 

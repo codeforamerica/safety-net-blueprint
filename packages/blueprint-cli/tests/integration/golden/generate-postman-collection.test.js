@@ -6,9 +6,7 @@
  * Postman collection structure changed — regenerate if intentional.
  *
  * Inputs:          packages/blueprint-harness/generated/released/dev-localhost/
- * Golden output:   the collection the CLI's release-phase generator made in that
- *                  release, generated/@codeforamerica/blueprint-cli/postman-collection.json,
- *                  so the command and the generator make the same one
+ * Golden output:   packages/blueprint-harness/generated/postman/postman-collection.json
  *
  * To regenerate golden outputs:
  *   node packages/blueprint-harness/scripts/regenerate.js

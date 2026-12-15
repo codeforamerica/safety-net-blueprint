@@ -1,7 +1,6 @@
 /**
  * The Postman collection of a contract set, as blueprint-generate-postman-collection
- * writes it and the CLI's release-phase generator returns it: one function, so
- * the command and the generator make the same collection.
+ * writes it, made from documents in memory.
  */
 
 import { createHash } from 'node:crypto';
