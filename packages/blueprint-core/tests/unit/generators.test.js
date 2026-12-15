@@ -24,7 +24,7 @@ const script = (body) => `
 let text = '';
 for await (const chunk of process.stdin) text += chunk;
 const input = JSON.parse(text);
-const { docs, facts } = input;
+const { docs, extracts } = input;
 process.stdout.write(JSON.stringify(await (async () => { ${body} })()));
 `;
 
@@ -69,13 +69,13 @@ describe("build's build:validate phase", () => {
     ]);
   });
 
-  test('a generator reads the same input as a validator: the Docs as they are, and the facts', () => {
+  test('a generator reads the same input as a validator: the Docs as they are, and the extracts', () => {
     const captures = script("(await import('node:fs')).writeFileSync('input.json', JSON.stringify(input)); return [];");
     const pkg = writePackage('@x/tools', { 'v.mjs': captures });
     build([pkg, ...contracts()]).files;
     const input = JSON.parse(readFileSync(join(root, '@x-tools/input.json'), 'utf8'));
     assert.ok(input.docs.some((doc) => doc.model?.servers), 'a Doc with its model');
-    assert.ok(input.facts.operations.byId.checkHealth, 'the facts');
+    assert.ok(input.extracts.operations.byId.checkHealth, 'the extracts');
   });
 
   test('two packages each write a file of one name, each in its own folder', () => {

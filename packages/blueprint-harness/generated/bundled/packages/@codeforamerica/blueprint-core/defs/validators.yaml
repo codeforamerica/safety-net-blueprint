@@ -9,7 +9,7 @@ $defs:
     type: object
     required:
       - docs
-      - facts
+      - extracts
     additionalProperties: false
     properties:
       docs:
@@ -84,7 +84,7 @@ $defs:
             refs:
               type: array
               description: |
-                Every $ref in the document, each once, in the order written. One into another document is resolved in `facts.references`.
+                Every $ref in the document, each once, in the order written. One into another document is resolved in `extracts.references`.
               items:
                 description: One $ref in a document, and what it points at within it.
                 type: object
@@ -121,13 +121,13 @@ $defs:
                       - boolean
                       - "null"
                     description: |
-                      Whether it resolves within the document; null for one into another document, which `facts.references` resolves.
+                      Whether it resolves within the document; null for one into another document, which `extracts.references` resolves.
                   target:
                     description: What it points at within the document, or null.
             model:
               description: |
                 Its normalized view: for a state machine, its machines with every step's body under `children`; for an OpenAPI document, its servers and resources, each resource naming its parent and children by their collection path and giving its two paths under `paths`; null for anything else, or for content too malformed to read.
-      facts:
+      extracts:
         description: |
           What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document. An entry names a document by its `path`, never carrying it: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for the compositions or rules document itself. Look it up in `docs`.
         type: object
@@ -266,7 +266,7 @@ $defs:
       refs:
         type: array
         description: |
-          Every $ref in the document, each once, in the order written. One into another document is resolved in `facts.references`.
+          Every $ref in the document, each once, in the order written. One into another document is resolved in `extracts.references`.
         items:
           description: One $ref in a document, and what it points at within it.
           type: object
@@ -303,7 +303,7 @@ $defs:
                 - boolean
                 - "null"
               description: |
-                Whether it resolves within the document; null for one into another document, which `facts.references` resolves.
+                Whether it resolves within the document; null for one into another document, which `extracts.references` resolves.
             target:
               description: What it points at within the document, or null.
       model:
@@ -345,10 +345,10 @@ $defs:
           - boolean
           - "null"
         description: |
-          Whether it resolves within the document; null for one into another document, which `facts.references` resolves.
+          Whether it resolves within the document; null for one into another document, which `extracts.references` resolves.
       target:
         description: What it points at within the document, or null.
-  Facts:
+  Extracts:
     description: |
       What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document. An entry names a document by its `path`, never carrying it: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for the compositions or rules document itself. Look it up in `docs`.
     type: object

@@ -33,6 +33,6 @@ const CHECKS = [
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 // The Docs exactly as every validator reads them: plain data, nothing rebuilt.
-// And the facts about the whole set, as every validator reads them.
-const { docs, facts } = JSON.parse(input);
-process.stdout.write(JSON.stringify(CHECKS.flatMap((check) => check({ docs, facts }))));
+// And what core reads out of the whole set, as every validator reads it.
+const { docs, extracts } = JSON.parse(input);
+process.stdout.write(JSON.stringify(CHECKS.flatMap((check) => check({ docs, extracts }))));

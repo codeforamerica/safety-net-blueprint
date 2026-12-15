@@ -60,7 +60,7 @@ export function packageDir(doc) {
 
 /**
  * The Input, as JSON: the Docs as they are, since a Doc is plain data (its
- * fields, its `refs` and its `model`), and `facts`, everything core's
+ * fields, its `refs` and its `model`), and `extracts`, everything core's
  * extract() reads out of the whole set, so a validator or generator in any
  * language has what a JavaScript one could ask core for.
  *
@@ -68,18 +68,18 @@ export function packageDir(doc) {
  * @returns {string}
  */
 export function commandInput(docs) {
-  return JSON.stringify({ docs, facts: factsOf(docs) });
+  return JSON.stringify({ docs, extracts: extractsOf(docs) });
 }
 
 /**
  * Everything core's extract() reads out of the whole set, one entry for each
- * of its types but `docs`: the `facts` of a command's Input. An entry is null
+ * of its types but `docs`: the `extracts` of a command's Input. An entry is null
  * when the set can't produce it, which validation reports where it fails.
  *
  * @param {import('./types.js').Doc[]} docs
  * @returns {object}
  */
-export function factsOf(docs) {
+export function extractsOf(docs) {
   const read = (type) => {
     try {
       return extract(docs, type) ?? null;
