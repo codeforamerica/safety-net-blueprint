@@ -1,0 +1,15 @@
+overlay: 1.0.0
+info:
+  title: Use the harness's own checklist page
+  version: 1.0.0
+
+# Intake's blueprint.yaml lists a generator writing a printable page of each
+# checklist. The harness writes its own (generators/checklist-page.js, listed
+# in its blueprint.yaml), so it removes intake's. Only the set's own overlays
+# can change a package's blueprint.yaml, and only one that names it with
+# extends; it's applied as the build loads, before any generator runs.
+extends: packages/@codeforamerica/blueprint-harness-intake/blueprint.yaml
+actions:
+  - target: "$.generators[?(@.phase == 'build:validate')]"
+    description: Remove intake's checklist page, its only build:validate generator
+    remove: true

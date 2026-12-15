@@ -16,6 +16,13 @@ relationships:
 outputs:
   generators: generated
 
+# The set's own generators, like a package's. This one writes the harness's
+# printable page of each intake checklist, in place of intake's, which
+# contracts/overlays/checklist-page.yaml removes.
+generators:
+  - command: [node, generators/checklist-page.js]
+    phase: build:validate
+
 # No events.source. A state's names the URL its events are from, so a
 # subscriber on a bus several share can tell its events from others'; the
 # harness names no real state, so its events' source is their context alone

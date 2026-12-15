@@ -140,7 +140,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 ### Settings
 
 **[`blueprint.yaml`](blueprint.yaml)**
-- The set's settings: `capabilities: [transcripts, suggestions]` and `relationships: { style: expand }`. No `events.source`: the harness names no real state, so its events' source is their context alone (`/intake`)
+- The set's settings: `capabilities: [transcripts, suggestions]`, `relationships: { style: expand }` and `outputs: { generators: generated }`, the folder generators' files go in, written out though it's the default. No `events.source`: the harness names no real state, so its events' source is their context alone (`/intake`)
 - Built from it (`--spec=blueprint.yaml`), so the settings apply
 
 ### Overlays
@@ -177,6 +177,21 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 
 **[`packages/intake/contracts/schemas/checklist-schema.yaml`](packages/intake/contracts/schemas/checklist-schema.yaml)**, **[`packages/intake/validators/checklists.js`](packages/intake/validators/checklists.js)** and **[`contracts/domains/intake/intake-document-checklist.yaml`](contracts/domains/intake/intake-document-checklist.yaml)**
 - Intake declares a checklist type, a schema the framework doesn't have, and the set writes a checklist of it, which the build checks against intake's schema as type `custom`. Intake's validator checks what the schema can't, that each item's id is unique, and validation reports a duplicate as `@codeforamerica/blueprint-harness-intake/duplicate-item-id`. See [Contract Types](../../docs/guides/contract-types.md)
+
+### Generators
+
+Commands a package or the set lists in its `blueprint.yaml`, each run in the phase it names, which add to the build. See [Contract Packages](../../docs/guides/contract-packages.md#adding-to-the-build).
+
+**[`packages/intake/generators/checklist-fields.js`](packages/intake/generators/checklist-fields.js)**, in the `build:load` phase
+- Puts each intake checklist in intake's API. It returns two contracts, which join the set: a JSON Schema of the checklist's items, at intake's URL prefix (`https://blueprint.codeforamerica.org/harness/intake/checklists/application-documents.yaml`), and an overlay adding `applicationDocumentsReceived` to `ApplicationWritable`, its schema a `$ref` to the first file's `#/$defs/Received`
+- The field is in intake's API like any other: in the explorer, the mock server and the clients
+
+**[`packages/intake/generators/checklist-page.js`](packages/intake/generators/checklist-page.js)**, in the `build:validate` phase
+- Writes a printable page of each checklist, once the set passes validation. A page isn't a contract, so it's only written. The harness replaces it (next)
+
+**[`contracts/overlays/checklist-page.yaml`](contracts/overlays/checklist-page.yaml)** and **[`generators/checklist-page.js`](generators/checklist-page.js)**
+- The harness's own page in place of intake's: the overlay names intake's `blueprint.yaml` with `extends` and removes its `build:validate` generator, and the harness's `blueprint.yaml` lists its own. Only the set's own overlays can change a package's `blueprint.yaml`, and they're applied as the build loads, before any generator runs
+- The page is written under the harness's own folder, `generated/@codeforamerica/blueprint-harness/`, in the build
 
 ### Shared schemas and components
 

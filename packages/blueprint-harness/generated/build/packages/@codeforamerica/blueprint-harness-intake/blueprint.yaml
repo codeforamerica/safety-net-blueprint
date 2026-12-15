@@ -6,3 +6,8 @@ validators:
   - command:
       - node
       - validators/checklists.js
+generators:
+  - command:
+      - node
+      - generators/checklist-fields.js
+    phase: build:load

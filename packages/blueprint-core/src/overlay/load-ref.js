@@ -8,6 +8,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import yaml from 'js-yaml';
+import { resolvePointer } from '../doc.js';
 
 /**
  * Load a replacement schema from a $ref path
@@ -38,7 +39,7 @@ export function loadReplacementRef(refPath, baseDir) {
 
 /**
  * The replacement a `$ref` names in a file's text: the whole file, or the
- * schema its pointer names. Shared with a generator's overlay, whose
+ * value its JSON Pointer names, such as `#/$defs/Expenses`. Shared with a generator's overlay, whose
  * replacement is a file the generator returned rather than one on disk
  * (generators.js).
  *
@@ -51,12 +52,11 @@ export function loadReplacementRef(refPath, baseDir) {
 export function replacementIn(text, pointer, filePath) {
   const parsed = yaml.load(text);
   if (pointer) {
-    // Extract the specific schema from the file
-    const schemaName = pointer.startsWith('/') ? pointer.slice(1) : pointer;
-    if (!parsed?.[schemaName]) {
-      return { value: null, error: `Schema '${schemaName}' not found in ${filePath}` };
+    const value = resolvePointer(parsed, pointer);
+    if (value === undefined) {
+      return { value: null, error: `Nothing at #${pointer} in ${filePath}` };
     }
-    return { value: parsed[schemaName], error: null };
+    return { value, error: null };
   }
   // Return entire file contents if no pointer
   return { value: parsed, error: null };

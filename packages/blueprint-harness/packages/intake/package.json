@@ -7,8 +7,12 @@
   "files": [
     "blueprint.yaml",
     "contracts/",
+    "generators/",
     "validators/"
   ],
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
   "peerDependencies": {
     "@codeforamerica/blueprint-core": ">=0.5.0",
     "@codeforamerica/blueprint-harness-document-management": "0.1.0",

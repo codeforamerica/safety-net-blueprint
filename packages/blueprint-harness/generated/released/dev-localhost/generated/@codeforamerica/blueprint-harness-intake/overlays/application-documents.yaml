@@ -1,0 +1,18 @@
+overlay: 1.0.0
+info:
+  title: Add the Application documents checklist to applications
+  version: 1.0.0
+x-domain: intake
+actions:
+  - target: $.components.schemas.ApplicationWritable.properties.applicationDocumentsReceived
+    description: What's been received of the Application documents checklist
+    add:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        enum:
+          - identity
+          - income
+          - rent
+      description: "The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt."

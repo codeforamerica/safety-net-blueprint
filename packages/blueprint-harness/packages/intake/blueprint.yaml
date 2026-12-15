@@ -10,3 +10,14 @@ sources: [contracts]
 url: https://blueprint.codeforamerica.org/harness/intake/
 validators:
   - command: [node, validators/checklists.js]
+
+# What intake adds to the build from the set's checklists, also commands in
+# any language, each run in the phase it names: after the build loads, a
+# field on applications for each checklist, and once the set passes
+# validation, a printable page of each. The harness replaces the page with
+# its own (contracts/overlays/checklist-page.yaml).
+generators:
+  - command: [node, generators/checklist-fields.js]
+    phase: build:load
+  - command: [node, generators/checklist-page.js]
+    phase: build:validate

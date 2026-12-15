@@ -119,7 +119,7 @@ Swap the whole value at a target that exists, with no merging. This is a custom 
     description: The full mailing address.
 ```
 
-`replace:` can be a `$ref` to a value in another file, read relative to the overlay's file. A `$ref` that can't be read stops the build:
+`replace:` can be a `$ref` to a value in another file, read relative to the overlay's file, with a JSON Pointer after `#` to a value within it, such as `#/$defs/Address`. A `$ref` that can't be read stops the build:
 
 ```yaml
 - target: $.Person.properties.address

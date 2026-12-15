@@ -1,0 +1,14 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+title: Application documents received
+description: Generated from domains/intake/intake-document-checklist.yaml, the Application documents checklist.
+$defs:
+  Received:
+    type: array
+    uniqueItems: true
+    items:
+      type: string
+      enum:
+        - identity
+        - income
+        - rent
+    description: "The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt."

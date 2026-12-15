@@ -19,6 +19,7 @@ application.contactInfo.preferredContact: { type: enum, values: [phone, email, m
 application.type: { type: enum, values: [new, renewal] }
 application.interviewDate: { type: date }
 application.labels: { type: object }
+application.applicationDocumentsReceived[]: { type: enum, values: [identity, income, rent] }
 application.countyCode: { type: string }
 application.links: { type: object }
 application.links.proofOfIncomeDocument: { type: string }
@@ -145,6 +146,7 @@ application.details.application.contactInfo.preferredContact: { type: enum, valu
 application.details.application.type: { type: enum, values: [new, renewal] }
 application.details.application.interviewDate: { type: date }
 application.details.application.labels: { type: object }
+application.details.application.applicationDocumentsReceived[]: { type: enum, values: [identity, income, rent] }
 application.details.application.countyCode: { type: string }
 application.details.application.links: { type: object }
 application.details.application.links.proofOfIncomeDocument: { type: string }

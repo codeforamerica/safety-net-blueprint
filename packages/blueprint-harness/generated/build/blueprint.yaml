@@ -6,3 +6,10 @@ capabilities:
   - suggestions
 relationships:
   style: expand
+outputs:
+  generators: generated
+generators:
+  - command:
+      - node
+      - generators/checklist-page.js
+    phase: build:validate
