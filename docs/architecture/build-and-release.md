@@ -41,10 +41,13 @@ contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
            transform (sections 5 and 6)
                     │
                     ▼
+           Rules graphs (section 4)
+                    │
+                    ▼
            JSON Schema validation (section 3)
                     │
                     ▼
-           Rules graphs, and URL rewriting (section 2)
+           URL rewriting (section 2)
                     │
                     ▼
               --out directory (packages/generated/build/)
@@ -201,7 +204,7 @@ After overlays have been applied, `blueprint-build` generates OpenAPI paths and 
 
 **Events AsyncAPI** — beside each OpenAPI document, `<name>-events-asyncapi.yaml`: every event its resources send — created, updated and deleted, and each attached state machine's `emits:` — with the shape of each event's data. A hand-written AsyncAPI document holds only events not yet backed by a resource.
 
-**Rules graphs** — beside each rules file, one compiled graph per ruleset (`intake-interviewFlags-graph.yaml`), which the rules engine evaluates.
+**Rules graphs** — beside each rules file, one compiled graph per ruleset (`intake-interviewFlags-graph.yaml`), which the rules engine evaluates. They're compiled from the rules as overlays left them, after choosing, and validated against `graph-schema.yaml` like any contract.
 
 **Each API's address** — where an API is deployed differs by environment, so a contract doesn't say: the build gives every OpenAPI document one server, a placeholder its environment's env file fills in at release. It's named for the API's context, upper-cased, with dashes as underscores and `_URL` after, as Kubernetes names a service's variables after the service: every document in `intake` is at `${INTAKE_URL}`, since a domain's documents are one API, and communication's at `${COMMUNICATION_URL}`. An adapter's operations are answered by a service of their own, so they're at their API's adapter address: the domain's, `${ELIGIBILITY_ADAPTER_URL}`, or for an API declared within it (`info.x-api`), the domain's and the API's, `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`. Servers a contract declares are replaced, with a warning. Until release, the address is still the placeholder, so the API's path isn't known: the route check compares only APIs that share a placeholder, which share an address in every release.
 

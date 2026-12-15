@@ -2,7 +2,8 @@
  * Build a contract set.
  *
  * Applies overlays, adds what the contracts generate, injects cross-file enum
- * values and gives emitted events their full types, then validates the result
+ * values, gives emitted events their full types and compiles each ruleset's
+ * graph, then validates the result
  * and, when it passes, runs installed packages' build:validate-phase generators.
  * Packages' build:load, build:overlay and build:core generators run at the
  * points they're named for, and what they add joins the set (generators.js).
@@ -38,7 +39,7 @@ import { manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder } from
 import { toDoc } from './doc.js';
 import { refuseOverlayConfig } from './build/settings.js';
 import { checkSettings } from './read-package.js';
-import { generatedOverlays, rulesApis, eventsAsyncapis } from './generate.js';
+import { generate, generatedOverlays, rulesApis, eventsAsyncapis } from './generate.js';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import yaml from 'js-yaml';
@@ -132,6 +133,8 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
   //     ruleset, state machine or composition implies follows its overlay,
   //     and every later pass covers the generated documents too
   //   choosing after the overlays, so they see the whole set
+  //   graphs after choosing, from the rules as the state has them, and only
+  //     for the rules kept
   //   the build:overlay and build:core generators at the points they're named
   //     for, so what they add joins the set there
   const pipeline = [
@@ -143,6 +146,7 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
     (set) => expandEmitTypes(set),
     (set) => resolveRelationshipAnnotations(set, settings.relationships?.style ?? null),
     (set) => choose(set, { domains, capabilities }),
+    (set) => addGraphs(set, outputs),
     (set) => addFromGenerators(set, 'build:core', outputs),
   ];
 
@@ -193,20 +197,46 @@ export function resolve(docs, options) {
  * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[] }}
  */
 function addGenerated(docs, outputs) {
-  // A generated document sits beside the one it comes from, so it takes its
-  // URL from the same folder's prefix, as other contracts would name it.
-  const manifest = manifestOf(docs, outputs);
-  // And it comes from the package of the folder it's in, its generators' folder included.
-  const packages = new Map(docs.filter((doc) => doc.type === 'package').flatMap((doc) => [
-    [folderIn(doc.relativePath), doc.package],
-    ...(doc.package ? [[generatedFolder(outputs, doc.package), doc.package]] : []),
-  ]));
-  const added = [...rulesApis(docs), ...eventsAsyncapis(docs)]
-    .map((doc) => toDoc({ ...doc, url: urlFrom(manifest, doc), package: packages.get(folderIn(doc.relativePath)) ?? null }));
+  const added = [...rulesApis(docs), ...eventsAsyncapis(docs)].map(besideItsSource(docs, outputs));
   const set = [...docs, ...added];
   const result = applyOverlays(set, generatedOverlays(set));
   const applied = added.length ? [`Generated ${added.map((doc) => doc.relativePath).join(', ')}`] : [];
   return { ...result, applied: [...applied, ...result.applied] };
+}
+
+/**
+ * Add the graph each ruleset compiles to, beside its rules file, so validation
+ * checks it against graph-schema.yaml and the build holds what the rules
+ * engine runs. The same compiler as `generate(docs, 'graph')`.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @param {{ generators?: string }} [outputs] - The set's `outputs` setting
+ * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[] }}
+ */
+function addGraphs(docs, outputs) {
+  const added = generate(docs, 'graph')
+    .map(({ path, graph }) => besideItsSource(docs, outputs)({ path, relativePath: path, type: 'graph', content: graph }));
+  const applied = added.length ? [`Compiled ${added.map((doc) => doc.relativePath).join(', ')}`] : [];
+  return { docs: [...docs, ...added], warnings: [], applied };
+}
+
+/**
+ * Make a document core generates into a Doc of the set. It sits beside the
+ * one it comes from, so it takes its URL from the same folder's prefix, as
+ * other contracts would name it, and comes from the package of the folder
+ * it's in, its generators' folder included.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @param {{ generators?: string }} [outputs] - The set's `outputs` setting
+ * @returns {(doc: object) => import('../types.js').Doc}
+ */
+function besideItsSource(docs, outputs) {
+  const manifest = manifestOf(docs, outputs);
+  const packages = new Map(docs.filter((doc) => doc.type === 'package').flatMap((doc) => [
+    [folderIn(doc.relativePath), doc.package],
+    ...(doc.package ? [[generatedFolder(outputs, doc.package), doc.package]] : []),
+  ]));
+  return (doc) => toDoc({ ...doc, url: urlFrom(manifest, doc), package: packages.get(folderIn(doc.relativePath)) ?? null });
 }
 
 /**

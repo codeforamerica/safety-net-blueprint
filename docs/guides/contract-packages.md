@@ -117,7 +117,7 @@ generators:
 - **`phase`** says when it runs, named after the step of the build or release it follows:
   - `build:load`: once every contract is in one set, before any overlay.
   - `build:overlay`: right after overlays, before core's steps, such as adding endpoints and filling in enum values. Use it to add contracts based on the set as overlays change it; core's steps then finish them.
-  - `build:core`: after core's steps, before validation.
+  - `build:core`: after core's steps, the last of which compiles each ruleset's graph, before validation.
   - `build:validate`: once the set passes validation. The build doesn't run these on a set with validation errors, so nothing is made from contracts known to be wrong.
   - `release`: once an environment's release is made. Not run yet: a generator in it is refused, by name.
 - **In `build:load`, `build:overlay` and `build:core`, what a generator returns joins the set.** Each `.yaml` file is a contract, and the steps after the phase apply to it, validation included. It has your package's URL prefix followed by its path, as your own files do, or the `$id` it declares; a URL another file already has fails the build. Any other file is only written. In `build:validate` and `release`, every file is only written.

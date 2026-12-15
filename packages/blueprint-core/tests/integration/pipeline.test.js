@@ -272,6 +272,21 @@ describe('resolve', () => {
     assert.deepEqual(spec().servers, [{ url: 'https://api.example.com/intake' }]);
   });
 
+  test("each ruleset's graph is in the build, beside its rules file, and validated", () => {
+    const built = build(docs, { settings: SETTINGS, overlays: [OVERLAY] });
+    const graph = built.docs.find((d) => d.type === 'graph');
+    assert.equal(graph.relativePath, 'domains/intake/intake-expedited-graph.yaml');
+    assert.deepEqual(graph.content, generate(built.docs.filter((d) => d !== graph), 'graph')[0].graph);
+    assert.deepEqual(built.validation.results.find((r) => r.path === graph.path)?.errors, []);
+  });
+
+  test('a graph follows an overlay on its rules', () => {
+    const raised = { overlay: '1.0.0', info: { title: 'Raise the limit', version: '1.0.0' }, 'x-domain': 'intake',
+      actions: [{ target: '$.rulesets.expedited.facts[0]', update: { expression: 'household.income < 200' } }] };
+    const graph = build(docs, { overlays: [raised] }).docs.find((d) => d.type === 'graph').content;
+    assert.ok(JSON.stringify(graph).includes('household.income < 200'));
+  });
+
   test('records what each pass did', () => {
     assert.ok(resolved.applied.length > 0, 'passes should report what they applied');
   });

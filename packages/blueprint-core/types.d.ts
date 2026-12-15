@@ -462,7 +462,8 @@ export function load(file: DiscoveredFile | string | (Partial<DiscoveredFile> & 
  *
  * `graph` produces one compiled decision graph per ruleset, with where each
  * should be written; pass it the resolved documents, so a state's overlays
- * reach the graph. What a contract set generates for itself — the endpoints
+ * reach the graph. `build` adds the same graphs to the set, so call this
+ * only to compile rules without building. What a contract set generates for itself — the endpoints
  * compositions, rulesets and state machine actions imply, the API document
  * beside each rules file, the events AsyncAPI beside each OpenAPI document —
  * isn't generated here: `resolve` adds it after the state's overlays.

@@ -34,7 +34,6 @@ import { parseFlags } from './lib/flags.js';
 import {
   discover,
   load,
-  generate,
   build as coreBuild,
 } from '@codeforamerica/blueprint-core';
 
@@ -462,21 +461,8 @@ async function main() {
     process.exit(1);
   }
 
+  // Each ruleset's graph is in the build, compiled beside its rules file.
   let currentResults = new Map(built.docs.map((doc) => [doc.relativePath, doc.content]));
-
-  // Compiled from the built rules documents, so a state's overlay reaches
-  // the graph the engine runs, not only the document beside it. Compiled
-  // before overlays, a graph kept the base ruleset while the rules document
-  // showed the state's (#467). A graph isn't a contract document, so it joins
-  // the write map below rather than the build.
-  const graphs = generate(built.docs, 'graph');
-
-  // Compiled rules graphs are written alongside the contracts they came from.
-  // They join the write map rather than the document set: they are generated
-  // output, not contracts being built and validated.
-  for (const { path: graphPath, graph } of graphs) {
-    currentResults.set(graphPath, graph);
-  }
 
   // Remove overlay files from output (they've been applied)
   for (const [relativePath] of currentResults) {
