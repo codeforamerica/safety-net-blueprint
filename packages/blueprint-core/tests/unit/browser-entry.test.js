@@ -117,9 +117,11 @@ test('The /browser entry', async (t) => {
       import('../../src/browser.js'),
       import('../../src/index.js'),
     ]);
-    // But `load`: Node's also reads a file by its path, which a page can't,
-    // so the main entry has its own, which does everything the browser's does.
-    for (const name of Object.keys(browser).filter((n) => n !== 'load')) {
+    // But `load` and `release`: Node's load also reads a file by its path,
+    // and Node's release also runs packages' release-phase generators, which
+    // a page can't, so the main entry has its own of each, which does
+    // everything the browser's does.
+    for (const name of Object.keys(browser).filter((n) => n !== 'load' && n !== 'release')) {
       assert.strictEqual(index[name], browser[name],
         `${name} must be the same binding in both entries`);
     }

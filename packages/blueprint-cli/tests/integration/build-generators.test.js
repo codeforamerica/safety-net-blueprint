@@ -2,6 +2,8 @@
  * blueprint-build writes what installed packages' build:validate-phase generators
  * add, each package's files under generated/PACKAGE-NAME/, a binary file
  * decoded from base64; and writes none of them when validation fails.
+ * blueprint-release writes what release-phase generators add, the set's own
+ * among them, found from the build by the name its manifest gives the set.
  */
 
 import { test, before, after } from 'node:test';
@@ -14,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 
 const BUILD = join(dirname(fileURLToPath(import.meta.url)), '../../scripts/build.js');
 const build = (...args) => spawnSync(process.execPath, [BUILD, ...args], { encoding: 'utf8' });
+const RELEASE = join(dirname(fileURLToPath(import.meta.url)), '../../scripts/release.js');
+const release = (...args) => spawnSync(process.execPath, [RELEASE, ...args], { encoding: 'utf8' });
 
 const GENERATOR = `
 process.stdout.write(JSON.stringify([
@@ -29,7 +33,8 @@ before(() => {
   mkdirSync(join(pkg, 'generators'), { recursive: true });
   writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@x/pkg', files: ['blueprint.yaml', 'contracts/', 'generators/'] }));
   writeFileSync(join(pkg, 'generators/files.mjs'), GENERATOR);
-  writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\ngenerators:\n  - command: [node, generators/files.mjs]\n    phase: build:validate\n');
+  writeFileSync(join(pkg, 'generators/released.mjs'), "process.stdout.write(JSON.stringify([{ path: 'released.txt', content: 'released' }]));");
+  writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\ngenerators:\n  - command: [node, generators/files.mjs]\n    phase: build:validate\n  - command: [node, generators/released.mjs]\n    phase: release\n');
 });
 after(() => rmSync(dirname(pkg), { recursive: true, force: true }));
 
@@ -51,4 +56,16 @@ test("when validation fails, the generators don't run, and the build says so", (
   assert.notEqual(status, 0);
   assert.match(stdout, /The build:validate phase's generators didn't run, since validation failed/);
   assert.equal(existsSync(join(out, 'generated')), false);
+});
+
+test("a release-phase generator's files are written in the release, not the build", () => {
+  const built = join(pkg, 'build-for-release');
+  assert.equal(build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${built}`).status, 0);
+  assert.equal(existsSync(join(built, 'generated/@x/pkg/released.txt')), false);
+  const out = join(pkg, 'released');
+  writeFileSync(join(pkg, 'test.env'), 'PLATFORM_URL=https://platform.example.gov\n');
+  const { status, stderr, stdout } = release(`--spec=${built}`, `--out=${out}`, `--env-variables=${join(pkg, 'test.env')}`);
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /Generators wrote 1 file\(s\)/);
+  assert.equal(readFileSync(join(out, 'generated/@x/pkg/released.txt'), 'utf8'), 'released');
 });

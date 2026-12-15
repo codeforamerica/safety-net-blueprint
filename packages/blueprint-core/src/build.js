@@ -45,7 +45,7 @@ import { join } from 'path';
 import yaml from 'js-yaml';
 import { selectDocs } from './select.js';
 import { schemasDir } from './paths.js';
-import { refuseUnrunPhases, runGenerators, addFromGenerators } from './generators.js';
+import { runGenerators, addFromGenerators } from './generators.js';
 import { validate } from './validate.js';
 
 /**
@@ -91,7 +91,6 @@ export function build(docs, options = {}) {
  * @throws {Error} When an `x-enum-source` names no values, listing every one that doesn't
  * @throws {Error} When a setting isn't one, or its value isn't allowed or implemented,
  *   or an overlay still carries a `config:` block
- * @throws {Error} When a package lists a generator in a phase nothing runs yet
  */
 export function assemble(docs, { settings = {}, overlays = [], domains = [], capabilities = [], ...rest } = {}) {
   // What's built is chosen by domain or capability.
@@ -105,9 +104,6 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
   refuseOverlayConfig(packageConfigOverlays);
   const configured = applyOverlays(docs, packageConfigOverlays, { packages: true });
   docs = configured.docs;
-  // A generator in a phase nothing runs yet would be left out of the build
-  // silently; refuse it instead (generators.js).
-  refuseUnrunPhases(docs);
   const { outputs } = settings;
   refuseFilesInGeneratorsFolder(docs, outputs);
   // What build:load generators add, before anything else, so overlays and

@@ -385,7 +385,8 @@ export interface BuildResult {
 
 /**
  * A build's manifest: where the system's events are from, and one entry for
- * each package whose `blueprint.yaml` gives a URL prefix.
+ * each package, the set's own included, with its npm name, its folder in the
+ * build, and the URL prefix its `blueprint.yaml` gives, if it gives one.
  */
 export interface BuildManifest {
   /** Where the system's events are from. Absent when the set's blueprint.yaml says nothing about them. */
@@ -396,8 +397,8 @@ export interface BuildManifest {
   packages: Array<{
     /** The package's npm name. Absent for the set's own files, at folder `.`, when the set has none. */
     name?: string;
-    /** The package's URL prefix, from its `blueprint.yaml`, such as `https://example.org/documents/`. */
-    url: string;
+    /** The package's URL prefix, from its `blueprint.yaml`, such as `https://example.org/documents/`. Absent when it gives its files none. */
+    url?: string;
     /** The folder, from the build's root, such as `packages/@x/documents`. */
     folder: string;
   }>;
@@ -647,6 +648,11 @@ export function validateRouting(
  * then makes every domain API require the release's sign-in. Reads no file,
  * so it runs in a browser too.
  *
+ * In Node, it then validates the release and, when that passes, runs
+ * installed packages' release-phase generators, returning `validation` and
+ * `files` too. A page can't run a generator, which is a command, so the
+ * browser's release returns neither.
+ *
  * @throws When the overlay changes anything but how callers sign in, an
  *   action of it doesn't apply, or a `${VAR}` has no value
  */
@@ -660,11 +666,20 @@ export function release(
     /** Values that override the env file's, for the names it declares, such as `process.env`. */
     env?: Record<string, string | undefined>;
   },
-): {
+): ReleaseResult;
+
+export interface ReleaseResult {
   docs: Doc[];
   warnings: string[];
   applied: string[];
-};
+  /** In Node: what `validate` reports on the release, as `validate(docs)` returns it. */
+  validation?: ValidationResult;
+  /**
+   * In Node: the files installed packages' release-phase generators add, as
+   * `BuildResult`'s `files` are, only when validation reported no error.
+   */
+  files?: BuildResult['files'];
+}
 
 /**
  * Read out a fact the documents already state.

@@ -36,8 +36,13 @@ describe('manifestOf', () => {
     });
   });
 
-  test('a package whose blueprint.yaml gives no URL has none', () => {
+  test('a set with neither a name nor a URL has none', () => {
     assert.deepEqual(manifestOf([pkg('blueprint.yaml', null)]), { packages: [] });
+  });
+
+  test("one that gives no URL has its name, so a built file's package is known", () => {
+    const named = [{ ...pkg('blueprint.yaml', null), package: '@x/set' }, pkg('packages/@x/tools/blueprint.yaml', null)];
+    assert.deepEqual(manifestOf(named).packages, [{ name: '@x/set', folder: '.' }, { name: '@x/tools', folder: 'packages/@x/tools' }]);
   });
 
   test('even when every file in it declares its own $id', () => {
@@ -57,6 +62,11 @@ describe('urlFrom', () => {
 
   test("a file in a package's folder belongs to the package, not to the set at .", () => {
     assert.equal(urlFrom(manifest, { relativePath: 'packages/@x/documents/documents-openapi.yaml' }), 'https://example.org/documents/documents-openapi.yaml');
+  });
+
+  test("a file in a package that gives no URL has none, not the set's", () => {
+    const named = manifestOf([packages[0], pkg('packages/@x/tools/blueprint.yaml', null)]);
+    assert.equal(urlFrom(named, { relativePath: 'packages/@x/tools/tools.yaml' }), null);
   });
 
   test('nothing to go on means no URL', () => {

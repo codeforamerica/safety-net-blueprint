@@ -9,7 +9,9 @@
  * only how callers sign in, as Kustomize applies an environment's overlay to a
  * base; then its values for every `${VAR}` the build carried through, from an
  * env file, as Flux substitutes variables after an overlay; then the sign-in
- * every domain API requires. It never builds again.
+ * every domain API requires. It never builds again. Core's release validates
+ * the release and, when it passes, runs packages' release-phase generators;
+ * this writes what it returns.
  *
  * Usage:
  *   blueprint-release --spec=./build --out=./released \
@@ -25,7 +27,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import { basename, dirname, join, resolve } from 'path';
 import yaml from 'js-yaml';
-import { discover, load, release, validate } from '@codeforamerica/blueprint-core';
+import { discover, load, release } from '@codeforamerica/blueprint-core';
 import { parseFlags } from './lib/flags.js';
 
 const FLAGS = {
@@ -59,7 +61,8 @@ generated ones included; one that is a whole value takes its value's type, such
 as a number. A \${VAR} with no value stops the release. Then every domain API
 requires the release's sign-in. The build is copied to --out, the documents the
 release changes are written over their copies, and the build is never built
-again.
+again. When the release passes validation, installed packages' release-phase
+generators run, and the files they return are written under --out.
 `);
 }
 
@@ -108,7 +111,7 @@ function main() {
   }
   for (const warning of released.warnings) console.log(`  ! ${warning}`);
 
-  const validation = validate(released.docs);
+  const { validation } = released;
   console.log('');
   console.log(validation.report);
   // A release is what runs, so one with any error is written not at all.
@@ -131,6 +134,14 @@ function main() {
     changed++;
   }
   console.log(`\nReleased: ${changed} document(s) changed, the rest as built.`);
+
+  // What packages' release-phase generators add, each package's under its
+  // own folder.
+  for (const { path: filePath, content, encoding } of released.files) {
+    mkdirSync(dirname(join(outDir, filePath)), { recursive: true });
+    writeFileSync(join(outDir, filePath), encoding === 'base64' ? Buffer.from(content, 'base64') : content);
+  }
+  if (released.files.length > 0) console.log(`Generators wrote ${released.files.length} file(s) in ${outDir}`);
 }
 
 /** The env file's text; core's release reads its NAME=value lines. */

@@ -2,4 +2,4 @@
 "@codeforamerica/blueprint-cli": minor
 ---
 
-Before, `blueprint-build` wrote only the contract set. Now it also writes what installed packages' generators add, each package's under `generated/PACKAGE-NAME/`: their contracts with the rest of the set, and their files, those of the `build:validate` phase only when the build passes validation. (#587)
+Before, `blueprint-build` and `blueprint-release` wrote only the contract set. Now they also write what installed packages' generators add, each package's under `generated/PACKAGE-NAME/`: `blueprint-build` their contracts with the rest of the set and the `build:validate` phase's files when the build passes validation, and `blueprint-release` the `release` phase's files when the release passes. (#587)

@@ -15,7 +15,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { build } from '../../src/index.js';
+import { build, release } from '../../src/index.js';
+import { release as releaseInPage } from '../../src/browser.js';
 import { toDoc } from '../../src/doc.js';
 
 /** A generator script: reads the Input from stdin, and prints what `body` returns. */
@@ -128,10 +129,37 @@ describe("what's wrong with a generator throws, naming its package and command",
   });
 });
 
-describe('a phase no function runs yet', () => {
-  test('is refused by the build, naming the generator', () => {
-    const pkg = writePackage('@x/tools', { 'g.mjs': COUNTS }, [{ command: ['node', 'g.mjs'], phase: 'release' }]);
-    assert.throws(() => build([pkg, ...contracts()]), /Generators in the release phase aren't run yet: @x\/tools's node g\.mjs \(release\)/);
+describe("release's release phase", () => {
+  /** Writes the address intake's API has in the release. */
+  const ADDRESS = script("return [{ path: 'address.txt', content: docs.find((d) => d.type === 'openapi').content.servers[0].url }];");
+  const releasing = (files = { 'g.mjs': ADDRESS }) => writePackage('@x/tools', files, [{ command: ['node', 'g.mjs'], phase: 'release' }]);
+
+  test("runs each package's release-phase generators on the release, with the environment's values", () => {
+    const built = build([releasing(), ...contracts()]);
+    assert.deepEqual(built.files, [], "the build doesn't run them");
+    const released = release(built.docs, { envFile: 'INTAKE_URL=https://intake.example.gov' });
+    assert.deepEqual(released.files, [{ package: '@x/tools', path: 'generated/@x/tools/address.txt', content: 'https://intake.example.gov' }]);
+    assert.ok(released.validation.ok);
+  });
+
+  test("puts the files in the folder the build's own blueprint.yaml names", () => {
+    const own = toDoc({ path: join(root, 'set/blueprint.yaml'), relativePath: 'blueprint.yaml', type: 'package', content: { outputs: { generators: 'out' } } });
+    const built = build([releasing(), own, ...contracts()]);
+    assert.equal(release(built.docs, { envFile: 'INTAKE_URL=https://intake.example.gov' }).files[0].path, 'out/@x/tools/address.txt');
+  });
+
+  test("doesn't run them on a release that fails validation", () => {
+    const built = build([releasing(), ...contracts()]);
+    const broken = built.docs.map((d) => (d.type === 'openapi' ? toDoc({ ...d, content: { ...d.content, paths: [] } }) : d));
+    const released = release(broken, { envFile: 'INTAKE_URL=https://intake.example.gov' });
+    assert.ok(!released.validation.ok);
+    assert.deepEqual(released.files, []);
+  });
+
+  test("the browser's release runs none, since a page can't run a command", () => {
+    const built = build([releasing(), ...contracts()]);
+    const released = releaseInPage(built.docs, { envFile: 'INTAKE_URL=https://intake.example.gov' });
+    assert.equal('files' in released, false);
   });
 });
 

@@ -17,8 +17,7 @@ The package has a single entry point. Everything on it describes one stage of th
 
 ```js
 import { readFileSync } from 'node:fs';
-import { discover, load, generate, extract, build, validate } from '@codeforamerica/blueprint-core';
-import { release } from '@codeforamerica/blueprint-core/browser';
+import { discover, load, generate, extract, build, release } from '@codeforamerica/blueprint-core';
 
 const docs = discover(contractsDir).map(load);
 
@@ -27,14 +26,14 @@ const docs = discover(contractsDir).map(load);
 const built = build(docs, { overlays: stateOverlays });
 
 // Its release for one environment, without building again: how its callers
-// sign in, where that differs, and its values for the ${VAR}s.
+// sign in, where that differs, and its values for the ${VAR}s; validated, and
+// what installed packages' release generators add (released.validation,
+// released.files).
 const released = release(built.docs, {
   overlays: [productionOverlay],
   envFile: readFileSync('environments/production.env', 'utf8'),
   env: process.env,
 });
-
-const { ok, report } = validate(released.docs);
 ```
 
 | Function | Description |
@@ -44,7 +43,7 @@ const { ok, report } = validate(released.docs);
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
 | `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `compositions`, `rules`, `sla-types`, `metrics`, `config`, `registries`, `examples`, `operations`, `references` |
 | `build(docs, opts)` | The build: apply the passes below, with installed packages' `build:load`, `build:overlay` and `build:core` generators at the points they're named for, validate the result, and, when it passes, run their `build:validate` generators. `resolve`, its former name, is deprecated |
-| `release(docs, environment)` | A build's release for one environment. Also on `/browser` |
+| `release(docs, environment)` | A build's release for one environment, validated, and, when it passes, with what installed packages' `release` generators add. On `/browser` too, without validating or running generators, which a page can't |
 | `validate(docs)` | Check the set against its schemas and cross-artifact rules |
 
 Only `discover` reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.

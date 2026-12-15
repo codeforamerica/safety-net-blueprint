@@ -467,6 +467,22 @@ describe('the framework, and built folders', () => {
     });
   });
 
+  test("a built folder's files have their package's name from the manifest, the set's own included", () => {
+    contract(root, 'packages/@x/tools/tools.yaml');
+    contract(root, 'intake-openapi.yaml');
+    mkdirSync(join(root, '.blueprint'));
+    writeFileSync(join(root, '.blueprint/manifest.yaml'), [
+      'packages:',
+      '  - { name: "@x/set", folder: "." }',
+      '  - { name: "@x/tools", folder: packages/@x/tools }',
+      '',
+    ].join('\n'));
+    assert.deepEqual(Object.fromEntries(discover(root).map((f) => [f.relativePath, [f.package, f.url]])), {
+      'intake-openapi.yaml': ['@x/set', null],
+      'packages/@x/tools/tools.yaml': ['@x/tools', null],
+    });
+  });
+
   test("a folder holding the framework's files without a manifest is refused, as a build that lost it", () => {
     contract(root, `${FRAMEWORK}components/responses.yaml`);
     assert.throws(() => discover(root), /holds the framework's files, as a build does, but has no \.blueprint\/manifest\.yaml/);

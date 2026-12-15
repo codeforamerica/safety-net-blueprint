@@ -134,21 +134,22 @@ parameters:
 
 The relative path depends on where the file is in the output, so files at different depths get different prefixes.
 
-It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build and its URL prefix, taken from the package's `blueprint.yaml`, and how the build names events, as Vite writes `.vite/manifest.json`:
+It also writes `.blueprint/manifest.yaml`, which lists each package's folder in the build, the set's own included at `.`, with its npm name and the URL prefix its `blueprint.yaml` gives, if any, and how the build names events, as Vite writes `.vite/manifest.json`:
 
 ```yaml
 # Written by blueprint-build. Don't edit.
 events:
   source: https://dss.ca.gov/   # the set's events.source; left out when it sets none
 packages:
-  - url: https://blueprint.codeforamerica.org/safety-net/
+  - name: '@codeforamerica/blueprint-safety-net-contracts'
+    url: https://blueprint.codeforamerica.org/safety-net/
     folder: .
   - name: '@codeforamerica/blueprint-core'
     url: https://blueprint.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
 ```
 
-The manifest does three things. It marks the folder as built, so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. It gives each built file back its URL, so an overlay at release still names a framework file by its URL. And it tells the mock where the system's events are from, so the events the mock sends, a record's created, updated and deleted among them, carry the set's `source`. `blueprint-release` copies it into the release, and `blueprint-bundle-contracts` carries it into the artifact. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
+The manifest does four things. It marks the folder as built, so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. It gives each built file back its URL, so an overlay at release still names a framework file by its URL. It gives each built file back the package it came from, which a build's folder has no `package.json` to say, so release can run a package's generators, the set's own included. And it tells the mock where the system's events are from, so the events the mock sends, a record's created, updated and deleted among them, carry the set's `source`. `blueprint-release` copies it into the release, and `blueprint-bundle-contracts` carries it into the artifact. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
 
 This follows the JSON Schema and OpenAPI practice of naming a document by a URL that identifies it, its `$id`, rather than by where it sits. Nothing is fetched from these URLs.
 
@@ -242,7 +243,7 @@ The examples index is built from all examples files by resource type so cross-AP
 
 ### Packages' generators
 
-A contract package can add files to the build with generators (`blueprint.yaml`, `generators`): commands in any language that read the set as JSON and return the files they add. Each names the step of the build or release it runs after: `build:load`, `build:overlay`, `build:core`, `build:validate` or `release`. Core's `build` runs the four build phases at the points they're named for. Loading ends with the set's overlays that extend a package's `blueprint.yaml`, so every generator reads each package as the set has it, and a set can replace a package's generator with its own. What `build:load`, `build:overlay` and `build:core` generators return joins the set, `.yaml` files as contracts and overlays as changes to documents already in it, so the steps after them, validation included, apply to it; the manifest maps each package's `generated/PACKAGE-NAME/` folder to its URL prefix, so those contracts keep their URLs when the build is read back. `build:validate` generators run once the build passes validation, and none runs on a build with errors. `build` returns every file that isn't a contract, and `blueprint-build` writes each package's under `generated/PACKAGE-NAME/`, or the folder the set's `outputs.generators` setting names in place of `generated`. The `release` phase isn't run yet. See [Adding to the build](../guides/contract-packages.md#adding-to-the-build).
+A contract package can add files to the build with generators (`blueprint.yaml`, `generators`): commands in any language that read the set as JSON and return the files they add. Each names the step of the build or release it runs after: `build:load`, `build:overlay`, `build:core`, `build:validate` or `release`. Core's `build` runs the four build phases at the points they're named for. Loading ends with the set's overlays that extend a package's `blueprint.yaml`, so every generator reads each package as the set has it, and a set can replace a package's generator with its own. What `build:load`, `build:overlay` and `build:core` generators return joins the set, `.yaml` files as contracts and overlays as changes to documents already in it, so the steps after them, validation included, apply to it; the manifest maps each package's `generated/PACKAGE-NAME/` folder to its URL prefix, so those contracts keep their URLs when the build is read back. `build:validate` generators run once the build passes validation, and none runs on a build with errors. `build` returns every file that isn't a contract, and `blueprint-build` writes each package's under `generated/PACKAGE-NAME/`, or the folder the set's `outputs.generators` setting names in place of `generated`. Core's `release` runs the `release` phase once the release passes validation (section 7). See [Adding to the build](../guides/contract-packages.md#adding-to-the-build).
 
 ### 7. Release
 
@@ -259,6 +260,7 @@ Release does three things, in order:
 1. **The environment's overlay**, if it has one, changes how callers sign in: the framework's `components/security-schemes.yaml`, and nothing else. An environment that signs in as the build does, such as a sandbox, has none. An overlay that changes any other document is refused: what the build generated from that document, such as a ruleset's graph or a state machine's endpoints, wouldn't follow the change. So is an action that doesn't apply, such as one whose file or target isn't there: it would leave the build's sign-in in place.
 2. **The environment's env file**, `NAME=value` lines, fills in every `${NAME}` in every document: each context's address, which the build gave its APIs (`INTAKE_URL`), and any other value that differs by environment. A placeholder can be written in a contract, a build overlay or the environment's overlay; the build leaves it as written and carries it into what it generates, so a ruleset's `${INCOME_LIMIT}` is in its graph and its API too, and release fills them all in with the same value. A placeholder that is a whole value takes its value's type, so `default: ${INCOME_LIMIT}` with `INCOME_LIMIT=150` is the number 150. The process environment overrides a value the file declares, and supplies no others. A placeholder with no value stops the release, and nothing is written.
 3. **Every domain API requires the release's sign-in**: a top-level `security` listing each scheme in the framework's `components/security-schemes.yaml`, and a `$ref` to each in `components.securitySchemes`. It's worked out here, once, from the schemes the release has, so the build has none. See [API security declarations](cross-cutting/identity-access.md#api-security-declarations).
+4. **The release is validated and, when it passes, packages' `release` generators run** on it, so what they make, such as clients, has the environment's addresses and sign-in. `blueprint-release` writes what they return under `--out`, each package's under `generated/PACKAGE-NAME/`. Only Node's `release` runs them: the explorer releases the build in the page, which can't run a command.
 
 Keep the set's overlays apart from an environment's. The set's own overlays apply to every environment: a state's changes, how its callers sign in, its sample data, in its `overlays/` folder, passed to `blueprint-build` with `--overlay`. Each environment has, in `environments/`, named for it, an overlay where its sign-in differs (`production.yaml`) and an env file of its values (`production.env`).
 

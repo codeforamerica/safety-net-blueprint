@@ -1,5 +1,7 @@
 # Written by blueprint-build. Don't edit.
 packages:
+  - name: '@codeforamerica/blueprint-harness'
+    folder: .
   - name: '@codeforamerica/blueprint-harness-intake'
     url: https://blueprint.codeforamerica.org/harness/intake/
     folder: generated/@codeforamerica/blueprint-harness-intake

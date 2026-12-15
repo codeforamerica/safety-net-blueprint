@@ -13,8 +13,8 @@
  * document already in the set, never by returning a new copy of it: one from
  * build:load applies with the packages' own overlays, one from a later phase
  * right away. `build` runs the build:validate phase's at its end, once the
- * set passes validation, and returns their files. The release phase is
- * refused until it's run.
+ * set passes validation, and returns their files; Node's `release` runs the
+ * release phase's the same way, on a release that passes validation.
  *
  * A generator returns its files; it never writes them, and core checks every
  * path before the caller writes anything. A file is text, or a binary file's
@@ -37,12 +37,6 @@ import { replacementIn } from './overlay/load-ref.js';
 import { applyOverlays } from './build/overlays.js';
 import { commandInput, packageDir, run } from './package-commands.js';
 import { definitionCheck, describeFailure } from './validator/definitions.js';
-
-/** The phases a generator can name, each after the step of the build or release it follows. */
-export const PHASES = ['build:load', 'build:overlay', 'build:core', 'build:validate', 'release'];
-
-/** The phases nothing runs yet. */
-const NOT_YET = ['release'];
 
 /** The phases whose contracts join the set, so the steps after them apply to what they add. */
 const CONTRACT_PHASES = ['build:load', 'build:overlay', 'build:core'];
@@ -70,24 +64,10 @@ function packageGenerators(docs) {
       }
       const dir = packageDir(doc);
       if (!dir) {
-        throw new Error(`${doc.package} lists generators, but isn't installed where this is built, so they can't run. Install it, or build where it's installed.`);
+        throw new Error(`${doc.package} lists generators, but isn't installed where this is built or released, so they can't run. Install it, or build or release where it's installed.`);
       }
       return doc.content.generators.map(({ command, phase }) => ({ package: doc.package, command, phase, dir }));
     });
-}
-
-/**
- * Refuse a generator in a phase no function runs yet, rather than leave it
- * unrun.
- *
- * @param {import('../types.js').Doc[]} docs
- * @throws {Error} Naming each one
- */
-export function refuseUnrunPhases(docs) {
-  const unrun = packageGenerators(docs).filter((g) => NOT_YET.includes(g.phase));
-  if (unrun.length === 0) return;
-  const named = unrun.map((g) => `${g.package}'s ${g.command.join(' ')} (${g.phase})`);
-  throw new Error(`Generators in the ${[...new Set(unrun.map((g) => g.phase))].join(', ')} phase aren't run yet: ${named.join('; ')}. Only the ${PHASES.filter((p) => !NOT_YET.includes(p)).join(', ')} phases are.`);
 }
 
 /**
