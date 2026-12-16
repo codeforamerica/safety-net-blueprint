@@ -1,0 +1,35 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://blueprint.codeforamerica.org/explorer/schemas/portal-settings.yaml
+title: Portal settings
+description: "An environment's settings for the explorer's portal: portal.yaml in its folder, which blueprint-release carries into the release's config/, where blueprint-portal reads it. Where its calls go is its routing, routing.yaml beside it, which any runtime of the release uses; these are what's the portal's alone. Without the file, the page runs the mock and signs in as no client."
+type: object
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: This schema, so an editor checks the file as it is written.
+  mock:
+    type: boolean
+    default: true
+    description: "Whether the page runs the mock, as a developer portal offers a mock server beside the real ones (Stoplight Elements). true: the mock in the page answers calls, acting as the gateway, except what the release's routing sends elsewhere. false: nothing is mocked; each call goes to its API's address in the release, such as a server on this machine."
+  oauth:
+    description: "How the page signs in where a call in this environment needs it: the OAuth 2.0 client it signs in as, the client_id an authorization request names (RFC 6749), as Swagger UI's initOAuth takes it. The provider and the flow come from the contracts' security scheme (OAuth 2.0 flows, or OpenID Connect's discovery URL); a call that needs one waits for the visitor to sign in, in a popup."
+    type: object
+    required:
+      - client_id
+    additionalProperties: false
+    properties:
+      client_id:
+        type: string
+        minLength: 1
+        description: The client id the provider knows the site by.
+      scopes:
+        type: array
+        items:
+          type: string
+        description: The scopes to ask for; with OpenID Connect, openid is always asked for.
+      parameters:
+        type: object
+        additionalProperties:
+          type: string
+        description: More query parameters for the provider's sign-in page, such as an audience.

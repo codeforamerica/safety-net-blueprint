@@ -16,7 +16,9 @@
   <nav style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0 1.5rem;display:flex;align-items:center;gap:0.25rem;height:48px;overflow-x:auto;">
   <span style="color:white;background:rgba(255,255,255,0.15);border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Overview</span>
   <a href="domain_case_management.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Case Management</a>
+  <a href="domain_client_management.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Client Management</a>
   <a href="domain_data_exchange.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Data Exchange</a>
+  <a href="domain_document_management.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Document Management</a>
   <a href="domain_eligibility.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Eligibility</a>
   <a href="domain_identity_access.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Identity Access</a>
   <a href="domain_intake.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Intake</a>
@@ -38,67 +40,90 @@
 <polygon points="1046.2,26.0 1041.0,29.0 1035.8,26.0 1035.8,20.0 1041.0,17.0 1046.2,20.0" fill="#F3F3F3" stroke="#E9CCBE" stroke-width="1.5" stroke-dasharray="4 3"/>
 <text x="1052.0" y="27.0" font-size="9" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Planned</text>
 <g class="slide-nav"><text x="12.0" y="27.0" font-size="9" font-style="italic" fill="#9ca3af" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Click a domain to explore</text></g>
-<rect x="40" y="55" width="1320" height="46" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1"/>
-<text x="700.0" y="73.0" font-size="9" text-anchor="middle" font-weight="700" fill="#006152" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">CROSS-CUTTING CONCERNS</text>
-<text x="700.0" y="90.0" font-size="12" text-anchor="middle" fill="#00AD93" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Authentication & Authorization · Audit & History · Search · Observability · Reporting · Configuration Management</text>
 <g data-navigate="domain_case_management" cursor="pointer">
 <polygon points="321.6,290.0 235.0,340.0 148.4,290.0 148.4,190.0 235.0,140.0 321.6,190.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
 <text x="235.0" y="230.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Case Management</text>
-<text x="235.0" y="252.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Cases, workers & staff</text>
-<text x="235.0" y="264.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">assignments</text>
+<text x="235.0" y="252.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">REST API for managing</text>
+<text x="235.0" y="264.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">cases.</text>
 </g>
-<polygon points="631.6,290.0 545.0,340.0 458.4,290.0 458.4,190.0 545.0,140.0 631.6,190.0" fill="#F3F3F3" stroke="#E9CCBE" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g data-navigate="domain_client_management" cursor="pointer">
+<polygon points="631.6,290.0 545.0,340.0 458.4,290.0 458.4,190.0 545.0,140.0 631.6,190.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
 <text x="545.0" y="222.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Client</text>
 <text x="545.0" y="239.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Management</text>
-<text x="545.0" y="261.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Persistent client</text>
-<text x="545.0" y="273.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">identity & history</text>
+<text x="545.0" y="261.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">REST API for managing</text>
+<text x="545.0" y="273.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">persons.</text>
+</g>
 <polygon points="941.6,290.0 855.0,340.0 768.4,290.0 768.4,190.0 855.0,140.0 941.6,190.0" fill="#F3F3F3" stroke="#E9CCBE" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="855.0" y="230.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Communications</text>
-<text x="855.0" y="252.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Notices, letters &</text>
-<text x="855.0" y="264.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">client alerts</text>
+<text x="855.0" y="212.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Communication</text>
+<text x="855.0" y="234.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">API for the</text>
+<text x="855.0" y="246.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Communication domain —</text>
+<text x="855.0" y="258.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">notices and</text>
+<text x="855.0" y="270.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">correspondence to</text>
+<text x="855.0" y="282.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">clients.</text>
 <g data-navigate="domain_data_exchange" cursor="pointer">
 <polygon points="1251.6,290.0 1165.0,340.0 1078.4,290.0 1078.4,190.0 1165.0,140.0 1251.6,190.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="1165.0" y="224.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Data Exchange</text>
-<text x="1165.0" y="246.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">External service</text>
-<text x="1165.0" y="258.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">facade — FDSH, IEVS,</text>
-<text x="1165.0" y="270.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">SAVE, SSA</text>
+<text x="1165.0" y="212.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Data Exchange</text>
+<text x="1165.0" y="234.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Contracted interface</text>
+<text x="1165.0" y="246.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">for data exchange</text>
+<text x="1165.0" y="258.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">adapters —</text>
+<text x="1165.0" y="270.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">state-implemented</text>
+<text x="1165.0" y="282.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">components that call…</text>
 </g>
-<polygon points="321.6,525.0 235.0,575.0 148.4,525.0 148.4,425.0 235.0,375.0 321.6,425.0" fill="#F3F3F3" stroke="#E9CCBE" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="235.0" y="457.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Document</text>
-<text x="235.0" y="474.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Management</text>
-<text x="235.0" y="496.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Files, uploads &</text>
-<text x="235.0" y="508.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">verification</text>
+<g data-navigate="domain_document_management" cursor="pointer">
+<polygon points="321.6,525.0 235.0,575.0 148.4,525.0 148.4,425.0 235.0,375.0 321.6,425.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
+<text x="235.0" y="439.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Document</text>
+<text x="235.0" y="456.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Management</text>
+<text x="235.0" y="478.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">REST API for the</text>
+<text x="235.0" y="490.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Document Management</text>
+<text x="235.0" y="502.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">domain — the central</text>
+<text x="235.0" y="514.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">store for uploaded</text>
+<text x="235.0" y="526.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">files and their…</text>
+</g>
 <g data-navigate="domain_eligibility" cursor="pointer">
-<polygon points="631.6,525.0 545.0,575.0 458.4,525.0 458.4,425.0 545.0,375.0 631.6,425.0" fill="#E2F9F6" stroke="#00AD93" stroke-width="2"/>
-<text x="545.0" y="465.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
-<text x="545.0" y="487.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Program eligibility</text>
-<text x="545.0" y="499.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">determination</text>
+<polygon points="631.6,525.0 545.0,575.0 458.4,525.0 458.4,425.0 545.0,375.0 631.6,425.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
+<text x="545.0" y="453.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
+<text x="545.0" y="475.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Contracted interface</text>
+<text x="545.0" y="487.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">for the state-provided</text>
+<text x="545.0" y="499.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">eligibility evaluation</text>
+<text x="545.0" y="511.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">adapter.</text>
 </g>
 <g data-navigate="domain_identity_access" cursor="pointer">
 <polygon points="941.6,525.0 855.0,575.0 768.4,525.0 768.4,425.0 855.0,375.0 941.6,425.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="855.0" y="477.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Identity Access</text>
+<text x="855.0" y="453.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Identity Access</text>
+<text x="855.0" y="475.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Manages user accounts,</text>
+<text x="855.0" y="487.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">roles, and permissions</text>
+<text x="855.0" y="499.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">for safety net program</text>
+<text x="855.0" y="511.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">APIs.</text>
 </g>
 <g data-navigate="domain_intake" cursor="pointer">
 <polygon points="1251.6,525.0 1165.0,575.0 1078.4,525.0 1078.4,425.0 1165.0,375.0 1251.6,425.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="1165.0" y="465.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
-<text x="1165.0" y="487.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application submission</text>
-<text x="1165.0" y="499.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">& intake processing</text>
+<text x="1165.0" y="459.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
+<text x="1165.0" y="481.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">REST API for managing</text>
+<text x="1165.0" y="493.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">public assistance</text>
+<text x="1165.0" y="505.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">applications.</text>
 </g>
 <g data-navigate="domain_platform" cursor="pointer">
 <polygon points="321.6,760.0 235.0,810.0 148.4,760.0 148.4,660.0 235.0,610.0 321.6,660.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="235.0" y="712.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Platform</text>
+<text x="235.0" y="682.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Platform</text>
+<text x="235.0" y="704.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">The centralized log of</text>
+<text x="235.0" y="716.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">domain events across</text>
+<text x="235.0" y="728.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">every domain, as</text>
+<text x="235.0" y="740.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">CloudEvents 1.0</text>
+<text x="235.0" y="752.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">envelopes.</text>
 </g>
 <g data-navigate="domain_scheduling" cursor="pointer">
 <polygon points="631.6,760.0 545.0,810.0 458.4,760.0 458.4,660.0 545.0,610.0 631.6,660.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="545.0" y="700.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Scheduling</text>
-<text x="545.0" y="722.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Appointments &</text>
-<text x="545.0" y="734.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">interviews</text>
+<text x="545.0" y="694.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Scheduling</text>
+<text x="545.0" y="716.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">REST API for managing</text>
+<text x="545.0" y="728.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">scheduling entities</text>
+<text x="545.0" y="740.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">such as appointments.</text>
 </g>
 <g data-navigate="domain_workflow" cursor="pointer">
 <polygon points="941.6,760.0 855.0,810.0 768.4,760.0 768.4,660.0 855.0,610.0 941.6,660.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="855.0" y="700.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Workflow</text>
-<text x="855.0" y="722.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Task lifecycle, queues</text>
-<text x="855.0" y="734.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">& SLA tracking</text>
+<text x="855.0" y="694.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Workflow</text>
+<text x="855.0" y="716.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">REST API for managing</text>
+<text x="855.0" y="728.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">workflow entities such</text>
+<text x="855.0" y="740.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">as tasks and queues.</text>
 </g>
 </svg>
     </div>
@@ -162,6 +187,10 @@
     fitDiagram();
     window.addEventListener('resize', fitDiagram);
   </script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 <!-- the mock: control panel -->
 <script>
 (() => {
@@ -187,7 +216,5 @@
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's routing -->
-<script src="../site-routing.js"></script>
 </body>
 </html>

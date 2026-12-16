@@ -1,0 +1,14 @@
+$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+sources:
+  - contracts
+url: https://blueprint.codeforamerica.org/harness/intake/
+settingsSchema: https://blueprint.codeforamerica.org/harness/intake/schemas/intake-settings.yaml
+validators:
+  - command:
+      - node
+      - validators/checklists.js
+generators:
+  - command:
+      - node
+      - generators/checklist-fields.js
+    phase: build:load

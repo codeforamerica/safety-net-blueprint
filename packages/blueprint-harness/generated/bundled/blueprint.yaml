@@ -13,3 +13,20 @@ generators:
       - node
       - generators/checklist-page.js
     phase: build:validate
+packages:
+  "@codeforamerica/blueprint-explorer":
+    name: Blueprint Harness
+    first_tour: scenarios/framework-features.arazzo.yaml
+    repo:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      branch: main
+      spec_path: packages/blueprint-harness/contracts
+    pages: explorer/pages
+    playground:
+      moments:
+        conversation:
+          spoken: 7a1e0c2d-0000-4000-8000-0000000000b1
+          typed: 7a1e0c2d-0000-4000-8000-0000000000b3
+          sample: explorer/samples/rosa.m4a
+  "@codeforamerica/blueprint-harness-intake":
+    receivedOn: ApplicationWritable

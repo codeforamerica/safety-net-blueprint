@@ -149,7 +149,7 @@
       <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:1px 6px;border-radius:100px;flex-shrink:0;background:rgba(194,192,232,0.12);color:#b0a8d8;border:1px solid rgba(194,192,232,0.2);">Alpha</span>
       <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">0 endpoints</span>
     </div>
-    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">communication</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/communication/communication-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">communication-openapi.yaml</code></a></div>
+    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">communication</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/communication/communication-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">communication-openapi.yaml</code></a></div>
   </div>
   </div>
   <div class="page-layout">
@@ -373,16 +373,10 @@
     target.scrollIntoView({ block: 'start' });
   });
 </script>
-<script src="../mock/mock.js" defer></script>
-<script src="../mock/contracts.js" defer></script>
-<script type="module">
-if (globalThis.BlueprintMock && globalThis.BlueprintContracts) {
-  // In the environment the reader picked (try-it/environments.js).
-  BlueprintMock.mountSendPanels(BlueprintMock.inEnvironment({
-    contracts: BlueprintContracts, version: BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
-  }));
-}
-</script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 <!-- the mock: control panel -->
 <script>
 (() => {
@@ -408,7 +402,5 @@ if (globalThis.BlueprintMock && globalThis.BlueprintContracts) {
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's routing -->
-<script src="../site-routing.js"></script>
 </body>
 </html>

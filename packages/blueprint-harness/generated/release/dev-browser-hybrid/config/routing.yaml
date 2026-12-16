@@ -1,0 +1,19 @@
+# dev-browser-hybrid's routing, written by blueprint-release from routing.yaml. Don't edit.
+$schema: https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml
+routing:
+  - operation:
+      - startStream
+      - pauseStream
+      - stopStream
+      - requestCredentials
+    match:
+      provider: whisper
+    handler: ./adapters/whisper.js
+  - operation:
+      - startStream
+      - pauseStream
+      - stopStream
+      - requestCredentials
+    match:
+      provider: fake-secured
+    handler: ./adapters/fake-secured.js

@@ -1427,7 +1427,9 @@
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's routing -->
-<script src="../site-routing.js"></script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 </body>
 </html>

@@ -1,4 +1,6 @@
 # Written by blueprint-build. Don't edit.
+build: sha256:76f1b187893d46de56bc6cf02b5d000476a13641aa987816f3c0ee9ae5fdb67d
+dist: dist
 packages:
   - name: '@codeforamerica/blueprint-harness'
     folder: .
@@ -8,6 +10,9 @@ packages:
   - name: '@codeforamerica/blueprint-core'
     url: https://blueprint.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
+  - name: '@codeforamerica/blueprint-explorer'
+    url: https://blueprint.codeforamerica.org/explorer/
+    folder: packages/@codeforamerica/blueprint-explorer
   - name: '@codeforamerica/blueprint-harness-document-management'
     url: https://blueprint.codeforamerica.org/harness/document-management/
     folder: packages/@codeforamerica/blueprint-harness-document-management

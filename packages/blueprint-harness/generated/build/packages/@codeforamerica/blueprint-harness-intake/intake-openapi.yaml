@@ -1,6 +1,7 @@
 openapi: 3.1.0
 info:
   title: Intake API
+  description: Application intake and eligibility screening.
   version: 1.0.0
   x-domain: intake
   x-status: stable

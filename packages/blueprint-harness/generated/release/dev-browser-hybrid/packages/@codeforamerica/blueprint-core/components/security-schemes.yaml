@@ -1,0 +1,11 @@
+bearerAuth:
+  type: oauth2
+  description: |
+    The signed-in caller's token, from the environment's sign-in page.
+  flows:
+    implicit:
+      authorizationUrl: explorer/pages/fake-sign-in.html
+      scopes: {}
+  x-caller:
+    id: sub
+    roles: roles
