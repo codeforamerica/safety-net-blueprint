@@ -645,13 +645,9 @@ export function validateRouting(
  * (the framework's `components/security-schemes.yaml`), as Kustomize applies an
  * environment's overlay to a base; fills in every `${VAR}` with the values
  * its env file gives, a whole-value placeholder taking its value's type;
- * then makes every domain API require the release's sign-in. Reads no file,
- * so it runs in a browser too.
- *
- * In Node, it then validates the release and, when that passes, runs
- * installed packages' release-phase generators, returning `validation` and
- * `files` too. A page can't run a generator, which is a command, so the
- * browser's release returns neither.
+ * then makes every domain API require the release's sign-in. Then it
+ * validates the release and, when that passes, runs installed packages'
+ * release-phase generators. Generators are commands, so it runs in Node only.
  *
  * @throws When the overlay changes anything but how callers sign in, an
  *   action of it doesn't apply, or a `${VAR}` has no value
@@ -672,13 +668,13 @@ export interface ReleaseResult {
   docs: Doc[];
   warnings: string[];
   applied: string[];
-  /** In Node: what `validate` reports on the release, as `validate(docs)` returns it. */
-  validation?: ValidationResult;
+  /** What `validate` reports on the release, as `validate(docs)` returns it. */
+  validation: ValidationResult;
   /**
-   * In Node: the files installed packages' release-phase generators add, as
+   * The files installed packages' release-phase generators add, as
    * `BuildResult`'s `files` are, only when validation reported no error.
    */
-  files?: BuildResult['files'];
+  files: BuildResult['files'];
 }
 
 /**

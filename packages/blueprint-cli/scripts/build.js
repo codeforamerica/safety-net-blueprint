@@ -29,7 +29,6 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync
 import { join, dirname, relative, resolve, basename } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
-import { bundleSpec } from './lib/bundle.js';
 import { parseFlags } from './lib/flags.js';
 import {
   discover,
@@ -53,7 +52,6 @@ const FLAGS = {
   api: { type: 'string', multiple: true, default: [] },
   domain: { type: 'string', multiple: true, default: [] },
   capability: { type: 'string', multiple: true, default: [] },
-  bundle: { type: 'boolean', default: false },
   verbose: { type: 'boolean', default: false },
   // Before, a set with no overlays and nothing to generate was copied
   // unchanged unless --resolve was given. Now it's always built.
@@ -83,7 +81,6 @@ function parseOptions() {
     out: flags.out ?? null,
     domains: flags.domain,
     capabilities: flags.capability,
-    bundle: flags.bundle,
     verbose: flags.verbose,
     help: flags.help ?? false,
   };
@@ -106,8 +103,6 @@ Flags:
   --overlay=<path>   Path to overlay file or directory (optional; repeatable,
                      applied in the order given)
   --out=<dir>        Where to write the build (required)
-  --bundle           Replace every $ref, internal or external, with what it
-                     points to, so each spec stands alone (a circular one stays)
   --domain=<name>    Keep only this domain, with what it needs to stand on its
                      own: its own API and any it declares within it.
                      Repeatable, and adds to --capability.
@@ -119,7 +114,6 @@ Overlays apply in the order given. The overlays of the contract packages the
 set uses are part of those packages, and apply first, without being given:
 each package's after those of the packages it uses.
 
-With --bundle, every $ref is dereferenced inline, within a file as well as across files.
 This is the build, the same for every environment, as the Twelve-Factor App's
 build, release, run puts it (https://12factor.net/build-release-run). A \${VAR}
 is left as written, and carried into what's generated from its document.
@@ -136,7 +130,6 @@ Examples:
   blueprint-build --spec=./src --overlay=./overlays --out=./build
   blueprint-build --spec=eligibility-openapi.yaml --overlay=my-overlay.yaml --out=./build
   blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
-  blueprint-build --spec=./src --overlay=./overlays --bundle --out=./bundled
   blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
 `);
 }
@@ -488,8 +481,9 @@ async function main() {
   );
 
   // The files installed packages' generators added, each package's under
-  // generated/PACKAGE-NAME/; their contracts are among the built documents
-  // above. Core runs the build:validate phase's only on a set that passed. A
+  // generated/PACKAGE-NAME/, or under dist/PACKAGE-NAME/ for what the
+  // build:validate phase made for people; their contracts are among the
+  // built documents above. Core runs the build:validate phase's only on a set that passed. A
   // binary file comes as base64.
   for (const { path: filePath, content, encoding } of built.files) {
     mkdirSync(dirname(join(outDir, filePath)), { recursive: true });
@@ -498,27 +492,6 @@ async function main() {
   if (built.files.length > 0) console.log(`\nGenerators wrote ${built.files.length} file(s) in ${outDir}`);
   const validatePhase = built.docs.some((doc) => doc.type === 'package' && doc.content?.generators?.some((g) => g.phase === 'build:validate'));
   if (errors.length > 0 && validatePhase) console.log("\nThe build:validate phase's generators didn't run, since validation failed.");
-
-  // Bundle: dereference all external $refs to produce self-contained specs
-  // Done after overlays so that $ref targets reflect overlay changes
-  if (options.bundle) {
-    console.log('\nBundling: inlining external $refs...');
-    for (const [relativePath, spec] of currentResults) {
-      const filePath = join(outDir, relativePath);
-      const dereferenced = await bundleSpec(filePath);
-      const output = yaml.dump(dereferenced, {
-        lineWidth: -1,
-        noRefs: true,
-        quotingType: '"',
-        forceQuotes: false
-      });
-      writeFileSync(filePath, output);
-      console.log(`  ✓ ${relativePath}`);
-    }
-    // Every file stays, as in an unbundled build. One that was only a $ref
-    // target is no longer needed, but the framework's and packages' folders
-    // also hold APIs of their own, such as the platform's events API.
-  }
 
   // Display warnings if any
   if (allWarnings.length > 0) {

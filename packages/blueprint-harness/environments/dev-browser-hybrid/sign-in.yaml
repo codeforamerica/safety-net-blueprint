@@ -26,8 +26,9 @@ actions:
           The signed-in caller's token, from the environment's sign-in page.
         flows:
           implicit:
-            # Relative: the explorer resolves it against the site it's in.
-            authorizationUrl: pages/fake-sign-in.html
+            # Where callers sign in, one of the environment's values: in the
+            # harness, the stand-in page in its portal, relative to the site.
+            authorizationUrl: ${SIGN_IN_URL}
             scopes: {}
         # The token's claims that identify the caller.
         x-caller:

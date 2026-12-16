@@ -22,7 +22,7 @@ import { frameworkComponents } from './lib/framework.js';
 
 // NOTE: Do NOT add a --bundle flag to this generator. Source specs must use
 // $ref so that overlays propagate changes to Create/Update/List schemas.
-// Bundling (inlining $refs) is only for output — use build.js --bundle.
+// Bundling (inlining $refs) is only for output — use blueprint-dereference on a build.
 
 
 // =============================================================================

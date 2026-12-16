@@ -18,6 +18,7 @@ import { join, dirname, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
+import { dereferenceFolder } from '../../scripts/dereference.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BUILD = join(__dirname, '../../scripts/build.js');
@@ -111,10 +112,12 @@ describe('blueprint-build with contract packages', () => {
     assert.deepEqual(urlsLeft(out), []);
   });
 
-  test("bundles, inlining what the packages' files hold", () => {
-    const out = join(dir, 'out-bundled');
-    const { status, stderr, stdout } = build(out, '--bundle');
+  test("dereferenced, it inlines what the packages' files hold", async () => {
+    const built = join(dir, 'out-to-dereference');
+    const { status, stderr, stdout } = build(built);
     assert.equal(status, 0, stderr || stdout);
+    const out = join(dir, 'out-dereferenced');
+    await dereferenceFolder(built, out);
     const schema = read(out, 'intake-openapi.yaml').paths['/documents/{documentId}'].get.responses['200'].content['application/json'].schema;
     assert.deepEqual(schema.properties.mailedTo, { type: 'object', properties: { city: { type: 'string' } } });
     assert.deepEqual(urlsLeft(out), []);

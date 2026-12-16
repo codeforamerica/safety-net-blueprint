@@ -1,11 +1,12 @@
 /**
  * A package's generators (blueprint.yaml, generators): commands that read the
- * set as JSON on stdin, the same input a validator reads, and write the files
+ * set as JSON on stdin, what a validator reads and the set's settings for
+ * their package, and write the files
  * they add as JSON on stdout. In build:load, build:overlay and build:core
  * what they add joins the set, contracts and overlays, at the point each is
  * named for. `build` runs the build:validate phase's at its end, once the set
  * it built passes validation, and returns their files, each package's under
- * generated/PACKAGE-NAME/; a phase no function runs yet is refused by the
+ * dist/PACKAGE-NAME/, since they're for people and tools; a phase no function runs yet is refused by the
  * build; and anything wrong with a generator throws, naming its package and
  * command.
  */
@@ -16,7 +17,6 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, realpathSy
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { build, release } from '../../src/index.js';
-import { release as releaseInPage } from '../../src/browser.js';
 import { toDoc } from '../../src/doc.js';
 
 /** A generator script: reads the Input from stdin, and prints what `body` returns. */
@@ -62,10 +62,10 @@ function contracts() {
 }
 
 describe("build's build:validate phase", () => {
-  test("runs each package's build:validate-phase generators, its files under generated/PACKAGE-NAME/", () => {
+  test("runs each package's build:validate-phase generators, its files under dist/PACKAGE-NAME/", () => {
     const pkg = writePackage('@x/tools', { 'generators/count.mjs': COUNTS });
     assert.deepEqual(build([pkg, ...contracts()]).files, [
-      { package: '@x/tools', path: 'generated/@x/tools/count.json', content: JSON.stringify({ documents: 2 }) },
+      { package: '@x/tools', path: 'dist/@x/tools/count.json', content: JSON.stringify({ documents: 2 }) },
     ]);
   });
 
@@ -78,10 +78,21 @@ describe("build's build:validate phase", () => {
     assert.ok(input.extracts.operations.byId.checkHealth, 'the extracts');
   });
 
+  test("each generator is given the set's section for its own package as settings, {} without one", () => {
+    const echoes = script("return [{ path: 'settings.json', content: JSON.stringify(input.settings) }];");
+    const a = writePackage('@x/a', { 'g.mjs': echoes });
+    const b = writePackage('@x/b', { 'g.mjs': echoes });
+    const settings = { packages: { '@x/a': { title: 'Permits' } } };
+    assert.deepEqual(build([a, b, ...contracts()], { settings }).files.map(({ path, content }) => [path, JSON.parse(content)]), [
+      ['dist/@x/a/settings.json', { title: 'Permits' }],
+      ['dist/@x/b/settings.json', {}],
+    ]);
+  });
+
   test('two packages each write a file of one name, each in its own folder', () => {
     const one = writePackage('@x/one', { 'g.mjs': COUNTS });
     const two = writePackage('@x/two', { 'g.mjs': COUNTS });
-    assert.deepEqual(build([one, two, ...contracts()]).files.map((file) => file.path), ['generated/@x/one/count.json', 'generated/@x/two/count.json']);
+    assert.deepEqual(build([one, two, ...contracts()]).files.map((file) => file.path), ['dist/@x/one/count.json', 'dist/@x/two/count.json']);
   });
 
   test("don't run when validation reports an error, so nothing is made from contracts known to be wrong", () => {
@@ -98,7 +109,7 @@ describe("build's build:validate phase", () => {
   test('a binary file comes back as base64, marked so', () => {
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString('base64');
     const pkg = writePackage('@x/tools', { 'g.mjs': script(`return [{ path: 'logo.png', content: ${JSON.stringify(png)}, encoding: 'base64' }];`) });
-    assert.deepEqual(build([pkg, ...contracts()]).files, [{ package: '@x/tools', path: 'generated/@x/tools/logo.png', content: png, encoding: 'base64' }]);
+    assert.deepEqual(build([pkg, ...contracts()]).files, [{ package: '@x/tools', path: 'dist/@x/tools/logo.png', content: png, encoding: 'base64' }]);
   });
 });
 
@@ -125,7 +136,7 @@ describe("what's wrong with a generator throws, naming its package and command",
   });
 
   test('two files at one path', () => {
-    assert.throws(failing(script("return [{ path: 'a.json', content: '1' }, { path: 'a.json', content: '2' }];")), /both write generated\/@x\/tools\/a\.json/);
+    assert.throws(failing(script("return [{ path: 'a.json', content: '1' }, { path: 'a.json', content: '2' }];")), /both write dist\/@x\/tools\/a\.json/);
   });
 });
 
@@ -138,12 +149,12 @@ describe("release's release phase", () => {
     const built = build([releasing(), ...contracts()]);
     assert.deepEqual(built.files, [], "the build doesn't run them");
     const released = release(built.docs, { envFile: 'INTAKE_URL=https://intake.example.gov' });
-    assert.deepEqual(released.files, [{ package: '@x/tools', path: 'generated/@x/tools/address.txt', content: 'https://intake.example.gov' }]);
+    assert.deepEqual(released.files, [{ package: '@x/tools', path: 'dist/@x/tools/address.txt', content: 'https://intake.example.gov' }]);
     assert.ok(released.validation.ok);
   });
 
   test("puts the files in the folder the build's own blueprint.yaml names", () => {
-    const own = toDoc({ path: join(root, 'set/blueprint.yaml'), relativePath: 'blueprint.yaml', type: 'package', content: { outputs: { generators: 'out' } } });
+    const own = toDoc({ path: join(root, 'set/blueprint.yaml'), relativePath: 'blueprint.yaml', type: 'package', content: { outputs: { dist: 'out' } } });
     const built = build([releasing(), own, ...contracts()]);
     assert.equal(release(built.docs, { envFile: 'INTAKE_URL=https://intake.example.gov' }).files[0].path, 'out/@x/tools/address.txt');
   });
@@ -154,12 +165,6 @@ describe("release's release phase", () => {
     const released = release(broken, { envFile: 'INTAKE_URL=https://intake.example.gov' });
     assert.ok(!released.validation.ok);
     assert.deepEqual(released.files, []);
-  });
-
-  test("the browser's release runs none, since a page can't run a command", () => {
-    const built = build([releasing(), ...contracts()]);
-    const released = releaseInPage(built.docs, { envFile: 'INTAKE_URL=https://intake.example.gov' });
-    assert.equal('files' in released, false);
   });
 });
 
@@ -242,7 +247,12 @@ actions:
 
   test("the set's own files in the generators' folder fail the build, saying how to choose another", () => {
     const own = toDoc({ path: join(root, 'set/generated/forms/intake.yaml'), relativePath: 'generated/forms/intake.yaml', type: 'schema', content: { type: 'object' } });
-    assert.throws(() => build([...contracts(), own]), /generated\/ is where generators' files go in the build, but the set has files there: generated\/forms\/intake\.yaml\. Choose another folder for generators with outputs\.generators in blueprint\.yaml/);
+    assert.throws(() => build([...contracts(), own]), /generated\/ is where generators' files go in the build, but the set has files there: generated\/forms\/intake\.yaml\. Choose another folder with outputs\.generators in blueprint\.yaml/);
+  });
+
+  test("the set's own files in the folder for people fail the build too", () => {
+    const own = toDoc({ path: join(root, 'set/dist/forms/intake.yaml'), relativePath: 'dist/forms/intake.yaml', type: 'schema', content: { type: 'object' } });
+    assert.throws(() => build([...contracts(), own]), /dist\/ is where generators' files go in the build, but the set has files there: dist\/forms\/intake\.yaml\. Choose another folder with outputs\.dist/);
   });
 
   test("core's steps finish what build:overlay adds, and not what build:core adds", () => {
@@ -291,7 +301,7 @@ describe("the set's overlays on a package's blueprint.yaml", () => {
   test("apply while loading, so a package's generator can be replaced with the set's own", () => {
     const tools = writePackage('@x/tools', { 'g.mjs': script("return [{ path: 'tools.json', content: 'theirs' }];") });
     const built = build([tools, ownSet(), ...contracts()], { overlays: [removesTools] });
-    assert.deepEqual(built.files.map(({ path, content }) => ({ path, content })), [{ path: 'generated/@x/set/tools.json', content: 'ours' }]);
+    assert.deepEqual(built.files.map(({ path, content }) => ({ path, content })), [{ path: 'dist/@x/set/tools.json', content: 'ours' }]);
   });
 
   test("a package's own overlay that changes a blueprint.yaml is refused", () => {
@@ -310,5 +320,15 @@ describe("the set's overlays on a package's blueprint.yaml", () => {
     const tools = writePackage('@x/tools', { 'g.mjs': COUNTS });
     const loose = { ...removesTools, extends: undefined, actions: [{ target: '$.generators', remove: true }] };
     assert.throws(() => build([tools, ...contracts()], { overlays: [loose] }), /Target \$\.generators does not exist in any file/);
+  });
+});
+
+describe("the build's digest", () => {
+  test('names the contracts: the same contracts give the same digest, and a change another', () => {
+    const first = build(contracts()).manifest.build;
+    assert.match(first, /^sha256:[0-9a-f]{64}$/);
+    assert.equal(build(contracts()).manifest.build, first);
+    const changed = contracts().map((d) => toDoc({ ...d, content: { ...d.content, info: { ...d.content.info, version: '2' } } }));
+    assert.notEqual(build(changed).manifest.build, first);
   });
 });

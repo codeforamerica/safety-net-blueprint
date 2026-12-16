@@ -37,7 +37,7 @@ See the [Mock Server guide](https://github.com/codeforamerica/safety-net-bluepri
 
 ```json
 "scripts": {
-  "mock": "blueprint-mock --spec=./released/dev-localhost"
+  "mock": "blueprint-mock --spec=./release/dev-localhost"
 }
 ```
 
@@ -49,9 +49,14 @@ See the [Mock Server guide](https://github.com/codeforamerica/safety-net-bluepri
 environment, or a single `contracts.json` built by `blueprint-bundle-contracts`:
 
 ```bash
-blueprint-mock --spec=./released/dev-localhost   # walk a release
+blueprint-mock --spec=./release/dev-localhost    # walk a release
 blueprint-mock --spec=./contracts.json            # read one file
 ```
+
+Started on a release, it uses the release's own routing, `config/routing.yaml`,
+which `blueprint-release` writes from the environment's, when it has one.
+`--routing=FILE` gives another in its place. See the mock server guide's
+[routing](../../docs/guides/mock-server.md#routing-to-a-real-service).
 
 The second reads exactly the documents the artifact was built from rather than
 whatever is on disk now, and it is the same file a browser boots from.
@@ -255,7 +260,7 @@ createMockServer({ contracts, basePath: location.pathname.replace(/\/[^/]*$/, ''
 The prefix is stripped once, before matching, so handlers and HTTP stubs never
 see it.
 
-The explorer's Scenarios page, which `blueprint-build-explorer` builds, is a
+The explorer's Scenarios page, which `blueprint-portal` adds to a portal, is a
 worked example. Its source is `packages/blueprint-explorer/src/try-it/page.html`.
 
 ## References are not dereferenced
@@ -293,7 +298,7 @@ Stubs are checked against [`schemas/stubs-schema.json`](schemas/stubs-schema.jso
 ```js
 import { startMockServer, stopServer } from '@codeforamerica/blueprint-mock-server/server';
 
-await startMockServer(['./released/dev-localhost'], './seed');
+await startMockServer(['./release/dev-localhost'], './seed');
 // ... run tests ...
 await stopServer();
 ```

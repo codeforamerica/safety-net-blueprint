@@ -15,11 +15,13 @@ generated/
 packages/blueprint-mock-server/tests/functional/build/
 packages/blueprint-mock-server/tests/functional/released/
 !packages/blueprint-harness/generated/clients/
-# The harness's builds and releases keep what its generators add, in the
-# folder its outputs.generators setting names.
+# The harness's builds and releases keep what its generators add: contracts
+# in the folder its outputs.generators setting names, and its build's files
+# for people, such as the explorer's site, in dist.
 !packages/blueprint-harness/generated/build/generated/
 !packages/blueprint-harness/generated/bundled/generated/
-!packages/blueprint-harness/generated/released/*/generated/
+!packages/blueprint-harness/generated/release/*/generated/
+!packages/blueprint-harness/generated/build/dist/
 
 # safety-net-explorer is private and has no README
 

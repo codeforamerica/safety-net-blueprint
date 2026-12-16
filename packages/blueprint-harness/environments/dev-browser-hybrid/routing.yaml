@@ -7,8 +7,8 @@ routing:
   # The sessions' adapter: its operations, routed by name.
   - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: whisper }
-    handler: ./adapters/whisper.js
+    handler: ../../adapters/whisper.js
   # The sessions' adapter: its operations, routed by name.
   - operation: [startStream, pauseStream, stopStream, requestCredentials]
     match: { provider: fake-secured }
-    handler: ./adapters/fake-secured.js
+    handler: ../../adapters/fake-secured.js

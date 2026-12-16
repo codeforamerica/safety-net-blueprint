@@ -6,8 +6,6 @@
  *                            document's content changes
  *   extract(artifact, 'docs') rebuild a contract set from a bundled artifact
  *   generate(docs, type)     derive an artifact from them
- *   release(docs, environment)  release a build for one environment, as the
- *                            explorer does when a reader picks one
  *
  * `extract(artifact, 'docs')` is how a page gets documents at all: the caller
  * fetches and parses the file, this turns that data back into the same `Doc`
@@ -43,4 +41,3 @@ export { extract } from './extract.js';
 export { load } from './load.browser.js';
 export { generate } from './generate.js';
 export { validateRouting } from './routing.js';
-export { release } from './release/release.js';

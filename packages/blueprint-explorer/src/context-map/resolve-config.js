@@ -1,26 +1,27 @@
 /**
  * resolve-config.js
  *
- * Loads the explorer's config.yaml and replaces its domains with the ones the
- * contracts define.
+ * The context map's domains, events and calls between domains, from the contracts.
  */
 
-import { existsSync } from 'fs';
-import { loadConfig } from '../lib/config.js';
-import { discover, load } from '@codeforamerica/blueprint-core';
+import { eventFlows } from '../lib/events.js';
+import { callFlows } from '../lib/calls.js';
 
 /**
- * The explorer's config, with the domains the contracts define.
+ * The site's settings, with the domains and the events the contracts define,
+ * for the context map. Nothing on the map is written by hand.
  *
- * @param {string} contractsDir path to the built contracts.
- * @param {string} contentDir path to the content package root.
- * @returns {Object} config.yaml, with `domains` from the contracts
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
+ * @param {object} config - The site's settings
+ * @returns {Object} The settings, with `domains`, `events` and `apis` from the contracts
  */
-export function resolveConfig(contractsDir, contentDir) {
-  const config = loadConfig(contentDir);
+export function resolveConfig(docs, config) {
+  const snake = (domain) => String(domain).replace(/-/g, '_');
   return {
     ...config,
-    domains: domainsFromContracts(existsSync(contractsDir) ? discover(contractsDir).map(load) : [], config.domains || []),
+    domains: domainsFromContracts(docs),
+    events: eventFlows(docs).map((event) => ({ ...event, publisher: snake(event.publisher), subscribers: event.subscribers.map(snake) })),
+    apis: callFlows(docs).map((call) => ({ ...call, domain: snake(call.domain), callers: call.callers.map(snake) })),
   };
 }
 
@@ -28,21 +29,20 @@ export function resolveConfig(contractsDir, contentDir) {
  * The domains of a contract set, as the contracts have them.
  *
  * Which bounded contexts exist is a fact about the contracts, not an
- * editorial choice, and it was previously a hand-maintained list. It drifted:
- * the published site drew two domains that had been deleted and omitted three
+ * editorial choice. When it was a hand-maintained list it drifted: the
+ * published site drew two domains that had been deleted and omitted three
  * that existed, for five weeks, because nothing compared the list to the
  * documents it claimed to describe.
  *
- * What the contracts cannot say is how far along a domain's design is, so
- * `status` and a curated `description` stay authored — supplied per id, the
- * same way the context map supplies layout positions. An override naming a
- * domain that does not exist is an error: that is exactly the drift above,
- * and silently drawing a box for it is how it survived.
+ * Each domain's description is its API's `info.summary`, OpenAPI's short
+ * description, or else the first sentence of its `info.description`; and its
+ * entities the first of the resources its APIs define. A domain declaring
+ * no operations has nothing designed yet, which is what `not-started` means
+ * here; one with operations is `partial`.
  *
  * @param {Array} docs loaded contract documents
- * @param {Array} overrides `domains:` entries from config.yaml, keyed by id
  */
-export function domainsFromContracts(docs, overrides) {
+export function domainsFromContracts(docs) {
   const found = new Map();
 
   for (const doc of docs) {
@@ -51,38 +51,38 @@ export function domainsFromContracts(docs, overrides) {
     if (!name) continue;
 
     const id = String(name).replace(/-/g, '_');
-    const entry = found.get(id) ?? { id, label: titleCase(id), entities: new Set(), operations: 0 };
+    const entry = found.get(id) ?? { id, label: titleCase(id), description: null, entities: new Set(), operations: 0 };
     entry.operations += Object.keys(doc.content?.paths ?? {}).length;
-    for (const schema of Object.keys(doc.content?.components?.schemas ?? {})) {
-      if (!isResourceSchema(schema)) continue;
-      entry.entities.add(schema);
+    entry.description ??= shortDescription(doc.content?.info);
+    for (const resource of doc.model?.resources ?? []) {
+      if (resource.name) entry.entities.add(resource.name);
     }
     found.set(id, entry);
   }
 
-  const byId = new Map(overrides.map(o => [o.id, o]));
-  for (const id of byId.keys()) {
-    if (found.has(id)) continue;
-    throw new Error(
-      `config.yaml names a domain "${id}" that the contract set does not declare. `
-      + `Domains present: ${[...found.keys()].sort().join(', ')}. `
-      // A config written for the whole set meets a folder narrowed to part of it.
-      + 'If the contracts were resolved with --domain or --capability, give this build a config.yaml of its own.'
-    );
-  }
-
   return [...found.values()]
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map(({ id, label, entities, operations }) => ({
+    .map(({ id, label, description, entities, operations }) => ({
       id,
       label,
-      // A domain declaring no operations has nothing designed yet, which is
-      // what `not-started` means here. Anything an author has judged
-      // differently wins.
+      ...(description ? { description } : {}),
       status: operations > 0 ? 'partial' : 'not-started',
-      entities: [...entities].sort(),
-      ...(byId.get(id) ?? {}),
+      // The first few, in the order the APIs define them, as a box has room for.
+      entities: [...entities].slice(0, MAX_ENTITIES),
     }));
+}
+
+/**
+ * An API's short description: its `info.summary`, or the first sentence of
+ * its `info.description`, on one line, without Markdown's code marks.
+ *
+ * @param {object} [info] - An OpenAPI document's info
+ * @returns {string|null}
+ */
+function shortDescription(info) {
+  const text = (info?.summary ?? info?.description ?? '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  return info?.summary ? text : text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 }
 
 /** `client_management` → `Client Management`. */
@@ -90,18 +90,8 @@ function titleCase(id) {
   return id.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-/**
- * Whether a schema name is a resource rather than a shape derived from one.
- *
- * `Application` is an entity of the intake domain; `ApplicationCreate`,
- * `ApplicationList` and `ApplicationIdParam` are the write, page and
- * parameter shapes built from it, and listing them as entities says the
- * domain holds four things where it holds one.
- */
-const DERIVED_SUFFIX = /(Create|Update|Writable|List|ListResponse|Response|Request|Param|Example\d*)$/;
-function isResourceSchema(name) {
-  return !DERIVED_SUFFIX.test(name);
-}
+/** How many of a domain's entities its box names. */
+const MAX_ENTITIES = 3;
 
 // ── Internal helpers ───────────────────────────────────────────────────────────
 

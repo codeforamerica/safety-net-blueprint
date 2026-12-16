@@ -10,6 +10,7 @@
  *   pagination: { style: offset }
  *   search: { style: simple }
  *   outputs: { generators: generated }
+ *   packages: { '@x/explorer': { title: Permits } }
  *
  * `schemas/blueprint-schema.yaml` says what each may be. Some values it
  * allows aren't implemented yet, and are refused here rather than ignored, so
@@ -21,9 +22,9 @@
  */
 
 import yaml from 'js-yaml';
+import { SETTING_NAMES, settingsOf } from './setting-names.js';
 
-/** The fields of a `blueprint.yaml` that are settings, not where the files are. */
-export const SETTING_NAMES = ['capabilities', 'events', 'relationships', 'casing', 'pagination', 'search', 'outputs'];
+export { SETTING_NAMES, settingsOf };
 
 /** Values the schema allows that nothing implements yet, and what works today. */
 const NOT_YET = [
@@ -31,16 +32,6 @@ const NOT_YET = [
   { name: 'pagination.style', value: (settings) => settings.pagination?.style, works: 'offset' },
   { name: 'search.style', value: (settings) => settings.search?.style, works: 'simple' },
 ];
-
-/**
- * The settings among a `blueprint.yaml`'s fields.
- *
- * @param {object} config - A parsed `blueprint.yaml`
- * @returns {object} Only the settings it makes
- */
-export function settingsOf(config) {
-  return Object.fromEntries(SETTING_NAMES.filter((name) => config?.[name] !== undefined).map((name) => [name, config[name]]));
-}
 
 /**
  * Refuse a setting whose value isn't implemented yet.

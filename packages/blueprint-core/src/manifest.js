@@ -31,6 +31,8 @@
  * Nothing here touches the disk, so a page can use it too.
  */
 
+import { settingsOf } from './build/setting-names.js';
+
 /**
  * blueprint-core's npm name: the framework's identity, as an import names it.
  * Code that needs one of the framework's files finds it by this and its path
@@ -54,13 +56,25 @@ export const PACKAGES_FOLDER = 'packages';
 export const packageFolder = (name) => `${PACKAGES_FOLDER}/${name}`;
 
 /**
- * The folder, in a build, that holds what packages' generators add: the set's
- * `outputs.generators` setting, or `generated`.
+ * The folder, in a build, that holds the contracts packages' generators add:
+ * the set's `outputs.generators` setting, or `generated`.
  *
  * @param {{ generators?: string }} [outputs] - The set's `outputs` setting
  * @returns {string}
  */
 export const generatorsFolder = (outputs) => outputs?.generators ?? 'generated';
+
+/**
+ * The folder, in a build or a release, that holds what generators make for
+ * people and tools once the contracts pass validation, such as a site or
+ * clients: the set's `outputs.dist` setting, or `dist`. Never contracts, so
+ * the manifest names it (`dist`), discover leaves it out, and a release
+ * doesn't carry the build's.
+ *
+ * @param {{ dist?: string }} [outputs] - The set's `outputs` setting
+ * @returns {string}
+ */
+export const distFolder = (outputs) => outputs?.dist ?? 'dist';
 
 /**
  * Where what a package's generators add sits in a build (generators.js).
@@ -98,6 +112,32 @@ export function manifestOf(docs, outputs) {
     .map(({ name, url }) => ({ name, ...(url ? { url } : {}), folder: generatedFolder(outputs, name) }));
   const packages = [...own, ...generated].sort((a, b) => a.folder.localeCompare(b.folder));
   return { packages };
+}
+
+/**
+ * The set's settings, from its own blueprint.yaml among the documents: the
+ * one in the set's folder, not a package's.
+ *
+ * @param {{ relativePath: string|null, type: string, content: * }[]} docs
+ * @returns {object} `{}` when the set has no blueprint.yaml
+ */
+export function setSettings(docs) {
+  return settingsOf(docs.find((doc) => doc.type === 'package' && doc.relativePath && folderIn(doc.relativePath) === '.')?.content);
+}
+
+/**
+ * The manifest a build writes for its documents: `manifestOf`'s packages,
+ * where events are from, and the folder of what isn't contracts (distFolder). The settings are the set's, as build is given
+ * them, or read from its blueprint.yaml (setSettings), so a set made into an
+ * artifact without its build's manifest gets the same one.
+ *
+ * @param {{ relativePath: string|null, type: string, content: * }[]} docs
+ * @param {{ events?: { source?: string }, outputs?: { generators?: string, dist?: string } }} [settings]
+ * @returns {{ events?: { source: string }, dist: string, packages: object[] }}
+ */
+export function buildManifest(docs, settings = setSettings(docs)) {
+  const source = settings.events?.source ?? null;
+  return { ...(source ? { events: { source } } : {}), dist: distFolder(settings.outputs), ...manifestOf(docs, settings.outputs) };
 }
 
 /**

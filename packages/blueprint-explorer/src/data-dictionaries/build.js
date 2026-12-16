@@ -13,15 +13,12 @@ import { resolve, dirname, sep, relative, join } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { loadAnnotations } from '../annotations.js';
-import { contractFileMap } from '../contract-files.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
 import { esc as h, titleCase, headerMetaSubtitle, annotationChips } from '../lib/html.js';
 import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
-import { specSourcePairs, specDirOption } from '../lib/paths.js';
-import { loadConfig } from '../lib/config.js';
-import { generate as generateFieldInventory } from './generate-field-inventory.mjs';
-import { scriptFlags } from '../lib/flags.js';
+import { specSourcePairs } from '../lib/paths.js';
+import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, '../../..');
@@ -30,13 +27,13 @@ const PROJECT_ROOT = resolve(__dirname, '../../..');
 const SOURCE_SUFFIXES = ['openapi', 'annotations'];
 
 /**
- * @param {{ contentDir: string, specDir: string }} opts
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
+ *   docs: the build; config: the site's settings
  */
-export async function build({ contentDir, specDir, resolvedDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
+export async function build({ contentDir, docs, config }) {
 const outputDir = resolve(contentDir, 'data-dictionaries');
 const hubHref = relative(outputDir, join(contentDir, 'index.html'));
-const { name: projectName, repo } = loadConfig(contentDir);
+const { name: projectName, repo } = config;
 mkdirSync(outputDir, { recursive: true });
 
 // Clean stale field inventories before regenerating.
@@ -45,7 +42,7 @@ readdirSync(outputDir)
   .forEach(f => rmSync(resolve(outputDir, f)));
 
 // Generate field inventories from built OpenAPI specs.
-await generateFieldInventory({ specDir: specDir, outDir: outputDir });
+await generateFieldInventory({ docs, outDir: outputDir });
 
 // Clean stale HTML pages.
 readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outputDir, f)));
@@ -404,7 +401,7 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
     return `<a href="#${h(id)}" class="nav-link">${h(s.name)} <span class="nav-count">${s.fields.length}</span></a>`;
   }).join('');
 
-  const metaSubtitle = headerMetaSubtitle(domain, specSourcePairs(domain, specDir, { include: SOURCE_SUFFIXES }, repo));
+  const metaSubtitle = headerMetaSubtitle(domain, specSourcePairs(domain, docs, { include: SOURCE_SUFFIXES }, repo));
 
   const mainHtml = sections.map(s => {
     const id = `sec-${s.name}`;
@@ -445,7 +442,6 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 function main() {
-  const config = loadConfig(contentDir);
   const allowedAnnotations = config.annotations ?? null;
 
   const dataModelFiles = readdirSync(outputDir)
@@ -457,7 +453,7 @@ function main() {
     return;
   }
 
-  const fileMap = contractFileMap(specDir);
+  const fileMap = new Map(docs.map((doc) => [doc.path, doc]));
 
   // Each domain's OpenAPI documents, its own API's main one first: not an
   // adapter, declaring no API within the domain, first by path — the one whose
@@ -479,7 +475,7 @@ function main() {
     const domain = dmFile.replace('-field-inventory.yaml', '');
     const dataModelPath = resolve(outputDir, dmFile);
 
-    console.log(`  Processing ${domain}...`);
+    console.error(`  Processing ${domain}...`);
 
     let ann = { schema: {}, registries: new Map() };
     try { ann = loadAnnotations(domain, fileMap); } catch { /* run without annotations if missing */ }
@@ -497,27 +493,21 @@ function main() {
     const legacyPath = resolve(outputDir, legacy);
     if (existsSync(legacyPath)) {
       rmSync(legacyPath);
-      console.log(`  Removed legacy ${legacy}`);
+      console.error(`  Removed legacy ${legacy}`);
     }
   }
 
   writeFileSync(resolve(outputDir, 'index.html'), buildIndexPage(domains), 'utf8');
-  console.log(`  Written: index.html`);
+  console.error(`  Written: index.html`);
 
   for (const d of domains) {
     const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registries);
     writeFileSync(resolve(outputDir, `${d.domain}.html`), pageHtml, 'utf8');
-    console.log(`  Written: ${d.domain}.html`);
+    console.error(`  Written: ${d.domain}.html`);
   }
 
-  console.log(`  ✓ Generated data dictionary (${domains.length} domain${domains.length === 1 ? '' : 's'})`);
+  console.error(`  ✓ Generated data dictionary (${domains.length} domain${domains.length === 1 ? '' : 's'})`);
 }
 
 main();
 } // end build()
-
-// CLI entry point
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node build.js --content=<path> [--spec=<path>]', { required: ['content'] });
-  build({ contentDir: flags.content, specDir: flags.spec }).catch(e => { console.error(e); process.exit(1); });
-}

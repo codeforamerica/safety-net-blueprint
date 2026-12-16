@@ -241,18 +241,20 @@ npx blueprint-build --spec ./src --overlay ./overlays --out ./build
 
 With a `blueprint.yaml` ([Settings](#settings-optional), [Using contract packages](#using-contract-packages-optional)), give `--spec ./blueprint.yaml` instead.
 
-Then release the build for an environment. A release is what runs: the mock server, validators, and client generator take it. An environment's env file gives each context's address, which the build gives every API in it as `${INTAKE_URL}` for `intake`, and any other value that differs by environment. For the mock server on your machine:
+Then release the build for an environment. A release is the build with one environment's config: the mock server, validators, and client generator take it. An environment is a folder. Its `.env` gives each context's address, which the build gives every API in it as `${INTAKE_URL}` for `intake`, and any other value that differs by environment. For the mock server on your machine:
 
 ```bash
-# environments/dev-localhost.env
+# environments/dev-localhost/.env
 INTAKE_URL=http://localhost:1080/intake
 PLATFORM_URL=http://localhost:1080/platform
 ```
 
 ```bash
-npx blueprint-release --spec ./build --env-variables ./environments/dev-localhost.env --out ./released/dev-localhost
-npx blueprint-validate --spec=./released/dev-localhost
+npx blueprint-release --spec ./build --environment ./environments/dev-localhost --out ./release
+npx blueprint-validate --spec=./release/dev-localhost
 ```
+
+Each release goes in a folder of its environment's name under `--out`.
 
 Release names any context the env file is missing. See [Build and Release](../architecture/build-and-release.md#7-release) for an environment's overlay and values.
 
@@ -261,8 +263,8 @@ Release names any context the env file is missing. See [Build and Release](../ar
 From your release, you can generate a typed TypeScript SDK and a Postman collection:
 
 ```bash
-npx blueprint-generate-ts-clients --spec ./released/dev-localhost --out ./clients
-npx blueprint-generate-postman-collection --spec ./released/dev-localhost --out ./postman
+npx blueprint-generate-ts-clients --spec ./release/dev-localhost --out ./clients
+npx blueprint-generate-postman-collection --spec ./release/dev-localhost --out ./postman
 ```
 
 The TypeScript clients include typed access to annotations. See [API Clients](../guides/api-clients.md) for how to use them.
@@ -270,20 +272,26 @@ The TypeScript clients include typed access to annotations. See [API Clients](..
 ## Running the Mock Server
 
 ```bash
-npx blueprint-mock --spec ./released/dev-localhost
+npx blueprint-mock --spec ./release/dev-localhost
 ```
 
 The mock auto-discovers all `*-openapi.yaml` files in the release and creates live CRUD endpoints. RPC endpoints from state machines are included in the release and served automatically.
 
 Resources are held in SQLite by default — one `.db` file per collection, so data survives a restart and can be inspected with the `sqlite3` CLI. Pass `--store=memory` (or set `MOCK_STORE=memory`) to hold everything in memory instead: faster, nothing left on disk, and nothing kept after the process exits. Either way the server clears and reseeds every collection at startup, so the difference is rarely visible in normal use.
 
-To browse the API and try it, build the explorer:
+To browse the API, add the explorer to your set's `devDependencies`:
 
 ```bash
-npx blueprint-build-explorer --spec=./build --out=./explorer
+npm install --save-dev @codeforamerica/blueprint-explorer
 ```
 
-Open `explorer/index.html`. Its API reference sends each request to a mock running in the page, so it needs no server.
+Each build then has the explorer's site in `build/dist/@codeforamerica/blueprint-explorer/`: documentation of your contracts. To try them too, put the site together with your releases:
+
+```bash
+npx blueprint-portal --build ./build --release ./release/dev-localhost --out ./portal
+```
+
+Open `portal/index.html`. Its API reference sends each request to a mock running in the page, so it needs no server. See the explorer's README for its settings.
 
 ## Key Commands
 
@@ -297,7 +305,9 @@ Open `explorer/index.html`. Its API reference sends each request to a mock runni
 | `blueprint-generate-postman-collection` | Generate a Postman collection |
 | `blueprint-mock` | Start the mock server (auto-discovers `*-openapi.yaml`) |
 | `blueprint-evaluate` | Evaluate a ruleset against inputs from the command line |
-| `blueprint-build-explorer` | Build the explorer, with its API reference, from built specs |
+| `blueprint-release` | Release a build for an environment |
+| `blueprint-dereference` | Copy a build or release with every `$ref` inlined |
+| `blueprint-portal` | Put the explorer's site together with releases (`@codeforamerica/blueprint-explorer`) |
 
 ## Next Steps
 

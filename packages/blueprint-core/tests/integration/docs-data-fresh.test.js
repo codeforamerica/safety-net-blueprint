@@ -12,8 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { blueprintFile, environmentsDir } from '@codeforamerica/blueprint-harness/paths.js';
-import { discover, load, build } from '../../src/index.js';
-import { release } from '../../src/browser.js';
+import { discover, load, build, release } from '../../src/index.js';
 import { toDoc } from '../../src/doc.js';
 
 /** Each Doc whose refs or model aren't what its content gives, by path. */
@@ -35,7 +34,7 @@ function stale(docs) {
 test("after the build and the release, every Doc's refs and model are what its content gives", () => {
   const built = build(discover(blueprintFile).map(load));
   assert.deepEqual(stale(built.docs), [], 'stale after the build');
-  const envFile = readFileSync(join(environmentsDir, 'dev-localhost.env'), 'utf8');
+  const envFile = readFileSync(join(environmentsDir, 'dev-localhost', '.env'), 'utf8');
   const released = release(built.docs, { envFile });
   assert.deepEqual(stale(released.docs), [], 'stale after the release');
 });

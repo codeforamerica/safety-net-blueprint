@@ -10,22 +10,22 @@
 
 import { duplicateRoutes } from './route-validator.js';
 import { duplicateResources } from './resource-validator.js';
-import { duplicateChannels } from './channel-validator.js';
 import { duplicateOperationIds } from './operation-id-validator.js';
 import { polymorphicReferenceErrors } from './polymorphic-validator.js';
 import { duplicateDomainIds } from './domain-id-validator.js';
 import { duplicateUrls } from './url-validator.js';
 import { unpublishedFiles } from './package-files-validator.js';
+import { packageSettings } from './package-settings-validator.js';
 
 const CHECKS = [
   duplicateRoutes,
   duplicateResources,
-  duplicateChannels,
   duplicateOperationIds,
   polymorphicReferenceErrors,
   duplicateDomainIds,
   duplicateUrls,
   unpublishedFiles,
+  packageSettings,
 ];
 
 // Read stdin as a stream: a synchronous read of a pipe can wait forever for

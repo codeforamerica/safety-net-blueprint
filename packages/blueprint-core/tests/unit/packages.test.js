@@ -62,7 +62,12 @@ describe('readPackage', () => {
     assert.equal(readPackage(dir), null);
   });
 
-  for (const sources of ['contracts', [], [''], [3]]) {
+  test('sources of [] is a set or package with no contracts of its own', () => {
+    const dir = writePackage(join(root, 'p'), { name: 'p', blueprint: { sources: [] } });
+    assert.deepEqual(readPackage(dir).sources, []);
+  });
+
+  for (const sources of ['contracts', [''], [3]]) {
     test(`sources of ${JSON.stringify(sources)} is refused`, () => {
       const dir = writePackage(join(root, 'p'), { name: 'p', blueprint: { sources, url: 'https://example.org/p/' } });
       assert.throws(() => readPackage(dir), /blueprint\.yaml doesn't match blueprint-schema\.yaml: sources/);
@@ -295,6 +300,15 @@ describe('packageFiles', () => {
     );
   });
 
+  test('a package with no contracts, sources: [], needs no URL, and brings only its blueprint.yaml', () => {
+    mkdirSync(join(root, 'tools'), { recursive: true });
+    writeFileSync(join(root, 'tools/blueprint.yaml'), 'sources: []\n');
+    const files = packageFiles(null, [pkg('@x/tools', join(root, 'tools'), [], null), pkg('b', join(root, 'b'), ['.'], 'https://example.org/b/')]);
+    assert.deepEqual(files.filter((f) => f.relativePath.startsWith('packages/@x/tools/')).map((f) => [f.relativePath, f.url]), [
+      ['packages/@x/tools/blueprint.yaml', null],
+    ]);
+  });
+
   test("a package the set uses can't make settings: they're the set's to choose", () => {
     const used = { ...pkg('@x/a', join(root, 'a'), ['.'], 'https://example.org/a/'), settings: { events: { source: 'https://example.org/' } } };
     assert.throws(() => packageFiles(null, [used]),
@@ -481,6 +495,15 @@ describe('the framework, and built folders', () => {
       'intake-openapi.yaml': ['@x/set', null],
       'packages/@x/tools/tools.yaml': ['@x/tools', null],
     });
+  });
+
+  test("a built folder leaves out the folders its manifest names that hold no contracts, YAML included", () => {
+    contract(root, 'intake-openapi.yaml');
+    contract(root, 'dist/@x/tools/report.yaml');
+    contract(root, 'config/routing.yaml');
+    mkdirSync(join(root, '.blueprint'));
+    writeFileSync(join(root, '.blueprint/manifest.yaml'), 'dist: dist\nconfig: config\npackages:\n  - { name: "@x/set", folder: "." }\n');
+    assert.deepEqual(discover(root).map((f) => f.relativePath), ['intake-openapi.yaml']);
   });
 
   test("a folder holding the framework's files without a manifest is refused, as a build that lost it", () => {

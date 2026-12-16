@@ -20,7 +20,10 @@ const __dirname = dirname(__filename);
 
 const fixturesDir = join(__dirname, 'fixtures');
 export const buildDir = join(__dirname, 'build');
-export const releasedDir = join(__dirname, 'released');
+// blueprint-release writes each release in a folder of its environment's
+// name, here mock, after its env file, mock.env.
+const releasesDir = join(__dirname, 'released');
+export const releasedDir = join(releasesDir, 'mock');
 export const generatedDir = join(__dirname, 'generated', 'typescript');
 
 // Paths to build.js and release.js (in blueprint-cli package)
@@ -70,21 +73,21 @@ export async function setupFunctional() {
   // build.js discovers all *-openapi.yaml files in the spec dir and writes
   // them to outDir, applying relationship resolution on the way.
   const overlayDir = join(fixturesDir, 'overlay');
-  // No --bundle. That flag dereferences every $ref, and a dereferenced
+  // Not dereferenced. Dereferencing replaces every $ref, and a dereferenced
   // fixture cannot exercise ref resolution at all — which is how four bugs in
   // the move away from dereferencing passed this suite and were caught only
   // against the real contract set (#448). Refs intact is also what the server
-  // actually meets: packages/generated/build is built without --bundle
+  // actually meets: packages/generated/build is not dereferenced
   // and carries 1089 external refs.
   //
   // Both the server and the TypeScript client generator read this one output.
-  // Dereferencing turned out to be needed by neither — what the --bundle flag
+  // Dereferencing turned out to be needed by neither — what it
   // was really doing here was hiding an invalid UUID in ChildExample1, which
   // it dropped from seeding rather than seeding and failing on.
   await runScript(buildScript, [`--spec=${fixturesDir}`, `--overlay=${overlayDir}`, `--out=${buildDir}`]);
 
   console.log('\nReleasing the build...');
-  await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${releasedDir}`, `--env-variables=${join(__dirname, 'mock.env')}`]);
+  await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${releasesDir}`, `--env-variables=${join(__dirname, 'mock.env')}`]);
 
   // Generate TypeScript clients from the release the server runs
   console.log('\nGenerating TypeScript clients...');

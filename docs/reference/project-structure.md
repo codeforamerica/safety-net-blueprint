@@ -37,11 +37,11 @@ safety-net-blueprint/
 │   │   ├── package.json
 │   │   ├── scripts/
 │   │   │   ├── build.js            # blueprint-build: overlays, the framework and contract packages, URL rewriting
-│   │   │   ├── release.js          # blueprint-release: releases a build for one environment
+│   │   │   ├── release.js          # blueprint-release: releases a build for each environment, with its config
+│   │   │   ├── dereference.js      # blueprint-dereference: a build or release with every $ref inlined
 │   │   │   ├── resolve.js          # build.js's deprecated former name
 │   │   │   ├── validate.js         # Validator (all layers)
 │   │   │   ├── bundle-contracts.js # A contract set as one file (contracts.json)
-│   │   │   ├── build-explorer.js   # Builds an explorer site
 │   │   │   ├── scaffold-api.js     # New API scaffolding
 │   │   │   ├── add-api-resource.js # Add resource to existing API
 │   │   │   ├── generate-ts-clients.js          # TypeScript client generation
@@ -71,21 +71,25 @@ safety-net-blueprint/
 │   │   │   └── browser.js          # Browser bundle (the /browser export)
 │   │   └── tests/
 │   │
-│   ├── blueprint-explorer/         # Explorer site builder
-│   │   ├── build.js                # Builds a site's pages from a build (explorer:build)
+│   ├── blueprint-explorer/         # Explorer: a contract package whose generator makes a site of a set's contracts
+│   │   ├── blueprint.yaml          # Its settings schema and its build:validate generator
+│   │   ├── contracts/schemas/      # explorer-settings.yaml, portal-settings.yaml
+│   │   ├── generators/site.js      # The site, in the build's dist
+│   │   ├── bin/portal.js           # blueprint-portal: the site with each environment's release
 │   │   ├── src/                    # One folder or file per page type: api-reference, state-machine-docs, try-it, …
 │   │   └── tests/
 │   │
 │   ├── blueprint-harness/          # Private: sample contract set used to test the tooling
-│   │   ├── blueprint.yaml          # Its contracts' folder (contracts) and settings
+│   │   ├── blueprint.yaml          # Its contracts' folder (contracts) and settings, the explorer's among them
 │   │   ├── contracts/              # domains, overlays, scenarios
-│   │   ├── environments/           # Each environment's env file and overlay (dev-browser.env, dev-browser-hybrid.yaml, …)
-│   │   ├── explorer/               # Its explorer's config, adapters and pages
+│   │   ├── environments/           # A folder per environment: .env, overlay, routing.yaml, portal.yaml
+│   │   ├── adapters/               # The routing's adapters, which environments share
+│   │   ├── explorer/               # Its explorer's pages and sample audio
 │   │   ├── packages/               # Contract packages the harness's set uses, each with package.json, blueprint.yaml and contracts/
 │   │   │   ├── intake/             # Intake, which uses the two below (peerDependencies)
 │   │   │   ├── document-management/
 │   │   │   └── registries/         # The platform policies and patterns intake and eligibility both cite
-│   │   └── generated/              # Its build, release, clients and explorer (committed)
+│   │   └── generated/              # Its build, releases, portal, clients and the rest (committed)
 │   │
 │   ├── safety-net-contracts/       # Safety-net domain contracts
 │   │   ├── package.json
@@ -109,8 +113,9 @@ safety-net-blueprint/
 │   │           ├── common-enums.yaml # Shared enum overlays applied across domains
 │   │           └── sign-in.yaml    # How callers sign in
 │   │
-│   ├── safety-net-explorer/        # Private: the Safety Net Blueprint's explorer site (committed; GitHub Pages serves it)
-│   │   ├── config.yaml
+│   ├── safety-net-explorer/        # Private: a set using safety-net-contracts and the explorer; its portal is committed here, and GitHub Pages serves it
+│   │   ├── blueprint.yaml          # No contracts of its own (sources: []), and the explorer's settings
+│   │   ├── environments/           # Its portal settings for an environment of safety-net-contracts
 │   │   ├── api-reference/
 │   │   ├── data-dictionaries/
 │   │   ├── state-machine-docs/
@@ -118,7 +123,8 @@ safety-net-blueprint/
 │   │
 │   └── generated/                  # Not a package: generated output (gitignored)
 │       ├── build/                  # npm run build
-│       ├── released/dev-localhost/ # npm run release:local
+│       ├── release/dev-localhost/  # npm run release:local
+│       ├── safety-net-explorer/    # npm run explorer:build: its build, releases and portal
 │       ├── clients/                # npm run clients:typescript
 │       ├── postman/                # npm run postman:generate
 │       └── mock-data/              # npm run mock:seed
@@ -172,13 +178,13 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 | Package | npm name | Purpose | Key Dependencies |
 |---------|----------|---------|------------------|
 | `blueprint-core` | `@codeforamerica/blueprint-core` | Framework library and the framework's contracts | `js-yaml`, `ajv`, `@bufbuild/cel`, `@apidevtools/json-schema-ref-parser` |
-| `blueprint-cli` | `@codeforamerica/blueprint-cli` | CLI scripts | `blueprint-core`, `blueprint-explorer`, `blueprint-rules-engine`, `@hey-api/openapi-ts` |
+| `blueprint-cli` | `@codeforamerica/blueprint-cli` | CLI scripts | `blueprint-core`, `blueprint-rules-engine`, `@hey-api/openapi-ts`, `esbuild` |
 | `blueprint-mock-server` | `@codeforamerica/blueprint-mock-server` | Mock API server | `blueprint-core`, `blueprint-rules-engine`, `better-sqlite3` (only the SQLite store loads it) |
 | `blueprint-rules-engine` | `@codeforamerica/blueprint-rules-engine` | CEL evaluator + browser bundle | `blueprint-core`, `@bufbuild/cel` |
 | `blueprint-explorer` | `@codeforamerica/blueprint-explorer` | Explorer site builder | `blueprint-core`, `blueprint-rules-engine`, `esbuild`, `marked` |
 | `blueprint-harness` | `@codeforamerica/blueprint-harness` | Sample contracts for the tooling's tests (private) | none |
 | `safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Domain contracts | `blueprint-mock-server`, `blueprint-cli` (devDep) |
-| `safety-net-explorer` | `@codeforamerica/blueprint-safety-net-explorer` | The safety net's explorer site (private) | `blueprint-explorer` (devDep) |
+| `safety-net-explorer` | `@codeforamerica/blueprint-safety-net-explorer` | The safety net's explorer site (private) | `blueprint-explorer`, `blueprint-safety-net-contracts` (devDeps) |
 
 ### Framework vs. Domain Separation
 
@@ -237,7 +243,7 @@ The root `package.json` names these folders once, in its `config`, and its scrip
 | Path | Purpose | Regenerate with |
 |------|---------|-----------------|
 | `packages/generated/build/` | The build | `npm run build` |
-| `packages/generated/released/dev-localhost/` | The build released for `dev-localhost`, the mock server on this machine | `npm run release:local` |
+| `packages/generated/release/dev-localhost/` | The build released for `dev-localhost`, the mock server on this machine | `npm run release:local` |
 | `packages/generated/clients/` | TypeScript clients | `npm run clients:typescript` |
 | `packages/generated/postman/` | Postman collection | `npm run postman:generate` |
 | `packages/generated/mock-data/` | Generated sample records, from the local release | `npm run mock:seed` |

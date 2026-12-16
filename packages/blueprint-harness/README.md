@@ -10,19 +10,19 @@ A complete sample blueprint project, used as the shared test fixture across all 
 
 | Directory | Contents |
 |-----------|----------|
-| `blueprint.yaml` | The contract set's `sources` and settings |
+| `blueprint.yaml` | The contract set's `sources` and settings, the explorer's and intake's among them |
 | `contracts/` | Source contract files — the inputs that tooling packages process |
 | `packages/intake/` | A contract package the set uses, which uses the next two (see [Contract packages](#contract-packages)) |
 | `packages/document-management/` | A contract package the set uses (see [Contract packages](#contract-packages)) |
 | `packages/registries/` | A contract package of the platform `policies` and `patterns` registries intake and eligibility cite (see [Contract packages](#contract-packages)) |
-| `environments/` | Each environment's overlay and env file, which release applies |
-| `explorer/` | Explorer configuration and authored content (not generated) |
-| `generated/build/` | The build, produced by `blueprint-build` |
-| `generated/released/dev-localhost/` | The build released for dev-localhost, with no overlay and the mock server's addresses on this machine (`environments/dev-localhost.env`): what the clients, the Postman collection, the schemas and the mock server's tests come from |
-| `generated/bundled/` | Dereferenced specs |
+| `environments/` | A folder for each environment, dev-browser, dev-browser-hybrid and dev-localhost: its `.env`, its overlay, its `routing.yaml` and its `portal.yaml`, which its release applies or carries |
+| `adapters/` | The adapters environments' routing names, shared by the environments that use them |
+| `explorer/` | The explorer's pages and sample audio, which its settings name (not generated) |
+| `generated/build/` | The build, produced by `blueprint-build`, with the explorer's site in `dist/@codeforamerica/blueprint-explorer/`: the documentation, before any environment |
+| `generated/release/NAME/` | The build released for each environment, with its config in `config/`. dev-localhost's, with no overlay and the mock server's addresses on this machine, is what the clients, the Postman collection, the schemas and the mock server's tests come from |
+| `generated/portal/` | The explorer's portal: the build's site with each environment's release, put together by `blueprint-portal`. Compare it with the build's site to see what the portal adds |
+| `generated/bundled/` | The build with every `$ref` inlined, by `blueprint-dereference` |
 | `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
-| `generated/explorer/` | Rendered Explorer site |
-| `generated/explorer/scenarios/` | The explorer's Scenarios page: the scenarios played against the mock server running in the browser |
 | `generated/contracts.json` | The dev-localhost release as one artifact, which the mock server's tests boot from |
 | `generated/postman/`, `generated/schemas/` | A Postman collection, exported JSON Schemas |
 
@@ -122,7 +122,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 
 **[`contracts/scenarios/framework-features.arazzo.yaml`](contracts/scenarios/framework-features.arazzo.yaml)**
 - The Scenarios page's walkthrough of the framework's core features, one workflow per feature — resources, composite views, an editable composition, state machines, rules, events and the mock's own controls — with one SNAP application as the example throughout
-- The scenario the Scenarios page opens with (`first_tour` in `explorer/config.yaml`). Each step's first line is its title in the page, and its bullets are what to notice
+- The scenario the Scenarios page opens with (`first_tour` in the explorer's settings, in `blueprint.yaml`). Each step's first line is its title in the page, and its bullets are what to notice
 - Written down, not worked out from the contracts, so it reads the same however the set changes
 
 **[`contracts/scenarios/transcription.arazzo.yaml`](contracts/scenarios/transcription.arazzo.yaml)** and **[`transcription-chat.arazzo.yaml`](contracts/scenarios/transcription-chat.arazzo.yaml)**
@@ -148,7 +148,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 Each overlay names what it changes: a context with `x-domain`, or one file with the Overlay Specification's `extends`.
 
 **[`contracts/overlays/transcription-profiles.yaml`](contracts/overlays/transcription-profiles.yaml)**
-- Names its context, `x-domain: communication`, and adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid.yaml`)
+- Names its context, `x-domain: communication`, and adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid/sign-in.yaml`)
 - The scenarios use the framework's own profiles: `whisper` for a spoken conversation, which the explorer runs in the page, and `typed` for a chat
 
 **[`contracts/overlays/enums.yaml`](contracts/overlays/enums.yaml)**
@@ -191,7 +191,13 @@ Commands a package or the set lists in its `blueprint.yaml`, each run in the pha
 
 **[`contracts/overlays/checklist-page.yaml`](contracts/overlays/checklist-page.yaml)** and **[`generators/checklist-page.js`](generators/checklist-page.js)**
 - The harness's own page in place of intake's: the overlay names intake's `blueprint.yaml` with `extends` and removes its `build:validate` generator, and the harness's `blueprint.yaml` lists its own. Only the set's own overlays can change a package's `blueprint.yaml`, and they're applied as the build loads, before any generator runs
-- The page is written under the harness's own folder, `generated/@codeforamerica/blueprint-harness/`, in the build
+- The page is for people, not a contract, so it's written under the harness's own folder in the build's `dist`, `dist/@codeforamerica/blueprint-harness/`
+
+**[`packages/intake/contracts/schemas/intake-settings.yaml`](packages/intake/contracts/schemas/intake-settings.yaml)**
+- Intake takes a setting: `receivedOn`, the schema each checklist's field goes on. Its `blueprint.yaml` names the schema as its `settingsSchema`, the harness gives the setting under `packages` in its own `blueprint.yaml`, and intake's generator reads it as `settings`
+
+**The explorer**
+- The harness lists `@codeforamerica/blueprint-explorer` in its `devDependencies` and gives its settings under `packages` in `blueprint.yaml`. Its generator makes the site in the build's `dist`, and `blueprint-portal` puts it together with the three releases in `generated/portal/`
 
 ### Shared schemas and components
 
@@ -206,7 +212,7 @@ Generated outputs are committed to this repo as golden files. Regenerate them wh
 node packages/blueprint-harness/scripts/regenerate.js
 ```
 
-It builds the contracts into `generated/build/`, releases that build for `dev-localhost` (`environments/dev-localhost.env`), as the mock server runs it, into `generated/released/dev-localhost/`, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from the release. The explorer takes the build and releases it for each environment `explorer/config.yaml` lists.
+It builds the browser bundles the explorer's site copies, then the contracts into `generated/build/`. It releases that build for each environment in `environments/` into `generated/release/`, and puts the explorer's portal together from the build and the releases in `generated/portal/`. It writes `generated/bundled/` from the build with `blueprint-dereference`, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from dev-localhost's release.
 
 Review the git diff before committing — a golden update should match an intentional contract or script change.
 

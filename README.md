@@ -10,20 +10,15 @@ A systems integration blueprint for safety net benefits programs, built on a reu
 
 ## About This Repository
 
-This repository has three kinds of package:
+The blueprint is a framework for describing a system as contracts, and tools to build and release those contracts for each place the system runs.
 
-- **Tooling** — domain-agnostic tooling for contract-driven API development: overlay resolution, validation, client generation, and the explorer. These packages (`blueprint-core`, `blueprint-cli`, `blueprint-explorer`) can be used independently to build contract-driven systems for any domain.
-- **Reference contracts** — the Safety Net Contracts, an example contract set for safety net benefits programs: OpenAPI specs, state machines, annotations, and overlays across a dozen domains. A state adapts them with overlays.
-- **Reference implementations** — code that does what the contracts say: the mock server, the rules engine, and transcription. Each is one way to do it; anything that satisfies the contracts can replace it.
+**Describing a system.** Contract types say what a system does, beyond what each API accepts and returns: state machines, rules, compositions, events, registries and metrics. They're built on OpenAPI, AsyncAPI, JSON Schema and Arazzo. Conventions say how to write contracts that fit together, and domain-driven design's methods say how to find the system's parts. The framework's own domains, such as the platform and transcripts, are contracts every set can use.
 
-Together they provide:
+**Building and releasing.** Contracts come in packages, installed with npm. A contract set is built once: its packages' contracts and its own put together, its overlays applied, and checked. Validators and generators, commands in any language, check it and add to it. Then it's released for each environment, with that environment's addresses, sign-in and routing filled in. Documentation, clients and schemas come from the build or a release. See [Build and release](docs/architecture/build-and-release.md).
 
-- **Base contract artifacts** — OpenAPI specs, state machine definitions, metrics, and field metadata that define both data operations (REST) and behavioral operations (RPC)
-- **Validation** — check OpenAPI specs and cross-artifact consistency
-- **Mock server** — interprets contracts with an in-memory database for development without a production backend, serving REST APIs, RPC APIs, and event streams
-- **Field metadata** — annotations, field-level permissions, and multilingual labels as contract artifacts served by the backend
-- **Client generation** — typed TypeScript SDK from built specs
-- **State overlays** — states customize contracts without forking the base files
+**Reference implementations.** The mock server, the rules engine and the explorer's portal run a release, so you can try and test the contracts before a real system exists. They're one way to do it, not a production system. Anything that does what the contracts say can replace them.
+
+**Reference contracts.** The Safety Net Contracts are an example set for safety net benefits programs, which a state adapts with overlays.
 
 ## Repository Structure
 
@@ -33,7 +28,7 @@ The monorepo separates domain-agnostic framework tooling from safety-net-specifi
 |---------|----------|------|---------|
 | `packages/blueprint-core` | `@codeforamerica/blueprint-core` | Tooling | Framework library: overlay resolution, validation, state machines, annotations |
 | `packages/blueprint-cli` | `@codeforamerica/blueprint-cli` | Tooling | CLI scripts: `blueprint-build`, `blueprint-validate`, `blueprint-generate-ts-clients`, etc. |
-| `packages/blueprint-explorer` | `@codeforamerica/blueprint-explorer` | Tooling | Explorer build tooling (outputs to `packages/safety-net-explorer/`) |
+| `packages/blueprint-explorer` | `@codeforamerica/blueprint-explorer` | Tooling | Documentation of a contract set, and a portal to try it (`blueprint-portal`) |
 | `packages/safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Reference contracts | Safety-net domain contracts: OpenAPI specs, state machines, overlays |
 | `packages/blueprint-mock-server` | `@codeforamerica/blueprint-mock-server` | Reference implementation | Mock API server: `blueprint-mock`. For development and demos, not production |
 | `packages/blueprint-rules-engine` | `@codeforamerica/blueprint-rules-engine` | Reference implementation | Evaluates rulesets, in Node or the browser |
@@ -94,8 +89,9 @@ If your change affects a published package, include a changeset before opening a
 | `npm start` | Start mock server |
 | `npm run validate` | Validate OpenAPI specs |
 | `npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>` | Build: apply overlays to base specs |
-| `npm run build --workspace=packages/blueprint-explorer` | Build all explorer reference tools |
-| `node packages/blueprint-explorer/build.js --spec=<dir>` | Build explorer from state-specific built specs |
+| `npm run release:local` | Release the build for dev-localhost, the mock server on this machine |
+| `npm run explorer:build` | Build the Safety Net explorer: its documentation and its portal |
+| `npx blueprint-portal --build=<build> --release=<release> --out=<dir>` | Put a portal together from a build and its releases |
 | `npm run api:new` | Scaffold a new API spec |
 | `npm run mock:reset` | Reset database to example data |
 | `npm test` | Run unit tests |

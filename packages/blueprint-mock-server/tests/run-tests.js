@@ -11,11 +11,12 @@
 
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
-import { dirname, join, resolve, sep } from 'path';
+import { basename, dirname, join, resolve, sep } from 'path';
 import { readdirSync, existsSync, mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { startMockServer, stopServer, isServerRunning } from '../cli/server.js';
 import { setupFunctional, startFunctionalServer, stopFunctionalServer } from './functional/setup.js';
+import { environmentName } from '../../blueprint-cli/scripts/lib/environments.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -177,7 +178,9 @@ const runScript = (script, scriptArgs) => new Promise((res, rej) => {
 /**
  * Build the raw contracts and release the build into --contracts, with the
  * env file --env-variables names, as `npm run build` and `npm run release:local`
- * do: the mock runs a release, never a build.
+ * do: the mock runs a release, never a build. blueprint-release writes a
+ * release into a folder named for its environment, so --contracts is that
+ * folder, and the release goes in the folder holding it.
  */
 async function resolveContracts() {
   console.log('Building and releasing contracts...');
@@ -186,10 +189,15 @@ async function resolveContracts() {
   // `npm run build` uses: the package root would sweep the package's
   // tests/ into the set, where they are validated as contracts and fail.
   const specDir = rawContractsDir;
+  if (!envFile) throw new Error('--raw-contracts needs --env-variables: the release is named for its environment.');
+  const name = environmentName(envFile);
+  if (name !== basename(contractsDir)) {
+    throw new Error(`--contracts is ${contractsDir}, but the release of ${envFile} is named ${name}: name the folder ${name}.`);
+  }
   const buildDir = mkdtempSync(join(tmpdir(), 'mock-integration-build-'));
   try {
     await runScript(resolveScript, [`--spec=${specDir}`, `--overlay=${join(specDir, 'overlays')}`, `--out=${buildDir}`]);
-    await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${contractsDir}`, ...(envFile ? [`--env-variables=${envFile}`] : [])]);
+    await runScript(releaseScript, [`--spec=${buildDir}`, `--out=${dirname(contractsDir)}`, `--env-variables=${envFile}`]);
   } finally {
     rmSync(buildDir, { recursive: true, force: true });
   }

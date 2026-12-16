@@ -1,12 +1,12 @@
 /**
  * Golden file test for blueprint-release.
  *
- * Releases the harness's committed build for Mock, with no overlay and no
- * values, and compares every file against the committed release, which the
- * other golden tests and the mock server's tests read.
+ * Releases the harness's committed build for dev-localhost, from its folder,
+ * and compares every file against the committed release, which the other
+ * golden tests and the mock server's tests read.
  *
  * Inputs:         packages/blueprint-harness/generated/build/
- * Golden outputs: packages/blueprint-harness/generated/released/dev-localhost/
+ * Golden outputs: packages/blueprint-harness/generated/release/dev-localhost/
  *
  * To regenerate golden outputs:
  *   node packages/blueprint-harness/scripts/regenerate.js
@@ -34,8 +34,9 @@ describe('release golden', () => {
   let outDir;
 
   before(() => {
-    outDir = join(mkdtempSync(join(tmpdir(), 'snb-release-golden-')), 'dev-localhost');
-    const result = spawnSync(process.execPath, [SCRIPT, `--spec=${buildDir}`, `--out=${outDir}`, `--env-variables=${join(environmentsDir, 'dev-localhost.env')}`], { encoding: 'utf8' });
+    const out = mkdtempSync(join(tmpdir(), 'snb-release-golden-'));
+    outDir = join(out, 'dev-localhost');
+    const result = spawnSync(process.execPath, [SCRIPT, `--spec=${buildDir}`, `--out=${out}`, `--environment=${join(environmentsDir, 'dev-localhost')}`], { encoding: 'utf8' });
     assert.equal(result.status, 0, `release failed:\n${result.stderr}`);
   });
 

@@ -8,6 +8,10 @@ $schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # in any language.
 sources: [contracts]
 url: https://blueprint.codeforamerica.org/harness/intake/
+# What a set that uses intake can choose for it, under packages in its own
+# blueprint.yaml, which validation checks against this schema and intake's
+# generators are given.
+settingsSchema: https://blueprint.codeforamerica.org/harness/intake/schemas/intake-settings.yaml
 validators:
   - command: [node, validators/checklists.js]
 

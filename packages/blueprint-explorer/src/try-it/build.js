@@ -13,30 +13,27 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { discover, load } from '@codeforamerica/blueprint-core';
-import { loadConfig } from '../lib/config.js';
-import { buildSpecLink, specDirOption } from '../lib/paths.js';
+import { buildSpecLink } from '../lib/paths.js';
 import { breadcrumb } from '../lib/html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * @param {{ contentDir: string, specDir: string }} opts
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
+ *   docs: the build, which the page releases; config: the site's settings
  */
-export function build({ contentDir, specDir, resolvedDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
+export function build({ contentDir, docs, config }) {
   const outputDir = join(contentDir, 'scenarios');
   rmSync(outputDir, { recursive: true, force: true });
 
   // The page only for a set that has scenarios to play.
-  const tours = toursIn(discover(specDir).map(load));
+  const tours = toursIn(docs);
   if (!tours.length) return;
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(outputDir, 'tours.json'), JSON.stringify(tours));
 
-  // Where each step's contract file is browsable, from config.yaml's repo,
+  // Where each step's contract file is browsable, from the settings' repo,
   // and the scenario the page opens with.
-  const config = loadConfig(contentDir);
   const sourceUrl = buildSpecLink(config.repo, '')?.replace(/\/$/, '') ?? null;
   // The API reference pages built before this one, so a step can link to its
   // operation's page only when there is one.
@@ -50,11 +47,11 @@ export function build({ contentDir, specDir, resolvedDir }) {
   const page = readFileSync(join(__dirname, 'page.html'), 'utf8').replace('<body>', () => `<body>\n${crumbs}`).replace(
     '<script type="module">',
     () => `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
-      '<script src="../mock/mock.js"></script>\n<script src="../mock/contracts.js"></script>\n<script type="module">',
+      '<script src="../mock/mock.js"></script>\n<script type="module">',
   );
   writeFileSync(join(outputDir, 'index.html'), page);
 
-  console.log(`Scenarios: ${tours.length} → ${outputDir}`);
+  console.error(`Scenarios: ${tours.length} → ${outputDir}`);
 }
 
 /**

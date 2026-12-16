@@ -1,0 +1,17 @@
+$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+
+# The explorer, as a contract package: a set that uses it gets a site of its
+# contracts in its build, made by the generator below. Its contracts are the
+# schema of the set's settings for it, under packages,
+# '@codeforamerica/blueprint-explorer', in the set's blueprint.yaml, and of an
+# environment's settings for its portal (bin/portal.js).
+sources: [contracts]
+url: https://blueprint.codeforamerica.org/explorer/
+settingsSchema: https://blueprint.codeforamerica.org/explorer/schemas/explorer-settings.yaml
+
+generators:
+  # The site, once the build passes validation, the same for every
+  # environment: the documentation, and what runs the contracts in the page,
+  # which the portal gives environments to (bin/portal.js).
+  - command: [node, generators/site.js]
+    phase: build:validate

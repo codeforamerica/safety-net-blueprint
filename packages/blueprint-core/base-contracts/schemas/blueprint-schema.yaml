@@ -25,7 +25,6 @@ properties:
 
   sources:
     type: array
-    minItems: 1
     items:
       type: string
       minLength: 1
@@ -40,10 +39,14 @@ properties:
       or move one. Files with the same name at different paths, such as
       `schemas/a.yaml` and `events/a.yaml`, are fine. Overlay files in a
       package's sources are applied by the build wherever the package is used,
-      before the set's own overlays.
+      before the set's own overlays. A set with no contracts of its own, only
+      the packages it uses and its settings for them, lists none:
+      `sources: []`. So does a package with none, one that only adds
+      validators or generators, and it then needs no `url`.
     examples:
       - [contracts]
       - [contracts, overlays]
+      - []
 
   url:
     type: string
@@ -66,6 +69,20 @@ properties:
       in either.
     examples:
       - "https://example.org/permits/"
+
+  settingsSchema:
+    type: string
+    pattern: "^https?://[^/]+/.+"
+    description: >
+      The URL of the JSON Schema a set's section for this package must match:
+      the set's settings for it, under `packages` in the set's
+      blueprint.yaml, which the package's generators are given as
+      `settings`. One of the package's own contracts, known by this URL.
+      Validation checks the set's section against it, or `{}` when the set
+      has none, so a schema that requires something fails a set that leaves
+      it out.
+    examples:
+      - "https://example.org/explorer/schemas/explorer-settings.yaml"
 
   validators:
     type: array
@@ -134,8 +151,11 @@ properties:
       on stdout, as
       https://blueprint.codeforamerica.org/core/defs/generators.yaml
       describes. The build runs every installed package's generators in their
-      phase, and writes each package's files under generated/PACKAGE-NAME/,
-      or the folder outputs.generators names.
+      phase, and writes each package's files under generated/PACKAGE-NAME/
+      in build:load, build:overlay and build:core, where they're contracts,
+      and under dist/PACKAGE-NAME/ in build:validate and release, where
+      they're for people and tools; outputs.generators and outputs.dist can
+      name other folders.
       To change a document already in the set, a generator returns an
       overlay, never a new copy of it.
       List the files a command runs in package.json's `files`, so they're
@@ -223,10 +243,39 @@ properties:
         type: string
         pattern: "^(?![./])(?!.*(^|/)\\.\\.?(/|$))(?!.*/$).+$"
         description: >
-          The folder in the build's output that holds what packages'
-          generators add, each package's under its own folder in it, such as
-          generated/@x/tools/. Relative to the build's output, with no "." or
+          The folder in the build's output that holds the contracts packages'
+          generators add, in build:load, build:overlay and build:core, each
+          package's under its own folder in it, such as generated/@x/tools/. Relative to the build's output, with no "." or
           ".." in it. Without it, `generated`. The set's own files can't be in
           it: the build fails if any would be, and says to choose another.
         examples:
           - generated
+      dist:
+        type: string
+        pattern: "^(?![./])(?!.*(^|/)\\.\\.?(/|$))(?!.*/$).+$"
+        description: >
+          The folder in the build's or release's output that holds what
+          generators make for people and tools in build:validate and release,
+          such as a site or clients, each package's under its own folder in
+          it, such as dist/@x/tools/. Never contracts: the build's manifest
+          names the folder, so nothing reads it as contracts, and a release
+          doesn't carry the build's. Relative to the output, with no "." or
+          ".." in it. Without it, `dist`. The set's own files can't be in it.
+        examples:
+          - dist
+
+  packages:
+    type: object
+    propertyNames:
+      minLength: 1
+    additionalProperties:
+      type: object
+    description: >
+      The set's settings for the packages it uses, each under the package's
+      npm name, as pyproject.toml holds each tool's under [tool.NAME]. A
+      package says what its section may hold with `settingsSchema`, and
+      validation checks the section against it. Each package's generators are
+      given its section as `settings`. A section for a package the set
+      doesn't use, or for one with no `settingsSchema`, fails validation.
+    examples:
+      - { "@x/explorer": { title: Permits } }

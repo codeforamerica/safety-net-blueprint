@@ -20,8 +20,10 @@
  * path before the caller writes anything. A file is text, or a binary file's
  * bytes in base64 with `encoding: base64`.
  *
- * Each package's files go under its own folder, generated/PACKAGE-NAME/, so
- * two packages can't write over each other. What goes wrong with one — not
+ * Each package's files go under its own folder, so two packages can't write
+ * over each other: generated/PACKAGE-NAME/ in the phases whose contracts join
+ * the set, and dist/PACKAGE-NAME/ in build:validate and release, which make
+ * files for people and tools, never contracts (manifest.js, distFolder). What goes wrong with one — not
  * run, exiting with an error, output that isn't an Output, two files at one
  * path — throws, naming the package and the command, since a build missing
  * what a package adds isn't one to use.
@@ -31,11 +33,11 @@ import { join, posix } from 'path';
 import { readYaml } from './load.js';
 import { baseContractsDir } from './paths.js';
 import yaml from 'js-yaml';
-import { FRAMEWORK, docIn, addressOf, generatedFolder } from './manifest.js';
+import { FRAMEWORK, docIn, addressOf, generatedFolder, distFolder } from './manifest.js';
 import { load, withRefsRead } from './load.js';
 import { replacementIn } from './overlay/load-ref.js';
 import { applyOverlays } from './build/overlays.js';
-import { commandInput, packageDir, run } from './package-commands.js';
+import { extractsOf, packageDir, run } from './package-commands.js';
 import { definitionCheck, describeFailure } from './validator/definitions.js';
 
 /** The phases whose contracts join the set, so the steps after them apply to what they add. */
@@ -71,24 +73,30 @@ function packageGenerators(docs) {
 }
 
 /**
- * Run every installed package's generators of one phase.
+ * Run every installed package's generators of one phase. Each is given the
+ * set's section for its package, from the set's `packages` setting, as
+ * `settings`: `{}` when the set has none.
  *
  * @param {import('../types.js').Doc[]} docs
  * @param {string} phase
- * @param {{ generators?: string }} [outputs] - The set's `outputs` setting:
- *   the folder the files go under, `generated` without one
+ * @param {{ outputs?: { generators?: string, dist?: string }, packages?: object }} [settings] - The
+ *   set's settings: `outputs.generators` and `outputs.dist` are the folders the
+ *   files go under, `generated` and `dist` without them, and `packages` each
+ *   package's section
  * @returns {{ package: string, path: string, content: string, encoding?: 'base64' }[]}
- *   The files they add, each `path` under generated/PACKAGE-NAME/
+ *   The files they add, each `path` under generated/PACKAGE-NAME/, or
+ *   dist/PACKAGE-NAME/ in build:validate and release
  * @throws {Error} When a generator can't run, fails, or returns something
  *   that isn't an Output, or two of a package's files share a path
  */
-export function runGenerators(docs, phase, outputs) {
+export function runGenerators(docs, phase, settings = {}) {
+  const { outputs, packages: sections = {} } = settings;
   const generators = packageGenerators(docs).filter((g) => g.phase === phase);
   if (generators.length === 0) return [];
 
   const definitions = docIn(docs, FRAMEWORK, 'defs/generators.yaml')?.content ?? frameworkDefinitions();
   const check = definitionCheck(definitions, 'Output');
-  const input = commandInput(docs);
+  const extracts = extractsOf(docs);
   const files = [];
   const taken = new Map();
 
@@ -96,15 +104,17 @@ export function runGenerators(docs, phase, outputs) {
     const named = `${packageName}'s generator ${command.join(' ')}`;
     let output;
     try {
-      output = run(command, dir, input, 'generator');
+      output = run(command, dir, JSON.stringify({ docs, extracts, settings: sections[packageName] ?? {} }), 'generator');
     } catch (err) {
       throw new Error(`${named} ${err.message}`);
     }
     if (!check(output)) {
       throw new Error(`${named} printed something that isn't a list of files: ${describeFailure(check.errors)} (against generators.yaml#/$defs/Output).`);
     }
+    // Contracts in the generators' folder; what's made for people, in dist.
+    const folder = CONTRACT_PHASES.includes(phase) ? generatedFolder(outputs, packageName) : `${distFolder(outputs)}/${packageName}`;
     for (const { path, content, encoding } of output) {
-      const where = `${generatedFolder(outputs, packageName)}/${path}`;
+      const where = `${folder}/${path}`;
       if (taken.has(where)) throw new Error(`${named} and ${taken.get(where)} both write ${where}.`);
       taken.set(where, named);
       files.push({ package: packageName, path: where, content, ...(encoding ? { encoding } : {}) });
@@ -127,15 +137,16 @@ export function runGenerators(docs, phase, outputs) {
  *
  * @param {import('../types.js').Doc[]} docs
  * @param {'build:load'|'build:overlay'|'build:core'} phase
- * @param {{ generators?: string }} [outputs] - The set's `outputs` setting
+ * @param {object} [settings] - The set's settings, as runGenerators takes them
  * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[], files: object[] }}
  * @throws {Error} When a generator fails (runGenerators), a `.yaml` file isn't
  *   YAML, a contract has a URL a document in the set already has, or an
  *   overlay can't be applied
  */
-export function addFromGenerators(docs, phase, outputs) {
+export function addFromGenerators(docs, phase, settings = {}) {
   if (!CONTRACT_PHASES.includes(phase)) throw new Error(`${phase} isn't a phase whose contracts join the set.`);
-  const returned = runGenerators(docs, phase, outputs);
+  const { outputs } = settings;
+  const returned = runGenerators(docs, phase, settings);
   if (returned.length === 0) return { docs, warnings: [], applied: [], files: [] };
 
   const urls = new Map(docs.filter((doc) => doc.url).map((doc) => [doc.url, doc.relativePath ?? doc.path]));

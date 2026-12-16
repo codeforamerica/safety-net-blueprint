@@ -10,38 +10,37 @@
  *   node build-hub.js [--content=<path>]
  *
  *   --content  Path to the content package (e.g. packages/safety-net-explorer).
- *              Contains config.yaml, diagrams/, and receives index.html output.
+ *              Receives index.html output.
  *              Defaults to ../safety-net-explorer.
  */
 
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { loadConfig } from './lib/config.js';
 import { esc } from './lib/html.js';
 import { build as buildAuthored } from './authored.js';
 import { addControlPanel } from './lib/control-panel.js';
 import { addSiteScript } from './lib/site-script.js';
-import { addSiteRouting } from './lib/site-routing.js';
+import { addEnvironmentsHook, NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
 import { buildSitePages } from './lib/site-pages.js';
 import { inlineMd } from './lib/markdown.js';
-import { scriptFlags } from './lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * @param {{ contentDir: string, authoredDir?: string }} opts
+ * @param {{ contentDir: string, authoredDir?: string, config: object }} opts -
+ *   config: the site's settings
  */
-export function build({ contentDir, authoredDir }) {
+export function build({ contentDir, authoredDir, config }) {
 // ── Authored pages ────────────────────────────────────────────────────────────
 
-buildAuthored({ contentDir, authoredDir });
+buildAuthored({ contentDir, authoredDir, config });
 // The site's own pages, before the control panel and its script go on every page.
-buildSitePages(contentDir);
+buildSitePages(contentDir, config);
 
 // ── Load content config ───────────────────────────────────────────────────────
 
-const hubConfig     = loadConfig(contentDir);
+const hubConfig     = config;
 const projectName   = hubConfig.name;
 const repoUrl       = hubConfig.repo?.url;
 const featuredLinks = hubConfig.featured_links ?? [];
@@ -167,7 +166,7 @@ const scenarioTags = tours ? tagList(
   { href: 'scenarios/index.html', noun: 'scenarios' },
 ) : '';
 
-// The playground's moments, from config.yaml (playground/build.js).
+// The playground's moments, from the explorer's settings (playground/build.js).
 const conversation = hubConfig.playground?.moments?.conversation;
 const playgroundPage = existsSync(join(contentDir, 'playground', 'conversation.html')) ? 'playground/conversation.html' : null;
 
@@ -482,7 +481,7 @@ const html = `<!DOCTYPE html>
 
     <div class="card-grid">
 
-      ${playgroundPage ? `<div class="card">
+      ${playgroundPage ? `<div class="card" ${NEEDS_ENVIRONMENTS}>
         <div class="card-accent accent-blue"></div>
         <div class="card-body">
           <div class="card-icon icon-blue">
@@ -499,7 +498,7 @@ const html = `<!DOCTYPE html>
         </div>
       </div>` : ''}
 
-      ${tours?.length ? `<div class="card">
+      ${tours?.length ? `<div class="card" ${NEEDS_ENVIRONMENTS}>
         <div class="card-accent accent-blue"></div>
         <div class="card-body">
           <div class="card-icon icon-blue">
@@ -676,23 +675,12 @@ const html = `<!DOCTYPE html>
 </html>`;
 
 writeFileSync(join(contentDir, 'index.html'), html, 'utf8');
-console.log(`  wrote ${join(contentDir, 'index.html')}`);
+console.error(`  wrote ${join(contentDir, 'index.html')}`);
 
 // Built last, the hub puts the control panel's button on every page, its own
-// too, and the site's own script, if config.yaml names one.
+// too, once a portal has added the mock, the site's own script, if the
+// settings name one, and what removes the portal's links without environments.
 addControlPanel(contentDir);
-addSiteScript(contentDir);
-addSiteRouting(contentDir);
+addSiteScript(contentDir, config);
+addEnvironmentsHook(contentDir);
 } // end build()
-
-// CLI entry point
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node hub.js --content=<path> [--authored=<source-dir>]', {
-    options: { authored: { type: 'string' } },
-    required: ['content'],
-  });
-  build({
-    contentDir: flags.content,
-    authoredDir: flags.authored ? resolve(process.cwd(), flags.authored) : undefined,
-  });
-}

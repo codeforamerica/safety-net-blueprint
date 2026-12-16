@@ -20,44 +20,16 @@
 
 import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join, relative } from 'path';
-import { fileURLToPath } from 'url';
 import { buildEventIndex } from './contract-nav.js';
-import { discover, load as loadDoc } from '@codeforamerica/blueprint-core';
+import { eventsOf, stateMachinesOf } from './lib/events.js';
 import { COLORS } from './lib/theme.js';
 import { esc as h, titleCase, subscriptionAnchor } from './lib/html.js';
 import { eventSenders, pathLabel } from './lib/event-senders.js';
 import { singleColumnPage, twoColumnPage } from './lib/layout.js';
-import { loadConfig } from './lib/config.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
-import { specDirOption } from './lib/paths.js';
-import { scriptFlags } from './lib/flags.js';
+import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
 
 const SM_DOCS = '../state-machine-docs';
-
-/**
- * Every event the AsyncAPI documents define a message for, once each, with
- * the domain whose document defines it and that document's example.
- */
-function eventsOf(asyncDocs) {
-  const events = new Map();
-  for (const doc of asyncDocs) {
-    const content = doc.content ?? {};
-    if (doc.protocols.length) continue;
-    const domain = content.info?.['x-domain'] ?? doc.domain;
-    for (const message of Object.values(content.components?.messages ?? {})) {
-      const type = message?.name;
-      if (!type || events.has(type)) continue;
-      events.set(type, {
-        type,
-        domain,
-        summary: message.summary ?? '',
-        example: message.examples?.[0]?.payload ?? null,
-        file: doc.relativePath,
-      });
-    }
-  }
-  return events;
-}
 
 const link = (href, label) => `<a href="${h(href)}">${label}</a>`;
 const labeled = (kind, html) => `<span class="who-kind">${kind}:</span> ${html}`;
@@ -67,23 +39,20 @@ const subscriberLink = (type) => (sub) => labeled('State machine',
 const none = '<span style="color:#999;font-size:11px;">none</span>';
 
 /**
- * @param {{ contentDir: string, specDir: string }} opts
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
+ *   docs: the build; config: the site's settings
  */
-export function build({ contentDir, specDir, resolvedDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
+export function build({ contentDir, docs, config }) {
 const outputDir = join(contentDir, 'event-catalog');
 const hubHref = relative(outputDir, join(contentDir, 'index.html'));
-const { name: projectName } = loadConfig(contentDir);
+const { name: projectName } = config;
 mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(join(outputDir, f)));
 
 // ── Load contracts ────────────────────────────────────────────────────────────
 
-const allStateMachines = discover(specDir, 'state-machine')
-  .map(loadDoc)
-  .filter((doc) => doc.content?.domain && Array.isArray(doc.content.machines));
-const eventIndex = buildEventIndex(allStateMachines);
-const asyncapis = discover(specDir, 'asyncapi').map(loadDoc);
+const eventIndex = buildEventIndex(stateMachinesOf(docs));
+const asyncapis = docs.filter((doc) => doc.type === 'asyncapi');
 const events = eventsOf(asyncapis);
 
 /**
@@ -104,9 +73,10 @@ for (const doc of asyncapis) {
   }
 }
 
-const senderOf = eventSenders(eventIndex, discover(specDir, 'openapi').map(loadDoc));
+const senderOf = eventSenders(eventIndex, docs.filter((doc) => doc.type === 'openapi'));
 
-const tryThere = '<p class="how">To see it published, try that call: what happened lists this event.</p>';
+// Only where calls can be sent: removed without environments (lib/environment-script.js).
+const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>To see it published, try that call: what happened lists this event.</p>`;
 
 /** Who publishes an event, linked to the action or endpoint that publishes it, and how to cause it. */
 const publishedBy = (type) => {
@@ -173,7 +143,7 @@ writeFileSync(join(outputDir, 'index.html'), singleColumnPage({
     ${orphanSection}
   </div>`,
 }), 'utf8');
-console.log('  wrote event-catalog/index.html');
+console.error('  wrote event-catalog/index.html');
 
 // ── A page per domain: each event, and Try it ─────────────────────────────────
 
@@ -241,12 +211,6 @@ for (const domain of domains) {
   });
   const withNav = page.replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
   writeFileSync(join(outputDir, `${domain}.html`), withNav, 'utf8');
-  console.log(`  wrote event-catalog/${domain}.html`);
+  console.error(`  wrote event-catalog/${domain}.html`);
 }
 } // end build()
-
-// CLI entry point
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node event-catalog.js --content=<path> [--spec=<path>]', { required: ['content'] });
-  build({ contentDir: flags.content, specDir: flags.spec });
-}

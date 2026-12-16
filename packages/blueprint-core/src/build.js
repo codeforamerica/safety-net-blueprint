@@ -35,12 +35,13 @@ import { injectEnumSources } from './build/enum-sources.js';
 import { expandEmitTypes } from './build/emits.js';
 import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
-import { manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder } from './manifest.js';
+import { buildManifest, manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder, distFolder } from './manifest.js';
 import { toDoc } from './doc.js';
 import { refuseOverlayConfig } from './build/settings.js';
 import { checkSettings } from './read-package.js';
 import { generate, generatedOverlays, rulesApis, eventsAsyncapis } from './generate.js';
 import { readFileSync } from 'fs';
+import { createHash } from 'crypto';
 import { join } from 'path';
 import yaml from 'js-yaml';
 import { selectDocs } from './select.js';
@@ -66,8 +67,7 @@ export function build(docs, options = {}) {
   // and would otherwise make files from contracts known to be wrong.
   const validation = validate(assembled.docs);
   const passed = validation.results.every((result) => result.errors.length === 0);
-  const outputs = options.settings?.outputs;
-  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', outputs) : [])];
+  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', options.settings) : [])];
   return { ...assembled, validation, files };
 }
 
@@ -108,7 +108,7 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
   refuseFilesInGeneratorsFolder(docs, outputs);
   // What build:load generators add, before anything else, so overlays and
   // every pass after them apply to it.
-  const loaded = addFromGenerators(docs, 'build:load', outputs);
+  const loaded = addFromGenerators(docs, 'build:load', settings);
   const generatedOverlays = loaded.docs.filter((doc) => doc.type === 'overlay' && !docs.includes(doc)).map((doc) => doc.content);
   docs = loaded.docs;
   // A package's own overlays are part of it, as a Kustomize base's patches
@@ -135,7 +135,7 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
   //     for, so what they add joins the set there
   const pipeline = [
     (set) => applyOverlays(set, allOverlays),
-    (set) => addFromGenerators(set, 'build:overlay', outputs),
+    (set) => addFromGenerators(set, 'build:overlay', settings),
     (set) => addGenerated(set, outputs),
     (set) => addServers(set),
     (set) => injectEnumSources(set),
@@ -143,7 +143,7 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
     (set) => resolveRelationshipAnnotations(set, settings.relationships?.style ?? null),
     (set) => choose(set, { domains, capabilities }),
     (set) => addGraphs(set, outputs),
-    (set) => addFromGenerators(set, 'build:core', outputs),
+    (set) => addFromGenerators(set, 'build:core', settings),
   ];
 
   const warnings = [...configured.warnings, ...loaded.warnings];
@@ -161,9 +161,24 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
 
   // Which folder holds each package's files, and their URL prefix, and the
   // source events are sent from, for the caller to write beside the build (manifest.js).
-  const source = settings.events?.source ?? null;
-  const manifest = { ...(source ? { events: { source } } : {}), ...manifestOf(resolved, outputs) };
+  // And a digest of the contracts, as an image's digest names it, so a
+  // release says which build it came from, and a tool given several releases
+  // can tell they're of one build.
+  const manifest = { build: digestOf(resolved), ...buildManifest(resolved, settings) };
   return { docs: resolved, warnings, applied, manifest, files };
+}
+
+/**
+ * A SHA-256 of a build's contracts, each at its place in the set: the same
+ * contracts give the same digest wherever and whenever they're built, and a
+ * change to any gives another.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @returns {string} Such as `sha256:3f9a…`
+ */
+function digestOf(docs) {
+  const contracts = docs.filter((doc) => doc.relativePath).map((doc) => [doc.relativePath, doc.content]).sort(([a], [b]) => a.localeCompare(b));
+  return `sha256:${createHash('sha256').update(JSON.stringify(contracts)).digest('hex')}`;
 }
 
 /**
@@ -244,13 +259,14 @@ function besideItsSource(docs, outputs) {
  * @throws {Error} Naming the files, and the setting to choose another folder with
  */
 function refuseFilesInGeneratorsFolder(docs, outputs) {
-  const folder = generatorsFolder(outputs);
-  const inside = docs.filter((doc) => doc.relativePath?.startsWith(`${folder}/`)).map((doc) => doc.relativePath);
-  if (inside.length === 0) return;
-  throw new Error(
-    `${folder}/ is where generators' files go in the build, but the set has files there: ${inside.join(', ')}. ` +
-      'Choose another folder for generators with outputs.generators in blueprint.yaml, such as outputs: { generators: generated-files }.',
-  );
+  for (const [folder, setting, example] of [[generatorsFolder(outputs), 'generators', 'generated-files'], [distFolder(outputs), 'dist', 'dist-files']]) {
+    const inside = docs.filter((doc) => doc.relativePath?.startsWith(`${folder}/`)).map((doc) => doc.relativePath);
+    if (inside.length === 0) continue;
+    throw new Error(
+      `${folder}/ is where generators' files go in the build, but the set has files there: ${inside.join(', ')}. ` +
+        `Choose another folder with outputs.${setting} in blueprint.yaml, such as outputs: { ${setting}: ${example} }.`,
+    );
+  }
 }
 
 /**

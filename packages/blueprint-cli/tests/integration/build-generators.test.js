@@ -1,7 +1,7 @@
 /**
  * blueprint-build writes what installed packages' build:validate-phase generators
- * add, each package's files under generated/PACKAGE-NAME/, a binary file
- * decoded from base64; and writes none of them when validation fails.
+ * make for people, each package's files under dist/PACKAGE-NAME/, a binary
+ * file decoded from base64; and writes none of them when validation fails.
  * blueprint-release writes what release-phase generators add, the set's own
  * among them, found from the build by the name its manifest gives the set.
  */
@@ -38,12 +38,12 @@ before(() => {
 });
 after(() => rmSync(dirname(pkg), { recursive: true, force: true }));
 
-test("a build:validate-phase generator's files are written under generated/PACKAGE-NAME/, binary ones decoded", () => {
+test("a build:validate-phase generator's files are written under dist/PACKAGE-NAME/, binary ones decoded", () => {
   const out = join(pkg, 'build');
   const { status, stderr } = build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${out}`);
   assert.equal(status, 0, stderr);
-  assert.equal(readFileSync(join(out, 'generated/@x/pkg/hello.txt'), 'utf8'), 'hello');
-  assert.deepEqual([...readFileSync(join(out, 'generated/@x/pkg/logo.png'))], [0x89, 0x50, 0x4e, 0x47]);
+  assert.equal(readFileSync(join(out, 'dist/@x/pkg/hello.txt'), 'utf8'), 'hello');
+  assert.deepEqual([...readFileSync(join(out, 'dist/@x/pkg/logo.png'))], [0x89, 0x50, 0x4e, 0x47]);
 });
 
 test("when validation fails, the generators don't run, and the build says so", () => {
@@ -55,17 +55,21 @@ test("when validation fails, the generators don't run, and the build says so", (
   rmSync(join(pkg, 'contracts/broken-openapi.yaml'));
   assert.notEqual(status, 0);
   assert.match(stdout, /The build:validate phase's generators didn't run, since validation failed/);
-  assert.equal(existsSync(join(out, 'generated')), false);
+  assert.equal(existsSync(join(out, 'dist')), false);
 });
 
-test("a release-phase generator's files are written in the release, not the build", () => {
+test("a release-phase generator's files are written in the release, not the build, which leaves out the build's", () => {
   const built = join(pkg, 'build-for-release');
   assert.equal(build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${built}`).status, 0);
-  assert.equal(existsSync(join(built, 'generated/@x/pkg/released.txt')), false);
-  const out = join(pkg, 'released');
+  assert.equal(existsSync(join(built, 'dist/@x/pkg/released.txt')), false);
+  // Released for test, named after its env file, in its folder of --out.
+  const releases = join(pkg, 'released');
+  const out = join(releases, 'test');
   writeFileSync(join(pkg, 'test.env'), 'PLATFORM_URL=https://platform.example.gov\n');
-  const { status, stderr, stdout } = release(`--spec=${built}`, `--out=${out}`, `--env-variables=${join(pkg, 'test.env')}`);
+  const { status, stderr, stdout } = release(`--spec=${built}`, `--out=${releases}`, `--env-variables=${join(pkg, 'test.env')}`);
   assert.equal(status, 0, stderr);
   assert.match(stdout, /Generators wrote 1 file\(s\)/);
-  assert.equal(readFileSync(join(out, 'generated/@x/pkg/released.txt'), 'utf8'), 'released');
+  assert.equal(readFileSync(join(out, 'dist/@x/pkg/released.txt'), 'utf8'), 'released');
+  assert.equal(existsSync(join(out, 'dist/@x/pkg/hello.txt')), false, "the build's files for people aren't released");
 });
+

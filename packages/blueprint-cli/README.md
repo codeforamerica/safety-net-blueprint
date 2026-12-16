@@ -20,8 +20,9 @@ npm install --save-dev @codeforamerica/blueprint-cli
 1. [Scaffold](#blueprint-scaffold-api) a new spec with CRUD paths and schema variants
 2. [Add resources](#blueprint-add-api-resource) to the domain as needed
 3. [Build](#blueprint-build) base specs with overlays and generate RPC endpoints from state machines
-4. [Validate](#blueprint-validate) the build
-5. [Generate TypeScript clients](#blueprint-generate-ts-clients) and/or a [Postman collection](#blueprint-generate-postman-collection)
+4. [Release](#blueprint-release) the build for each environment
+5. [Validate](#blueprint-validate) a release
+6. [Generate TypeScript clients](#blueprint-generate-ts-clients) and/or a [Postman collection](#blueprint-generate-postman-collection) from it
 
 For the full domain authoring workflow — including state machines, annotations, overlays, and compositions — see the [New Domain Builder Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/getting-started/new-domain-builders.md).
 
@@ -29,8 +30,9 @@ For the full domain authoring workflow — including state machines, annotations
 
 1. Author an overlay file to customize the base contracts for your context — see the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md)
 2. [Build](#blueprint-build) the base contracts with your overlay
-3. [Validate](#blueprint-validate) the build
-4. [Generate TypeScript clients](#blueprint-generate-ts-clients) and/or a [Postman collection](#blueprint-generate-postman-collection)
+3. [Release](#blueprint-release) the build for each environment
+4. [Validate](#blueprint-validate) a release
+5. [Generate TypeScript clients](#blueprint-generate-ts-clients) and/or a [Postman collection](#blueprint-generate-postman-collection) from it
 
 ## Commands
 
@@ -77,7 +79,7 @@ npx blueprint-add-api-resource --name "permits" --resource "Inspection" --out ./
 
 ### `blueprint-build`
 
-Merges base OpenAPI specs with overlay files and generates RPC endpoint definitions from state machines. The primary step before running the mock server, generating clients, or building the explorer.
+Merges base OpenAPI specs with overlay files and generates RPC endpoint definitions from state machines. It's the same for every environment; release it for each with [`blueprint-release`](#blueprint-release). Installed packages' generators add their files, contracts under `generated/` and what they make for people, such as the explorer's site, under `dist/`.
 
 ```bash
 npx blueprint-build \
@@ -96,7 +98,7 @@ To write only part of the set, name it with `--domain` or `--capability` (a docu
 npx blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
 ```
 
-Everything built from the folder afterward — the explorer, the bundle, the mock server, clients — then covers only that part, with no flags of its own. The build chooses after applying overlays and generating endpoints, and the part stands on its own:
+Everything built from the folder afterward — its releases, the explorer, the bundle, the mock server, clients — then covers only that part, with no flags of its own. The build chooses after applying overlays and generating endpoints, and the part stands on its own:
 
 - **What the chosen documents reference** comes along: everything they `$ref`, and the state machines they extend.
 - **The parts of platform they use** come along, since nothing references them: the events API when anything publishes or hears events or sets timers, the timers document when a state machine sets one, and the registries API when a registry is kept.
@@ -105,6 +107,26 @@ Everything built from the folder afterward — the explorer, the bundle, the moc
 - **A type whose resource was left out is external.** A transcript's `subjectType: interview` names intake's Interview; without intake, the build maps `interview` to `External` in the transcript's `discriminator.mapping`, so the folder validates.
 
 A name no document declares is an error that lists the ones the set has.
+
+### `blueprint-release`
+
+Releases a build for each environment it's given: the build with that environment's config, as the Twelve-Factor App defines a release. It never builds again.
+
+```bash
+npx blueprint-release --spec=./build --out=./release --environment=./environments/production
+```
+
+An environment is a folder: its values in `.env`, each OpenAPI Overlay document in it an overlay, its `routing.yaml`, and any other file as config to carry, such as a tool's settings for it. It's named after the folder. `--environment` is repeatable. Or give one environment's files: `--env-variables`, with `--env-overlay`, `--routing` and `--config` for each; it's then named after its env file (`production.env` or `.env.production`; a plain `.env` takes its folder's name).
+
+Each release goes in `--out`, in a folder of its environment's name, with the environment's config in `config/`: its routing, checked against the release, with each adapter it names bundled with what it imports, and its other config files. Whatever runs a release, such as the mock server, needs nothing outside it. See [Build and Release](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/architecture/build-and-release.md#7-release).
+
+### `blueprint-dereference`
+
+Writes a copy of a build or release with every `$ref` inlined, for a tool that can't follow a `$ref` into another file, as Redocly's `bundle --dereferenced` does. It reads the folder that's already written, so nothing is built again.
+
+```bash
+npx blueprint-dereference --spec=./build --out=./dereferenced
+```
 
 ### `blueprint-validate`
 
@@ -170,16 +192,6 @@ npx blueprint-evaluate --spec=./build/domains/eligibility/eligibility-expeditedS
 It doesn't compile rules: a rules file refers to schemas in other files, and a graph carries everything it needs.
 
 Inputs may be partial — each fact reports whether it resolved, fell back to a declared default, or is still waiting on specific input paths.
-
-### `blueprint-build-explorer`
-
-Builds the Blueprint Explorer static site from a built contracts directory — context map, data dictionaries, state machine docs, rules docs, event catalog, and API reference.
-
-```bash
-npx blueprint-build-explorer --spec=./build --out=./explorer
-```
-
-Pass `--only=<tool>` to rebuild a single section.
 
 ### `blueprint-bundle-contracts`
 

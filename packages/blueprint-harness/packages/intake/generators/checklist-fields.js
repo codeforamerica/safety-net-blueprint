@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Puts each of the set's intake checklists in intake's API: a field on
- * ApplicationWritable listing the checklist's items received so far, which
- * accepts only the checklist's item ids. The build runs this in its
- * build:load phase (blueprint.yaml, generators).
+ * Puts each of the set's intake checklists in intake's API: a field listing
+ * the checklist's items received so far, which accepts only the checklist's
+ * item ids, on the schema the set's settings for intake name (receivedOn,
+ * contracts/schemas/intake-settings.yaml), ApplicationWritable without one.
+ * The build runs this in its build:load phase (blueprint.yaml, generators).
  *
  * For each checklist it returns two contracts, which join the set:
  * - checklists/SLUG.yaml, a JSON Schema of the items received, with intake's
@@ -22,7 +23,8 @@ const CHECKLIST = 'https://blueprint.codeforamerica.org/harness/intake/schemas/c
 
 let text = '';
 for await (const chunk of process.stdin) text += chunk;
-const { docs } = JSON.parse(text);
+const { docs, settings } = JSON.parse(text);
+const receivedOn = settings.receivedOn ?? 'ApplicationWritable';
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const camel = (name) => slug(name).replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -49,7 +51,7 @@ const files = docs
       info: { title: `Add the ${name} checklist to applications`, version: '1.0.0' },
       'x-domain': 'intake',
       actions: [{
-        target: `$.components.schemas.ApplicationWritable.properties.${camel(name)}Received`,
+        target: `$.components.schemas.${receivedOn}.properties.${camel(name)}Received`,
         description: `What's been received of the ${name} checklist`,
         add: { $ref: `../checklists/${slug(name)}.yaml#/$defs/Received` },
       }],

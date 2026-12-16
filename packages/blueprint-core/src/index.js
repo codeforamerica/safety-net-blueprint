@@ -9,9 +9,8 @@
  *   build(docs, opts)     the build: apply overlays, generate, resolve relationships
  *                         (resolve, its former name, is deprecated)
  *   validate(docs)        check contracts against their schemas
- *   release(docs, env)    release a build for one environment; in Node it
- *                         also validates the release and runs release-phase
- *                         generators
+ *   release(docs, env)    release a build for one environment: validate the
+ *                         release and run release-phase generators
  *
  * Only `discover` touches the filesystem for input; only the caller writes
  * output. Everything between operates on documents already in memory.
@@ -29,8 +28,8 @@ export { discover } from './discover.js';
 // browser's, which export * would otherwise bring in.
 export { load } from './load.js';
 export { build, resolve } from './build.js';
-// Node's release also runs packages' release-phase generators, which a page
-// can't; it takes the place of the browser's, as load does.
+// A release validates and runs packages' release-phase generators, which are
+// commands, so it's Node's alone.
 export { release } from './release.js';
 export { validate } from './validate.js';
 

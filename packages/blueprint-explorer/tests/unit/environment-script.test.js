@@ -1,69 +1,82 @@
 /**
- * A site's environments, bundled by the build: config.yaml lists each one, and
- * with type mock, names a routing file, which names a module; the build checks
- * it against the contracts and bundles both into site-routing.js, which sets
- * BlueprintExplorer.environments with the module in place of its path.
+ * An environment of a portal (lib/environment-script.js), from its release:
+ * its routing, with the module it names bundled, after checking it against
+ * the release; its portal settings; its contracts as released; and the list
+ * of environments every page loads. Run here as a page runs them.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { bundleSiteRouting } from '../../src/lib/site-routing.js';
-import { buildDir, environmentsDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { discover, load } from '@codeforamerica/blueprint-core';
+import { createMockServer } from '@codeforamerica/blueprint-mock-server/server';
+import { routingScript, contractsScript, environmentsList } from '../../src/lib/environment-script.js';
+import { buildDir, releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
-const specDir = buildDir;
+const built = discover(buildDir).map(load);
 
-/** A site folder with config.yaml, an env file, a routing file and a module. */
-function site(routing, { type = 'mock' } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'site-routing-'));
-  copyFileSync(join(environmentsDir, 'dev-browser.env'), join(dir, 'dev-browser.env'));
-  writeFileSync(join(dir, 'config.yaml'), [
-    'environments:',
-    '  - name: dev-browser',
-    '    env: dev-browser.env',
-    type === 'mock' ? '    routing: { type: mock, file: routing.yaml }' : '    routing: { type: env }',
-    '',
-  ].join('\n'));
+/** A release's config folder with a routing file and the module it names; returns the routing file. */
+function routingFile(routing) {
+  const dir = mkdtempSync(join(tmpdir(), 'environment-script-'));
   writeFileSync(join(dir, 'routing.yaml'), routing);
   writeFileSync(join(dir, 'whisper.js'), `
     const said = (word) => () => new Response(word);
     export const startStream = said('started');
     export const stopStream = said('stopped');
   `);
-  return dir;
+  return join(dir, 'routing.yaml');
 }
 
-/** The environments site-routing.js sets, run as a page would. */
-function bundledEnvironments(dir) {
-  const page = { globalThis: {}, Response: class { constructor(body) { this.body = body; } } };
+/** What scripts define, run in order as a page runs them. */
+function run(...scripts) {
+  const page = { Response: class { constructor(body) { this.body = body; } } };
   page.globalThis = page;
-  vm.runInNewContext(readFileSync(join(dir, 'site-routing.js'), 'utf8'), page);
-  return page.BlueprintExplorer.environments;
+  for (const script of scripts) vm.runInNewContext(script, page);
+  return page.BlueprintExplorer;
 }
 
-test('an environment\'s routing file and its module are bundled into one script', async () => {
-  const dir = site('routing:\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./whisper.js\n');
-  await bundleSiteRouting({ configDir: dir, outDir: dir, specDir });
-  const [mock] = bundledEnvironments(dir);
-  assert.equal(mock.name, 'dev-browser');
-  assert.equal(mock.routing.type, 'mock');
-  const [added] = mock.routing.entries;
+const WHISPER = 'routing:\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./whisper.js\n';
+
+test("an environment's routing file and its module are bundled, with its sign-in client", async () => {
+  const script = await routingScript({ name: 'dev-browser', docs: built, routing: routingFile(WHISPER), settings: { oauth: { client_id: 'portal' } } });
+  const environment = run(script).loaded['dev-browser'];
+  assert.equal(environment.routing.type, 'mock');
+  const [added] = environment.routing.entries;
   assert.equal(JSON.stringify(added.match), JSON.stringify({ provider: 'whisper' }));
   assert.equal(added.handler.startStream().body, 'started');
+  assert.deepEqual(JSON.parse(JSON.stringify(environment.oauth)), { client_id: 'portal' });
 });
 
-test('an environment with type env has no routing of its own: the page sends calls to its addresses', async () => {
-  const dir = site('', { type: 'env' });
-  await bundleSiteRouting({ configDir: dir, outDir: dir, specDir });
-  const [environment] = bundledEnvironments(dir);
+test('with its contracts as released, it defines what the mock boots from, with a version of its own', async () => {
+  const routing = await routingScript({ name: 'dev-localhost', docs: built, routing: routingFile(WHISPER), settings: {} });
+  const released = discover(releaseDir).map(load);
+  const environment = run(routing, contractsScript({ name: 'dev-localhost', docs: released })).loaded['dev-localhost'];
+  assert.equal(environment.routing.entries.length, 1, 'its routing stays');
+  assert.equal(environment.contracts.artifactVersion, 2);
+  assert.match(environment.version, /^dev-localhost:[0-9a-f]{16}$/);
+  const mock = await createMockServer({ contracts: environment.contracts });
+  assert.ok(mock.routes.size > 0, 'the mock serves routes from it');
+});
+
+test("mock: false, in its portal settings, sends its calls to its addresses, with no routing of its own", async () => {
+  const environment = run(await routingScript({ name: 'dev-localhost', docs: built, routing: null, settings: { mock: false } })).loaded['dev-localhost'];
   assert.equal(JSON.stringify(environment.routing), JSON.stringify({ type: 'env', entries: [] }));
 });
 
-test('routing the contracts refuse fails the build, naming each problem', async () => {
-  const dir = site('routing:\n  - domain: communication\n    api: transcriptz\n    to: https://x.example\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./missing.js\n');
-  await assert.rejects(bundleSiteRouting({ configDir: dir, outDir: dir, specDir }),
+test("contracts alone, with no routing script before them, run the mock and sign in as no client", () => {
+  const environment = run(contractsScript({ name: 'staging', docs: discover(releaseDir).map(load) })).loaded.staging;
+  assert.equal(JSON.stringify(environment.routing), JSON.stringify({ type: 'mock', entries: [] }));
+  assert.equal(environment.oauth, null);
+});
+
+test('routing the release refuses fails the portal, naming each problem', async () => {
+  const routing = routingFile('routing:\n  - domain: communication\n    api: transcriptz\n    to: https://x.example\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./missing.js\n');
+  await assert.rejects(routingScript({ name: 'dev-browser', docs: built, routing, settings: {} }),
     (error) => /communication declares no API "transcriptz"/.test(error.message) && /handler \.\/missing\.js, which doesn't exist/.test(error.message));
-  assert.equal(existsSync(join(dir, 'site-routing.js')), false);
+});
+
+test('the list every page loads names the environments, the first the default', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(run(environmentsList(['dev-browser', 'dev-localhost'])).environments)), [{ name: 'dev-browser' }, { name: 'dev-localhost' }]);
 });
