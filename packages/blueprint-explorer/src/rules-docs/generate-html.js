@@ -18,7 +18,7 @@
 import { writeFileSync } from 'fs';
 import { join, relative } from 'path';
 import { COLORS } from '../lib/theme.js';
-import { esc, apiReferenceHref, rulesetLabel } from '../lib/html.js';
+import { esc, apiReferenceHref, rulesetLabel, navGroups } from '../lib/html.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { PALETTE, MONOSPACE, box, rawSvgElement } from '../lib/diagram.js';
 
@@ -275,17 +275,10 @@ function renderBottomPanel(graph, examples) {
  */
 function shell(title, body, contextEnd, outputs) {
   // Outputs grouped by the object they're in, such as flagged and risks.
-  const groups = new Map();
-  for (const output of outputs) {
-    const at = output.indexOf('.');
-    const group = at > 0 ? output.slice(0, at) : '';
-    groups.set(group, [...(groups.get(group) ?? []), output]);
-  }
-  const link = (output, group) => `<a class="nav-link rules-view" href="#output-${encodeURIComponent(output)}" title="${esc(output)}">${esc(group ? output.slice(group.length + 1) : output)}</a>`;
+  const link = (output, shown) => `<a class="nav-link rules-view" href="#output-${encodeURIComponent(output)}" title="${esc(output)}">${esc(shown)}</a>`;
   const navHtml = `<div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">${esc(title)}</div>
       <a class="nav-link rules-view" href="#all-facts">Every fact</a></div>
-    ${[...groups].map(([group, list]) => `<div class="nav-section"><div class="nav-section-label">${esc(group || 'Outputs')}</div>
-      ${list.map((output) => link(output, group)).join('\n      ')}</div>`).join('\n    ')}`;
+    ${navGroups(outputs, link, 'Outputs')}`;
   return twoColumnPage({
     title: `${title} — Rules Docs`,
     breadcrumbs: [],
@@ -293,6 +286,7 @@ function shell(title, body, contextEnd, outputs) {
     contextEnd,
     navHtml,
     mainHtml: `<script src="rules-engine.js"></script>\n<div style="max-width:1100px;">${body}</div>`,
+    navSearch: true,
     navWidth: 260,
     extraStyle: `${CONTENT_STYLE}
     #content { font-size: 14px; line-height: 1.6; }

@@ -3,18 +3,55 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Blueprint Harness — Event Catalog</title>
+  <title>Blueprint Harness — Events</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; font-size: 14px; line-height: 1.6; }
-    a { color: #5650BE; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
-    table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 240px;
+      min-width: 240px;
+      background: #2B1A78;
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
     .content-item:hover { border-color: #5650BE; }
     .content-item > details > summary:hover { background: #E6EBF9; }
@@ -36,85 +73,222 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
+    a { color: #5650BE; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
+    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F7EDE8; }
+    #content { font-size: 14px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
-  
-  <div style="background:#2B1A78;color:#FFFFFF;padding:1.25rem 1.5rem 1.125rem;">
-    <h2 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.2rem;">Event Catalog</h2>
-    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.55);">The events each domain sends, read from the AsyncAPI documents and the state machines. Open a domain to see what each event carries, who sends it and who receives it.</p>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <div style="background:#2B1A78;color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
+    <span style="font-size:1.1rem;font-weight:800;">Events</span>
+    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every event, by the context that sends it. Each opens what it carries, who sends it and who receives it.</span>
   </div>
-  <div style="max-width:1100px;margin:2rem auto;padding:0 1.5rem 4rem;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
-      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
-      <div style="margin-bottom:0.25rem;"><a href="decision-support.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Decision Support</a></div>
-      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">6 events</p>
-      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="decision-support.html#event-decision-support.suggestion.accepted" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">suggestion</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">6 events</span>
-      </a></div>
-    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
-      <div style="margin-bottom:0.25rem;"><a href="document-management.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Document Management</a></div>
-      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">1 event</p>
-      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="document-management.html#event-document-management.document.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">document</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">1 event</span>
-      </a></div>
-    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
-      <div style="margin-bottom:0.25rem;"><a href="eligibility.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Eligibility</a></div>
-      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">3 events</p>
-      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="eligibility.html#event-eligibility.determination.complete" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">determination</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">3 events</span>
-      </a></div>
-    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
-      <div style="margin-bottom:0.25rem;"><a href="intake.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Intake</a></div>
-      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">17 events</p>
-      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="intake.html#event-intake.application.closed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">application</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">8 events</span>
-      </a><a href="intake.html#event-intake.application_income.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">application income</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
-      </a><a href="intake.html#event-intake.application_member.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">application member</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">3 events</span>
-      </a><a href="intake.html#event-intake.income_verification.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">income verification</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">1 event</span>
-      </a><a href="intake.html#event-intake.interview.completed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">interview</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">3 events</span>
-      </a></div>
-    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
-      <div style="margin-bottom:0.25rem;"><a href="platform.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Platform</a></div>
-      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">2 events</p>
-      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="platform.html#event-platform.timer.cancelled" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">timer</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
-      </a></div>
-    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
-      <div style="margin-bottom:0.25rem;"><a href="transcription.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Transcription</a></div>
-      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">22 events</p>
-      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="transcription.html#event-transcription.session.closed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">session</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">11 events</span>
-      </a><a href="transcription.html#event-transcription.transcript.closed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">transcript</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">7 events</span>
-      </a><a href="transcription.html#event-transcription.transcript_entry.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">transcript entry</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
-      </a><a href="transcription.html#event-transcription.transcription_profile.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">transcription profile</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
-      </a></div>
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div id="sidebar-nav">
+        <div class="nav-section">
+      <a class="nav-link" href="communication.html" style="font-weight:700;color:white;">Communication</a>
+      <a class="nav-link" href="communication.html#event-communication.transcript.closed" style="padding-left:1.5rem;">transcript</a><a class="nav-link" href="communication.html#event-communication.transcript_entry.created" style="padding-left:1.5rem;">transcript entry</a><a class="nav-link" href="communication.html#event-communication.transcription_profile.created" style="padding-left:1.5rem;">transcription profile</a><a class="nav-link" href="communication.html#event-communication.transcription_session.closed" style="padding-left:1.5rem;">transcription session</a>
+    </div><div class="nav-section">
+      <a class="nav-link" href="decision-support.html" style="font-weight:700;color:white;">Decision Support</a>
+      <a class="nav-link" href="decision-support.html#event-decision-support.suggestion.accepted" style="padding-left:1.5rem;">suggestion</a>
+    </div><div class="nav-section">
+      <a class="nav-link" href="document-management.html" style="font-weight:700;color:white;">Document Management</a>
+      <a class="nav-link" href="document-management.html#event-document-management.document.created" style="padding-left:1.5rem;">document</a>
+    </div><div class="nav-section">
+      <a class="nav-link" href="eligibility.html" style="font-weight:700;color:white;">Eligibility</a>
+      <a class="nav-link" href="eligibility.html#event-eligibility.determination.complete" style="padding-left:1.5rem;">determination</a>
+    </div><div class="nav-section">
+      <a class="nav-link" href="intake.html" style="font-weight:700;color:white;">Intake</a>
+      <a class="nav-link" href="intake.html#event-intake.application.closed" style="padding-left:1.5rem;">application</a><a class="nav-link" href="intake.html#event-intake.application_income.created" style="padding-left:1.5rem;">application income</a><a class="nav-link" href="intake.html#event-intake.application_member.created" style="padding-left:1.5rem;">application member</a><a class="nav-link" href="intake.html#event-intake.income_verification.created" style="padding-left:1.5rem;">income verification</a><a class="nav-link" href="intake.html#event-intake.interview.completed" style="padding-left:1.5rem;">interview</a>
+    </div><div class="nav-section">
+      <a class="nav-link" href="platform.html" style="font-weight:700;color:white;">Platform</a>
+      <a class="nav-link" href="platform.html#event-platform.timer.cancelled" style="padding-left:1.5rem;">timer</a>
     </div>
-    </div>
-    
+      </div>
+    </nav>
+    <main id="content">
+      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;overflow:hidden;"><table>
+      <thead><tr><th>Event</th><th>What it says</th></tr></thead>
+      <tbody><tr><th colspan="2" style="background:#E6EBF9;"><a href="communication.html">Communication</a></th></tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript_entry.created"><code>communication.transcript_entry.created</code></a></td>
+      <td>A TranscriptEntry was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript_entry.updated"><code>communication.transcript_entry.updated</code></a></td>
+      <td>A TranscriptEntry was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.closed"><code>communication.transcript.closed</code></a></td>
+      <td>The transcript has ended.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.created"><code>communication.transcript.created</code></a></td>
+      <td>A Transcript was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.deleted"><code>communication.transcript.deleted</code></a></td>
+      <td>A Transcript was deleted. The subject is the record's id.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.idle_check"><code>communication.transcript.idle_check</code></a></td>
+      <td>Whether a recording transcript has gone quiet for its profile's idleTimeout. Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.paused"><code>communication.transcript.paused</code></a></td>
+      <td>The conversation went off the record. Anything said until it resumes is not stored.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.resumed"><code>communication.transcript.resumed</code></a></td>
+      <td>The conversation is back on the record.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.updated"><code>communication.transcript.updated</code></a></td>
+      <td>A Transcript was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_profile.created"><code>communication.transcription_profile.created</code></a></td>
+      <td>A TranscriptionProfile was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_profile.updated"><code>communication.transcription_profile.updated</code></a></td>
+      <td>A TranscriptionProfile was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.closed"><code>communication.transcription_session.closed</code></a></td>
+      <td>The session is done and the transcript closed, whoever closed it.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.connected"><code>communication.transcription_session.connected</code></a></td>
+      <td>The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.connecting"><code>communication.transcription_session.connecting</code></a></td>
+      <td>The session started or resumed; its adapter is getting a credential and opening the connection.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.created"><code>communication.transcription_session.created</code></a></td>
+      <td>A TranscriptionSession was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.disconnected"><code>communication.transcription_session.disconnected</code></a></td>
+      <td>The connection dropped; it's trying again.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.ended"><code>communication.transcription_session.ended</code></a></td>
+      <td>The session stopped the adapter, and it's done. The last line is published and the connection closed.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.failed"><code>communication.transcription_session.failed</code></a></td>
+      <td>It gave up connecting or reconnecting. The transcript is still open.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.line_finished"><code>communication.transcription_session.line_finished</code></a></td>
+      <td>A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.line_updated"><code>communication.transcription_session.line_updated</code></a></td>
+      <td>A line in progress, to show. Not kept.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.paused"><code>communication.transcription_session.paused</code></a></td>
+      <td>Off the record. The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.stopping"><code>communication.transcription_session.stopping</code></a></td>
+      <td>Stop was asked for. The adapter sends the end of the audio and publishes the last text, then ended.</td>
+    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="decision-support.html">Decision Support</a></th></tr><tr>
+      <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.accepted"><code>decision-support.suggestion.accepted</code></a></td>
+      <td>A person said yes; for an operation suggestion, the call was made, and its own events name this one as their cause.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.created"><code>decision-support.suggestion.created</code></a></td>
+      <td>A Suggestion was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.dismissed"><code>decision-support.suggestion.dismissed</code></a></td>
+      <td>A person said no, with a reason.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.expired"><code>decision-support.suggestion.expired</code></a></td>
+      <td>It stopped applying before anyone decided.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.refused"><code>decision-support.suggestion.refused</code></a></td>
+      <td>A person said yes, and the call could not be made. Carries the call and the error.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.suggestion_expiry"><code>decision-support.suggestion.suggestion_expiry</code></a></td>
+      <td>Expires a suggestion nobody decided by its expiresAt. Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
+    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="document-management.html">Document Management</a></th></tr><tr>
+      <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document.created"><code>document-management.document.created</code></a></td>
+      <td>A Document was created. Carries the record as created.</td>
+    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="eligibility.html">Eligibility</a></th></tr><tr>
+      <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.complete"><code>eligibility.determination.complete</code></a></td>
+      <td>Published when a determination is complete, every program's result resolved. Eligibility's metrics count it.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.created"><code>eligibility.determination.created</code></a></td>
+      <td>A Determination was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.updated"><code>eligibility.determination.updated</code></a></td>
+      <td>A Determination was changed. Carries each changed field, before and after.</td>
+    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="intake.html">Intake</a></th></tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_income.created"><code>intake.application_income.created</code></a></td>
+      <td>A ApplicationIncome was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_income.updated"><code>intake.application_income.updated</code></a></td>
+      <td>A ApplicationIncome was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.created"><code>intake.application_member.created</code></a></td>
+      <td>A ApplicationMember was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.deleted"><code>intake.application_member.deleted</code></a></td>
+      <td>A ApplicationMember was deleted. The subject is the record's id.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.updated"><code>intake.application_member.updated</code></a></td>
+      <td>A ApplicationMember was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.closed"><code>intake.application.closed</code></a></td>
+      <td>Published when a caseworker closes an application once intake processing is complete.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.created"><code>intake.application.created</code></a></td>
+      <td>A Application was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.deleted"><code>intake.application.deleted</code></a></td>
+      <td>A Application was deleted. The subject is the record's id.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.review_overdue"><code>intake.application.review_overdue</code></a></td>
+      <td>Emitted when an application has been awaiting caseworker review for too long.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.review_reminder"><code>intake.application.review_reminder</code></a></td>
+      <td>Fires when an application has been awaiting caseworker review for too long. The callback event (intake.application.review_reminder) triggers an escalation notice.
+ Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.submitted"><code>intake.application.submitted</code></a></td>
+      <td>Published when an application is submitted for review. Eligibility creates a pending determination for it.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.updated"><code>intake.application.updated</code></a></td>
+      <td>A Application was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.withdrawn"><code>intake.application.withdrawn</code></a></td>
+      <td>Published when the household, or a caseworker acting for it, withdraws an application.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.income_verification.created"><code>intake.income_verification.created</code></a></td>
+      <td>A IncomeVerification was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.interview.completed"><code>intake.interview.completed</code></a></td>
+      <td>The interview finished.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.interview.created"><code>intake.interview.created</code></a></td>
+      <td>A Interview was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="intake.html#event-intake.interview.started"><code>intake.interview.started</code></a></td>
+      <td>The interview started.</td>
+    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="platform.html">Platform</a></th></tr><tr>
+      <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.cancelled"><code>platform.timer.cancelled</code></a></td>
+      <td>Cancels a pending timer; a no-op if it has already fired.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.requested"><code>platform.timer.requested</code></a></td>
+      <td>Asks for a timer; the scheduler registers it and publishes the callback event when it fires.</td>
+    </tr></tbody></table></div>
+    </main>
   </div>
   <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
     document.querySelectorAll('[data-expand-id]').forEach(btn => {
       const target = document.getElementById(btn.getAttribute('data-expand-id'));
       if (!target) return;
@@ -125,6 +299,70 @@
         if (ch) ch.textContent = visible ? '▶' : '▼';
       });
     });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    (function () {
+      function scrollToHash() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
     
   </script>
 <!-- what runs the contracts, removed without environments -->

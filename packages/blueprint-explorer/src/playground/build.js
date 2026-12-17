@@ -255,6 +255,8 @@ export function build({ contentDir, docs, config, configDir }) {
   const page = readFileSync(join(__dirname, 'page.html'), 'utf8')
     .replace('<title>Playground</title>', () => `<title>${title.replace(/</g, '&lt;')} · Playground</title>`)
     .replace('<body>', () => `<body>\n${crumbs}`)
+    // Its sample apps, which is one so far, the page it's on marked.
+    .replace('<!-- playground menu -->', () => `<div class="pg-side-label">Playground</div><a href="conversation.html" aria-current="page">${title.replace(/</g, '&lt;')}</a>`)
     .replace('<script type="module">', () =>
       `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
       '<script src="../mock/mock.js"></script>\n<script type="module">');

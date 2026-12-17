@@ -111,6 +111,7 @@ export function twoColumnPage({
       document.getElementById('nav-search')?.addEventListener('input', function () {
         const q = this.value.trim().toLowerCase();
         clearHighlights();
+        document.querySelectorAll('#content section').forEach(sec => { sec.style.display = ''; });
         document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
           const id = a.getAttribute('href').slice(1);
           const el = document.getElementById(id);
@@ -130,6 +131,12 @@ export function twoColumnPage({
               });
             }
           }
+        });
+        // A section of items, when the nav links to the items themselves,
+        // hides with the last of them.
+        document.querySelectorAll('#content section').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
         });
         document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
           const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');

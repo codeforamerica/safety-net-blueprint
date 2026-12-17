@@ -15,7 +15,7 @@ import yaml from 'js-yaml';
 import { loadAnnotations } from '../annotations.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
-import { esc as h, titleCase, annotationChips } from '../lib/html.js';
+import { esc as h, titleCase, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
 import { twoColumnPage } from '../lib/layout.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
@@ -166,50 +166,7 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new M
   const show = allowedAnnotations
     ? (field) => allowedAnnotations.includes(field)
     : () => true;
-
-  // Known annotation fields to skip (metadata, not display fields)
-  const SKIP_ANN_FIELDS = new Set(['$schema', 'version', 'domain']);
-
-  // Longest an annotation value may be and still sit on a shared row. Program
-  // codes and field names fit; the interview questions annotations carry do
-  // not, and those read better stacked.
-  const INLINE_VALUE_MAX = 40;
-
-  let annHtml = '';
-  if (ann) {
-    const parts = [];
-    for (const [field, value] of Object.entries(ann)) {
-      if (SKIP_ANN_FIELDS.has(field)) continue;
-      if (!show(field)) continue;
-      const label = field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
-      if (Array.isArray(value) && value.length > 0) {
-        if (registries.has(field)) {
-          const items = annotationChips(field, value, '../annotations-explorer', undefined, registries.get(field));
-          parts.push(`<div class="ann-row"><span class="ann-label">${h(label)}</span>${items}</div>`);
-        } else if (value.length === 1) {
-          parts.push(`<p class="ann-reason"><span class="ann-label">${h(label)}</span>${h(String(value[0]).replace(/\s+/g, ' ').trim())}</p>`);
-        } else {
-          const values = value.map(v => String(v).replace(/\s+/g, ' ').trim());
-          // Short values go inline, the same way the enum row above renders
-          // its allowed values. Three single words became three bullets on
-          // three lines, directly under four of the same words laid out
-          // horizontally. Long ones stay stacked — wrapping a sentence
-          // across a row is worse than a list.
-          if (values.every(v => v.length <= INLINE_VALUE_MAX)) {
-            const chips = values.map(v => `<code>${h(v)}</code>`).join(' ');
-            parts.push(`<div class="ann-row"><span class="ann-label">${h(label)}</span><span class="val-list">${chips}</span></div>`);
-          } else {
-            const items = values.map(v => `<li>${h(v)}</li>`).join('');
-            parts.push(`<div class="ann-row ann-row--col"><span class="ann-label">${h(label)}</span><ul class="ann-list">${items}</ul></div>`);
-          }
-        }
-      } else if (typeof value === 'string' && value.trim()) {
-        const text = value.replace(/\s+/g, ' ').trim();
-        parts.push(`<p class="ann-reason"><span class="ann-label">${h(label)}</span>${h(text)}</p>`);
-      }
-    }
-    if (parts.length) annHtml = `<div class="card-ann">${parts.join('')}</div>`;
-  }
+  const annHtml = annotationRows(ann, registries, show);
 
   let valHtml = '';
   if (meta?.values?.length) {
@@ -281,23 +238,10 @@ const FIELD_CSS = `
 }
 .applies-expr { font-size: 0.72rem; background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
 .card-body { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
 .ann-modeling { font-size: 0.75rem; color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
 .ann-modeling .ann-label { flex-shrink: 0; }
-.card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
-.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; }
-.ann-row--col { align-items: flex-start; }
-.ann-label {
-  display: inline-block; font-size: 0.6rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
-  vertical-align: middle; white-space: nowrap; flex-shrink: 0;
-  background: var(--sand-light); color: #6b4c3b; border: 1px solid var(--sand);
-}
 .badge { font-size: 0.65rem; font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
-.ann-chip { text-decoration: none; background: var(--lb-light); color: var(--blue-mid); border: 1px solid var(--blue-light); }
-.ann-chip:hover { background: var(--blue-light); }
-.val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+${ANNOTATION_CSS}
 @keyframes field-highlight {
   0%   { background: #fef9c3; border-left-color: #ca8a04; }
   100% { background: #fff;    border-left-color: var(--blue-mid); }

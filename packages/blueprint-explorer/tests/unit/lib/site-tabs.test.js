@@ -18,19 +18,19 @@ function site(pages) {
 
 describe('addSiteTabs', () => {
   it('has a tab for each section the site has, linked from where the page is', () => {
-    const dir = site(['index.html', 'context-map/domains.html', 'api-reference/index.html', 'api-reference/intake.html']);
-    addSiteTabs(dir);
+    const dir = site(['index.html', 'api-reference/index.html', 'api-reference/intake.html']);
+    addSiteTabs(dir, { name: 'Test' });
 
     const home = readFileSync(join(dir, 'index.html'), 'utf8');
-    assert.match(home, /href="context-map\/domains\.html"[^>]*>Contexts</);
+    assert.match(home, /href="index\.html"[^>]*>Contexts</);
     assert.match(home, /href="api-reference\/index\.html"[^>]*>APIs</);
     assert.doesNotMatch(home, /Events|Scenarios|Playground/);
-    assert.match(readFileSync(join(dir, 'api-reference/intake.html'), 'utf8'), /href="\.\.\/context-map\/domains\.html"/);
+    assert.match(readFileSync(join(dir, 'api-reference/intake.html'), 'utf8'), /href="\.\.\/index\.html"[^>]*>Contexts</);
   });
 
   it("marks the tab of the page's section", () => {
-    const dir = site(['context-map/domains.html', 'api-reference/index.html', 'api-reference/intake.html']);
-    addSiteTabs(dir);
+    const dir = site(['index.html', 'api-reference/index.html', 'api-reference/intake.html']);
+    addSiteTabs(dir, { name: 'Test' });
 
     const page = readFileSync(join(dir, 'api-reference/intake.html'), 'utf8');
     assert.match(page, /aria-current="page"[^>]*>APIs</);
@@ -38,14 +38,23 @@ describe('addSiteTabs', () => {
   });
 
   it('adds the tabs of sections added later, as a portal does', () => {
-    const dir = site(['index.html', 'context-map/domains.html']);
-    addSiteTabs(dir);
+    const dir = site(['index.html']);
+    addSiteTabs(dir, { name: 'Test' });
     mkdirSync(join(dir, 'scenarios'));
     writeFileSync(join(dir, 'scenarios/index.html'), `<body>${SITE_TABS}</body>`);
-    addSiteTabs(dir);
+    addSiteTabs(dir, { name: 'Test' });
 
     const home = readFileSync(join(dir, 'index.html'), 'utf8');
     assert.match(home, />Scenarios</);
     assert.equal(home.match(/class="site-tabs"/g).length, 1);
+  });
+
+  it('puts a page about a context under Contexts, whatever its section', () => {
+    const dir = site(['index.html', 'api-reference/index.html']);
+    mkdirSync(join(dir, 'annotations-explorer'));
+    writeFileSync(join(dir, 'annotations-explorer/intake.html'), `<body>${SITE_TABS}<nav class="context-tabs"></nav></body>`);
+    addSiteTabs(dir, { name: 'Test' });
+
+    assert.match(readFileSync(join(dir, 'annotations-explorer/intake.html'), 'utf8'), /aria-current="page"[^>]*>Contexts</);
   });
 });
