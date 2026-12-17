@@ -12,7 +12,7 @@ Domain: `eligibility` | API: [eligibility-openapi.yaml](../../../contracts/domai
   - Transition: `pending` → `completed`
   - Emit: `eligibility.determination.complete` — Signals that all program eligibility results are ready for caseworker review.
 
-### Event subscriptions
+### Events received
 
 - **`intake.application.submitted`**
   - Create a pending determination for the submitted application.

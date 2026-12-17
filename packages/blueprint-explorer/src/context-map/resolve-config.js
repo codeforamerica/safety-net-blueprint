@@ -36,9 +36,7 @@ export function resolveConfig(docs, config) {
  *
  * Each domain's description is its API's `info.summary`, OpenAPI's short
  * description, or else the first sentence of its `info.description`; and its
- * entities the first of the resources its APIs define. A domain declaring
- * no operations has nothing designed yet, which is what `not-started` means
- * here; one with operations is `partial`.
+ * entities the first of the resources its APIs define.
  *
  * @param {Array} docs loaded contract documents
  */
@@ -51,8 +49,7 @@ export function domainsFromContracts(docs) {
     if (!name) continue;
 
     const id = String(name).replace(/-/g, '_');
-    const entry = found.get(id) ?? { id, label: titleCase(id), description: null, entities: new Set(), operations: 0 };
-    entry.operations += Object.keys(doc.content?.paths ?? {}).length;
+    const entry = found.get(id) ?? { id, label: titleCase(id), description: null, entities: new Set() };
     entry.description ??= shortDescription(doc.content?.info);
     for (const resource of doc.model?.resources ?? []) {
       if (resource.name) entry.entities.add(resource.name);
@@ -62,11 +59,10 @@ export function domainsFromContracts(docs) {
 
   return [...found.values()]
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map(({ id, label, description, entities, operations }) => ({
+    .map(({ id, label, description, entities }) => ({
       id,
       label,
       ...(description ? { description } : {}),
-      status: operations > 0 ? 'partial' : 'not-started',
       // The first few, in the order the APIs define them, as a box has room for.
       entities: [...entities].slice(0, MAX_ENTITIES),
     }));

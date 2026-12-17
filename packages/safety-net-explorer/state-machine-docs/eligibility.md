@@ -13,18 +13,18 @@ Domain: `eligibility` | API: [eligibility-openapi.yaml](../../../contracts/packa
   - Transition: no state change
   - Record that the household qualifies for expedited SNAP processing (sets `expeditedFlagged`)
   - Emit: `eligibility.determination.expedited` — Intake stores the flag; Workflow switches the intake task to the expedited SLA track (7 CFR § 273.2(i))
-    - Subscribed by: [Intake/Application](intake.md#application), [Workflow/Task](workflow.md)
+    - Received by: [Intake/Application](intake.md#application), [Workflow/Task](workflow.md)
 - **complete** — System marks a Determination as complete after all program Decisions are resolved
   - Actors: system only
   - Transition: `in_progress` → `completed`
   - Emit: `eligibility.determination.completed` — signals all program Decisions are resolved; Intake subscribes to close the application
-    - Subscribed by: [Intake/Application](intake.md#application)
+    - Received by: [Intake/Application](intake.md#application)
 - **withdraw** — System withdraws a Determination when the associated application is withdrawn
   - Actors: system only
   - Transition: `in_progress` → `withdrawn`
   - Emit: `eligibility.determination.withdrawn`
 
-### Event subscriptions
+### Events received
 
 - **`intake.application.submitted`**
   - Create a Determination for the submitted application
@@ -52,7 +52,7 @@ Domain: `eligibility` | API: [eligibility-openapi.yaml](../../../contracts/packa
   - Record when the Decision was finalized (sets `decidedAt`)
   - Record whether the Decision was reached automatically or by a caseworker (sets `path`)
   - Emit: `eligibility.decision.completed` — Intake records the outcome per member; Determination checks if all Decisions are resolved
-    - Subscribed by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application)
+    - Received by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application)
 - **deny** — System denies a Decision based on failing eligibility criteria
   - Actors: system only
   - Transition: `pending` → `denied`
@@ -60,7 +60,7 @@ Domain: `eligibility` | API: [eligibility-openapi.yaml](../../../contracts/packa
   - sets `path`
   - Store the machine-readable denial reason; required for the Notice of Action and appeal basis (7 CFR § 273.2(h), 42 CFR § 435.917) (sets `denialReasonCode`)
   - Emit: `eligibility.decision.completed`
-    - Subscribed by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application)
+    - Received by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application)
 - **mark-ineligible** — System marks a Decision as categorically ineligible
   - Actors: system only
   - Transition: `pending` → `ineligible`
@@ -68,9 +68,9 @@ Domain: `eligibility` | API: [eligibility-openapi.yaml](../../../contracts/packa
   - sets `path`
   - Store the categorical ineligibility reason code (e.g., citizenship bar for SNAP, age limit for TANF) (sets `denialReasonCode`)
   - Emit: `eligibility.decision.completed`
-    - Subscribed by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application)
+    - Received by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application)
 
-### Event subscriptions
+### Events received
 
 - **`eligibility.decision.created`**
   - Match on `object.program`:

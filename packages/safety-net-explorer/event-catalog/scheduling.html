@@ -146,14 +146,8 @@
 </head>
 <body>
   <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">Event Catalog</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Scheduling events</a></div>
-    <div style="background:#2B1A78;color:#FFFFFF;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Scheduling events</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">3 events</span>
-    </div>
-    <div style="padding:0 1.25rem 0.6rem;font-size:11px;color:rgba(255,255,255,0.55);">What each event carries, who publishes it and who subscribes to it</div>
-  </div>
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Scheduling" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Scheduling</span><a href="../context-map/domain_scheduling.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/scheduling.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../event-catalog/scheduling.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/scheduling.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->3 events<!-- /end --></span></nav><!-- /context tabs -->
+    
   </div>
   <div class="page-layout">
     <nav id="sidebar">
@@ -189,8 +183,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/scheduling.html#op-post-appointments">Scheduling › POST /appointments</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-scheduling.appointment.created">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/scheduling.html#op-post-appointments">Scheduling › POST /appointments</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-scheduling.appointment.created">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/scheduling/scheduling-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -227,8 +221,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/scheduling.html#op-delete-appointments-appointmentId">Scheduling › DELETE /appointments/{appointmentId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/scheduling.html#op-delete-appointments-appointmentId">Scheduling › DELETE /appointments/{appointmentId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/scheduling/scheduling-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -255,8 +249,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/scheduling.html#op-patch-appointments-appointmentId">Scheduling › PATCH /appointments/{appointmentId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/scheduling.html#op-patch-appointments-appointmentId">Scheduling › PATCH /appointments/{appointmentId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/scheduling/scheduling-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{

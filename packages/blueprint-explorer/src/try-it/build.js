@@ -43,7 +43,7 @@ export function build({ contentDir, docs, config }) {
     : [];
   const pageConfig = JSON.stringify({ sourceUrl, firstTour: config.first_tour ?? null, apiPages });
   // The same way back to the explorer every other page has.
-  const crumbs = breadcrumb([{ label: 'Explorer', href: '../index.html' }, { label: 'Scenarios' }]);
+  const crumbs = breadcrumb([{ label: 'Scenarios' }]);
   const page = readFileSync(join(__dirname, 'page.html'), 'utf8').replace('<body>', () => `<body>\n${crumbs}`).replace(
     '<script type="module">',
     () => `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +

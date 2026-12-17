@@ -47,17 +47,48 @@ export function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+/** A ruleset's name as a reader sees it: `expeditedSnap` → `Expedited snap`. */
+export function rulesetLabel(name) {
+  return String(name ?? '').replace(/([A-Z])/g, ' $1').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+}
+
 /** Convert kebab-case or snake_case to Title Case. */
 export function titleCase(str) {
   return String(str ?? '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
 /**
- * Render a breadcrumb bar.
+ * Where a page's header puts the bar of tabs across the top, which
+ * addSiteTabs (site-tabs.js) fills once the site is built.
+ */
+export const SITE_TABS = '<!-- site tabs --><!-- /site tabs -->';
+
+/**
+ * Where a page's header puts the row of tabs of the context it's about,
+ * which addContextTabs (context-tabs.js) fills on the pages about a context.
+ * What the page puts at the row's end, such as its count and an Export
+ * button, rides in it between end marks.
+ *
+ * @param {string} [end] - HTML
+ */
+export function contextTabs(end = '') {
+  return `<!-- context tabs --><!-- end -->${end}<!-- /end --><!-- /context tabs -->`;
+}
+export const CONTEXT_TABS = contextTabs();
+
+/**
+ * Render a page's breadcrumbs, under the bar across the top (site-tabs.js),
+ * leading to the page's title below them. The site's name in that bar goes
+ * home, so the breadcrumbs start at the page's section. They're shown only
+ * when they lead somewhere: a page with nothing above it to go back to, such
+ * as a section's first page, has the bar's tab for that, and a context's
+ * page passes none, since its tabs say where it is.
  * @param {Array<{label: string, href?: string}>} segments
  *   Last segment is always rendered as plain text (current page).
+ * @param {string} [contextEnd] - What a context's page puts at its tab row's end
  */
-export function breadcrumb(segments) {
+export function breadcrumb(segments, contextEnd = '') {
+  if (!segments.slice(0, -1).some((seg) => seg.href)) return SITE_TABS + contextTabs(contextEnd);
   const sep = `<span style="opacity:0.5;">/</span>`;
   const parts = segments.map((seg, i) => {
     const isLast = i === segments.length - 1;
@@ -69,8 +100,7 @@ export function breadcrumb(segments) {
     }
     return `<a href="${seg.href}" style="color:${COLORS.lightBlue};text-decoration:none;">${esc(seg.label)}</a>`;
   });
-  // Marked, so the Try it switch can sit at its end (lib/control-panel.js).
-  return `<div class="page-crumbs" style="background:${COLORS.darkBlue};padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:${FONT};color:${COLORS.lightBlue};">${parts.join(sep)}</div>`;
+  return `${SITE_TABS}<div class="page-crumbs" style="background:${COLORS.darkBlue};padding:0.6rem 1.25rem 0;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:${FONT};color:${COLORS.lightBlue};">${parts.join(sep)}</div>${contextTabs(contextEnd)}`;
 }
 
 // ── Inline expand helpers ──────────────────────────────────────────────────
@@ -96,24 +126,6 @@ export function expandChip(label, eid, chipStyle) {
 
 /** Inline &lt;code&gt; style for use inside dark header bars. */
 export const HEADER_CODE_STYLE = `color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;`;
-
-/**
- * Render the dark-bar metadata subtitle row shown below the page title.
- * @param {string} domain - domain slug
- * @param {Array<[string, string]>} pairs - [label, displayValue] tuples, e.g. [['API spec', 'packages/generated/intake-openapi.yaml']]
- * @param {string} [trailingHtml] - optional HTML pushed to the right edge (e.g. a cross-link)
- */
-export function headerMetaSubtitle(domain, pairs, trailingHtml = '') {
-  const c = HEADER_CODE_STYLE;
-  const pairsHtml = pairs.map(([label, value, href]) => {
-    const inner = href
-      ? `<a href="${href}" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="${c}">${esc(value)}</code></a>`
-      : `<code style="${c}">${esc(value)}</code>`;
-    return `${label}: ${inner}`;
-  }).join(' · ');
-  const trailing = trailingHtml ? `<span style="margin-left:auto;">${trailingHtml}</span>` : '';
-  return `<div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="${c}">${esc(domain)}</code> · ${pairsHtml}${trailing}</div>`;
-}
 
 // ── Cross-artifact URL helpers ─────────────────────────────────────────────────
 // One function per artifact type. Call sites pass a relative base so each page

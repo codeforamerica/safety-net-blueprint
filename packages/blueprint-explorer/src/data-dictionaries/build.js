@@ -9,22 +9,18 @@
  */
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync, mkdirSync } from 'fs';
-import { resolve, dirname, sep, relative, join } from 'path';
+import { resolve, dirname, sep, join } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { loadAnnotations } from '../annotations.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
-import { esc as h, titleCase, headerMetaSubtitle, annotationChips } from '../lib/html.js';
+import { esc as h, titleCase, annotationChips } from '../lib/html.js';
 import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
-import { specSourcePairs } from '../lib/paths.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, '../../..');
-
-// Resolved source files this tool reads — shown in each page's header metadata.
-const SOURCE_SUFFIXES = ['openapi', 'annotations'];
 
 /**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
@@ -32,8 +28,7 @@ const SOURCE_SUFFIXES = ['openapi', 'annotations'];
  */
 export async function build({ contentDir, docs, config }) {
 const outputDir = resolve(contentDir, 'data-dictionaries');
-const hubHref = relative(outputDir, join(contentDir, 'index.html'));
-const { name: projectName, repo } = config;
+const { name: projectName } = config;
 mkdirSync(outputDir, { recursive: true });
 
 // Clean stale field inventories before regenerating.
@@ -379,7 +374,7 @@ function buildIndexPage(domains) {
 
   return singleColumnPage({
     title: `${projectName} \u2014 Data Dictionary`,
-    breadcrumbs: [{ label: 'Explorer', href: hubHref }, { label: 'Data Dictionary' }],
+    breadcrumbs: [{ label: 'Data Dictionary' }],
     bodyHtml: `
       <div class="index-layout">
         <div class="index-header">
@@ -401,7 +396,6 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
     return `<a href="#${h(id)}" class="nav-link">${h(s.name)} <span class="nav-count">${s.fields.length}</span></a>`;
   }).join('');
 
-  const metaSubtitle = headerMetaSubtitle(domain, specSourcePairs(domain, docs, { include: SOURCE_SUFFIXES }, repo));
 
   const mainHtml = sections.map(s => {
     const id = `sec-${s.name}`;
@@ -413,23 +407,14 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
     </section>`;
   }).join('');
 
-  const headerHtml = `<div style="background:${COLORS.darkBlue};color:white;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">${h(label)}</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.45);font-family:monospace;">${totalFields} fields</span>
-      <button class="csv-btn" onclick="exportCsv()" style="margin-left:auto;">Export CSV</button>
-    </div>
-    ${metaSubtitle}
-  </div>`;
+  // A context's page: its tabs say where it is, and end with its count and export.
+  const contextEnd = `${totalFields} fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button>`;
 
   return twoColumnPage({
     title: `${projectName} \u2014 Data Dictionary \u2014 ${h(label)}`,
-    breadcrumbs: [
-      { label: 'Explorer',        href: hubHref },
-      { label: 'Data Dictionary', href: 'index.html'       },
-      { label: label },
-    ],
-    headerHtml,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
     navHtml,
     mainHtml,
     navWidth: 240,

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildSitePages } from '../../../src/lib/site-pages.js';
 import { build as buildAuthored } from '../../../src/authored.js';
+import { SITE_TABS } from '../../../src/lib/html.js';
 import yaml from 'js-yaml';
 
 /** Each built explorer's settings, as the explorer's settings give them. */
@@ -29,10 +30,10 @@ describe('buildSitePages', () => {
       assert.match(page, /<title>AI Services — Getting started<\/title>/);
       assert.match(page, /<a href="\.\.\/api-reference\/x\.html">the API<\/a>/);
       assert.match(page, /<pre><code class="language-bash">curl x/);
-      assert.match(page, /href="\.\.\/index\.html"/, 'its breadcrumb leads home');
+      assert.ok(page.includes(SITE_TABS), 'it has the bar across the top, whose name leads home');
       const nested = readFileSync(join(dir, 'pages', 'guides', 'audio.html'), 'utf8');
       assert.match(nested, /<title>AI Services — Audio<\/title>/, 'titled by its file name without a heading');
-      assert.match(nested, /href="\.\.\/\.\.\/index\.html"/);
+      assert.ok(nested.includes(SITE_TABS));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

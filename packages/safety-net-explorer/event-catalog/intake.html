@@ -146,14 +146,8 @@
 </head>
 <body>
   <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">Event Catalog</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Intake events</a></div>
-    <div style="background:#2B1A78;color:#FFFFFF;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Intake events</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">69 events</span>
-    </div>
-    <div style="padding:0 1.25rem 0.6rem;font-size:11px;color:rgba(255,255,255,0.55);">What each event carries, who publishes it and who subscribes to it</div>
-  </div>
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Intake" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Intake</span><a href="../context-map/domain_intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/intake.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->69 events<!-- /end --></span></nav><!-- /context tabs -->
+    
   </div>
   <div class="page-layout">
     <nav id="sidebar">
@@ -375,8 +369,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-members">Intake › POST /applications/{applicationId}/members</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-intake.application_member.created">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-members">Intake › POST /applications/{applicationId}/members</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-intake.application_member.created">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -411,8 +405,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-members-memberId">Intake › DELETE /applications/{applicationId}/members/{memberId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-members-memberId">Intake › DELETE /applications/{applicationId}/members/{memberId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -439,8 +433,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-members-memberId">Intake › PATCH /applications/{applicationId}/members/{memberId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-members-memberId">Intake › PATCH /applications/{applicationId}/members/{memberId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -469,8 +463,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-submit-for-approval">Intake › Application › submit-for-approval</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.approval_needed">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-submit-for-approval">Intake › Application › submit-for-approval</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.approval_needed">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -496,8 +490,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-approve-determination">Intake › Application › approve-determination</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.closed">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-approve-determination">Intake › Application › approve-determination</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.closed">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -523,8 +517,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications">Intake › POST /applications</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications">Intake › POST /applications</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -564,8 +558,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId">Intake › DELETE /applications/{applicationId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId">Intake › DELETE /applications/{applicationId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -592,8 +586,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-reject-determination">Intake › Application › reject-determination</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.determination_rejected">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-reject-determination">Intake › Application › reject-determination</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.determination_rejected">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -619,8 +613,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-open">Intake › Application › open</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-open">Intake › Application › open</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -649,8 +643,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-complete-review">Intake › Application › complete-review</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/eligibility.html#on-determination-intake.application.review_completed">Eligibility › Determination</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-complete-review">Intake › Application › complete-review</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/eligibility.html#on-determination-intake.application.review_completed">Eligibility › Determination</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -676,8 +670,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-submit">Intake › Application › submit</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/eligibility.html#on-determination-intake.application.submitted">Eligibility › Determination</a><br><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-intake.application.submitted">Intake › Application</a><br><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.submitted">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-submit">Intake › Application › submit</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/eligibility.html#on-determination-intake.application.submitted">Eligibility › Determination</a><br><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-intake.application.submitted">Intake › Application</a><br><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-intake.application.submitted">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -706,8 +700,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId">Intake › PATCH /applications/{applicationId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId">Intake › PATCH /applications/{applicationId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -736,8 +730,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-withdraw">Intake › Application › withdraw</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/eligibility.html#on-determination-intake.application.withdrawn">Eligibility › Determination</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-application-withdraw">Intake › Application › withdraw</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/eligibility.html#on-determination-intake.application.withdrawn">Eligibility › Determination</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -766,8 +760,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-asset-disposals">Intake › POST /applications/{applicationId}/asset-disposals</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-asset-disposals">Intake › POST /applications/{applicationId}/asset-disposals</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -794,8 +788,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-asset-disposals-assetDisposalId">Intake › DELETE /applications/{applicationId}/asset-disposals/{assetDisposalId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-asset-disposals-assetDisposalId">Intake › DELETE /applications/{applicationId}/asset-disposals/{assetDisposalId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -822,8 +816,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-asset-disposals-assetDisposalId">Intake › PATCH /applications/{applicationId}/asset-disposals/{assetDisposalId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-asset-disposals-assetDisposalId">Intake › PATCH /applications/{applicationId}/asset-disposals/{assetDisposalId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -852,8 +846,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-assets">Intake › POST /applications/{applicationId}/assets</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-assets">Intake › POST /applications/{applicationId}/assets</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -880,8 +874,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-assets-assetId">Intake › DELETE /applications/{applicationId}/assets/{assetId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-assets-assetId">Intake › DELETE /applications/{applicationId}/assets/{assetId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -908,8 +902,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-assets-assetId">Intake › PATCH /applications/{applicationId}/assets/{assetId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-assets-assetId">Intake › PATCH /applications/{applicationId}/assets/{assetId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -938,8 +932,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-authorized-representatives">Intake › POST /applications/{applicationId}/authorized-representatives</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-authorized-representatives">Intake › POST /applications/{applicationId}/authorized-representatives</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -966,8 +960,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-authorized-representatives-authorizedRepresentativeId">Intake › DELETE /applications/{applicationId}/authorized-representatives/{authorizedRepresentativeId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-authorized-representatives-authorizedRepresentativeId">Intake › DELETE /applications/{applicationId}/authorized-representatives/{authorizedRepresentativeId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -994,8 +988,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-authorized-representatives-authorizedRepresentativeId">Intake › PATCH /applications/{applicationId}/authorized-representatives/{authorizedRepresentativeId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-authorized-representatives-authorizedRepresentativeId">Intake › PATCH /applications/{applicationId}/authorized-representatives/{authorizedRepresentativeId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1024,8 +1018,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-contacts">Intake › POST /applications/{applicationId}/contacts</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-contacts">Intake › POST /applications/{applicationId}/contacts</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1052,8 +1046,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-contacts-contactId">Intake › DELETE /applications/{applicationId}/contacts/{contactId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-contacts-contactId">Intake › DELETE /applications/{applicationId}/contacts/{contactId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1080,8 +1074,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-contacts-contactId">Intake › PATCH /applications/{applicationId}/contacts/{contactId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-contacts-contactId">Intake › PATCH /applications/{applicationId}/contacts/{contactId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1110,8 +1104,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-deductions">Intake › POST /applications/{applicationId}/deductions</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-deductions">Intake › POST /applications/{applicationId}/deductions</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1138,8 +1132,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-deductions-deductionId">Intake › DELETE /applications/{applicationId}/deductions/{deductionId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-deductions-deductionId">Intake › DELETE /applications/{applicationId}/deductions/{deductionId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1166,8 +1160,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-deductions-deductionId">Intake › PATCH /applications/{applicationId}/deductions/{deductionId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-deductions-deductionId">Intake › PATCH /applications/{applicationId}/deductions/{deductionId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1196,8 +1190,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-disability-benefits">Intake › POST /applications/{applicationId}/disability-benefits</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-disability-benefits">Intake › POST /applications/{applicationId}/disability-benefits</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1224,8 +1218,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-disability-benefits-disabilityBenefitId">Intake › DELETE /applications/{applicationId}/disability-benefits/{disabilityBenefitId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-disability-benefits-disabilityBenefitId">Intake › DELETE /applications/{applicationId}/disability-benefits/{disabilityBenefitId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1252,8 +1246,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-disability-benefits-disabilityBenefitId">Intake › PATCH /applications/{applicationId}/disability-benefits/{disabilityBenefitId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-disability-benefits-disabilityBenefitId">Intake › PATCH /applications/{applicationId}/disability-benefits/{disabilityBenefitId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1282,8 +1276,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-expenses">Intake › POST /applications/{applicationId}/expenses</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-expenses">Intake › POST /applications/{applicationId}/expenses</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1310,8 +1304,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-expenses-expenseId">Intake › DELETE /applications/{applicationId}/expenses/{expenseId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-expenses-expenseId">Intake › DELETE /applications/{applicationId}/expenses/{expenseId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1338,8 +1332,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-expenses-expenseId">Intake › PATCH /applications/{applicationId}/expenses/{expenseId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-expenses-expenseId">Intake › PATCH /applications/{applicationId}/expenses/{expenseId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1368,8 +1362,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-health-enrollments">Intake › POST /applications/{applicationId}/health-enrollments</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-health-enrollments">Intake › POST /applications/{applicationId}/health-enrollments</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1396,8 +1390,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-health-enrollments-healthEnrollmentId">Intake › DELETE /applications/{applicationId}/health-enrollments/{healthEnrollmentId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-health-enrollments-healthEnrollmentId">Intake › DELETE /applications/{applicationId}/health-enrollments/{healthEnrollmentId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1424,8 +1418,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-health-enrollments-healthEnrollmentId">Intake › PATCH /applications/{applicationId}/health-enrollments/{healthEnrollmentId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-health-enrollments-healthEnrollmentId">Intake › PATCH /applications/{applicationId}/health-enrollments/{healthEnrollmentId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1454,8 +1448,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-health-plans">Intake › POST /applications/{applicationId}/health-plans</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-health-plans">Intake › POST /applications/{applicationId}/health-plans</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1482,8 +1476,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-health-plans-healthPlanId">Intake › DELETE /applications/{applicationId}/health-plans/{healthPlanId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-health-plans-healthPlanId">Intake › DELETE /applications/{applicationId}/health-plans/{healthPlanId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1510,8 +1504,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-health-plans-healthPlanId">Intake › PATCH /applications/{applicationId}/health-plans/{healthPlanId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-health-plans-healthPlanId">Intake › PATCH /applications/{applicationId}/health-plans/{healthPlanId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1540,8 +1534,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-incomes">Intake › POST /applications/{applicationId}/incomes</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-intake.income.created">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-incomes">Intake › POST /applications/{applicationId}/incomes</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-intake.income.created">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1568,8 +1562,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-incomes-incomeId">Intake › DELETE /applications/{applicationId}/incomes/{incomeId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-incomes-incomeId">Intake › DELETE /applications/{applicationId}/incomes/{incomeId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1596,8 +1590,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-incomes-incomeId">Intake › PATCH /applications/{applicationId}/incomes/{incomeId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-incomes-incomeId">Intake › PATCH /applications/{applicationId}/incomes/{incomeId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1626,8 +1620,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-jobs">Intake › POST /applications/{applicationId}/jobs</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-jobs">Intake › POST /applications/{applicationId}/jobs</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1654,8 +1648,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-jobs-jobId">Intake › DELETE /applications/{applicationId}/jobs/{jobId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-jobs-jobId">Intake › DELETE /applications/{applicationId}/jobs/{jobId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1682,8 +1676,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-jobs-jobId">Intake › PATCH /applications/{applicationId}/jobs/{jobId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-jobs-jobId">Intake › PATCH /applications/{applicationId}/jobs/{jobId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1712,8 +1706,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-organizations">Intake › POST /applications/{applicationId}/organizations</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-organizations">Intake › POST /applications/{applicationId}/organizations</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1740,8 +1734,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-organizations-organizationId">Intake › DELETE /applications/{applicationId}/organizations/{organizationId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-organizations-organizationId">Intake › DELETE /applications/{applicationId}/organizations/{organizationId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1768,8 +1762,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-organizations-organizationId">Intake › PATCH /applications/{applicationId}/organizations/{organizationId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-organizations-organizationId">Intake › PATCH /applications/{applicationId}/organizations/{organizationId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1798,8 +1792,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-person-relationships">Intake › POST /applications/{applicationId}/person-relationships</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-person-relationships">Intake › POST /applications/{applicationId}/person-relationships</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1826,8 +1820,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-person-relationships-personRelationshipId">Intake › DELETE /applications/{applicationId}/person-relationships/{personRelationshipId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-person-relationships-personRelationshipId">Intake › DELETE /applications/{applicationId}/person-relationships/{personRelationshipId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1854,8 +1848,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-person-relationships-personRelationshipId">Intake › PATCH /applications/{applicationId}/person-relationships/{personRelationshipId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-person-relationships-personRelationshipId">Intake › PATCH /applications/{applicationId}/person-relationships/{personRelationshipId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1884,8 +1878,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-signatures">Intake › POST /applications/{applicationId}/signatures</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-signatures">Intake › POST /applications/{applicationId}/signatures</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1912,8 +1906,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-signatures-signatureId">Intake › DELETE /applications/{applicationId}/signatures/{signatureId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-signatures-signatureId">Intake › DELETE /applications/{applicationId}/signatures/{signatureId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1940,8 +1934,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-signatures-signatureId">Intake › PATCH /applications/{applicationId}/signatures/{signatureId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-signatures-signatureId">Intake › PATCH /applications/{applicationId}/signatures/{signatureId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1970,8 +1964,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-sponsors">Intake › POST /applications/{applicationId}/sponsors</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-sponsors">Intake › POST /applications/{applicationId}/sponsors</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1998,8 +1992,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-sponsors-sponsorId">Intake › DELETE /applications/{applicationId}/sponsors/{sponsorId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-sponsors-sponsorId">Intake › DELETE /applications/{applicationId}/sponsors/{sponsorId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2026,8 +2020,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-sponsors-sponsorId">Intake › PATCH /applications/{applicationId}/sponsors/{sponsorId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-sponsors-sponsorId">Intake › PATCH /applications/{applicationId}/sponsors/{sponsorId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2056,8 +2050,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-tax-filers">Intake › POST /applications/{applicationId}/tax-filers</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-tax-filers">Intake › POST /applications/{applicationId}/tax-filers</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2084,8 +2078,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-tax-filers-taxFilerId">Intake › DELETE /applications/{applicationId}/tax-filers/{taxFilerId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-tax-filers-taxFilerId">Intake › DELETE /applications/{applicationId}/tax-filers/{taxFilerId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2112,8 +2106,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-tax-filers-taxFilerId">Intake › PATCH /applications/{applicationId}/tax-filers/{taxFilerId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-tax-filers-taxFilerId">Intake › PATCH /applications/{applicationId}/tax-filers/{taxFilerId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2142,8 +2136,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-mark-accept">Intake › Verification › mark-accept</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-mark-accept">Intake › Verification › mark-accept</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2172,8 +2166,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-mark-cannot-verify">Intake › Verification › mark-cannot-verify</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-mark-cannot-verify">Intake › Verification › mark-cannot-verify</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2199,8 +2193,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-verifications">Intake › POST /applications/{applicationId}/verifications</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-verification-intake.verification.created">Intake › Verification</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-post-applications-applicationId-verifications">Intake › POST /applications/{applicationId}/verifications</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-verification-intake.verification.created">Intake › Verification</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2227,8 +2221,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-verifications-verificationId">Intake › DELETE /applications/{applicationId}/verifications/{verificationId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-delete-applications-applicationId-verifications-verificationId">Intake › DELETE /applications/{applicationId}/verifications/{verificationId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2255,8 +2249,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-mark-inconclusive">Intake › Verification › mark-inconclusive</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-mark-inconclusive">Intake › Verification › mark-inconclusive</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2282,8 +2276,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-satisfy">Intake › Verification › satisfy</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-satisfy">Intake › Verification › satisfy</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2309,8 +2303,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-verifications-verificationId">Intake › PATCH /applications/{applicationId}/verifications/{verificationId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake.html#op-patch-applications-applicationId-verifications-verificationId">Intake › PATCH /applications/{applicationId}/verifications/{verificationId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2339,8 +2333,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-waive">Intake › Verification › waive</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/intake.html#action-verification-waive">Intake › Verification › waive</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{

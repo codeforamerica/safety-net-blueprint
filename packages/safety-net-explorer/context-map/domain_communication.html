@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Safety Net Blueprint — Communication</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 200px;
+      min-width: 200px;
+      background: #2B1A78;
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { transition: border-color 0.1s; }
+    .content-item:hover { border-color: #5650BE; }
+    .content-item > details > summary:hover { background: #E6EBF9; }
+    details summary { transition: background 0.1s; }
+    details summary:hover { background: #F7EDE8; }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+  .ctx-panel p { font-size:14px; line-height:1.6; }
+  .ctx-panel { background:#FFFFFF; border:1px solid #E9CCBE; border-radius:8px; padding:16px 20px; margin-bottom:16px; }
+  .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
+  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:#666; margin-bottom:8px; }
+  .ctx-none { font-size:13px; color:#666; }
+
+  </style>
+</head>
+<body>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Communication" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Communication</span><a href="../context-map/domain_communication.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/communication.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../event-catalog/communication.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
+    
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div id="sidebar-nav">
+        
+    <!-- context links --><div class="nav-section"><div class="nav-section-label">Communication</div><a class="nav-link nav-active" href="../context-map/domain_communication.html">Overview</a><a class="nav-link" href="../api-reference/communication.html">Reference</a><a class="nav-link" href="../event-catalog/communication.html">Events</a></div><!-- /context links -->
+    <div class="nav-section">
+      <div class="nav-section-label">Other contexts</div>
+      <a class="nav-link" href="domain_case_management.html">Case Management</a>
+      <a class="nav-link" href="domain_client_management.html">Client Management</a>
+      <a class="nav-link" href="domain_data_exchange.html">Data Exchange</a>
+      <a class="nav-link" href="domain_document_management.html">Document Management</a>
+      <a class="nav-link" href="domain_eligibility.html">Eligibility</a>
+      <a class="nav-link" href="domain_identity_access.html">Identity Access</a>
+      <a class="nav-link" href="domain_intake.html">Intake</a>
+      <a class="nav-link" href="domain_platform.html">Platform</a>
+      <a class="nav-link" href="domain_scheduling.html">Scheduling</a>
+      <a class="nav-link" href="domain_workflow.html">Workflow</a>
+    </div>
+      </div>
+    </nav>
+    <main id="content">
+      
+    <section id="about" class="ctx-panel"><div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">API for the Communication domain — notices and correspondence to clients. Full REST paths are TBD; this spec currently declares the events emitted by this domain.</p></div></div></section>
+    <section id="relationships" class="ctx-panel">
+      <h2>Relationships</h2>
+      <div class="ctx-legend"><span style="color:#00AD93">⚡ Event</span><span style="color:#2B1A78"><i>⇄ API call</i></span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836 208" width="100%" style="display:block;max-width:836px;margin:0 auto;" role="img" aria-label="Communication and the domains it exchanges calls or events with">
+<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E9CCBE"/></marker></defs>
+<line x1="491.3" y1="104.0" x2="688.6" y2="104.0" stroke="#E9CCBE" stroke-width="2" marker-end="url(#nb-arrow)"/>
+<text x="589.9" y="83.0" font-size="9" text-anchor="middle" font-weight="700" fill="#94a3b8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Communication → Intake</text>
+<text x="589.9" y="96.0" font-size="10.5" text-anchor="middle" fill="#00AD93" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">⚡ communication.notice.sent</text>
+<a href="domain_intake.html">
+<polygon points="803.4,136.0 748.0,168.0 692.6,136.0 692.6,72.0 748.0,40.0 803.4,72.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
+<text x="748.0" y="88.3" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
+<text x="748.0" y="109.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">REST API for</text>
+<text x="748.0" y="121.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">managing public</text>
+<text x="748.0" y="133.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">assistance…</text>
+</a>
+<polygon points="487.3,144.0 418.0,184.0 348.7,144.0 348.7,64.0 418.0,24.0 487.3,64.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="3"/>
+<text x="418.0" y="83.2" font-size="16" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Communication</text>
+<text x="418.0" y="107.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">API for the</text>
+<text x="418.0" y="119.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Communication</text>
+<text x="418.0" y="131.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">domain — notices</text>
+<text x="418.0" y="143.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and correspondence…</text>
+</svg>
+    </section>
+    <section id="sources" class="ctx-panel"><h2>Made from</h2><ul style="list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9;"><li>API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/communication/communication-openapi.yaml"><code>communication-openapi.yaml</code></a></li><li>Async API: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/communication/communication-asyncapi.yaml"><code>communication-asyncapi.yaml</code></a></li></ul></section>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    (function () {
+      function scrollToHash() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
+      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+</body>
+</html>

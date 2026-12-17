@@ -1,0 +1,51 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { SITE_TABS } from '../../../src/lib/html.js';
+import { addSiteTabs } from '../../../src/lib/site-tabs.js';
+
+/** A site with these pages, each with the tabs' place in its header. */
+function site(pages) {
+  const dir = mkdtempSync(join(tmpdir(), 'site-tabs-'));
+  for (const page of pages) {
+    mkdirSync(join(dir, page, '..'), { recursive: true });
+    writeFileSync(join(dir, page), `<body>${SITE_TABS}<main></main></body>`);
+  }
+  return dir;
+}
+
+describe('addSiteTabs', () => {
+  it('has a tab for each section the site has, linked from where the page is', () => {
+    const dir = site(['index.html', 'context-map/domains.html', 'api-reference/index.html', 'api-reference/intake.html']);
+    addSiteTabs(dir);
+
+    const home = readFileSync(join(dir, 'index.html'), 'utf8');
+    assert.match(home, /href="context-map\/domains\.html"[^>]*>Contexts</);
+    assert.match(home, /href="api-reference\/index\.html"[^>]*>APIs</);
+    assert.doesNotMatch(home, /Events|Scenarios|Playground/);
+    assert.match(readFileSync(join(dir, 'api-reference/intake.html'), 'utf8'), /href="\.\.\/context-map\/domains\.html"/);
+  });
+
+  it("marks the tab of the page's section", () => {
+    const dir = site(['context-map/domains.html', 'api-reference/index.html', 'api-reference/intake.html']);
+    addSiteTabs(dir);
+
+    const page = readFileSync(join(dir, 'api-reference/intake.html'), 'utf8');
+    assert.match(page, /aria-current="page"[^>]*>APIs</);
+    assert.doesNotMatch(page, /aria-current="page"[^>]*>Contexts</);
+  });
+
+  it('adds the tabs of sections added later, as a portal does', () => {
+    const dir = site(['index.html', 'context-map/domains.html']);
+    addSiteTabs(dir);
+    mkdirSync(join(dir, 'scenarios'));
+    writeFileSync(join(dir, 'scenarios/index.html'), `<body>${SITE_TABS}</body>`);
+    addSiteTabs(dir);
+
+    const home = readFileSync(join(dir, 'index.html'), 'utf8');
+    assert.match(home, />Scenarios</);
+    assert.equal(home.match(/class="site-tabs"/g).length, 1);
+  });
+});

@@ -2,7 +2,7 @@
 
 Auto-generated from `packages/contracts/*-state-machine.yaml`.
 
-See also: [Published events](events.md)
+See also: [Events sent and received](events.md)
 
 ---
 

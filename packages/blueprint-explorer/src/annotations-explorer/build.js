@@ -17,7 +17,7 @@
  */
 
 import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
-import { join, relative, dirname } from 'path';
+import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
@@ -313,7 +313,7 @@ function buildUsageHref(section, key, domain) {
 
 // ── Index page ─────────────────────────────────────────────────────────────────
 
-function generateIndexHtml(annotationTypes, registries, outputDir, hubHref, projectName) {
+function generateIndexHtml(annotationTypes, registries, outputDir, projectName) {
   const sorted = [...annotationTypes.entries()].sort(([a], [b]) => {
     const aReg = registries.has(a), bReg = registries.has(b);
     if (aReg !== bReg) return aReg ? -1 : 1;
@@ -365,7 +365,6 @@ function generateIndexHtml(annotationTypes, registries, outputDir, hubHref, proj
   writeFileSync(join(outputDir, 'index.html'), singleColumnPage({
     title: `Annotation Explorer — ${projectName}`,
     breadcrumbs: [
-      { label: projectName, href: hubHref },
       { label: 'Annotation Explorer', href: '#' },
     ],
     bodyHtml,
@@ -374,7 +373,7 @@ function generateIndexHtml(annotationTypes, registries, outputDir, hubHref, proj
 
 // ── Per-type page ──────────────────────────────────────────────────────────────
 
-function generateTypePage(key, typeData, registry, outputDir, hubHref, indexHref, projectName, clientData = {}) {
+function generateTypePage(key, typeData, registry, outputDir, indexHref, projectName, clientData = {}) {
   const { isArray, data } = typeData;
   // The annotation field; a registry's page is named for its domain and type.
   const type = registry?.type ?? key;
@@ -498,7 +497,6 @@ function generateTypePage(key, typeData, registry, outputDir, hubHref, indexHref
   writeFileSync(join(outputDir, `${slug}.html`), twoColumnPage({
     title: `${type} — Annotation Explorer — ${projectName}`,
     breadcrumbs: [
-      { label: projectName, href: hubHref },
       { label: 'Annotation Explorer', href: indexHref },
       { label: type, href: '#' },
     ],
@@ -524,7 +522,6 @@ function generateTypePage(key, typeData, registry, outputDir, hubHref, indexHref
  */
 export function build({ contentDir, docs, config }) {
   const outputDir = join(contentDir, 'annotations-explorer');
-  const hubHref = relative(outputDir, join(contentDir, 'index.html'));
   const indexHref = 'index.html';
   const { name: projectName } = config;
   const allowedAnnotations = config.annotations ? new Set(config.annotations) : null;
@@ -547,11 +544,11 @@ export function build({ contentDir, docs, config }) {
     return;
   }
 
-  generateIndexHtml(annotationTypes, registries, outputDir, hubHref, projectName);
+  generateIndexHtml(annotationTypes, registries, outputDir, projectName);
 
   for (const [type, typeData] of annotationTypes) {
     const registry = registries.get(type) ?? null;
-    generateTypePage(type, typeData, registry, outputDir, hubHref, indexHref, projectName, clientData);
+    generateTypePage(type, typeData, registry, outputDir, indexHref, projectName, clientData);
   }
 
   console.error(`  annotations-explorer: ${annotationTypes.size} types`);

@@ -10,7 +10,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
-import { join, relative, sep } from 'path';
+import { join, sep } from 'path';
 import { marked } from 'marked';
 import { singleColumnPage } from './layout.js';
 import { COLORS } from './theme.js';
@@ -64,10 +64,9 @@ export function buildSitePages(contentDir, config) {
   for (const file of filesUnder(folder).filter((path) => path.endsWith('.md'))) {
     const markdown = readFileSync(file, 'utf8');
     const title = titleOf(markdown, file);
-    const home = `${'../'.repeat(relative(contentDir, file).split(sep).length - 1)}index.html`;
     writeFileSync(file.replace(/\.md$/, '.html'), singleColumnPage({
       title: `${projectName} — ${title}`,
-      breadcrumbs: [{ label: 'Explorer', href: home }, { label: title }],
+      breadcrumbs: [{ label: title }],
       bodyHtml: `<main class="site-page">${marked.parse(markdown)}</main>`,
       extraStyle: PAGE_STYLE,
     }));

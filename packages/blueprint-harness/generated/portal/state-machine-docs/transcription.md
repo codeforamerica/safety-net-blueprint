@@ -1,10 +1,10 @@
-# Transcription State Machine
+# Communication State Machine
 
-Domain: `transcription` | API: [transcription-sessions-openapi.yaml](../../../contracts/packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml), [transcription-transcripts-openapi.yaml](../../../contracts/packages/@codeforamerica/contracts-transcription/transcription-transcripts-openapi.yaml) | State machine: [transcription-sessions-state-machine.yaml](../../../contracts/transcription-sessions-state-machine.yaml)
+Domain: `communication` | API: [communication-transcription-sessions-openapi.yaml](../../../contracts/packages/@codeforamerica/blueprint-core/domains/communication/communication-transcription-sessions-openapi.yaml), [communication-transcripts-openapi.yaml](../../../contracts/packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml) | State machine: [communication-transcription-sessions-state-machine.yaml](../../../contracts/communication-transcription-sessions-state-machine.yaml)
 
 ---
 
-## Session
+## TranscriptionSession
 
 ### Actions
 
@@ -20,12 +20,12 @@ Domain: `transcription` | API: [transcription-sessions-openapi.yaml](../../../co
     - sets `transcriptId`
     - `getTranscriptionProfile`
     - `startStream`
-  - Emit: `transcription.session.connecting`
+  - Emit: `communication.transcription_session.connecting`
 - **pause** — Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
   - Transition: `connected` → `paused`
   - `pauseStream`
   - `pauseTranscript`
-  - Emit: `transcription.session.paused`
+  - Emit: `communication.transcription_session.paused`
 - **resume** — Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
   - Transition: `created`/`paused` → `connecting`
   - sets `startedById`
@@ -33,26 +33,26 @@ Domain: `transcription` | API: [transcription-sessions-openapi.yaml](../../../co
   - `getTranscript`
   - `getTranscriptionProfile`
   - `startStream`
-  - Emit: `transcription.session.connecting`
+  - Emit: `communication.transcription_session.connecting`
 - **stop** — Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
   - Transition: `connecting`/`connected`/`paused`/`disconnected` → `stopping`
   - `stopStream`
-  - Emit: `transcription.session.stopping`
+  - Emit: `communication.transcription_session.stopping`
 
-### Event subscriptions
+### Events received
 
-- **`transcription.session.connected`**
-- **`transcription.session.disconnected`**
-- **`transcription.session.failed`**
-- **`transcription.session.ended`**
+- **`communication.transcription_session.connected`**
+- **`communication.transcription_session.disconnected`**
+- **`communication.transcription_session.failed`**
+- **`communication.transcription_session.ended`**
   - `closeTranscript`
-  - Emits `transcription.session.closed`
-- **`transcription.transcript.paused`**
+  - Emits `communication.transcription_session.closed`
+- **`communication.transcript.paused`**
   - `pauseStream`
-  - Emits `transcription.session.paused`
-- **`transcription.transcript.closed`**
+  - Emits `communication.transcription_session.paused`
+- **`communication.transcript.closed`**
   - `stopStream`
-  - Emits `transcription.session.closed`
+  - Emits `communication.transcription_session.closed`
 
 ---
 
@@ -62,46 +62,46 @@ Domain: `transcription` | API: [transcription-sessions-openapi.yaml](../../../co
 
 - **pause** — Take the conversation off the record, at the time the client says.
   - Transition: `recording` → `paused`
-  - `POST transcription/transcripts/$object.id/entries`
-  - Emit: `transcription.transcript.paused`
-    - Subscribed by: [Transcription/Session](transcription.md#session)
+  - `POST communication/transcripts/$object.id/entries`
+  - Emit: `communication.transcript.paused`
+    - Received by: [Communication/TranscriptionSession](communication.md#transcriptionsession)
 - **resume** — Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
   - Transition: `paused`/`recording` → `recording`
   - If `openPause is not null`:
-    - `PATCH transcription/transcripts/$object.id/entries/$openPause.id`
+    - `PATCH communication/transcripts/$object.id/entries/$openPause.id`
     - Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.
-    - Emit: `transcription.transcript.resumed`
+    - Emit: `communication.transcript.resumed`
 - **close** — End the transcript, at the time the client says. A pause still open ends then too.
   - Transition: `recording`/`paused` → `closed`
   - sets `closedAt`
   - If `openPause is not null`:
-    - `PATCH transcription/transcripts/$object.id/entries/$openPause.id`
+    - `PATCH communication/transcripts/$object.id/entries/$openPause.id`
   - Cancel the idle check of a transcript that was closed. One that already fired is closing it, and the cancel does nothing.
-  - Emit: `transcription.transcript.closed`
-    - Subscribed by: [Transcription/Session](transcription.md#session)
+  - Emit: `communication.transcript.closed`
+    - Received by: [Communication/TranscriptionSession](communication.md#transcriptionsession)
 
-### Event subscriptions
+### Events received
 
-- **`transcription.transcript.created`**
+- **`communication.transcript.created`**
   - Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.
-- **`transcription.transcript_entry.created`**
+- **`communication.transcript_entry.created`**
   - If `this.data.kind is not "pause"`:
-    - `PATCH transcription/transcripts/$this.data.transcriptId`
-- **`transcription.session.line_finished`**
+    - `PATCH communication/transcripts/$this.data.transcriptId`
+- **`communication.transcription_session.line_finished`**
   - Look up: session
   - If `this.data.transcriptId is not session.transcriptId`:
   - `addTranscriptEntry`
-- **`transcription.session.connected`**
+- **`communication.transcription_session.connected`**
   - Look up: session
   - If `this.data.transcriptId is not session.transcriptId`:
   - If `has(this.data.gap)`:
     - `addTranscriptEntry`
-- **`transcription.transcript.idle_check`**
+- **`communication.transcript.idle_check`**
   - Look up: newActivity
   - If `newActivity is not null`:
     - Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.
   - Else:
     - If `has(object.lastActivityAt)`:
-      - `POST transcription/transcripts/$object.id/close`
+      - `POST communication/transcripts/$object.id/close`
     - Else:
-      - `POST transcription/transcripts/$object.id/close`
+      - `POST communication/transcripts/$object.id/close`

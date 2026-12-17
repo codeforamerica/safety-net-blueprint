@@ -11,7 +11,7 @@
  */
 
 import { readdirSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'fs';
-import { dirname, join, relative } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { extract } from '@codeforamerica/blueprint-core';
@@ -26,7 +26,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  */
 export function build({ contentDir, docs }) {
 const outputDir  = join(contentDir, 'rules-docs');
-const hubHref    = relative(outputDir, join(contentDir, 'index.html'));
 
 mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html') || f === 'rules-engine.js')
@@ -143,12 +142,12 @@ for (const graph of graphFiles) {
   // The registries this domain's annotations cite, each its own domain's.
   const cited = citedRegistries(domain, fileMap);
   const citedEntries = Object.fromEntries([...cited].map(([field, from]) => [field, registries[from]?.[field] ?? {}]));
-  const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { hubHref, outputDir, endpointInfo, registryDomains: cited });
+  const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { outputDir, endpointInfo, registryDomains: cited });
   writeFileSync(join(outputDir, `${slug}.html`), html);
   allRulesets.push({ domain, rulesetName, slug });
   console.error(`  ✓ ${domain}/${rulesetName}`);
 }
 
-generateIndexHtml(allRulesets, outputDir, hubHref);
+generateIndexHtml(allRulesets, outputDir);
 console.error('Done.');
 } // end build()
