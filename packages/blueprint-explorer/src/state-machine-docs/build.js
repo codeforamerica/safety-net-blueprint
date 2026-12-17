@@ -1,12 +1,12 @@
 import { readdirSync, rmSync, mkdirSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { generate, generateOverview, generateEventsPage } from './generate.js';
+import { generate } from './generate.js';
 import { buildEventIndex } from '../contract-nav.js';
 import { eventSenders, callTargets } from '../lib/event-senders.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { stateMachineView } from './walk.js';
-import { generateHtml, generateOverviewHtml, generateEventsHtml } from './generate-html.js';
+import { generateHtml } from './generate-html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -17,7 +17,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export function build({ contentDir, docs }) {
 const outputDir = join(contentDir, 'state-machine-docs');
 mkdirSync(outputDir, { recursive: true });
-readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(join(outputDir, f)));
+readdirSync(outputDir).filter(f => f.endsWith('.html') || f.endsWith('.md')).forEach(f => rmSync(join(outputDir, f)));
 
 const stateMachines = docs.filter((doc) => doc.type === 'state-machine');
 
@@ -110,9 +110,5 @@ for (const sm of domains) {
   generateHtml(sm, outputDir, eventIndex, domains, endpointIndex, senderOf, stepEmits, targetOf);
 }
 
-generateOverview(domains, outputDir);
-generateOverviewHtml(domains, outputDir, eventIndex);
-generateEventsPage(eventIndex, domains, outputDir);
-generateEventsHtml(eventIndex, domains, outputDir);
 console.error('Done.');
 } // end build()
