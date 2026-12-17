@@ -8,10 +8,11 @@
  * html.js), and addSiteTabs fills it once the site is built, with a tab for
  * each section that's there. It runs again when a portal adds its sections
  * (portal.js), so their tabs appear then. It runs after addContextTabs, so a
- * page about a context is under Contexts.
+ * page about a context is under Contexts. A site with one context has no
+ * Contexts tab, and no APIs or Events, which its own tabs cover.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { COLORS, FONT } from './theme.js';
 import { esc } from './html.js';
@@ -42,7 +43,11 @@ export const PAGE_CONTROLS = 'page-controls';
  *   name and logo begin the bar, and its repository's link ends it
  */
 export function addSiteTabs(contentDir, settings) {
-  const tabs = TABS.filter((tab) => existsSync(join(contentDir, tab.page)));
+  // A site with one context opens on it (hub.js), so it has no list of contexts.
+  const contexts = existsSync(join(contentDir, 'context-map'))
+    ? readdirSync(join(contentDir, 'context-map')).filter((f) => /^domain_.+\.html$/.test(f)).length
+    : 0;
+  const tabs = TABS.filter((tab) => existsSync(join(contentDir, tab.page)) && !(tab.section === 'context-map' && contexts === 1));
   for (const page of pagesUnder(contentDir)) {
     const html = readFileSync(page, 'utf8');
     if (!PLACE.test(html)) continue;

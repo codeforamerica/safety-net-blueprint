@@ -40,8 +40,14 @@ describe('contextPages', () => {
   });
 
   it('says when a context exchanges no calls or events with another', () => {
-    const html = pages([{ id: 'communication', label: 'Communication' }]).get('communication');
+    const html = pages([{ id: 'communication', label: 'Communication' }, { id: 'intake', label: 'Intake' }]).get('communication');
 
     assert.match(html, /Communication exchanges no calls or events with another context\./);
+  });
+
+  it('has no relationships when it is the only context', () => {
+    const html = pages([{ id: 'communication', label: 'Communication' }]).get('communication');
+
+    assert.doesNotMatch(html, /Relationships/);
   });
 });
