@@ -129,12 +129,6 @@ function contextMapLabel(slug) {
   return slug.replace(/^domain_/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-// Rules-docs slugs are `{domain}-{rulesetName}` — strip the domain prefix for the chip label
-function rulesLabel(slug) {
-  const rulesetName = slug.replace(/^[^-]+-/, '');
-  return rulesetName.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-}
-
 // An annotation registry's page is titled with its name as the contracts
 // write it, `probeQuestions`; its slug is lowercased, `probequestions`.
 function titleLabel(dir) {
@@ -147,9 +141,6 @@ function titleLabel(dir) {
 // ── Discover pages ────────────────────────────────────────────────────────────
 
 const apiPages     = scanPages(join(contentDir, 'api-reference'));
-const dictPages    = scanPages(join(contentDir, 'data-dictionaries'));
-const smPages      = scanPages(join(contentDir, 'state-machine-docs'));
-const rulesPages   = scanPages(join(contentDir, 'rules-docs'), rulesLabel);
 const eventPages   = scanPages(join(contentDir, 'event-catalog'));
 const annotationPages = scanPages(join(contentDir, 'annotations-explorer'), titleLabel(join(contentDir, 'annotations-explorer')));
 const contextPages = scanPages(join(contentDir, 'context-map'), contextMapLabel)
@@ -530,66 +521,6 @@ const html = `<!DOCTYPE html>
             ${sectionTitle(contentDir, "API Reference", "api-reference/index.html")}
           </div>
           <p>Static reference for all contract APIs — endpoints, parameters, request and response schemas. No running mock server required.</p>${outputTags(apiPages, `api-reference`, 'dot-green', { href: 'api-reference/index.html', noun: 'APIs' })}
-        </div>
-      </div>` : ''}
-
-      ${dictPages.length ? `<div class="card">
-        <div class="card-accent accent-green"></div>
-        <div class="card-body">
-          <div class="card-icon icon-green">
-            <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <rect x="1" y="1" width="18" height="18" rx="2.5" fill="#006152"/>
-              <rect x="1" y="1" width="18" height="5.5" rx="2.5" fill="#00AD93"/>
-              <rect x="1" y="6.5" width="5.5" height="12.5" fill="#00AD93"/>
-              <rect x="1" y="6.5" width="5.5" height="5.5" fill="#33c4ad"/>
-            </svg>
-          </div>
-          <div class="card-header-row">
-            ${sectionTitle(contentDir, "Data Dictionary", "data-dictionaries/index.html")}
-          </div>
-          <p>Field-level reference for the data model — types, enums, relationships, and annotations from the OpenAPI specs.</p>${outputTags(dictPages, `data-dictionaries`, 'dot-green', { href: 'data-dictionaries/index.html', noun: 'data dictionaries' })}
-        </div>
-      </div>` : ''}
-
-      ${smPages.length ? `<div class="card">
-        <div class="card-accent accent-blue"></div>
-        <div class="card-body">
-          <div class="card-icon icon-blue">
-            <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="4" cy="10" r="3" fill="#2B1A78"/>
-              <circle cx="16" cy="4.5" r="3" fill="#5650BE"/>
-              <circle cx="16" cy="15.5" r="3" fill="#5650BE"/>
-              <line x1="7" y1="9" x2="13" y2="5.5" stroke="#5650BE" stroke-width="1.5"/>
-              <line x1="7" y1="11" x2="13" y2="14.5" stroke="#5650BE" stroke-width="1.5"/>
-            </svg>
-          </div>
-          <div class="card-header-row">
-            ${sectionTitle(contentDir, "State Machine Docs", "state-machine-docs/index.html")}
-          </div>
-          <p>Generated reference for the state machines defined in the contracts — states, transitions, actions, and the events they send and receive.</p>${outputTags(smPages, `state-machine-docs`, 'dot-blue', { href: 'state-machine-docs/index.html', noun: 'state machines' })}
-        </div>
-      </div>` : ''}
-
-      ${rulesPages.length ? `<div class="card">
-        <div class="card-accent accent-blue"></div>
-        <div class="card-body">
-          <div class="card-icon icon-blue">
-            <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="4"  cy="4"  r="2.5" fill="#2B1A78"/>
-              <circle cx="16" cy="4"  r="2.5" fill="#5650BE"/>
-              <circle cx="4"  cy="16" r="2.5" fill="#5650BE"/>
-              <circle cx="16" cy="16" r="2.5" fill="#5650BE"/>
-              <circle cx="10" cy="10" r="2.5" fill="#2B1A78"/>
-              <line x1="6" y1="5"  x2="8.5"  y2="8.5"  stroke="#5650BE" stroke-width="1.5"/>
-              <line x1="14" y1="5"  x2="11.5" y2="8.5"  stroke="#5650BE" stroke-width="1.5"/>
-              <line x1="6"  y1="15" x2="8.5"  y2="11.5" stroke="#5650BE" stroke-width="1.5"/>
-              <line x1="14" y1="15" x2="11.5" y2="11.5" stroke="#5650BE" stroke-width="1.5"/>
-            </svg>
-          </div>
-          <div class="card-header-row">
-            ${sectionTitle(contentDir, "Rules Docs", "rules-docs/index.html")}
-          </div>
-          <p>Dependency graph visualizer for blueprint rulesets — inputs, intermediate facts, outputs, policy citations, and browser-side evaluation.</p>${outputTags(rulesPages, `rules-docs`, 'dot-blue', { href: 'rules-docs/index.html', noun: 'rulesets' })}
         </div>
       </div>` : ''}
 

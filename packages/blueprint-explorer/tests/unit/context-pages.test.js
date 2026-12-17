@@ -1,10 +1,11 @@
 /**
- * The side menus of a context's state machines and rules pages, as the
- * harness's portal has them.
+ * A context's pages, as the harness's portal has them: the side menus of its
+ * state machines and rules, and no pages across every context for those, or
+ * for data dictionaries, which each context's tabs replace.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { explorerDir } from '@codeforamerica/blueprint-harness/paths.js';
 
@@ -35,5 +36,13 @@ describe('a ruleset’s page', () => {
   it('shows every fact, or one output, grouped by the object it is in', () => {
     assert.match(menu, /href="#all-facts">Every fact</);
     assert.match(menu, /<div class="nav-section-label">flagged<\/div>[\s\S]*?href="#output-flagged\.earnedIncomeVaries"[^>]*>earnedIncomeVaries</);
+  });
+});
+
+describe('pages across every context', () => {
+  it('are gone for state machines, rules and data dictionaries', () => {
+    for (const page of ['state-machine-docs/index.html', 'state-machine-docs/events.html', 'state-machine-docs/index.md', 'state-machine-docs/events.md', 'rules-docs/index.html', 'data-dictionaries/index.html']) {
+      assert.ok(!existsSync(join(explorerDir, page)), page);
+    }
   });
 });

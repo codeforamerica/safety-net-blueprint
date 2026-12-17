@@ -16,7 +16,7 @@ import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { extract } from '@codeforamerica/blueprint-core';
 import { citedRegistries } from '../annotations.js';
-import { generateRulesetHtml, generateIndexHtml } from './generate-html.js';
+import { generateRulesetHtml } from './generate-html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -119,7 +119,6 @@ copyFileSync(bundleSrc, join(outputDir, 'rules-engine.js'));
 
 console.error(`Generating rules docs for ${graphFiles.length} graph(s)...`);
 
-const allRulesets = [];
 for (const graph of graphFiles) {
   if (!graph?.ruleset || !graph?.domain) continue;
 
@@ -144,10 +143,8 @@ for (const graph of graphFiles) {
   const citedEntries = Object.fromEntries([...cited].map(([field, from]) => [field, registries[from]?.[field] ?? {}]));
   const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { outputDir, endpointInfo, registryDomains: cited });
   writeFileSync(join(outputDir, `${slug}.html`), html);
-  allRulesets.push({ domain, rulesetName, slug });
   console.error(`  ✓ ${domain}/${rulesetName}`);
 }
 
-generateIndexHtml(allRulesets, outputDir);
 console.error('Done.');
 } // end build()

@@ -2,7 +2,8 @@
  * generate-html.js
  *
  * HTML output for state machine documentation.
- * Generates index.html, {domain}.html, and events.html into the output directory.
+ * Generates each domain's {domain}.html into the output directory; the
+ * context's tabs (lib/context-tabs.js) lead to it.
  * Called by build.js alongside the existing markdown generator.
  */
 
@@ -10,40 +11,9 @@ import { writeFileSync, mkdirSync } from 'fs';
 import path from 'path';
 import { COLORS } from '../lib/theme.js';
 import { esc, titleCase, apiReferenceLink, apiEndpointSlug, actionAnchor, subscriptionAnchor } from '../lib/html.js';
-import { singleColumnPage, twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
-import { stateColor, stateBadge, transitionHtml, eventChip, stepsHtml } from './steps-html.js';
+import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
+import { stateColor, transitionHtml, eventChip, stepsHtml } from './steps-html.js';
 
-// ── Shared HTML shell ─────────────────────────────────────────────────────────
-
-function shell(title, navLinks, body, allDomains) {
-  const navItems = [
-    { label: 'Overview', href: 'index.html' },
-    ...allDomains.map(d => ({ label: titleCase(d), href: `${d}.html` })),
-  ];
-
-  const nav = navItems.map(({ label, href }) => {
-    const active = href === navLinks.active;
-    return `<a href="${href}" style="color:${active ? COLORS.white : COLORS.lightBlue};` +
-      `font-size:12px;font-weight:${active ? '700' : '400'};text-decoration:none;` +
-      `padding:0.25rem 0.625rem;border-radius:4px;` +
-      `background:${active ? 'rgba(255,255,255,0.15)' : 'none'};">${label}</a>`;
-  }).join('');
-
-  const activeLabel = navItems.find(n => n.href === navLinks.active)?.label ?? title;
-
-  const topNavHtml = `<div style="background:${COLORS.darkBlue};padding:0 1.5rem;display:flex;align-items:center;gap:0.25rem;height:40px;border-bottom:3px solid ${COLORS.midBlue};">
-  <nav style="display:flex;align-items:center;gap:0.25rem;">${nav}</nav>
-</div>`;
-
-  return singleColumnPage({
-    title: `${title} — State Machine Docs`,
-    breadcrumbs: [
-      { label: 'State Machine Docs', href: 'index.html'       },
-      { label: activeLabel },
-    ],
-    bodyHtml: `${topNavHtml}<div style="max-width:960px;margin:0 auto;padding:2.5rem 1.5rem 4rem;">${body}</div>`,
-  });
-}
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
@@ -77,51 +47,6 @@ function renderStepsHtml(steps, sm, machine) {
 /** The endpoint a call step calls, in the API reference, when the set declares it. */
 let targetOf = () => null;
 
-// ── Overview page ─────────────────────────────────────────────────────────────
-
-export function generateOverviewHtml(allStateMachines, outputDir, eventIndex) {
-  mkdirSync(outputDir, { recursive: true });
-  const allDomains = allStateMachines.map(sm => sm.domain);
-
-  const machineRows = allStateMachines.flatMap(sm =>
-    sm.machines.map(machine => {
-      const multiMachine = sm.machines.length > 1;
-      const anchor = multiMachine ? `#machine-${machine.object.toLowerCase()}` : '';
-      const actionCount = (machine.actions || []).length;
-      const eventCount = (machine.on || []).length;
-      const badges = (machine.states || []).map(s => stateBadge(s.id)).join(' ');
-      return `<tr>
-        <td style="white-space:nowrap;"><a href="${sm.domain}.html${anchor}" style="font-weight:600;color:${COLORS.darkBlue};">${titleCase(sm.domain)}</a></td>
-        <td style="color:${COLORS.textLight};">${machine.object}</td>
-        <td>${badges}</td>
-        <td style="text-align:center;color:${COLORS.textLight};">${actionCount}</td>
-        <td style="text-align:center;color:${COLORS.textLight};">${eventCount}</td>
-      </tr>`;
-    })
-  ).join('');
-
-  const body = `
-    <h1 style="font-size:1.5rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.375rem;">State Machine Overview</h1>
-    <p style="color:${COLORS.textLight};margin-bottom:2rem;font-size:13px;">Auto-generated from <code>packages/generated/*-state-machine.yaml</code>.</p>
-    <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;">
-      <table>
-        <thead><tr>
-          <th>Domain</th>
-          <th>Object</th>
-          <th>States</th>
-          <th style="text-align:center;">Actions</th>
-          <th style="text-align:center;">Events</th>
-        </tr></thead>
-        <tbody>${machineRows}</tbody>
-      </table>
-    </div>`;
-
-  writeFileSync(
-    path.join(outputDir, 'index.html'),
-    shell('Overview', { active: 'index.html' }, body, allDomains)
-  );
-  console.error('  wrote index.html');
-}
 
 // ── Domain detail page ────────────────────────────────────────────────────────
 
@@ -300,60 +225,4 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, endpoi
   });
   writeFileSync(path.join(outputDir, `${sm.domain}.html`), html);
   console.error(`  wrote ${sm.domain}.html`);
-}
-
-// ── Events page ───────────────────────────────────────────────────────────────
-
-export function generateEventsHtml(eventIndex, allStateMachines, outputDir) {
-  mkdirSync(outputDir, { recursive: true });
-  const allDomains = allStateMachines.map(sm => sm.domain);
-
-  const allEvents = new Set([
-    ...Object.keys(eventIndex.emitters),
-    ...Object.keys(eventIndex.subscribers),
-  ]);
-  const sorted = [...allEvents].sort();
-
-  const rows = sorted.map(event => {
-    const emitter = eventIndex.emitters[event];
-    const subs = eventIndex.subscribers[event] || [];
-    const publisherCell = emitter
-      ? `<a href="${emitter.domain}.html">${titleCase(emitter.domain)}/${emitter.object}</a>`
-      : `<span style="color:#999;font-size:11px;">unknown</span>`;
-    const subsCell = subs.length
-      ? subs.map(s => `<a href="${s.domain}.html">${titleCase(s.domain)}/${s.object}</a>`).join(', ')
-      : `<span style="color:#999;font-size:11px;">none</span>`;
-    return `<tr>
-      <td><code>${event}</code></td>
-      <td>${publisherCell}</td>
-      <td>${subsCell}</td>
-    </tr>`;
-  }).join('');
-
-  const noPublisher = sorted.filter(e => !eventIndex.emitters[e]);
-  const orphanSection = noPublisher.length ? `
-    <h3 style="font-size:1rem;font-weight:700;color:${COLORS.darkBlue};margin:2rem 0 0.75rem;">Received but never sent</h3>
-    <p style="font-size:13px;color:${COLORS.textLight};margin-bottom:0.75rem;">A state machine receives these, but no state machine sends them.</p>
-    <ul style="font-size:13px;color:${COLORS.textLight};">
-      ${noPublisher.map(e => `<li><code>${e}</code></li>`).join('')}
-    </ul>` : '';
-
-  const body = `
-    <h1 style="font-size:1.5rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.375rem;">Events sent and received</h1>
-    <p style="color:${COLORS.textLight};margin-bottom:2rem;font-size:13px;">From the state machines' <code>emit</code> steps and <code>on:</code> declarations.</p>
-    <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;">
-      <table>
-        <thead><tr>
-          <th>Event</th><th>Sent by</th><th>Received by</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-    </div>
-    ${orphanSection}`;
-
-  writeFileSync(
-    path.join(outputDir, 'events.html'),
-    shell('Events', { active: 'events.html' }, body, allDomains)
-  );
-  console.error('  wrote events.html');
 }

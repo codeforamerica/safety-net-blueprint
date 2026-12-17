@@ -16,7 +16,7 @@ import { loadAnnotations } from '../annotations.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
 import { esc as h, titleCase, annotationChips } from '../lib/html.js';
-import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
+import { twoColumnPage } from '../lib/layout.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -357,35 +357,6 @@ function exportCsv() {
 
 // ── Page builders ─────────────────────────────────────────────────────────────
 
-function buildIndexPage(domains) {
-  const cards = domains.map(d => {
-    const label = domainLabel(d.domain);
-    const totalFields = d.sections.reduce((n, s) => n + s.fields.length, 0);
-    const annotatedCount = d.sections.reduce((n, s) => n + s.fields.filter(f => d.resolveAnn(f.path)).length, 0);
-    const metaParts = [];
-    if (d.version) metaParts.push(`v${h(d.version)}`);
-    metaParts.push(`${totalFields} fields`);
-    if (annotatedCount) metaParts.push(`${annotatedCount} annotated`);
-    return `<a href="${h(d.domain)}.html" class="domain-card">` +
-      `<div class="domain-card-title">${h(label)}</div>` +
-      `<div class="domain-card-meta">${metaParts.join(' · ')}</div>` +
-      `</a>`;
-  }).join('');
-
-  return singleColumnPage({
-    title: `${projectName} \u2014 Data Dictionary`,
-    breadcrumbs: [{ label: 'Data Dictionary' }],
-    bodyHtml: `
-      <div class="index-layout">
-        <div class="index-header">
-          <h1>Data Dictionary</h1>
-          <p class="index-sub">Field-level reference for the ${projectName} data model. Select a domain to browse its fields.</p>
-        </div>
-        <div class="domain-grid">${cards}</div>
-      </div>`,
-    extraStyle: INDEX_CSS,
-  });
-}
 
 function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, registries = new Map()) {
   const label = domainLabel(domain);
@@ -481,9 +452,6 @@ function main() {
       console.error(`  Removed legacy ${legacy}`);
     }
   }
-
-  writeFileSync(resolve(outputDir, 'index.html'), buildIndexPage(domains), 'utf8');
-  console.error(`  Written: index.html`);
 
   for (const d of domains) {
     const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registries);

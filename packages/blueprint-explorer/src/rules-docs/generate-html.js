@@ -2,7 +2,8 @@
  * generate-html.js
  *
  * HTML output for rules-docs pages.
- * Generates index.html and per-ruleset pages into the output directory.
+ * Generates each ruleset's page into the output directory; its context's
+ * tabs (lib/context-tabs.js) lead to it.
  *
  * The graph visualisation reuses buildCandidateSubgraphSvg from the spike's
  * visualize-graph-html.js, with a thin adapter that converts the *-graph.yaml
@@ -18,7 +19,7 @@ import { writeFileSync } from 'fs';
 import { join, relative } from 'path';
 import { COLORS } from '../lib/theme.js';
 import { esc, apiReferenceHref, rulesetLabel } from '../lib/html.js';
-import { singleColumnPage, twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
+import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { PALETTE, MONOSPACE, box, rawSvgElement } from '../lib/diagram.js';
 
 const ZOOM_BUTTON = 'font:inherit;font-size:12px;min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;';
@@ -950,56 +951,3 @@ window.addEventListener('hashchange', activateFactFromHash);
 
 // ── Index page ────────────────────────────────────────────────────────────────
 
-export function generateIndexHtml(rulesets, outputDir) {
-  // Group rulesets by domain
-  const byDomain = {};
-  for (const r of rulesets) {
-    if (!byDomain[r.domain]) byDomain[r.domain] = [];
-    byDomain[r.domain].push(r);
-  }
-
-  const cards = Object.entries(byDomain).map(([domain, items]) => {
-    const domainTitle = domain.replace(/\b\w/g, c => c.toUpperCase());
-    const rows = items.map(({ rulesetName, slug }) => {
-      const label = rulesetName.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-      return `<a href="${esc(slug)}.html" class="ruleset-row" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span class="ruleset-row-label">${esc(label)}</span>
-      </a>`;
-    }).join('');
-    return `<div class="domain-card">
-      <div class="domain-card-title">${esc(domainTitle)}</div>
-      <div class="ruleset-list">${rows}</div>
-    </div>`;
-  }).join('');
-
-  const bodyHtml = `
-<div class="index-layout">
-  <div class="index-header">
-    <h1>Rules Docs</h1>
-    <p class="index-sub">Dependency graph visualizer for blueprint rulesets — inputs, intermediate facts, outputs, and policy citations.</p>
-  </div>
-  <div class="domain-grid">${cards}</div>
-</div>`;
-
-  const extraStyle = `
-.index-layout { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
-.index-header { margin-bottom: 2.5rem; }
-.index-header h1 { font-size: 2rem; font-weight: 700; color: ${COLORS.darkBlue}; margin-bottom: 0.5rem; }
-.index-sub { color: #555; font-size: 0.9rem; max-width: 560px; line-height: 1.5; }
-.domain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-.domain-card { background: #fff; border: 1px solid ${COLORS.sandDark}; border-radius: 8px; padding: 1.25rem 1.25rem 1rem; }
-.domain-card-title { font-size: 1rem; font-weight: 800; color: ${COLORS.darkBlue}; margin-bottom: 0.5rem; }
-.ruleset-list { border: 1px solid ${COLORS.sandDark}; border-radius: 4px; overflow: hidden; }
-.ruleset-row { display: flex; align-items: center; padding: 6px 8px; text-decoration: none; color: ${COLORS.text}; }
-.ruleset-row-label { font-size: 12px; font-weight: 600; color: ${COLORS.midBlue}; }`;
-
-  const html = singleColumnPage({
-    title: 'Rules Docs',
-    breadcrumbs: [
-      { label: 'Rules Docs', href: '#' },
-    ],
-    bodyHtml,
-    extraStyle,
-  });
-  writeFileSync(join(outputDir, 'index.html'), html);
-}
