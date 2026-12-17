@@ -24,6 +24,7 @@ import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
+import { domainsFromContracts } from './context-map/resolve-config.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
@@ -1119,7 +1120,9 @@ for (const [domain, entries] of byDomainPage) {
   console.error(`  Written: ${domain}.html`);
 }
 
-const indexHtml = buildIndexPage(specs);
-writeFileSync(resolve(outDir, 'index.html'), indexHtml, 'utf8');
-console.error(`  Written: index.html`);
+// A site with one context has no index across contexts: its Reference tab is the list.
+if (domainsFromContracts(docs).length > 1) {
+  writeFileSync(resolve(outDir, 'index.html'), buildIndexPage(specs), 'utf8');
+  console.error(`  Written: index.html`);
+}
 } // end build()

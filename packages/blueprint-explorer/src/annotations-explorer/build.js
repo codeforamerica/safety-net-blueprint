@@ -136,16 +136,9 @@ const CLIENT_STYLE = `
   .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
   .try-code .tabs button.copy { margin-left: 8px; font: 600 11px sans-serif; padding: 3px 10px; border: 1px solid #c7c4ea; border-radius: 3px; background: #fff; color: #555; cursor: pointer; }
   .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; white-space: pre; }
-  .try-code .foot { display: flex; justify-content: flex-end; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
-  .try-code .run { font: 600 12px sans-serif; padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: #2B1A78; cursor: pointer; }
-  .ann-result { margin-top: 8px; }
-  .ann-result .label { font: 600 12px monospace; border-bottom: 2px solid ${COLORS.deepGreen ?? '#15803d'}; display: inline-block; padding: 2px 8px; }
-  .ann-result .note { color: #15803d; font-weight: 700; margin: 6px 0 0; }
-  .ann-result pre { margin: 6px 0 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 22rem; overflow: auto; white-space: pre-wrap; font-size: 11px; }
 `;
 
-// Runs in the page: writes each entry's client call for the chosen domain,
-// and Run works out what that call returns from the same merged annotations.
+// Runs in the page: writes each entry's client call for the chosen domain.
 const CLIENT_SCRIPT = `
 (() => {
   const data = JSON.parse(document.getElementById('client-annotations').textContent);
@@ -158,7 +151,7 @@ const CLIENT_SCRIPT = `
     const all = data[domain] || {};
     const sections = Object.keys(all).filter((s) => Object.values(all[s]).some((e) => has(e, type, id)));
     const at = namespaceOf(domain) + '.Annotations';
-    const found = sections.flatMap((s) => Object.entries(all[s]).filter(([, e]) => has(e, type, id)).map(([key]) => [s, key]));
+    const first = sections.length ? [sections[0], Object.keys(all[sections[0]]).find((key) => has(all[sections[0]][key], type, id))] : null;
     const code = sections.length === 1
       ? ['// The ' + sections[0] + ' entries marked ' + id,
          'const found = Object.entries(' + at + prop(sections[0]) + ')',
@@ -169,17 +162,15 @@ const CLIENT_SCRIPT = `
          '  Object.entries(entries)',
          '    .filter(([, a]) => a' + prop(type) + "?.includes('" + id + "'))",
          "    .map(([key]) => section + '.' + key));"];
-    const value = sections.length === 1 ? found.map(([, key]) => key) : found.map(([s, key]) => s + '.' + key);
-    return { code, value, first: found[0] };
+    return { code, first };
   };
 
   // The call that reads everything annotated on one key, or one of its annotations.
   const lookupCall = (domain, section, key, field) => {
     const at = namespaceOf(domain) + '.Annotations' + prop(section) + "['" + key + "']";
-    const entry = ((data[domain] || {})[section] || {})[key];
     return field
-      ? { code: ['const ' + field + ' = ' + at + prop(field) + ';'], value: entry ? entry[field] : undefined }
-      : { code: ['// Everything annotated on one of them', 'const annotations = ' + at + ';'], value: entry };
+      ? ['const ' + field + ' = ' + at + prop(field) + ';']
+      : ['// Everything annotated on one of them', 'const annotations = ' + at + ';'];
   };
 
   // An entry opens when the address or the sidebar goes to it, as an
@@ -209,40 +200,29 @@ const CLIENT_SCRIPT = `
     const pick = document.createElement('select');
     for (const d of domains) pick.append(Object.assign(document.createElement('option'), { value: d, textContent: d }));
     row.append('Domain', pick);
-    if (domains.length < 2) pick.disabled = true;
+    // A context's tab has its own domain only, so there's nothing to choose.
+    if (domains.length < 2) row.hidden = true;
     const block = document.createElement('div');
     block.className = 'try-code';
-    block.innerHTML = '<div class="tabs"><span class="tab">TypeScript (local)</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre></pre><div class="foot"><button type="button" class="run">Run</button></div>';
-    const result = document.createElement('div');
-    result.className = 'ann-result';
-    side.append(row, block, result);
+    block.innerHTML = '<div class="tabs"><span class="tab">TypeScript</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre></pre>';
+    side.append(row, block);
     const pre = block.querySelector('pre');
-    let value;
     const draw = () => {
       const domain = pick.value;
       const head = ["import { " + namespaceOf(domain) + " } from './generated'; // where you generated the client", ''];
       let lines;
       if (key) {
-        const read = lookupCall(domain, section, key, field);
-        lines = read.code;
-        value = read.value;
+        lines = lookupCall(domain, section, key, field);
       } else {
         const find = findCall(type, id, domain);
-        const read = find.first ? lookupCall(domain, find.first[0], find.first[1]) : null;
-        lines = [...find.code, ...(read ? ['', ...read.code] : [])];
-        value = read ? { found: find.value, annotations: read.value } : { found: find.value };
+        lines = [...find.code, ...(find.first ? ['', ...lookupCall(domain, find.first[0], find.first[1])] : [])];
       }
       pre.textContent = [...head, ...lines].join('\\n');
-      result.replaceChildren();
     };
     pick.onchange = draw;
     block.querySelector('.copy').onclick = async (event) => {
       try { await navigator.clipboard.writeText(pre.textContent); event.target.textContent = 'Copied'; } catch { event.target.textContent = 'Select and copy'; }
       setTimeout(() => { event.target.textContent = 'Copy'; }, 1500);
-    };
-    block.querySelector('.run').onclick = () => {
-      result.innerHTML = '<span class="label">local</span><p class="note">Worked out in the page from the annotations the client is built from. Nothing was sent to a server.</p><pre></pre>';
-      result.querySelector('pre').textContent = JSON.stringify(value, null, 2);
     };
     draw();
   }

@@ -28,6 +28,7 @@ import { eventSenders, pathLabel } from './lib/event-senders.js';
 import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
 import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
+import { domainsFromContracts } from './context-map/resolve-config.js';
 
 const SM_DOCS = '../state-machine-docs';
 
@@ -95,7 +96,6 @@ const subscribersOf = (type) => (eventIndex.subscribers[type] ?? []).map(subscri
 
 // ── Index page: every event, one row each, with a menu of the contexts ──────
 
-const allTypes = [...new Set([...events.keys(), ...Object.keys(eventIndex.emitters), ...Object.keys(eventIndex.subscribers)])].sort();
 const domains = [...new Set([...events.values()].map((event) => event.domain))].sort();
 // Grouped by what the event is about: intake.application.created → application.
 const groupOf = (type) => type.split('.').length > 2 ? type.split('.')[1] : 'other';
@@ -120,14 +120,8 @@ const indexRows = domains.flatMap((domain) => [
     </tr>`),
 ]).join('');
 
-const undefinedEvents = allTypes.filter((type) => !events.has(type) && !eventIndex.emitters[type]);
-const orphanSection = undefinedEvents.length ? `
-  <h2 style="font-size:1rem;font-weight:700;color:${COLORS.darkBlue};margin:2.5rem 0 0.5rem;">Received but never sent</h2>
-  <p style="font-size:13px;color:#666;margin-bottom:0.75rem;">A state machine receives these, but no document or state machine sends them.</p>
-  <ul style="font-size:13px;color:#666;padding-left:1.25rem;">
-    ${undefinedEvents.map((type) => `<li><code>${h(type)}</code></li>`).join('')}
-  </ul>` : '';
-
+// A site with one context has no index across contexts: its Events tab is the list.
+if (domainsFromContracts(docs).length > 1) {
 writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
   title: `${projectName} — Events`,
   breadcrumbs: [],
@@ -138,11 +132,12 @@ writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
   navHtml: indexNav,
   mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
       <thead><tr><th>Event</th><th>What it says</th></tr></thead>
-      <tbody>${indexRows}</tbody></table></div>${orphanSection}`,
+      <tbody>${indexRows}</tbody></table></div>`,
   navWidth: 240,
   extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
 }), 'utf8');
 console.error('  wrote event-catalog/index.html');
+}
 
 // ── A page per domain: each event, and Try it ─────────────────────────────────
 
