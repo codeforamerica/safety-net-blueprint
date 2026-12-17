@@ -14,7 +14,7 @@ actions:
   # events, and intake's package adds applications itself.
   - target: "$.$defs.MetricCollection.enum"
     description: Add determinations to MetricCollection
-    append: [determinations]
+    update: [determinations]
 
   # Replace the generic base roles with the harness's own, as a program would,
   # after intake's package has added the ones its guards name.

@@ -151,7 +151,7 @@ See [Contract-Driven Architecture — State Machine](../architecture/contract-dr
 
 ### Roles
 
-A guard names who may run an action in `actors:`, and every role it names must be in `RoleType`. The framework's `RoleType` has `readonly`, `readwrite`, `admin` and `system`; add your own roles with an overlay that appends them to its `enum`:
+A guard names who may run an action in `actors:`, and every role it names must be in `RoleType`. The framework's `RoleType` has `readonly`, `readwrite`, `admin` and `system`; add your own roles with an overlay that adds them to its `enum`:
 
 ```yaml
 # overlays/roles.yaml
@@ -161,7 +161,7 @@ extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
 actions:
   - target: $.$defs.RoleType.enum
     description: Add the roles the permit state machine names.
-    append: [inspector, permit_clerk]
+    update: [inspector, permit_clerk]
 ```
 
 Give the overlay to `blueprint-build` with `--overlay` (see [Building and releasing](#building-and-releasing)). Without it, validation reports each role a state machine names that `RoleType` doesn't have.

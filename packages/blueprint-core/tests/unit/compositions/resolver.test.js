@@ -1319,17 +1319,17 @@ describe('parentLink overlay injection', () => {
     }
   };
 
-  test('emits an append action targeting Application.allOf', () => {
+  test('emits an update action adding to Application.allOf', () => {
     const overlay = generateCompositionOverlay(compositionFile, new Map(), parentSchemaMap);
     assert.ok(overlay, 'overlay should be generated');
-    const appendAction = overlay.actions.find(a =>
-      a.target === '$.components.schemas.Application.allOf' && a.append
+    const updateAction = overlay.actions.find(a =>
+      a.target === '$.components.schemas.Application.allOf' && a.update
     );
-    assert.ok(appendAction, 'should have append action for Application.allOf');
+    assert.ok(updateAction, 'should have update action for Application.allOf');
     assert.equal(overlay.extends, 'intake-openapi.yaml');
-    assert.ok(appendAction.append.properties._links, '_links property should be present');
+    assert.ok(updateAction.update.properties._links, '_links property should be present');
     assert.ok(
-      appendAction.append.properties._links.properties.reviewContext,
+      updateAction.update.properties._links.properties.reviewContext,
       '_links.reviewContext should be present'
     );
   });

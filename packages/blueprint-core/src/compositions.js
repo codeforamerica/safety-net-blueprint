@@ -1040,7 +1040,7 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
           extraActions.push({
             target: `$.components.schemas.${parentInfo.schemaName}.allOf`,
             description: `Inject _links.${compositionName} into ${parentInfo.schemaName}`,
-            append: linksBlock,
+            update: linksBlock,
           });
         } else {
           extraActions.push({

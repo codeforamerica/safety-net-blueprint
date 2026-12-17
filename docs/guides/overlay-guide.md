@@ -21,20 +21,22 @@ Overlay files can be organized however you like. The overlay directory is scanne
 ## Overlay Actions
 
 - **Standard actions**, from the Overlay Specification: `update` and `remove`.
-- **Extensions of ours**, not in the Overlay Specification: `replace`, `append`, `add` and `rename`.
+- **Extensions of ours**, not in the Overlay Specification: `replace`, `add` and `rename`, and `append`, which is deprecated: `update` does what it does.
+
+`update` merges as the Overlay Specification says: an object merges into the object already there, property by property, and a list is added to the end of the list already there. Anything else is replaced. To swap a whole list or object, use `replace`.
 
 ### Update Values
 
-Change enum values, descriptions, or other scalar values with `update`:
+Change a description or another single value with `update`, or add values to an enum:
 
 ```yaml
 - target: $.Person.properties.status.enum
-  description: Use California terminology
+  description: Add the status California uses
   update:
-    - active
-    - inactive
     - pending_review
 ```
+
+To use other values in place of the enum's, use `replace` ([Replace a Value](#replace-a-value)).
 
 ### Set Where an API Runs
 
@@ -89,14 +91,14 @@ The entire property definition (type, description, pattern, enum, etc.) is prese
 - You want to align API field names with state system field names
 - The base schema uses a generic name that should be state-specific
 
-### Append to an Array
+### Add to an Array
 
-Add items to an existing array without replacing the baseline items. This is a custom extension and is the main way to extend behavioral YAML arrays (transitions, rules, SLA types, metrics):
+Add items to an existing array with `update`, which keeps the baseline's items. It's the main way to extend behavioral YAML arrays (transitions, rules, SLA types, metrics):
 
 ```yaml
 - target: $.slaTypes
   description: Add TANF standard SLA type
-  append:
+  update:
     - id: tanf_standard
       name: TANF Standard
       duration:
@@ -105,7 +107,7 @@ Add items to an existing array without replacing the baseline items. This is a c
       warningThresholdPercent: 75
 ```
 
-Use `append:` when you want to extend the baseline. Use `update:` when you want to replace the array entirely.
+Use `replace:` when you want to replace the array entirely. `append:` does the same as `update:` here; it's deprecated, and the build warns when an overlay uses it.
 
 ### Replace a Value
 
@@ -169,7 +171,7 @@ actions:
       bind: applicationId
 ```
 
-`add:` navigates the parent path strictly — it does not auto-create intermediate keys. If the parent does not exist, the build stops. If the key already exists, the build stops, saying to use `update` or `replace`. Use `update:` to merge into or create intermediate structure; use `add:` when the key must be new. For adding to arrays, use `append:` instead.
+`add:` navigates the parent path strictly — it does not auto-create intermediate keys. If the parent does not exist, the build stops. If the key already exists, the build stops, saying to use `update` or `replace`. Use `update:` to merge into or create intermediate structure; use `add:` when the key must be new. For adding to arrays, use `update:` instead.
 
 `add:` can be a `$ref` to a value in another file, as `replace:` can, read relative to the overlay's file. A `$ref` that can't be read stops the build:
 
@@ -269,7 +271,7 @@ State machine files use a top-level `machines:` array. Use a filter expression t
 ```yaml
 - target: $.machines[?(@.object == 'Task')].actions
   description: Add supervisor-override action for state-specific escalation path
-  append:
+  update:
     - id: supervisor-override
       description: POST /tasks/{taskId}/supervisor-override — Supervisor bypasses standard escalation
       guards:
@@ -285,12 +287,10 @@ An `emit:` step names one of the machine's `emits:` by its short id; the build e
 **Replace a procedure's steps:**
 
 ```yaml
-- target: $.procedures[?(@.id == 'assignToQueue')]
+- target: $.procedures[?(@.id == 'assignToQueue')].steps
   description: Replace queue assignment with county-based routing
-  update:
-    id: assignToQueue
-    steps:
-      - set: {field: queueId, value: $countyQueue.id}
+  replace:
+    - set: {field: queueId, value: $countyQueue.id}
 ```
 
 **Add a new event subscription:**
@@ -298,7 +298,7 @@ An `emit:` step names one of the machine's `emits:` by its short id; the build e
 ```yaml
 - target: $.machines[?(@.object == 'Task')].on
   description: React to county transfer events
-  append:
+  update:
     - type: case-management.case.county_transferred
       steps:
         - call: assignToQueue
