@@ -10,7 +10,7 @@
  * - Quoted names, for a key with a dot or brackets in it: $.outputs['risks.cashIncome']
  * - Index selectors, negative from the end: $.machines[0], $.items[-1]
  * - Filter expressions: $.items[?(@.id == 'value')].field
- * - append: action for non-destructive array additions
+ * - append: action, deprecated: update adds to an array, as the specification has it
  *
  * Any other syntax is an error naming the target. It used to be read as a
  * literal key name, which matched nothing, so the action was skipped with a
@@ -182,9 +182,30 @@ export function resolvePath(obj, path) {
 }
 
 /**
- * Set a value at a JSONPath-like location.
- * For object values, merges with the existing object. For arrays and scalars,
- * replaces. Supports filter expressions in intermediate path segments.
+ * What an `update` makes of what's there, as the Overlay Specification
+ * merges: into an object, each property merges in turn; into an array, the
+ * value's items are added to the end, or the value itself when it isn't an
+ * array; anything else is replaced.
+ *
+ * @param {*} existing - What the target holds, if anything
+ * @param {*} value - The update
+ * @returns {*} The merged value
+ */
+function merged(existing, value) {
+  if (Array.isArray(existing)) return [...existing, ...(Array.isArray(value) ? value : [value])];
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (isObject(existing) && isObject(value)) {
+    const result = { ...existing };
+    for (const [key, item] of Object.entries(value)) result[key] = key in existing ? merged(existing[key], item) : item;
+    return result;
+  }
+  return value;
+}
+
+/**
+ * Set a value at a JSONPath-like location, as an `update` does: merged with
+ * what's there (merged()). Supports filter expressions in intermediate path
+ * segments.
  *
  * @param {Object} obj - The object to modify
  * @param {string} path - JSONPath-like path
@@ -215,28 +236,17 @@ export function setAtPath(obj, path, value) {
   // Set at the last token
   if (lastToken.type === 'key') {
     const key = lastToken.value;
-    // For objects, merge rather than replace to support adding properties
-    if (typeof value === 'object' && !Array.isArray(value) && typeof current[key] === 'object' && !Array.isArray(current[key])) {
-      current[key] = { ...current[key], ...value };
-    } else {
-      current[key] = value;
-    }
+    current[key] = key in current ? merged(current[key], value) : value;
   } else if (lastToken.type === 'index') {
     const at = Array.isArray(current) ? indexIn(current, lastToken.value) : -1;
     if (at === -1) return;
-    const existing = current[at];
-    const merge = typeof value === 'object' && value !== null && !Array.isArray(value) && typeof existing === 'object' && existing !== null && !Array.isArray(existing);
-    current[at] = merge ? { ...existing, ...value } : value;
+    current[at] = merged(current[at], value);
   } else if (lastToken.type === 'filter') {
     // Filter as last token: merge value into all matching array items
     if (!Array.isArray(current)) return;
-    for (const item of current) {
-      if (item && item[lastToken.field] === lastToken.value) {
-        if (typeof value === 'object' && !Array.isArray(value)) {
-          Object.assign(item, value);
-        }
-      }
-    }
+    current.forEach((item, i) => {
+      if (item && item[lastToken.field] === lastToken.value) current[i] = merged(item, value);
+    });
   }
 }
 
@@ -415,7 +425,7 @@ export function replaceAtPath(obj, path, value) {
 
 /**
  * Append items to an array at a JSONPath-like location.
- * Does not remove existing items — use update: to replace the whole array.
+ * Does not remove existing items. Deprecated, as an action: update does the same.
  *
  * @param {Object} obj - The object to modify
  * @param {string} path - JSONPath-like path to an array
@@ -514,7 +524,7 @@ export function applyOverlay(spec, overlay, options = {}) {
     // merges into it, as one on any object does.
     if (parsePath(target).length === 0) {
       if (update && typeof update === 'object' && !Array.isArray(update)) {
-        Object.assign(result, update);
+        Object.assign(result, merged(result, update));
         if (!silent && action.description) console.log(`  - Applied: ${action.description}`);
       } else {
         warnings.push(`Target $ is the whole document; only an update with an object applies to it (action: "${action.description || target}")`);
@@ -578,7 +588,7 @@ export function applyOverlay(spec, overlay, options = {}) {
         console.log(`  - Replaced: ${action.description}`);
       }
     } else if (append !== undefined) {
-      // Custom extension: append action (adds items to existing array)
+      // Custom extension, deprecated: append action (adds items to existing array), as update does
       appendAtPath(result, target, append);
       if (!silent && action.description) {
         console.log(`  - Appended: ${action.description}`);

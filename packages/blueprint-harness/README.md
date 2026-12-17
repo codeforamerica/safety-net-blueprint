@@ -148,11 +148,11 @@ So when you add a feature to a tooling package, adding a contract here that exer
 Each overlay names what it changes: a context with `x-domain`, or one file with the Overlay Specification's `extends`.
 
 **[`contracts/overlays/transcription-profiles.yaml`](contracts/overlays/transcription-profiles.yaml)**
-- Names its context, `x-domain: transcription`, and adds one profile to the transcription package's profile catalog (`transcription-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid/sign-in.yaml`)
+- Names its context, `x-domain: transcription`, and adds one profile to the transcription package's profile catalog (`transcription-transcripts-config.yaml`), with `update:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid/sign-in.yaml`)
 - The scenarios use the package's own profiles: `whisper` for a spoken conversation, which the explorer runs in the page, and `typed` for a chat
 
 **[`packages/intake/contracts/overlays/enums.yaml`](packages/intake/contracts/overlays/enums.yaml)**
-- A package's own overlay, applied wherever intake is used, before the set's: appends intake's roles, `applicant` and `case_worker`, to the base `RoleType`, and `applications` to `MetricCollection`, so intake builds without the harness
+- A package's own overlay, applied wherever intake is used, before the set's: adds intake's roles, `applicant` and `case_worker`, to the base `RoleType`, and `applications` to `MetricCollection`, each with `update:` on the list, which appends, so intake builds without the harness
 
 **[`contracts/overlays/enums.yaml`](contracts/overlays/enums.yaml)**
 - Appends `determinations`, which eligibility's metrics count, to the base `MetricCollection` enum

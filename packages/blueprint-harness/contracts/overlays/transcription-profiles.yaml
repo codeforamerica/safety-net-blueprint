@@ -14,7 +14,7 @@ x-domain: transcription
 actions:
   - target: "$.profiles.entries"
     description: A profile whose service needs signing in
-    append:
+    update:
       - id: 7a1e0c2d-0000-4000-8000-0000000000f5
         name: fake-secured
         description: An interview in English, transcribed by the harness's fake service behind sign-in. Starting a session under it asks you to sign in first.

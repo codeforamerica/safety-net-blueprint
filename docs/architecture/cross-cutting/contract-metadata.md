@@ -212,7 +212,7 @@ actions:
 
   # Reference a state-specific policy from a baseline element
   - target: $.schema['application.members[].countyCode'].policies
-    append:
+    update:
       - state-county-residency
 ```
 
