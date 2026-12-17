@@ -79,9 +79,9 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   if (wanted('event-catalog')) buildEventCatalog({ contentDir, docs, config });
   if (wanted('api-reference')) await buildApiReference({ contentDir, docs, config });
   // The hub is built last, so it can scan every page's output.
-  buildHub({ contentDir, authoredDir, config });
-  addSiteTabs(outDir, config.name);
+  buildHub({ contentDir, authoredDir, docs, config });
   addContextTabs(outDir, domainsFromContracts(docs));
+  addSiteTabs(outDir, config);
   unlinkHiddenSections(outDir, hide);
 }
 

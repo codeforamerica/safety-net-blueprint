@@ -126,7 +126,8 @@ describe('the explorer build', () => {
   });
 
   it('draws every domain the contracts declare, and only those', () => {
-    const overview = readFileSync(join(contentDir, 'context-map', 'domains.html'), 'utf8');
+    // The home page maps the contexts.
+    const overview = readFileSync(join(contentDir, 'index.html'), 'utf8');
 
     assert.match(overview, /Intake/);
     assert.match(overview, /Platform/);

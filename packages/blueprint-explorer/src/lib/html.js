@@ -136,12 +136,17 @@ export function apiEndpointSlug(method, path) {
   return `op-${method.toLowerCase()}-${path.replace(/\//g, '-').replace(/[{}]/g, '').replace(/--+/g, '-').replace(/^-|-$/g, '')}`;
 }
 
-/** URL to an annotations-explorer entry. */
-export function annotationsExplorerHref(field, entryId, base = '../annotations-explorer', registryDomain = null) {
+/** URL to a registry's page in the annotations explorer. */
+export function registryPageHref(field, base = '../annotations-explorer', registryDomain = null) {
   // A registry's page is its domain's and type's: two domains can each have one of a type.
   const typeSlug = (registryDomain ? `${registryDomain}-${field}` : field).replace(/[^a-z0-9]/gi, '-').toLowerCase();
+  return `${base}/${typeSlug}.html`;
+}
+
+/** URL to an annotations-explorer entry. */
+export function annotationsExplorerHref(field, entryId, base = '../annotations-explorer', registryDomain = null) {
   const entrySlug = String(entryId).replace(/[^a-z0-9]/gi, '-').toLowerCase();
-  return `${base}/${typeSlug}.html#entry--${entrySlug}`;
+  return `${registryPageHref(field, base, registryDomain)}#entry--${entrySlug}`;
 }
 
 /** URL to a data-dictionary field entry. */
@@ -259,6 +264,101 @@ export function annotationChips(field, values, explorerBase, labelFn = v => Stri
     const href = annotationsExplorerHref(field, String(v), explorerBase, registryDomain);
     return `<a href="${esc(href)}" class="ann-chip">${esc(labelFn(v))}</a>`;
   }).join('');
+}
+
+/** Where an annotation explorer link goes from any section's page. */
+const ANNOTATIONS_EXPLORER = '../annotations-explorer';
+
+// Longest an annotation value may be and still sit on a shared row. Program
+// codes and field names fit; the interview questions annotations carry do
+// not, and those read better stacked.
+const INLINE_VALUE_MAX = 40;
+
+/**
+ * Everything annotated on one schema field, operation, event or fact, a row
+ * each: a registry's entries as chips, with the registry they're from; short
+ * values inline; long ones and titled links, such as sources, stacked.
+ * Consuming pages include ANNOTATION_CSS.
+ *
+ * @param {object} ann - The key's annotations, field to value
+ * @param {Map<string, string>} registries - Annotation fields backed by a registry, to the registry's domain (citedRegistries)
+ * @param {(field: string) => boolean} [show] - Which annotation fields to show
+ * @returns {string} The rows, or '' when there are none
+ */
+export function annotationRows(ann, registries = new Map(), show = () => true) {
+  const parts = [];
+  const text = (v) => String(v).replace(/\s+/g, ' ').trim();
+  const isLink = (v) => v && typeof v === 'object' && typeof v.title === 'string';
+  const href = (url) => (typeof url === 'string' && /^https?:\/\//.test(url) ? url : null);
+  for (const [field, value] of Object.entries(ann ?? {})) {
+    if (!show(field)) continue;
+    const label = `<span class="ann-label">${esc(field.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase()))}</span>`;
+    if (Array.isArray(value) && value.length > 0) {
+      if (registries.has(field)) {
+        const from = registries.get(field);
+        parts.push(`<div class="ann-row">${label}<a class="ann-from" href="${esc(registryPageHref(field, ANNOTATIONS_EXPLORER, from))}">from the ${esc(field)} registry in ${esc(from)}</a>${annotationChips(field, value, ANNOTATIONS_EXPLORER, undefined, from)}</div>`);
+      } else if (value.every(isLink)) {
+        const items = value.map((v) => `<li>${href(v.url) ? `<a href="${esc(href(v.url))}">${esc(v.title)}</a>` : esc(v.title)}</li>`).join('');
+        parts.push(`<div class="ann-row ann-row--col">${label}<ul class="ann-list">${items}</ul></div>`);
+      } else if (value.length === 1) {
+        parts.push(`<p class="ann-reason">${label}${esc(text(value[0]))}</p>`);
+      } else {
+        const values = value.map(text);
+        // Short values go inline, as a field's allowed values do; long ones
+        // stay stacked, since wrapping a sentence across a row is worse than a list.
+        parts.push(values.every((v) => v.length <= INLINE_VALUE_MAX)
+          ? `<div class="ann-row">${label}<span class="val-list">${values.map((v) => `<code>${esc(v)}</code>`).join(' ')}</span></div>`
+          : `<div class="ann-row ann-row--col">${label}<ul class="ann-list">${values.map((v) => `<li>${esc(v)}</li>`).join('')}</ul></div>`);
+      }
+    } else if (typeof value === 'string' && value.trim()) {
+      parts.push(`<p class="ann-reason">${label}${esc(text(value))}</p>`);
+    }
+  }
+  return parts.length ? `<div class="card-ann">${parts.join('')}</div>` : '';
+}
+
+/** The styles annotationRows needs. */
+export const ANNOTATION_CSS = `
+.card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
+.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
+.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; }
+.ann-row--col { align-items: flex-start; }
+.ann-list { margin: 0; padding-left: 1.2rem; }
+.ann-label {
+  display: inline-block; font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
+  vertical-align: middle; white-space: nowrap; flex-shrink: 0;
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid ${COLORS.sandDark};
+}
+.ann-from { font-size: 0.65rem; color: #666; }
+.ann-chip { text-decoration: none; background: ${COLORS.paleBlue}; color: ${COLORS.midBlue}; border: 1px solid ${COLORS.lightBlue}; }
+.ann-chip:hover { background: ${COLORS.lightBlue}; }
+.val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+`;
+
+/**
+ * Menu links grouped by what their names are part of: each name under the
+ * part before its last dot, shown by the rest, one nav-section a group, in
+ * the order the names come. Names without a dot are under ungroupedLabel,
+ * or under no label when it's empty.
+ *
+ * @param {string[]} names
+ * @param {(name: string, shown: string) => string} link - A name's nav-link
+ * @param {string} [ungroupedLabel]
+ */
+export function navGroups(names, link, ungroupedLabel = '') {
+  const groups = new Map();
+  for (const name of names) {
+    const dot = name.lastIndexOf('.');
+    const group = dot > 0 ? name.slice(0, dot) : '';
+    groups.set(group, [...(groups.get(group) ?? []), name]);
+  }
+  return [...groups].map(([group, list]) => {
+    const label = group || ungroupedLabel;
+    return `<div class="nav-section">${label ? `<div class="nav-section-label">${esc(label)}</div>` : ''}
+      ${list.map((name) => link(name, group ? name.slice(group.length + 1) : name)).join('\n      ')}</div>`;
+  }).join('\n    ');
 }
 
 /** Render a status badge for lifecycle phase status values. */

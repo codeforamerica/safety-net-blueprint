@@ -220,6 +220,7 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, endpoi
     contextEnd,
     navHtml,
     mainHtml: `<div style="max-width:960px;">${sections}</div>`,
+    navSearch: true,
     navWidth: 220,
     extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.6; }`,
   });

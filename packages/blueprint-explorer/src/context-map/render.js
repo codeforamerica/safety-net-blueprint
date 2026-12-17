@@ -4,13 +4,10 @@
  * Draws the overview of every domain, and each domain with its neighbors for
  * its context page, from the enriched explorer config.
  *
- * Exports: renderContextMap(pkgConfig, mapConfig, outDir), neighborsSvg(pkgConfig, domainId)
+ * Exports: overviewSvg(pkgConfig, base), neighborsSvg(pkgConfig, domainId)
  */
 
-import { writeFileSync, mkdirSync } from 'fs';
-import { resolve } from 'path';
-
-// Set by renderContextMap() before any helper function is called.
+// Set by overviewSvg() or neighborsSvg() before any helper function is called.
 let config;
 
 // ── Constants ──────────────────────────────────────────────────────────────
@@ -97,20 +94,6 @@ function textBlock(cx, startY, lines, lh, size, fill, weight = 'normal') {
   );
 }
 
-// ── Standard header bar ────────────────────────────────────────────────────
-
-/**
- * SVG elements for the shared 44px header bar (background, separator).
- * `leftParts` — SVG elements to place on it (e.g. the title).
- */
-function headerBarParts(W, leftParts = []) {
-  return [
-    `<rect x="0" y="0" width="${W}" height="44" fill="#F3F3F3"/>`,
-    `<line x1="0" y1="44" x2="${W}" y2="44" stroke="#E9CCBE" stroke-width="1"/>`,
-    ...leftParts,
-  ];
-}
-
 // ── Flow grouping (used by renderNeighbors) ───────────────────────────────
 
 function groupIntoFlows(cfg) {
@@ -142,12 +125,12 @@ function groupIntoFlows(cfg) {
 
 // ── Overview (SVG hex grid) ────────────────────────────────────────────────
 
-function renderOverview() {
+function renderOverview(base) {
   const R_OV        = 100;  // hex vertex-radius — sized for readable text
   const COL_COUNT   = 4;
   const COL_SPACING = 310;  // center-to-center column distance
   const ROW_SPACING = 235;  // center-to-center row distance
-  const GRID_TOP    = 44 + 40 + R_OV;  // the first row's center: below the header bar, with a margin
+  const GRID_TOP    = 30 + R_OV;  // the first row's center, with a margin
 
   const W = 1400;
 
@@ -169,15 +152,9 @@ function renderOverview() {
   // Tall enough for however many rows there are, so a domain added to the
   // contracts appears instead of being drawn past the bottom edge.
   const rows = Math.max(1, Math.ceil(sortedDomains.length / COL_COUNT));
-  const H = GRID_TOP + (rows - 1) * ROW_SPACING + R_OV + 40;
+  const H = GRID_TOP + (rows - 1) * ROW_SPACING + R_OV + 30;
 
-  const parts = [
-    `<rect x="0" y="0" width="${W}" height="${H}" fill="white"/>`,
-    ...headerBarParts(W, [
-      svgText(config.title || 'Context Map', 700, 27, { anchor: 'middle', size: 13, weight: 700, fill: '#000000' }),
-    ]),
-    `<g class="slide-nav">${svgText('Click a domain to explore', 12, 27, { anchor: 'start', size: 9, fill: '#9ca3af', italic: true })}</g>`,
-  ];
+  const parts = [];
 
   // Domain hexagons
   const inrOv   = R_OV * hcos(30);
@@ -187,7 +164,7 @@ function renderOverview() {
   for (const d of sortedDomains) {
     const { cx, cy } = d;
 
-    parts.push(`<g data-navigate="domain_${d.id}" cursor="pointer">`);
+    parts.push(`<a href="${base}domain_${d.id}.html">`);
     parts.push(hexPoly(cx, cy, R_OV));
 
     const labelLines = wrapLines(d.label, LABEL_W, 13);
@@ -200,10 +177,10 @@ function renderOverview() {
     parts.push(...textBlock(cx, ty, labelLines, LLH, 13, '#000000', 700));
     ty += labelLines.length*LLH + GAP;
     parts.push(...textBlock(cx, ty, descLines, DLH, 9, '#6b7280'));
-    parts.push(`</g>`);
+    parts.push(`</a>`);
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="display:block">\n${parts.join('\n')}\n</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px;" role="img" aria-label="The contexts">\n${parts.join('\n')}\n</svg>`;
 }
 
 // ── A domain and its neighbors (for its context page) ─────────────────────
@@ -307,10 +284,8 @@ function renderNeighbors(domainId) {
 
 // ── Entry point ────────────────────────────────────────────────────────────
 
-function useConfig(pkgConfig, mapConfig = {}) {
+function useConfig(pkgConfig) {
   config = {
-    title:         mapConfig.title,
-    subtitle:      mapConfig.subtitle,
     events:        pkgConfig.events,
     apis:          pkgConfig.apis,
     domains:       pkgConfig.domains || [],
@@ -318,20 +293,16 @@ function useConfig(pkgConfig, mapConfig = {}) {
 }
 
 /**
- * The overview, every domain on the hex grid.
+ * The overview, every domain on the hex grid, each opening its context's
+ * page; the home page draws it (hub.js).
  *
  * @param {Object} pkgConfig  enriched explorer config (from resolveConfig())
- * @param {Object} mapConfig  the diagram's title
- * @param {string} outDir     directory to write HTML fragment files into
+ * @param {string} base       the context pages' folder, from the page it's on
+ * @returns {string} SVG
  */
-export function renderContextMap(pkgConfig, mapConfig, outDir) {
-  useConfig(pkgConfig, mapConfig);
-
-  mkdirSync(outDir, { recursive: true });
-
-  const overviewHtml = renderOverview();
-  writeFileSync(resolve(outDir, 'domains.html'), overviewHtml, 'utf8');
-  console.error('Written: domains.html');
+export function overviewSvg(pkgConfig, base) {
+  useConfig(pkgConfig);
+  return renderOverview(base);
 }
 
 /**

@@ -100,9 +100,9 @@ export async function buildPortal({ build, releases, out }) {
   if (!hide.includes('playground')) buildPlayground({ contentDir: out, docs, config, configDir: out });
   // The home page again, with cards for what's been added, and the control
   // panel now that there's a mock.
-  buildHub({ contentDir: out, config });
+  buildHub({ contentDir: out, docs, config });
   // Again, with tabs for the sections just added.
-  addSiteTabs(out, config.name);
+  addSiteTabs(out, config);
   unlinkHiddenSections(out, hide);
   addEnvironments(out);
   for (const { name, docs, routing, settings } of environments) {

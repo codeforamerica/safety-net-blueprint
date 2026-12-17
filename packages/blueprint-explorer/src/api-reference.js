@@ -17,10 +17,10 @@
 import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { COLORS, FONT } from './lib/theme.js';
-import { esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
+import { COLORS } from './lib/theme.js';
+import { esc, titleCase, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
-import { twoColumnPage } from './lib/layout.js';
+import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
@@ -61,7 +61,7 @@ function resolveDefRef(ref, fileMap) {
 export async function build({ contentDir, docs, config }) {
 
 const outDir = resolve(contentDir, 'api-reference');
-const { name: projectName, repo, organization } = config;
+const { name: projectName } = config;
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
 
@@ -1057,87 +1057,52 @@ function countEndpoints(spec) {
   }, 0);
 }
 
+/**
+ * The APIs page: every context's APIs, one row each, opening the context's
+ * reference, with a menu of the contexts and their APIs on the left.
+ */
 function buildIndexPage(entries) {
-  // Group by x-domain; preserve insertion order (specs are already sorted).
-  // Adapters aren't public APIs: an adapter's page is built, for whoever implements it, and linked from its callers.
+  // By x-domain, in the order they come. Adapters aren't public APIs: an
+  // adapter is reached through the API it serves.
   const byDomain = new Map();
   for (const entry of entries.filter((e) => !e.doc?.adapter)) {
     const domain = entry.spec.info?.['x-domain'] ?? entry.slug;
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain).push(entry);
   }
+  // In the contexts' order, as every other menu has them.
+  const ordered = new Map([...byDomain].sort(([a], [b]) => a.localeCompare(b)));
 
-  const cardStyle = `display:block;background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;padding:1.25rem 1.25rem 1rem;text-decoration:none;`;
-  const hoverOn  = `this.style.borderColor='${COLORS.midBlue}';this.style.boxShadow='0 2px 8px rgba(86,80,190,0.1)'`;
-  const hoverOff = `this.style.borderColor='${COLORS.sandDark}';this.style.boxShadow=''`;
+  const navHtml = [...ordered].map(([domain, list]) => `<div class="nav-section">
+      <a class="nav-link" href="${esc(domain)}.html" style="font-weight:700;color:white;">${esc(titleCase(domain))}</a>
+      ${list.map(({ slug, spec }) => `<a class="nav-link" href="${esc(domain)}.html" style="padding-left:1.5rem;">${esc(spec.info?.title ?? slug)}</a>`).join('')}
+    </div>`).join('');
 
-  const cards = [...byDomain.entries()].map(([domain, domainEntries]) => {
-    // Use the "primary" spec (non-adapter, or first) for title/description/status
-    const primary = domainEntries.find(e => !e.doc?.adapter) ?? domainEntries[0];
-    const info    = primary.spec.info ?? {};
-    const totalEndpoints = domainEntries.reduce((n, e) => n + countEndpoints(e.spec), 0);
-    // The description's first sentence, however its lines wrap.
-    const desc    = firstSentence(info.description);
+  const rows = [...ordered].flatMap(([domain, list]) => list.map(({ slug, spec }) => `<tr>
+      <td><a href="${esc(domain)}.html">${esc(titleCase(domain))}</a></td>
+      <td><a href="${esc(domain)}.html"><strong>${esc(spec.info?.title ?? slug)}</strong></a></td>
+      <td>${esc(firstSentence(spec.info?.description) ?? '')}</td>
+      <td style="white-space:nowrap;">${countEndpoints(spec)}</td>
+      <td style="white-space:nowrap;"><code>v${esc(spec.info?.version ?? '')}</code> ${statusBadge(spec.info?.['x-status'])}</td>
+    </tr>`)).join('');
 
-    const domainLabel = titleCase(domain);
+  const contexts = byDomain.size;
+  const headerHtml = `<div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:0.75rem 1.25rem 0.9rem;">
+    <span style="font-size:1.1rem;font-weight:800;">APIs</span>
+    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every API, by context, for ${contexts} contract domain${contexts !== 1 ? 's' : ''}. Each opens its context's reference.</span>
+  </div>`;
 
-    const apiLinks = domainEntries.map(({ slug, spec }) => {
-      const apiTitle = spec.info?.title ?? slug;
-      const version  = spec.info?.version ?? '';
-      const badge    = statusBadge(spec.info?.['x-status']);
-      return `<a href="${esc(domain)}.html" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:${COLORS.text};" onmouseover="this.style.background='${COLORS.paleBlue}'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:${COLORS.midBlue};flex:1;">${esc(apiTitle)}</span>
-        <span style="font-size:10px;font-family:monospace;color:#aaa;flex-shrink:0;">v${esc(version)}</span>
-        ${badge}
-      </a>`;
-    }).join('');
-
-    return `<div style="${cardStyle}">
-      <div style="margin-bottom:0.25rem;">
-        <span style="font-size:1rem;font-weight:800;color:${COLORS.darkBlue};">${esc(domainLabel)}</span>
-      </div>
-      ${desc ? `<p style="font-size:12px;color:#666;line-height:1.5;margin-bottom:0.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(desc)}</p>` : ''}
-      <div style="border:1px solid ${COLORS.sandDark};border-radius:4px;overflow:hidden;margin-top:0.5rem;">${apiLinks}</div>
-    </div>`;
-  }).join('');
-
-  const domainCount = byDomain.size;
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>${projectName} \u2014 API Reference</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: ${FONT}; background: ${COLORS.bg}; color: ${COLORS.text}; min-height: 100vh; }
-  </style>
-</head>
-<body>
-
-  ${breadcrumb([
-    { label: 'API Reference' },
-  ])}
-
-  <div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:1.25rem 1.5rem 1.125rem;">
-    <h2 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.2rem;">API Reference</h2>
-    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.55);">Static reference for ${domainCount} contract domains. No running server required.</p>
-  </div>
-
-  <div style="max-width:1100px;margin:2rem auto;padding:0 1.5rem 4rem;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
-      ${cards}
-    </div>
-  </div>
-
-  <footer style="border-top:1px solid ${COLORS.sandDark};background:${COLORS.white};padding:1.5rem 2rem;text-align:center;font-size:12px;color:${COLORS.textLight};">
-    <a href="${repo?.url ?? '#'}" style="color:${COLORS.midBlue};text-decoration:none;">${projectName}</a>
-    &nbsp;·&nbsp; ${esc(organization?.name ?? 'Code for America')}
-  </footer>
-
-</body>
-</html>`;
+  return twoColumnPage({
+    title: `${projectName} \u2014 APIs`,
+    breadcrumbs: [],
+    headerHtml,
+    navHtml,
+    mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
+      <thead><tr><th>Context</th><th>API</th><th>What it does</th><th>Endpoints</th><th>Version</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`,
+    navWidth: 240,
+    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
+  });
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────
