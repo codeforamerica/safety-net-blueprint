@@ -2,16 +2,16 @@
 /**
  * build-html.js
  *
- * Generates a standalone HTML page for each context map fragment in dist/.
- * Each page includes navigation, the SVG content, fitDiagram(), and
- * data-navigate click handling — no SPA bundling, no innerHTML swapping.
+ * Generates the overview's standalone HTML page from its fragment: the SVG,
+ * fitDiagram(), and data-navigate click handling, each domain opening its
+ * context page (context-page.js).
  *
  * Usage:
  *   node build-html.js [distDir] [outDir]
  */
 
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'fs';
-import { resolve, dirname, basename, extname, relative, join } from 'path';
+import { resolve, dirname, basename, extname } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS, FONT } from '../lib/theme.js';
 import { breadcrumb } from '../lib/html.js';
@@ -21,13 +21,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // srcDir: where render.js wrote the fragments
 // outDir: where to write per-page HTML files
 const args       = process.argv.slice(2);
-const contentArg = args.find(a => a.startsWith('--content='));
 const nameArg    = args.find(a => a.startsWith('--name='));
 const positional = args.filter(a => !a.startsWith('--'));
 const srcDir     = positional[0] ? resolve(positional[0]) : resolve(__dirname, '../dist');
 const outDir     = positional[1] ? resolve(positional[1]) : resolve(__dirname, '..');
-const contentDir = contentArg ? resolve(contentArg.slice('--content='.length)) : null;
-const hubHref    = contentDir ? relative(outDir, join(contentDir, 'index.html')) : '../../index.html';
 const projectName = nameArg ? nameArg.slice('--name='.length) : 'Blueprint';
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
@@ -80,7 +77,7 @@ function buildNav(currentFile) {
 }
 
 function buildPage(fragmentName, svgContent) {
-  const nav = buildNav(fragmentName);
+  const nav = navItems.length > 1 ? buildNav(fragmentName) : '';
   const navItem = navItems.find(n => n.file === fragmentName);
   const pageTitle = navItem ? navItem.label : fragmentName;
 
@@ -93,12 +90,12 @@ function buildPage(fragmentName, svgContent) {
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: ${FONT}; background: ${COLORS.bg}; }
-    #container { min-height: 100vh; padding: 16px 0; overflow-x: hidden; }
+    #container { padding: 16px 0; overflow-x: hidden; }
     #map-wrapper { background: white; box-shadow: 0 2px 16px rgba(0,0,0,0.10); overflow: hidden; width: 1400px; transform-origin: top left; }
   </style>
 </head>
 <body>
-  ${breadcrumb([{ label: 'Explorer', href: hubHref }, { label: 'Context Map', href: 'domains.html' }, { label: pageTitle }])}
+  ${breadcrumb([{ label: 'Context Map', href: 'domains.html' }, { label: pageTitle }])}
   ${nav}
   <div id="container">
     <div id="map-wrapper">
@@ -107,19 +104,6 @@ function buildPage(fragmentName, svgContent) {
   </div>
 
   <script>
-    // Shared cursor-following tooltip for integration details on domain detail pages.
-    const intTooltip = document.createElement('div');
-    intTooltip.id = 'int-tooltip';
-    intTooltip.style.cssText = [
-      'position:fixed', 'display:none', 'pointer-events:none',
-      "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif",
-      'font-size:8.5px', 'line-height:1.65', 'white-space:nowrap',
-      'z-index:9999', 'background:white', 'border:1px solid #E9CCBE',
-      'border-radius:5px', 'padding:5px 8px',
-      'box-shadow:0 2px 8px rgba(0,0,0,0.12)'
-    ].join(';');
-    document.body.appendChild(intTooltip);
-
     const wrapper = document.getElementById('map-wrapper');
 
     // Scale the diagram to fill the available viewport width.
@@ -135,29 +119,6 @@ function buildPage(fragmentName, svgContent) {
       el.style.cursor = 'pointer';
       el.addEventListener('click', function() {
         location.href = el.getAttribute('data-navigate') + '.html';
-      });
-    });
-
-    // Map content by id for O(1) lookup
-    const intContent = {};
-    document.querySelectorAll('.int-content').forEach(function(el) {
-      intContent[el.dataset.intId] = el.innerHTML;
-    });
-
-    // Wire up cursor-following tooltip on connection hit areas
-    document.querySelectorAll('.int-hit').forEach(function(el) {
-      var html = intContent[el.dataset.intId] || '';
-      if (!html) return;
-      el.addEventListener('mouseenter', function() {
-        intTooltip.innerHTML = html;
-        intTooltip.style.display = 'block';
-      });
-      el.addEventListener('mousemove', function(e) {
-        intTooltip.style.left = (e.clientX + 16) + 'px';
-        intTooltip.style.top  = (e.clientY + 10) + 'px';
-      });
-      el.addEventListener('mouseleave', function() {
-        intTooltip.style.display = 'none';
       });
     });
 

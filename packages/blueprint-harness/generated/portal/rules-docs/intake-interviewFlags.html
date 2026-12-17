@@ -3,18 +3,55 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>interviewFlags — Rules Docs</title>
+  <title>Interview flags — Rules Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; font-size: 14px; line-height: 1.6; }
-    a { color: #5650BE; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
-    table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: #2B1A78;
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
     .content-item:hover { border-color: #5650BE; }
     .content-item > details > summary:hover { background: #E6EBF9; }
@@ -35,19 +72,57 @@
     tr:hover .permalink,
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: #5650BE; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
+    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F7EDE8; }
+    #content { font-size: 14px; line-height: 1.6; }
+    #sidebar a.rules-view { word-break: break-word; }
     .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
   </style>
 </head>
 <body>
-  <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">Rules Docs</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">interviewFlags</a></div>
-  <script src="rules-engine.js"></script>
-<div style="max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 4rem;">
-<div style="margin-bottom:1.5rem">
-  <div style="display:flex;align-items:baseline;gap:0;flex-wrap:wrap;">
-    <h1 style="font-size:1.25rem;font-weight:800;color:#111827;display:inline;margin:0;">interviewFlags</h1><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;background:#E6EBF9;color:#2B1A78;border:1px solid #C2C0E8;margin-left:8px;">intake</span><a data-pointer href="../api-reference/intake.html#op-post-applications-evaluate-interview-flags" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;font-size:11px;border-radius:4px;padding:2px 8px;margin-left:10px;">API endpoint →</a>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Intake" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Intake</span><a href="../context-map/domain_intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/intake-interviewFlags.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->21 facts · 18 outputs · 59 inputs <a href="../api-reference/intake.html#op-post-applications-evaluate-interview-flags" style="color:rgba(255,255,255,0.8);text-decoration:none;">API endpoint →</a><!-- /end --></span></nav><!-- /context tabs -->
+    
   </div>
-  <div style="font-size:12px;color:#6b7280;margin-top:4px;">21 facts &middot; 18 outputs &middot; 59 inputs</div>
-</div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div id="sidebar-nav">
+        <div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">Interview flags</div>
+      <a class="nav-link rules-view" href="#all-facts">Every fact</a></div>
+    <div class="nav-section"><div class="nav-section-label">flagged</div>
+      <a class="nav-link rules-view" href="#output-flagged.cashOrSelfEmploymentIncome" title="flagged.cashOrSelfEmploymentIncome">cashOrSelfEmploymentIncome</a>
+      <a class="nav-link rules-view" href="#output-flagged.earnedIncomeVaries" title="flagged.earnedIncomeVaries">earnedIncomeVaries</a>
+      <a class="nav-link rules-view" href="#output-flagged.incomeDiffersFromPayStub" title="flagged.incomeDiffersFromPayStub">incomeDiffersFromPayStub</a></div>
+    <div class="nav-section"><div class="nav-section-label">inconsistencies</div>
+      <a class="nav-link rules-view" href="#output-inconsistencies.earnedIncomeWithoutJob" title="inconsistencies.earnedIncomeWithoutJob">earnedIncomeWithoutJob</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.householdSizeDiffersFromMembers" title="inconsistencies.householdSizeDiffersFromMembers">householdSizeDiffersFromMembers</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.incomeBelowExpenses" title="inconsistencies.incomeBelowExpenses">incomeBelowExpenses</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.incomeDiffersFromPayStub" title="inconsistencies.incomeDiffersFromPayStub">incomeDiffersFromPayStub</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.jobWithoutEarnedIncome" title="inconsistencies.jobWithoutEarnedIncome">jobWithoutEarnedIncome</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.utilitiesIncludedButBilled" title="inconsistencies.utilitiesIncludedButBilled">utilitiesIncludedButBilled</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.wagesDifferFromWageRecords" title="inconsistencies.wagesDifferFromWageRecords">wagesDifferFromWageRecords</a></div>
+    <div class="nav-section"><div class="nav-section-label">risks</div>
+      <a class="nav-link rules-view" href="#output-risks.cashOrSelfEmploymentIncome" title="risks.cashOrSelfEmploymentIncome">cashOrSelfEmploymentIncome</a>
+      <a class="nav-link rules-view" href="#output-risks.childrenAndEarnersWithoutDependentCare" title="risks.childrenAndEarnersWithoutDependentCare">childrenAndEarnersWithoutDependentCare</a>
+      <a class="nav-link rules-view" href="#output-risks.earnedIncomeVaries" title="risks.earnedIncomeVaries">earnedIncomeVaries</a>
+      <a class="nav-link rules-view" href="#output-risks.elderlyOrDisabledWithoutMedicalCosts" title="risks.elderlyOrDisabledWithoutMedicalCosts">elderlyOrDisabledWithoutMedicalCosts</a>
+      <a class="nav-link rules-view" href="#output-risks.householdChangedSincePrevious" title="risks.householdChangedSincePrevious">householdChangedSincePrevious</a>
+      <a class="nav-link rules-view" href="#output-risks.incomeChangedSincePrevious" title="risks.incomeChangedSincePrevious">incomeChangedSincePrevious</a>
+      <a class="nav-link rules-view" href="#output-risks.multipleProgramsApplied" title="risks.multipleProgramsApplied">multipleProgramsApplied</a>
+      <a class="nav-link rules-view" href="#output-risks.shelterCostsCarriedOver" title="risks.shelterCostsCarriedOver">shelterCostsCarriedOver</a></div>
+      </div>
+    </nav>
+    <main id="content">
+      <script src="rules-engine.js"></script>
+<div style="max-width:1100px;">
 
 <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
   <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
@@ -58,13 +133,6 @@
       <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:rgba(43,26,120,0.08);border:1.5px solid #2B1A78;"></span>Output
     </span>
   <span style="font-size:11px;color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
-</div>
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:#374151;">
-  <label for="graph-output">Show</label>
-  <select id="graph-output" style="font:12px ui-monospace,monospace;padding:3px 6px;border:1px solid #d1d5db;border-radius:4px;background:#fff;max-width:100%;">
-    <option value="">every fact</option><option value="flagged.cashOrSelfEmploymentIncome">flagged.cashOrSelfEmploymentIncome</option><option value="flagged.earnedIncomeVaries">flagged.earnedIncomeVaries</option><option value="flagged.incomeDiffersFromPayStub">flagged.incomeDiffersFromPayStub</option><option value="inconsistencies.earnedIncomeWithoutJob">inconsistencies.earnedIncomeWithoutJob</option><option value="inconsistencies.householdSizeDiffersFromMembers">inconsistencies.householdSizeDiffersFromMembers</option><option value="inconsistencies.incomeBelowExpenses">inconsistencies.incomeBelowExpenses</option><option value="inconsistencies.incomeDiffersFromPayStub">inconsistencies.incomeDiffersFromPayStub</option><option value="inconsistencies.jobWithoutEarnedIncome">inconsistencies.jobWithoutEarnedIncome</option><option value="inconsistencies.utilitiesIncludedButBilled">inconsistencies.utilitiesIncludedButBilled</option><option value="inconsistencies.wagesDifferFromWageRecords">inconsistencies.wagesDifferFromWageRecords</option><option value="risks.cashOrSelfEmploymentIncome">risks.cashOrSelfEmploymentIncome</option><option value="risks.childrenAndEarnersWithoutDependentCare">risks.childrenAndEarnersWithoutDependentCare</option><option value="risks.earnedIncomeVaries">risks.earnedIncomeVaries</option><option value="risks.elderlyOrDisabledWithoutMedicalCosts">risks.elderlyOrDisabledWithoutMedicalCosts</option><option value="risks.householdChangedSincePrevious">risks.householdChangedSincePrevious</option><option value="risks.incomeChangedSincePrevious">risks.incomeChangedSincePrevious</option><option value="risks.multipleProgramsApplied">risks.multipleProgramsApplied</option><option value="risks.shelterCostsCarriedOver">risks.shelterCostsCarriedOver</option>
-  </select>
-  <span style="color:#9ca3af;">or one output and what it depends on</span>
 </div>
 <div class="graph-viewport" style="position:relative;height:440px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;overflow:hidden;cursor:grab;touch-action:none;">
   <svg width="100%" data-graph-width="1104" height="100%" data-graph-height="984" preserveAspectRatio="xMidYMid meet" style="display:block;" viewBox="0 0 1104 984" xmlns="http://www.w3.org/2000/svg">
@@ -910,11 +978,12 @@ runEval();
 // own graph — the output and everything it transitively reads — stays small. The
 // picker lays that subset out with the same function the build used, moves the
 // nodes there and hides the rest, so clicking, highlighting and the detail panel
-// work as they do on the whole graph.
+// work as they do on the whole graph. The menu's links pick it: #all-facts, or
+// #output-{name}.
 (function () {
-  const select = document.getElementById('graph-output');
   const svg = document.querySelector('.graph-viewport svg');
-  if (!select || !svg || !window.graphViewport) return;
+  if (!svg || !window.graphViewport) return;
+  const views = Array.from(document.querySelectorAll('#sidebar a.rules-view'));
   const nodes = Array.from(svg.querySelectorAll('.sg-node'));
   const edges = Array.from(svg.querySelectorAll('.sg-edge'));
   const whole = { width: Number(svg.dataset.graphWidth), height: Number(svg.dataset.graphHeight) };
@@ -953,16 +1022,12 @@ runEval();
   // A link can open one output's view: #output-risks.cashIncome.
   function fromHash() {
     const hash = window.location.hash;
-    if (!hash.startsWith('#output-')) return;
-    const output = decodeURIComponent(hash.slice('#output-'.length));
-    if (!GRAPH.outputs.includes(output)) return;
-    select.value = output;
-    show(output);
+    const output = hash.startsWith('#output-') ? decodeURIComponent(hash.slice('#output-'.length)) : '';
+    if (output && !GRAPH.outputs.includes(output)) return;
+    if (output || hash === '#all-facts') show(output);
+    const current = output ? '#output-' + encodeURIComponent(output) : '#all-facts';
+    views.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === current));
   }
-  select.addEventListener('change', () => {
-    show(select.value);
-    history.replaceState(null, '', select.value ? '#output-' + encodeURIComponent(select.value) : location.pathname + location.search);
-  });
   window.addEventListener('hashchange', fromHash);
   fromHash();
 })();
@@ -990,7 +1055,20 @@ function activateFactFromHash() {
 document.addEventListener('DOMContentLoaded', activateFactFromHash);
 window.addEventListener('hashchange', activateFactFromHash);
 </script></div>
+    </main>
+  </div>
   <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
     document.querySelectorAll('[data-expand-id]').forEach(btn => {
       const target = document.getElementById(btn.getAttribute('data-expand-id'));
       if (!target) return;
@@ -1001,6 +1079,70 @@ window.addEventListener('hashchange', activateFactFromHash);
         if (ch) ch.textContent = visible ? '▶' : '▼';
       });
     });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    (function () {
+      function scrollToHash() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
     
   </script>
 <!-- the site's environments -->

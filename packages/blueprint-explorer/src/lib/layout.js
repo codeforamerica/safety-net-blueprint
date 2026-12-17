@@ -37,6 +37,7 @@ import { breadcrumb as renderBreadcrumb } from './html.js';
  * @param {boolean}[opts.navSearch]     add a search box that filters nav-link items
  * @param {string} [opts.extraStyle]    additional CSS
  * @param {string} [opts.extraScript]   additional JS (runs after shared scripts)
+ * @param {string} [opts.contextEnd]    what a context's page puts at its tab row's end
  */
 export function twoColumnPage({
   title,
@@ -48,6 +49,7 @@ export function twoColumnPage({
   navSearch = false,
   extraStyle = '',
   extraScript = '',
+  contextEnd = '',
 }) {
   const searchHtml = navSearch ? `
       <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
@@ -222,7 +224,7 @@ export function twoColumnPage({
 </head>
 <body>
   <div id="page-header">
-    ${renderBreadcrumb(breadcrumbs)}
+    ${renderBreadcrumb(breadcrumbs, contextEnd)}
     ${headerHtml}
   </div>
   <div class="page-layout">
@@ -331,6 +333,20 @@ export function twoColumnPage({
 // ── Single-column page ────────────────────────────────────────────────────────
 
 /**
+ * How a single-column page styles its content: links, code and tables. A
+ * two-column page of the same kind of content passes it as extraStyle.
+ */
+export const CONTENT_STYLE = `
+    a { color: ${COLORS.midBlue}; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: ${COLORS.sandMid}; padding: 1px 5px; border-radius: 3px; border: 1px solid ${COLORS.sandDark}; color: #2a2a2a; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: ${COLORS.sandMid}; color: ${COLORS.text}; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid ${COLORS.sandDark}; }
+    td { padding: 10px 12px; border-bottom: 1px solid ${COLORS.sandDark}; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: ${COLORS.sandMid}; }`;
+
+/**
  * @param {object}  opts
  * @param {string}  opts.title
  * @param {Array}   opts.breadcrumbs    [{label, href?}]
@@ -353,15 +369,7 @@ export function singleColumnPage({
   <title>${title}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: ${FONT}; background: ${COLORS.bg}; color: ${COLORS.text}; font-size: 14px; line-height: 1.6; }
-    a { color: ${COLORS.midBlue}; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: ${COLORS.sandMid}; padding: 1px 5px; border-radius: 3px; border: 1px solid ${COLORS.sandDark}; color: #2a2a2a; }
-    table { border-collapse: collapse; width: 100%; }
-    th { background: ${COLORS.sandMid}; color: ${COLORS.text}; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid ${COLORS.sandDark}; }
-    td { padding: 10px 12px; border-bottom: 1px solid ${COLORS.sandDark}; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: ${COLORS.sandMid}; }
+    body { font-family: ${FONT}; background: ${COLORS.bg}; color: ${COLORS.text}; font-size: 14px; line-height: 1.6; }${CONTENT_STYLE}
     .content-item { transition: border-color 0.1s; }
     .content-item:hover { border-color: ${COLORS.midBlue}; }
     .content-item > details > summary:hover { background: ${COLORS.paleBlue}; }

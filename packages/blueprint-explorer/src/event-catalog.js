@@ -19,7 +19,7 @@
  */
 
 import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
-import { join, relative } from 'path';
+import { join } from 'path';
 import { buildEventIndex } from './contract-nav.js';
 import { eventsOf, stateMachinesOf } from './lib/events.js';
 import { COLORS } from './lib/theme.js';
@@ -44,7 +44,6 @@ const none = '<span style="color:#999;font-size:11px;">none</span>';
  */
 export function build({ contentDir, docs, config }) {
 const outputDir = join(contentDir, 'event-catalog');
-const hubHref = relative(outputDir, join(contentDir, 'index.html'));
 const { name: projectName } = config;
 mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(join(outputDir, f)));
@@ -76,7 +75,7 @@ for (const doc of asyncapis) {
 const senderOf = eventSenders(eventIndex, docs.filter((doc) => doc.type === 'openapi'));
 
 // Only where calls can be sent: removed without environments (lib/environment-script.js).
-const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>To see it published, try that call: what happened lists this event.</p>`;
+const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>To see it sent, try that call: what happened lists this event.</p>`;
 
 /** Who publishes an event, linked to the action or endpoint that publishes it, and how to cause it. */
 const publishedBy = (type) => {
@@ -122,19 +121,19 @@ const cards = domains.map((domain) => {
 
 const undefinedEvents = allTypes.filter((type) => !events.has(type) && !eventIndex.emitters[type]);
 const orphanSection = undefinedEvents.length ? `
-  <h2 style="font-size:1rem;font-weight:700;color:${COLORS.darkBlue};margin:2.5rem 0 0.5rem;">Subscribed to but never published</h2>
-  <p style="font-size:13px;color:#666;margin-bottom:0.75rem;">A state machine subscribes to these, but no document or state machine publishes them.</p>
+  <h2 style="font-size:1rem;font-weight:700;color:${COLORS.darkBlue};margin:2.5rem 0 0.5rem;">Received but never sent</h2>
+  <p style="font-size:13px;color:#666;margin-bottom:0.75rem;">A state machine receives these, but no document or state machine sends them.</p>
   <ul style="font-size:13px;color:#666;padding-left:1.25rem;">
     ${undefinedEvents.map((type) => `<li><code>${h(type)}</code></li>`).join('')}
   </ul>` : '';
 
 writeFileSync(join(outputDir, 'index.html'), singleColumnPage({
   title: `${projectName} — Event Catalog`,
-  breadcrumbs: [{ label: 'Explorer', href: hubHref }, { label: 'Event Catalog' }],
+  breadcrumbs: [{ label: 'Event Catalog' }],
   bodyHtml: `
   <div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:1.25rem 1.5rem 1.125rem;">
     <h2 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.2rem;">Event Catalog</h2>
-    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.55);">The events each domain publishes, read from the AsyncAPI documents and the state machines. Open a domain to see what each event carries, who publishes it and who subscribes to it.</p>
+    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.55);">The events each domain sends, read from the AsyncAPI documents and the state machines. Open a domain to see what each event carries, who sends it and who receives it.</p>
   </div>
   <div style="max-width:1100px;margin:2rem auto;padding:0 1.5rem 4rem;">
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
@@ -172,8 +171,8 @@ for (const domain of domains) {
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div>${sender ?? none}</div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div>${subscribersOf(event.type)}</div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>${sender ?? none}</div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div>${subscribersOf(event.type)}</div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">${h(event.file ?? '')}</code></div>
       </div>
       <aside class="op-side">${event.example ? `<h4 class="op-h">Example</h4><pre class="event-example">${h(JSON.stringify(event.example, null, 2))}</pre>` : ''}</aside>
@@ -182,22 +181,14 @@ for (const domain of domains) {
 </div>`;
   }).join('');
 
-  const headerHtml = `<div style="background:${COLORS.darkBlue};color:${COLORS.white};">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">${h(titleCase(domain))} events</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">${domainEvents.length} event${domainEvents.length !== 1 ? 's' : ''}</span>
-    </div>
-    <div style="padding:0 1.25rem 0.6rem;font-size:11px;color:rgba(255,255,255,0.55);">What each event carries, who publishes it and who subscribes to it</div>
-  </div>`;
+  // A context's page: its tabs say where it is, and end with its count.
+  const contextEnd = `${domainEvents.length} event${domainEvents.length !== 1 ? 's' : ''}`;
 
   const page = twoColumnPage({
     title: `${projectName} — ${titleCase(domain)} events`,
-    breadcrumbs: [
-      { label: 'Explorer', href: hubHref },
-      { label: 'Event Catalog', href: 'index.html' },
-      { label: `${titleCase(domain)} events` },
-    ],
-    headerHtml,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
     navHtml,
     mainHtml: rowsHtml,
     navWidth: 260,

@@ -3,18 +3,55 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Transcription — State Machine Docs</title>
+  <title>Communication — State Machine Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; font-size: 14px; line-height: 1.6; }
-    a { color: #5650BE; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
-    table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: #2B1A78;
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
     .content-item:hover { border-color: #5650BE; }
     .content-item > details > summary:hover { background: #E6EBF9; }
@@ -36,20 +73,33 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
+    a { color: #5650BE; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
+    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F7EDE8; }
+    #content { font-size: 14px; line-height: 1.6; }
   </style>
 </head>
 <body>
-  <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">State Machine Docs</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Transcription</a></div>
-  <div style="background:#2B1A78;padding:0 1.5rem;display:flex;align-items:center;gap:0.25rem;height:40px;border-bottom:3px solid #5650BE;">
-  <nav style="display:flex;align-items:center;gap:0.25rem;"><a href="index.html" style="color:#C2C0E8;font-size:12px;font-weight:400;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:none;">Overview</a><a href="eligibility.html" style="color:#C2C0E8;font-size:12px;font-weight:400;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:none;">Eligibility</a><a href="decision-support.html" style="color:#C2C0E8;font-size:12px;font-weight:400;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:none;">Decision Support</a><a href="intake.html" style="color:#C2C0E8;font-size:12px;font-weight:400;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:none;">Intake</a><a href="transcription.html" style="color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:rgba(255,255,255,0.15);">Transcription</a></nav>
-</div><div style="max-width:960px;margin:0 auto;padding:2.5rem 1.5rem 4rem;">
-    <div style="margin-bottom:2rem;">
-      <h1 style="font-size:1.5rem;font-weight:800;color:#2B1A78;margin-bottom:0.375rem;">Transcription State Machine</h1>
-      <p style="font-size:12px;color:#666;">Domain: <code>transcription</code> · API: <code>transcription-sessions-openapi.yaml</code>, <code>transcription-transcripts-openapi.yaml</code></p>
-    </div>
-    <section id="machine-session" style="margin-bottom:2.5rem;">
-      <h2 style="font-size:1.125rem;font-weight:800;color:#2B1A78;padding-bottom:0.5rem;border-bottom:2px solid #E6EBF9;margin-bottom:1rem;">Session</h2>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin-bottom:0.625rem;">States</h4>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Communication" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Communication</span><a href="../context-map/domain_communication.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/communication.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/communication.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/communication.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/communication.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->2 state machines<!-- /end --></span></nav><!-- /context tabs -->
+    
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div id="sidebar-nav">
+        <div class="nav-section"><a class="nav-link" href="#machine-transcriptionsession" style="font-weight:700;color:white;">TranscriptionSession</a><a class="nav-link" href="#machine-transcriptionsession-states" style="padding-left:1.5rem;">States</a><a class="nav-link" href="#machine-transcriptionsession-actions" style="padding-left:1.5rem;">Actions</a><a class="nav-link" href="#machine-transcriptionsession-received" style="padding-left:1.5rem;">Events received</a><a class="nav-link" href="#machine-transcriptionsession-sent" style="padding-left:1.5rem;">Events sent</a></div><div class="nav-section"><a class="nav-link" href="#machine-transcript" style="font-weight:700;color:white;">Transcript</a><a class="nav-link" href="#machine-transcript-states" style="padding-left:1.5rem;">States</a><a class="nav-link" href="#machine-transcript-actions" style="padding-left:1.5rem;">Actions</a><a class="nav-link" href="#machine-transcript-received" style="padding-left:1.5rem;">Events received</a><a class="nav-link" href="#machine-transcript-sent" style="padding-left:1.5rem;">Events sent</a></div>
+      </div>
+    </nav>
+    <main id="content">
+      <div style="max-width:960px;"><section id="machine-transcriptionsession" style="margin-bottom:2.5rem;">
+      <h2 style="font-size:1.125rem;font-weight:800;color:#2B1A78;padding-bottom:0.5rem;border-bottom:2px solid #E6EBF9;margin-bottom:1rem;">TranscriptionSession</h2>
+      <h4 id="machine-transcriptionsession-states" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin-bottom:0.625rem;">States</h4>
       <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
         <table>
           <thead><tr>
@@ -90,36 +140,36 @@
       </tr></tbody>
         </table>
       </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Actions</h4>
+      <h4 id="machine-transcriptionsession-actions" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Actions</h4>
         <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
           <table>
             <thead><tr>
               <th>Action</th><th>Actors</th><th>Transition</th><th>Steps</th>
             </tr></thead>
-            <tbody><tr id="action-session-start">
-          <td><strong style="color:#2B1A78;">start</strong> <a data-pointer href="../api-reference/transcription.html#op-post-sessions-sessionId-start" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Start streaming. A new transcript is started, unless the session names one to carry on.</span></td>
+            <tbody><tr id="action-transcriptionsession-start">
+          <td><strong style="color:#2B1A78;">start</strong> <a data-pointer href="../api-reference/communication.html#op-post-transcription-sessions-transcriptionSessionId-start" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Start streaming. A new transcript is started, unless the session names one to carry on.</span></td>
           <td style="white-space:nowrap;"></td>
           <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">created</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">connecting</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li><code>sets startedById</code></li><li>If <code>has(object.transcriptId)</code>:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/transcription.html#op-get-transcripts-transcriptId"><code style="color:#5650BE;">GET /transcripts/{transcriptId}</code></a></li><li>Call <a href="../api-reference/transcription.html#op-get-profiles-profileId"><code style="color:#5650BE;">GET /profiles/{profileId}</code></a></li><li>Call <a href="../api-reference/transcription.html#op-post-streams"><code style="color:#5650BE;">POST /streams</code></a> with sessionId, transcriptId, provider, model, languages, lastActivityAt</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/transcription.html#op-post-transcripts"><code style="color:#5650BE;">POST /transcripts</code></a> with profileId, model, client, startedAt, consentGiven, subjectType, subjectId</li><li><code>sets transcriptId</code></li><li>Call <a href="../api-reference/transcription.html#op-get-profiles-profileId"><code style="color:#5650BE;">GET /profiles/{profileId}</code></a></li><li>Call <a href="../api-reference/transcription.html#op-post-streams"><code style="color:#5650BE;">POST /streams</code></a> with sessionId, transcriptId, provider, model, languages</li></ul></li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.session.connecting" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>connecting</a></li></ul></td>
-        </tr><tr id="action-session-pause">
-          <td><strong style="color:#2B1A78;">pause</strong> <a data-pointer href="../api-reference/transcription.html#op-post-sessions-sessionId-pause" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.</span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li><code>sets startedById</code></li><li>If <code>has(object.transcriptId)</code>:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/communication.html#op-get-transcripts-transcriptId"><code style="color:#5650BE;">GET /transcripts/{transcriptId}</code></a></li><li>Call <a href="../api-reference/communication.html#op-get-profiles-profileId"><code style="color:#5650BE;">GET /profiles/{profileId}</code></a></li><li>Call <a href="../api-reference/communication.html#op-post-streams"><code style="color:#5650BE;">POST /streams</code></a> with transcriptionSessionId, transcriptId, provider, model, languages, lastActivityAt</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/communication.html#op-post-transcripts"><code style="color:#5650BE;">POST /transcripts</code></a> with profileId, model, client, startedAt, consentGiven, subjectType, subjectId</li><li><code>sets transcriptId</code></li><li>Call <a href="../api-reference/communication.html#op-get-profiles-profileId"><code style="color:#5650BE;">GET /profiles/{profileId}</code></a></li><li>Call <a href="../api-reference/communication.html#op-post-streams"><code style="color:#5650BE;">POST /streams</code></a> with transcriptionSessionId, transcriptId, provider, model, languages</li></ul></li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcription_session.connecting" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>connecting</a></li></ul></td>
+        </tr><tr id="action-transcriptionsession-pause">
+          <td><strong style="color:#2B1A78;">pause</strong> <a data-pointer href="../api-reference/communication.html#op-post-transcription-sessions-transcriptionSessionId-pause" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.</span></td>
           <td style="white-space:nowrap;"></td>
           <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">connected</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">paused</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/transcription.html#op-post-streams-sessionId-pause"><code style="color:#5650BE;">POST /streams/{sessionId}/pause</code></a></li><li>Call <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-pause"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/pause</code></a> with at</li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.session.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>paused</a></li></ul></td>
-        </tr><tr id="action-session-resume">
-          <td><strong style="color:#2B1A78;">resume</strong> <a data-pointer href="../api-reference/transcription.html#op-post-sessions-sessionId-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.</span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/communication.html#op-post-streams-transcriptionSessionId-pause"><code style="color:#5650BE;">POST /streams/{transcriptionSessionId}/pause</code></a></li><li>Call <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-pause"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/pause</code></a> with at</li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcription_session.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>paused</a></li></ul></td>
+        </tr><tr id="action-transcriptionsession-resume">
+          <td><strong style="color:#2B1A78;">resume</strong> <a data-pointer href="../api-reference/communication.html#op-post-transcription-sessions-transcriptionSessionId-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.</span></td>
           <td style="white-space:nowrap;"></td>
           <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">created</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">paused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">connecting</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li><code>sets startedById</code></li><li>Call <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-resume"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/resume</code></a> with at, consentGiven</li><li>Call <a href="../api-reference/transcription.html#op-get-transcripts-transcriptId"><code style="color:#5650BE;">GET /transcripts/{transcriptId}</code></a></li><li>Call <a href="../api-reference/transcription.html#op-get-profiles-profileId"><code style="color:#5650BE;">GET /profiles/{profileId}</code></a></li><li>Call <a href="../api-reference/transcription.html#op-post-streams"><code style="color:#5650BE;">POST /streams</code></a> with sessionId, transcriptId, provider, model, languages</li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.session.connecting" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>connecting</a></li></ul></td>
-        </tr><tr id="action-session-stop">
-          <td><strong style="color:#2B1A78;">stop</strong> <a data-pointer href="../api-reference/transcription.html#op-post-sessions-sessionId-stop" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.</span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li><code>sets startedById</code></li><li>Call <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-resume"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/resume</code></a> with at, consentGiven</li><li>Call <a href="../api-reference/communication.html#op-get-transcripts-transcriptId"><code style="color:#5650BE;">GET /transcripts/{transcriptId}</code></a></li><li>Call <a href="../api-reference/communication.html#op-get-profiles-profileId"><code style="color:#5650BE;">GET /profiles/{profileId}</code></a></li><li>Call <a href="../api-reference/communication.html#op-post-streams"><code style="color:#5650BE;">POST /streams</code></a> with transcriptionSessionId, transcriptId, provider, model, languages</li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcription_session.connecting" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>connecting</a></li></ul></td>
+        </tr><tr id="action-transcriptionsession-stop">
+          <td><strong style="color:#2B1A78;">stop</strong> <a data-pointer href="../api-reference/communication.html#op-post-transcription-sessions-transcriptionSessionId-stop" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.</span></td>
           <td style="white-space:nowrap;"></td>
           <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">connecting</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">connected</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">paused</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">disconnected</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">stopping</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/transcription.html#op-post-streams-sessionId-stop"><code style="color:#5650BE;">POST /streams/{sessionId}/stop</code></a></li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.session.stopping" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>stopping</a></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/communication.html#op-post-streams-transcriptionSessionId-stop"><code style="color:#5650BE;">POST /streams/{transcriptionSessionId}/stop</code></a></li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcription_session.stopping" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>stopping</a></li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Event Subscriptions</h4>
+      <h4 id="machine-transcriptionsession-received" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Events received</h4>
         <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup>
@@ -128,76 +178,76 @@
               <col style="width:50%">
             </colgroup>
             <thead><tr>
-              <th>Event</th><th>Published by</th><th>Handler steps</th>
+              <th>Event</th><th>Sent by</th><th>Handler steps</th>
             </tr></thead>
-            <tbody><tr id="on-session-transcription.session.connected">
-          <td><a href="../event-catalog/transcription.html#event-transcription.session.connected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>connected</a></td>
+            <tbody><tr id="on-transcriptionsession-communication.transcription_session.connected">
+          <td><a href="../event-catalog/communication.html#event-communication.transcription_session.connected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>connected</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
           <td></td>
-        </tr><tr id="on-session-transcription.session.disconnected">
-          <td><a href="../event-catalog/transcription.html#event-transcription.session.disconnected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>disconnected</a></td>
+        </tr><tr id="on-transcriptionsession-communication.transcription_session.disconnected">
+          <td><a href="../event-catalog/communication.html#event-communication.transcription_session.disconnected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>disconnected</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
           <td></td>
-        </tr><tr id="on-session-transcription.session.failed">
-          <td><a href="../event-catalog/transcription.html#event-transcription.session.failed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>failed</a></td>
+        </tr><tr id="on-transcriptionsession-communication.transcription_session.failed">
+          <td><a href="../event-catalog/communication.html#event-communication.transcription_session.failed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>failed</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
           <td></td>
-        </tr><tr id="on-session-transcription.session.ended">
-          <td><a href="../event-catalog/transcription.html#event-transcription.session.ended" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>ended</a></td>
+        </tr><tr id="on-transcriptionsession-communication.transcription_session.ended">
+          <td><a href="../event-catalog/communication.html#event-communication.transcription_session.ended" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>ended</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-close"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/close</code></a> with at</li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.session.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>closed</a></li></ul></td>
-        </tr><tr id="on-session-transcription.transcript.paused">
-          <td><a href="../event-catalog/transcription.html#event-transcription.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>paused</a></td>
-          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/transcription.html#action-transcript-pause">Transcription › Transcript › pause</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/transcription.html#op-post-streams-sessionId-pause"><code style="color:#5650BE;">POST /streams/{sessionId}/pause</code></a></li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.session.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>paused</a></li></ul></td>
-        </tr><tr id="on-session-transcription.transcript.closed">
-          <td><a href="../event-catalog/transcription.html#event-transcription.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>closed</a></td>
-          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/transcription.html#action-transcript-close">Transcription › Transcript › close</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/transcription.html#op-post-streams-sessionId-stop"><code style="color:#5650BE;">POST /streams/{sessionId}/stop</code></a></li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.session.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>closed</a></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-close"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/close</code></a> with at</li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcription_session.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>closed</a></li></ul></td>
+        </tr><tr id="on-transcriptionsession-communication.transcript.paused">
+          <td><a href="../event-catalog/communication.html#event-communication.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>paused</a></td>
+          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/communication.html#action-transcript-pause">Communication › Transcript › pause</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/communication.html#op-post-streams-transcriptionSessionId-pause"><code style="color:#5650BE;">POST /streams/{transcriptionSessionId}/pause</code></a></li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcription_session.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>paused</a></li></ul></td>
+        </tr><tr id="on-transcriptionsession-communication.transcript.closed">
+          <td><a href="../event-catalog/communication.html#event-communication.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>closed</a></td>
+          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/communication.html#action-transcript-close">Communication › Transcript › close</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/communication.html#op-post-streams-transcriptionSessionId-stop"><code style="color:#5650BE;">POST /streams/{transcriptionSessionId}/stop</code></a></li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcription_session.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>closed</a></li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Publishes</h4>
+      <h4 id="machine-transcriptionsession-sent" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Events sent</h4>
         <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
-            <thead><tr><th>Event</th><th>Published by</th></tr></thead>
+            <thead><tr><th>Event</th><th>Sent by</th></tr></thead>
             <tbody><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>closed</a></td>
+              <td style="font-size:12px;"><a href="#on-transcriptionsession-communication.transcription_session.ended">on <code>communication.transcription_session.ended</code></a>, through <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-close"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/close</code></a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>created</a></td>
+              <td style="font-size:12px;"><a href="#action-transcriptionsession-start">start</a>, through <a href="../api-reference/communication.html#op-post-transcripts"><code style="color:#5650BE;">POST /transcripts</code></a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>paused</a></td>
+              <td style="font-size:12px;"><a href="#action-transcriptionsession-pause">pause</a>, through <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-pause"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/pause</code></a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>resumed</a></td>
+              <td style="font-size:12px;"><a href="#action-transcriptionsession-resume">resume</a>, through <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-resume"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/resume</code></a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcription_session.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>closed</a></td>
+              <td style="font-size:12px;"><a href="#on-transcriptionsession-communication.transcription_session.ended">on <code>communication.transcription_session.ended</code></a><br><a href="#on-transcriptionsession-communication.transcript.closed">on <code>communication.transcript.closed</code></a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcription_session.connecting" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>connecting</a></td>
+              <td style="font-size:12px;"><a href="#action-transcriptionsession-start">start</a><br><a href="#action-transcriptionsession-resume">resume</a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcription_session.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>paused</a></td>
+              <td style="font-size:12px;"><a href="#action-transcriptionsession-pause">pause</a><br><a href="#on-transcriptionsession-communication.transcript.paused">on <code>communication.transcript.paused</code></a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcription_session.stopping" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>stopping</a></td>
+              <td style="font-size:12px;"><a href="#action-transcriptionsession-stop">stop</a></td>
+            </tr><tr>
               <td><a href="../event-catalog/platform.html#event-platform.timer.cancelled" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">platform.<wbr>timer.<wbr>cancelled</a></td>
-              <td style="font-size:12px;"><a href="#on-session-transcription.session.ended">on <code>transcription.session.ended</code></a>, through <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-close"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/close</code></a></td>
+              <td style="font-size:12px;"><a href="#on-transcriptionsession-communication.transcription_session.ended">on <code>communication.transcription_session.ended</code></a>, through <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-close"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/close</code></a></td>
             </tr><tr>
               <td><a href="../event-catalog/platform.html#event-platform.timer.requested" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">platform.<wbr>timer.<wbr>requested</a></td>
-              <td style="font-size:12px;"><a href="#action-session-resume">resume</a>, through <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-resume"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/resume</code></a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.session.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>closed</a></td>
-              <td style="font-size:12px;"><a href="#on-session-transcription.session.ended">on <code>transcription.session.ended</code></a><br><a href="#on-session-transcription.transcript.closed">on <code>transcription.transcript.closed</code></a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.session.connecting" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>connecting</a></td>
-              <td style="font-size:12px;"><a href="#action-session-start">start</a><br><a href="#action-session-resume">resume</a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.session.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>paused</a></td>
-              <td style="font-size:12px;"><a href="#action-session-pause">pause</a><br><a href="#on-session-transcription.transcript.paused">on <code>transcription.transcript.paused</code></a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.session.stopping" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>stopping</a></td>
-              <td style="font-size:12px;"><a href="#action-session-stop">stop</a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>closed</a></td>
-              <td style="font-size:12px;"><a href="#on-session-transcription.session.ended">on <code>transcription.session.ended</code></a>, through <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-close"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/close</code></a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>created</a></td>
-              <td style="font-size:12px;"><a href="#action-session-start">start</a>, through <a href="../api-reference/transcription.html#op-post-transcripts"><code style="color:#5650BE;">POST /transcripts</code></a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>paused</a></td>
-              <td style="font-size:12px;"><a href="#action-session-pause">pause</a>, through <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-pause"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/pause</code></a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>resumed</a></td>
-              <td style="font-size:12px;"><a href="#action-session-resume">resume</a>, through <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-resume"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/resume</code></a></td>
+              <td style="font-size:12px;"><a href="#action-transcriptionsession-resume">resume</a>, through <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-resume"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/resume</code></a></td>
             </tr></tbody>
           </table>
         </div>
     </section><section id="machine-transcript" style="margin-bottom:2.5rem;">
       <h2 style="font-size:1.125rem;font-weight:800;color:#2B1A78;padding-bottom:0.5rem;border-bottom:2px solid #E6EBF9;margin-bottom:1rem;">Transcript</h2>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin-bottom:0.625rem;">States</h4>
+      <h4 id="machine-transcript-states" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin-bottom:0.625rem;">States</h4>
       <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
         <table>
           <thead><tr>
@@ -218,31 +268,31 @@
       </tr></tbody>
         </table>
       </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Actions</h4>
+      <h4 id="machine-transcript-actions" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Actions</h4>
         <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
           <table>
             <thead><tr>
               <th>Action</th><th>Actors</th><th>Transition</th><th>Steps</th>
             </tr></thead>
             <tbody><tr id="action-transcript-pause">
-          <td><strong style="color:#2B1A78;">pause</strong> <a data-pointer href="../api-reference/transcription.html#op-post-transcripts-transcriptId-pause" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Take the conversation off the record, at the time the client says.</span></td>
+          <td><strong style="color:#2B1A78;">pause</strong> <a data-pointer href="../api-reference/communication.html#op-post-transcripts-transcriptId-pause" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Take the conversation off the record, at the time the client says.</span></td>
           <td style="white-space:nowrap;"></td>
           <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">recording</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">paused</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <code>POST transcription/transcripts/$object.id/entries</code> with kind, startedAt, endedAt</li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>paused</a></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <code>POST communication/transcripts/$object.id/entries</code> with kind, startedAt, endedAt</li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>paused</a></li></ul></td>
         </tr><tr id="action-transcript-resume">
-          <td><strong style="color:#2B1A78;">resume</strong> <a data-pointer href="../api-reference/transcription.html#op-post-transcripts-transcriptId-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.</span></td>
+          <td><strong style="color:#2B1A78;">resume</strong> <a data-pointer href="../api-reference/communication.html#op-post-transcripts-transcriptId-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.</span></td>
           <td style="white-space:nowrap;"></td>
           <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">paused</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">recording</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">recording</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>openPause is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH transcription/transcripts/$object.id/entries/$openPause.id</code> with endedAt</li><li>Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.</li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.transcript.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>resumed</a></li></ul></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>openPause is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH communication/transcripts/$object.id/entries/$openPause.id</code> with endedAt</li><li>Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.</li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcript.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>resumed</a></li></ul></li></ul></td>
         </tr><tr id="action-transcript-close">
-          <td><strong style="color:#2B1A78;">close</strong> <a data-pointer href="../api-reference/transcription.html#op-post-transcripts-transcriptId-close" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">End the transcript, at the time the client says. A pause still open ends then too.</span></td>
+          <td><strong style="color:#2B1A78;">close</strong> <a data-pointer href="../api-reference/communication.html#op-post-transcripts-transcriptId-close" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">End the transcript, at the time the client says. A pause still open ends then too.</span></td>
           <td style="white-space:nowrap;"></td>
           <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">recording</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">paused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #E9CCBE;background:#F7EDE8;color:#5a5050;">closed</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li><code>sets closedAt</code></li><li>If <code>openPause is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH transcription/transcripts/$object.id/entries/$openPause.id</code> with endedAt</li></ul></li><li>Cancel the idle check of a transcript that was closed. One that already fired is closing it, and the cancel does nothing.</li><li>Emit <a href="../event-catalog/transcription.html#event-transcription.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>closed</a></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li><code>sets closedAt</code></li><li>If <code>openPause is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH communication/transcripts/$object.id/entries/$openPause.id</code> with endedAt</li></ul></li><li>Cancel the idle check of a transcript that was closed. One that already fired is closing it, and the cancel does nothing.</li><li>Emit <a href="../event-catalog/communication.html#event-communication.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>closed</a></li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Event Subscriptions</h4>
+      <h4 id="machine-transcript-received" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Events received</h4>
         <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup>
@@ -251,59 +301,72 @@
               <col style="width:50%">
             </colgroup>
             <thead><tr>
-              <th>Event</th><th>Published by</th><th>Handler steps</th>
+              <th>Event</th><th>Sent by</th><th>Handler steps</th>
             </tr></thead>
-            <tbody><tr id="on-transcript-transcription.transcript.created">
-          <td><a href="../event-catalog/transcription.html#event-transcription.transcript.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>created</a></td>
-          <td><span style="font-size:11px;color:#666;">Endpoint:</span><br><a href="../api-reference/transcription.html#op-post-transcripts">Transcription › POST /transcripts</a></td>
+            <tbody><tr id="on-transcript-communication.transcript.created">
+          <td><a href="../event-catalog/communication.html#event-communication.transcript.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>created</a></td>
+          <td><span style="font-size:11px;color:#666;">Endpoint:</span><br><a href="../api-reference/communication.html#op-post-transcripts">Communication › POST /transcripts</a></td>
           <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.</li></ul></td>
-        </tr><tr id="on-transcript-transcription.transcript_entry.created">
-          <td><a href="../event-catalog/transcription.html#event-transcription.transcript_entry.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript_entry.<wbr>created</a></td>
-          <td><span style="font-size:11px;color:#666;">Endpoint:</span><br><a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-entries">Transcription › POST /transcripts/{transcriptId}/entries</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>this.data.kind is not "pause"</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH transcription/transcripts/$this.data.transcriptId</code> with lastActivityAt</li></ul></li></ul></td>
-        </tr><tr id="on-transcript-transcription.session.line_finished">
-          <td><a href="../event-catalog/transcription.html#event-transcription.session.line_finished" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>line_finished</a></td>
+        </tr><tr id="on-transcript-communication.transcript_entry.created">
+          <td><a href="../event-catalog/communication.html#event-communication.transcript_entry.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript_entry.<wbr>created</a></td>
+          <td><span style="font-size:11px;color:#666;">Endpoint:</span><br><a href="../api-reference/communication.html#op-post-transcripts-transcriptId-entries">Communication › POST /transcripts/{transcriptId}/entries</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>this.data.kind is not "pause"</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH communication/transcripts/$this.data.transcriptId</code> with lastActivityAt</li></ul></li></ul></td>
+        </tr><tr id="on-transcript-communication.transcription_session.line_finished">
+          <td><a href="../event-catalog/communication.html#event-communication.transcription_session.line_finished" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>line_finished</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>this.data.transcriptId is not session.transcriptId</code>:<ul style="margin:2px 0 0 14px;"><li>Refuse with 409: The line names a transcript that isn't its session's.</li></ul></li><li>Call <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a> with kind, startedAt, endedAt, text, speaker, speakerLabel, confidence, language</li></ul></td>
-        </tr><tr id="on-transcript-transcription.session.connected">
-          <td><a href="../event-catalog/transcription.html#event-transcription.session.connected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>session.<wbr>connected</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>this.data.transcriptId is not session.transcriptId</code>:<ul style="margin:2px 0 0 14px;"><li>Refuse with 409: The line names a transcript that isn't its session's.</li></ul></li><li>Call <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a> with kind, startedAt, endedAt, text, speaker, speakerLabel, confidence, language</li></ul></td>
+        </tr><tr id="on-transcript-communication.transcription_session.connected">
+          <td><a href="../event-catalog/communication.html#event-communication.transcription_session.connected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcription_session.<wbr>connected</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>this.data.transcriptId is not session.transcriptId</code>:<ul style="margin:2px 0 0 14px;"><li>Refuse with 409: The connection names a transcript that isn't its session's.</li></ul></li><li>If <code>has(this.data.gap)</code>:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a> with kind, startedAt, endedAt, cause</li></ul></li></ul></td>
-        </tr><tr id="on-transcript-transcription.transcript.idle_check">
-          <td><a href="../event-catalog/transcription.html#event-transcription.transcript.idle_check" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>idle_check</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>this.data.transcriptId is not session.transcriptId</code>:<ul style="margin:2px 0 0 14px;"><li>Refuse with 409: The connection names a transcript that isn't its session's.</li></ul></li><li>If <code>has(this.data.gap)</code>:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a> with kind, startedAt, endedAt, cause</li></ul></li></ul></td>
+        </tr><tr id="on-transcript-communication.transcript.idle_check">
+          <td><a href="../event-catalog/communication.html#event-communication.transcript.idle_check" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>idle_check</a></td>
           <td><span style="font-size:12px;">The timer service, when the timer fires</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>newActivity is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>If <code>has(object.lastActivityAt)</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>POST transcription/transcripts/$object.id/close</code> with at</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Call <code>POST transcription/transcripts/$object.id/close</code> with at</li></ul></li></ul></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>newActivity is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>If <code>has(object.lastActivityAt)</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>POST communication/transcripts/$object.id/close</code> with at</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Call <code>POST communication/transcripts/$object.id/close</code> with at</li></ul></li></ul></li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Publishes</h4>
+      <h4 id="machine-transcript-sent" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Events sent</h4>
         <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
-            <thead><tr><th>Event</th><th>Published by</th></tr></thead>
+            <thead><tr><th>Event</th><th>Sent by</th></tr></thead>
             <tbody><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>closed</a></td>
+              <td style="font-size:12px;"><a href="#action-transcript-close">close</a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>paused</a></td>
+              <td style="font-size:12px;"><a href="#action-transcript-pause">pause</a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript.<wbr>resumed</a></td>
+              <td style="font-size:12px;"><a href="#action-transcript-resume">resume</a></td>
+            </tr><tr>
+              <td><a href="../event-catalog/communication.html#event-communication.transcript_entry.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>transcript_entry.<wbr>created</a></td>
+              <td style="font-size:12px;"><a href="#on-transcript-communication.transcription_session.line_finished">on <code>communication.transcription_session.line_finished</code></a>, through <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a><br><a href="#on-transcript-communication.transcription_session.connected">on <code>communication.transcription_session.connected</code></a>, through <a href="../api-reference/communication.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a></td>
+            </tr><tr>
               <td><a href="../event-catalog/platform.html#event-platform.timer.cancelled" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">platform.<wbr>timer.<wbr>cancelled</a></td>
               <td style="font-size:12px;"><a href="#action-transcript-close">close</a></td>
             </tr><tr>
               <td><a href="../event-catalog/platform.html#event-platform.timer.requested" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">platform.<wbr>timer.<wbr>requested</a></td>
-              <td style="font-size:12px;"><a href="#action-transcript-resume">resume</a><br><a href="#on-transcript-transcription.transcript.created">on <code>transcription.transcript.created</code></a><br><a href="#on-transcript-transcription.transcript.idle_check">on <code>transcription.transcript.idle_check</code></a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>closed</a></td>
-              <td style="font-size:12px;"><a href="#action-transcript-close">close</a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript.paused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>paused</a></td>
-              <td style="font-size:12px;"><a href="#action-transcript-pause">pause</a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript.<wbr>resumed</a></td>
-              <td style="font-size:12px;"><a href="#action-transcript-resume">resume</a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/transcription.html#event-transcription.transcript_entry.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">transcription.<wbr>transcript_entry.<wbr>created</a></td>
-              <td style="font-size:12px;"><a href="#on-transcript-transcription.session.line_finished">on <code>transcription.session.line_finished</code></a>, through <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a><br><a href="#on-transcript-transcription.session.connected">on <code>transcription.session.connected</code></a>, through <a href="../api-reference/transcription.html#op-post-transcripts-transcriptId-entries"><code style="color:#5650BE;">POST /transcripts/{transcriptId}/entries</code></a></td>
+              <td style="font-size:12px;"><a href="#action-transcript-resume">resume</a><br><a href="#on-transcript-communication.transcript.created">on <code>communication.transcript.created</code></a><br><a href="#on-transcript-communication.transcript.idle_check">on <code>communication.transcript.idle_check</code></a></td>
             </tr></tbody>
           </table>
         </div>
     </section></div>
+    </main>
+  </div>
   <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
     document.querySelectorAll('[data-expand-id]').forEach(btn => {
       const target = document.getElementById(btn.getAttribute('data-expand-id'));
       if (!target) return;
@@ -314,6 +377,70 @@
         if (ch) ch.textContent = visible ? '▶' : '▼';
       });
     });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    (function () {
+      function scrollToHash() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
     
   </script>
 <!-- the site's environments -->

@@ -146,14 +146,8 @@
 </head>
 <body>
   <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">Event Catalog</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Workflow events</a></div>
-    <div style="background:#2B1A78;color:#FFFFFF;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Workflow events</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">27 events</span>
-    </div>
-    <div style="padding:0 1.25rem 0.6rem;font-size:11px;color:rgba(255,255,255,0.55);">What each event carries, who publishes it and who subscribes to it</div>
-  </div>
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Workflow" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Workflow</span><a href="../context-map/domain_workflow.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/workflow.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/workflow.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/workflow.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/workflow.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->27 events<!-- /end --></span></nav><!-- /context tabs -->
+    
   </div>
   <div class="page-layout">
     <nav id="sidebar">
@@ -240,8 +234,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-post-queues">Workflow › POST /queues</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-post-queues">Workflow › POST /queues</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -275,8 +269,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-delete-queues-queueId">Workflow › DELETE /queues/{queueId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-delete-queues-queueId">Workflow › DELETE /queues/{queueId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -303,8 +297,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-patch-queues-queueId">Workflow › PATCH /queues/{queueId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-patch-queues-queueId">Workflow › PATCH /queues/{queueId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -339,8 +333,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-approve">Workflow › Task › approve</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-approve">Workflow › Task › approve</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -369,8 +363,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-assign">Workflow › Task › assign</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-assign">Workflow › Task › assign</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -400,8 +394,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-await-client">Workflow › Task › await-client</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-await-client">Workflow › Task › await-client</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -427,8 +421,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-await-verification">Workflow › Task › await-verification</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-await-verification">Workflow › Task › await-verification</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -454,8 +448,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-cancel">Workflow › Task › cancel</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-cancel">Workflow › Task › cancel</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -484,8 +478,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-claim">Workflow › Task › claim</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-workflow.task.claimed">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-claim">Workflow › Task › claim</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/intake.html#on-application-workflow.task.claimed">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -514,8 +508,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.client_timeout">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.client_timeout">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -544,8 +538,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-complete">Workflow › Task › complete</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-complete">Workflow › Task › complete</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -574,8 +568,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-post-tasks">Workflow › POST /tasks</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.created">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-post-tasks">Workflow › POST /tasks</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.created">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -612,8 +606,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.creation_deadline">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.creation_deadline">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -642,8 +636,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-de-escalate">Workflow › Task › de-escalate</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-de-escalate">Workflow › Task › de-escalate</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -669,8 +663,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-delete-tasks-taskId">Workflow › DELETE /tasks/{taskId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-delete-tasks-taskId">Workflow › DELETE /tasks/{taskId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -697,8 +691,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-escalate">Workflow › Task › escalate</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-escalate">Workflow › Task › escalate</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -727,8 +721,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-set-priority">Workflow › Task › set-priority</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-set-priority">Workflow › Task › set-priority</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -757,8 +751,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-release">Workflow › Task › release</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-release">Workflow › Task › release</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -787,8 +781,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-reopen">Workflow › Task › reopen</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-reopen">Workflow › Task › reopen</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -817,8 +811,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-resume">Workflow › Task › resume</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-resume">Workflow › Task › resume</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -844,8 +838,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-return-to-worker">Workflow › Task › return-to-worker</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-return-to-worker">Workflow › Task › return-to-worker</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -874,8 +868,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.sla_breach">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.sla_breach">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -904,8 +898,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-sla-escalate">Workflow › Task › sla-escalate</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-sla-escalate">Workflow › Task › sla-escalate</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -934,8 +928,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.sla_warning">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.sla_warning">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -964,8 +958,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-submit-for-review">Workflow › Task › submit-for-review</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../state-machine-docs/workflow.html#action-task-submit-for-review">Workflow › Task › submit-for-review</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -991,8 +985,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-patch-tasks-taskId">Workflow › PATCH /tasks/{taskId}</a><p class="how" data-needs-environments>To see it published, try that call: what happened lists this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.updated">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/workflow.html#op-patch-tasks-taskId">Workflow › PATCH /tasks/{taskId}</a><p class="how" data-needs-environments>To see it sent, try that call: what happened lists this event.</p></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.updated">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1021,8 +1015,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.verification_timeout">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:11px;">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">State machine:</span> <a href="../state-machine-docs/workflow.html#on-task-workflow.task.verification_timeout">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-events-asyncapi.yaml</code></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{

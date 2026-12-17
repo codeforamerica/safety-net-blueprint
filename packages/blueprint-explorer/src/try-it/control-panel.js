@@ -468,7 +468,7 @@ export function whereHeader(site, askIn) {
     if (!where) return;
     const toggle = document.getElementById('activity-switch');
     if (toggle) toggle.before(where);
-    else document.querySelector('.page-crumbs')?.append(where);
+    else document.querySelector('.page-controls')?.append(where);
   };
   draw();
   return (call) => new Promise((done) => askIn.replaceChildren(signInPrompt({
@@ -508,7 +508,7 @@ export function activitySwitch(given) {
   const show = (on) => { document.documentElement.dataset.tryIt = on ? 'on' : 'off'; toggle.setAttribute('aria-checked', String(on)); };
   toggle.onclick = () => { const on = toggle.getAttribute('aria-checked') !== 'true'; show(on); setTryIt(on, given); };
   addEventListener('try-it', (event) => show(event.detail.on));
-  document.querySelector('.page-crumbs')?.append(toggle);
+  document.querySelector('.page-controls')?.append(toggle);
   show(false);
 }
 

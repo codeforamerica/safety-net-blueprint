@@ -22,6 +22,7 @@ import { buildMock } from '../../src/try-it/build-mock.js';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { buildBrowser } from '../../scripts/build-browser.js';
 import { noticeProblems } from '../../../../scripts/third-party-notices.js';
+import { SITE_TABS } from '../../src/lib/html.js';
 import { buildDir, explorerDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -105,6 +106,6 @@ test('the bundle carries the notices of every third-party package inside it', as
   }
 });
 
-test('the page leads back to the explorer, as every other page does', () => {
-  assert.match(built.html, /<body>\n<div[^>]*><a href="\.\.\/index\.html"[^>]*>Explorer<\/a>/);
+test('the page has the bar across the top, as every other page does', () => {
+  assert.ok(built.html.includes(`<body>\n${SITE_TABS}`));
 });

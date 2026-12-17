@@ -10,12 +10,12 @@ import { writeFileSync, mkdirSync } from 'fs';
 import path from 'path';
 import { COLORS } from '../lib/theme.js';
 import { esc, titleCase, apiReferenceLink, apiEndpointSlug, actionAnchor, subscriptionAnchor } from '../lib/html.js';
-import { singleColumnPage } from '../lib/layout.js';
+import { singleColumnPage, twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { stateColor, stateBadge, transitionHtml, eventChip, stepsHtml } from './steps-html.js';
 
 // ── Shared HTML shell ─────────────────────────────────────────────────────────
 
-function shell(title, navLinks, body, allDomains, hubHref = '../index.html') {
+function shell(title, navLinks, body, allDomains) {
   const navItems = [
     { label: 'Overview', href: 'index.html' },
     ...allDomains.map(d => ({ label: titleCase(d), href: `${d}.html` })),
@@ -38,7 +38,6 @@ function shell(title, navLinks, body, allDomains, hubHref = '../index.html') {
   return singleColumnPage({
     title: `${title} — State Machine Docs`,
     breadcrumbs: [
-      { label: 'Explorer',           href: hubHref },
       { label: 'State Machine Docs', href: 'index.html'       },
       { label: activeLabel },
     ],
@@ -80,7 +79,7 @@ let targetOf = () => null;
 
 // ── Overview page ─────────────────────────────────────────────────────────────
 
-export function generateOverviewHtml(allStateMachines, outputDir, eventIndex, hubHref = '../index.html') {
+export function generateOverviewHtml(allStateMachines, outputDir, eventIndex) {
   mkdirSync(outputDir, { recursive: true });
   const allDomains = allStateMachines.map(sm => sm.domain);
 
@@ -119,7 +118,7 @@ export function generateOverviewHtml(allStateMachines, outputDir, eventIndex, hu
 
   writeFileSync(
     path.join(outputDir, 'index.html'),
-    shell('Overview', { active: 'index.html' }, body, allDomains, hubHref)
+    shell('Overview', { active: 'index.html' }, body, allDomains)
   );
   console.error('  wrote index.html');
 }
@@ -134,7 +133,6 @@ export function generateOverviewHtml(allStateMachines, outputDir, eventIndex, hu
  * @param {object} eventIndex - From buildEventIndex
  * @param {ReturnType<import('./walk.js').stateMachineView>[]} allStateMachines -
  *   Every domain, for the nav and cross-domain links
- * @param {string} hubHref
  * @param {Map<string, {path: string, method: string, file: string|null}>} [endpointIndex] - From
  *   `extract(docs, 'relationships')`
  * @param {ReturnType<import('../lib/event-senders.js').eventSenders>} [senderOf] - Who sends each event
@@ -142,13 +140,16 @@ export function generateOverviewHtml(allStateMachines, outputDir, eventIndex, hu
  *   What steps publish: their own emits, and through `via`, the events of the endpoints they call
  * @param {ReturnType<import('../lib/event-senders.js').callTargets>} [callTargetOf] - The endpoint a call step calls
  */
-export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHref = '../index.html', endpointIndex = null, senderOf = () => null, stepEmits = () => [], callTargetOf = () => null) {
+export function generateHtml(sm, outputDir, eventIndex, allStateMachines, endpointIndex = null, senderOf = () => null, stepEmits = () => [], callTargetOf = () => null) {
   targetOf = callTargetOf;
   mkdirSync(outputDir, { recursive: true });
   const allDomains = allStateMachines.map(s => s.domain);
 
+  // Each machine's parts the page has, for its menu.
+  const partsOf = new Map();
   const sections = sm.machines.map(machine => {
-    const anchor = ` id="machine-${machine.object.toLowerCase()}"`;
+    const id = `machine-${machine.object.toLowerCase()}`;
+    const anchor = ` id="${id}"`;
 
     // States section
     const stateRows = (machine.states || []).map(s => {
@@ -163,7 +164,7 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
         <td style="width:1%;white-space:nowrap;text-align:center;">${sla}</td>
       </tr>`;
     }).join('');
-    const statesHtml = `<h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin-bottom:0.625rem;">States</h4>
+    const statesHtml = `<h4 id="${id}-states" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin-bottom:0.625rem;">States</h4>
       <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
         <table>
           <thead><tr>
@@ -194,7 +195,7 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
           <td>${steps}</td>
         </tr>`;
       }).join('');
-      return `<h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin:1.5rem 0 0.625rem;">Actions</h4>
+      return `<h4 id="${id}-actions" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin:1.5rem 0 0.625rem;">Actions</h4>
         <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:6px;overflow:hidden;">
           <table>
             <thead><tr>
@@ -220,7 +221,7 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
           <td>${steps}</td>
         </tr>`;
       }).join('');
-      return `<h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin:1.5rem 0 0.625rem;">Event Subscriptions</h4>
+      return `<h4 id="${id}-received" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin:1.5rem 0 0.625rem;">Events received</h4>
         <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup>
@@ -229,7 +230,7 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
               <col style="width:50%">
             </colgroup>
             <thead><tr>
-              <th>Event</th><th>Published by</th><th>Handler steps</th>
+              <th>Event</th><th>Sent by</th><th>Handler steps</th>
             </tr></thead>
             <tbody>${rows}</tbody>
           </table>
@@ -250,11 +251,11 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
     };
     for (const op of machine.actions || []) publishedBy(op.steps, `<a href="#${actionAnchor(machine.object, op.id)}">${esc(op.id)}</a>`);
     for (const sub of machine.on || []) publishedBy(sub.steps, `<a href="#${subscriptionAnchor(machine.object, sub.type)}">on <code>${esc(sub.type)}</code></a>`);
-    const publishesHtml = publishers.size ? `<h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin:1.5rem 0 0.625rem;">Publishes</h4>
+    const publishesHtml = publishers.size ? `<h4 id="${id}-sent" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin:1.5rem 0 0.625rem;">Events sent</h4>
         <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
-            <thead><tr><th>Event</th><th>Published by</th></tr></thead>
+            <thead><tr><th>Event</th><th>Sent by</th></tr></thead>
             <tbody>${[...publishers.keys()].sort().map((type) => `<tr>
               <td>${eventChip(type)}</td>
               <td style="font-size:12px;">${publishers.get(type).join('<br>')}</td>
@@ -262,6 +263,12 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
           </table>
         </div>` : '';
 
+    partsOf.set(id, [
+      ['States', 'states'],
+      ...(actionsHtml ? [['Actions', 'actions']] : []),
+      ...(eventsHtml ? [['Events received', 'received']] : []),
+      ...(publishesHtml ? [['Events sent', 'sent']] : []),
+    ]);
     return `<section${anchor} style="margin-bottom:2.5rem;">
       <h2 style="font-size:1.125rem;font-weight:800;color:${COLORS.darkBlue};padding-bottom:0.5rem;border-bottom:2px solid ${COLORS.paleBlue};margin-bottom:1rem;">${machine.object}</h2>
       ${statesHtml}
@@ -271,23 +278,33 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
     </section>`;
   }).join('');
 
-  const body = `
-    <div style="margin-bottom:2rem;">
-      <h1 style="font-size:1.5rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.375rem;">${titleCase(sm.domain)} State Machine</h1>
-      <p style="font-size:12px;color:${COLORS.textLight};">Domain: <code>${sm.domain}</code> · API: ${sm.apis.map((api) => `<code>${api.split('/').pop()}</code>`).join(', ') || 'none'}</p>
-    </div>
-    ${sections}`;
+  // Each machine and its parts, in the order the page has them.
+  const navHtml = sm.machines.map((machine) => {
+    const id = `machine-${machine.object.toLowerCase()}`;
+    return `<div class="nav-section"><a class="nav-link" href="#${id}" style="font-weight:700;color:white;">${esc(machine.object)}</a>${partsOf.get(id).map(([label, part]) =>
+      `<a class="nav-link" href="#${id}-${part}" style="padding-left:1.5rem;">${label}</a>`).join('')}</div>`;
+  }).join('');
+  const machines = sm.machines.length;
+  // A context's page: its tabs say where it is, and end with its count.
+  const contextEnd = `${machines} state machine${machines !== 1 ? 's' : ''}`;
 
-  writeFileSync(
-    path.join(outputDir, `${sm.domain}.html`),
-    shell(titleCase(sm.domain), { active: `${sm.domain}.html` }, body, allDomains, hubHref)
-  );
+  const html = twoColumnPage({
+    title: `${titleCase(sm.domain)} — State Machine Docs`,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
+    navHtml,
+    mainHtml: `<div style="max-width:960px;">${sections}</div>`,
+    navWidth: 220,
+    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.6; }`,
+  });
+  writeFileSync(path.join(outputDir, `${sm.domain}.html`), html);
   console.error(`  wrote ${sm.domain}.html`);
 }
 
 // ── Events page ───────────────────────────────────────────────────────────────
 
-export function generateEventsHtml(eventIndex, allStateMachines, outputDir, hubHref = '../index.html') {
+export function generateEventsHtml(eventIndex, allStateMachines, outputDir) {
   mkdirSync(outputDir, { recursive: true });
   const allDomains = allStateMachines.map(sm => sm.domain);
 
@@ -315,19 +332,19 @@ export function generateEventsHtml(eventIndex, allStateMachines, outputDir, hubH
 
   const noPublisher = sorted.filter(e => !eventIndex.emitters[e]);
   const orphanSection = noPublisher.length ? `
-    <h3 style="font-size:1rem;font-weight:700;color:${COLORS.darkBlue};margin:2rem 0 0.75rem;">Subscribed but not emitted</h3>
-    <p style="font-size:13px;color:${COLORS.textLight};margin-bottom:0.75rem;">These events are subscribed to but have no emitter in the current state machines.</p>
+    <h3 style="font-size:1rem;font-weight:700;color:${COLORS.darkBlue};margin:2rem 0 0.75rem;">Received but never sent</h3>
+    <p style="font-size:13px;color:${COLORS.textLight};margin-bottom:0.75rem;">A state machine receives these, but no state machine sends them.</p>
     <ul style="font-size:13px;color:${COLORS.textLight};">
       ${noPublisher.map(e => `<li><code>${e}</code></li>`).join('')}
     </ul>` : '';
 
   const body = `
-    <h1 style="font-size:1.5rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.375rem;">Published Events</h1>
-    <p style="color:${COLORS.textLight};margin-bottom:2rem;font-size:13px;">Auto-generated from state machine <code>emit</code> and subscription declarations.</p>
+    <h1 style="font-size:1.5rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.375rem;">Events sent and received</h1>
+    <p style="color:${COLORS.textLight};margin-bottom:2rem;font-size:13px;">From the state machines' <code>emit</code> steps and <code>on:</code> declarations.</p>
     <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;">
       <table>
         <thead><tr>
-          <th>Event</th><th>Published by</th><th>Subscribers</th>
+          <th>Event</th><th>Sent by</th><th>Received by</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
@@ -336,7 +353,7 @@ export function generateEventsHtml(eventIndex, allStateMachines, outputDir, hubH
 
   writeFileSync(
     path.join(outputDir, 'events.html'),
-    shell('Events', { active: 'events.html' }, body, allDomains, hubHref)
+    shell('Events', { active: 'events.html' }, body, allDomains)
   );
   console.error('  wrote events.html');
 }

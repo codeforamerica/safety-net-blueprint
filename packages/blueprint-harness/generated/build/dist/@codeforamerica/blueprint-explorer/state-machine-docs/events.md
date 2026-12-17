@@ -1,9 +1,23 @@
-# Published Events
+# Events sent and received
 
-Auto-generated from state machine `emit` and subscription declarations.
+From the state machines' `emit` steps and `on:` declarations.
 
-| Event | Published by | Subscribers |
+| Event | Sent by | Received by |
 |---|---|---|
+| `communication.transcript.closed` | [Communication/Transcript](communication.md#transcript) | [Communication/TranscriptionSession](communication.md#transcriptionsession) |
+| `communication.transcript.created` | *(unknown)* | [Communication/Transcript](communication.md#transcript) |
+| `communication.transcript.idle_check` | *(unknown)* | [Communication/Transcript](communication.md#transcript) |
+| `communication.transcript.paused` | [Communication/Transcript](communication.md#transcript) | [Communication/TranscriptionSession](communication.md#transcriptionsession) |
+| `communication.transcript.resumed` | [Communication/Transcript](communication.md#transcript) | *(none)* |
+| `communication.transcript_entry.created` | *(unknown)* | [Communication/Transcript](communication.md#transcript) |
+| `communication.transcription_session.connected` | *(unknown)* | [Communication/TranscriptionSession](communication.md#transcriptionsession), [Communication/Transcript](communication.md#transcript) |
+| `communication.transcription_session.connecting` | [Communication/TranscriptionSession](communication.md#transcriptionsession) | *(none)* |
+| `communication.transcription_session.disconnected` | *(unknown)* | [Communication/TranscriptionSession](communication.md#transcriptionsession) |
+| `communication.transcription_session.ended` | *(unknown)* | [Communication/TranscriptionSession](communication.md#transcriptionsession) |
+| `communication.transcription_session.failed` | *(unknown)* | [Communication/TranscriptionSession](communication.md#transcriptionsession) |
+| `communication.transcription_session.line_finished` | *(unknown)* | [Communication/Transcript](communication.md#transcript) |
+| `communication.transcription_session.paused` | [Communication/TranscriptionSession](communication.md#transcriptionsession) | *(none)* |
+| `communication.transcription_session.stopping` | [Communication/TranscriptionSession](communication.md#transcriptionsession) | *(none)* |
 | `decision-support.suggestion.accepted` | [Decision Support/Suggestion](decision-support.md) | *(none)* |
 | `decision-support.suggestion.created` | *(unknown)* | [Decision Support/Suggestion](decision-support.md) |
 | `decision-support.suggestion.dismissed` | [Decision Support/Suggestion](decision-support.md) | *(none)* |
@@ -19,35 +33,21 @@ Auto-generated from state machine `emit` and subscription declarations.
 | `intake.application_income.updated` | *(unknown)* | [Intake/Interview](intake.md#interview) |
 | `intake.interview.completed` | [Intake/Interview](intake.md#interview) | *(none)* |
 | `intake.interview.started` | [Intake/Interview](intake.md#interview) | *(none)* |
-| `transcription.session.connected` | *(unknown)* | [Transcription/Session](transcription.md#session), [Transcription/Transcript](transcription.md#transcript) |
-| `transcription.session.connecting` | [Transcription/Session](transcription.md#session) | *(none)* |
-| `transcription.session.disconnected` | *(unknown)* | [Transcription/Session](transcription.md#session) |
-| `transcription.session.ended` | *(unknown)* | [Transcription/Session](transcription.md#session) |
-| `transcription.session.failed` | *(unknown)* | [Transcription/Session](transcription.md#session) |
-| `transcription.session.line_finished` | *(unknown)* | [Transcription/Transcript](transcription.md#transcript) |
-| `transcription.session.paused` | [Transcription/Session](transcription.md#session) | *(none)* |
-| `transcription.session.stopping` | [Transcription/Session](transcription.md#session) | *(none)* |
-| `transcription.transcript.closed` | [Transcription/Transcript](transcription.md#transcript) | [Transcription/Session](transcription.md#session) |
-| `transcription.transcript.created` | *(unknown)* | [Transcription/Transcript](transcription.md#transcript) |
-| `transcription.transcript.idle_check` | *(unknown)* | [Transcription/Transcript](transcription.md#transcript) |
-| `transcription.transcript.paused` | [Transcription/Transcript](transcription.md#transcript) | [Transcription/Session](transcription.md#session) |
-| `transcription.transcript.resumed` | [Transcription/Transcript](transcription.md#transcript) | *(none)* |
-| `transcription.transcript_entry.created` | *(unknown)* | [Transcription/Transcript](transcription.md#transcript) |
 
-## Subscribed but not emitted
+## Received but never sent
 
-These events are subscribed to but have no emitter in the current state machines:
+A state machine receives these, but no state machine sends them:
 
-- `decision-support.suggestion.created` — subscribed by [Decision Support/Suggestion](decision-support.md)
-- `decision-support.suggestion.suggestion_expiry` — subscribed by [Decision Support/Suggestion](decision-support.md)
-- `intake.application.review_reminder` — subscribed by [Intake/Application](intake.md#application)
-- `intake.application_income.created` — subscribed by [Intake/Interview](intake.md#interview)
-- `intake.application_income.updated` — subscribed by [Intake/Interview](intake.md#interview)
-- `transcription.session.connected` — subscribed by [Transcription/Session](transcription.md#session), [Transcription/Transcript](transcription.md#transcript)
-- `transcription.session.disconnected` — subscribed by [Transcription/Session](transcription.md#session)
-- `transcription.session.ended` — subscribed by [Transcription/Session](transcription.md#session)
-- `transcription.session.failed` — subscribed by [Transcription/Session](transcription.md#session)
-- `transcription.session.line_finished` — subscribed by [Transcription/Transcript](transcription.md#transcript)
-- `transcription.transcript.created` — subscribed by [Transcription/Transcript](transcription.md#transcript)
-- `transcription.transcript.idle_check` — subscribed by [Transcription/Transcript](transcription.md#transcript)
-- `transcription.transcript_entry.created` — subscribed by [Transcription/Transcript](transcription.md#transcript)
+- `communication.transcript.created` — received by [Communication/Transcript](communication.md#transcript)
+- `communication.transcript.idle_check` — received by [Communication/Transcript](communication.md#transcript)
+- `communication.transcript_entry.created` — received by [Communication/Transcript](communication.md#transcript)
+- `communication.transcription_session.connected` — received by [Communication/TranscriptionSession](communication.md#transcriptionsession), [Communication/Transcript](communication.md#transcript)
+- `communication.transcription_session.disconnected` — received by [Communication/TranscriptionSession](communication.md#transcriptionsession)
+- `communication.transcription_session.ended` — received by [Communication/TranscriptionSession](communication.md#transcriptionsession)
+- `communication.transcription_session.failed` — received by [Communication/TranscriptionSession](communication.md#transcriptionsession)
+- `communication.transcription_session.line_finished` — received by [Communication/Transcript](communication.md#transcript)
+- `decision-support.suggestion.created` — received by [Decision Support/Suggestion](decision-support.md)
+- `decision-support.suggestion.suggestion_expiry` — received by [Decision Support/Suggestion](decision-support.md)
+- `intake.application.review_reminder` — received by [Intake/Application](intake.md#application)
+- `intake.application_income.created` — received by [Intake/Interview](intake.md#interview)
+- `intake.application_income.updated` — received by [Intake/Interview](intake.md#interview)

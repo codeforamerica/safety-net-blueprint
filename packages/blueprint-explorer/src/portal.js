@@ -24,6 +24,7 @@ import { build as buildScenarios } from './try-it/build.js';
 import { build as buildPlayground } from './playground/build.js';
 import { build as buildHub } from './hub.js';
 import { unlinkHiddenSections } from './site.js';
+import { addSiteTabs } from './lib/site-tabs.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -100,6 +101,8 @@ export async function buildPortal({ build, releases, out }) {
   // The home page again, with cards for what's been added, and the control
   // panel now that there's a mock.
   buildHub({ contentDir: out, config });
+  // Again, with tabs for the sections just added.
+  addSiteTabs(out, config.name);
   unlinkHiddenSections(out, hide);
   addEnvironments(out);
   for (const { name, docs, routing, settings } of environments) {

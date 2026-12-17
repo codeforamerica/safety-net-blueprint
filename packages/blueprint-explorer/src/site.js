@@ -14,6 +14,9 @@ import { pathToFileURL } from 'node:url';
 import { SECTIONS } from './lib/config.js';
 import { pagesUnder } from './lib/paths.js';
 import { HIDDEN_SECTIONS_ID, unlinkHidden } from './lib/hidden-sections.js';
+import { addSiteTabs } from './lib/site-tabs.js';
+import { addContextTabs } from './lib/context-tabs.js';
+import { domainsFromContracts } from './context-map/resolve-config.js';
 import { build as buildAnnotationsExplorer } from './annotations-explorer/build.js';
 import { build as buildContextMap } from './context-map/build.js';
 import { build as buildDataDictionaries } from './data-dictionaries/build.js';
@@ -77,6 +80,8 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   if (wanted('api-reference')) await buildApiReference({ contentDir, docs, config });
   // The hub is built last, so it can scan every page's output.
   buildHub({ contentDir, authoredDir, config });
+  addSiteTabs(outDir, config.name);
+  addContextTabs(outDir, domainsFromContracts(docs));
   unlinkHiddenSections(outDir, hide);
 }
 

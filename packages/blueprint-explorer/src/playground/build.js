@@ -251,7 +251,7 @@ export function build({ contentDir, docs, config, configDir }) {
     labels: conversationLabels(docs),
     sample: moment.sample ? 'sample.js' : null,
   });
-  const crumbs = breadcrumb([{ label: 'Explorer', href: '../index.html' }, { label: 'Playground' }, { label: title }]);
+  const crumbs = breadcrumb([{ label: 'Playground' }, { label: title }]);
   const page = readFileSync(join(__dirname, 'page.html'), 'utf8')
     .replace('<title>Playground</title>', () => `<title>${title.replace(/</g, '&lt;')} · Playground</title>`)
     .replace('<body>', () => `<body>\n${crumbs}`)

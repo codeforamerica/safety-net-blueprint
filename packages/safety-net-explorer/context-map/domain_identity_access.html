@@ -3,117 +3,208 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Safety Net Blueprint — Context Map — Identity Access</title>
+  <title>Safety Net Blueprint — Identity Access</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; }
-    #container { min-height: 100vh; padding: 16px 0; overflow-x: hidden; }
-    #map-wrapper { background: white; box-shadow: 0 2px 16px rgba(0,0,0,0.10); overflow: hidden; width: 1400px; transform-origin: top left; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 200px;
+      min-width: 200px;
+      background: #2B1A78;
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { transition: border-color 0.1s; }
+    .content-item:hover { border-color: #5650BE; }
+    .content-item > details > summary:hover { background: #E6EBF9; }
+    details summary { transition: background 0.1s; }
+    details summary:hover { background: #F7EDE8; }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+  .ctx-panel p { font-size:14px; line-height:1.6; }
+  .ctx-panel { background:#FFFFFF; border:1px solid #E9CCBE; border-radius:8px; padding:16px 20px; margin-bottom:16px; }
+  .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
+  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:#666; margin-bottom:8px; }
+  .ctx-none { font-size:13px; color:#666; }
+
   </style>
 </head>
 <body>
-  <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="domains.html" style="color:#C2C0E8;text-decoration:none;">Context Map</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Identity Access</a></div>
-  <nav style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0 1.5rem;display:flex;align-items:center;gap:0.25rem;height:48px;overflow-x:auto;">
-  <a href="domains.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Overview</a>
-  <a href="domain_case_management.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Case Management</a>
-  <a href="domain_client_management.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Client Management</a>
-  <a href="domain_data_exchange.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Data Exchange</a>
-  <a href="domain_document_management.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Document Management</a>
-  <a href="domain_eligibility.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Eligibility</a>
-  <span style="color:white;background:rgba(255,255,255,0.15);border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Identity Access</span>
-  <a href="domain_intake.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Intake</a>
-  <a href="domain_platform.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Platform</a>
-  <a href="domain_scheduling.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Scheduling</a>
-  <a href="domain_workflow.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.5rem;;font-size:12px;text-decoration:none;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">Workflow</a>
-</nav>
-  <div id="container">
-    <div id="map-wrapper">
-      <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1100" style="display:block">
-<rect x="0" y="0" width="1400" height="1100" fill="white"/>
-<rect x="0" y="0" width="1400" height="44" fill="#F3F3F3"/>
-<line x1="0" y1="44" x2="1400" y2="44" stroke="#E9CCBE" stroke-width="1"/>
-<text x="700.0" y="27.0" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Identity Access</text>
-<polygon points="867.2,26.0 862.0,29.0 856.8,26.0 856.8,20.0 862.0,17.0 867.2,20.0" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
-<text x="873.0" y="27.0" font-size="9" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Complete</text>
-<polygon points="948.2,26.0 943.0,29.0 937.8,26.0 937.8,20.0 943.0,17.0 948.2,20.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="1.5"/>
-<text x="954.0" y="27.0" font-size="9" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">In progress</text>
-<polygon points="1046.2,26.0 1041.0,29.0 1035.8,26.0 1035.8,20.0 1041.0,17.0 1046.2,20.0" fill="#F3F3F3" stroke="#E9CCBE" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="1052.0" y="27.0" font-size="9" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Planned</text>
-<line x1="1103" y1="14" x2="1103" y2="32" stroke="#E9CCBE" stroke-width="1"/>
-<text x="1111.0" y="27.0" font-size="9" fill="#444" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">⚡ Event</text>
-<text x="1170.0" y="27.0" font-size="9" font-style="italic" fill="#2B1A78" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">⇄ API call</text>
-<line x1="1237" y1="14" x2="1237" y2="32" stroke="#E9CCBE" stroke-width="1"/>
-<circle cx="1249" cy="23" r="3.5" fill="#00AD93"/>
-<text x="1258.0" y="27.0" font-size="9" fill="#00AD93" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Implemented</text>
-<circle cx="1343" cy="23" r="3.5" fill="#5650BE"/>
-<text x="1352.0" y="27.0" font-size="9" fill="#5650BE" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Planned</text>
-<polygon points="808.3,617.5 700.0,680.0 591.7,617.5 591.7,492.5 700.0,430.0 808.3,492.5" fill="#E6EBF9" stroke="#5650BE" stroke-width="3"/>
-<text x="700.0" y="531.3" font-size="17" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Identity Access</text>
-<text x="700.0" y="557.3" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Manages user accounts, roles,</text>
-<text x="700.0" y="570.3" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and permissions for safety</text>
-<text x="700.0" y="583.3" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">net program APIs.</text>
-<text x="700.0" y="601.3" font-size="8.5" text-anchor="middle" fill="#9ca3af" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">User</text>
-</svg>
-    </div>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../context-map/domains.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Annotations</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Identity Access" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Identity Access</span><a href="../context-map/domain_identity_access.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/identity-access.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../event-catalog/identity-access.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/identity-access.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
+    
   </div>
-
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div id="sidebar-nav">
+        
+    <!-- context links --><div class="nav-section"><div class="nav-section-label">Identity Access</div><a class="nav-link nav-active" href="../context-map/domain_identity_access.html">Overview</a><a class="nav-link" href="../api-reference/identity-access.html">Reference</a><a class="nav-link" href="../event-catalog/identity-access.html">Events</a><a class="nav-link" href="../data-dictionaries/identity-access.html">Data dictionary</a></div><!-- /context links -->
+    <div class="nav-section">
+      <div class="nav-section-label">Other contexts</div>
+      <a class="nav-link" href="domain_case_management.html">Case Management</a>
+      <a class="nav-link" href="domain_client_management.html">Client Management</a>
+      <a class="nav-link" href="domain_communication.html">Communication</a>
+      <a class="nav-link" href="domain_data_exchange.html">Data Exchange</a>
+      <a class="nav-link" href="domain_document_management.html">Document Management</a>
+      <a class="nav-link" href="domain_eligibility.html">Eligibility</a>
+      <a class="nav-link" href="domain_intake.html">Intake</a>
+      <a class="nav-link" href="domain_platform.html">Platform</a>
+      <a class="nav-link" href="domain_scheduling.html">Scheduling</a>
+      <a class="nav-link" href="domain_workflow.html">Workflow</a>
+    </div>
+      </div>
+    </nav>
+    <main id="content">
+      
+    <section id="about" class="ctx-panel"><div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Manages user accounts, roles, and permissions for safety net program APIs.</p><p style="margin:0 0 6px;">This service provides authorization context. It: - Links IdP identities to roles and county assignments - Provides claims for JWT enrichment at login - Manages user lifecycle (invite, activate, deactivate)</p><p style="margin:0 0 6px;"><strong>Not for runtime authorization checks.</strong> Permissions are embedded in JWTs and evaluated by domain APIs directly.</p><blockquote style="border-left:3px solid #ddd;padding:4px 10px;margin:6px 0;color:#666;font-style:italic;"><strong>Status: Sketch</strong>
+This specification outlines the API shape. Details will be refined during implementation.</blockquote></div></div></section>
+    <section id="relationships" class="ctx-panel">
+      <h2>Relationships</h2>
+      <p class="ctx-none">Identity Access exchanges no calls or events with another context.</p>
+    </section>
+    <section id="sources" class="ctx-panel"><h2>Made from</h2><ul style="list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9;"><li>Events Asyncapi: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/identity-access/identity-access-events-asyncapi.yaml"><code>identity-access-events-asyncapi.yaml</code></a></li><li>Mock Data: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/identity-access/identity-access-mock-data.yaml"><code>identity-access-mock-data.yaml</code></a></li><li>Schema: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/identity-access/identity-access-schema.yaml"><code>identity-access-schema.yaml</code></a></li></ul></section>
+    </main>
+  </div>
   <script>
-    // Shared cursor-following tooltip for integration details on domain detail pages.
-    const intTooltip = document.createElement('div');
-    intTooltip.id = 'int-tooltip';
-    intTooltip.style.cssText = [
-      'position:fixed', 'display:none', 'pointer-events:none',
-      "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif",
-      'font-size:8.5px', 'line-height:1.65', 'white-space:nowrap',
-      'z-index:9999', 'background:white', 'border:1px solid #E9CCBE',
-      'border-radius:5px', 'padding:5px 8px',
-      'box-shadow:0 2px 8px rgba(0,0,0,0.12)'
-    ].join(';');
-    document.body.appendChild(intTooltip);
-
-    const wrapper = document.getElementById('map-wrapper');
-
-    // Scale the diagram to fill the available viewport width.
-    function fitDiagram() {
-      var vw = document.documentElement.clientWidth || window.innerWidth || 1400;
-      var scale = Math.min(1, vw / 1400);
-      wrapper.style.transform = 'scale(' + scale + ')';
-      wrapper.style.marginBottom = Math.round(wrapper.offsetHeight * (scale - 1)) + 'px';
-    }
-
-    // Wire up data-navigate click targets to navigate to the corresponding page.
-    document.querySelectorAll('[data-navigate]').forEach(function(el) {
-      el.style.cursor = 'pointer';
-      el.addEventListener('click', function() {
-        location.href = el.getAttribute('data-navigate') + '.html';
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
     });
-
-    // Map content by id for O(1) lookup
-    const intContent = {};
-    document.querySelectorAll('.int-content').forEach(function(el) {
-      intContent[el.dataset.intId] = el.innerHTML;
-    });
-
-    // Wire up cursor-following tooltip on connection hit areas
-    document.querySelectorAll('.int-hit').forEach(function(el) {
-      var html = intContent[el.dataset.intId] || '';
-      if (!html) return;
-      el.addEventListener('mouseenter', function() {
-        intTooltip.innerHTML = html;
-        intTooltip.style.display = 'block';
-      });
-      el.addEventListener('mousemove', function(e) {
-        intTooltip.style.left = (e.clientX + 16) + 'px';
-        intTooltip.style.top  = (e.clientY + 10) + 'px';
-      });
-      el.addEventListener('mouseleave', function() {
-        intTooltip.style.display = 'none';
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
       });
     });
-
-    fitDiagram();
-    window.addEventListener('resize', fitDiagram);
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    (function () {
+      function scrollToHash() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
   </script>
 <!-- the site's environments -->
 <script src="../environments.js"></script>

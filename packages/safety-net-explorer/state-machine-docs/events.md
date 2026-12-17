@@ -1,8 +1,8 @@
-# Published Events
+# Events sent and received
 
-Auto-generated from state machine `emit` and subscription declarations.
+From the state machines' `emit` steps and `on:` declarations.
 
-| Event | Published by | Subscribers |
+| Event | Sent by | Received by |
 |---|---|---|
 | `client-management.person.match_resolved` | *(unknown)* | [Intake/Application](intake.md#application) |
 | `communication.notice.sent` | *(unknown)* | [Intake/Application](intake.md#application) |
@@ -54,24 +54,24 @@ Auto-generated from state machine `emit` and subscription declarations.
 | `workflow.task.updated` | *(unknown)* | [Workflow/Task](workflow.md) |
 | `workflow.task.verification_timeout` | *(unknown)* | [Workflow/Task](workflow.md) |
 
-## Subscribed but not emitted
+## Received but never sent
 
-These events are subscribed to but have no emitter in the current state machines:
+A state machine receives these, but no state machine sends them:
 
-- `client-management.person.match_resolved` — subscribed by [Intake/Application](intake.md#application)
-- `communication.notice.sent` — subscribed by [Intake/Application](intake.md#application)
-- `data-exchange.call.completed` — subscribed by [Eligibility/Decision](eligibility.md#decision), [Intake/Application](intake.md#application)
-- `document-management.document_version.created` — subscribed by [Intake/Application](intake.md#application)
-- `eligibility.decision.created` — subscribed by [Eligibility/Decision](eligibility.md#decision)
-- `eligibility.determination.created` — subscribed by [Intake/Application](intake.md#application)
-- `intake.application_member.created` — subscribed by [Intake/Application](intake.md#application)
-- `intake.income.created` — subscribed by [Intake/Application](intake.md#application)
-- `intake.verification.created` — subscribed by [Intake/Verification](intake.md#verification)
-- `scheduling.appointment.created` — subscribed by [Intake/Application](intake.md#application)
-- `workflow.task.client_timeout` — subscribed by [Workflow/Task](workflow.md)
-- `workflow.task.created` — subscribed by [Workflow/Task](workflow.md)
-- `workflow.task.creation_deadline` — subscribed by [Workflow/Task](workflow.md)
-- `workflow.task.sla_breach` — subscribed by [Workflow/Task](workflow.md)
-- `workflow.task.sla_warning` — subscribed by [Workflow/Task](workflow.md)
-- `workflow.task.updated` — subscribed by [Workflow/Task](workflow.md)
-- `workflow.task.verification_timeout` — subscribed by [Workflow/Task](workflow.md)
+- `client-management.person.match_resolved` — received by [Intake/Application](intake.md#application)
+- `communication.notice.sent` — received by [Intake/Application](intake.md#application)
+- `data-exchange.call.completed` — received by [Eligibility/Decision](eligibility.md#decision), [Intake/Application](intake.md#application)
+- `document-management.document_version.created` — received by [Intake/Application](intake.md#application)
+- `eligibility.decision.created` — received by [Eligibility/Decision](eligibility.md#decision)
+- `eligibility.determination.created` — received by [Intake/Application](intake.md#application)
+- `intake.application_member.created` — received by [Intake/Application](intake.md#application)
+- `intake.income.created` — received by [Intake/Application](intake.md#application)
+- `intake.verification.created` — received by [Intake/Verification](intake.md#verification)
+- `scheduling.appointment.created` — received by [Intake/Application](intake.md#application)
+- `workflow.task.client_timeout` — received by [Workflow/Task](workflow.md)
+- `workflow.task.created` — received by [Workflow/Task](workflow.md)
+- `workflow.task.creation_deadline` — received by [Workflow/Task](workflow.md)
+- `workflow.task.sla_breach` — received by [Workflow/Task](workflow.md)
+- `workflow.task.sla_warning` — received by [Workflow/Task](workflow.md)
+- `workflow.task.updated` — received by [Workflow/Task](workflow.md)
+- `workflow.task.verification_timeout` — received by [Workflow/Task](workflow.md)

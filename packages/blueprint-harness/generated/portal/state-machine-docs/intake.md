@@ -12,7 +12,7 @@ Domain: `intake` | API: [intake-openapi.yaml](../../../contracts/packages/@codef
   - Transition: `draft` → `submitted`
   - Record the submission timestamp (regulatory clock start). (sets `submittedAt`)
   - Emit: `intake.application.submitted` — Triggers eligibility screening, caseworker task creation, and confirmation notice.
-    - Subscribed by: [Eligibility/Determination](eligibility.md)
+    - Received by: [Eligibility/Determination](eligibility.md)
   - requestTimer
 - **open** — Moves a submitted application into active caseworker review.
   - Transition: `submitted` → `under_review`
@@ -25,7 +25,7 @@ Domain: `intake` | API: [intake-openapi.yaml](../../../contracts/packages/@codef
   - Transition: `draft`/`submitted`/`under_review` → `withdrawn`
   - Emit: `intake.application.withdrawn`
 
-### Event subscriptions
+### Events received
 
 - **`intake.application.review_reminder`**
   - Emits `intake.application.review_overdue` — Notify supervisors that this application needs immediate attention.
@@ -50,7 +50,7 @@ Domain: `intake` | API: [intake-openapi.yaml](../../../contracts/packages/@codef
   - Emit: `intake.interview.completed`
   - expireOpenSuggestions
 
-### Event subscriptions
+### Events received
 
 - **`intake.application_income.created`**
   - Look up: income (from `event.subject`)

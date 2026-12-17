@@ -84,9 +84,9 @@ export function generateEventsPage(eventIndex, allStateMachines, outputDir) {
   mkdirSync(outputDir, { recursive: true });
   const lines = [];
 
-  lines.push('# Published Events');
+  lines.push('# Events sent and received');
   lines.push('');
-  lines.push('Auto-generated from state machine `emit` and subscription declarations.');
+  lines.push('From the state machines\' `emit` steps and `on:` declarations.');
   lines.push('');
 
   const allEvents = new Set([
@@ -97,7 +97,7 @@ export function generateEventsPage(eventIndex, allStateMachines, outputDir) {
   const sorted = [...allEvents].sort();
   const noPublisher = sorted.filter(e => !eventIndex.emitters[e]);
 
-  lines.push('| Event | Published by | Subscribers |');
+  lines.push('| Event | Sent by | Received by |');
   lines.push('|---|---|---|');
 
   for (const event of sorted) {
@@ -115,13 +115,13 @@ export function generateEventsPage(eventIndex, allStateMachines, outputDir) {
   lines.push('');
 
   if (noPublisher.length) {
-    lines.push('## Subscribed but not emitted');
+    lines.push('## Received but never sent');
     lines.push('');
-    lines.push('These events are subscribed to but have no emitter in the current state machines:');
+    lines.push('A state machine receives these, but no state machine sends them:');
     lines.push('');
     for (const e of noPublisher) {
       const subs = eventIndex.subscribers[e] || [];
-      lines.push(`- \`${e}\` — subscribed by ${subs.map(s => machineLink(s.domain, s.object, allStateMachines)).join(', ')}`);
+      lines.push(`- \`${e}\` — received by ${subs.map(s => machineLink(s.domain, s.object, allStateMachines)).join(', ')}`);
     }
     lines.push('');
   }
@@ -141,7 +141,7 @@ export function generateOverview(stateMachines, outputDir) {
   lines.push('');
   lines.push('Auto-generated from `packages/contracts/*-state-machine.yaml`.');
   lines.push('');
-  lines.push('See also: [Published events](events.md)');
+  lines.push('See also: [Events sent and received](events.md)');
   lines.push('');
   lines.push('---');
   lines.push('');
@@ -182,7 +182,7 @@ function collectTransitionStepLines(steps, sm, machine, eventIndex, allStateMach
       const subs = eventIndex?.subscribers[step.type] || [];
       const subLinks = subs.map(s => machineLink(s.domain, s.object, allStateMachines)).join(', ');
       lines.push(`${indent}- Emit: \`${step.type}\`${desc ? ` — ${desc}` : ''}`);
-      if (subLinks) lines.push(`${indent}  - Subscribed by: ${subLinks}`);
+      if (subLinks) lines.push(`${indent}  - Received by: ${subLinks}`);
     } else if (step.kind === 'call') {
       if (step.procedure) {
         const proc = allProcedures(machine, sm).find(p => p.id === step.procedure);
@@ -379,7 +379,7 @@ export function generate(sm, outputDir, eventIndex, allStateMachines) {
     }
 
     if (machine.on?.length) {
-      lines.push('### Event subscriptions');
+      lines.push('### Events received');
       lines.push('');
       for (const sub of machine.on) {
         lines.push(renderEventSubLine(sub, sm, machine, eventIndex, allStateMachines));

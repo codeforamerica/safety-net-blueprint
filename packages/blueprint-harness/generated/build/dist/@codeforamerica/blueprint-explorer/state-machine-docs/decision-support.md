@@ -27,7 +27,7 @@ Domain: `decision-support` | API: [decision-support-suggestions-openapi.yaml](..
   - Cancel the expiry timer of a suggestion that was decided or expired by hand.
   - Emit: `decision-support.suggestion.expired`
 
-### Event subscriptions
+### Events received
 
 - **`decision-support.suggestion.created`**
   - If `!has(object.expiresAt)`:

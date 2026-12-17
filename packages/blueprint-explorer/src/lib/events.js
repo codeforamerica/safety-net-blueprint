@@ -36,7 +36,7 @@ export function eventsOf(asyncDocs) {
  * state machines listen for it, as the context map draws its arrows.
  *
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
- * @returns {{ name: string, publisher: string, subscribers: string[], status: 'implemented' }[]}
+ * @returns {{ name: string, publisher: string, subscribers: string[] }[]}
  */
 export function eventFlows(docs) {
   const { subscribers } = buildEventIndex(stateMachinesOf(docs));
@@ -44,7 +44,6 @@ export function eventFlows(docs) {
     name: type,
     publisher: domain,
     subscribers: [...new Set((subscribers[type] ?? []).map((sub) => sub.domain))].filter((sub) => sub !== domain).sort(),
-    status: 'implemented',
   }));
 }
 

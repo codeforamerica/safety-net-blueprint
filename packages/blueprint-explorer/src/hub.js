@@ -17,7 +17,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { esc } from './lib/html.js';
+import { esc, SITE_TABS } from './lib/html.js';
 import { build as buildAuthored } from './authored.js';
 import { addControlPanel } from './lib/control-panel.js';
 import { addSiteScript } from './lib/site-script.js';
@@ -467,6 +467,7 @@ const html = `<!DOCTYPE html>
       </svg>`}
       <h1>${projectName}</h1>
     </div>
+    ${SITE_TABS}
     <nav>
       ${repoUrl ? `<a href="${repoUrl}">GitHub</a>` : ''}
     </nav>
@@ -565,7 +566,7 @@ const html = `<!DOCTYPE html>
           <div class="card-header-row">
             ${sectionTitle(contentDir, "State Machine Docs", "state-machine-docs/index.html")}
           </div>
-          <p>Generated reference for the state machines defined in the contracts — states, transitions, actions, and event subscriptions.</p>${outputTags(smPages, `state-machine-docs`, 'dot-blue', { href: 'state-machine-docs/index.html', noun: 'state machines' })}
+          <p>Generated reference for the state machines defined in the contracts — states, transitions, actions, and the events they send and receive.</p>${outputTags(smPages, `state-machine-docs`, 'dot-blue', { href: 'state-machine-docs/index.html', noun: 'state machines' })}
         </div>
       </div>` : ''}
 
@@ -612,7 +613,7 @@ const html = `<!DOCTYPE html>
           <div class="card-header-row">
             ${sectionTitle(contentDir, "Event Catalog", "event-catalog/index.html")}
           </div>
-          <p>Cross-domain event reference — every published event with its emitting domain and all subscribers, derived from state machine contracts.</p>${outputTags(eventPages, `event-catalog`, 'dot-blue', { href: 'event-catalog/index.html', noun: 'domains' })}
+          <p>Cross-domain event reference — every event with the domain that sends it and every one that receives it, derived from state machine contracts.</p>${outputTags(eventPages, `event-catalog`, 'dot-blue', { href: 'event-catalog/index.html', noun: 'domains' })}
         </div>
       </div>` : ''}
 

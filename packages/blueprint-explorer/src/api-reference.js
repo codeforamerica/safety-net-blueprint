@@ -15,20 +15,15 @@
  */
 
 import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'fs';
-import { resolve, dirname, relative, join } from 'path';
+import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS, FONT } from './lib/theme.js';
-import { esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, expandChip, headerMetaSubtitle, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
+import { esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
 import { twoColumnPage } from './lib/layout.js';
-import { specSourcePairs } from './lib/paths.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc } from './lib/dereference.js';
-import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
-import { toursIn } from './try-it/build.js';
-import { conversationDomain as domainOfConversation } from './playground/build.js';
-import { POINTER } from './lib/hidden-sections.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
@@ -65,29 +60,10 @@ function resolveDefRef(ref, fileMap) {
  */
 export async function build({ contentDir, docs, config }) {
 
-// The scenarios that show how each API works, by its file name, for its page
-// to link to: each API a scenario lists in sourceDescriptions, except one it
-// marks x-internal, which it only uses along the way.
-const fileOf = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
-const scenariosByFile = new Map();
-for (const tour of toursIn(docs)) {
-  const arazzo = docs.find((d) => d.relativePath === tour.path);
-  for (const source of arazzo?.content?.sourceDescriptions ?? []) {
-    if (source.type !== 'openapi' || source['x-internal'] === true) continue;
-    const listed = scenariosByFile.get(fileOf(source.url)) ?? [];
-    scenariosByFile.set(fileOf(source.url), [...listed, tour]);
-  }
-}
 const outDir = resolve(contentDir, 'api-reference');
-const hubHref = relative(outDir, join(contentDir, 'index.html'));
-const { name: projectName, repo, organization, playground } = config;
-// The context the playground's conversation is part of, when the site has one.
-const conversationDomain = playground?.moments?.conversation ? domainOfConversation(docs) : null;
+const { name: projectName, repo, organization } = config;
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
-
-// Resolved source files this tool reads — shown in each page's header metadata.
-const SOURCE_SUFFIXES = ['openapi', 'state-machine'];
 
 // Every component library merged, then partitioned by what OpenAPI says each
 // object is. Matching on shape rather than on a filename or a per-file type
@@ -891,7 +867,6 @@ function buildDomainPage(domain, entries) {
   const dataDictFile = resolve(contentDir, 'data-dictionaries', `${dictSlug}.html`);
   const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${dictSlug}.html` : null;
   const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${dictSlug}-field-inventory.yaml`));
-  const metaSubtitle = headerMetaSubtitle(domain, entries.flatMap((e) => specSourcePairs(e.slug, docs, { include: SOURCE_SUFFIXES }, repo)));
 
   // One document's title and description; the page's own when it has one document.
   const info       = entries.length === 1 ? (primary.spec.info ?? {}) : { ...(primary.spec.info ?? {}), title: titleCase(domain), description: null };
@@ -1029,55 +1004,24 @@ function buildDomainPage(domain, entries) {
   // Operations are sent from the documents they're in, where the page has them.
   const tryFile = entries.some((e) => e.doc) ? true : null;
 
-  const headerHtml = `<div style="background:${COLORS.darkBlue};color:${COLORS.white};">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">${esc(info.title ?? slug)}</span>
-      <span style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;">v${esc(info.version ?? '')}</span>
-      ${statusBadge(info['x-status'])}
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">${total} endpoint${total !== 1 ? 's' : ''}</span>
-    </div>
-    ${metaSubtitle}
-  </div>`;
+  // A context's page: its tabs say where it is, and end with its count.
+  const contextEnd = `${total} endpoint${total !== 1 ? 's' : ''}`;
 
   // Where operations have code, each shows the server it calls, so the page
   // doesn't repeat it above them.
   const baseUrl = serverUrl && !tryFile
     ? `<div style="margin-top:10px;font-size:11px;color:#888;">Base URL: <code style="font-size:11px;color:#555;background:#f0f0f0;padding:1px 5px;border-radius:3px;">${esc(serverUrl)}</code></div>`
     : '';
-  // Links to the scenarios that call this API, to see it work.
-  const scenarios = [...new Map(entries.filter((e) => e.doc)
-    .flatMap((e) => scenariosByFile.get(fileOf(e.doc.relativePath)) ?? [])
-    .map((tour) => [tour.path, tour])).values()];
-  // And to the playground's conversation, for the APIs of the context it's
-  // part of (playground/build.js), to try it live.
-  const tryLive = conversationDomain && entries.some((e) => e.doc?.domain === conversationDomain && !e.doc.adapter)
-    ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/conversation.html">Try it live in the playground</a>`
-    : '';
-  const scenarioLinks = scenarios.length || tryLive
-    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
-    : '';
-  // Each document's description, under its title when the page has several.
-  const described = entries.filter((e) => e.spec.info?.description);
-  const descriptions = described.map((e) => (entries.length === 1
-    ? `<div style="max-width:720px;">${renderMarkdown(e.spec.info.description)}</div>`
-    : `<div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.25rem;">${esc(e.spec.info.title ?? e.slug)}</h3>${renderMarkdown(e.spec.info.description)}</div>`)).join('');
-  const intro = descriptions || baseUrl || scenarioLinks
-    ? `<div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid ${COLORS.sandDark};">
-      ${descriptions}
-      ${scenarioLinks}
-      ${baseUrl}
-    </div>`
-    : '';
-  const mainHtml = `${intro}${sections}`;
+  // The endpoints come first: what the context is, its APIs' descriptions
+  // and the scenarios that show them working, is on its Overview
+  // (context-map/context-about.js).
+  const mainHtml = `${baseUrl ? `<div style="margin-bottom:1.5rem;">${baseUrl}</div>` : ''}${sections}`;
 
   const page = twoColumnPage({
     title: `${projectName} \u2014 ${esc(info.title ?? slug)}`,
-    breadcrumbs: [
-      { label: 'Explorer',      href: hubHref },
-      { label: 'API Reference', href: 'index.html'       },
-      { label: info.title ?? slug },
-    ],
-    headerHtml,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
     navHtml,
     mainHtml,
     navWidth: 260,
@@ -1173,7 +1117,6 @@ function buildIndexPage(entries) {
 <body>
 
   ${breadcrumb([
-    { label: 'Explorer',      href: hubHref },
     { label: 'API Reference' },
   ])}
 

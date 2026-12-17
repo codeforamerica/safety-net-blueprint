@@ -116,7 +116,7 @@ export const eventLines = (events, { trail, shown, newestFirst = false }) => {
     row.append(summary);
     if (!above) row.append(el('pre', JSON.stringify(event, null, 2), 'happened-body'));
     const subscribers = trail.subscribersOf(event.type);
-    const listed = el('div', `Subscribers: ${subscribers.length ? '' : 'none'}`, 'happened-subscribers');
+    const listed = el('div', `Received by: ${subscribers.length ? '' : 'none'}`, 'happened-subscribers');
     listed.style.paddingLeft = `${depth * 16 + (depth ? 16 : 0)}px`;
     // A state machine's subscription opens to the logic it ran.
     subscribers.forEach((subscriber, i) => {

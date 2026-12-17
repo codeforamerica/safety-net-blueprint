@@ -100,8 +100,8 @@ const launcher = (root) => `
   toggle.setAttribute('role', 'switch');
   toggle.setAttribute('aria-controls', 'mock-panel');
   toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
-  const crumbs = document.querySelector('.page-crumbs');
-  if (crumbs) crumbs.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  const controls = document.querySelector('.page-controls');
+  if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
 
   const show = (on) => {
     document.documentElement.dataset.tryIt = on ? 'on' : 'off';

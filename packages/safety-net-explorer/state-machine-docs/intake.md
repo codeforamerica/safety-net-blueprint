@@ -13,7 +13,7 @@ Domain: `intake` | API: [intake-openapi.yaml](../../../contracts/packages/@codef
   - Transition: `draft` → `submitted`
   - Record when the application was formally submitted (sets `submittedAt`)
   - Emit: `intake.application.submitted` — starts the regulatory clock; triggers caseworker task creation, confirmation notice, and person matching
-    - Subscribed by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application), [Workflow/Task](workflow.md)
+    - Received by: [Eligibility/Determination](eligibility.md#determination), [Intake/Application](intake.md#application), [Workflow/Task](workflow.md)
 - **open** — System marks a submitted application as under active caseworker review
   - Actors: system only
   - Transition: `submitted` → `under_review`
@@ -22,37 +22,37 @@ Domain: `intake` | API: [intake-openapi.yaml](../../../contracts/packages/@codef
   - Actors: case_worker, or supervisor
   - Transition: no state change
   - Emit: `intake.application.review_completed` — signals data collection is complete; triggers eligibility determination
-    - Subscribed by: [Eligibility/Determination](eligibility.md#determination)
+    - Received by: [Eligibility/Determination](eligibility.md#determination)
 - **submit-for-approval** — System routes the application to supervisor review when state-configured approval thresholds are met
   - Actors: system only
   - Transition: `under_review` → `pending_approval`
   - Emit: `intake.application.approval_needed` — triggers supervisor approval task creation; states configure approval thresholds via rules overlay
-    - Subscribed by: [Workflow/Task](workflow.md)
+    - Received by: [Workflow/Task](workflow.md)
 - **approve-determination** — Supervisor approves the determination; closes the application and triggers NOA and case creation
   - Actors: supervisor
   - Transition: `pending_approval` → `closed`
   - Record when the intake phase closed (sets `closedAt`)
   - Emit: `intake.application.closed` — signals intake is complete; triggers case creation
-    - Subscribed by: [Workflow/Task](workflow.md)
+    - Received by: [Workflow/Task](workflow.md)
 - **reject-determination** — Supervisor rejects the determination and returns the application to the caseworker for revision
   - Actors: supervisor
   - Transition: `pending_approval` → `under_review`
   - Emit: `intake.application.determination_rejected` — signals the determination was rejected; workflow returns the caseworker task to in_progress via return-to-worker
-    - Subscribed by: [Workflow/Task](workflow.md)
+    - Received by: [Workflow/Task](workflow.md)
 - **close** — Marks a reviewed application as closed after all determinations are complete
   - Actors: case_worker, supervisor, or system
   - Transition: `under_review` → `closed`
   - Record when the intake phase closed (sets `closedAt`)
   - Emit: `intake.application.closed` — signals intake is complete; triggers case creation
-    - Subscribed by: [Workflow/Task](workflow.md)
+    - Received by: [Workflow/Task](workflow.md)
 - **withdraw** — Applicant or caseworker withdraws the application before a decision is made
   - Actors: applicant, case_worker, or supervisor
   - Transition: `submitted`/`under_review` → `withdrawn`
   - Record when the application was withdrawn (sets `withdrawnAt`)
   - Emit: `intake.application.withdrawn` — triggers open task cancellation and withdrawal notice
-    - Subscribed by: [Eligibility/Determination](eligibility.md#determination)
+    - Received by: [Eligibility/Determination](eligibility.md#determination)
 
-### Event subscriptions
+### Events received
 
 - **`workflow.task.claimed`**
   - Look up: task (from `event.subject`)
@@ -135,7 +135,7 @@ Domain: `intake` | API: [intake-openapi.yaml](../../../contracts/packages/@codef
   - Record when the caseworker accepted the electronic result (sets `reviewedAt`)
   - Emit: `intake.verification.accepted` — caseworker has reviewed and accepted the electronic evidence as sufficient
 
-### Event subscriptions
+### Events received
 
 - **`intake.verification.created`**
   - Look up: application (from `event.data.applicationId`)

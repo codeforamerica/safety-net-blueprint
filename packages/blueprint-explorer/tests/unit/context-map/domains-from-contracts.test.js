@@ -2,11 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { domainsFromContracts, resolveConfig } from '../../../src/context-map/resolve-config.js';
-import { renderContextMap } from '../../../src/context-map/render.js';
+import { neighborsSvg } from '../../../src/context-map/render.js';
 
 /** A loaded OpenAPI document, as `discover().map(load)` hands one over: its resources in its model. */
 function openapi(domain, { paths = {}, resources = [], description, summary } = {}) {
@@ -31,17 +28,6 @@ describe('domainsFromContracts', () => {
 
     assert.equal(domains[0].id, 'case_management');
     assert.equal(domains[0].label, 'Case Management');
-  });
-
-  it('calls a domain with no operations not-started, and one with them partial', () => {
-    const docs = [
-      openapi('communication'),
-      openapi('intake', { paths: { '/applications': {} } }),
-    ];
-    const byId = Object.fromEntries(domainsFromContracts(docs).map(d => [d.id, d]));
-
-    assert.equal(byId.communication.status, 'not-started');
-    assert.equal(byId.intake.status, 'partial');
   });
 
   it('names the first three resources its APIs define as its entities, in their order', () => {
@@ -70,7 +56,6 @@ describe('domainsFromContracts', () => {
     const [platform] = domainsFromContracts(docs);
 
     assert.deepEqual(platform.entities, ['Event', 'SearchResult']);
-    assert.equal(platform.status, 'partial');
   });
 
   it('ignores documents that are not APIs', () => {
@@ -96,7 +81,7 @@ describe('resolveConfig', () => {
 
   it("draws the contracts' events: each one's publisher and the other domains listening for it", () => {
     assert.deepEqual(resolveConfig([openapi('intake'), ...events], { name: 'Permits' }).events, [
-      { name: 'intake.application.submitted', publisher: 'intake', subscribers: ['case_management'], status: 'implemented' },
+      { name: 'intake.application.submitted', publisher: 'intake', subscribers: ['case_management'] },
     ]);
   });
 });
@@ -114,12 +99,10 @@ describe('calls between domains', () => {
     assert.ok(apis.every((call) => !call.callers.includes(call.domain)));
   });
 
-  it("labels the arrow between the two domains on each one's map", () => {
-    const out = mkdtempSync(join(tmpdir(), 'context-map-'));
-    const log = console.error; console.error = () => {};
-    try { renderContextMap(resolveConfig(discover(buildDir).map(load), {}), { title: 'Harness' }, out); } finally { console.error = log; }
-    for (const page of ['domain_intake.html', 'domain_decision_support.html']) {
-      assert.match(readFileSync(join(out, page), 'utf8'), /createSuggestion/, page);
+  it("labels the arrow between the two domains on each one's drawing", () => {
+    const config = resolveConfig(discover(buildDir).map(load), {});
+    for (const domain of ['intake', 'decision_support']) {
+      assert.match(neighborsSvg(config, domain), /createSuggestion/, domain);
     }
   });
 });

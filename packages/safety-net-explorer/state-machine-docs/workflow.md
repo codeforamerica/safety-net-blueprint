@@ -13,7 +13,7 @@ Domain: `workflow` | API: [workflow-openapi.yaml](../../../contracts/packages/@c
   - Transition: `pending` → `in_progress`
   - Assign task to the claiming worker (sets `assignedToId`)
   - Emit: `workflow.task.claimed` — Emit a domain event recording the claim and who claimed the task
-    - Subscribed by: [Intake/Application](intake.md#application)
+    - Received by: [Intake/Application](intake.md#application)
 - **complete** — Marks an in-progress task done with an outcome and optional notes
   - Actors: case_worker, or supervisor
   - Transition: `in_progress` → `completed`
@@ -125,7 +125,7 @@ Domain: `workflow` | API: [workflow-openapi.yaml](../../../contracts/packages/@c
   - Override the task priority (sets `priority`)
   - Emit: `workflow.task.priority_changed` — Emit a domain event recording the priority change
 
-### Event subscriptions
+### Events received
 
 - **`workflow.task.created`**
   - Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.
