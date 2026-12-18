@@ -143,10 +143,11 @@ function validateSchemas(specs, { schemas = [] } = {}) {
 
   // --- Step 2b: Alias schemas under the URIs their siblings' refs compute ---
   //
-  // Written contracts carry an absolute `$id` but relative `$ref`s: resolve
+  // Written contracts carry an absolute `$id`, or are registered under their
+  // package URL when they have none (step 1), but relative `$ref`s: resolve
   // rewrites canonical blueprint URLs to real paths so file-following tools
   // can read the output. A validator does not follow paths — it resolves a
-  // relative ref against the document's own `$id`, so `../../base/schemas/
+  // relative ref against the document's `$id` or URL, so `../../base/schemas/
   // auth.yaml` from `.../safety-net/domains/data-exchange/x-schema.yaml`
   // becomes `.../safety-net/base/schemas/auth.yaml`, a URI nothing registered.
   //
@@ -158,8 +159,9 @@ function validateSchemas(specs, { schemas = [] } = {}) {
     specs.filter((s) => s.relativePath).map((s) => [normalizePath(s.relativePath), s.spec])
   );
 
-  for (const { relativePath, spec } of specs) {
-    if (!relativePath || typeof spec?.$id !== 'string') continue;
+  for (const { relativePath, spec, url } of specs) {
+    const base = spec?.$id ?? url;
+    if (!relativePath || typeof base !== 'string') continue;
 
     for (const ref of relativeRefsIn(spec)) {
       const [filePart] = ref.split('#');
@@ -171,7 +173,7 @@ function validateSchemas(specs, { schemas = [] } = {}) {
       if (!target) continue;
 
       try {
-        const uri = new URL(filePart, spec.$id).href;
+        const uri = new URL(filePart, base).href;
         if (!ajv.getSchema(uri)) ajv.addSchema(target, uri);
       } catch { /* $id is not a URL, or the ref escapes it — leave it alone */ }
     }
