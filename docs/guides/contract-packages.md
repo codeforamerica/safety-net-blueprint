@@ -145,6 +145,32 @@ generators:
 - **A generator returns its files; it never writes them.** The build checks every path before writing anything. A program can write to disk on its own, and nothing can stop it, so don't: a file written that way skips those checks.
 - **A file is text,** or, for a binary file such as an image, its bytes in base64 with `"encoding": "base64"`, which the build decodes before writing it.
 
+### Adding code samples in a language
+
+To show how each operation is called in a language, add a `build:core` generator that returns, for each OpenAPI document, an overlay adding one sample to each operation's `x-codeSamples`, the OpenAPI extension for code samples. `update:` adds to the list, so your sample goes beside the others. The explorer's own generators do this for curl and TypeScript (`packages/blueprint-explorer/generators/`), and its API reference shows every sample, with Try it filling them in.
+
+```yaml
+# what the generator returns, for intake-openapi.yaml
+overlay: 1.0.0
+info: { title: Python samples, version: 1.0.0 }
+extends: https://example.org/intake/intake-openapi.yaml
+actions:
+  - target: $.paths['/applications/{applicationId}/submit'].post
+    update:
+      x-codeSamples:
+        - lang: Python
+          source: |
+            # Submits a draft application, starting its processing clock
+            response = client.submit_application(application_id="{{$request.path.applicationId}}")
+```
+
+- **`lang`** is the language, such as `Python` or `curl`. Add a **`label`** only to tell apart two samples in one language, and keep it short, such as `Async`; put anything longer in a comment at the top of `source`.
+- **Write each value a caller fills in as an OpenAPI runtime expression in double braces:** `{{$request.path.NAME}}`, `{{$request.query.NAME}}`, `{{$request.header.NAME}}` and `{{$request.body}}`. Write every parameter, optional ones too, each optional one on a line of its own: Try it leaves out the line of one its form leaves empty.
+- **Try it escapes a value for where it goes in curl and TypeScript only.** In another language it puts the value in as it is, so place each spot where a plain value works, such as inside a string's quotes.
+- **Leave out credentials.** How callers sign in differs by environment, and the explorer adds the chosen one's headers when it shows a sample.
+- **Write the address as the document's server,** such as `${INTAKE_URL}`, which each release fills in.
+- **Samples are in the order generators run:** each package's after those of the packages it uses, and the set's own last ([Packages' generators](../architecture/build-and-release.md#packages-generators)). The API reference has a tab for each language and, for one with more than one sample, a second row, naming each by its label, or by the language and its place, such as `curl 2`.
+
 ### Taking settings
 
 A package that a set should be able to configure writes a JSON Schema of its settings in its `blueprint.yaml`, as a VS Code extension declares its settings in its manifest:
