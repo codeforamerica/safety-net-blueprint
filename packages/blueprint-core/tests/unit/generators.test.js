@@ -212,6 +212,22 @@ describe('the phases whose contracts join the set', () => {
     });
   }
 
+  test("run in the order overlays apply: a package's before the set's own, whatever order the documents are in", () => {
+    const sample = (lang) => script(`return [{ path: 'samples.yaml', content: ${JSON.stringify(`overlay: 1.1.0
+info: { title: Samples, version: '1' }
+actions:
+  - target: $.paths['/health'].get
+    update: { x-codeSamples: [{ lang: ${lang}, source: check }] }
+`)} }];`);
+    const pkg = writePackage('@x/curl', { 'g.mjs': sample('curl') }, [{ command: ['node', 'g.mjs'], phase: 'build:core' }]);
+    const own = writePackage('@x/set', { 'g.mjs': sample('Python') }, [{ command: ['node', 'g.mjs'], phase: 'build:core' }]);
+    const set = toDoc({ path: own.path, relativePath: 'blueprint.yaml', package: own.package, type: 'package', content: own.content });
+
+    const built = build([set, pkg, ...contracts()]);
+    const samples = built.docs.find((d) => d.relativePath === 'intake-openapi.yaml').content.paths['/health'].get['x-codeSamples'];
+    assert.deepEqual(samples.map((s) => s.lang), ['curl', 'Python']);
+  });
+
   test("an overlay's $ref names a file the generator returned, relative to the overlay", () => {
     const replacing = `overlay: 1.0.0
 info: { title: Describe intake, version: '1', x-domain: intake }

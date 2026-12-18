@@ -115,14 +115,24 @@ export function manifestOf(docs, outputs) {
 }
 
 /**
- * The set's settings, from its own blueprint.yaml among the documents: the
- * one in the set's folder, not a package's.
+ * The set's own blueprint.yaml among the documents: the one in the set's
+ * folder, not a package's.
+ *
+ * @param {{ relativePath: string|null, type: string, content: * }[]} docs
+ * @returns {object|undefined} undefined when the set has none
+ */
+export function setPackage(docs) {
+  return docs.find((doc) => doc.type === 'package' && doc.relativePath && folderIn(doc.relativePath) === '.');
+}
+
+/**
+ * The set's settings, from its own blueprint.yaml (setPackage).
  *
  * @param {{ relativePath: string|null, type: string, content: * }[]} docs
  * @returns {object} `{}` when the set has no blueprint.yaml
  */
 export function setSettings(docs) {
-  return settingsOf(docs.find((doc) => doc.type === 'package' && doc.relativePath && folderIn(doc.relativePath) === '.')?.content);
+  return settingsOf(setPackage(docs)?.content);
 }
 
 /**
