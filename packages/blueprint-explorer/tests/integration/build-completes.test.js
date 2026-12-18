@@ -50,7 +50,6 @@ function writeContracts(dir, domains) {
 /** The set's settings for the explorer. */
 const SETTINGS = {
   name: 'Fixture',
-  repo: { url: 'https://example.test/fixture' },
   domains: [],
 };
 
@@ -78,10 +77,11 @@ function buildSite(domains, files = {}) {
   writeContracts(contractsDir, domains);
   for (const [path, content] of Object.entries(files)) writeFileSync(join(contractsDir, path), content);
   // It stands in for a build, which the explorer is given, so it has a
-  // build's manifest, and the set's blueprint.yaml, which the files its
-  // settings name are relative to.
+  // build's manifest, naming the set's repository as its package.json would,
+  // and the set's blueprint.yaml, which the files its settings name are
+  // relative to.
   mkdirSync(join(contractsDir, '.blueprint'));
-  writeFileSync(join(contractsDir, '.blueprint/manifest.yaml'), 'packages: []\n');
+  writeFileSync(join(contractsDir, '.blueprint/manifest.yaml'), 'packages:\n  - folder: .\n    repository: { url: "https://example.test/fixture", directory: "" }\n    sources: [domains]\n');
   writeFileSync(join(contractsDir, 'blueprint.yaml'), 'sources: [domains]\n');
   const docs = discover(contractsDir).map(load);
 

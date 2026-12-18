@@ -9,7 +9,7 @@ import { readdirSync, existsSync, realpathSync } from 'fs';
 import { basename, dirname, join, relative } from 'path';
 import { detectType, extendedType, EXTENDABLE, isDeprecated, extractDomain } from './contract-types.js';
 import { readYaml } from './load.js';
-import { MANIFEST_PATH, packageFolder, urlFrom, packageFrom, addressOf } from './manifest.js';
+import { MANIFEST_PATH, packageFolder, urlFrom, packageFrom, repositoryFrom, addressOf, inRepository } from './manifest.js';
 import { findPackages } from './packages.js';
 import { baseContractsDir } from './paths.js';
 import { PACKAGE_FILE, framework, readPackage, urlIn } from './read-package.js';
@@ -38,6 +38,11 @@ import { PACKAGE_FILE, framework, readPackage, urlIn } from './read-package.js';
  * folder holding it. Null for a file in no package, or in a set whose
  * `blueprint.yaml` gives no prefix.
  *
+ * `repository` is where the file is in its package's repository: the address
+ * its package.json's `repository` gives, and the file's path there, the
+ * package's `directory` followed by its path in the package. Null for a file
+ * in no package, or one whose package.json names no repository.
+ *
  * What `path` names decides what's read:
  *
  * - A `blueprint.yaml`: a contract package, or a set that uses packages. Its
@@ -60,7 +65,7 @@ import { PACKAGE_FILE, framework, readPackage, urlIn } from './read-package.js';
  *
  * @param {string} path - Absolute path to a folder, or to a `blueprint.yaml`
  * @param {string} [type] - Optional contract type to filter by (e.g. 'rules')
- * @returns {{ path: string, relativePath: string, url: string|null, type: string, domain: string|null }[]}
+ * @returns {{ path: string, relativePath: string, url: string|null, package: string|null, repository: { url: string, path: string }|null, type: string, domain: string|null }[]}
  *   Always this shape, filtered or not
  * @throws {Error} When a folder looks built, holding the framework's files,
  *   but has no manifest; or when the set's packages can't be told apart: two installed
@@ -74,7 +79,7 @@ export function discover(path, type) {
   if (basename(path) === PACKAGE_FILE) {
     const pkg = readPackage(realpathSync(dirname(path)));
     const used = findPackages(pkg.dir).filter((other) => other.dir !== core.dir);
-    const own = sourceFiles(pkg).map((file) => ({ ...file, url: addressOf(pkg.url ? pkg.url + file.relativePath : null, file.content), package: pkg.name ?? null }));
+    const own = sourceFiles(pkg).map((file) => ({ ...file, url: addressOf(pkg.url ? pkg.url + file.relativePath : null, file.content), package: pkg.name ?? null, repository: inItsRepository(pkg, file.path) }));
     return describe([packageFile(pkg, PACKAGE_FILE), ...own, ...packageFiles(pkg, pkg.dir === core.dir ? used : [core, ...used])], type);
   }
 
@@ -86,14 +91,14 @@ export function discover(path, type) {
     // release's config, such as its routing, are no contracts.
     const apart = [manifest?.dist, manifest?.config].filter(Boolean);
     const notContracts = (file) => !apart.some((folder) => file.relativePath.startsWith(`${folder}/`));
-    return describe(walk(dir).filter(notContracts).map((file) => ({ ...file, url: urlFrom(manifest, file), package: packageFrom(manifest, file) })), type);
+    return describe(walk(dir).filter(notContracts).map((file) => ({ ...file, url: urlFrom(manifest, file), package: packageFrom(manifest, file), repository: repositoryFrom(manifest, file) })), type);
   }
 
   // The framework's own folder, whose files keep their URLs. Matched by real
   // path, as the package's folder is.
   const realDir = realpathSync(dir);
   if (core.sources.some((source) => realDir === source || realDir.startsWith(`${source}/`))) {
-    const own = walk(dir).map((file) => ({ ...file, url: addressOf(urlIn(core, join(realDir, file.relativePath)), file.content), package: core.name ?? null }));
+    const own = walk(dir).map((file) => ({ ...file, url: addressOf(urlIn(core, join(realDir, file.relativePath)), file.content), package: core.name ?? null, repository: inItsRepository(core, join(realDir, file.relativePath)) }));
     return describe([packageFile(core, PACKAGE_FILE), ...own], type);
   }
   if (existsSync(join(dir, packageFolder(core.name))) || existsSync(join(dir, 'base/components/responses.yaml'))) {
@@ -103,7 +108,7 @@ export function discover(path, type) {
     );
   }
 
-  const own = walk(dir).map((file) => ({ ...file, url: null, package: null }));
+  const own = walk(dir).map((file) => ({ ...file, url: null, package: null, repository: null }));
   return describe([...own, ...packageFiles(null, [core])], type);
 }
 
@@ -178,6 +183,7 @@ export function packageFiles(set, packages) {
       relativePath: `${packageFolder(pkg.name)}/${file.relativePath}`,
       url: addressOf(pkg.url + file.relativePath, file.content),
       package: pkg.name ?? null,
+      repository: inItsRepository(pkg, file.path),
     })),
   ]);
 }
@@ -193,7 +199,22 @@ export function packageFiles(set, packages) {
  */
 function packageFile(pkg, relativePath) {
   const path = join(pkg.dir, PACKAGE_FILE);
-  return { path, relativePath, url: null, package: pkg.name ?? null, type: 'package', content: readYaml(path) };
+  return { path, relativePath, url: null, package: pkg.name ?? null, repository: inItsRepository(pkg, path), type: 'package', content: readYaml(path) };
+}
+
+/**
+ * Where a package's file is in the package's repository: the folder its
+ * package.json names (read-package.js, repositoryIn), then the file's path in
+ * the package, its source folder included. Null when its package.json names
+ * no repository.
+ *
+ * @param {{ dir: string, repository: { url: string, directory: string }|null }} pkg - From readPackage
+ * @param {string} path - The file's absolute path
+ * @returns {{ url: string, path: string }|null}
+ */
+function inItsRepository(pkg, path) {
+  if (!pkg.repository) return null;
+  return { url: pkg.repository.url, path: inRepository(pkg.repository.directory, relative(pkg.dir, path).replace(/\\/g, '/')) };
 }
 
 /**

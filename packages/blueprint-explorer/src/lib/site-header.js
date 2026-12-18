@@ -35,5 +35,5 @@ export function siteFooter(config) {
   // Who publishes it.
   const organization = config.organization ?? { name: 'Code for America', url: 'https://codeforamerica.org' };
   const link = (text, url) => (url ? `<a href="${esc(url)}" style="color:${COLORS.midBlue};">${esc(text)}</a>` : esc(text));
-  return `<p style="margin-top:2rem;font-size:12px;color:${COLORS.textLight};">${link(config.name, config.repo?.url)} · ${link(organization.name, organization.url)}</p>`;
+  return `<p style="margin-top:2rem;font-size:12px;color:${COLORS.textLight};">${link(config.name, config.repository)} · ${link(organization.name, organization.url)}</p>`;
 }

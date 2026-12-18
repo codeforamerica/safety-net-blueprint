@@ -25,6 +25,7 @@ import { build as buildPlayground } from './playground/build.js';
 import { build as buildHub } from './hub.js';
 import { unlinkHiddenSections } from './site.js';
 import { addSiteTabs } from './lib/site-tabs.js';
+import { setRepository } from './lib/paths.js';
 import { addContextTabs } from './lib/context-tabs.js';
 import { domainsFromContracts } from './context-map/resolve-config.js';
 
@@ -94,7 +95,7 @@ export async function buildPortal({ build, releases, out }) {
   // documentation was made from. Files they name are in the site already.
   const docs = discover(build).map(load);
   const set = docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml');
-  const config = { name: 'Blueprint', ...(set?.content?.packages?.[EXPLORER] ?? {}) };
+  const config = { name: 'Blueprint', ...(set?.content?.packages?.[EXPLORER] ?? {}), repository: setRepository(docs) };
   const { hide = [] } = config;
   buildMock({ contentDir: out });
   addTryIt(out);

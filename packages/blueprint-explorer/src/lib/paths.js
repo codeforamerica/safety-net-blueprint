@@ -32,28 +32,54 @@ const LABEL_MAP = {
 const PRIORITY = ['openapi', 'state-machine'];
 
 /**
- * Build a source file link from repo config and a path relative to the resolved dir.
- * Returns null if repo.url is not configured.
+ * Where each kind of repository host shows a file, after the repository's
+ * address. HEAD is its default branch.
+ */
+const FILE_VIEWS = { 'github.com': 'blob/HEAD', 'gitlab.com': '-/blob/HEAD', 'bitbucket.org': 'src/HEAD' };
+
+/**
+ * A link to where a document is in its package's repository, from its
+ * `repository` (blueprint-core's Doc), on the default branch. Null when it's in
+ * none, or on a host whose links aren't known.
  *
- * @param {object|null} repo  - The repo object from the explorer's settings
- * @param {string} relPath    - Path relative to the built contracts dir (mirrors source structure)
+ * @param {{ repository: { url: string, path: string }|null }} doc
  * @returns {string|null}
  */
-export function buildSpecLink(repo, relPath) {
-  if (!repo?.url) return null;
-  const template = repo.link_template ?? '{url}/blob/{branch}/{spec_path}';
-  const branch = repo.branch ?? 'main';
-  const normalized = relPath.replace(/\\/g, '/');
-  const fullPath = repo.spec_path ? `${repo.spec_path}/${normalized}` : normalized;
-  return template
-    .replace('{url}', repo.url)
-    .replace('{branch}', branch)
-    .replace('{spec_path}', fullPath);
+export function sourceLink(doc) {
+  if (!doc.repository) return null;
+  const { url, path } = doc.repository;
+  const view = FILE_VIEWS[new URL(url).hostname];
+  return view ? `${url}/${view}/${path}` : null;
+}
+
+/**
+ * The address of the set's own repository, from its blueprint.yaml's
+ * `repository` (blueprint-core's Doc), or null when its package.json names none.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ * @returns {string|null}
+ */
+export const setRepository = (docs) =>
+  docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml')?.repository?.url ?? null;
+
+/**
+ * Whether a document is one of its package's own files, rather than one a
+ * generator added: a package that names its repository gives each of its
+ * files its place there, and a generator's file has none. In a package that
+ * names no repository, every file counts as its own.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ * @returns {(doc: import('@codeforamerica/blueprint-core').Doc) => boolean}
+ */
+export function ownFiles(docs) {
+  const named = new Set(docs.filter((doc) => doc.type === 'package' && doc.repository).map((doc) => doc.package));
+  return (doc) => Boolean(doc.repository) || !named.has(doc.package);
 }
 
 /**
  * Dynamically discover all resolved source files for a domain slug.
- * Returns [label, filename, href?] tuples — href present when repo config is provided.
+ * Returns [label, filename, href?] tuples — href present when the file is in a
+ * repository (sourceLink). Files a generator added aren't sources, and are left out.
  * API spec and state machine first, then remaining files alphabetically.
  * annotations-docs is merged into annotations.
  *
@@ -62,11 +88,12 @@ export function buildSpecLink(repo, relPath) {
  * @param {{ include?: string[], exclude?: string[] }} [opts]
  *   include — only show these suffixes (e.g. ['openapi', 'state-machine']); if omitted, show all
  *   exclude — suffixes to omit (ignored when include is set)
- * @param {object|null} [repo] - repo from the explorer's settings; if provided, pairs include a link href
  */
-export function specSourcePairs(slug, docs, { include, exclude = [] } = {}, repo = null) {
+export function specSourcePairs(slug, docs, { include, exclude = [] } = {}) {
   // Every document of the domain, wherever it is in the set.
-  const allRelPaths = docs.map((doc) => doc.relativePath)
+  const own = ownFiles(docs);
+  const byPath = new Map(docs.filter(own).map((doc) => [doc.relativePath, doc]));
+  const allRelPaths = [...byPath.keys()]
     .filter(f => typeof f === 'string' && basename(f).startsWith(`${slug}-`) && f.endsWith('.yaml'));
 
   // Build suffix → relPath map (normalized forward-slash paths for URL use).
@@ -93,7 +120,7 @@ export function specSourcePairs(slug, docs, { include, exclude = [] } = {}, repo
   return [...priorityEntries, ...restEntries].map(([suffix, relPath]) => {
     const label = LABEL_MAP[suffix] ?? suffix.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     const filename = basename(relPath);
-    const href = buildSpecLink(repo, relPath);
+    const href = sourceLink(byPath.get(relPath));
     return href ? [label, filename, href] : [label, filename];
   });
 }

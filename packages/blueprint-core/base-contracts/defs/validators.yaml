@@ -31,7 +31,7 @@ $defs:
       (types.d.ts), which is plain data, so a validator in any language reads
       what core does.
     type: object
-    required: [path, relativePath, url, package, type, domain, api, protocols, adapter, content, refs, model]
+    required: [path, relativePath, url, package, repository, type, domain, api, protocols, adapter, content, refs, model]
     properties:
       path:
         type: string
@@ -45,6 +45,17 @@ $defs:
       package:
         type: [string, "null"]
         description: The npm name of the package it comes from, or null.
+      repository:
+        type: [object, "null"]
+        description: >-
+          Where it is in its package's repository, from the package.json's repository: the
+          repository's web address and the file's path in it. Null when it's in none, such as a
+          file a generator added.
+        required: [url, path]
+        additionalProperties: false
+        properties:
+          url: { type: string }
+          path: { type: string }
       type:
         type: string
         description: >

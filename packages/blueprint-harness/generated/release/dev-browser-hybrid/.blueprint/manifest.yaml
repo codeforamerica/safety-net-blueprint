@@ -1,9 +1,18 @@
 # Written by blueprint-release. Don't edit.
-build: sha256:549b82c32a2e2f44bc71284245a61cf0ebf2a40ce73ec45ee6742dccf0fa667f
+build: sha256:bb4f02a55a1cb8c53e8a5a731a52b23a7baf10358708b7289977f1f14ded8795
 dist: dist
 packages:
   - name: '@codeforamerica/blueprint-harness'
     folder: .
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-harness
+    sources:
+      - contracts
+    generated:
+      - domains/eligibility/eligibility-events-asyncapi.yaml
+      - domains/eligibility/eligibility-expeditedSnap-graph.yaml
+      - domains/eligibility/eligibility-rules-openapi.yaml
   - name: '@codeforamerica/blueprint-explorer'
     url: https://blueprint.codeforamerica.org/explorer/
     folder: generated/@codeforamerica/blueprint-explorer
@@ -13,17 +22,52 @@ packages:
   - name: '@codeforamerica/blueprint-core'
     url: https://blueprint.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-core
+    sources:
+      - base-contracts
+    generated:
+      - domains/communication/communication-events-asyncapi.yaml
+      - domains/communication/communication-transcription-sessions-events-asyncapi.yaml
+      - domains/decision-support/decision-support-events-asyncapi.yaml
   - name: '@codeforamerica/blueprint-explorer'
     url: https://blueprint.codeforamerica.org/explorer/
     folder: packages/@codeforamerica/blueprint-explorer
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-explorer
+    sources:
+      - contracts
   - name: '@codeforamerica/blueprint-harness-document-management'
     url: https://blueprint.codeforamerica.org/harness/document-management/
     folder: packages/@codeforamerica/blueprint-harness-document-management
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-harness/packages/document-management
+    sources:
+      - contracts
+    generated:
+      - document-management-events-asyncapi.yaml
   - name: '@codeforamerica/blueprint-harness-intake'
     url: https://blueprint.codeforamerica.org/harness/intake/
     folder: packages/@codeforamerica/blueprint-harness-intake
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-harness/packages/intake
+    sources:
+      - contracts
+    generated:
+      - intake-events-asyncapi.yaml
+      - intake-interviewFlags-graph.yaml
+      - intake-rules-openapi.yaml
   - name: '@codeforamerica/blueprint-harness-registries'
     url: https://blueprint.codeforamerica.org/harness/registries/
     folder: packages/@codeforamerica/blueprint-harness-registries
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-harness/packages/registries
+    sources:
+      - contracts
 environment: dev-browser-hybrid
 config: config

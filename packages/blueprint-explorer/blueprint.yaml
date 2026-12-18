@@ -59,26 +59,6 @@ settingsSchema:
       items:
         type: string
       minItems: 1
-    repo:
-      description: Source repository configuration for generating spec links in the explorer.
-      type: object
-      additionalProperties: false
-      properties:
-        url:
-          description: Repository base URL.
-          type: string
-          format: uri
-        branch:
-          description: Branch to link to. Defaults to 'main' if omitted.
-          type: string
-        spec_path:
-          description: Path from the repository root to the source contracts directory.
-          type: string
-        link_template:
-          description: >-
-            URL template for spec links. Placeholders: {url}, {branch}, {spec_path}. Defaults to
-            '{url}/blob/{branch}/{spec_path}'.
-          type: string
     script:
       description: >-
         A JavaScript file of the site's own, relative to the set's blueprint.yaml (e.g. portal.js).

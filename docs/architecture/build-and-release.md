@@ -136,7 +136,7 @@ parameters:
 
 The relative path depends on where the file is in the output, so files at different depths get different prefixes.
 
-It also writes `.blueprint/manifest.yaml`, as Vite writes `.vite/manifest.json`. It lists each package's folder in the build, the set's own included at `.`, with its npm name and the URL prefix its `blueprint.yaml` gives, if any. It also names a digest of the build's contracts, the folder of what generators made for people, and how the build names events:
+It also writes `.blueprint/manifest.yaml`, as Vite writes `.vite/manifest.json`. It lists each package's folder in the build, the set's own included at `.`, with its npm name and the URL prefix its `blueprint.yaml` gives, if any, and, when its `package.json` names a `repository`, that repository, the package's source folders, and the files in its folder the build made, such as a ruleset's graph. It also names a digest of the build's contracts, the folder of what generators made for people, and how the build names events:
 
 ```yaml
 # Written by blueprint-build. Don't edit.
@@ -148,16 +148,27 @@ packages:
   - name: '@codeforamerica/blueprint-safety-net-contracts'
     url: https://contracts.codeforamerica.org/safety-net/
     folder: .
+    repository:                 # from its package.json, as a browser opens it
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/safety-net-contracts
+    sources: [src]              # from its blueprint.yaml
   - name: '@codeforamerica/blueprint-core'
     url: https://contracts.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-core
+    sources: [base-contracts]
+    generated:                  # what the build made in its folder, in no repository
+      - domains/communication/communication-events-asyncapi.yaml
 ```
 
-The manifest does six things:
+The manifest does seven things:
 
 - **It marks the folder as built,** so `discover` on a build, as `blueprint-release` and the mock run, reads only the build's files and doesn't add the framework a second time. A folder that holds the framework's files but no manifest is refused, since its files would be counted twice.
 - **It gives each built file back its URL,** so an overlay at release still names a framework file by its URL.
 - **It gives each built file back the package it came from,** which a build's folder has no `package.json` to say, so release can run a package's generators, the set's own included.
+- **It gives each built file back where it is in its package's repository:** the package's `directory`, its source folder and its path there, so the explorer can link to it. A package with several source folders gives its files the package's folder, since the build doesn't say which folder holds each. What the build made, listed as `generated`, and what generators added are in no repository, and have none.
 - **It tells the mock where the system's events are from,** so the events the mock sends, a record's created, updated and deleted among them, carry the set's `source`.
 - **It names the folders that hold no contracts:** `dist`, what generators made for people, and in a release, `config`, the environment's config. `discover` leaves them out, so even a `.yaml` there is never read as a contract.
 - **It names the build by a digest of its contracts,** a SHA-256 of each contract at its place in the set, as a container image is named by a digest of its content. The same contracts give the same digest wherever they're built. Each release keeps it, so a tool given several releases, such as `blueprint-portal`, can tell they're of one build.

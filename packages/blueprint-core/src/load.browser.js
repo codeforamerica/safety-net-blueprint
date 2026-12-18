@@ -15,7 +15,7 @@
 import { toDoc } from './doc.js';
 
 /**
- * @param {{ path?: string, relativePath?: string|null, url?: string|null, package?: string|null, domain?: string|null, type: string, content: * }} file
+ * @param {{ path?: string, relativePath?: string|null, url?: string|null, package?: string|null, repository?: { url: string, path: string }|null, domain?: string|null, type: string, content: * }} file
  *   A Doc with new content, or a document's fields and its content
  * @returns {import('../types.js').Doc}
  * @throws {Error} When it's given no content, or content without its type
@@ -27,6 +27,6 @@ export function load(file) {
   if (!file.type) {
     throw new Error("load: in a page, give the document's type with its content, as a Doc has it; finding a type from the file is in Node only.");
   }
-  const { path, relativePath = null, url = null, package: packageName = null, domain = null, type, content } = file;
-  return toDoc({ path, relativePath, url, package: packageName, domain, type, content });
+  const { path, relativePath = null, url = null, package: packageName = null, repository = null, domain = null, type, content } = file;
+  return toDoc({ path, relativePath, url, package: packageName, repository, domain, type, content });
 }

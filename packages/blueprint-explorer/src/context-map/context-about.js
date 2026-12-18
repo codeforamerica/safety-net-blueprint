@@ -50,7 +50,7 @@ export function contextAbout({ docs, config, domain }) {
     ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
     : '';
 
-  const sources = specSourcePairs(domain, docs, {}, config.repo ?? null).map(([label, file, href]) =>
+  const sources = specSourcePairs(domain, docs).map(([label, file, href]) =>
     `<li>${esc(label)}: ${href ? `<a href="${esc(href)}"><code>${esc(file)}</code></a>` : `<code>${esc(file)}</code>`}</li>`).join('');
 
   return {

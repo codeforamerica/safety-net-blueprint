@@ -12,7 +12,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SECTIONS } from './lib/config.js';
-import { pagesUnder } from './lib/paths.js';
+import { pagesUnder, setRepository } from './lib/paths.js';
 import { HIDDEN_SECTIONS_ID, unlinkHidden } from './lib/hidden-sections.js';
 import { addSiteTabs } from './lib/site-tabs.js';
 import { addContextTabs } from './lib/context-tabs.js';
@@ -60,7 +60,8 @@ export function unlinkHiddenSections(outDir, hidden) {
  * @throws {Error} When `only` names no section or a hidden one, or a file the settings name is missing
  */
 export async function siteFrom({ docs, config: settings, configDir, outDir, authoredDir, only = null }) {
-  const config = { name: 'Blueprint', ...settings };
+  // With the set's repository, from its package.json, which the site links to.
+  const config = { name: 'Blueprint', ...settings, repository: setRepository(docs) };
   if (only && !SECTIONS.includes(only)) throw new Error(`No section named ${only}. The sections: ${SECTIONS.join(', ')}.`);
   const { hide = [] } = config;
   if (only && hide.includes(only)) throw new Error(`${only} is hidden in the explorer's settings (hide), so it isn't built.`);
