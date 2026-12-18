@@ -1,0 +1,16 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for domains/eligibility/eligibility-rules-openapi.yaml
+  version: 1.0.0
+extends: domains/eligibility/eligibility-rules-openapi.yaml
+actions:
+  - target: $.paths['/determinations/evaluate-expedited-snap'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.evaluateExpeditedSnap({
+              body: {{$request.body}},
+            });

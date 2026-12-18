@@ -4,8 +4,9 @@ x-relationship:
 info:
   title: Transcription Session Adapter API
   version: 0.1.0
-  x-domain: transcription
-  x-api: sessions
+  x-domain: communication
+  x-api: transcription-sessions
+  x-capability: transcripts
   x-status: alpha
   description: |
     How a transcription session reaches one transcription service: the
@@ -13,7 +14,7 @@ info:
     session's events with `publishEvent`. Requests extend AdapterRequest, so
     the adapter echoes metadata back unchanged.
 servers:
-  - url: ${TRANSCRIPTION_SESSIONS_ADAPTER_URL}
+  - url: ${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}
 tags:
   - name: Streaming
     description: The adapter. Starting, pausing and stopping the stream, called by the session.
@@ -31,7 +32,7 @@ paths:
         session's events as things happen, each with the session's id as its
         subject and partition key, so one session's events stay in order.
         What it sends is
-        transcription-sessions-adapter-asyncapi.yaml:
+        communication-transcription-sessions-adapter-asyncapi.yaml:
 
         - `connected` when the connection opens, with the stretch nothing
           was captured in as `gap`: after a reconnect, from when it dropped;
@@ -64,10 +65,23 @@ paths:
               schema:
                 $ref: "#/components/schemas/StreamResponse"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
-  /streams/{sessionId}/pause:
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.startStream({
+              body: {{$request.body}},
+            });
+  /streams/{transcriptionSessionId}/pause:
     post:
       summary: Pause streaming
       description: |
@@ -79,12 +93,12 @@ paths:
       tags:
         - Streaming
       parameters:
-        - $ref: "#/components/parameters/SessionIdParam"
+        - $ref: "#/components/parameters/TranscriptionSessionIdParam"
       requestBody:
         content:
           application/json:
             schema:
-              $ref: ../blueprint-core/components/adapter.yaml#/AdapterRequest
+              $ref: ../../components/adapter.yaml#/AdapterRequest
       responses:
         "202":
           description: Pausing.
@@ -93,10 +107,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/StreamResponse"
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
-  /streams/{sessionId}/stop:
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.transcriptionSessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.pauseStream({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  /streams/{transcriptionSessionId}/stop:
     post:
       summary: Stop streaming
       description: |
@@ -109,12 +139,12 @@ paths:
       tags:
         - Streaming
       parameters:
-        - $ref: "#/components/parameters/SessionIdParam"
+        - $ref: "#/components/parameters/TranscriptionSessionIdParam"
       requestBody:
         content:
           application/json:
             schema:
-              $ref: ../blueprint-core/components/adapter.yaml#/AdapterRequest
+              $ref: ../../components/adapter.yaml#/AdapterRequest
       responses:
         "202":
           description: Stopping. `ended` is published when it's done.
@@ -123,9 +153,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/StreamResponse"
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.transcriptionSessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.stopStream({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /credentials:
     post:
       summary: Request credentials for a transcription service
@@ -160,7 +206,7 @@ paths:
                 $ref: "#/components/schemas/CredentialsResponse"
               example:
                 metadata:
-                  sessionId: 7a1e0c2d-0000-4000-8000-0000000000c9
+                  transcriptionSessionId: 7a1e0c2d-0000-4000-8000-0000000000c9
                   transcriptId: 7a1e0c2d-0000-4000-8000-0000000000c1
                 provider: elevenlabs-scribe
                 protocol: websocket
@@ -172,22 +218,35 @@ paths:
                   model_id: scribe_v2_realtime
                   language_code: en
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "401":
-          $ref: ../blueprint-core/components/responses.yaml#/Unauthorized
+          $ref: ../../components/responses.yaml#/Unauthorized
         "422":
           description: |
             The service can't take what the request asks for — several languages for a service that takes one and can't detect among them, say, or an audio encoding it doesn't accept — named in details.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/credentials' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.requestCredentials({
+              body: {{$request.body}},
+            });
 components:
   parameters:
-    SessionIdParam:
-      name: sessionId
+    TranscriptionSessionIdParam:
+      name: transcriptionSessionId
       in: path
       required: true
       description: The session being streamed for.
@@ -196,25 +255,25 @@ components:
         format: uuid
   securitySchemes:
     callerId:
-      $ref: ../blueprint-core/components/security-schemes.yaml#/callerId
+      $ref: ../../components/security-schemes.yaml#/callerId
   schemas:
     StreamRequest:
       description: |
         What to stream for: the session and its transcript, whose ids the adapter puts on the events it publishes, and what its credential is requested for, from the transcript and its profile.
       allOf:
-        - $ref: ../blueprint-core/components/adapter.yaml#/AdapterRequest
+        - $ref: ../../components/adapter.yaml#/AdapterRequest
         - type: object
           required:
-            - sessionId
+            - transcriptionSessionId
             - transcriptId
             - provider
           properties:
-            sessionId:
+            transcriptionSessionId:
               type: string
               format: uuid
               description: The session, the subject of every event the adapter publishes.
               x-relationship:
-                resource: Session
+                resource: TranscriptionSession
                 style: links-only
             transcriptId:
               type: string
@@ -253,7 +312,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: ../blueprint-core/defs/enums.yaml#/$defs/Language
+                $ref: ../../defs/enums.yaml#/$defs/Language
               description: The languages the conversation may be in, from the transcript's profile.
             lastActivityAt:
               type: string
@@ -265,10 +324,10 @@ components:
               readOnly: true
               description: Related resource links.
               properties:
-                session:
+                transcriptionSession:
                   type: string
                   format: uri-reference
-                  description: Link to the related Session resource.
+                  description: Link to the related TranscriptionSession resource.
                 transcript:
                   type: string
                   format: uri-reference
@@ -276,14 +335,14 @@ components:
     StreamResponse:
       description: The request's metadata, echoed back.
       allOf:
-        - $ref: ../blueprint-core/components/adapter.yaml#/AdapterResponse
+        - $ref: ../../components/adapter.yaml#/AdapterResponse
       example:
         metadata: {}
     CredentialsRequest:
       description: |
         What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the adapter streams with.
       allOf:
-        - $ref: ../blueprint-core/components/adapter.yaml#/AdapterRequest
+        - $ref: ../../components/adapter.yaml#/AdapterRequest
         - type: object
           required:
             - provider
@@ -320,7 +379,7 @@ components:
               type: array
               minItems: 1
               items:
-                $ref: ../blueprint-core/defs/enums.yaml#/$defs/Language
+                $ref: ../../defs/enums.yaml#/$defs/Language
               description: |
                 The languages the conversation may be in. The adapter maps them to what its service takes — one, a list, or none to detect — and answers 422 when it can't. Absent, the service detects the language, if it can.
               example:
@@ -339,7 +398,7 @@ components:
       description: Where and how the adapter connects, with metadata echoed back.
       unevaluatedProperties: false
       allOf:
-        - $ref: ../blueprint-core/components/adapter.yaml#/AdapterResponse
+        - $ref: ../../components/adapter.yaml#/AdapterResponse
         - $ref: "#/components/schemas/StreamConnectionFields"
     AudioEncoding:
       type: string

@@ -1,0 +1,54 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/core/domains/platform/platform-registries-openapi.yaml
+actions:
+  - target: $.paths['/registry'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.listRegistryTypes({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/registry/{domain}/{type}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.listRegistryEntries({
+              path: {
+                domain: '{{$request.path.domain}}',
+                type: '{{$request.path.type}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/registry/{domain}/{type}/{entryId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.getRegistryEntry({
+              path: {
+                domain: '{{$request.path.domain}}',
+                type: '{{$request.path.type}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+            });

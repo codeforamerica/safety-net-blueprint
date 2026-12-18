@@ -23,7 +23,8 @@ import { inlineMd, renderMarkdown } from './lib/markdown.js';
 import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc } from './lib/dereference.js';
-import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
+import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
+import { searchExample } from './lib/typescript.js';
 import { domainsFromContracts } from './context-map/resolve-config.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
@@ -590,9 +591,9 @@ const PARAM_GROUPS = [['path', 'Path parameters'], ['query', 'Query parameters']
  * Parameters as a list, grouped by where each goes, as most API docs show
  * them: name, type and whether it's required on one line, the description
  * beneath. A long description shows its first paragraph, with the rest a
- * click away.
+ * click away. A note for a parameter, by its name, follows its description.
  */
-function renderParams(params, paramNameByKey = new Map(), rawParams = []) {
+function renderParams(params, paramNameByKey = new Map(), rawParams = [], notes = {}) {
   if (!params?.length) return '';
 
   const item = (p, i) => {
@@ -611,6 +612,7 @@ function renderParams(params, paramNameByKey = new Map(), rawParams = []) {
         ${p.required ? REQUIRED : ''}
       </div>
       ${first ? `<div class="fdesc">${renderMarkdown(first)}</div>` : ''}
+      ${notes[p.name] ?? ''}
       ${more}
       ${renderEnumValues(schema.enum)}
     </div>`;
@@ -793,9 +795,13 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
         ${relBadge}`,
     docsHtml: `${descHtml}
         ${returnsLine}
-        ${renderParams(params, paramNameByKey, rawOp?.parameters ?? [])}
+        ${renderParams(params, paramNameByKey, rawOp?.parameters ?? [], {
+    // A search is easier built with the client's helpers than written by hand.
+    q: `<div class="fdesc">With the TypeScript client, build it with its helpers, from <code>'./generated'</code>: <code>${esc(searchExample(op.responses?.['200']?.content?.['application/json']?.schema))}</code></div>`,
+  })}
         ${renderRequestBody(op.requestBody, rawOp?.requestBody, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf, returns)}`,
-    sideHtml: renderResponses(op.responses, rawOp?.responses ?? {}, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf),
+    sideHtml: `${renderCodeSamples(op['x-codeSamples'])}
+        ${renderResponses(op.responses, rawOp?.responses ?? {}, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf)}`,
   });
 }
 

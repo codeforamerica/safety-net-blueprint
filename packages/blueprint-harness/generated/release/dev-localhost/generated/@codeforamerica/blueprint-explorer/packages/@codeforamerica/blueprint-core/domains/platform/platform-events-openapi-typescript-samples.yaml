@@ -1,0 +1,67 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
+actions:
+  - target: $.paths['/events'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.listEvents({
+              query: {
+                q: '{{$request.query.q}}',
+                sort: '{{$request.query.sort}}',
+                type: '{{$request.query.type}}',
+                source: '{{$request.query.source}}',
+                subject: '{{$request.query.subject}}',
+                traceid: '{{$request.query.traceid}}',
+                causationid: '{{$request.query.causationid}}',
+                start: '{{$request.query.start}}',
+                end: '{{$request.query.end}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
+  - target: $.paths['/events'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.publishEvent({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/events/stream'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.streamEvents({
+              query: {
+                type: '{{$request.query.type}}',
+                source: '{{$request.query.source}}',
+                subject: '{{$request.query.subject}}',
+              },
+              headers: {
+                'Last-Event-ID': '{{$request.header.Last-Event-ID}}',
+              },
+            });
+  - target: $.paths['/events/{eventId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.getEvent({
+              path: {
+                eventId: '{{$request.path.eventId}}',
+              },
+            });

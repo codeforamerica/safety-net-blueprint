@@ -97,4 +97,4 @@ const query = q(
 // Result: "status:active monthlyIncome:>=1000 name.lastName:*smith*"
 ```
 
-See [API Clients - Search Helpers](../integration/api-clients.md#search-helpers) for the complete reference.
+See [API Clients - Search Helpers](api-clients.md#search-helpers) for the complete reference.

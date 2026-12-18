@@ -46,6 +46,26 @@ paths:
                 $ref: "#/components/schemas/RegistryTypeList"
         "500":
           $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G 'http://localhost:1080/platform/registry' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.listRegistryTypes({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
   /registry/{domain}/{type}:
     parameters:
       - $ref: "#/components/parameters/RegistryDomainParam"
@@ -79,6 +99,30 @@ paths:
           $ref: ../../components/responses.yaml#/NotFound
         "500":
           $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G 'http://localhost:1080/platform/registry/{{$request.path.domain}}/{{$request.path.type}}' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.listRegistryEntries({
+              path: {
+                domain: '{{$request.path.domain}}',
+                type: '{{$request.path.type}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
   /registry/{domain}/{type}/{entryId}:
     parameters:
       - $ref: "#/components/parameters/RegistryDomainParam"
@@ -106,6 +150,20 @@ paths:
           $ref: ../../components/responses.yaml#/NotFound
         "500":
           $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl 'http://localhost:1080/platform/registry/{{$request.path.domain}}/{{$request.path.type}}/{{$request.path.entryId}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.getRegistryEntry({
+              path: {
+                domain: '{{$request.path.domain}}',
+                type: '{{$request.path.type}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+            });
 components:
   parameters:
     RegistryDomainParam:

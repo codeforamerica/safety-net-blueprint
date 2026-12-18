@@ -1,0 +1,58 @@
+overlay: 1.0.0
+info:
+  title: curl samples for domains/eligibility/eligibility-openapi.yaml
+  version: 1.0.0
+extends: domains/eligibility/eligibility-openapi.yaml
+actions:
+  - target: $.paths['/determinations'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${ELIGIBILITY_URL}/determinations' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'status={{$request.query.status}}' \
+              --data-urlencode 'applicationId={{$request.query.applicationId}}'
+  - target: $.paths['/determinations'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${ELIGIBILITY_URL}/determinations' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/determinations/{determinationId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}'
+  - target: $.paths['/determinations/{determinationId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/determinations/{determinationId}/decisions'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}/decisions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+  - target: $.paths['/determinations/{determinationId}/decisions/{decisionId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}/decisions/{{$request.path.decisionId}}'
+  - target: $.paths['/determinations/{determinationId}/complete'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}/complete'

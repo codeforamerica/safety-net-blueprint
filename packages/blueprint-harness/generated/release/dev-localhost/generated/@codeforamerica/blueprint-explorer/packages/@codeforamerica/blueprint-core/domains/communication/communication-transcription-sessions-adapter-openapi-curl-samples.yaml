@@ -1,0 +1,38 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/blueprint-core/domains/communication/communication-transcription-sessions-adapter-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcription-sessions-adapter-openapi.yaml
+actions:
+  - target: $.paths['/streams'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/streams' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/streams/{transcriptionSessionId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/streams/{{$request.path.transcriptionSessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/streams/{transcriptionSessionId}/stop'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/streams/{{$request.path.transcriptionSessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/credentials'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/credentials' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
