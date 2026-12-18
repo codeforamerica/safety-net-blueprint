@@ -14,10 +14,6 @@ packages:
   "@codeforamerica/blueprint-explorer":
     name: Blueprint Harness
     first_tour: scenarios/framework-features.arazzo.yaml
-    repo:
-      url: https://github.com/codeforamerica/safety-net-blueprint
-      branch: main
-      spec_path: packages/blueprint-harness/contracts
     pages: explorer/pages
     playground:
       moments:

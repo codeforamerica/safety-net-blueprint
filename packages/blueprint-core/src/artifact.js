@@ -28,7 +28,7 @@
 import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { frameworkLibraryOf } from './contract-readers.js';
-import { buildManifest, setSettings, urlFrom, packageFrom } from './manifest.js';
+import { buildManifest, setSettings, urlFrom, packageFrom, repositoryFrom } from './manifest.js';
 
 /**
  * Bumped when the layout below changes in a way a reader must notice. 2 adds
@@ -205,5 +205,5 @@ export function docsFromArtifact(artifact) {
     throw new Error('extract(artifact, \'docs\'): artifact carries no documents.');
   }
 
-  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc) }));
+  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc), repository: repositoryFrom(artifact.manifest, doc) }));
 }

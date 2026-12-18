@@ -176,7 +176,7 @@ function asExternal(doc) {
       if (pathItem?.[method]) pathItem[method]['x-relationship'] = { type: 'external' };
     }
   }
-  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, domain: doc.domain, type: doc.type, content });
+  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, repository: doc.repository, domain: doc.domain, type: doc.type, content });
 }
 
 /**
@@ -257,7 +257,7 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
       }
     }
   }
-  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, domain: doc.domain, type: doc.type, content }) : doc;
+  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, repository: doc.repository, domain: doc.domain, type: doc.type, content }) : doc;
 }
 
 /**

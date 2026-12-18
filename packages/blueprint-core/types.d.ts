@@ -66,6 +66,17 @@ export interface DiscoveredFile {
    * build, for the set's own files when its `blueprint.yaml` gives no URL.
    */
   package: string | null;
+  /**
+   * Where the file is in its package's repository: the web address its
+   * package.json's `repository` gives, written as a browser opens it, and the
+   * file's path there, the package's `directory` followed by its path in the
+   * package, such as `packages/blueprint-core/base-contracts/components/responses.yaml`.
+   * In a build, from its manifest; a package with several source folders
+   * gives its files the package's folder, since the build doesn't say which
+   * holds each. Null for a file in no package, one whose package.json names
+   * no repository, or one a generator added.
+   */
+  repository: { url: string; path: string } | null;
   type: ContractType;
   /**
    * Which domain the file belongs to: `info.x-domain`, then a top-level
@@ -125,6 +136,8 @@ export interface Doc {
   url: string | null;
   /** The npm name of the package it comes from. From `DiscoveredFile`. */
   package: string | null;
+  /** Where it is in its package's repository. From `DiscoveredFile`. */
+  repository: { url: string; path: string } | null;
   type: ContractType;
   /** Same derivation as `DiscoveredFile`; falls back to what the content states. */
   domain: string | null;
@@ -273,7 +286,7 @@ export interface ContractsArtifact {
   artifactVersion: number;
   /** As a build's, so `extract(artifact, 'docs')` gives each document its URL. */
   manifest: BuildManifest;
-  docs: Array<Omit<Doc, 'path' | 'url' | 'package' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
+  docs: Array<Omit<Doc, 'path' | 'url' | 'package' | 'repository' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
 }
 
 /** One example record, as `extract(docs, 'examples')` groups them. */

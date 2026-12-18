@@ -39,8 +39,8 @@ export const PAGE_CONTROLS = 'page-controls';
  * Fill the bar on every page of a built site, with the sections it has.
  *
  * @param {string} contentDir - The built site
- * @param {{ name: string, logo?: string, repo?: { url?: string } }} settings - The site's: its
- *   name and logo begin the bar, and its repository's link ends it
+ * @param {{ name: string, logo?: string, repository?: string|null }} settings - The site's: its
+ *   name and logo begin the bar, and its repository's link, from the set's package.json, ends it
  */
 export function addSiteTabs(contentDir, settings) {
   // A site with one context opens on it (hub.js), so it has no list of contexts.
@@ -64,9 +64,9 @@ export function addSiteTabs(contentDir, settings) {
  * @param {Array<{ label: string, page: string, section?: string }>} tabs
  * @param {string} root - The site's root, from the page
  * @param {string|null} section - The page's section folder; none on the home page
- * @param {{ name: string, logo?: string, repo?: { url?: string } }} settings
+ * @param {{ name: string, logo?: string, repository?: string|null }} settings
  */
-function tabsBar(tabs, root, section, { name, logo, repo }) {
+function tabsBar(tabs, root, section, { name, logo, repository }) {
   const link = (tab) => {
     const own = tab.section ?? tab.page.split('/')[0];
     const on = section === own || (section === null && tab.page === 'index.html');
@@ -77,6 +77,6 @@ function tabsBar(tabs, root, section, { name, logo, repo }) {
   };
   const mark = logo ? `<img src="${root}${esc(logo)}" alt="" style="height:20px;width:auto;">` : '';
   const home = `<a href="${root}index.html" style="color:${COLORS.white};font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">${mark}${esc(name)}</a>`;
-  const source = repo?.url ? `<a href="${esc(repo.url)}" style="color:${COLORS.lightBlue};text-decoration:none;font-size:12px;">GitHub</a>` : '';
+  const source = repository ? `<a href="${esc(repository)}" style="color:${COLORS.lightBlue};text-decoration:none;font-size:12px;">GitHub</a>` : '';
   return `<nav class="site-tabs" aria-label="${esc(name)}" style="background:${COLORS.darkBlue};border-bottom:3px solid ${COLORS.midBlue};padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:${FONT};">${home}<div style="display:flex;gap:0.25rem;overflow-x:auto;">${tabs.map(link).join('')}</div><span class="${PAGE_CONTROLS}" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;">${source}</span></nav>`;
 }

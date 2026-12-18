@@ -34,7 +34,6 @@ const built = await (async () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   const config = {
     first_tour: 'scenarios/framework-features.arazzo.yaml',
-    repo: { url: 'https://github.com/example/contracts', branch: 'main', spec_path: 'contracts' },
   };
   // The mock, which a portal's site has for every page that runs it, then the page.
   buildMock({ contentDir });
@@ -77,12 +76,15 @@ test('mock/mock.js defines the BlueprintMock global', () => {
   assert.match(readFileSync(join(built.mockDir, 'mock.js'), 'utf8'), /^var BlueprintMock=/);
 });
 
-test('the page links contract files from the settings and opens on its first tour', () => {
-  assert.deepEqual(configOf(built.html), {
-    sourceUrl: 'https://github.com/example/contracts/blob/main/contracts',
-    firstTour: 'scenarios/framework-features.arazzo.yaml',
-    apiPages: [],
-  });
+test("the page links each contract file to where it is in its package's repository, and opens on its first tour", () => {
+  const { sourceLinks, ...rest } = configOf(built.html);
+  assert.deepEqual(rest, { firstTour: 'scenarios/framework-features.arazzo.yaml', apiPages: [] });
+  const repository = 'https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD';
+  assert.equal(sourceLinks['packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml'],
+    `${repository}/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`, "a package's file, in its own folder");
+  assert.equal(sourceLinks['packages/@codeforamerica/blueprint-core/components/pagination.yaml'],
+    `${repository}/packages/blueprint-core/base-contracts/components/pagination.yaml`, "the framework's, in its source folder");
+  assert.ok(!Object.keys(sourceLinks).some((path) => path.startsWith('generated/')), 'and none for files generators added');
 });
 
 test('the page knows which API reference pages were built, for steps to link to', () => {

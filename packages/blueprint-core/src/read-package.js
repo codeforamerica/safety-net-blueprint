@@ -20,17 +20,19 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { readYaml } from './load.js';
 import { schemasDir, baseContractsDir } from './paths.js';
 import { SETTING_NAMES, settingsOf, refuseNotYet } from './build/settings.js';
+import { PACKAGE_FILE } from './manifest.js';
 
-export const PACKAGE_FILE = 'blueprint.yaml';
+export { PACKAGE_FILE };
 
 /**
  * Read a package's `blueprint.yaml`.
  *
  * @param {string} packageDir - Absolute path to the package's folder
- * @returns {{ name: string, version: string, dir: string, sources: string[], url: string|null, settings: object }|null}
+ * @returns {{ name: string, version: string, dir: string, sources: string[], url: string|null, repository: { url: string, directory: string }|null, settings: object }|null}
  *   The package, with `sources` as absolute paths, or null when it has no
  *   `blueprint.yaml`. `url` is null for a set that gives its files none;
- *   `settings` holds only the settings it makes.
+ *   `repository` is from its package.json (repositoryIn); `settings` holds
+ *   only the settings it makes.
  * @throws {Error} When the file doesn't match `schemas/blueprint-schema.yaml`,
  *   or lists a source folder outside the package
  */
@@ -39,7 +41,8 @@ export function readPackage(packageDir) {
   if (!existsSync(path)) return null;
 
   const config = readYaml(path) ?? {};
-  const { name, version } = readPackageJson(packageDir) ?? {};
+  const packageJson = readPackageJson(packageDir) ?? {};
+  const { name, version } = packageJson;
 
   const check = schemaCheck();
   if (!check(config)) {
@@ -57,7 +60,41 @@ export function readPackage(packageDir) {
     return absolute;
   });
 
-  return { name, version, dir: packageDir, sources, url: config.url ?? null, settings: settingsOf(config) };
+  return { name, version, dir: packageDir, sources, url: config.url ?? null, repository: repositoryIn(packageJson), settings: settingsOf(config) };
+}
+
+/** npm's shorthands for a repository, `github:owner/name` and the like, and the site each names. */
+const SHORTHAND_HOSTS = { github: 'github.com', gitlab: 'gitlab.com', bitbucket: 'bitbucket.org' };
+
+/**
+ * Where a package's code is, from its package.json's `repository`, as npm
+ * defines it: the repository's web address, and the folder in it that holds
+ * the package, `directory`, which a monorepo gives. The address is the one a
+ * browser opens: `git+` and `.git` dropped, an SSH or `git://` address
+ * written as `https://`, and npm's shorthands, `github:owner/name`,
+ * `gitlab:`, `bitbucket:` and a bare `owner/name`, written out.
+ *
+ * @param {object} packageJson
+ * @returns {{ url: string, directory: string }|null} `directory` is '' for a
+ *   package at the repository's root; null when it names no repository, or
+ *   one that isn't a web address, such as a gist
+ */
+export function repositoryIn(packageJson) {
+  const field = packageJson?.repository;
+  const written = typeof field === 'string' ? field : field?.url;
+  if (typeof written !== 'string') return null;
+  const shorthand = written.match(/^(?:(github|gitlab|bitbucket):)?([\w.-]+\/[\w.-]+)$/);
+  const url = shorthand
+    ? `https://${SHORTHAND_HOSTS[shorthand[1] ?? 'github']}/${shorthand[2]}`
+    : written
+      .replace(/^git\+/, '')
+      .replace(/^git@([^:]+):/, 'https://$1/')
+      .replace(/^(git|ssh):\/\/(git@)?/, 'https://')
+      .replace(/\.git$/, '')
+      .replace(/\/$/, '');
+  if (!/^https?:\/\//.test(url)) return null;
+  const directory = typeof field === 'object' && typeof field.directory === 'string' ? field.directory.replace(/^\.?\/|\/$/g, '') : '';
+  return { url, directory };
 }
 
 /**

@@ -1465,9 +1465,9 @@ const citedLine = (op) => {
   for (const [index, entry] of cited.entries()) {
     if (index > 0) line.append(el('span', '  ·  '));
     if (entry.name) line.append(el('code', entry.name), el('span', ' — '));
-    if (pageConfig.sourceUrl) {
+    if (pageConfig.sourceLinks[entry.path]) {
       const link = el('a', entry.path);
-      link.href = `${pageConfig.sourceUrl}/${entry.path}`;
+      link.href = pageConfig.sourceLinks[entry.path];
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
       line.append(link);
@@ -1840,15 +1840,15 @@ const shapeLine = (name, path, className, node) => {
   }
   // The summary above already names the file, so without somewhere to send
   // a reader there is nothing to add.
-  if (pageConfig.sourceUrl) box.append(openLink(path));
+  if (pageConfig.sourceLinks[path]) box.append(openLink(path));
   return box;
 };
 
-/** A link to the whole file, where the build knew where the files are. */
+/** A link to the whole file, where it's in a repository. */
 const openLink = (path) => {
-  if (!pageConfig.sourceUrl) return el('span', path, 'whole');
+  if (!pageConfig.sourceLinks[path]) return el('span', path, 'whole');
   const link = el('a', `open ${path}`, 'whole');
-  link.href = `${pageConfig.sourceUrl}/${path}`;
+  link.href = pageConfig.sourceLinks[path];
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   return link;

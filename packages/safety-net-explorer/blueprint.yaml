@@ -11,12 +11,6 @@ sources: []
 packages:
   '@codeforamerica/blueprint-explorer':
     name: "Safety Net Blueprint"
-    repo:
-      url: "https://github.com/codeforamerica/safety-net-blueprint"
-      branch: "refactor/blueprint-core-package"
-      spec_path: "packages/safety-net-contracts/src"
-      link_template: "{url}/blob/{branch}/{spec_path}"
-
     tagline: "Diagrams, tools, and reference outputs for the Safety Net Blueprint — a shared contract layer for state benefits programs."
 
     # The Blueprint's own pages for state leadership, under authored/, linked below.

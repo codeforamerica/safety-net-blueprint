@@ -13,7 +13,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { buildSpecLink } from '../lib/paths.js';
+import { sourceLink } from '../lib/paths.js';
 import { breadcrumb } from '../lib/html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -32,16 +32,19 @@ export function build({ contentDir, docs, config }) {
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(outputDir, 'tours.json'), JSON.stringify(tours));
 
-  // Where each step's contract file is browsable, from the settings' repo,
-  // and the scenario the page opens with.
-  const sourceUrl = buildSpecLink(config.repo, '')?.replace(/\/$/, '') ?? null;
+  // Where each contract file is in its package's repository, by its path in
+  // the set, so a step can link to the file it ran (sourceLink).
+  const sourceLinks = Object.fromEntries(docs.flatMap((doc) => {
+    const link = sourceLink(doc);
+    return link ? [[doc.relativePath, link]] : [];
+  }));
   // The API reference pages built before this one, so a step can link to its
   // operation's page only when there is one.
   const apiDir = join(contentDir, 'api-reference');
   const apiPages = existsSync(apiDir)
     ? readdirSync(apiDir).filter((name) => name.endsWith('.html') && name !== 'index.html').map((name) => name.slice(0, -'.html'.length))
     : [];
-  const pageConfig = JSON.stringify({ sourceUrl, firstTour: config.first_tour ?? null, apiPages });
+  const pageConfig = JSON.stringify({ sourceLinks, firstTour: config.first_tour ?? null, apiPages });
   // The same way back to the explorer every other page has.
   const crumbs = breadcrumb([{ label: 'Scenarios' }]);
   const page = readFileSync(join(__dirname, 'page.html'), 'utf8').replace('<body>', () => `<body>\n${crumbs}`).replace(

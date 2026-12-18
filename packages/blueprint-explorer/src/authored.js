@@ -11,8 +11,8 @@
  *
  * Performs token substitution on HTML files using values from the explorer's settings:
  *   {{project_name}}  → config.name
- *   {{repo_url}}      → config.repo.url (or empty string)
- *   {{repo_branch}}   → config.repo.branch (or "main")
+ *   {{repo_url}}      → the set's repository, from its package.json (or empty string)
+ *   {{repo_branch}}   → HEAD, the repository's default branch
  *
  * Usage:
  *   node authored.js --content=<path>
@@ -32,9 +32,10 @@ export function build({ contentDir, authoredDir, config }) {
   // Default authored source is the package's own authored/ directory.
   const srcDir = authoredDir ?? resolve(__dirname, '..', 'authored');
 
-  const { name: projectName, repo, blueprint_pages: blueprintPages } = config;
-  const repoUrl    = repo?.url    ?? '';
-  const repoBranch = repo?.branch ?? 'main';
+  const { name: projectName, repository, blueprint_pages: blueprintPages } = config;
+  const repoUrl    = repository ?? '';
+  // The repository's default branch, as a link names it.
+  const repoBranch = 'HEAD';
 
   const outDir = join(contentDir, 'authored');
   rmSync(outDir, { recursive: true, force: true });

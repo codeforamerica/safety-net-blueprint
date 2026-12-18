@@ -6,7 +6,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { manifestOf, urlFrom } from '../../src/manifest.js';
+import { manifestOf, urlFrom, repositoryFrom } from '../../src/manifest.js';
 import { generate, extract } from '../../src/index.js';
 import { toDoc } from '../../src/doc.js';
 
@@ -76,6 +76,52 @@ describe('urlFrom', () => {
 
   test("a package's blueprint.yaml has none", () => {
     assert.equal(urlFrom(manifest, packages[0]), null);
+  });
+});
+
+describe('repositoryFrom', () => {
+  const blueprint = 'https://github.com/x/blueprint';
+  /** @x/documents's blueprint.yaml, as discover returns it from a package.json naming its repository. */
+  const documents = (sources) => ({
+    ...pkg('packages/@x/documents/blueprint.yaml', 'https://example.org/documents/'),
+    package: '@x/documents',
+    repository: { url: blueprint, path: 'packages/documents/blueprint.yaml' },
+    content: { sources, url: 'https://example.org/documents/' },
+  });
+  const manifest = manifestOf([documents(['contracts']), ...packages.slice(2)]);
+
+  test("the manifest keeps the package's repository and source folders, from its blueprint.yaml's document", () => {
+    assert.deepEqual(manifest.packages[0], {
+      name: '@x/documents', url: 'https://example.org/documents/', folder: 'packages/@x/documents',
+      repository: { url: blueprint, directory: 'packages/documents' }, sources: ['contracts'],
+    });
+  });
+
+  test("gives a built file its path in the repository: the package's folder, its source folder, and its path", () => {
+    assert.deepEqual(repositoryFrom(manifest, { relativePath: 'packages/@x/documents/schemas/document.yaml' }),
+      { url: blueprint, path: 'packages/documents/contracts/schemas/document.yaml' });
+    assert.deepEqual(repositoryFrom(manifest, { relativePath: 'packages/@x/documents/blueprint.yaml', type: 'package' }),
+      { url: blueprint, path: 'packages/documents/blueprint.yaml' });
+  });
+
+  test("a package with several source folders gives its files the package's folder, since the build doesn't say which holds each", () => {
+    const several = manifestOf([documents(['contracts', 'overlays'])]);
+    assert.deepEqual(repositoryFrom(several, { relativePath: 'packages/@x/documents/schemas/document.yaml' }), { url: blueprint, path: 'packages/documents' });
+  });
+
+  test("lists the files the build made in a package's folder as generated, and gives them no repository", () => {
+    const graph = 'packages/@x/documents/documents-review-graph.yaml';
+    const built = manifestOf([
+      documents(['contracts']),
+      { relativePath: 'packages/@x/documents/documents-rules.yaml', type: 'rules', repository: { url: blueprint, path: 'packages/documents/contracts/documents-rules.yaml' } },
+      { relativePath: graph, type: 'graph', repository: null },
+    ]);
+    assert.deepEqual(built.packages[0].generated, ['documents-review-graph.yaml']);
+    assert.equal(repositoryFrom(built, { relativePath: graph }), null);
+  });
+
+  test('a package whose package.json names no repository gives none', () => {
+    assert.equal(repositoryFrom(manifest, { relativePath: 'packages/addresses/address.yaml' }), null);
   });
 });
 

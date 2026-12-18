@@ -48,7 +48,7 @@ const released = release(built.docs, {
 
 Only `discover` reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.
 
-A `Doc` is plain data: `path`, `relativePath`, `url` (the URL its package gives it, or null), `type`, `domain`, the parsed `content`, `refs` (every `$ref` in it) and `model` (its normalized view, or null). The same data is what a validator or generator in any language reads as JSON. `refs` and `model` are worked out from the content when the `Doc` is made, so to change a document's content, make it again with `load({ ...doc, content })`, which reads no file; a copy with new content keeps the old `refs` and `model`. A `Doc` is frozen, so assigning one of its fields throws. Following a `$ref` into another document needs the set: `extract(docs, 'references')`.
+A `Doc` is plain data: `path`, `relativePath`, `url` (the URL its package gives it, or null), `package` (the npm name of the package it comes from), `repository` (where it is in its package's repository, from the package.json's `repository`, or null), `type`, `domain`, the parsed `content`, `refs` (every `$ref` in it) and `model` (its normalized view, or null). The same data is what a validator or generator in any language reads as JSON. `refs` and `model` are worked out from the content when the `Doc` is made, so to change a document's content, make it again with `load({ ...doc, content })`, which reads no file; a copy with new content keeps the old `refs` and `model`. A `Doc` is frozen, so assigning one of its fields throws. Following a `$ref` into another document needs the set: `extract(docs, 'references')`.
 
 ### Build
 

@@ -51,7 +51,7 @@ export function load(file) {
     const type = file.type ?? detectType(basename(file.path ?? file.relativePath ?? ''), file.content, framework().url);
     return loadContent({ ...file, type });
   }
-  const { path, relativePath = null, url = null, package: packageName = null, domain = null, type: found = null } =
+  const { path, relativePath = null, url = null, package: packageName = null, repository = null, domain = null, type: found = null } =
     typeof file === 'string' ? { path: file } : file;
 
   const content = readYaml(path);
@@ -65,6 +65,7 @@ export function load(file) {
     relativePath,
     url,
     package: packageName,
+    repository,
     domain,
     type,
     content: type === 'overlay' ? withRefsRead(content, path) : content,
