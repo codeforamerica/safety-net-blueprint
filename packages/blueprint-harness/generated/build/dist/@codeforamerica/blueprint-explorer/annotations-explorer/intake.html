@@ -79,11 +79,9 @@
   .ann-summary::before { content: '\25B8'; font-size: 10px; color: #888; }
   details[open] > .ann-summary::before { content: '\25BE'; }
   details[open] > .ann-summary { border-bottom: 1px solid #eee; }
-  .ann-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0.75rem 1rem 0.9rem; }
-  @media (min-width: 1100px) { .ann-entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-  .ann-side { min-width: 0; font-size: 12px; }
-  .ann-side .row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font: 600 12px monospace; color: #333; }
-  .ann-side select { font: 12px monospace; padding: 3px 6px; border: 1px solid #c7c4ea; border-radius: 4px; background: #fff; }
+  .ann-entry { padding: 0.75rem 1rem 0.9rem; }
+  .ann-example { margin-bottom: 1.5rem; max-width: 52rem; }
+  .ann-example p { font-size: 13px; color: #555; margin: 0 0 6px; }
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
   .try-code .tabs .tab { font: 600 11px sans-serif; padding: 3px 10px; border-radius: 3px; background: #2B1A78; color: #fff; }
@@ -184,7 +182,13 @@
       </div>
     </nav>
     <main id="content">
-      <div style="padding:0.5rem 0.5rem 2rem;"><section style="margin-bottom:2rem;">
+      <div style="padding:0.5rem 0.5rem 2rem;"><div class="ann-example">
+      <p>The generated TypeScript client has these annotations, so your code can read them. For example, reading what's annotated on application:</p>
+      <div class="try-code"><div class="tabs"><span class="tab">TypeScript</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre>import { intake } from './generated'; // where you generated the client
+
+// Everything annotated on application
+const annotations = intake.Annotations.schema['application'];</pre></div>
+    </div><section style="margin-bottom:2rem;">
       <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.75rem;">Schema <span style="font-size:12px;font-weight:400;color:#666;">22</span></h2>
       <div id="entry--schema-application" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -192,10 +196,10 @@
             <code style="font-size:12px;font-weight:700;">application</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--polymorphic-base" class="ann-chip">polymorphic-base</a><a href="../annotations-explorer/platform-patterns.html#entry--paginated-list" class="ann-chip">paginated-list</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-id" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -203,10 +207,10 @@
             <code style="font-size:12px;font-weight:700;">application.id</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.id" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.id</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.id" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-confirmationnumber" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -214,10 +218,10 @@
             <code style="font-size:12px;font-weight:700;">application.confirmationNumber</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--deprecated-field" class="ann-chip">deprecated-field</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.confirmationNumber" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.confirmationNumber</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.confirmationNumber" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-status" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -225,10 +229,10 @@
             <code style="font-size:12px;font-weight:700;">application.status</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--x-enum-source" class="ann-chip">x-enum-source</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.status" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.status</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.status" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-programsappliedfor--" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -236,10 +240,10 @@
             <code style="font-size:12px;font-weight:700;">application.programsAppliedFor[]</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--array-of-enum" class="ann-chip">array-of-enum</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.programsAppliedFor%5B%5D" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.programsAppliedFor[]</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.programsAppliedFor[]" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-submittedat" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -247,10 +251,10 @@
             <code style="font-size:12px;font-weight:700;">application.submittedAt</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-processing-clock" class="ann-chip">snap-processing-clock</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-processing-clock" class="ann-chip">medicaid-processing-clock</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--nullable-state-gated-field" class="ann-chip">nullable-state-gated-field</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.submittedAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.submittedAt</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.submittedAt" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-openedat" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -258,10 +262,10 @@
             <code style="font-size:12px;font-weight:700;">application.openedAt</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--nullable-state-gated-field" class="ann-chip">nullable-state-gated-field</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.openedAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.openedAt</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.openedAt" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-createdat" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -269,10 +273,10 @@
             <code style="font-size:12px;font-weight:700;">application.createdAt</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.createdAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.createdAt</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.createdAt" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-updatedat" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -280,10 +284,10 @@
             <code style="font-size:12px;font-weight:700;">application.updatedAt</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.updatedAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.updatedAt</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.updatedAt" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-address" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -291,10 +295,10 @@
             <code style="font-size:12px;font-weight:700;">application.address</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--external-ref-shared-defs" class="ann-chip">external-ref-shared-defs</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.address" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.address</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.address" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-contactinfo" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -302,10 +306,10 @@
             <code style="font-size:12px;font-weight:700;">application.contactInfo</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--external-ref-shared-defs" class="ann-chip">external-ref-shared-defs</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.contactInfo" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.contactInfo</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.contactInfo" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-labels" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -313,10 +317,10 @@
             <code style="font-size:12px;font-weight:700;">application.labels</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--additional-properties-map" class="ann-chip">additional-properties-map</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.labels" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.labels</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.labels" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationsummary" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -324,10 +328,10 @@
             <code style="font-size:12px;font-weight:700;">applicationSummary</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--singleton-sub-resource" class="ann-chip">singleton-sub-resource</a><a href="../annotations-explorer/platform-patterns.html#entry--composition" class="ann-chip">composition</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationSummary" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationSummary</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationSummary" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationwritable-countycode" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -335,10 +339,10 @@
             <code style="font-size:12px;font-weight:700;">applicationWritable.countyCode</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--overlay" class="ann-chip">overlay</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationWritable.countyCode" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationWritable.countyCode</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationWritable.countyCode" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-application-members--" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -346,10 +350,10 @@
             <code style="font-size:12px;font-weight:700;">application.members[]</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--sub-resource" class="ann-chip">sub-resource</a><a href="../annotations-explorer/platform-patterns.html#entry--polymorphic-base" class="ann-chip">polymorphic-base</a><a href="../annotations-explorer/platform-patterns.html#entry--paginated-list" class="ann-chip">paginated-list</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-application.members%5B%5D" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.members[]</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="application.members[]" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationmember-id" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -357,10 +361,10 @@
             <code style="font-size:12px;font-weight:700;">applicationMember.id</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationMember.id" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationMember.id</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationMember.id" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationmember-dateofbirth" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -368,10 +372,10 @@
             <code style="font-size:12px;font-weight:700;">applicationMember.dateOfBirth</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--chip-age-eligibility" class="ann-chip">chip-age-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--snap-elderly-disabled-deductions" class="ann-chip">snap-elderly-disabled-deductions</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationMember.dateOfBirth" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationMember.dateOfBirth</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationMember.dateOfBirth" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationmember-relationship" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -379,10 +383,10 @@
             <code style="font-size:12px;font-weight:700;">applicationMember.relationship</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-household-composition" class="ann-chip">snap-household-composition</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-caretaker-relative" class="ann-chip">medicaid-caretaker-relative</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationMember.relationship" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationMember.relationship</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationMember.relationship" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationmember-incomesource" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -390,10 +394,10 @@
             <code style="font-size:12px;font-weight:700;">applicationMember.incomeSource</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-income-verification" class="ann-chip">snap-income-verification</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--external-ref-defs-oneof" class="ann-chip">external-ref-defs-oneof</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationMember.incomeSource" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationMember.incomeSource</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationMember.incomeSource" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationmember-application" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -401,10 +405,10 @@
             <code style="font-size:12px;font-weight:700;">applicationMember.application</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--intra-domain-fk" class="ann-chip">intra-domain-fk</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationMember.application" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationMember.application</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationMember.application" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationmember-notificationpreference" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -412,10 +416,10 @@
             <code style="font-size:12px;font-weight:700;">applicationMember.notificationPreference</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--oneof-discriminator" class="ann-chip">oneof-discriminator</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationMember.notificationPreference" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationMember.notificationPreference</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationMember.notificationPreference" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--schema-applicationmember-verificationevidence" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -423,10 +427,10 @@
             <code style="font-size:12px;font-weight:700;">applicationMember.verificationEvidence</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--anyof" class="ann-chip">anyof</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../data-dictionaries/intake.html#field-applicationMember.verificationEvidence" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">applicationMember.verificationEvidence</code></a></div>
-          </div><aside class="ann-side" data-section="schema" data-key="applicationMember.verificationEvidence" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div>
     </section><section style="margin-bottom:2rem;">
@@ -437,10 +441,10 @@
             <code style="font-size:12px;font-weight:700;">application.submit</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-application-acceptance" class="ann-chip">snap-application-acceptance</a><a href="../annotations-explorer/platform-policies.html#entry--snap-processing-clock" class="ann-chip">snap-processing-clock</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-processing-clock" class="ann-chip">medicaid-processing-clock</a><a href="../annotations-explorer/platform-policies.html#entry--snap-right-to-apply" class="ann-chip">snap-right-to-apply</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--rpc-state-machine-action" class="ann-chip">rpc-state-machine-action</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../state-machine-docs/intake.html#action-application-submit" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.submit</code></a></div>
-          </div><aside class="ann-side" data-section="operations" data-key="application.submit" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--operations-application-withdraw" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -448,10 +452,10 @@
             <code style="font-size:12px;font-weight:700;">application.withdraw</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-notice-of-action" class="ann-chip">snap-notice-of-action</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../state-machine-docs/intake.html#action-application-withdraw" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.withdraw</code></a></div>
-          </div><aside class="ann-side" data-section="operations" data-key="application.withdraw" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--operations-application-close" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -459,10 +463,10 @@
             <code style="font-size:12px;font-weight:700;">application.close</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-notice-of-eligibility" class="ann-chip">snap-notice-of-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-notice-of-eligibility" class="ann-chip">medicaid-notice-of-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--snap-fair-hearing-rights" class="ann-chip">snap-fair-hearing-rights</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../state-machine-docs/intake.html#action-application-close" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">application.close</code></a></div>
-          </div><aside class="ann-side" data-section="operations" data-key="application.close" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div>
     </section><section style="margin-bottom:2rem;">
@@ -473,10 +477,10 @@
             <code style="font-size:12px;font-weight:700;">intake.application.submitted</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-processing-clock" class="ann-chip">snap-processing-clock</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-processing-clock" class="ann-chip">medicaid-processing-clock</a><a href="../annotations-explorer/platform-policies.html#entry--snap-household-composition" class="ann-chip">snap-household-composition</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--state-machine-event" class="ann-chip">state-machine-event</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../event-catalog/intake.html#event-intake.application.submitted" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">intake.application.submitted</code></a></div>
-          </div><aside class="ann-side" data-section="events" data-key="intake.application.submitted" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--events-intake-application-withdrawn" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -484,10 +488,10 @@
             <code style="font-size:12px;font-weight:700;">intake.application.withdrawn</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-notice-of-action" class="ann-chip">snap-notice-of-action</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../event-catalog/intake.html#event-intake.application.withdrawn" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">intake.application.withdrawn</code></a></div>
-          </div><aside class="ann-side" data-section="events" data-key="intake.application.withdrawn" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--events-intake-application-closed" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -495,10 +499,10 @@
             <code style="font-size:12px;font-weight:700;">intake.application.closed</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-notice-of-eligibility" class="ann-chip">snap-notice-of-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-notice-of-eligibility" class="ann-chip">medicaid-notice-of-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--snap-fair-hearing-rights" class="ann-chip">snap-fair-hearing-rights</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../event-catalog/intake.html#event-intake.application.closed" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">intake.application.closed</code></a></div>
-          </div><aside class="ann-side" data-section="events" data-key="intake.application.closed" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--events-intake-application-review-overdue" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -506,10 +510,10 @@
             <code style="font-size:12px;font-weight:700;">intake.application.review_overdue</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--state-machine-timer" class="ann-chip">state-machine-timer</a></div></div>
             <div style="margin-top:0.5rem;"><a href="../event-catalog/intake.html#event-intake.application.review_overdue" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">intake.application.review_overdue</code></a></div>
-          </div><aside class="ann-side" data-section="events" data-key="intake.application.review_overdue" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div>
     </section><section style="margin-bottom:2rem;">
@@ -520,10 +524,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.earnedIncomeVaries</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Earned income is the largest source of payment errors, and wages that change month to month are the hardest to get right: a single pay stub doesn't show what a month of irregular hours or tips comes to.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-earned-income" class="ann-chip">snap-earned-income</a><a href="../annotations-explorer/platform-policies.html#entry--snap-income-verification" class="ann-chip">snap-income-verification</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>How many hours have you worked each week over the last month?</li><li>Do you get tips? About how much in a typical week?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.gao.gov/assets/a246247.html">GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors</a></li><li><a href="https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/">NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.earnedIncomeVaries" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.earnedIncomeVaries</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.earnedIncomeVaries" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-risks-cashorselfemploymentincome" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -531,10 +535,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.cashOrSelfEmploymentIncome</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Cash, gig and self-employment income often isn't on the application at all, and isn't asked about unless someone asks specifically.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-earned-income" class="ann-chip">snap-earned-income</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>Does anyone in the household do any work for cash, side jobs, or gig work?</li><li>About how much did that bring in over the last 30 days?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.gao.gov/assets/a246247.html">GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors</a></li><li><a href="https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing">FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.cashOrSelfEmploymentIncome" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.cashOrSelfEmploymentIncome</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.cashOrSelfEmploymentIncome" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-risks-incomechangedsinceprevious" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -542,10 +546,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.incomeChangedSincePrevious</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Income that's changed since the household on record — a job gained or lost, a raise, hours cut — is a leading cause of both overpayments and underpayments when it isn't reported. On a new application, that's since the application was filed.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-reporting-changes" class="ann-chip">snap-reporting-changes</a><a href="../annotations-explorer/platform-policies.html#entry--snap-recertification" class="ann-chip">snap-recertification</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>Has anyone started or stopped a job since your last renewal?</li><li>Has anyone's pay or hours changed?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing">FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing</a></li><li><a href="https://www.fna.usda.gov/snap/recertification-toolkit">FNS SNAP Recertification Toolkit (June 2018)</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.incomeChangedSincePrevious" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.incomeChangedSincePrevious</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.incomeChangedSincePrevious" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-risks-householdchangedsinceprevious" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -553,10 +557,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.householdChangedSincePrevious</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Who lives in the household and buys food together decides whose income counts. Changes are often unreported, and often not asked about at recertification.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-household-composition" class="ann-chip">snap-household-composition</a><a href="../annotations-explorer/platform-policies.html#entry--snap-reporting-changes" class="ann-chip">snap-reporting-changes</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>Has anyone moved in or out since your last renewal?</li><li>Does everyone who lives with you buy and prepare food together?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.gao.gov/assets/a246247.html">GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors</a></li><li><a href="https://www.fna.usda.gov/snap/recertification-toolkit">FNS SNAP Recertification Toolkit (June 2018)</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.householdChangedSincePrevious" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.householdChangedSincePrevious</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.householdChangedSincePrevious" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-risks-sheltercostscarriedover" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -564,10 +568,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.shelterCostsCarriedOver</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Shelter costs carried forward from the last certification without being asked about can be out of date in either direction: a move or a rent increase that's missed.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-shelter-utility-deductions" class="ann-chip">snap-shelter-utility-deductions</a><a href="../annotations-explorer/platform-policies.html#entry--snap-recertification" class="ann-chip">snap-recertification</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>Is your rent or mortgage still the same amount?</li><li>Have you moved since your last renewal?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.fna.usda.gov/snap/recertification-toolkit">FNS SNAP Recertification Toolkit (June 2018)</a></li><li><a href="https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/">NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.shelterCostsCarriedOver" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.shelterCostsCarriedOver</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.shelterCostsCarriedOver" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-risks-elderlyordisabledwithoutmedicalcosts" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -575,10 +579,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.elderlyOrDisabledWithoutMedicalCosts</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>A member 60 or older, or disabled, may deduct medical costs. Missed deductions are among the most common fixable errors, and lead to underpayments.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-elderly-disabled-deductions" class="ann-chip">snap-elderly-disabled-deductions</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>Does [member] pay for any doctor visits, prescriptions, or medical supplies?</li><li>About how much a month?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/">NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates</a></li><li><a href="https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing">FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.elderlyOrDisabledWithoutMedicalCosts" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.elderlyOrDisabledWithoutMedicalCosts</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.elderlyOrDisabledWithoutMedicalCosts" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-risks-childrenandearnerswithoutdependentcare" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -586,10 +590,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.childrenAndEarnersWithoutDependentCare</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Care for a child so a household member can work is deductible. When it's new it often isn't asked about, which leads to an underpayment.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-dependent-care-deduction" class="ann-chip">snap-dependent-care-deduction</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>Does anyone look after the children while you work or go to school?</li><li>Do you pay for that care?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/">NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.childrenAndEarnersWithoutDependentCare" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.childrenAndEarnersWithoutDependentCare</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.childrenAndEarnersWithoutDependentCare" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-risks-multipleprogramsapplied" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -597,10 +601,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.risks.multipleProgramsApplied</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Households on several programs face reporting rules that differ between them, which makes it harder to keep each program's information right.</p><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><p class="ann-reason"><span class="ann-label">Probe Questions</span>Have you reported this change to [other program] as well?</p><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.gao.gov/assets/a246247.html">GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-risks.multipleProgramsApplied" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.risks.multipleProgramsApplied</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.risks.multipleProgramsApplied" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-inconsistencies-incomebelowexpenses" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -608,10 +612,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.inconsistencies.incomeBelowExpenses</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>When reported income doesn't cover reported expenses, something the application doesn't show is paying the difference: unreported income, or help from outside the household. FNS-1104 makes it a probe.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-interview-toolkit" class="ann-chip">snap-interview-toolkit</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>Your expenses are more than your income. How does the household make up the difference?</li><li>Does anyone help with bills — family, friends, or community organizations?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.fna.usda.gov/snap/state/interview-toolkit">FNS State SNAP Interview Toolkit (FNS-1104, revised June 2025)</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-inconsistencies.incomeBelowExpenses" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.inconsistencies.incomeBelowExpenses</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.inconsistencies.incomeBelowExpenses" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-inconsistencies-wagesdifferfromwagerecords" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -619,10 +623,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.inconsistencies.wagesDifferFromWageRecords</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Income an agency's data systems show but nobody confirms is an error the agency could have caught. A difference from the wage records needs explaining before it's resolved either way.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-income-verification" class="ann-chip">snap-income-verification</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><div class="ann-row ann-row--col"><span class="ann-label">Probe Questions</span><ul class="ann-list"><li>The state's records show [amount] in wages for [member]. Does that sound right?</li><li>Did [member] have another job, or more hours, during that time?</li></ul></div><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.gao.gov/assets/a246247.html">GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors</a></li><li><a href="https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/">NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-inconsistencies.wagesDifferFromWageRecords" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.inconsistencies.wagesDifferFromWageRecords</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.inconsistencies.wagesDifferFromWageRecords" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-inconsistencies-incomediffersfrompaystub" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -630,10 +634,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.inconsistencies.incomeDiffersFromPayStub</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>A recorded amount that doesn't match its pay stubs usually means a pay frequency was converted wrongly — weekly, every two weeks, and twice a month are easy to confuse.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-income-verification" class="ann-chip">snap-income-verification</a><a href="../annotations-explorer/platform-policies.html#entry--snap-earned-income" class="ann-chip">snap-earned-income</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><p class="ann-reason"><span class="ann-label">Probe Questions</span>How often is [member] paid — every week, every two weeks, or twice a month?</p><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/">NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-inconsistencies.incomeDiffersFromPayStub" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.inconsistencies.incomeDiffersFromPayStub</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.inconsistencies.incomeDiffersFromPayStub" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-inconsistencies-householdsizediffersfrommembers" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -641,10 +645,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.inconsistencies.householdSizeDiffersFromMembers</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>The household's size decides its benefit. A size that doesn't match the members listed means someone is missing or counted who shouldn't be.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-household-composition" class="ann-chip">snap-household-composition</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><p class="ann-reason"><span class="ann-label">Probe Questions</span>Who lives with you and buys and prepares food with you?</p><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.gao.gov/assets/a246247.html">GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-inconsistencies.householdSizeDiffersFromMembers" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.inconsistencies.householdSizeDiffersFromMembers</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.inconsistencies.householdSizeDiffersFromMembers" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-inconsistencies-jobwithoutearnedincome" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -652,10 +656,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.inconsistencies.jobWithoutEarnedIncome</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>A job with no income recorded is information that arrived but wasn't applied — the most common kind of agency error.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-earned-income" class="ann-chip">snap-earned-income</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><p class="ann-reason"><span class="ann-label">Probe Questions</span>Is [member] still working at [job]? How much are they paid?</p><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://aphsa.org/resources/payment-error-rates-understanding-what-they-are-and-how-to-support-snap-agencies-in-reducing-them/">APHSA: Payment Error Rates — Understanding What They Are and How to Support SNAP Agencies in Reducing Them</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-inconsistencies.jobWithoutEarnedIncome" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.inconsistencies.jobWithoutEarnedIncome</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.inconsistencies.jobWithoutEarnedIncome" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-inconsistencies-earnedincomewithoutjob" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -663,10 +667,10 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.inconsistencies.earnedIncomeWithoutJob</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>Earned income with no job behind it can't be verified or updated when the job changes, and is often a job that ended but wasn't closed out.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-earned-income" class="ann-chip">snap-earned-income</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><p class="ann-reason"><span class="ann-label">Probe Questions</span>Where does [member] work? Are they still working there?</p><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://aphsa.org/resources/payment-error-rates-understanding-what-they-are-and-how-to-support-snap-agencies-in-reducing-them/">APHSA: Payment Error Rates — Understanding What They Are and How to Support SNAP Agencies in Reducing Them</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-inconsistencies.earnedIncomeWithoutJob" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.inconsistencies.earnedIncomeWithoutJob</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.inconsistencies.earnedIncomeWithoutJob" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div><div id="entry--facts-interviewflags-inconsistencies-utilitiesincludedbutbilled" class="content-item">
         <details class="ann-card" style="border:1px solid #E9CCBE;">
@@ -674,13 +678,13 @@
             <code style="font-size:12px;font-weight:700;">interviewFlags.inconsistencies.utilitiesIncludedButBilled</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">reason · policies · patterns · probe questions · sources</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             <div class="card-ann"><p class="ann-reason"><span class="ann-label">Reason</span>A household that pays a utility bill isn't one whose utilities are all included in the rent, and which it is decides whether a utility allowance applies. What counts as a utility deduction is a common misapplication of policy.</p><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-shelter-utility-deductions" class="ann-chip">snap-shelter-utility-deductions</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div><p class="ann-reason"><span class="ann-label">Probe Questions</span>Do you pay any utility bills yourself, like electric or gas, or are they all included in the rent?</p><div class="ann-row ann-row--col"><span class="ann-label">Sources</span><ul class="ann-list"><li><a href="https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/">NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates</a></li></ul></div></div>
             <div style="margin-top:0.5rem;"><a href="../rules-docs/intake-interviewFlags.html#fact-inconsistencies.utilitiesIncludedButBilled" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">interviewFlags.inconsistencies.utilitiesIncludedButBilled</code></a></div>
-          </div><aside class="ann-side" data-section="facts" data-key="interviewFlags.inconsistencies.utilitiesIncludedButBilled" data-domains='[&quot;intake&quot;]'></aside></div>
+          </div>
         </details>
       </div>
-    </section></div><script type="application/json" id="client-annotations">{"communication":{"schema":{"transcriptEntry.speaker":{"labels":{"staff":"Staff","client":"Person","unknown":"Unknown"}}},"operations":{"transcriptionsession.start":{"label":"Start"},"transcriptionsession.pause":{"label":"Pause"},"transcriptionsession.resume":{"label":"Resume"},"transcriptionsession.stop":{"label":"Stop"},"transcript.pause":{"label":"Pause"},"transcript.resume":{"label":"Resume"},"transcript.close":{"label":"Stop"}},"events":{},"facts":{}},"eligibility":{"schema":{"determination":{"patterns":["polymorphic-base","paginated-list"]},"determination.id":{"patterns":["read-only-field","string-format"]},"determination.applicationId":{"patterns":["cross-domain-fk"]},"determination.expedited":{"policies":["snap-expedited-processing","snap-expedited-screening"],"patterns":["ruleset-output-fact","read-only-field"]},"determination.status":{"patterns":["allof-inline-required","x-enum-source","read-only-field"]},"determination.createdAt":{"patterns":["read-only-field","string-format"]},"determination.updatedAt":{"patterns":["read-only-field","string-format"]},"determination.decisions[]":{"patterns":["sub-resource","paginated-list"]},"determination.decisions[].eligible":{"policies":["snap-notice-of-eligibility","medicaid-notice-of-eligibility","snap-fair-hearing-rights","medicaid-determination-documentation"]},"determination.decisions[].benefitAmount":{"policies":["snap-benefit-calculation","medicaid-cost-sharing"],"patterns":["nullable-conditional-field"]}},"operations":{"determination.complete":{"patterns":["state-machine-guard"]}},"events":{"intake.application.submitted":{"patterns":["state-machine-subscription"]},"eligibility.determination.complete":{"policies":["snap-notice-of-eligibility","medicaid-notice-of-eligibility"],"patterns":["cross-domain-event"]}},"facts":{"expeditedSnap.isExpeditedEligible":{"policies":["snap-expedited-processing"],"patterns":["ruleset-output-fact"]},"expeditedSnap.isLowIncome":{"policies":["snap-expedited-screening"],"patterns":["ruleset-intermediate-fact"]}}},"intake":{"schema":{"application":{"patterns":["polymorphic-base","paginated-list"]},"application.id":{"patterns":["read-only-field","string-format"]},"application.confirmationNumber":{"patterns":["deprecated-field","read-only-field"]},"application.status":{"patterns":["x-enum-source","read-only-field"]},"application.programsAppliedFor[]":{"patterns":["array-of-enum"]},"application.submittedAt":{"policies":["snap-processing-clock","medicaid-processing-clock"],"patterns":["nullable-state-gated-field","read-only-field","string-format"]},"application.openedAt":{"patterns":["nullable-state-gated-field","read-only-field","string-format"]},"application.createdAt":{"patterns":["read-only-field","string-format"]},"application.updatedAt":{"patterns":["read-only-field","string-format"]},"application.address":{"patterns":["external-ref-shared-defs"]},"application.contactInfo":{"patterns":["external-ref-shared-defs"]},"application.labels":{"patterns":["additional-properties-map"]},"applicationSummary":{"patterns":["singleton-sub-resource","composition"]},"applicationWritable.countyCode":{"patterns":["overlay"]},"application.members[]":{"patterns":["sub-resource","polymorphic-base","paginated-list"]},"applicationMember.id":{"patterns":["read-only-field","string-format"]},"applicationMember.dateOfBirth":{"policies":["chip-age-eligibility","snap-elderly-disabled-deductions"],"patterns":["string-format"]},"applicationMember.relationship":{"policies":["snap-household-composition","medicaid-caretaker-relative"]},"applicationMember.incomeSource":{"policies":["snap-income-verification"],"patterns":["external-ref-defs-oneof"]},"applicationMember.application":{"patterns":["intra-domain-fk"]},"applicationMember.notificationPreference":{"patterns":["oneof-discriminator"]},"applicationMember.verificationEvidence":{"patterns":["anyof"]}},"operations":{"application.submit":{"policies":["snap-application-acceptance","snap-processing-clock","medicaid-processing-clock","snap-right-to-apply"],"patterns":["rpc-state-machine-action"]},"application.withdraw":{"policies":["snap-notice-of-action"]},"application.close":{"policies":["snap-notice-of-eligibility","medicaid-notice-of-eligibility","snap-fair-hearing-rights"]}},"events":{"intake.application.submitted":{"policies":["snap-processing-clock","medicaid-processing-clock","snap-household-composition"],"patterns":["state-machine-event"]},"intake.application.withdrawn":{"policies":["snap-notice-of-action"]},"intake.application.closed":{"policies":["snap-notice-of-eligibility","medicaid-notice-of-eligibility","snap-fair-hearing-rights"]},"intake.application.review_overdue":{"patterns":["state-machine-timer"]}},"facts":{"interviewFlags.risks.earnedIncomeVaries":{"reason":"Earned income is the largest source of payment errors, and wages that change month to month are the hardest to get right: a single pay stub doesn't show what a month of irregular hours or tips comes to.\n","policies":["snap-earned-income","snap-income-verification"],"patterns":["ruleset-output-fact"],"probeQuestions":["How many hours have you worked each week over the last month?","Do you get tips? About how much in a typical week?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"interviewFlags.risks.cashOrSelfEmploymentIncome":{"reason":"Cash, gig and self-employment income often isn't on the application at all, and isn't asked about unless someone asks specifically.\n","policies":["snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["Does anyone in the household do any work for cash, side jobs, or gig work?","About how much did that bring in over the last 30 days?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing","url":"https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing"}]},"interviewFlags.risks.incomeChangedSincePrevious":{"reason":"Income that's changed since the household on record — a job gained or lost, a raise, hours cut — is a leading cause of both overpayments and underpayments when it isn't reported. On a new application, that's since the application was filed.\n","policies":["snap-reporting-changes","snap-recertification"],"patterns":["ruleset-output-fact"],"probeQuestions":["Has anyone started or stopped a job since your last renewal?","Has anyone's pay or hours changed?"],"sources":[{"title":"FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing","url":"https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing"},{"title":"FNS SNAP Recertification Toolkit (June 2018)","url":"https://www.fna.usda.gov/snap/recertification-toolkit"}]},"interviewFlags.risks.householdChangedSincePrevious":{"reason":"Who lives in the household and buys food together decides whose income counts. Changes are often unreported, and often not asked about at recertification.\n","policies":["snap-household-composition","snap-reporting-changes"],"patterns":["ruleset-output-fact"],"probeQuestions":["Has anyone moved in or out since your last renewal?","Does everyone who lives with you buy and prepare food together?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"FNS SNAP Recertification Toolkit (June 2018)","url":"https://www.fna.usda.gov/snap/recertification-toolkit"}]},"interviewFlags.risks.shelterCostsCarriedOver":{"reason":"Shelter costs carried forward from the last certification without being asked about can be out of date in either direction: a move or a rent increase that's missed.\n","policies":["snap-shelter-utility-deductions","snap-recertification"],"patterns":["ruleset-output-fact"],"probeQuestions":["Is your rent or mortgage still the same amount?","Have you moved since your last renewal?"],"sources":[{"title":"FNS SNAP Recertification Toolkit (June 2018)","url":"https://www.fna.usda.gov/snap/recertification-toolkit"},{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"interviewFlags.risks.elderlyOrDisabledWithoutMedicalCosts":{"reason":"A member 60 or older, or disabled, may deduct medical costs. Missed deductions are among the most common fixable errors, and lead to underpayments.\n","policies":["snap-elderly-disabled-deductions"],"patterns":["ruleset-output-fact"],"probeQuestions":["Does [member] pay for any doctor visits, prescriptions, or medical supplies?","About how much a month?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"},{"title":"FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing","url":"https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing"}]},"interviewFlags.risks.childrenAndEarnersWithoutDependentCare":{"reason":"Care for a child so a household member can work is deductible. When it's new it often isn't asked about, which leads to an underpayment.\n","policies":["snap-dependent-care-deduction"],"patterns":["ruleset-output-fact"],"probeQuestions":["Does anyone look after the children while you work or go to school?","Do you pay for that care?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"interviewFlags.risks.multipleProgramsApplied":{"reason":"Households on several programs face reporting rules that differ between them, which makes it harder to keep each program's information right.\n","patterns":["ruleset-output-fact"],"probeQuestions":["Have you reported this change to [other program] as well?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"}]},"interviewFlags.inconsistencies.incomeBelowExpenses":{"reason":"When reported income doesn't cover reported expenses, something the application doesn't show is paying the difference: unreported income, or help from outside the household. FNS-1104 makes it a probe.\n","policies":["snap-interview-toolkit"],"patterns":["ruleset-output-fact"],"probeQuestions":["Your expenses are more than your income. How does the household make up the difference?","Does anyone help with bills — family, friends, or community organizations?"],"sources":[{"title":"FNS State SNAP Interview Toolkit (FNS-1104, revised June 2025)","url":"https://www.fna.usda.gov/snap/state/interview-toolkit"}]},"interviewFlags.inconsistencies.wagesDifferFromWageRecords":{"reason":"Income an agency's data systems show but nobody confirms is an error the agency could have caught. A difference from the wage records needs explaining before it's resolved either way.\n","policies":["snap-income-verification"],"patterns":["ruleset-output-fact"],"probeQuestions":["The state's records show [amount] in wages for [member]. Does that sound right?","Did [member] have another job, or more hours, during that time?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"interviewFlags.inconsistencies.incomeDiffersFromPayStub":{"reason":"A recorded amount that doesn't match its pay stubs usually means a pay frequency was converted wrongly — weekly, every two weeks, and twice a month are easy to confuse.\n","policies":["snap-income-verification","snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["How often is [member] paid — every week, every two weeks, or twice a month?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"interviewFlags.inconsistencies.householdSizeDiffersFromMembers":{"reason":"The household's size decides its benefit. A size that doesn't match the members listed means someone is missing or counted who shouldn't be.\n","policies":["snap-household-composition"],"patterns":["ruleset-output-fact"],"probeQuestions":["Who lives with you and buys and prepares food with you?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"}]},"interviewFlags.inconsistencies.jobWithoutEarnedIncome":{"reason":"A job with no income recorded is information that arrived but wasn't applied — the most common kind of agency error.\n","policies":["snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["Is [member] still working at [job]? How much are they paid?"],"sources":[{"title":"APHSA: Payment Error Rates — Understanding What They Are and How to Support SNAP Agencies in Reducing Them","url":"https://aphsa.org/resources/payment-error-rates-understanding-what-they-are-and-how-to-support-snap-agencies-in-reducing-them/"}]},"interviewFlags.inconsistencies.earnedIncomeWithoutJob":{"reason":"Earned income with no job behind it can't be verified or updated when the job changes, and is often a job that ended but wasn't closed out.\n","policies":["snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["Where does [member] work? Are they still working there?"],"sources":[{"title":"APHSA: Payment Error Rates — Understanding What They Are and How to Support SNAP Agencies in Reducing Them","url":"https://aphsa.org/resources/payment-error-rates-understanding-what-they-are-and-how-to-support-snap-agencies-in-reducing-them/"}]},"interviewFlags.inconsistencies.utilitiesIncludedButBilled":{"reason":"A household that pays a utility bill isn't one whose utilities are all included in the rent, and which it is decides whether a utility allowance applies. What counts as a utility deduction is a common misapplication of policy.\n","policies":["snap-shelter-utility-deductions"],"patterns":["ruleset-output-fact"],"probeQuestions":["Do you pay any utility bills yourself, like electric or gas, or are they all included in the rent?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]}}}}</script>
+    </section></div>
     </main>
   </div>
   <script>
@@ -863,40 +867,6 @@
     })();
     
 (() => {
-  const data = JSON.parse(document.getElementById('client-annotations').textContent);
-  const namespaceOf = (domain) => domain.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-  const prop = (name) => (/^[A-Za-z_$][\w$]*$/.test(name) ? '.' + name : "['" + name + "']");
-  const has = (entry, type, id) => Array.isArray(entry && entry[type]) && entry[type].includes(id);
-
-  // The fields that carry an entry, and the call that finds them.
-  const findCall = (type, id, domain) => {
-    const all = data[domain] || {};
-    const sections = Object.keys(all).filter((s) => Object.values(all[s]).some((e) => has(e, type, id)));
-    const at = namespaceOf(domain) + '.Annotations';
-    const first = sections.length ? [sections[0], Object.keys(all[sections[0]]).find((key) => has(all[sections[0]][key], type, id))] : null;
-    const code = sections.length === 1
-      ? ['// The ' + sections[0] + ' entries marked ' + id,
-         'const found = Object.entries(' + at + prop(sections[0]) + ')',
-         '  .filter(([, a]) => a' + prop(type) + "?.includes('" + id + "'))",
-         '  .map(([key]) => key);']
-      : ['// Everything marked ' + id + ', as section.key',
-         'const found = Object.entries(' + at + ').flatMap(([section, entries]) =>',
-         '  Object.entries(entries)',
-         '    .filter(([, a]) => a' + prop(type) + "?.includes('" + id + "'))",
-         "    .map(([key]) => section + '.' + key));"];
-    return { code, first };
-  };
-
-  // The call that reads everything annotated on one key, or one of its annotations.
-  const lookupCall = (domain, section, key, field) => {
-    const at = namespaceOf(domain) + '.Annotations' + prop(section) + "['" + key + "']";
-    return field
-      ? ['const ' + field + ' = ' + at + prop(field) + ';']
-      : ['// Everything annotated on one of them', 'const annotations = ' + at + ';'];
-  };
-
-  // An entry opens when the address or the sidebar goes to it, as an
-  // operation does on the API pages.
   const openTarget = () => {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     const details = target && target.querySelector(':scope > details');
@@ -913,40 +883,11 @@
     details.open = true;
     target.scrollIntoView({ block: 'start' });
   });
-
-  for (const side of document.querySelectorAll('.ann-side')) {
-    const { type, id, section, key, field } = side.dataset;
-    const domains = JSON.parse(side.dataset.domains);
-    const row = document.createElement('div');
-    row.className = 'row';
-    const pick = document.createElement('select');
-    for (const d of domains) pick.append(Object.assign(document.createElement('option'), { value: d, textContent: d }));
-    row.append('Domain', pick);
-    // A context's tab has its own domain only, so there's nothing to choose.
-    if (domains.length < 2) row.hidden = true;
-    const block = document.createElement('div');
-    block.className = 'try-code';
-    block.innerHTML = '<div class="tabs"><span class="tab">TypeScript</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre></pre>';
-    side.append(row, block);
-    const pre = block.querySelector('pre');
-    const draw = () => {
-      const domain = pick.value;
-      const head = ["import { " + namespaceOf(domain) + " } from './generated'; // where you generated the client", ''];
-      let lines;
-      if (key) {
-        lines = lookupCall(domain, section, key, field);
-      } else {
-        const find = findCall(type, id, domain);
-        lines = [...find.code, ...(find.first ? ['', ...lookupCall(domain, find.first[0], find.first[1])] : [])];
-      }
-      pre.textContent = [...head, ...lines].join('\n');
+  for (const copy of document.querySelectorAll('.try-code .copy')) {
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(copy.closest('.try-code').querySelector('pre').textContent); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select and copy'; }
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
     };
-    pick.onchange = draw;
-    block.querySelector('.copy').onclick = async (event) => {
-      try { await navigator.clipboard.writeText(pre.textContent); event.target.textContent = 'Copied'; } catch { event.target.textContent = 'Select and copy'; }
-      setTimeout(() => { event.target.textContent = 'Copy'; }, 1500);
-    };
-    draw();
   }
 })();
 

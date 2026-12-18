@@ -52,8 +52,9 @@ export function addSiteTabs(contentDir, settings) {
     const html = readFileSync(page, 'utf8');
     if (!PLACE.test(html)) continue;
     const parts = relative(contentDir, page).split(sep);
-    // A page about a context, which has its tabs (context-tabs.js), is under Contexts, whatever its section.
-    const section = html.includes('class="context-tabs"') ? 'context-map' : parts.length > 1 ? parts[0] : null;
+    // A page about a context, one of its tabs (context-tabs.js), is under Contexts, whatever its section.
+    const contextRow = html.match(/<nav class="context-tabs"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const section = contextRow.includes('aria-current="page"') ? 'context-map' : parts.length > 1 ? parts[0] : null;
     const bar = tabsBar(tabs, '../'.repeat(parts.length - 1), section, settings);
     writeFileSync(page, html.replace(PLACE, `<!-- site tabs -->${bar}<!-- /site tabs -->`));
   }

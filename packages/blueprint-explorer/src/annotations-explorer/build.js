@@ -109,14 +109,7 @@ function scanAnnotations(byDomain) {
   return byType;
 }
 
-/**
- * What each domain's generated TypeScript client exports as `Annotations`:
- * its annotations merged, section by section. The page runs its client calls on this.
- */
-const clientAnnotations = (byDomain) =>
-  Object.fromEntries([...byDomain].map(([domain, ann]) => [domain, Object.fromEntries(SECTIONS.map((s) => [s, ann[s]]))]));
-
-// ── The client call beside each entry ──────────────────────────────────────────
+// ── The page's example of reading these in code ─────────────────────────────────
 
 const CLIENT_STYLE = `
   .ann-card { border-radius: 6px; margin-bottom: 0.4rem; background: #fff; }
@@ -125,11 +118,9 @@ const CLIENT_STYLE = `
   .ann-summary::before { content: '\\25B8'; font-size: 10px; color: #888; }
   details[open] > .ann-summary::before { content: '\\25BE'; }
   details[open] > .ann-summary { border-bottom: 1px solid #eee; }
-  .ann-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 0.75rem 1rem 0.9rem; }
-  @media (min-width: 1100px) { .ann-entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-  .ann-side { min-width: 0; font-size: 12px; }
-  .ann-side .row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font: 600 12px monospace; color: #333; }
-  .ann-side select { font: 12px monospace; padding: 3px 6px; border: 1px solid #c7c4ea; border-radius: 4px; background: #fff; }
+  .ann-entry { padding: 0.75rem 1rem 0.9rem; }
+  .ann-example { margin-bottom: 1.5rem; max-width: 52rem; }
+  .ann-example p { font-size: 13px; color: #555; margin: 0 0 6px; }
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
   .try-code .tabs .tab { font: 600 11px sans-serif; padding: 3px 10px; border-radius: 3px; background: #2B1A78; color: #fff; }
@@ -138,43 +129,10 @@ const CLIENT_STYLE = `
   .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; white-space: pre; }
 `;
 
-// Runs in the page: writes each entry's client call for the chosen domain.
+// Runs in the page: an entry opens when the address or the sidebar goes to
+// it, as an operation does on the API pages, and Copy copies the example.
 const CLIENT_SCRIPT = `
 (() => {
-  const data = JSON.parse(document.getElementById('client-annotations').textContent);
-  const namespaceOf = (domain) => domain.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-  const prop = (name) => (/^[A-Za-z_$][\\w$]*$/.test(name) ? '.' + name : "['" + name + "']");
-  const has = (entry, type, id) => Array.isArray(entry && entry[type]) && entry[type].includes(id);
-
-  // The fields that carry an entry, and the call that finds them.
-  const findCall = (type, id, domain) => {
-    const all = data[domain] || {};
-    const sections = Object.keys(all).filter((s) => Object.values(all[s]).some((e) => has(e, type, id)));
-    const at = namespaceOf(domain) + '.Annotations';
-    const first = sections.length ? [sections[0], Object.keys(all[sections[0]]).find((key) => has(all[sections[0]][key], type, id))] : null;
-    const code = sections.length === 1
-      ? ['// The ' + sections[0] + ' entries marked ' + id,
-         'const found = Object.entries(' + at + prop(sections[0]) + ')',
-         '  .filter(([, a]) => a' + prop(type) + "?.includes('" + id + "'))",
-         '  .map(([key]) => key);']
-      : ['// Everything marked ' + id + ', as section.key',
-         'const found = Object.entries(' + at + ').flatMap(([section, entries]) =>',
-         '  Object.entries(entries)',
-         '    .filter(([, a]) => a' + prop(type) + "?.includes('" + id + "'))",
-         "    .map(([key]) => section + '.' + key));"];
-    return { code, first };
-  };
-
-  // The call that reads everything annotated on one key, or one of its annotations.
-  const lookupCall = (domain, section, key, field) => {
-    const at = namespaceOf(domain) + '.Annotations' + prop(section) + "['" + key + "']";
-    return field
-      ? ['const ' + field + ' = ' + at + prop(field) + ';']
-      : ['// Everything annotated on one of them', 'const annotations = ' + at + ';'];
-  };
-
-  // An entry opens when the address or the sidebar goes to it, as an
-  // operation does on the API pages.
   const openTarget = () => {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     const details = target && target.querySelector(':scope > details');
@@ -191,46 +149,55 @@ const CLIENT_SCRIPT = `
     details.open = true;
     target.scrollIntoView({ block: 'start' });
   });
-
-  for (const side of document.querySelectorAll('.ann-side')) {
-    const { type, id, section, key, field } = side.dataset;
-    const domains = JSON.parse(side.dataset.domains);
-    const row = document.createElement('div');
-    row.className = 'row';
-    const pick = document.createElement('select');
-    for (const d of domains) pick.append(Object.assign(document.createElement('option'), { value: d, textContent: d }));
-    row.append('Domain', pick);
-    // A context's tab has its own domain only, so there's nothing to choose.
-    if (domains.length < 2) row.hidden = true;
-    const block = document.createElement('div');
-    block.className = 'try-code';
-    block.innerHTML = '<div class="tabs"><span class="tab">TypeScript</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre></pre>';
-    side.append(row, block);
-    const pre = block.querySelector('pre');
-    const draw = () => {
-      const domain = pick.value;
-      const head = ["import { " + namespaceOf(domain) + " } from './generated'; // where you generated the client", ''];
-      let lines;
-      if (key) {
-        lines = lookupCall(domain, section, key, field);
-      } else {
-        const find = findCall(type, id, domain);
-        lines = [...find.code, ...(find.first ? ['', ...lookupCall(domain, find.first[0], find.first[1])] : [])];
-      }
-      pre.textContent = [...head, ...lines].join('\\n');
+  for (const copy of document.querySelectorAll('.try-code .copy')) {
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(copy.closest('.try-code').querySelector('pre').textContent); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select and copy'; }
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
     };
-    pick.onchange = draw;
-    block.querySelector('.copy').onclick = async (event) => {
-      try { await navigator.clipboard.writeText(pre.textContent); event.target.textContent = 'Copied'; } catch { event.target.textContent = 'Select and copy'; }
-      setTimeout(() => { event.target.textContent = 'Copy'; }, 1500);
-    };
-    draw();
   }
 })();
 `;
 
-const clientDataTag = (clientData) =>
-  `<script type="application/json" id="client-annotations">${JSON.stringify(clientData).replace(/</g, '\\u003c')}</script>`;
+/** The namespace the generated client exports a domain's annotations under: intake-review → intakeReview. */
+const namespaceOf = (domain) => domain.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+
+/** A property access, dotted where the name allows. */
+const prop = (name) => (/^[A-Za-z_$][\w$]*$/.test(name) ? `.${name}` : `['${name}']`);
+
+/** The call that reads everything annotated on one key. */
+const lookupCall = (domain, section, key) =>
+  [`// Everything annotated on ${key}`, `const annotations = ${namespaceOf(domain)}.Annotations${prop(section)}['${key}'];`];
+
+/** The call that finds every key marked with a registry's entry, in the sections of a domain's annotations that have it. */
+function findCall(domain, sections, type, id) {
+  const at = `${namespaceOf(domain)}.Annotations`;
+  return sections.length === 1
+    ? [`// The ${sections[0]} entries marked ${id}`,
+      `const found = Object.entries(${at}${prop(sections[0])})`,
+      `  .filter(([, a]) => a${prop(type)}?.includes('${id}'))`,
+      '  .map(([key]) => key);']
+    : [`// Everything marked ${id}, as section.key`,
+      `const found = Object.entries(${at}).flatMap(([section, entries]) =>`,
+      '  Object.entries(entries)',
+      `    .filter(([, a]) => a${prop(type)}?.includes('${id}'))`,
+      "    .map(([key]) => section + '.' + key));"];
+}
+
+/**
+ * Once at the top of a page: that the generated client has these
+ * annotations, as it has every domain's, and an example of reading them.
+ *
+ * @param {string} domain
+ * @param {string[]} lines - The example, after the import
+ * @param {string} what - What the example does, for the sentence above it
+ */
+function clientExample(domain, lines, what) {
+  const code = [`import { ${namespaceOf(domain)} } from './generated'; // where you generated the client`, '', ...lines].join('\n');
+  return `<div class="ann-example">
+      <p>The generated TypeScript client has these annotations, so your code can read them. For example, ${esc(what)}:</p>
+      <div class="try-code"><div class="tabs"><span class="tab">TypeScript</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre>${esc(code)}</pre></div>
+    </div>`;
+}
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -276,8 +243,8 @@ function registryCounts(registry, data) {
 }
 
 /**
- * The Registries page: the registries the contracts declare, which their
- * annotations cite across contexts, one row each, with a menu of them. A
+ * The Registries page: the registries the contracts declare, whether or not
+ * their annotations cite them, one row each, with a menu of them. A
  * context's own field annotations are on its Annotations tab.
  */
 function generateIndexHtml(annotationTypes, registries, outputDir, projectName) {
@@ -293,7 +260,7 @@ function generateIndexHtml(annotationTypes, registries, outputDir, projectName) 
       <td><a href="${esc(r.slug)}.html"><code>${esc(r.label)}</code></a></td>
       <td>${esc(r.domain ?? '')}</td>
       <td>${r.entryCount} entr${r.entryCount === 1 ? 'y' : 'ies'}</td>
-      <td>${r.usageCount} usage${r.usageCount === 1 ? '' : 's'}</td>
+      <td>${r.usageCount ? `${r.usageCount} usage${r.usageCount === 1 ? '' : 's'}` : 'not cited'}</td>
     </tr>`).join('');
 
   writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
@@ -301,7 +268,7 @@ function generateIndexHtml(annotationTypes, registries, outputDir, projectName) 
     breadcrumbs: [],
     headerHtml: `<div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:0.75rem 1.25rem 0.9rem;">
     <span style="font-size:1.1rem;font-weight:800;">Registries</span>
-    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Named entries the contracts cite across contexts, such as policies and patterns. Each opens its entries and where they're used.</span>
+    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Named entries the contracts define, such as policies and patterns. Each opens its entries and where annotations cite them.</span>
   </div>`,
     navHtml,
     mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
@@ -318,30 +285,30 @@ function generateIndexHtml(annotationTypes, registries, outputDir, projectName) 
  * Entries of a list-valued annotation, each with where it's used: a
  * registry's on its page, or one context's on its Annotations tab.
  *
- * @param {string} type - The annotation field
  * @param {Array<[string, object]>} entries - [id, its registry entry or {}]
  * @param {(id: string) => Map<string, Array<{section: string, key: string}>>} usagesOf - By domain
- * @param {object} clientData - What each domain's client exports as Annotations
  * @param {(id: string) => string} anchor - An entry's element id
+ * @param {boolean} [cited] - Whether any annotation cites the list. A registry
+ *   none cites, such as one other contracts use, lists its entries with no counts.
  * @returns {{ navHtml: string, entriesHtml: string, unusedCount: number }}
  */
-function listEntries(type, entries, usagesOf, clientData, anchor) {
+function listEntries(entries, usagesOf, anchor, cited = true) {
   const countUsages = (domainMap) => [...domainMap.values()].reduce((n, locs) => n + locs.length, 0);
-  const unusedCount = entries.filter(([id]) => !countUsages(usagesOf(id))).length;
+  const unusedCount = cited ? entries.filter(([id]) => !countUsages(usagesOf(id))).length : 0;
 
   const navHtml = entries.map(([entryId]) => {
     const count = countUsages(usagesOf(entryId));
     const countStyle = count === 0 ? 'background:rgba(220,80,80,0.25);color:#f88;' : '';
     return `<a class="nav-link" href="#${anchor(entryId)}">
         <code style="font-size:10px;">${esc(entryId)}</code>
-        <span class="nav-count" style="${countStyle}">${count}</span>
+        ${cited ? `<span class="nav-count" style="${countStyle}">${count}</span>` : ''}
       </a>`;
   }).join('\n');
 
   const entriesHtml = entries.map(([entryId, entryMeta]) => {
     const domainMap = usagesOf(entryId);
     const totalUsages = countUsages(domainMap);
-    const unused = totalUsages === 0;
+    const unused = cited && totalUsages === 0;
 
     const description = entryMeta?.description
       ? `<div style="font-size:13px;color:${COLORS.text};margin:0.4rem 0 0.75rem;line-height:1.5;">${esc(String(entryMeta.description).trim())}</div>`
@@ -357,26 +324,19 @@ function listEntries(type, entries, usagesOf, clientData, anchor) {
         </div>`;
     }).join('');
 
-    const usageSection = unused
-      ? `<div style="font-size:12px;color:#c0392b;font-style:italic;margin-top:0.5rem;">No usages found</div>`
+    const usageSection = !cited ? '' : unused
+      ?`<div style="font-size:12px;color:#c0392b;font-style:italic;margin-top:0.5rem;">No usages found</div>`
       : `<div style="margin-top:0.25rem;">${domainRows}</div>`;
 
-    // The client call that finds this entry's usages, in a domain whose
-    // client exports Annotations.
-    const clientDomains = [...domainMap.keys()].filter((d) => clientData[d]).sort();
-    const side = clientDomains.length
-      ? `<aside class="ann-side" data-type="${esc(type)}" data-id="${esc(entryId)}" data-domains='${esc(JSON.stringify(clientDomains))}'></aside>`
-      : '';
-
     // Closed, a row like an operation's on the API pages; open, the
-    // entry's usages beside its client call.
+    // entry's description and usages.
     return `<div id="${anchor(entryId)}" class="content-item">
         <details class="ann-card" style="border:1px solid ${unused ? 'rgba(220,80,80,0.4)' : COLORS.sandDark};${unused ? 'background:rgba(220,80,80,0.04);' : ''}">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">${esc(entryId)}</code>
-            <span style="margin-left:auto;font-size:11px;color:${unused ? '#c0392b' : COLORS.midBlue};font-weight:600;">${totalUsages} usage${totalUsages === 1 ? '' : 's'}</span>
+            ${cited ? `<span style="margin-left:auto;font-size:11px;color:${unused ? '#c0392b' : COLORS.midBlue};font-weight:600;">${totalUsages} usage${totalUsages === 1 ? '' : 's'}</span>` : ''}
           </summary>
-          <div class="ann-entry"><div>${description}${usageSection}</div>${side}</div>
+          <div class="ann-entry">${description}${usageSection}</div>
         </details>
       </div>`;
   }).join('');
@@ -386,13 +346,28 @@ function listEntries(type, entries, usagesOf, clientData, anchor) {
 
 // ── A registry's page ──────────────────────────────────────────────────────────
 
-function generateRegistryPage(key, typeData, registry, outputDir, indexHref, projectName, clientData = {}) {
+function generateRegistryPage(key, typeData, registry, outputDir, indexHref, projectName) {
   const type = registry.type ?? key;
   const entries = [...registry.entries.entries()];
-  const { navHtml, entriesHtml, unusedCount } = listEntries(type, entries, (id) => typeData.data.get(id) ?? new Map(), clientData, entryAnchor);
+  const cited = typeData.data.size > 0;
+  const usagesOf = (id) => typeData.data.get(id) ?? new Map();
+  const { navHtml, entriesHtml, unusedCount } = listEntries(entries, usagesOf, entryAnchor, cited);
+
+  // The example: finding what the first cited entry marks, in the first domain that cites it.
+  const example = (() => {
+    for (const [id] of entries) {
+      const [domain, locs] = [...usagesOf(id)][0] ?? [];
+      if (!domain) continue;
+      const sections = [...new Set(locs.map((loc) => loc.section))];
+      return clientExample(domain, [...findCall(domain, sections, type, id), '', ...lookupCall(domain, locs[0].section, locs[0].key)], `finding what's marked ${id}`);
+    }
+    return '';
+  })();
+
   const mainHtml = `<div style="padding:2rem 0.5rem;">
       <h1 style="font-size:1.5rem;font-weight:700;color:${COLORS.darkBlue};margin-bottom:0.3rem;"><code>${esc(type)}</code></h1>
-      <p style="color:#555;font-size:0.875rem;margin-bottom:1.5rem;">${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${unusedCount > 0 ? ` · <span style="color:#c0392b;">${unusedCount} unused</span>` : ''}</p>
+      <p style="color:#555;font-size:0.875rem;margin-bottom:1.5rem;">${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${cited ? '' : ' · no annotation cites it'}${unusedCount > 0 ? ` · <span style="color:#c0392b;">${unusedCount} unused</span>` : ''}</p>
+      ${example}
       ${entriesHtml}
     </div>`;
 
@@ -404,7 +379,7 @@ function generateRegistryPage(key, typeData, registry, outputDir, indexHref, pro
     ],
     headerHtml: '',
     navHtml,
-    mainHtml: mainHtml + clientDataTag(clientData),
+    mainHtml,
     navSearch: true,
     navWidth: 260,
     extraStyle: CLIENT_STYLE,
@@ -422,7 +397,7 @@ const SECTION_LABELS = { schema: 'Schema', operations: 'Operations', events: 'Ev
  * (annotationRows, as the data dictionary shows a field's). The menu lists
  * them by section, grouped as the rules menu groups outputs (navGroups).
  */
-function generateContextPage(domain, ann, show, outputDir, projectName, clientData) {
+function generateContextPage(domain, ann, show, outputDir, projectName) {
   const sections = SECTIONS
     .map((section) => [section, Object.entries(ann[section]).map(([key, entry]) => [key, annotationRows(entry, ann.registries, show)]).filter(([, rows]) => rows)])
     .filter(([, keys]) => keys.length);
@@ -444,10 +419,10 @@ function generateContextPage(domain, ann, show, outputDir, projectName, clientDa
             <code style="font-size:12px;font-weight:700;">${esc(key)}</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">${esc(kinds.join(' · '))}</span>
           </summary>
-          <div class="ann-entry"><div>
+          <div class="ann-entry">
             ${rows}
             ${where ? `<div style="margin-top:0.5rem;">${usageChip(section, key, where)}</div>` : ''}
-          </div><aside class="ann-side" data-section="${esc(section)}" data-key="${esc(key)}" data-domains='${esc(JSON.stringify([domain]))}'></aside></div>
+          </div>
         </details>
       </div>`;
   };
@@ -457,6 +432,9 @@ function generateContextPage(domain, ann, show, outputDir, projectName, clientDa
       ${keys.map(([key, rows]) => card(section, key, rows)).join('')}
     </section>`).join('');
   const total = sections.reduce((n, [, keys]) => n + keys.length, 0);
+  // The example: reading the first of them.
+  const [firstSection, [[firstKey]]] = sections[0];
+  const example = clientExample(domain, lookupCall(domain, firstSection, firstKey), `reading what's annotated on ${firstKey}`);
 
   writeFileSync(join(outputDir, `${domain}.html`), twoColumnPage({
     title: `${domain} annotations — ${projectName}`,
@@ -464,7 +442,7 @@ function generateContextPage(domain, ann, show, outputDir, projectName, clientDa
     headerHtml: '',
     contextEnd: `${total} annotated`,
     navHtml,
-    mainHtml: `<div style="padding:0.5rem 0.5rem 2rem;">${mainHtml}</div>${clientDataTag(clientData)}`,
+    mainHtml: `<div style="padding:0.5rem 0.5rem 2rem;">${example}${mainHtml}</div>`,
     navSearch: true,
     navWidth: 280,
     extraStyle: `${CLIENT_STYLE}\n${ANNOTATION_CSS}`,
@@ -493,12 +471,18 @@ export function build({ contentDir, docs, config }) {
   const registries = loadRegistries(docs);
   const byDomain = loadByDomain(docs);
   const allAnnotationTypes = scanAnnotations(byDomain);
-  const clientData = clientAnnotations(byDomain);
 
   // Filter to allowed annotation types if configured
   const annotationTypes = allowedAnnotations
     ? new Map([...allAnnotationTypes].filter(([type]) => allowedAnnotations.has(registries.get(type)?.type ?? type)))
     : allAnnotationTypes;
+
+  // Every registry the contracts declare has a page, whether or not an annotation cites it.
+  for (const [key, registry] of registries) {
+    if (!annotationTypes.has(key) && (!allowedAnnotations || allowedAnnotations.has(registry.type))) {
+      annotationTypes.set(key, { isArray: true, data: new Map() });
+    }
+  }
 
   if (annotationTypes.size === 0) {
     console.error('  annotations-explorer: no annotation files found, skipping.');
@@ -508,11 +492,11 @@ export function build({ contentDir, docs, config }) {
   generateIndexHtml(annotationTypes, registries, outputDir, projectName);
 
   for (const [type, typeData] of annotationTypes) {
-    if (registries.has(type)) generateRegistryPage(type, typeData, registries.get(type), outputDir, indexHref, projectName, clientData);
+    if (registries.has(type)) generateRegistryPage(type, typeData, registries.get(type), outputDir, indexHref, projectName);
   }
 
   // Each context's own annotations, for its Annotations tab.
-  const contexts = [...byDomain].reduce((n, [domain, ann]) => n + generateContextPage(domain, ann, show, outputDir, projectName, clientData), 0);
+  const contexts = [...byDomain].reduce((n, [domain, ann]) => n + generateContextPage(domain, ann, show, outputDir, projectName), 0);
 
   console.error(`  annotations-explorer: ${annotationTypes.size} types, ${contexts} contexts`);
 }

@@ -66,14 +66,17 @@ function filesUnder(dir, base = dir) {
 /**
  * Build a site from a contract set with these domains, the way a build does.
  *
+ * @param {Array<[string, object]>} domains - As writeContracts takes them
+ * @param {Record<string, string>} [files] - More files of the set, by path
  * @returns {{ contentDir: string, output: string }} Where it wrote the site, and what it said
  */
-function buildSite(domains) {
+function buildSite(domains, files = {}) {
   const root = mkdtempSync(join(tmpdir(), 'explorer-build-'));
   const contractsDir = join(root, 'contracts');
   const contentDir = join(root, 'content');
   mkdirSync(contractsDir, { recursive: true });
   writeContracts(contractsDir, domains);
+  for (const [path, content] of Object.entries(files)) writeFileSync(join(contractsDir, path), content);
   // It stands in for a build, which the explorer is given, so it has a
   // build's manifest, and the set's blueprint.yaml, which the files its
   // settings name are relative to.
@@ -154,7 +157,10 @@ describe('the explorer build of a set with one context', () => {
   let contentDir;
 
   before(() => {
-    ({ contentDir } = buildSite(TWO_DOMAINS.slice(0, 1)));
+    // A registry no annotation cites, as a list other contracts use is.
+    ({ contentDir } = buildSite(TWO_DOMAINS.slice(0, 1), {
+      'domains/intake/intake-registry-offices.yaml': '$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml\ndomain: intake\ntype: offices\nentries:\n  north: { description: The north office. }\n',
+    }));
   });
 
   after(() => {
@@ -180,6 +186,25 @@ describe('the explorer build of a set with one context', () => {
     const siteBar = overview.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0];
     assert.doesNotMatch(siteBar, />(Contexts|APIs|Events)<\/a>/);
     assert.doesNotMatch(overview, /Relationships|Other contexts/);
+  });
+
+  it("lists the context's registries, though no annotation cites them", () => {
+    const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
+    const registry = readFileSync(join(contentDir, 'annotations-explorer/intake-offices.html'), 'utf8');
+
+    assert.match(overview.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0], />Registries<\/a>/);
+    assert.match(registry, /The north office\./);
+    assert.doesNotMatch(registry, /unused|No usages found/);
+  });
+
+  it("keeps the context's tabs on the site's own pages, with none current", () => {
+    const registries = readFileSync(join(contentDir, 'annotations-explorer/index.html'), 'utf8');
+    const contextRow = registries.match(/<nav class="context-tabs"[\s\S]*?<\/nav>/)?.[0];
+
+    assert.ok(contextRow, 'the Registries page has no row of the context\'s tabs');
+    assert.match(contextRow, /href="\.\.\/api-reference\/intake\.html"[^>]*>Reference</);
+    assert.doesNotMatch(contextRow, /aria-current/);
+    assert.match(registries.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0], /aria-current="page"[^>]*>Registries</);
   });
 
   it('leaves no link pointing at a page that was not written', () => {

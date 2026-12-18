@@ -52,9 +52,17 @@ describe('addSiteTabs', () => {
   it('puts a page about a context under Contexts, whatever its section', () => {
     const dir = site(['index.html', 'api-reference/index.html']);
     mkdirSync(join(dir, 'annotations-explorer'));
-    writeFileSync(join(dir, 'annotations-explorer/intake.html'), `<body>${SITE_TABS}<nav class="context-tabs"></nav></body>`);
+    writeFileSync(join(dir, 'annotations-explorer/intake.html'), `<body>${SITE_TABS}<nav class="context-tabs"><a href="#" aria-current="page">Annotations</a></nav></body>`);
     addSiteTabs(dir, { name: 'Test' });
 
     assert.match(readFileSync(join(dir, 'annotations-explorer/intake.html'), 'utf8'), /aria-current="page"[^>]*>Contexts</);
+  });
+
+  it("keeps a site's own page in its section, though it has a context's tabs, none of them current", () => {
+    const dir = site(['index.html', 'annotations-explorer/index.html']);
+    writeFileSync(join(dir, 'annotations-explorer/index.html'), `<body>${SITE_TABS}<nav class="context-tabs"><a href="#">Overview</a></nav></body>`);
+    addSiteTabs(dir, { name: 'Test' });
+
+    assert.match(readFileSync(join(dir, 'annotations-explorer/index.html'), 'utf8'), /aria-current="page"[^>]*>Registries</);
   });
 });
