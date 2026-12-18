@@ -105,7 +105,7 @@ test('The /browser entry', async (t) => {
 
   await t.test('exports exactly the portable surface', async () => {
     const browser = await import('../../src/browser.js');
-    assert.deepStrictEqual(Object.keys(browser).sort(), ['extract', 'generate', 'load', 'release', 'validateRouting'],
+    assert.deepStrictEqual(Object.keys(browser).sort(), ['extract', 'generate', 'load', 'validateRouting'],
       'Adding an export here is additive and fine — update this list. Removing one is breaking.');
   });
 
@@ -117,8 +117,8 @@ test('The /browser entry', async (t) => {
       import('../../src/browser.js'),
       import('../../src/index.js'),
     ]);
-    // But `load`: Node's also reads a file by its path, which a page can't,
-    // so the main entry has its own, which does everything the browser's does.
+    // But `load`: Node's load also reads a file by its path, so the main
+    // entry has its own, which does everything the browser's does.
     for (const name of Object.keys(browser).filter((n) => n !== 'load')) {
       assert.strictEqual(index[name], browser[name],
         `${name} must be the same binding in both entries`);

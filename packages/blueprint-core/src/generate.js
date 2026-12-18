@@ -4,7 +4,8 @@
  * `discover`, `load`, `resolve` and `validate` act on contracts. `generate`
  * produces something else *from* them, and the second argument says what:
  *
- *   graph     compiled decision graphs, one per ruleset
+ *   graph     compiled decision graphs, one per ruleset, which `build` also
+ *             adds to the set
  *   postman   a Postman collection exercising every endpoint
  *   artifact  the whole contract set as one serializable object
  *

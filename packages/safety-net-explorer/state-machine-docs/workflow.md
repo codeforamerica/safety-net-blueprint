@@ -1,6 +1,6 @@
 # Workflow State Machine
 
-Domain: `workflow` | API: [workflow-openapi.yaml](../../../contracts/domains/workflow/workflow-openapi.yaml) | State machine: [workflow-state-machine.yaml](../../../contracts/workflow-state-machine.yaml)
+Domain: `workflow` | API: [workflow-openapi.yaml](../../../contracts/packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-openapi.yaml) | State machine: [workflow-state-machine.yaml](../../../contracts/workflow-state-machine.yaml)
 
 ---
 

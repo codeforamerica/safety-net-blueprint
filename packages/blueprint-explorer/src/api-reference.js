@@ -17,25 +17,21 @@
 import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'fs';
 import { resolve, dirname, relative, join } from 'path';
 import { fileURLToPath } from 'url';
-import $RefParser from '@apidevtools/json-schema-ref-parser';
 import { COLORS, FONT } from './lib/theme.js';
 import { esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, expandChip, headerMetaSubtitle, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
 import { twoColumnPage } from './lib/layout.js';
-import { specSourcePairs, specDirOption } from './lib/paths.js';
-import { discover, load, extract } from '@codeforamerica/blueprint-core';
-import { loadConfig } from './lib/config.js';
-import { OPERATION_STYLE, OPERATION_SCRIPT, MOUNT_SEND_PANELS } from './lib/operation-page.js';
+import { specSourcePairs } from './lib/paths.js';
+import { extract } from '@codeforamerica/blueprint-core';
+import { dereferenceDoc } from './lib/dereference.js';
+import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
+import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
 import { toursIn } from './try-it/build.js';
 import { conversationCapability as capabilityOfConversation } from './playground/build.js';
 import { POINTER } from './lib/hidden-sections.js';
-import { scriptFlags } from './lib/flags.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
-/**
- * @param {{ contentDir: string, specDir: string }} opts
- */
 /**
  * Follow an external `$defs` ref to the schema it names.
  *
@@ -63,9 +59,11 @@ function resolveDefRef(ref, fileMap) {
   return node ?? null;
 }
 
-export async function build({ contentDir, specDir, resolvedDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
-const docs = discover(specDir).map(load);
+/**
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
+ *   docs: the build; config: the site's settings
+ */
+export async function build({ contentDir, docs, config }) {
 
 // The scenarios that show how each API works, by its file name, for its page
 // to link to: each API a scenario lists in sourceDescriptions, except one it
@@ -82,7 +80,7 @@ for (const tour of toursIn(docs)) {
 }
 const outDir = resolve(contentDir, 'api-reference');
 const hubHref = relative(outDir, join(contentDir, 'index.html'));
-const { name: projectName, repo, organization, playground } = loadConfig(contentDir);
+const { name: projectName, repo, organization, playground } = config;
 // The capability the playground's conversation is part of, when the site has one.
 const conversationCapability = playground?.moments?.conversation ? capabilityOfConversation(docs) : null;
 mkdirSync(outDir, { recursive: true });
@@ -118,18 +116,17 @@ const specs = (
   await Promise.all(
     docs
       .filter((d) => d.type === 'openapi')
-      .sort((a, b) => a.path.localeCompare(b.path))
+      .sort((a, b) => a.relativePath.localeCompare(b.relativePath))
       .map(async (doc) => {
-        const absPath = doc.path;
         // The document's own name, to find its source files by. Its page is its domain's.
         const slug = doc.relativePath.split('/').pop().replace(/-openapi\.yaml$/, '');
         try {
           const raw  = doc.content;
-          const spec = await $RefParser.dereference(absPath);
+          const spec = await dereferenceDoc(doc, docs);
           if (!spec?.info || !spec?.paths) return null;
-          // The documents its refs by relative path reach in the set.
+          // The documents its refs reach in the set, by URL or by relative path.
           const fileMap = new Map(references
-            .filter((r) => r.from === doc.path && r.document && !/^https?:\/\//.test(r.ref))
+            .filter((r) => r.from === doc.path && r.document && byPath.has(r.document))
             .map((r) => [r.ref.split('#')[0], byPath.get(r.document).content]));
           return { slug, domain: doc.domain ?? spec.info?.['x-domain'], spec, raw, fileMap, doc };
         } catch {
@@ -165,7 +162,7 @@ try {
       }
     }
   }
-} catch { /* specDir missing or unreadable — silently skip */ }
+} catch { /* a document that can't be read — silently skip */ }
 
 // ── Enum display ──────────────────────────────────────────────────────────
 
@@ -894,7 +891,7 @@ function buildDomainPage(domain, entries) {
   const dataDictFile = resolve(contentDir, 'data-dictionaries', `${dictSlug}.html`);
   const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${dictSlug}.html` : null;
   const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${dictSlug}-field-inventory.yaml`));
-  const metaSubtitle = headerMetaSubtitle(domain, entries.flatMap((e) => specSourcePairs(e.slug, specDir, { include: SOURCE_SUFFIXES }, repo)));
+  const metaSubtitle = headerMetaSubtitle(domain, entries.flatMap((e) => specSourcePairs(e.slug, docs, { include: SOURCE_SUFFIXES }, repo)));
 
   // One document's title and description; the page's own when it has one document.
   const info       = entries.length === 1 ? (primary.spec.info ?? {}) : { ...(primary.spec.info ?? {}), title: titleCase(domain), description: null };
@@ -1054,10 +1051,10 @@ function buildDomainPage(domain, entries) {
   // And to the playground's conversation, for the APIs of the capability it's
   // part of (playground/build.js), to try it live.
   const tryLive = conversationCapability && entries.some((e) => e.doc?.capability === conversationCapability && !e.doc.adapter)
-    ? ` <a ${POINTER} href="../playground/conversation.html">Try it live in the playground</a>`
+    ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/conversation.html">Try it live in the playground</a>`
     : '';
   const scenarioLinks = scenarios.length || tryLive
-    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
+    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
     : '';
   // Each document's description, under its title when the page has several.
   const described = entries.filter((e) => e.spec.info?.description);
@@ -1088,9 +1085,8 @@ function buildDomainPage(domain, entries) {
     extraStyle: OPERATION_STYLE,
   });
   const withNav = (entries.every((e) => e.doc?.adapter) ? markedAdapter(page, primary.doc) : page).replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
-  if (!tryFile) return withNav;
-  // The mock loads after the page has rendered, so reading never waits on it.
-  return withNav.replace('</body>', () => `${MOUNT_SEND_PANELS}\n</body>`);
+  // Each operation is marked (data-try-op) for the portal to add Try it to (lib/operation-page.js, addTryIt).
+  return withNav;
 }
 
 /**
@@ -1212,16 +1208,10 @@ for (const entry of specs) {
 for (const [domain, entries] of byDomainPage) {
   const html = buildDomainPage(domain, entries);
   writeFileSync(resolve(outDir, `${domain}.html`), html, 'utf8');
-  console.log(`  Written: ${domain}.html`);
+  console.error(`  Written: ${domain}.html`);
 }
 
 const indexHtml = buildIndexPage(specs);
 writeFileSync(resolve(outDir, 'index.html'), indexHtml, 'utf8');
-console.log(`  Written: index.html`);
+console.error(`  Written: index.html`);
 } // end build()
-
-// CLI entry point
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node api-reference.js --content=<path> [--spec=<path>]', { required: ['content'] });
-  build({ contentDir: flags.content, specDir: flags.spec }).catch(e => { console.error(e); process.exit(1); });
-}

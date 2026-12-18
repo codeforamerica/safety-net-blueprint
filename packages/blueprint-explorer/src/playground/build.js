@@ -2,7 +2,7 @@
  * playground/build.js
  *
  * Builds the playground into <contentDir>/playground/: a page for each
- * moment the site's config.yaml turns on, where a designer tries a capability
+ * moment the explorer's settings turn on, where a designer tries a capability
  * as it's used. The first is a conversation (conversation.js).
  *
  *   playground:
@@ -12,26 +12,20 @@
  *         description: ...             # optional
  *         spoken: <profile id>         # a profile the site's routing transcribes
  *         typed: <profile id>          # a profile with no service
- *         sample: samples/talk.m4a     # optional audio, relative to config.yaml
+ *         sample: samples/talk.m4a     # optional audio, relative to blueprint.yaml
  *
  * A moment runs the mock in the page, as the Scenarios page does, on the
- * build released for the environment picked in the page's header, with its
- * routing and sign-in, so an adapter the routing names, such as Whisper,
- * does the work. Sample data it shows, such as example profiles, is the
- * build's, from its overlays. The build releases every environment here and
- * validates each, so a problem fails here, not in the page.
+ * contracts as released for the environment picked in the page's header,
+ * with its routing and sign-in, so an adapter the routing names, such as
+ * Whisper, does the work. Sample data it shows, such as example profiles, is
+ * the build's, from its overlays.
  */
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, extname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import yaml from 'js-yaml';
-import { discover, load, validate } from '@codeforamerica/blueprint-core';
-import { loadConfig } from '../lib/config.js';
-import { readEnvironments, releaseFor } from '../lib/environments.js';
 import { breadcrumb } from '../lib/html.js';
 import { toursIn } from '../try-it/build.js';
-import { specDirOption } from '../lib/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -158,21 +152,6 @@ function profileChoices(docs) {
   };
 }
 
-/** The services an environment's routing answers in the page: each entry's `match.provider` with a handler. */
-function reachableServices(configDir, environment) {
-  if (!environment?.routing?.file) return [];
-  const routing = yaml.load(readFileSync(resolve(configDir, environment.routing.file), 'utf8'))?.routing ?? [];
-  return [...new Set(routing.filter((entry) => entry.handler && entry.match?.provider).map((entry) => entry.match.provider))];
-}
-
-/**
- * The services each environment's routing answers in the page, by its name,
- * for the page to read for the one picked.
- */
-export function reachableByEnvironment(configDir, environments) {
-  return Object.fromEntries(environments.map((environment) => [environment.name, reachableServices(configDir, environment)]));
-}
-
 /**
  * What people call things, from the set's annotations: each action's `label`
  * (operations: `{object}.{action}`, the object in lower case), for the actions
@@ -234,34 +213,23 @@ function writeSample(configDir, sample, outputDir) {
 }
 
 /**
- * @param {{ contentDir: string, specDir: string, configDir?: string }} opts - configDir: where
- *   config.yaml is, which the files it names are relative to; the content directory by default
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object, configDir: string }} opts -
+ *   docs: the build; config: the site's settings; configDir: the folder of
+ *   the set's blueprint.yaml, which the files they name are relative to
  */
-export function build({ contentDir, specDir, resolvedDir, configDir = contentDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
+export function build({ contentDir, docs, config, configDir }) {
   const outputDir = join(contentDir, 'playground');
   rmSync(outputDir, { recursive: true, force: true });
-  const config = loadConfig(contentDir);
   const moment = config.playground?.moments?.conversation;
   if (!moment) return;
   if (!existsSync(join(contentDir, 'mock', 'mock.js'))) {
-    throw new Error('Playground: the mock is missing. Build it first (try-it/build-mock.js); buildSite does.');
+    throw new Error('Playground: the mock is missing. Build it first (try-it/build-mock.js); siteFrom does.');
   }
   if (!moment.spoken && !moment.typed) {
-    throw new Error('Playground: the conversation moment names no profile. Set spoken, typed or both in config.yaml.');
+    throw new Error('Playground: the conversation moment names no profile. Set spoken, typed or both in the explorer\'s settings.');
   }
-  // Every environment released and validated, since the page runs in the one
-  // picked. What the page shows comes from the first: an environment's
-  // overlay changes only how callers sign in.
-  const environments = readEnvironments(configDir);
-  const built = discover(specDir).map(load);
-  const releases = environments.map((environment) => {
-    const released = releaseFor(built, environment);
-    const problems = validate(released).results.flatMap((result) => result.errors.map((error) => `  ${result.path ?? ''}: ${error.message}`));
-    if (problems.length) throw new Error(`Playground: the release for ${environment.name} doesn't validate:\n${problems.join('\n')}`);
-    return released;
-  });
-  const docs = releases[0];
+  // What the page shows comes from the build: an environment's release
+  // changes only addresses and how callers sign in.
   const known = profileIds(docs);
   for (const kind of ['spoken', 'typed']) {
     if (moment[kind] && !known.has(moment[kind])) {
@@ -282,7 +250,6 @@ export function build({ contentDir, specDir, resolvedDir, configDir = contentDir
     services: transcriptionServices(docs),
     choices: profileChoices(docs),
     labels: conversationLabels(docs),
-    reachable: reachableByEnvironment(configDir, environments),
     sample: moment.sample ? 'sample.js' : null,
   });
   const crumbs = breadcrumb([{ label: 'Explorer', href: '../index.html' }, { label: 'Playground' }, { label: title }]);
@@ -291,9 +258,9 @@ export function build({ contentDir, specDir, resolvedDir, configDir = contentDir
     .replace('<body>', () => `<body>\n${crumbs}`)
     .replace('<script type="module">', () =>
       `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
-      '<script src="../mock/mock.js"></script>\n<script src="../mock/contracts.js"></script>\n<script type="module">');
+      '<script src="../mock/mock.js"></script>\n<script type="module">');
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(join(outputDir, 'conversation.html'), page);
   if (moment.sample) writeSample(configDir, moment.sample, outputDir);
-  console.log(`Playground: ${title} → ${outputDir}`);
+  console.error(`Playground: ${title} → ${outputDir}`);
 }

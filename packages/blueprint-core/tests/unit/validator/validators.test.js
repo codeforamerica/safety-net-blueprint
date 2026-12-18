@@ -148,14 +148,14 @@ describe('package validators', () => {
     assert.ok(check(input), JSON.stringify(check.errors));
   });
 
-  test("a ref into another document is resolved in facts.references: the document and what it points at there", () => {
+  test("a ref into another document is resolved in extracts.references: the document and what it points at there", () => {
     const shared = toDoc({ path: join(root, 'set/shared.yaml'), relativePath: 'shared.yaml', type: 'schema', content: { $defs: { Money: { type: 'number' } } } });
     const api = toDoc({
       path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
       content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: {}, components: { schemas: { Income: { properties: { amount: { $ref: './shared.yaml#/$defs/Money' } } } } } },
     });
-    const { facts } = capturedInput([shared, api]);
-    const [reference] = facts.references.filter((r) => r.from === api.path);
+    const { extracts } = capturedInput([shared, api]);
+    const [reference] = extracts.references.filter((r) => r.from === api.path);
     assert.deepEqual(reference, { from: api.path, ref: './shared.yaml#/$defs/Money', document: shared.path, resolved: true, target: { type: 'number' } });
   });
 
@@ -172,15 +172,15 @@ describe('package validators', () => {
     ]);
   });
 
-  test("each document is the Doc exactly as core has it, and facts hold what extract reads out", () => {
+  test("each document is the Doc exactly as core has it, and extracts hold what extract reads out", () => {
     const api = toDoc({
       path: join(root, 'set/intake-openapi.yaml'), relativePath: 'intake-openapi.yaml', type: 'openapi',
       content: { openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: { '/incomes': { post: { operationId: 'createIncome', responses: { 201: { description: 'Created' } } } } } },
     });
-    const { docs, facts } = capturedInput([api]);
+    const { docs, extracts } = capturedInput([api]);
     assert.deepEqual(docs.find((d) => d.path === api.path), JSON.parse(JSON.stringify(api)));
-    assert.deepEqual(facts.operations.byId.createIncome.map((op) => op.file), ['intake-openapi.yaml']);
-    assert.deepEqual(facts.operations, JSON.parse(JSON.stringify(extract([api], 'operations'))));
+    assert.deepEqual(extracts.operations.byId.createIncome.map((op) => op.file), ['intake-openapi.yaml']);
+    assert.deepEqual(extracts.operations, JSON.parse(JSON.stringify(extract([api], 'operations'))));
   });
 
   test("in a package's build of itself, its validators are found in the package above the build", () => {
@@ -223,7 +223,7 @@ describe("what's wrong with a validator fails validation on its package's bluepr
     const { errors } = validatorFindings([pkg, schema, checklist], definitions);
     const [finding] = errors.get(pkg.path);
     assert.equal(finding.rule, 'validator-failed');
-    assert.match(finding.message, /exited with 3: boom/);
+    assert.match(finding.message, /exited with 3\. What it wrote to stderr is above\./);
   });
 
   test("a script that isn't there", () => {

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { toDoc } from '../../src/doc.js';
 import { readOperations, findOperation, ambiguity } from '../../src/operations.js';
 import { duplicateOperationIds } from '../../src/validator/operation-id-validator.js';
-import { factsOf } from '../../src/validator/validators.js';
+import { extractsOf } from '../../src/package-commands.js';
 
 /** An OpenAPI document at the path given, with one operation. */
 const api = (file, path, operationId) => toDoc({
@@ -22,7 +22,7 @@ const api = (file, path, operationId) => toDoc({
   },
 });
 
-const check = (docs) => duplicateOperationIds({ docs, facts: factsOf(docs) });
+const check = (docs) => duplicateOperationIds({ docs, extracts: extractsOf(docs) });
 const pathsOf = (findings) => [...new Set(findings.map((e) => e.path))];
 
 describe('duplicate operationIds', () => {

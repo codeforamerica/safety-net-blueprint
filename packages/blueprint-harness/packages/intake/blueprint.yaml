@@ -8,5 +8,20 @@ $schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # in any language.
 sources: [contracts]
 url: https://blueprint.codeforamerica.org/harness/intake/
+# What a set that uses intake can choose for it, under packages in its own
+# blueprint.yaml, which validation checks against this schema and intake's
+# generators are given.
+settingsSchema: https://blueprint.codeforamerica.org/harness/intake/schemas/intake-settings.yaml
 validators:
   - command: [node, validators/checklists.js]
+
+# What intake adds to the build from the set's checklists, also commands in
+# any language, each run in the phase it names: after the build loads, a
+# field on applications for each checklist, and once the set passes
+# validation, a printable page of each. The harness replaces the page with
+# its own (contracts/overlays/checklist-page.yaml).
+generators:
+  - command: [node, generators/checklist-fields.js]
+    phase: build:load
+  - command: [node, generators/checklist-page.js]
+    phase: build:validate

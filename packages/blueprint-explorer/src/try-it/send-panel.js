@@ -496,16 +496,27 @@ export async function mountSendPanels({ contracts, version, scope }) {
     const today = date.toDateString() === new Date().toDateString();
     return `created ${today ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : date.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
   };
+  /** Make a box a combobox; choicesOf gives its choices, and what it says while there are none. Returns how to read them again. */
   const withPicker = (row, box, choicesOf) => {
     const { setChoices } = combobox(box, { none: 'No records yet. Create one first.' });
-    comboboxes.push(async () => setChoices(await choicesOf()));
+    const refresh = async () => {
+      const got = await choicesOf();
+      if (Array.isArray(got)) setChoices(got); else setChoices(got.choices, got.none);
+    };
+    comboboxes.push(refresh);
+    return refresh;
   };
 
   /**
    * The values a path parameter can take: the records the mock holds under
-   * the path before it, newest first, each with its status and when it was created.
+   * the path before it, newest first, each with its status and when it was
+   * created. None, until every id in that path has a value.
+   *
+   * @param {{ prefix: string, missing: string|null }} under - The path before it, and the first id in it with no value
+   * @param {string} name - The parameter
    */
-  const heldUnder = async (prefix, name) => {
+  const heldUnder = async ({ prefix, missing }, name) => {
+    if (missing) return { choices: [], none: `Fill in ${missing} first.` };
     try {
       const response = await send('GET', `${prefix}?limit=100`);
       if (!response.ok) return [];
@@ -543,6 +554,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
 
     // A box for each parameter, in the order the docs list them.
     const values = new Map(); // "in:name" → input
+    const pickers = new Map(); // a path parameter's name → how to read its records again
     const form = el('div', '', 'try-params');
     for (const param of holder.querySelectorAll('.param[data-param]')) {
       // Not refilled by the browser on a reload, which starts fresh.
@@ -562,7 +574,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
       } else if (param.dataset.in === 'path') {
         // The records the mock holds there, newest first.
         const name = param.dataset.param;
-        withPicker(row, box, () => heldUnder(prefixFor(name), name));
+        pickers.set(name, withPicker(row, box, () => heldUnder(prefixFor(name), name)));
         box.placeholder = 'an id, or pick one';
       } else if (param.dataset.param.toLowerCase() === 'idempotency-key') {
         box.value = crypto.randomUUID();
@@ -577,10 +589,21 @@ export async function mountSendPanels({ contracts, version, scope }) {
     const searchExample = exampleSearch(op.doc, op, values.has('query:q'));
     const pathNames = [...op.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
     const pathBox = (name) => values.get(`path:${name}`);
+    /** The path before a parameter, with the ids in it filled in, and the first of them with no value. */
     function prefixFor(name) {
-      return op.path.slice(0, op.path.indexOf(`/{${name}}`))
-        .replace(/\{([^}]+)\}/g, (_, n) => encodeURIComponent(pathBox(n)?.value ?? ''));
+      let missing = null;
+      const prefix = op.path.slice(0, op.path.indexOf(`/{${name}}`))
+        .replace(/\{([^}]+)\}/g, (_, n) => {
+          const value = pathBox(n)?.value.trim() ?? '';
+          if (!value) missing ??= n;
+          return encodeURIComponent(value);
+        });
+      return { prefix, missing };
     }
+    // The records under an id change with it: read the lists after it again.
+    pathNames.forEach((name, i) => pathBox(name)?.addEventListener('change', () => {
+      for (const later of pathNames.slice(i + 1)) pickers.get(later)?.();
+    }));
 
     // An editor above the request body's schema.
     let bodyBox = null;

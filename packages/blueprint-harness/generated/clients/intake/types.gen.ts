@@ -72,6 +72,10 @@ export type ApplicationWritable = {
         [key: string]: string;
     };
     /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+    /**
      * County code for routing this application to the correct local office.
      */
     countyCode?: string;
@@ -156,6 +160,10 @@ export type Application = {
     labels?: {
         [key: string]: string;
     };
+    /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
     /**
      * County code for routing this application to the correct local office.
      */
@@ -635,6 +643,10 @@ export type ApplicationCreate = {
         [key: string]: string;
     };
     /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+    /**
      * County code for routing this application to the correct local office.
      */
     countyCode?: string;
@@ -721,6 +733,10 @@ export type ApplicationUpdate = {
     labels?: {
         [key: string]: string;
     };
+    /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
     /**
      * County code for routing this application to the correct local office.
      */
@@ -1236,6 +1252,10 @@ export type ApplicationList = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -2633,6 +2653,10 @@ export type ApplicationDetailsResponse = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -4196,6 +4220,10 @@ export type ApplicationWritableWritable = {
         [key: string]: string;
     };
     /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+    /**
      * County code for routing this application to the correct local office.
      */
     countyCode?: string;
@@ -4271,6 +4299,10 @@ export type ApplicationWritable2 = {
     labels?: {
         [key: string]: string;
     };
+    /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
     /**
      * County code for routing this application to the correct local office.
      */
@@ -4510,6 +4542,10 @@ export type ApplicationCreateWritable = {
         [key: string]: string;
     };
     /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+    /**
      * County code for routing this application to the correct local office.
      */
     countyCode?: string;
@@ -4587,6 +4623,10 @@ export type ApplicationUpdateWritable = {
     labels?: {
         [key: string]: string;
     };
+    /**
+     * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+     */
+    applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
     /**
      * County code for routing this application to the correct local office.
      */
@@ -4866,6 +4906,10 @@ export type ApplicationListWritable = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -5452,6 +5496,10 @@ export type ApplicationDetailsResponseWritable = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -6064,6 +6112,10 @@ export type ListApplicationsResponses = {
                 [key: string]: string;
             };
             /**
+             * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+             */
+            applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+            /**
              * County code for routing this application to the correct local office.
              */
             countyCode?: string;
@@ -6563,6 +6615,10 @@ export type CreateApplicationData = {
             [key: string]: string;
         };
         /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+        /**
          * County code for routing this application to the correct local office.
          */
         countyCode?: string;
@@ -6740,6 +6796,10 @@ export type CreateApplicationResponses = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -7364,6 +7424,10 @@ export type GetApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+        /**
          * County code for routing this application to the correct local office.
          */
         countyCode?: string;
@@ -7846,6 +7910,10 @@ export type UpdateApplicationData = {
             [key: string]: string;
         };
         /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+        /**
          * County code for routing this application to the correct local office.
          */
         countyCode?: string;
@@ -8023,6 +8091,10 @@ export type UpdateApplicationResponses = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -11717,6 +11789,10 @@ export type SubmitApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+        /**
          * County code for routing this application to the correct local office.
          */
         countyCode?: string;
@@ -12313,6 +12389,10 @@ export type OpenApplicationResponses = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -12939,6 +13019,10 @@ export type CloseApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+        /**
          * County code for routing this application to the correct local office.
          */
         countyCode?: string;
@@ -13535,6 +13619,10 @@ export type WithdrawApplicationResponses = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */
@@ -15923,6 +16011,10 @@ export type GetApplicationDetailsResponses = {
                 [key: string]: string;
             };
             /**
+             * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+             */
+            applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+            /**
              * County code for routing this application to the correct local office.
              */
             countyCode?: string;
@@ -16797,6 +16889,10 @@ export type UpdateApplicationDetailsResponses = {
             labels?: {
                 [key: string]: string;
             };
+            /**
+             * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+             */
+            applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
             /**
              * County code for routing this application to the correct local office.
              */

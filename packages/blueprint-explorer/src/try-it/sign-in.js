@@ -6,8 +6,8 @@
  * answers it: a service at a URL or a site's handler, as an adapter's
  * credentials request is. The scheme says how: OAuth 2.0's implicit or
  * authorization code flow, or OpenID Connect, whose discovery document names
- * the provider's endpoints. The site's config.yaml says who signs in
- * (sign_in: its client id, scopes and more parameters), which the build puts
+ * the provider's endpoints. The explorer's settings say who signs in
+ * (oauth: its client id, scopes and more parameters), which the portal puts
  * on each page (lib/control-panel.js). Signing in opens the provider's page in
  * a popup, which returns to the site's sign-in-return.html; the page keeps
  * the token for the browser tab, and a reload forgets it, as it does the
@@ -24,10 +24,10 @@ import { currentEnvironment } from './environments.js';
 import { followedInto } from './references.js';
 
 /**
- * The picked environment's sign_in settings (environments.js). Null when it
+ * The picked environment's oauth settings (environments.js). Null when it
  * has none.
  */
-export const signInSettings = () => currentEnvironment()?.sign_in ?? null;
+export const signInSettings = () => currentEnvironment()?.oauth ?? null;
 
 /** Who is signed in, for the tab: `{ accessToken, name, expiresAt }`, or null. */
 export function signedIn({ scope }) {
@@ -112,7 +112,7 @@ const base64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, 
  */
 export async function signIn(scheme, where) {
   const settings = signInSettings();
-  if (!settings?.client_id) throw new Error('this environment has no sign_in in config.yaml');
+  if (!settings?.client_id) throw new Error("this environment has no oauth client in its portal settings (portal.yaml)");
   const site = new URL('../', where.scope);
   const returnTo = new URL('sign-in-return.html', site).href;
   // The popup opens now, while the click still counts, and is pointed at the provider once it's known.

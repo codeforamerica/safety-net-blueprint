@@ -1,10 +1,10 @@
 /**
- * Golden file tests for blueprint-build CLI — bundled resolution.
+ * Golden file tests for blueprint-dereference.
  *
- * Runs blueprint-build with --bundle against the shared harness contracts and compares
- * the bundled output YAML against committed golden files in the harness.
+ * Runs blueprint-dereference on the harness's build and compares the
+ * dereferenced YAML against committed golden files in the harness.
  *
- * Shared inputs:  packages/blueprint-harness/contracts/
+ * Shared inputs:  packages/blueprint-harness/generated/build/
  * Golden outputs: packages/blueprint-harness/generated/bundled/
  *
  * To regenerate golden outputs:
@@ -19,10 +19,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-import { blueprintFile, contractOverlaysDir, bundledDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { buildDir, bundledDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = join(__dirname, '../../../../scripts/build.js');
+const SCRIPT = join(__dirname, '../../../../scripts/dereference.js');
 const GOLDENS = bundledDir;
 const projectRoot = join(__dirname, '../../../..');
 
@@ -31,23 +31,13 @@ const GOLDEN_FILES = [
   'domains/eligibility/eligibility-openapi.yaml',
 ];
 
-describe('build golden — bundled', () => {
+describe('dereference golden', () => {
   let outDir;
 
   before(() => {
-    outDir = mkdtempSync(join(tmpdir(), 'snb-build-bundled-golden-'));
-    const result = spawnSync(
-      process.execPath,
-      [
-        SCRIPT,
-        `--spec=${blueprintFile}`,
-        `--overlay=${contractOverlaysDir}`,
-        `--out=${outDir}`,
-        '--bundle',
-      ],
-      { cwd: projectRoot, encoding: 'utf8' },
-    );
-    assert.equal(result.status, 0, `build --bundle failed:\n${result.stderr}`);
+    outDir = mkdtempSync(join(tmpdir(), 'snb-dereference-golden-'));
+    const result = spawnSync(process.execPath, [SCRIPT, `--spec=${buildDir}`, `--out=${outDir}`], { cwd: projectRoot, encoding: 'utf8' });
+    assert.equal(result.status, 0, `blueprint-dereference failed:\n${result.stderr}`);
   });
 
   after(() => {

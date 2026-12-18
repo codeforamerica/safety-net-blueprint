@@ -28,6 +28,7 @@ import { dirname, join, resolve, relative, basename } from 'path';
 import yaml from 'js-yaml';
 import $RefParser from '@apidevtools/json-schema-ref-parser';
 import { contractFileMap } from '../contract-files.js';
+import { dereferenceDoc } from '../lib/dereference.js';
 import { scriptFlags } from '../lib/flags.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -319,21 +320,24 @@ function isListEnvelope(schema) {
 
 async function processSpec(specPath, outputPath, ctx = {}) {
   const {
-    specDirIsPreResolved: _specDirIsPreResolved = specDirIsPreResolved,
-    searchDir: _searchDir = searchDir,
-    searchDirStat: _searchDirStat = searchDirStat,
+    specDirIsPreResolved: _specDirIsPreResolved,
+    searchDir: _searchDir,
+    searchDirStat: _searchDirStat,
+    loaded = null,
   } = ctx;
 
   const specFilename = basename(specPath);
   const absoluteSpecPath = resolve(specPath);
 
-  let rawPaths = {};
-  let spec = null;
+  let rawPaths = loaded?.rawPaths ?? {};
+  let spec = loaded?.spec ?? null;
   let baseUrl;
   let specContent;
   let tempDir = null;
 
-  if (_specDirIsPreResolved) {
+  if (loaded) {
+    // A document of the set, already dereferenced (generateFromDocs).
+  } else if (_specDirIsPreResolved) {
     // Specs are already resolved — use them directly. $RefParser resolves all
     // $refs (including cross-package refs like ../../../blueprint-core/...) from
     // the real filesystem via the original spec path as base URL.
@@ -363,19 +367,21 @@ async function processSpec(specPath, outputPath, ctx = {}) {
       : readFileSync(absoluteSpecPath, 'utf8');
   }
 
-  try {
-    // Parse twice: rawPaths needs $ref strings intact for root-resource detection,
-    // but $RefParser.dereference mutates the object it receives in-place.
-    rawPaths = (yaml.load(specContent, { schema: yaml.CORE_SCHEMA })).paths ?? {};
+  if (!loaded) {
+    try {
+      // Parse twice: rawPaths needs $ref strings intact for root-resource detection,
+      // but $RefParser.dereference mutates the object it receives in-place.
+      rawPaths = (yaml.load(specContent, { schema: yaml.CORE_SCHEMA })).paths ?? {};
 
-    console.log(`Loading ${specFilename}…`);
-    spec = await $RefParser.dereference(
-      baseUrl,
-      yaml.load(specContent, { schema: yaml.CORE_SCHEMA }),
-      { dereference: { circular: 'ignore' } }
-    );
-  } finally {
-    if (tempDir) rmSync(tempDir, { recursive: true, force: true });
+      console.error(`Loading ${specFilename}…`);
+      spec = await $RefParser.dereference(
+        baseUrl,
+        yaml.load(specContent, { schema: yaml.CORE_SCHEMA }),
+        { dereference: { circular: 'ignore' } }
+      );
+    } finally {
+      if (tempDir) rmSync(tempDir, { recursive: true, force: true });
+    }
   }
 
   // Annotate components.schemas with x-schema-name so emitField can emit type
@@ -425,7 +431,7 @@ async function processSpec(specPath, outputPath, ctx = {}) {
   }
 
   for (const { collection: rootCollection, prefix: rootPrefix, writableSchemaName: rootWritableSchemaName, readableSchemaName: rootReadableSchemaName } of roots) {
-    console.log(`  Root resource: ${rootCollection} (prefix: ${rootPrefix}, schema: ${rootReadableSchemaName ?? rootWritableSchemaName})`);
+    console.error(`  Root resource: ${rootCollection} (prefix: ${rootPrefix}, schema: ${rootReadableSchemaName ?? rootWritableSchemaName})`);
 
     // ── Scan sub-resource paths in spec order ───────────────────────────────
     //
@@ -549,7 +555,7 @@ async function processSpec(specPath, outputPath, ctx = {}) {
   const outDir = dirname(outputPath);
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
   writeFileSync(outputPath, lines.join('\n'), 'utf8');
-  console.log(`  Generated ${outputPath}`);
+  console.error(`  Generated ${outputPath}`);
 }
 
 // ─── Exported API ─────────────────────────────────────────────────────────────
@@ -583,6 +589,23 @@ export async function generate({ specDir, outDir, domain: domainFilter = null })
       ? outPath
       : join(outPath, `${fileDomain ?? basename(specPath).replace(/-openapi\.ya?ml$/, '')}-field-inventory.yaml`);
     await processSpec(specPath, outputPath, ctx);
+  }
+}
+
+/**
+ * The field inventory of each OpenAPI document of a contract set, from its
+ * documents: each one's $refs followed to the set's other documents, by URL
+ * or by path, rather than to files.
+ *
+ * @param {{ docs: import('@codeforamerica/blueprint-core').Doc[], outDir: string }} options
+ */
+export async function generateFromDocs({ docs, outDir }) {
+  const apis = docs.filter((doc) => doc.type === 'openapi' && !doc.relativePath.endsWith('-openapi-examples.yaml'));
+  for (const doc of apis) {
+    const outputPath = join(resolve(outDir), `${doc.domain ?? basename(doc.relativePath).replace(/-openapi\.ya?ml$/, '')}-field-inventory.yaml`);
+    console.error(`Loading ${basename(doc.relativePath)}…`);
+    const spec = await dereferenceDoc(doc, docs);
+    await processSpec(doc.relativePath, outputPath, { loaded: { rawPaths: doc.content?.paths ?? {}, spec } });
   }
 }
 

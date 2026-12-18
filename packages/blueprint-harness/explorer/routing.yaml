@@ -1,8 +1,0 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml
-# Mock's routing: sessions under the whisper profile transcribe in the page,
-# with Whisper (adapters/whisper.js).
-routing:
-  # The sessions' adapter: its operations, routed by name.
-  - operation: [startStream, pauseStream, stopStream, requestCredentials]
-    match: { provider: whisper }
-    handler: ./adapters/whisper.js

@@ -19,9 +19,10 @@ import vm from 'node:vm';
 import { createMockServer } from '@codeforamerica/blueprint-mock-server/server';
 import { build } from '../../src/try-it/build.js';
 import { buildMock } from '../../src/try-it/build-mock.js';
+import { discover, load } from '@codeforamerica/blueprint-core';
 import { buildBrowser } from '../../scripts/build-browser.js';
 import { noticeProblems } from '../../../../scripts/third-party-notices.js';
-import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { buildDir, explorerDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const specDir = buildDir;
@@ -30,26 +31,23 @@ const configOf = (html) => JSON.parse(html.match(/<script type="application\/jso
 
 const built = await (async () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
-  writeFileSync(join(contentDir, 'config.yaml'), [
-    'first_tour: scenarios/framework-features.arazzo.yaml',
-    'repo:',
-    '  url: "https://github.com/example/contracts"',
-    '  branch: main',
-    '  spec_path: contracts',
-  ].join('\n'));
-  // The mock, which buildSite writes for every page that runs it, then the page.
-  buildMock({ contentDir, specDir });
-  build({ contentDir, specDir });
+  const config = {
+    first_tour: 'scenarios/framework-features.arazzo.yaml',
+    repo: { url: 'https://github.com/example/contracts', branch: 'main', spec_path: 'contracts' },
+  };
+  // The mock, which a portal's site has for every page that runs it, then the page.
+  buildMock({ contentDir });
+  build({ contentDir, docs: discover(specDir).map(load), config });
   const dir = join(contentDir, 'scenarios');
   return { dir, mockDir: join(contentDir, 'mock'), html: readFileSync(join(dir, 'index.html'), 'utf8') };
 })();
 
-test('the page loads the bundle and the contracts as classic scripts, before its own', () => {
+test('the page loads the bundle as a classic script, before its own, and the contracts as its environment\'s', () => {
   const mock = built.html.indexOf('<script src="../mock/mock.js"></script>');
-  const contracts = built.html.indexOf('<script src="../mock/contracts.js"></script>');
   const page = built.html.indexOf('<script type="module">');
-  assert.ok(mock > 0 && contracts > 0, 'both are loaded with a classic <script src>');
-  assert.ok(mock < page && contracts < page, 'and before the page reads them');
+  assert.ok(mock > 0, 'it is loaded with a classic <script src>');
+  assert.ok(mock < page, 'and before the page reads it');
+  assert.match(built.html, /await inEnvironment\(/, 'the contracts are the picked environment\'s, loaded when the page runs');
 });
 
 test('the page fetches and imports nothing beside it', () => {
@@ -57,21 +55,28 @@ test('the page fetches and imports nothing beside it', () => {
   assert.doesNotMatch(built.html, /import\(['"`]\.\//);
 });
 
-test('mock/contracts.js defines a contract set the mock server boots from', async () => {
-  const context = {};
-  vm.runInNewContext(readFileSync(join(built.mockDir, 'contracts.js'), 'utf8'), { globalThis: context });
-  const artifact = context.BlueprintContracts;
-  assert.equal(artifact.artifactVersion, 2);
-  assert.match(context.BlueprintContractsVersion, /^[0-9a-f]{16}$/, 'and the version records are saved against');
-  const mock = await createMockServer({ contracts: artifact });
-  assert.ok(mock.routes.size > 0, 'the mock serves routes from it');
+test("each environment of the harness's portal defines a contract set the mock server boots from", async () => {
+  // As a page loads them: environments.js, then the picked one's script.
+  const page = { Response: class {} };
+  page.globalThis = page;
+  vm.runInNewContext(readFileSync(join(explorerDir, 'environments.js'), 'utf8'), page);
+  const names = JSON.parse(JSON.stringify(page.BlueprintExplorer.environments)).map((environment) => environment.name);
+  assert.deepEqual(names, ['dev-browser', 'dev-browser-hybrid', 'dev-localhost'], 'in the order its settings list them');
+  for (const name of names) {
+    vm.runInNewContext(readFileSync(join(explorerDir, 'environments', `${name}.js`), 'utf8'), page);
+    const environment = page.BlueprintExplorer.loaded[name];
+    assert.equal(environment.contracts.artifactVersion, 2, name);
+    assert.match(environment.version, new RegExp(`^${name}:[0-9a-f]{16}$`), 'and the version records are saved against');
+    const mock = await createMockServer({ contracts: environment.contracts });
+    assert.ok(mock.routes.size > 0, `the mock serves routes from ${name}'s contracts`);
+  }
 });
 
 test('mock/mock.js defines the BlueprintMock global', () => {
   assert.match(readFileSync(join(built.mockDir, 'mock.js'), 'utf8'), /^var BlueprintMock=/);
 });
 
-test('the page links contract files from config.yaml and opens on its first tour', () => {
+test('the page links contract files from the settings and opens on its first tour', () => {
   assert.deepEqual(configOf(built.html), {
     sourceUrl: 'https://github.com/example/contracts/blob/main/contracts',
     firstTour: 'scenarios/framework-features.arazzo.yaml',
@@ -83,7 +88,7 @@ test('the page knows which API reference pages were built, for steps to link to'
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   mkdirSync(join(contentDir, 'api-reference'));
   for (const name of ['index.html', 'intake.html', 'intake-rules.html']) writeFileSync(join(contentDir, 'api-reference', name), '');
-  build({ contentDir, specDir });
+  build({ contentDir, docs: discover(specDir).map(load), config: {} });
   const { apiPages } = configOf(readFileSync(join(contentDir, 'scenarios', 'index.html'), 'utf8'));
   assert.deepEqual(apiPages.sort(), ['intake', 'intake-rules'], 'every page but the index');
 });

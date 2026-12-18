@@ -1,0 +1,26 @@
+# Written by blueprint-release. Don't edit.
+build: sha256:a195c4b6f2f8c29ceeb63065182780fb54eb676339a087d7b18b6cb1a46ba5a3
+dist: dist
+packages:
+  - name: '@codeforamerica/blueprint-harness'
+    folder: .
+  - name: '@codeforamerica/blueprint-harness-intake'
+    url: https://blueprint.codeforamerica.org/harness/intake/
+    folder: generated/@codeforamerica/blueprint-harness-intake
+  - name: '@codeforamerica/blueprint-core'
+    url: https://blueprint.codeforamerica.org/core/
+    folder: packages/@codeforamerica/blueprint-core
+  - name: '@codeforamerica/blueprint-explorer'
+    url: https://blueprint.codeforamerica.org/explorer/
+    folder: packages/@codeforamerica/blueprint-explorer
+  - name: '@codeforamerica/blueprint-harness-document-management'
+    url: https://blueprint.codeforamerica.org/harness/document-management/
+    folder: packages/@codeforamerica/blueprint-harness-document-management
+  - name: '@codeforamerica/blueprint-harness-intake'
+    url: https://blueprint.codeforamerica.org/harness/intake/
+    folder: packages/@codeforamerica/blueprint-harness-intake
+  - name: '@codeforamerica/blueprint-harness-registries'
+    url: https://blueprint.codeforamerica.org/harness/registries/
+    folder: packages/@codeforamerica/blueprint-harness-registries
+environment: dev-browser
+config: config

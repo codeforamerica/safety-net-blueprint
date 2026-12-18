@@ -11,6 +11,50 @@ capabilities: [transcripts, suggestions]
 relationships:
   style: expand
 
+# Where packages' generators put their files in the build, each package's
+# under its own folder. generated is the default, written out as an example.
+outputs:
+  generators: generated
+
+# The set's own generators, like a package's. This one writes the harness's
+# printable page of each intake checklist, in place of intake's, which
+# contracts/overlays/checklist-page.yaml removes.
+generators:
+  - command: [node, generators/checklist-page.js]
+    phase: build:validate
+
+# The set's settings for the packages it uses, each under its npm name and
+# checked against the schema the package names (settingsSchema).
+packages:
+  # The explorer: the build makes its site, the same for every environment,
+  # and blueprint-portal adds the environments, each from its release, with
+  # its routing and portal settings from its folder in environments/. Files
+  # named here are relative to this file.
+  '@codeforamerica/blueprint-explorer':
+    name: Blueprint Harness
+    first_tour: scenarios/framework-features.arazzo.yaml
+    repo:
+      url: "https://github.com/codeforamerica/safety-net-blueprint"
+      branch: main
+      spec_path: packages/blueprint-harness/contracts
+    pages: explorer/pages
+    # The playground (blueprint-explorer README), in the environment picked in
+    # the header. The conversation's spoken profile is whisper, which
+    # dev-browser's routing transcribes in the page; its typed one is typed,
+    # with no service.
+    playground:
+      moments:
+        conversation:
+          spoken: 7a1e0c2d-0000-4000-8000-0000000000b1
+          typed: 7a1e0c2d-0000-4000-8000-0000000000b3
+          # A fictional interview, read aloud with text to speech, from the
+          # live transcription tools' demos (docs/demo/rosa-script.md there).
+          sample: explorer/samples/rosa.m4a
+  # Intake puts each checklist's field of items received on this schema, its
+  # default, written out as an example.
+  '@codeforamerica/blueprint-harness-intake':
+    receivedOn: ApplicationWritable
+
 # No events.source. A state's names the URL its events are from, so a
 # subscriber on a bus several share can tell its events from others'; the
 # harness names no real state, so its events' source is their context alone

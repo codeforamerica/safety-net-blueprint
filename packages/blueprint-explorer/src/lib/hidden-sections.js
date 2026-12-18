@@ -1,5 +1,5 @@
 /**
- * Links into the sections a site hides (config.yaml's `hide`), since those
+ * Links into the sections a site hides (the settings' `hide`), since those
  * sections aren't built. A link whose text means something on its own, such
  * as a field name or an event type, is shown as plain text. An element marked
  * with POINTER, a link or a phrase that only points somewhere, such as

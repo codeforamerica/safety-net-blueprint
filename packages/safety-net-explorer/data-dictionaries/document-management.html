@@ -154,7 +154,7 @@
       <span style="font-size:11px;color:rgba(255,255,255,0.45);font-family:monospace;">30 fields</span>
       <button class="csv-btn" onclick="exportCsv()" style="margin-left:auto;">Export CSV</button>
     </div>
-    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">document-management</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/domains/document-management/document-management-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">document-management-openapi.yaml</code></a></div>
+    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">document-management</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/document-management/document-management-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">document-management-openapi.yaml</code></a></div>
   </div>
   </div>
   <div class="page-layout">
@@ -387,6 +387,10 @@ function exportCsv() {
 }
 
   </script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 <!-- the mock: control panel -->
 <script>
 (() => {
@@ -412,7 +416,5 @@ function exportCsv() {
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's routing -->
-<script src="../site-routing.js"></script>
 </body>
 </html>

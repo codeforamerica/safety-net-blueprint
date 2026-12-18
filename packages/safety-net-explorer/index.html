@@ -517,17 +517,17 @@
             <a href="context-map/domain_case_management.html" class="output-tag">
               <span class="dot dot-blue"></span>Case Management
             </a>
+            <a href="context-map/domain_client_management.html" class="output-tag">
+              <span class="dot dot-blue"></span>Client Management
+            </a>
             <a href="context-map/domain_data_exchange.html" class="output-tag">
               <span class="dot dot-blue"></span>Data Exchange
             </a>
-            <a href="context-map/domain_eligibility.html" class="output-tag">
-              <span class="dot dot-blue"></span>Eligibility
-            </a>
-            <a href="context-map/domain_identity_access.html" class="output-tag">
-              <span class="dot dot-blue"></span>Identity Access
+            <a href="context-map/domain_document_management.html" class="output-tag">
+              <span class="dot dot-blue"></span>Document Management
             </a>
             <a href="context-map/domains.html" class="output-tag">
-              <span class="dot dot-grey"></span>All 8 domains
+              <span class="dot dot-grey"></span>All 10 domains
             </a>
           </div>
         </div>
@@ -568,7 +568,9 @@
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's routing -->
-<script src="site-routing.js"></script>
+<!-- the site's environments -->
+<script src="environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 </body>
 </html>

@@ -2,8 +2,8 @@
  * A site's own script, on every page of a built explorer.
  *
  * The explorer's pages are generated, so a site can't edit them, and
- * config.yaml is data, so it can't hold a function. `script` in config.yaml
- * names a JavaScript file, relative to config.yaml, that every page loads,
+ * The explorer's settings are data, so they can't hold a function. `script` in them
+ * names a JavaScript file, relative to the set's blueprint.yaml, that every page loads,
  * the authored ones too: where a developer portal puts what only code can do,
  * such as a routing handler that adds the visitor's sign-in token
  * (BlueprintExplorer.routing, read by try-it/start-mock.js).
@@ -14,23 +14,23 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
-import { loadConfig } from './config.js';
 import { pagesUnder } from './paths.js';
 
 const MARK = '<!-- the site\'s own script -->';
 
 /**
- * Load the script config.yaml names on every page of a built explorer, where
- * it isn't yet. Nothing to do when config.yaml names none.
+ * Load the script the settings name on every page of a built explorer, where
+ * it isn't yet. Nothing to do when they name none.
  *
- * @param {string} contentDir - The built explorer, where config.yaml is
- * @throws {Error} When config.yaml names a script that isn't there
+ * @param {string} contentDir - The built explorer
+ * @param {object} config - The site's settings
+ * @throws {Error} When the settings name a script that isn't there
  */
-export function addSiteScript(contentDir) {
-  const { script } = loadConfig(contentDir);
+export function addSiteScript(contentDir, config) {
+  const { script } = config;
   if (!script) return;
   if (!existsSync(join(contentDir, script))) {
-    throw new Error(`config.yaml names script: ${script}, but ${join(contentDir, script)} doesn't exist.`);
+    throw new Error(`The explorer's settings name script: ${script}, but ${join(contentDir, script)} doesn't exist.`);
   }
   for (const page of pagesUnder(contentDir)) {
     const html = readFileSync(page, 'utf8');

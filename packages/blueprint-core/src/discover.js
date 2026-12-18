@@ -48,7 +48,9 @@ import { PACKAGE_FILE, framework, readPackage, urlIn } from './read-package.js';
  *   `packages/@x/permits/schemas/fees.yaml`.
  * - A built folder, one with a manifest (`.blueprint/manifest.yaml`,
  *   manifest.js): only its own files, each given back its URL from the
- *   manifest.
+ *   manifest, leaving out the folders the manifest names that hold no
+ *   contracts: what generators made for people (`dist`), and a release's
+ *   config (`config`).
  * - Any other folder: a contract set as someone wrote it, using no packages.
  *   Its files come with the framework's, from the blueprint-core that's
  *   running, and have no URL, even when the folder is inside a package: a
@@ -80,7 +82,11 @@ export function discover(path, type) {
   const manifestPath = join(dir, MANIFEST_PATH);
   if (existsSync(manifestPath)) {
     const manifest = readYaml(manifestPath);
-    return describe(walk(dir).map((file) => ({ ...file, url: urlFrom(manifest, file), package: packageFrom(manifest, file) })), type);
+    // What generators made for people (manifest.js, distFolder), and a
+    // release's config, such as its routing, are no contracts.
+    const apart = [manifest?.dist, manifest?.config].filter(Boolean);
+    const notContracts = (file) => !apart.some((folder) => file.relativePath.startsWith(`${folder}/`));
+    return describe(walk(dir).filter(notContracts).map((file) => ({ ...file, url: urlFrom(manifest, file), package: packageFrom(manifest, file) })), type);
   }
 
   // The framework's own folder, whose files keep their URLs. Matched by real
@@ -136,10 +142,10 @@ export function packageFiles(set, packages) {
           'packages it uses as peerDependencies, so that the set installs one copy.',
       );
     }
-    if (!a.url) {
+    if (!a.url && a.sources.length > 0) {
       throw new Error(
         `${a.name} is a contract package the set uses, and its blueprint.yaml gives no url. Its files are ` +
-          'referred to by that URL prefix; add one.',
+          'referred to by that URL prefix; add one, or, for a package with no contracts, sources: [].',
       );
     }
     const settings = Object.keys(a.settings ?? {});
@@ -152,7 +158,7 @@ export function packageFiles(set, packages) {
     }
   }
 
-  const all = set?.url ? [set, ...packages] : packages;
+  const all = [set, ...packages].filter((pkg) => pkg?.url);
   for (const a of all) {
     for (const b of all) {
       if (a !== b && b.url.startsWith(a.url) && (a.url !== b.url || a.name < b.name)) {

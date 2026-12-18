@@ -154,6 +154,10 @@ export type IntakeApplicationCreatedEvent = {
             [key: string]: string;
         };
         /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
+        /**
          * County code for routing this application to the correct local office.
          */
         countyCode?: string;
@@ -2491,6 +2495,10 @@ export type IntakeApplicationCreatedEventWritable = {
         labels?: {
             [key: string]: string;
         };
+        /**
+         * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
+         */
+        applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
         /**
          * County code for routing this application to the correct local office.
          */

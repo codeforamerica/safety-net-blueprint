@@ -48,6 +48,17 @@ Before declaring one, use what exists, in this order (**ours**):
 
 This follows how Kubernetes lets teams add new kinds of object, each with its own schema. [Sources](#sources) links it.
 
+### Build and release
+
+A contract set goes through two steps, each a command, and packages plug into each one:
+
+- **Build:** the set's contracts and its packages' contracts become one tested set, the same for every environment. Packages' generators add or change contracts on the way, and once the build passes validation they make files for people, such as the explorer's documentation.
+- **Release:** a build is released once per environment, with that environment's values and overlays applied, its routing checked, and its other config carried along. Packages' release generators then make what depends on the environment, such as clients with its addresses.
+
+Running a release is the implementer's application, not the blueprint's. The blueprint's mock server and the explorer's portal are reference implementations that each take a release.
+
+This is the split the Twelve-Factor App calls build, release, run [Twelve-Factor]: build once, release that build for each environment, and run only a release. Generators that plug into one pipeline follow protoc's plugins [Buf, generation].
+
 ## Milestones
 
 Each milestone ends with something in use, and leaves everything working. The milestones up to Transcription and Suggestions leaving the framework, the assistant's aside, work on the harness, so a framework feature is shown across packages there before a real context relies on it. Each milestone lists only what earlier ones haven't shown. Each milestone has an issue that lists its work. Before any code is written, it gets a short design note there: the decisions it forces, what standards and prior art do for each, and a recommendation.
@@ -92,6 +103,7 @@ Each milestone ends with something in use, and leaves everything working. The mi
 - **Gradle** (a Java build tool): makes a build choose when two dependencies provide the same thing. [Gradle] https://docs.gradle.org/current/userguide/component_capabilities.html
 - **OpenAPI Overlay** (the OpenAPI Initiative's format for changes to an API description): describes "a set of changes to be applied or 'overlaid' onto an existing OpenAPI description." [OpenAPI Overlay] https://spec.openapis.org/overlay/v1.0.0.html
 - **Kustomize** (a Kubernetes tool): customizes YAML files someone else wrote, "leaving the original YAML untouched and usable as is." [Kustomize] https://github.com/kubernetes-sigs/kustomize
+- **The Twelve-Factor App** (a method for building software as a service): keeps build, release and run separate, and puts what differs between deployments in the environment, not the build. [Twelve-Factor] https://12factor.net/build-release-run
 - **Backstage** (Spotify's catalog of an organization's software): groups systems that "form a bounded context" into a *domain*. [Backstage] https://backstage.io/docs/features/software-catalog/system-model
 - **CloudEvents** (the CNCF's format for describing events): calls an event's metadata, such as its `id`, `source` and `type`, its "context attributes". [CloudEvents] https://github.com/cloudevents/spec/blob/main/cloudevents/spec.md
 - **Kubernetes** (a system for running software in containers): lets teams add new kinds of object, each with its own schema. [Kubernetes, CRDs] https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/

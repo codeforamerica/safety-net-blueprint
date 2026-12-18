@@ -121,7 +121,7 @@ export function generateOverviewHtml(allStateMachines, outputDir, eventIndex, hu
     path.join(outputDir, 'index.html'),
     shell('Overview', { active: 'index.html' }, body, allDomains, hubHref)
   );
-  console.log('  wrote index.html');
+  console.error('  wrote index.html');
 }
 
 // ── Domain detail page ────────────────────────────────────────────────────────
@@ -282,7 +282,7 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, hubHre
     path.join(outputDir, `${sm.domain}.html`),
     shell(titleCase(sm.domain), { active: `${sm.domain}.html` }, body, allDomains, hubHref)
   );
-  console.log(`  wrote ${sm.domain}.html`);
+  console.error(`  wrote ${sm.domain}.html`);
 }
 
 // ── Events page ───────────────────────────────────────────────────────────────
@@ -338,5 +338,5 @@ export function generateEventsHtml(eventIndex, allStateMachines, outputDir, hubH
     path.join(outputDir, 'events.html'),
     shell('Events', { active: 'events.html' }, body, allDomains, hubHref)
   );
-  console.log('  wrote events.html');
+  console.error('  wrote events.html');
 }

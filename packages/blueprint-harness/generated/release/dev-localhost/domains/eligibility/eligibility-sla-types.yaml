@@ -1,0 +1,10 @@
+$schema: https://blueprint.codeforamerica.org/core/schemas/sla-types-schema.yaml
+domain: eligibility
+slaTypes:
+  - id: snap_expedited
+    name: SNAP Expedited Processing
+    duration:
+      amount: 7
+      unit: days
+    warningThresholdPercent: 70
+    pauseWhen: object.status == "complete"

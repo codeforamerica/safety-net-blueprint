@@ -346,9 +346,7 @@ const { startMock, extract, generate, startScenario, operationIndex, controlOper
 // explorer keeps the mock's records between its pages: under the mock's own
 // folder, which every page that runs it shares, apart for each environment.
 // Scenarios run against the mock, so always in the site's first environment, the sandbox.
-const site = inEnvironment({
-  contracts: globalThis.BlueprintContracts, version: globalThis.BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
-}, { first: true });
+const site = await inEnvironment({ scope: new URL('../mock/', location.href).href }, { first: true });
 // Its Activity log is its own, apart from the API reference pages'.
 const records = { scope: site.scope, version: site.version, log: 'scenarios' };
 
@@ -386,11 +384,8 @@ let tourScope = null;           // the workflows the run covers, when it started
 let tourLast = null;            // the last step this run ran, by workflow/step
 let branchClosed = false;       // the branch being walked, closed in the list down the side
 
-/** The contract set, which contracts.js beside the page defines, in the picked environment. */
-const loadContracts = async () => {
-  if (!globalThis.BlueprintContracts) throw new Error('contracts.js did not load');
-  return site.contracts;
-};
+/** The contract set, as released for the site's first environment. */
+const loadContracts = async () => site.contracts;
 
 // ── Reading the contracts ───────────────────────────────────────────────────
 

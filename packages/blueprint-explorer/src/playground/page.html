@@ -74,15 +74,13 @@ const { startMock, inEnvironment, hostMock, activitySwitch, whereHeader, mountCo
 
 const pageConfig = JSON.parse(document.getElementById('page-config').textContent);
 document.getElementById('title').textContent = pageConfig.title;
-// The moment's description from config.yaml; none, no intro.
+// The moment's description from the explorer's settings; none, no intro.
 document.getElementById('intro').textContent = pageConfig.description ?? '';
 document.getElementById('intro').hidden = !pageConfig.description;
 
-// The build released for the environment picked in the header, with its
-// routing and sign-in, as on the API reference pages.
-const site = inEnvironment({
-  contracts: globalThis.BlueprintContracts, version: globalThis.BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
-});
+// The contracts as released for the environment picked in the header, with
+// its routing and sign-in, as on the API reference pages.
+const site = await inEnvironment({ scope: new URL('../mock/', location.href).href });
 // Its Activity log is its own, apart from the API reference pages'.
 const where = { scope: site.scope, version: site.version, log: 'playground' };
 
@@ -108,7 +106,9 @@ mountConversation(document.getElementById('moment'), {
   mock: () => running.mock, where, spoken: pageConfig.spoken, typed: pageConfig.typed, operations: pageConfig.operations, speakers: pageConfig.speakers,
   states: pageConfig.states, scenarios: pageConfig.scenarios,
   services: pageConfig.services, choices: pageConfig.choices, sample: pageConfig.sample,
-  reachable: pageConfig.reachable[site.environment?.name ?? ''] ?? [], labels: pageConfig.labels,
+  // The services its routing answers in the page: each entry's provider with a handler.
+  reachable: [...new Set((site.environment?.routing?.entries ?? []).filter((entry) => entry.handler && entry.match?.provider).map((entry) => entry.match.provider))],
+  labels: pageConfig.labels,
 });
 </script>
 </body>

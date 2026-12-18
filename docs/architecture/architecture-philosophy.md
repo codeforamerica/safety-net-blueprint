@@ -68,6 +68,14 @@ This applies across the full stack of decisions — not just file formats, but a
 
 *Reference:* Hunt & Thomas, [*The Pragmatic Programmer*](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/) ("Don't Repeat Yourself").
 
+### 8. Build once, release per environment
+
+**Why:** The same contracts run in several places: a developer's machine, a test environment, a state's production system. What differs between them is small and specific: each one's addresses, how callers sign in, and where calls that something outside the contracts answers should go. If every environment had its own build, the contracts themselves could quietly differ from one environment to the next, and what was tested wouldn't be what runs. Keeping the build the same everywhere, and adding only what differs per environment, means a release for production holds exactly the contracts that were tested, plus production's own settings.
+
+**In practice:** A contract set is built once, the same for every environment: its packages' contracts and its own put together, its overlays applied, and validated. Each environment is a folder of its own, with its values, its sign-in overlay and its routing. Releasing the build for an environment applies only those, and writes a release that holds everything that environment needs, so whatever runs the contracts, the blueprint's mock or a state's own system, takes a release and nothing else. Nothing that differs by environment goes in the build.
+
+*Reference:* [The Twelve-Factor App: Build, release, run](https://12factor.net/build-release-run); [Kustomize overlays](https://kubectl.docs.kubernetes.io/references/kustomize/glossary/#overlay), one folder per environment.
+
 ## Where to go deeper
 
 For the specific software patterns used to realize these philosophies, see [Architecture Patterns](architecture-patterns.md).

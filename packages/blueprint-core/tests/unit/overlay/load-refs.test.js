@@ -35,6 +35,17 @@ describe("load reads an overlay's $refs", () => {
     assert.deepEqual(added.add, replaced.replace);
   });
 
+  test('a JSON Pointer any number of levels deep', () => {
+    writeFileSync(join(dir, 'parts/defs.yaml'), '$defs:\n  County~Code:\n    type: string\n');
+    const path = overlay([{ target: '$.components.schemas.County', replace: { $ref: './parts/defs.yaml#/$defs/County~0Code' } }]);
+    assert.deepEqual(load(path).content.actions[0].replace, { type: 'string' });
+  });
+
+  test("a pointer to nothing stops the load, naming it", () => {
+    const path = overlay([{ target: '$.components.schemas.County', replace: { $ref: './parts/expenses.yaml#/$defs/Missing' } }]);
+    assert.throws(() => load(path), /Nothing at #\/\$defs\/Missing in \.\/parts\/expenses\.yaml/);
+  });
+
   test("one it can't read stops the load, naming the overlay and the action", () => {
     const path = overlay([{ target: '$.components.schemas.Expenses', description: 'County expenses', replace: { $ref: './parts/missing.yaml' } }]);
     assert.throws(() => load(path), (error) => error.message.startsWith(`${path}: Replacement file not found`) && error.message.includes('(action: "County expenses")'));

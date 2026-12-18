@@ -1066,8 +1066,11 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
         actionResponseSchema(loaded, `${sm.resource.paths.item}/${entry.id}`)
       );
 
+      // The operation id the API declares for the action's path, which routing
+      // and Arazzo name it by; the action's id when the API declares none.
+      const declared = loaded?.doc?.content?.paths?.[`${sm.resource.paths.item}/${entry.id}`]?.post?.operationId;
       addRoute(routesFrom(routes, sm.relativePath ?? `${sm.domain} state machine`), 'POST', expressPath, handler, {
-        operationId: entry.id,
+        operationId: declared ?? entry.id,
         description: `${entry.id}: ${entry.from} → ${entry.to ?? '(in-place)'}`,
         domain: sm.domain ?? null,
       });

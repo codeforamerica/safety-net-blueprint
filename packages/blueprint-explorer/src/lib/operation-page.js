@@ -5,6 +5,8 @@
  * its Try it panel, which the mock running in the page fills.
  */
 
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { COLORS } from './theme.js';
 import { METHOD_STYLE } from './html.js';
 
@@ -110,13 +112,31 @@ export const OPERATION_SCRIPT = `
  * and the Try it panels it fills in each operation marked `data-try-op`.
  */
 export const MOUNT_SEND_PANELS = `<script src="../mock/mock.js" defer></script>
-<script src="../mock/contracts.js" defer></script>
 <script type="module">
-if (globalThis.BlueprintMock && globalThis.BlueprintContracts) {
-  // In the environment the reader picked (try-it/environments.js).
-  BlueprintMock.mountSendPanels(BlueprintMock.inEnvironment({
-    contracts: BlueprintContracts, version: BlueprintContractsVersion, scope: new URL('../mock/', location.href).href,
-  }));
+if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.length) {
+  // In the environment the reader picked, as released (try-it/environments.js).
+  BlueprintMock.mountSendPanels(await BlueprintMock.inEnvironment({ scope: new URL('../mock/', location.href).href }));
 }
 </script>`;
 
+
+/** Marks a page that Try it was added to, so it's added once. */
+const TRY_IT_MARK = '<!-- Try it -->';
+
+/**
+ * Add Try it to the API reference's pages that have operations to send
+ * (data-try-op), where it isn't yet: the mock, loaded after the page has
+ * rendered, so reading never waits on it, mounted in the environment the
+ * reader picked. A portal adds it (portal.js); the documentation alone has none.
+ *
+ * @param {string} contentDir - The site
+ */
+export function addTryIt(contentDir) {
+  const dir = join(contentDir, 'api-reference');
+  if (!existsSync(dir)) return;
+  for (const page of readdirSync(dir).filter((name) => name.endsWith('.html')).map((name) => join(dir, name))) {
+    const html = readFileSync(page, 'utf8');
+    if (html.includes(TRY_IT_MARK) || !html.includes('data-try-op=')) continue;
+    writeFileSync(page, html.replace('</body>', () => `${TRY_IT_MARK}\n${MOUNT_SEND_PANELS}\n</body>`));
+  }
+}

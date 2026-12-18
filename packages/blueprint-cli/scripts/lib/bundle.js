@@ -47,3 +47,37 @@ export async function bundleSpec(specPath, spec) {
   };
   return spec === undefined ? $RefParser.dereference(specPath, options) : $RefParser.dereference(specPath, structuredClone(spec), options);
 }
+
+/**
+ * Bundle a document of a contract set in memory, as bundleSpec bundles one on
+ * disk: every $ref replaced by what it points to, read from the set's other
+ * documents rather than from files. A $ref names one by its URL, or by a path
+ * relative to the document, which each Doc's `path` places. So a generator,
+ * which gets the set as JSON, bundles from what it was given.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc} doc
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The set it's in
+ * @returns {Promise<Object>} The dereferenced document
+ * @throws {Error} When a $ref names no document of the set
+ */
+export async function bundleDoc(doc, docs) {
+  const byAddress = new Map(docs.flatMap((d) => [[d.path, d], ...(d.url ? [[d.url, d]] : [])]));
+  const named = (url) => byAddress.get(decodeURI(url.split('#')[0]).replace(/^file:\/\//, '')) ?? byAddress.get(url.split('#')[0]) ?? null;
+  const options = {
+    dereference: { circular: 'ignore' },
+    resolve: {
+      file: false,
+      http: false,
+      docs: {
+        order: 1,
+        canRead: true,
+        read: (file) => {
+          const found = named(file.url);
+          if (!found) throw new Error(`${doc.relativePath} refers to ${file.url}, which isn't a document of the set.`);
+          return JSON.stringify(found.content);
+        },
+      },
+    },
+  };
+  return $RefParser.dereference(doc.path, structuredClone(doc.content), options);
+}

@@ -10,22 +10,22 @@
 
 import { duplicateRoutes } from './route-validator.js';
 import { duplicateResources } from './resource-validator.js';
-import { duplicateChannels } from './channel-validator.js';
 import { duplicateOperationIds } from './operation-id-validator.js';
 import { polymorphicReferenceErrors } from './polymorphic-validator.js';
 import { duplicateDomainIds } from './domain-id-validator.js';
 import { duplicateUrls } from './url-validator.js';
 import { unpublishedFiles } from './package-files-validator.js';
+import { packageSettings } from './package-settings-validator.js';
 
 const CHECKS = [
   duplicateRoutes,
   duplicateResources,
-  duplicateChannels,
   duplicateOperationIds,
   polymorphicReferenceErrors,
   duplicateDomainIds,
   duplicateUrls,
   unpublishedFiles,
+  packageSettings,
 ];
 
 // Read stdin as a stream: a synchronous read of a pipe can wait forever for
@@ -33,6 +33,6 @@ const CHECKS = [
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 // The Docs exactly as every validator reads them: plain data, nothing rebuilt.
-// And the facts about the whole set, as every validator reads them.
-const { docs, facts } = JSON.parse(input);
-process.stdout.write(JSON.stringify(CHECKS.flatMap((check) => check({ docs, facts }))));
+// And what core reads out of the whole set, as every validator reads it.
+const { docs, extracts } = JSON.parse(input);
+process.stdout.write(JSON.stringify(CHECKS.flatMap((check) => check({ docs, extracts }))));

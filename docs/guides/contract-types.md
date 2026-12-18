@@ -92,13 +92,13 @@ for (const doc of docs.filter((d) => d.content?.$schema === CHECKLIST)) {
 process.stdout.write(JSON.stringify(findings));
 ```
 
-In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`.
+In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`. Write nothing else to stdout. Anything for people, such as progress or an error, goes to stderr, which shows in the terminal as it's written.
 
 What it's given and returns is defined in JSON Schema, in `https://blueprint.codeforamerica.org/core/defs/validators.yaml`:
 
-- **`Input`:** `{ docs, facts }`, every document in the set, the packages' included, and what core reads out of the whole set.
+- **`Input`:** `{ docs, extracts }`, every document in the set, the packages' included, and what core reads out of the whole set.
 - **`Document`:** each of `docs`, a `Doc` exactly as core's own code has it, since a `Doc` is plain data: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `type`, `domain`, `capability`, `api`, `protocols`, `adapter`, `content`, the parsed file, `refs`, every `$ref` in it, and `model`, a state machine's or an OpenAPI document's normalized view, its resources naming their parent and children by collection path.
-- **`facts`:** what `extract` reads out of the whole set, one entry for each of its types: `relationships`, `stateMachines`, `compositions`, `rules`, `slaTypes`, `metrics`, `config`, `registries`, `examples`, `operations` (with `byId`, every operation each id names, the ones the build generates included) and `references` (every `$ref` into another document, with the document it points into and what it points at there). An entry names a document by its `path` rather than carrying it, to look up in `docs`: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for a compositions or rules document itself. So a validator in any language has everything a JavaScript one could ask core for, and core's own checks read the same input.
+- **`extracts`:** what `extract` reads out of the whole set, one entry for each of its types: `relationships`, `stateMachines`, `compositions`, `rules`, `slaTypes`, `metrics`, `config`, `registries`, `examples`, `operations` (with `byId`, every operation each id names, the ones the build generates included) and `references` (every `$ref` into another document, with the document it points into and what it points at there). An entry names a document by its `path` rather than carrying it, to look up in `docs`: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for a compositions or rules document itself. So a validator in any language has everything a JavaScript one could ask core for, and core's own checks read the same input.
 - **`Output`:** a list of findings, empty when there's nothing wrong.
 - **`Finding`:**
   - `rule`: in lower case with dashes, such as `duplicate-item-id`
@@ -110,7 +110,7 @@ Core's own checks across the set, such as two files with one URL, are a validato
 
 - shows each finding with your package's name before its rule, `@codeforamerica/blueprint-harness-intake/duplicate-item-id`, so two packages can each have a rule of one name
 - refuses a finding on a contract whose `$schema` isn't one of your package's schemas, so one package can't fail another's contracts
-- fails, on your package's `blueprint.yaml`, when a command can't be run, exits with an error (showing what it wrote to stderr), or writes something that isn't a list of findings
+- fails, on your package's `blueprint.yaml`, when a command can't be run, exits with an error (what it wrote to stderr is in the terminal, above the report), or writes something that isn't a list of findings
 - finds your validators in your package where it's installed, so a build, which holds only contracts, is checked by the validators of the packages installed where it's validated; a package that isn't installed there fails, by name
 
 Whatever a command runs has to be installed where validation runs, such as `python3`.

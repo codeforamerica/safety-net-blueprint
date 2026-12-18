@@ -28,44 +28,13 @@
  * throws.
  */
 
-import { spawnSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { locate } from '../packages.js';
-import { readPackageJson } from '../read-package.js';
+import { commandInput, packageDir, run } from '../package-commands.js';
 import { definitionCheck, describeFailure } from './definitions.js';
-import { extract } from '../extract.js';
 
 /** Core's own checks, as a validator like any package's. */
 const CORE = [process.execPath, join(dirname(fileURLToPath(import.meta.url)), 'core-checks.js')];
-
-/**
- * Run a validator's command on the set, as JSON, and return what it printed.
- * Throws an error with the rule to report when the command can't run, exits
- * with an error, or prints something that isn't JSON.
- *
- * @param {string[]} command - The program and its arguments
- * @param {string} cwd - The folder it runs in
- * @param {string} input - The Input, as JSON
- * @returns {*} What it printed, parsed
- */
-function run(command, cwd, input) {
-  const fail = (rule, message) => Object.assign(new Error(message), { rule });
-  const result = spawnSync(command[0], command.slice(1), { cwd, input, encoding: 'utf8', maxBuffer: 1024 ** 3 });
-  // A broken pipe from a program that ran and exited only means it didn't read
-  // all of its input, which it needn't; it's judged by how it exited.
-  const ranAndExited = result.error?.code === 'EPIPE' && (result.status !== null || result.signal !== null);
-  if (result.error && !ranAndExited) throw fail('validator-not-run', `couldn't be run: ${result.error.message}`);
-  if (result.status !== 0) {
-    const said = result.stderr.trim();
-    throw fail('validator-failed', `exited with ${result.status ?? result.signal}${said ? `: ${said}` : '.'}`);
-  }
-  try {
-    return JSON.parse(result.stdout);
-  } catch (err) {
-    throw fail('validator-output-invalid', `printed something that isn't JSON: ${err.message}`);
-  }
-}
 
 /**
  * What's wrong with a validator's output, or null when it's an Output.
@@ -78,68 +47,6 @@ function outputProblem(output, definitions) {
   const check = definitionCheck(definitions, 'Output');
   if (!check(output)) return `printed something that isn't a list of findings: ${describeFailure(check.errors)} (against validators.yaml#/$defs/Output).`;
   return null;
-}
-
-/**
- * The folder of the package a blueprint.yaml belongs to: its own folder when
- * that's the package, as in a set read from source; a folder above it that's
- * the package, as for a package's build of itself, the way Node lets a
- * package import itself by name; or else the package installed where Node
- * would find it from there, as for a build of a set that uses it.
- */
-function packageDir(doc) {
-  const own = dirname(doc.path);
-  for (let dir = own; ; dir = dirname(dir)) {
-    if (readPackageJson(dir)?.name === doc.package) return dir;
-    if (dirname(dir) === dir) break;
-  }
-  return locate(doc.package, own);
-}
-
-/**
- * The Input, as JSON: the Docs as they are, since a Doc is plain data (its
- * fields, its `refs` and its `model`), and `facts`, everything core's
- * extract() reads out of the whole set, one entry for each of its types but
- * `docs`, so a validator in any language has what a JavaScript one could ask
- * core for. An entry is null when the set can't produce it, which validation
- * reports where it fails.
- *
- * @param {import('../types.js').Doc[]} docs
- * @returns {string}
- */
-export function inputOf(docs) {
-  return JSON.stringify({ docs, facts: factsOf(docs) });
-}
-
-/**
- * Everything core's extract() reads out of the whole set, one entry for each
- * of its types but `docs`: the `facts` of a validator's Input. An entry is
- * null when the set can't produce it, which validation reports where it fails.
- *
- * @param {import('../types.js').Doc[]} docs
- * @returns {object}
- */
-export function factsOf(docs) {
-  const read = (type) => {
-    try {
-      return extract(docs, type) ?? null;
-    } catch {
-      return null;
-    }
-  };
-  return {
-    relationships: read('relationships'),
-    stateMachines: read('state-machines'),
-    compositions: read('compositions'),
-    rules: read('rules'),
-    slaTypes: read('sla-types'),
-    metrics: read('metrics'),
-    config: read('config'),
-    registries: read('registries'),
-    examples: read('examples'),
-    operations: read('operations'),
-    references: read('references'),
-  };
 }
 
 /** One package's validators: each its command, or the finding saying why none can run. */
@@ -174,11 +81,11 @@ export function validatorFindings(docs, definitions) {
     map.set(docPath, [...(map.get(docPath) ?? []), reported]);
   };
   const byPath = new Map(docs.map((doc) => [doc.path, doc]));
-  const input = inputOf(docs);
+  const input = commandInput(docs);
 
   let core;
   try {
-    core = run(CORE, process.cwd(), input);
+    core = run(CORE, process.cwd(), input, 'validator');
   } catch (err) {
     throw new Error(`Core's checks ${err.message}`);
   }
@@ -207,7 +114,7 @@ export function validatorFindings(docs, definitions) {
 
       let output;
       try {
-        output = run(command, dir, input);
+        output = run(command, dir, input, 'validator');
       } catch (err) {
         fail(err.rule, `${doc.package}'s validator ${listed} ${err.message}`);
         continue;

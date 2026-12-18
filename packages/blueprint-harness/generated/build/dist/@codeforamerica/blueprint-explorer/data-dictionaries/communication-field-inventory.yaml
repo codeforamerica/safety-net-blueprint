@@ -1,0 +1,57 @@
+# ── TranscriptionSession ────────────────────────────────────────────────────────
+
+transcriptionSession.transcriptId: { type: uuid, relationship: Transcript }
+transcriptionSession.profileId: { type: uuid, relationship: TranscriptionProfile }
+transcriptionSession.subjectId: { type: uuid, relationship: Polymorphic }
+transcriptionSession.id: { type: uuid }
+transcriptionSession.model: { type: string }
+transcriptionSession.client: { type: string }
+transcriptionSession.startedAt: { type: datetime }
+transcriptionSession.consentGiven: { type: string }
+transcriptionSession.subjectType: { type: enum, values: [interview, chat] }
+transcriptionSession.links: { type: object }
+transcriptionSession.links.transcript: { type: string }
+transcriptionSession.links.profile: { type: string }
+transcriptionSession.status: { type: enum, values: [created, connecting, connected, disconnected, paused, stopping, closed, failed] }
+transcriptionSession.startedById: { type: string }
+
+# ── Transcript ──────────────────────────────────────────────────────────────────
+
+transcript.subjectId: { type: uuid, relationship: Polymorphic }
+transcript.id: { type: uuid }
+transcript.profileId: { type: uuid, relationship: TranscriptionProfile }
+transcript.subjectType: { type: enum, values: [interview, chat] }
+transcript.model: { type: string }
+transcript.client: { type: string }
+transcript.status: { type: enum, values: [recording, paused, closed] }
+transcript.startedAt: { type: datetime }
+transcript.closedAt: { type: datetime }
+transcript.lastActivityAt: { type: datetime }
+transcript.profile: { type: string, relationship: TranscriptionProfile }
+
+# ── TranscriptEntry ─────────────────────────────────────────────────────────────
+
+transcript.entries[]: { type: list(TranscriptEntry) }
+transcript.entries[].id: { type: uuid }
+transcript.entries[].transcriptId: { type: uuid, relationship: Transcript }
+transcript.entries[].kind: { type: enum, values: [line, gap, pause] }
+transcript.entries[].startedAt: { type: datetime }
+transcript.entries[].endedAt: { type: datetime }
+transcript.entries[].text: { type: string }
+transcript.entries[].speaker: { type: enum, values: [staff, client, unknown] }
+transcript.entries[].speakerLabel: { type: string }
+transcript.entries[].confidence: { type: number }
+transcript.entries[].language: { type: string }
+transcript.entries[].cause: { type: enum, values: [connection, provider, client, unknown] }
+transcript.entries[].links: { type: object }
+transcript.entries[].links.transcript: { type: string }
+
+# ── TranscriptionProfile ────────────────────────────────────────────────────────
+
+profile.id: { type: uuid }
+profile.name: { type: string }
+profile.description: { type: string }
+profile.provider: { type: enum, values: [assemblyai, aws-transcribe, azure-speech, deepgram, elevenlabs-scribe, fake-secured, gladia, google-cloud-speech, google-gemini-live, none, openai-realtime, soniox, speechmatics, unreachable, whisper] }
+profile.languages[]: { type: string }
+profile.idleTimeout: { type: string }
+profile.source: { type: enum, values: [system, user] }

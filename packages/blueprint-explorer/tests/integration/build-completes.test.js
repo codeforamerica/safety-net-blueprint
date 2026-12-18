@@ -7,19 +7,21 @@
  * all recorded a pass. The published site kept an API reference reading "0
  * contract domains" for five weeks and nothing reported a problem.
  *
- * So these run the build the way the build script does, as a child process,
- * against a contract set that gives several tools nothing to do.
+ * So these run the explorer's site generator the way a build does, as a
+ * child process given the set as JSON, against a contract set that gives
+ * several tools nothing to do, and write the files it returns.
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { discover, load } from '@codeforamerica/blueprint-core';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const buildScript = resolve(here, '../../build.js');
+const generator = resolve(here, '../../generators/site.js');
 
 /** A contract set with two domains, no rule graphs and no state machines. */
 function writeContracts(dir) {
@@ -42,20 +44,12 @@ function writeContracts(dir) {
   }
 }
 
-function writeContent(dir) {
-  mkdirSync(join(dir, 'context-map', 'config'), { recursive: true });
-  writeFileSync(join(dir, 'config.yaml'), [
-    'name: "Fixture"',
-    'repo:',
-    '  url: "https://example.test/fixture"',
-    'domains: []',
-    'environments:',
-    '  - name: Mock',
-    '    routing: { type: mock }',
-    '',
-  ].join('\n'));
-  writeFileSync(join(dir, 'context-map', 'config', 'config.yaml'), 'title: "Fixture map"\nsubtitle: "x"\n');
-}
+/** The set's settings for the explorer. */
+const SETTINGS = {
+  name: 'Fixture',
+  repo: { url: 'https://example.test/fixture' },
+  domains: [],
+};
 
 /** Every file under a directory, as paths relative to it. */
 function filesUnder(dir, base = dir) {
@@ -78,14 +72,23 @@ describe('the explorer build', () => {
     mkdirSync(contractsDir, { recursive: true });
     writeContracts(contractsDir);
     // It stands in for a build, which the explorer is given, so it has a
-    // build's manifest.
+    // build's manifest, and the set's blueprint.yaml, which the files its
+    // settings name are relative to.
     mkdirSync(join(contractsDir, '.blueprint'));
     writeFileSync(join(contractsDir, '.blueprint/manifest.yaml'), 'packages: []\n');
-    writeContent(contentDir);
+    writeFileSync(join(contractsDir, 'blueprint.yaml'), 'sources: [domains]\n');
+    const docs = discover(contractsDir).map(load);
 
-    output = execFileSync(process.execPath, [
-      buildScript, `--content=${contentDir}`, `--spec=${contractsDir}`,
-    ], { encoding: 'utf8' });
+    // What it says it did goes to stderr, as progress does; stdout is the files.
+    const run = spawnSync(process.execPath, [generator], {
+      cwd: resolve(here, '../..'), encoding: 'utf8', input: JSON.stringify({ docs, extracts: {}, settings: SETTINGS }), maxBuffer: 1024 ** 3,
+    });
+    if (run.status !== 0) throw new Error(run.stderr);
+    output = run.stderr;
+    for (const { path, content, encoding } of JSON.parse(run.stdout)) {
+      mkdirSync(dirname(join(contentDir, path)), { recursive: true });
+      writeFileSync(join(contentDir, path), encoding === 'base64' ? Buffer.from(content, 'base64') : content);
+    }
   });
 
   after(() => {

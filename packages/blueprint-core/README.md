@@ -17,23 +17,23 @@ The package has a single entry point. Everything on it describes one stage of th
 
 ```js
 import { readFileSync } from 'node:fs';
-import { discover, load, generate, extract, build, validate } from '@codeforamerica/blueprint-core';
-import { release } from '@codeforamerica/blueprint-core/browser';
+import { discover, load, generate, extract, build, release } from '@codeforamerica/blueprint-core';
 
 const docs = discover(contractsDir).map(load);
 
-// The build, once, for every environment.
+// The build, once, for every environment: put together, validated, and what
+// installed packages' generators add (built.validation, built.files).
 const built = build(docs, { overlays: stateOverlays });
 
 // Its release for one environment, without building again: how its callers
-// sign in, where that differs, and its values for the ${VAR}s.
+// sign in, where that differs, and its values for the ${VAR}s; validated, and
+// what installed packages' release generators add (released.validation,
+// released.files).
 const released = release(built.docs, {
   overlays: [productionOverlay],
   envFile: readFileSync('environments/production.env', 'utf8'),
   env: process.env,
 });
-
-const { ok, report } = validate(released.docs);
 ```
 
 | Function | Description |
@@ -42,8 +42,8 @@ const { ok, report } = validate(released.docs);
 | `load(file)` | Parse what `discover` returned into a `Doc` |
 | `generate(docs, type, opts?)` | Derive an artifact: `overlay`, `graph`, `postman`, or `artifact` |
 | `extract(docs, type, opts?)` | Read out a fact the documents already state: `relationships`, `state-machines`, `compositions`, `rules`, `sla-types`, `metrics`, `config`, `registries`, `examples`, `operations`, `references` |
-| `build(docs, opts)` | The build: apply the passes below. `resolve`, its former name, is deprecated |
-| `release(docs, environment)` | A build's release for one environment. Also on `/browser` |
+| `build(docs, opts)` | The build: apply the passes below, with installed packages' `build:load`, `build:overlay` and `build:core` generators at the points they're named for, validate the result, and, when it passes, run their `build:validate` generators. `resolve`, its former name, is deprecated |
+| `release(docs, environment)` | A build's release for one environment, validated, and, when it passes, with what installed packages' `release` generators add. In Node only, since generators are commands |
 | `validate(docs)` | Check the set against its schemas and cross-artifact rules |
 
 Only `discover` reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.
@@ -62,7 +62,7 @@ Passes run in order, each taking the whole set and returning it.
 | **Emit types** | Gives each event a state machine emits by name alone its full type, `{domain}.{resource}.{event}` |
 | **Cross-domain relationships** | Expands foreign key fields into linked or embedded related resources on response schemas |
 
-`build` is the build, the same for every environment. It leaves every `${VAR}` as written, and carries it into what it generates, and requires no sign-in on any API. `release(docs, { overlays, envFile, env })`, also on `/browser`, releases it for one environment without building again, as `blueprint-release` does and the explorer does in the browser: the environment's overlay, which may change only how callers sign in (the framework's `components/security-schemes.yaml`), and throws if it changes anything else; then its values for every `${VAR}`, read from `envFile`, the text of its env file of `NAME=value` lines, with `env` overriding a name the file declares; a whole-value placeholder takes its value's type, and one with no value throws; then every domain API requires the release's sign-in. It reads no file: the caller passes the text.
+`build` is the build, the same for every environment. It leaves every `${VAR}` as written, and carries it into what it generates, and requires no sign-in on any API. `release(docs, { overlays, envFile, env })` releases it for one environment without building again, as `blueprint-release` does: the environment's overlay, which may change only how callers sign in (the framework's `components/security-schemes.yaml`), and throws if it changes anything else; then its values for every `${VAR}`, read from `envFile`, the text of its env file of `NAME=value` lines, with `env` overriding a name the file declares; a whole-value placeholder takes its value's type, and one with no value throws; then every domain API requires the release's sign-in. It reads no file: the caller passes the text.
 
 Right after the state's overlays, `build` adds what the contracts generate: the API document beside each rules file, the events AsyncAPI beside each OpenAPI document, and the endpoints compositions, rulesets and state machine actions imply. Built from the contracts as the state has them, they follow whatever its overlays changed. Pass only the state's overlays.
 

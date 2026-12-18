@@ -1,0 +1,6 @@
+SlaInfo:
+  $ref: ../defs/sla.yaml#/$defs/SlaInfo
+SlaInfoCreate:
+  $ref: ../defs/sla.yaml#/$defs/SlaInfoCreate
+SlaDeadline:
+  $ref: ../defs/sla.yaml#/$defs/SlaDeadline

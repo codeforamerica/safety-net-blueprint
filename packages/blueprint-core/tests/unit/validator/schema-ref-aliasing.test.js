@@ -90,3 +90,24 @@ describe('conformance across a rewritten relative ref', () => {
     assert.ok(result.uncheckable, 'an unresolvable ref must still surface');
   });
 });
+
+describe('conformance across a relative ref from a schema with no $id', () => {
+  // A package's schema needn't declare a $id: it's registered under its
+  // package URL, so its relative refs resolve against that.
+  const { $id, ...withoutId } = configSchema.spec;
+  const packageSchema = { ...configSchema, url: $id, spec: withoutId };
+
+  test('the schema compiles — the document is checked, not skipped', () => {
+    const result = resultFor([authSchema, packageSchema, configDoc({ url: 'https://x' })], 'domains/data-exchange/config.yaml');
+
+    assert.equal(result.uncheckable, undefined, 'must not be reported unchecked');
+    assert.equal(result.valid, true);
+  });
+
+  test('and the check has teeth — a violation across the ref is an error', () => {
+    const result = resultFor([authSchema, packageSchema, configDoc({ wrong: 1 })], 'domains/data-exchange/config.yaml');
+
+    assert.equal(result.uncheckable, undefined);
+    assert.equal(result.valid, false, 'a document violating the referenced schema must fail');
+  });
+});

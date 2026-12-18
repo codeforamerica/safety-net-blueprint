@@ -1,7 +1,7 @@
 /**
  * rules-docs/build.js
  *
- * Discovers *-graph.yaml files from the built contracts directory,
+ * Finds the *-graph.yaml documents of the built contracts,
  * matches annotation and policy files by domain, and generates per-ruleset
  * HTML pages plus an index into <contentDir>/rules-docs/.
  *
@@ -10,25 +10,21 @@
  * it with a relative <script> tag — no server required.
  */
 
-import { readdirSync, readFileSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'fs';
+import { readdirSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'fs';
 import { dirname, join, relative } from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
-import { load } from 'js-yaml';
-import { discover, extract, load as loadDoc } from '@codeforamerica/blueprint-core';
-import { contractFileMap } from '../contract-files.js';
+import { extract } from '@codeforamerica/blueprint-core';
 import { citedRegistries } from '../annotations.js';
 import { generateRulesetHtml, generateIndexHtml } from './generate-html.js';
-import { specDirOption } from '../lib/paths.js';
-import { scriptFlags } from '../lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * @param {{ contentDir: string, specDir: string }} opts
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[] }} opts -
+ *   docs: the build
  */
-export function build({ contentDir, specDir, resolvedDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
+export function build({ contentDir, docs }) {
 const outputDir  = join(contentDir, 'rules-docs');
 const hubHref    = relative(outputDir, join(contentDir, 'index.html'));
 
@@ -36,11 +32,11 @@ mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html') || f === 'rules-engine.js')
   .forEach(f => rmSync(join(outputDir, f)));
 
-// ── Discover graph files ──────────────────────────────────────────────────────
+// ── Find graph documents ──────────────────────────────────────────────────────
 
-const graphFiles = readdirSync(specDir, { recursive: true })
-  .filter(f => typeof f === 'string' && f.endsWith('-graph.yaml'))
-  .map(f => join(specDir, f));
+/** The set's documents whose path ends with a suffix, each as its content. */
+const contentsEndingWith = (suffix) => docs.filter((doc) => doc.relativePath?.endsWith(suffix)).map((doc) => doc.content);
+const graphFiles = contentsEndingWith('-graph.yaml');
 
 // Return, never exit. This runs as one call inside build.js, so ending the
 // process here ended the whole explorer build — and with status 0, so every
@@ -48,7 +44,7 @@ const graphFiles = readdirSync(specDir, { recursive: true })
 // catalog, the API reference and the hub itself) went
 // unwritten for five weeks while preflight stayed green.
 if (!graphFiles.length) {
-  console.log(`No *-graph.yaml files found in ${specDir} — skipping rules-docs`);
+  console.error('No *-graph.yaml files found — skipping rules-docs');
   return { skipped: 'no rule graphs in the contract set' };
 }
 
@@ -57,12 +53,7 @@ if (!graphFiles.length) {
 // domain's list, so two domains can each have one of a type.
 
 const registries = {};
-const registryFiles = readdirSync(specDir, { recursive: true })
-  .filter(f => typeof f === 'string' && (f.endsWith('.yaml') || f.endsWith('.yml')))
-  .map(f => join(specDir, f));
-for (const rf of registryFiles) {
-  let doc;
-  try { doc = load(readFileSync(rf, 'utf8')); } catch { continue; }
+for (const doc of docs.map((d) => d.content)) {
   if (!doc?.type || !doc.domain || typeof doc.entries !== 'object') continue;
   const byType = (registries[doc.domain] ??= {});
   byType[doc.type] = { ...(byType[doc.type] ?? {}), ...doc.entries };
@@ -73,11 +64,7 @@ for (const rf of registryFiles) {
 
 const RULES_SCHEMA = 'rules-schema.yaml';
 const rulesetInputsByDomainRuleset = {};
-const rulesFiles = readdirSync(specDir, { recursive: true })
-  .filter(f => typeof f === 'string' && f.endsWith('-rules.yaml'))
-  .map(f => join(specDir, f));
-for (const rf of rulesFiles) {
-  const doc = load(readFileSync(rf, 'utf8'));
+for (const doc of contentsEndingWith('-rules.yaml')) {
   if (!doc?.$schema?.endsWith(RULES_SCHEMA)) continue;
   const domain = doc.domain;
   if (!domain) continue;
@@ -91,11 +78,7 @@ for (const rf of rulesFiles) {
 
 const EXAMPLES_SCHEMA = 'rules-examples-schema.yaml';
 const examplesByDomainRuleset = {};
-const examplesFiles = readdirSync(specDir, { recursive: true })
-  .filter(f => typeof f === 'string' && f.endsWith('-rules-examples.yaml'))
-  .map(f => join(specDir, f));
-for (const ef of examplesFiles) {
-  const doc = load(readFileSync(ef, 'utf8'));
+for (const doc of contentsEndingWith('-rules-examples.yaml')) {
   if (!doc?.$schema?.endsWith(EXAMPLES_SCHEMA)) continue;
   const domain = doc.domain;
   if (!domain) continue;
@@ -108,11 +91,7 @@ for (const ef of examplesFiles) {
 // ── Load annotations by domain, indexed by fact path ──────────────────────────
 
 const annotationsByDomain = {};
-const annotationFiles = readdirSync(specDir, { recursive: true })
-  .filter(f => typeof f === 'string' && f.endsWith('-annotations.yaml'))
-  .map(f => join(specDir, f));
-for (const af of annotationFiles) {
-  const doc = load(readFileSync(af, 'utf8'));
+for (const doc of contentsEndingWith('-annotations.yaml')) {
   const domain = doc?.domain;
   if (!domain) continue;
   if (!annotationsByDomain[domain]) annotationsByDomain[domain] = {};
@@ -123,13 +102,13 @@ for (const af of annotationFiles) {
 
 // ── Build endpoint index and registry types ───────────────────────────────────
 
-const openapiDocs = discover(specDir, 'openapi').map(loadDoc);
+const openapiDocs = docs.filter((doc) => doc.type === 'openapi');
 const endpointIndex = extract(openapiDocs, 'relationships');
 
 // The API reference has a page per domain, with all of its documents, the
 // rules document among them.
 const apiPageFor = (domain) => domain;
-const fileMap = contractFileMap(specDir);
+const fileMap = new Map(docs.map((doc) => [doc.path, doc]));
 
 // ── Copy browser bundle ───────────────────────────────────────────────────────
 
@@ -139,11 +118,10 @@ copyFileSync(bundleSrc, join(outputDir, 'rules-engine.js'));
 
 // ── Generate per-ruleset pages ────────────────────────────────────────────────
 
-console.log(`Generating rules docs for ${graphFiles.length} graph(s)...`);
+console.error(`Generating rules docs for ${graphFiles.length} graph(s)...`);
 
 const allRulesets = [];
-for (const graphFile of graphFiles) {
-  const graph = load(readFileSync(graphFile, 'utf8'));
+for (const graph of graphFiles) {
   if (!graph?.ruleset || !graph?.domain) continue;
 
   const { domain, ruleset: rulesetName } = graph;
@@ -168,15 +146,9 @@ for (const graphFile of graphFiles) {
   const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { hubHref, outputDir, endpointInfo, registryDomains: cited });
   writeFileSync(join(outputDir, `${slug}.html`), html);
   allRulesets.push({ domain, rulesetName, slug });
-  console.log(`  ✓ ${domain}/${rulesetName}`);
+  console.error(`  ✓ ${domain}/${rulesetName}`);
 }
 
 generateIndexHtml(allRulesets, outputDir, hubHref);
-console.log('Done.');
+console.error('Done.');
 } // end build()
-
-// CLI entry point
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node build.js --content=<path> [--spec=<path>]', { required: ['content'] });
-  build({ contentDir: flags.content, specDir: flags.spec });
-}

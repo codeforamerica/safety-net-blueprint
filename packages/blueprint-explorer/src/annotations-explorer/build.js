@@ -20,13 +20,9 @@ import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join, relative, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
-import { discover, load } from '@codeforamerica/blueprint-core';
 import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
 import { esc, usageChip, dataDictFieldHref, stateMachineDocsHref, rulesDocsHref, eventCatalogHref } from '../lib/html.js';
 import { COLORS } from '../lib/theme.js';
-import { loadConfig } from '../lib/config.js';
-import { specDirOption } from '../lib/paths.js';
-import { scriptFlags } from '../lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -37,11 +33,11 @@ const ANNOTATION_METADATA_FIELDS = new Set(['$schema', 'version', 'domain', 'cap
 /**
  * Returns: Map<`${domain}/${type}`, { entries: Map<id, entryData>, domain: string, type: string }>
  */
-function loadRegistries(specDir) {
+function loadRegistries(docs) {
   const registries = new Map();
 
-  for (const file of discover(specDir, 'registry')) {
-    const doc = load(file).content;
+  for (const file of docs.filter((d) => d.type === 'registry')) {
+    const doc = file.content;
     if (!doc || typeof doc !== 'object') continue;
 
     const domain = file.domain;
@@ -70,7 +66,7 @@ function loadRegistries(specDir) {
  *     isArray=false → Map<domain, Array<{section, key, value}>>
  * }>
  */
-function scanAnnotations(specDir, registries) {
+function scanAnnotations(docs, registries) {
   const byType = new Map();
 
   function recordArray(type, entryId, domain, section, key) {
@@ -89,8 +85,8 @@ function scanAnnotations(specDir, registries) {
     data.get(domain).push({ section, key, value });
   }
 
-  for (const file of discover(specDir, 'annotations')) {
-    const doc = load(file).content;
+  for (const file of docs.filter((d) => d.type === 'annotations')) {
+    const doc = file.content;
     if (!doc || typeof doc !== 'object') continue;
 
     const domain = file.domain;
@@ -130,10 +126,10 @@ function scanAnnotations(specDir, registries) {
  *
  * Returns: Record<domain, Record<section, Record<key, entry>>>
  */
-function loadClientAnnotations(specDir) {
+function loadClientAnnotations(docs) {
   const byDomain = {};
-  for (const file of discover(specDir, 'annotations')) {
-    const doc = load(file).content;
+  for (const file of docs.filter((d) => d.type === 'annotations')) {
+    const doc = file.content;
     if (!doc || typeof doc !== 'object') continue;
     const merged = (byDomain[file.domain] ??= {});
     for (const [sectionName, section] of Object.entries(doc)) {
@@ -523,14 +519,13 @@ function generateTypePage(key, typeData, registry, outputDir, hubHref, indexHref
 // ── Build entry point ──────────────────────────────────────────────────────────
 
 /**
- * @param {{ contentDir: string, specDir: string }} opts
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
+ *   docs: the build; config: the site's settings
  */
-export function build({ contentDir, specDir, resolvedDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
+export function build({ contentDir, docs, config }) {
   const outputDir = join(contentDir, 'annotations-explorer');
   const hubHref = relative(outputDir, join(contentDir, 'index.html'));
   const indexHref = 'index.html';
-  const config = loadConfig(contentDir);
   const { name: projectName } = config;
   const allowedAnnotations = config.annotations ? new Set(config.annotations) : null;
 
@@ -538,9 +533,9 @@ export function build({ contentDir, specDir, resolvedDir }) {
   readdirSync(outputDir).filter(f => f.endsWith('.html'))
     .forEach(f => rmSync(join(outputDir, f)));
 
-  const registries = loadRegistries(specDir);
-  const allAnnotationTypes = scanAnnotations(specDir, registries);
-  const clientData = loadClientAnnotations(specDir);
+  const registries = loadRegistries(docs);
+  const allAnnotationTypes = scanAnnotations(docs, registries);
+  const clientData = loadClientAnnotations(docs);
 
   // Filter to allowed annotation types if configured
   const annotationTypes = allowedAnnotations
@@ -548,7 +543,7 @@ export function build({ contentDir, specDir, resolvedDir }) {
     : allAnnotationTypes;
 
   if (annotationTypes.size === 0) {
-    console.log('  annotations-explorer: no annotation files found, skipping.');
+    console.error('  annotations-explorer: no annotation files found, skipping.');
     return;
   }
 
@@ -559,12 +554,5 @@ export function build({ contentDir, specDir, resolvedDir }) {
     generateTypePage(type, typeData, registry, outputDir, hubHref, indexHref, projectName, clientData);
   }
 
-  console.log(`  annotations-explorer: ${annotationTypes.size} types`);
-}
-
-// ── CLI shim ───────────────────────────────────────────────────────────────────
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node build.js --content=<path> --spec=<path>', { required: ['content', 'spec'] });
-  build({ contentDir: flags.content, specDir: flags.spec });
+  console.error(`  annotations-explorer: ${annotationTypes.size} types`);
 }

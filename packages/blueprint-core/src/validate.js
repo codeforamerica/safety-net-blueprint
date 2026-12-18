@@ -144,6 +144,7 @@ export function validate(docs) {
     channels: events.channels,
     generatedEvents: events.generated,
     generatedDocs: events.generatedDocs,
+    declaredEvents: events.declared,
     // For checking event names, which start with one of them.
     domains: new Set(docs.map((doc) => doc.domain).filter(Boolean)),
     annotations: {
@@ -960,8 +961,9 @@ function removedEnvironmentMarkers(doc) {
  * been resolved yet.
  *
  * @param {import('../types.js').Doc[]} docs
- * @returns {{ channels: { bySpec: Map<string, Set<string>>, all: Set<string> }, generated: Map<string, string>, generatedDocs: Set<string> }}
- *   `generated`: each generated event's type, to the path of the document it is generated into
+ * @returns {{ channels: { bySpec: Map<string, Set<string>>, all: Set<string> }, generated: Map<string, string>, generatedDocs: Set<string>, declared: Map<string, Map<string, string>> }}
+ *   `generated`: each generated event's type, to the path of the document it is generated into;
+ *   `declared`: each event type written by hand, to the documents declaring it (path → relativePath)
  */
 function eventIndex(docs) {
   const channels = buildChannelIndex(docs);
@@ -982,7 +984,58 @@ function eventIndex(docs) {
       channels.all.add(type);
     }
   }
-  return { channels, generated, generatedDocs };
+  return { channels, generated, generatedDocs, declared: declaredByHand(docs, generatedDocs) };
+}
+
+/**
+ * Each event type the hand-written AsyncAPI documents declare, to the
+ * documents declaring it. A document with servers of its own is reached over a
+ * connection, such as a WebSocket, and its channels are that API's addresses,
+ * not event types. A channel that refers to another with $ref describes
+ * nothing a second time.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @param {Set<string>} generatedDocs - The documents the build generates
+ * @returns {Map<string, Map<string, string>>} event type → (path → relativePath)
+ */
+function declaredByHand(docs, generatedDocs) {
+  const declared = new Map();
+  for (const doc of docs) {
+    if (doc.type !== 'asyncapi' || generatedDocs.has(doc.relativePath) || doc.content?.servers) continue;
+    for (const [key, channel] of Object.entries(doc.content?.channels ?? {})) {
+      if (!channel || channel.$ref) continue;
+      const type = channel.address ?? key;
+      if (!declared.has(type)) declared.set(type, new Map());
+      declared.get(type).set(doc.path, doc.relativePath ?? doc.path);
+    }
+  }
+  return declared;
+}
+
+/**
+ * Event types this document and another hand-written one both declare.
+ *
+ * An event type has one source. Most are generated, and a hand-written channel
+ * for one of those is channel-generated. The few written by hand, for an event
+ * no resource backs yet, can still be written twice, in two files or two
+ * packages, which would leave what the event carries to load order.
+ *
+ * @param {import('../types.js').Doc} doc - An AsyncAPI document
+ * @param {Map<string, Map<string, string>>} declared - From eventIndex
+ * @returns {object[]}
+ */
+function duplicateChannels(doc, declared) {
+  const errors = [];
+  for (const [key, channel] of Object.entries(doc.content?.channels ?? {})) {
+    const declaring = declared.get(channel?.address ?? key);
+    if (!declaring || declaring.size < 2 || !declaring.has(doc.path)) continue;
+    errors.push({
+      rule: 'duplicate-channel',
+      message: `${channel?.address ?? key} is declared by ${[...declaring.values()].join(' and ')}. An event type has one source: declare it in one, and refer to it from the other with $ref.`,
+      path: at(doc, 'channels', key),
+    });
+  }
+  return errors;
 }
 
 /**
@@ -1177,6 +1230,7 @@ function validateDoc(doc, context) {
 
     case 'asyncapi':
       errors.push(...channelsGenerated(doc, context.generatedEvents, context.generatedDocs));
+      errors.push(...duplicateChannels(doc, context.declaredEvents));
       errors.push(...channelNameErrors(doc, context.domains));
       break;
 

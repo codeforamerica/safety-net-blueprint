@@ -2,20 +2,17 @@
  * The site's environments, in the page: which one the reader picked, and the
  * contracts, routing and sign-in that come with it.
  *
- * A site is built from the build, the contracts blueprint-build wrote, and
- * carries each environment's overlay, values for its `${VAR}`s, routing and
- * sign-in (lib/environments.js). Picking one releases the build for it in the
- * page, as blueprint-release does: the release step of the Twelve-Factor
- * App's build, release, run. The pick is kept for the
- * browser tab, and each environment keeps its own records, stubs and sign-in,
- * under a scope of its own.
- *
- * A site that lists none is released with no overlay and no values.
+ * A portal is built once, the same for every environment, and each release
+ * adds its environment (lib/environment-script.js): its contracts as
+ * released, with its addresses and sign-in, its routing and its sign-in
+ * client, in environments/NAME.js. environments.js lists the ones released,
+ * the first the default, as a single-page app loads its configuration for
+ * the deployment it's in. Picking one loads its script; the page releases
+ * nothing itself. The pick is kept for the browser tab, and each environment
+ * keeps its own records, stubs and sign-in, under a scope of its own.
  */
 
-import { extract, generate, release } from '@codeforamerica/blueprint-core/browser';
-
-/** The environments the site lists, as the build put them on the page. */
+/** The environments the site lists, by name, as environments.js put them on the page. */
 export const environments = () => globalThis.BlueprintExplorer?.environments ?? [];
 
 const keyFor = (scope) => `blueprint-mock-environment:${scope}`;
@@ -45,37 +42,52 @@ export function chooseEnvironment(scope, name) {
   try { sessionStorage.setItem(keyFor(scope), name); } catch { /* this page only */ }
 }
 
-/** The environment the page applied, for what reads it later: routing and sign-in. */
+/** The environment the page loaded, for what reads it later: routing and sign-in. */
 let applied = null;
 export const currentEnvironment = () => applied;
 
-/** Whether the page runs against the mock: the site's first environment, or a site that lists none. */
-export const inSandbox = () => !applied || applied === environments()[0];
+/** Whether the page runs against the mock: the site's first environment. */
+export const inSandbox = () => !applied || applied.name === environments()[0]?.name;
 
 /**
- * The site as the picked environment has it: the contracts with its release
- * applied, a version and a scope of its own, so its records, stubs and
- * sign-in are kept apart from another environment's.
+ * An environment's script, loaded with a classic <script>, so the page works
+ * opened from disk as well as served.
  *
- * @param {{ contracts: object, version: string, scope: string }} site - As the page has them
+ * @param {string} name
+ * @param {string} scope - The mock's folder, beside environments/
+ * @returns {Promise<object>} What it defines: its name, contracts, version, routing and sign-in
+ */
+function load(name, scope) {
+  const loaded = () => globalThis.BlueprintExplorer?.loaded?.[name];
+  if (loaded()) return Promise.resolve(loaded());
+  const src = new URL(`../environments/${encodeURIComponent(name)}.js`, scope).href;
+  return new Promise((resolve, reject) => document.head.append(Object.assign(document.createElement('script'), {
+    src,
+    onload: () => (loaded() ? resolve(loaded()) : reject(new Error(`${src} defined no environment ${name}`))),
+    onerror: () => reject(new Error(`The environment ${name} couldn't be loaded from ${src}`)),
+  })));
+}
+
+/**
+ * The site as the picked environment has it: its contracts as released, a
+ * version and a scope of its own, so its records, stubs and sign-in are kept
+ * apart from another environment's.
+ *
+ * @param {{ scope: string }} site - The mock's folder
  * @param {{ first?: boolean }} [options] - first: use the first environment the
  *   site lists, whatever was picked, as the Scenarios page does, since
  *   scenarios run against the mock
- * @returns {{ contracts: object, version: string, scope: string, environment: object|null }}
+ * @returns {Promise<{ contracts: object, version: string, scope: string, environment: object }>}
+ * @throws {Error} When the site lists no environment, or its script doesn't load
  */
-export function inEnvironment({ contracts, version, scope }, { first = false } = {}) {
-  const environment = first ? (environments()[0] ?? null) : chosenEnvironment(scope);
+export async function inEnvironment({ scope }, { first = false } = {}) {
+  const picked = first ? environments()[0] : chosenEnvironment(scope);
+  if (!picked) throw new Error('This site lists no environments, so nothing runs the contracts.');
+  const environment = await load(picked.name, scope);
   applied = environment;
-  // The site's build checked every environment's release, so this one doesn't throw.
-  const { docs } = release(extract(contracts, 'docs'), {
-    overlays: environment?.overlays ?? [], envFile: environment?.envFile ?? '',
-  });
-  // The release changes no setting the manifest holds, so it's carried over.
-  const released = generate(docs, 'artifact', { manifest: contracts.manifest });
-  if (!environment) return { contracts: released, version, scope, environment: null };
   return {
-    contracts: released,
-    version: `${version}:${environment.name}`,
+    contracts: environment.contracts,
+    version: environment.version,
     scope: `${scope}#${encodeURIComponent(environment.name)}`,
     environment,
   };

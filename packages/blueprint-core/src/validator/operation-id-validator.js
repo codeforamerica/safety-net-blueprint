@@ -12,11 +12,11 @@
 
 
 /**
- * @param {{ docs: import('../types.js').Doc[], facts: object }} input - The contract set and its facts, as a validator reads them (defs/validators.yaml, Input)
+ * @param {{ docs: import('../types.js').Doc[], extracts: object }} input - The contract set and its extracts, as a validator reads them (defs/validators.yaml, Input)
  * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateOperationIds({ docs, facts }) {
-  const operations = facts.operations;
+export function duplicateOperationIds({ docs, extracts }) {
+  const operations = extracts.operations;
   const pathOf = new Map(docs.map((doc) => [doc.relativePath, doc.path]));
   // id → the documents declaring it, each once
   const declared = new Map();
