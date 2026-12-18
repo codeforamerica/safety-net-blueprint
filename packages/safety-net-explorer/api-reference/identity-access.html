@@ -129,6 +129,21 @@
   .resp-tab.resp-ok.on { border-bottom-color: #006152; }
   .resp-tab.resp-bad.on { border-bottom-color: #AF121D; }
 
+  
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
+  .try-code .tabs button { font: 600 11px sans-serif; padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs button.on { background: #2B1A78; color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
+  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
+  .try-code .tabs.variants { background: #fff; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: #2B1A78; }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; max-height: 24rem; white-space: pre; }
+  /* What Try it lets you edit in the code, and when it isn't JSON. */
+  .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
+  .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+
+
   .nav-section-label.nav-resource { font: 600 11px monospace; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,0.6); }
   #sidebar a.nav-op { flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 4px 0.75rem 4px 1.1rem; line-height: 1.35; }
   .nav-op-path { flex: 1; min-width: 0; font: 11px monospace; }
@@ -220,6 +235,7 @@
         
       </div>
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Search query using field:value syntax. Multiple conditions separated by spaces are ANDed together.</p></div></div>
+      <div class="fdesc">With the TypeScript client, build it with its helpers, from <code>'./generated'</code>: <code>q(search.eq('status', 'active'), search.gte('createdAt', '2024-01-01'))</code></div>
       <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john</code> — exact match for "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*john*</code> — contains "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:*smith*</code> — name contains "smith" (case-insensitive)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*@example.com</code> — email ends with "@example.com"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved</code> — exact match on status field</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved,pending</code> — status is "approved" OR "pending"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;=1000</code> — income greater than or equal to 1000</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">created:&gt;2024-01-01</code> — created after January 1, 2024</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved income:&gt;=1000</code> — approved AND income &gt;= 1000 (multiple conditions)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-status:denied</code> — exclude records with status "denied"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-deletedAt:*</code> — only records where deletedAt does not exist</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text exact match</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text contains</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*smith</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exact match on field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Contains (case-insensitive)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*@example.com</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:"value"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Quoted value (for spaces)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:"john doe"</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field.nested:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field (dot notation)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">address.state:CA</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&gt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&gt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;=1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&lt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&lt;5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&lt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&lt;=5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:val1,val2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Match any value (OR)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved,pending</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exclude / negate</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-status:denied</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field exists (not null)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field does not exist</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-deletedAt:*</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Lists</h3><p style="margin:0 0 6px;">A condition on a list matches when any item matches. That holds for a list of values (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">programs:snap</code>) and for a list of objects anywhere along a dotted path (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">members.firstName:Jo</code>, any member named Jo).</p><p style="margin:0 0 6px;">Each condition is checked on its own. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">members.firstName:Jo members.age:&gt;60</code> matches when some member is named Jo and some member, not necessarily the same one, is over 60. There is no way to require the same item.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples in this documentation show human-readable syntax for clarity. - <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">applicant.state:CA</code> — nested field filter</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL Encoding Reference</h3><p style="margin:0 0 6px;">When manually constructing URLs, encode these characters:</p><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Character</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Encoded</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">(space)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%20</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">+</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%22</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">:</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3A</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">&gt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3E</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">&lt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3C</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">,</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%2C</code></td></tr></tbody></table></div><p style="margin:0 0 6px;"><strong>Example:</strong> ``<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;"> Human-readable: q=status:approved income:&gt;=1000 URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000 </code>``</p></div></details>
       
     </div><div class="param" data-param="limit" data-in="query">
@@ -231,6 +247,7 @@
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Maximum number of items to return (1-100).</p></div></div>
       
       
+      
     </div><div class="param" data-param="offset" data-in="query">
       <div class="field-head">
         <code class="fname">offset</code>
@@ -240,6 +257,7 @@
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Number of items to skip before collecting results.</p></div></div>
       
       
+      
     </div><div class="param" data-param="sort" data-in="query">
       <div class="field-head">
         <code class="fname">sort</code>
@@ -247,13 +265,31 @@
         
       </div>
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Comma-separated list of fields to sort the response by. Prefix a field with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-</code> for descending order. The first field is the primary sort; subsequent fields are tie-breakers in declaration order.</p></div></div>
+      
       <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=createdAt</code> — oldest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-createdAt</code> — newest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-priority,dueDate</code> — highest priority first, then oldest due date</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=name.lastName,name.firstName</code> — alphabetical by surname, then given name</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ascending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Descending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field1,field2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Multi-field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=status,-priority</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">nested.field</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field via dot notation</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=name.lastName</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Allowed fields</h3><p style="margin:0 0 6px;">Which fields a given list endpoint allows is declared in the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">x-sortable.fields</code> extension. Sending a field name not present in that list returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">400 FIELD_NOT_SORTABLE</code>. Sending a field name that doesn't exist on the resource schema returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">400 INVALID_SORT_FIELD</code>. When this parameter is omitted, the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">x-sortable.default</code> (if declared) is applied; otherwise no client-driven sort is applied. A configured tie-breaker (default <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">id</code>) is always appended for stable pagination.</p><p style="margin:0 0 6px;">See <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">api-patterns.yaml#sorting</code> for the full convention and <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">docs/architecture/x-extensions.md</code> for the extension shape.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples above show human-readable syntax for clarity.</p></div></details>
       
     </div>
     </div>
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -G '${IDENTITY_ACCESS_URL}/users' \
+  --data-urlencode 'q={{$request.query.q}}' \
+  --data-urlencode 'limit={{$request.query.limit}}' \
+  --data-urlencode 'offset={{$request.query.offset}}' \
+  --data-urlencode 'sort={{$request.query.sort}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { identityAccess } from './generated'; // where you generated the client
+
+const response = await identityAccess.listUsers({
+  query: {
+    q: '{{$request.query.q}}',
+    limit: {{$request.query.limit}},
+    offset: {{$request.query.offset}},
+    sort: '{{$request.query.sort}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">401</button><button type="button" class="resp-tab resp-bad" data-resp="3">403</button></div>
     <div class="resp-panel" data-resp="0">
@@ -807,7 +843,17 @@ Example fields: timezone, dateFormat, itemsPerPage, language, theme, etc.
     </div></div>
   </div>
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X POST '${IDENTITY_ACCESS_URL}/users' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { identityAccess } from './generated'; // where you generated the client
+
+const response = await identityAccess.createUser({
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">201</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">401</button><button type="button" class="resp-tab resp-bad" data-resp="3">403</button><button type="button" class="resp-tab resp-bad" data-resp="4">409</button><button type="button" class="resp-tab resp-bad" data-resp="5">422</button></div>
     <div class="resp-panel" data-resp="0">
@@ -1229,7 +1275,13 @@ Same value as id.
         
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl '${IDENTITY_ACCESS_URL}/users/me'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { identityAccess } from './generated'; // where you generated the client
+
+const response = await identityAccess.getCurrentUser();</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">401</button><button type="button" class="resp-tab resp-bad" data-resp="2">404</button></div>
     <div class="resp-panel" data-resp="0">
@@ -1569,11 +1621,22 @@ Same value as id.
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Unique identifier of the user. Use "me" to reference the current user.</p></div></div>
       
       
+      
     </div>
     </div>
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl '${IDENTITY_ACCESS_URL}/users/{{$request.path.userId}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { identityAccess } from './generated'; // where you generated the client
+
+const response = await identityAccess.getUser({
+  path: {
+    userId: '{{$request.path.userId}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">401</button><button type="button" class="resp-tab resp-bad" data-resp="2">403</button><button type="button" class="resp-tab resp-bad" data-resp="3">404</button></div>
     <div class="resp-panel" data-resp="0">
@@ -1943,6 +2006,7 @@ Same value as id.
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Unique identifier of the user. Use "me" to reference the current user.</p></div></div>
       
       
+      
     </div>
     </div>
         <div class="op-section request-body-section">
@@ -2079,7 +2143,20 @@ Example fields: timezone, dateFormat, itemsPerPage, language, theme, etc.
     </div></div>
   </div>
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X PATCH '${IDENTITY_ACCESS_URL}/users/{{$request.path.userId}}' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { identityAccess } from './generated'; // where you generated the client
+
+const response = await identityAccess.updateUser({
+  path: {
+    userId: '{{$request.path.userId}}',
+  },
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">401</button><button type="button" class="resp-tab resp-bad" data-resp="3">403</button><button type="button" class="resp-tab resp-bad" data-resp="4">404</button><button type="button" class="resp-tab resp-bad" data-resp="5">422</button></div>
     <div class="resp-panel" data-resp="0">
@@ -2509,11 +2586,22 @@ Same value as id.
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Unique identifier of the user. Use "me" to reference the current user.</p></div></div>
       
       
+      
     </div>
     </div>
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X DELETE '${IDENTITY_ACCESS_URL}/users/{{$request.path.userId}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { identityAccess } from './generated'; // where you generated the client
+
+const response = await identityAccess.deactivateUser({
+  path: {
+    userId: '{{$request.path.userId}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">204</button><button type="button" class="resp-tab resp-bad" data-resp="1">401</button><button type="button" class="resp-tab resp-bad" data-resp="2">403</button><button type="button" class="resp-tab resp-bad" data-resp="3">404</button><button type="button" class="resp-tab resp-bad" data-resp="4">409</button></div>
     <div class="resp-panel" data-resp="0">
@@ -2682,11 +2770,22 @@ Same value as id.
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">IdP subject identifier (the user's unique ID in the IdP).</p></div></div>
       
       
+      
     </div>
     </div>
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl '${IDENTITY_ACCESS_URL}/token/claims/{{$request.path.sub}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { identityAccess } from './generated'; // where you generated the client
+
+const response = await identityAccess.getTokenClaims({
+  path: {
+    sub: '{{$request.path.sub}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">401</button><button type="button" class="resp-tab resp-bad" data-resp="2">404</button></div>
     <div class="resp-panel" data-resp="0">
@@ -2988,6 +3087,34 @@ Examples: applications:read, persons:update, users:create
     
   </script>
 <script>
+
+  const showSample = (block, lang, sample) => {
+    const variants = block.querySelector('.variants[data-lang="' + CSS.escape(lang) + '"]');
+    sample ??= variants?.querySelector('button.on')?.dataset.sample ?? '0';
+    for (const tab of block.querySelectorAll(':scope > .tabs:not(.variants) button[data-lang]')) tab.classList.toggle('on', tab.dataset.lang === lang);
+    for (const row of block.querySelectorAll('.variants')) row.hidden = row !== variants;
+    for (const tab of variants?.querySelectorAll('button') ?? []) tab.classList.toggle('on', tab.dataset.sample === sample);
+    for (const pre of block.querySelectorAll('pre')) pre.hidden = !(pre.dataset.lang === lang && pre.dataset.sample === sample);
+  };
+  document.addEventListener('click', async (event) => {
+    const block = event.target.closest('.code-samples');
+    if (!block) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.classList.contains('copy')) {
+      // As filled in by Try it, where it has (try-it/send-panel.js), else as shown.
+      const shown = block.querySelector('pre:not([hidden])');
+      try { await navigator.clipboard.writeText(shown.dataset.copy ?? shown.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } else if (button.closest('.variants')) {
+      showSample(block, button.closest('.variants').dataset.lang, button.dataset.sample);
+    } else if (button.dataset.lang) {
+      for (const other of document.querySelectorAll('.code-samples')) {
+        if (other.querySelector('pre[data-lang="' + CSS.escape(button.dataset.lang) + '"]')) showSample(other, button.dataset.lang);
+      }
+    }
+  });
+
   document.addEventListener('click', (event) => {
     const tab = event.target.closest('.resp-tab');
     if (!tab) return;

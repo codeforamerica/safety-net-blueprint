@@ -1,0 +1,100 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for domains/eligibility/eligibility-openapi.yaml
+  version: 1.0.0
+extends: domains/eligibility/eligibility-openapi.yaml
+actions:
+  - target: $.paths['/determinations'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.listDeterminations({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+                status: '{{$request.query.status}}',
+                applicationId: '{{$request.query.applicationId}}',
+              },
+            });
+  - target: $.paths['/determinations'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.createDetermination({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/determinations/{determinationId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.getDetermination({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+            });
+  - target: $.paths['/determinations/{determinationId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.updateDetermination({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/determinations/{determinationId}/decisions'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.listDecisions({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
+  - target: $.paths['/determinations/{determinationId}/decisions/{decisionId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.getDecision({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+                decisionId: '{{$request.path.decisionId}}',
+              },
+            });
+  - target: $.paths['/determinations/{determinationId}/complete'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.completeDetermination({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+            });

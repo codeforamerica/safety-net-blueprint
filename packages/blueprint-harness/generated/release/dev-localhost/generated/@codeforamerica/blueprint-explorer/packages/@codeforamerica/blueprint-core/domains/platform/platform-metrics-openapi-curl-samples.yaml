@@ -1,0 +1,28 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/blueprint-core/domains/platform/platform-metrics-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/core/domains/platform/platform-metrics-openapi.yaml
+actions:
+  - target: $.paths['/metrics'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G 'http://localhost:1080/platform/metrics' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'from={{$request.query.from}}' \
+              --data-urlencode 'to={{$request.query.to}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/metrics/{domain}/{metricId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G 'http://localhost:1080/platform/metrics/{{$request.path.domain}}/{{$request.path.metricId}}' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'groupBy={{$request.query.groupBy}}' \
+              --data-urlencode 'from={{$request.query.from}}' \
+              --data-urlencode 'to={{$request.query.to}}'

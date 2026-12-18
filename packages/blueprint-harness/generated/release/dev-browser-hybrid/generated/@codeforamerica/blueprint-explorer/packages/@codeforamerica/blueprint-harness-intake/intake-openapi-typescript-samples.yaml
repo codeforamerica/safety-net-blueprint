@@ -1,0 +1,563 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/harness/intake/intake-openapi.yaml
+actions:
+  - target: $.paths['/applications'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplications({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+                status: '{{$request.query.status}}',
+                channel: '{{$request.query.channel}}',
+              },
+            });
+  - target: $.paths['/applications'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplication({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}'].delete
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.deleteApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/income-verifications'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listIncomeVerifications({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/income-verifications'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createIncomeVerification({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/income-verifications/{incomeVerificationId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getIncomeVerification({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                incomeVerificationId: '{{$request.path.incomeVerificationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/incomes'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplicationIncomes({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/incomes'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplicationIncome({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/incomes/{incomeId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationIncome({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                incomeId: '{{$request.path.incomeId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/incomes/{incomeId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplicationIncome({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                incomeId: '{{$request.path.incomeId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/interviews'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplicationInterviews({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/interviews'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplicationInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/members'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplicationMembers({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/members'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/members/{memberId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                memberId: '{{$request.path.memberId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/members/{memberId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                memberId: '{{$request.path.memberId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/members/{memberId}'].delete
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.deleteApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                memberId: '{{$request.path.memberId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/submit'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.submitApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/open'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.openApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/close'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.closeApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/withdraw'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.withdrawApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}/start'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.startInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}/process-suggestions'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.processSuggestionsInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}/complete'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.completeInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/summary'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationSummary({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/interview-flags-inputs'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getInterviewFlagsInputs({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/review'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationReview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/review/demographics'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationReviewDemographicsSection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/review/contact'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationReviewContactSection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listReviewProgressBySection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}'].put
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.replaceReviewProgressBySection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateReviewProgressBySection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}/{itemId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getReviewProgressByItem({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+                itemId: '{{$request.path.itemId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}/{itemId}'].put
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.replaceReviewProgressByItem({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+                itemId: '{{$request.path.itemId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}/{itemId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateReviewProgressByItem({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+                itemId: '{{$request.path.itemId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/applications/{applicationId}/details'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationDetails({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
+  - target: $.paths['/applications/{applicationId}/details'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplicationDetails({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              headers: {
+                'Idempotency-Key': '{{$request.header.Idempotency-Key}}',
+              },
+              body: {{$request.body}},
+            });

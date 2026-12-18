@@ -1,0 +1,94 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/blueprint-core/domains/communication/communication-transcription-sessions-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcription-sessions-openapi.yaml
+actions:
+  - target: $.paths['/transcription-sessions'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.listTranscriptionSessions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/transcription-sessions'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.createTranscriptionSession({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcription-sessions/{transcriptionSessionId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.getTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+            });
+  - target: $.paths['/transcription-sessions/{transcriptionSessionId}/start'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.startTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+            });
+  - target: $.paths['/transcription-sessions/{transcriptionSessionId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.pauseTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcription-sessions/{transcriptionSessionId}/resume'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.resumeTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcription-sessions/{transcriptionSessionId}/stop'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.stopTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });

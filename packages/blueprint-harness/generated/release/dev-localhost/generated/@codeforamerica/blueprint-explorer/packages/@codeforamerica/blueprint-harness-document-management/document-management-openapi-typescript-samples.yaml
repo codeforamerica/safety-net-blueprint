@@ -1,0 +1,43 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/blueprint-harness-document-management/document-management-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/harness/document-management/document-management-openapi.yaml
+actions:
+  - target: $.paths['/documents'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { documentManagement } from './generated'; // where you generated the client
+
+            const response = await documentManagement.listDocuments({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/documents'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { documentManagement } from './generated'; // where you generated the client
+
+            const response = await documentManagement.uploadDocument({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/documents/{documentId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { documentManagement } from './generated'; // where you generated the client
+
+            const response = await documentManagement.getDocument({
+              path: {
+                documentId: '{{$request.path.documentId}}',
+              },
+            });

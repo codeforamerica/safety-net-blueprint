@@ -34,6 +34,19 @@ paths:
         type: ruleset
         domain: intake
         id: interviewFlags
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications/evaluate-interview-flags' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.evaluateInterviewFlags({
+              body: {{$request.body}},
+            });
 components:
   schemas:
     InterviewFlagsRequest:

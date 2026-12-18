@@ -2,25 +2,26 @@ openapi: 3.1.0
 info:
   title: Transcription sessions
   version: 0.1.0
-  x-domain: transcription
-  x-api: sessions
+  x-domain: communication
+  x-api: transcription-sessions
+  x-capability: transcripts
   x-status: alpha
   description: |
     The transcription software's connection to its transcription service,
     for one conversation in one app.
 servers:
-  - url: /transcription
+  - url: /communication
 tags:
   - name: Transcription sessions
     description: The transcription software's connection to its transcription service.
 paths:
-  /sessions:
+  /transcription-sessions:
     get:
       summary: List transcription sessions
       description: |
         Retrieve a paginated list of sessions. Filter by `status` to find the
         ones still running, or by `transcriptId` to find a transcript's.
-      operationId: listSessions
+      operationId: listTranscriptionSessions
       tags:
         - Transcription sessions
       x-sortable:
@@ -29,21 +30,41 @@ paths:
         default: "-createdAt"
         tieBreaker: id
       parameters:
-        - $ref: ../blueprint-core/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/LimitParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/OffsetParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/SortParam
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A paginated collection of sessions.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SessionList"
+                $ref: "#/components/schemas/TranscriptionSessionList"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/communication/transcription-sessions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.listTranscriptionSessions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Start a transcription session
       description: |
@@ -53,7 +74,7 @@ paths:
         — `profileId`, `client` and `startedAt`, and `model` unless the
         profile's service is `none` — and it's started when the session
         starts. The session begins in `created`.
-      operationId: createSession
+      operationId: createTranscriptionSession
       tags:
         - Transcription sessions
       requestBody:
@@ -61,7 +82,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/SessionCreate"
+              $ref: "#/components/schemas/TranscriptionSessionCreate"
             example:
               profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
               model: whisper-tiny.en
@@ -80,25 +101,38 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/TranscriptionSession"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "409":
-          $ref: ../blueprint-core/components/responses.yaml#/Conflict
+          $ref: ../../components/responses.yaml#/Conflict
           description: |
             The session is refused: it names a transcript that doesn't exist,
             or gives neither a transcript nor what to start one with.
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
-  /sessions/{sessionId}:
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcription-sessions' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.createTranscriptionSession({
+              body: {{$request.body}},
+            });
+  /transcription-sessions/{transcriptionSessionId}:
     parameters:
-      - $ref: "#/components/parameters/SessionIdParam"
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
     get:
       summary: Get a transcription session
       description: Retrieve a session by identifier.
-      operationId: getSession
+      operationId: getTranscriptionSession
       tags:
         - Transcription sessions
       responses:
@@ -107,21 +141,33 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/TranscriptionSession"
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
-  /sessions/{sessionId}/start:
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '/communication/transcription-sessions/{{$request.path.transcriptionSessionId}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.getTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+            });
+  /transcription-sessions/{transcriptionSessionId}/start:
     parameters:
-      - $ref: "#/components/parameters/SessionIdParam"
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
     post:
       summary: Start
       description: |-
         Start streaming. A new transcript is started, unless the session names one to carry on.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
-      operationId: startSession
+      operationId: startTranscriptionSession
       tags:
         - Transcription sessions
       responses:
@@ -130,38 +176,50 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/TranscriptionSession"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
-        domain: transcription
-        resource: Session
+        domain: communication
+        resource: TranscriptionSession
         id: start
-  /sessions/{sessionId}/pause:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/communication/transcription-sessions/{{$request.path.transcriptionSessionId}}/start'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.startTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+            });
+  /transcription-sessions/{transcriptionSessionId}/pause:
     parameters:
-      - $ref: "#/components/parameters/SessionIdParam"
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
     post:
       summary: Pause
       description: |-
         Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
-      operationId: pauseSession
+      operationId: pauseTranscriptionSession
       tags:
         - Transcription sessions
       requestBody:
@@ -176,38 +234,54 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/TranscriptionSession"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
-        domain: transcription
-        resource: Session
+        domain: communication
+        resource: TranscriptionSession
         id: pause
-  /sessions/{sessionId}/resume:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcription-sessions/{{$request.path.transcriptionSessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.pauseTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  /transcription-sessions/{transcriptionSessionId}/resume:
     parameters:
-      - $ref: "#/components/parameters/SessionIdParam"
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
     post:
       summary: Resume
       description: |-
         Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
-      operationId: resumeSession
+      operationId: resumeTranscriptionSession
       tags:
         - Transcription sessions
       requestBody:
@@ -222,38 +296,54 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/TranscriptionSession"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
-        domain: transcription
-        resource: Session
+        domain: communication
+        resource: TranscriptionSession
         id: resume
-  /sessions/{sessionId}/stop:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcription-sessions/{{$request.path.transcriptionSessionId}}/resume' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.resumeTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  /transcription-sessions/{transcriptionSessionId}/stop:
     parameters:
-      - $ref: "#/components/parameters/SessionIdParam"
+      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
     post:
       summary: Stop
       description: |-
         Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
-      operationId: stopSession
+      operationId: stopTranscriptionSession
       tags:
         - Transcription sessions
       requestBody:
@@ -268,32 +358,48 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Session"
+                $ref: "#/components/schemas/TranscriptionSession"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
-        domain: transcription
-        resource: Session
+        domain: communication
+        resource: TranscriptionSession
         id: stop
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcription-sessions/{{$request.path.transcriptionSessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.stopTranscriptionSession({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
 components:
   parameters:
-    SessionIdParam:
-      name: sessionId
+    TranscriptionSessionIdParam:
+      name: transcriptionSessionId
       in: path
       required: true
       description: Unique identifier of the session.
@@ -302,7 +408,7 @@ components:
         format: uuid
       example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
   schemas:
-    SessionWritable:
+    TranscriptionSessionWritable:
       type: object
       description: |
         Which transcript the session writes to: `transcriptId` for an existing
@@ -349,9 +455,9 @@ components:
           const: true
           description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
         subjectType:
-          $ref: ./transcription-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectType
+          $ref: ./communication-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectType
         subjectId:
-          $ref: ./transcription-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectId
+          $ref: ./communication-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectId
         links:
           type: object
           readOnly: true
@@ -365,7 +471,7 @@ components:
               type: string
               format: uri-reference
               description: Link to the related TranscriptionProfile resource.
-    SessionList:
+    TranscriptionSessionList:
       type: object
       additionalProperties: false
       required:
@@ -377,7 +483,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/Session"
+            $ref: "#/components/schemas/TranscriptionSession"
         total:
           type: integer
           minimum: 0
@@ -394,7 +500,7 @@ components:
         hasNext:
           type: boolean
           description: Whether more sessions are available beyond this page.
-    Session:
+    TranscriptionSession:
       description: A transcription session, including server-managed fields.
       unevaluatedProperties: false
       required:
@@ -403,7 +509,7 @@ components:
         - createdAt
         - updatedAt
       allOf:
-        - $ref: "#/components/schemas/SessionWritable"
+        - $ref: "#/components/schemas/TranscriptionSessionWritable"
         - type: object
           properties:
             id:
@@ -426,7 +532,7 @@ components:
                 - failed
               x-enum-source:
                 source: states[].id
-                machine: Session
+                machine: TranscriptionSession
             startedById:
               type: string
               readOnly: true
@@ -446,11 +552,11 @@ components:
               format: date-time
               readOnly: true
               description: When the session last changed.
-    SessionCreate:
+    TranscriptionSessionCreate:
       unevaluatedProperties: false
       allOf:
-        - $ref: "#/components/schemas/SessionWritable"
-        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
+        - $ref: "#/components/schemas/TranscriptionSessionWritable"
+        - $ref: ../../defs/operations.yaml#/$defs/NewId
         - type: object
           description: |
             Payload to start a session: `transcriptId`, or `profileId`,
@@ -487,6 +593,6 @@ components:
           description: Everyone the state requires has consented to recording again.
   securitySchemes:
     bearerAuth:
-      $ref: ../blueprint-core/components/security-schemes.yaml#/bearerAuth
+      $ref: ../../components/security-schemes.yaml#/bearerAuth
 security:
   - bearerAuth: []

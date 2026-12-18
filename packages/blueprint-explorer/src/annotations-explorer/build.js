@@ -16,6 +16,7 @@ import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { esc, usageChip, dataDictFieldHref, stateMachineDocsHref, rulesDocsHref, eventCatalogHref, annotationRows, ANNOTATION_CSS, navGroups } from '../lib/html.js';
 import { loadAnnotations } from '../annotations.js';
 import { COLORS } from '../lib/theme.js';
+import { namespaceOf, clientImport } from '../lib/typescript.js';
 
 // ── Registry loading ───────────────────────────────────────────────────────────
 
@@ -158,9 +159,6 @@ const CLIENT_SCRIPT = `
 })();
 `;
 
-/** The namespace the generated client exports a domain's annotations under: intake-review → intakeReview. */
-const namespaceOf = (domain) => domain.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-
 /** A property access, dotted where the name allows. */
 const prop = (name) => (/^[A-Za-z_$][\w$]*$/.test(name) ? `.${name}` : `['${name}']`);
 
@@ -192,7 +190,7 @@ function findCall(domain, sections, type, id) {
  * @param {string} what - What the example does, for the sentence above it
  */
 function clientExample(domain, lines, what) {
-  const code = [`import { ${namespaceOf(domain)} } from './generated'; // where you generated the client`, '', ...lines].join('\n');
+  const code = [clientImport(namespaceOf(domain)), '', ...lines].join('\n');
   return `<div class="ann-example">
       <p>The generated TypeScript client has these annotations, so your code can read them. For example, ${esc(what)}:</p>
       <div class="try-code"><div class="tabs"><span class="tab">TypeScript</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre>${esc(code)}</pre></div>

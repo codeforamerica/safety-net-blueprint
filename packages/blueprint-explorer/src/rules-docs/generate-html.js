@@ -9,10 +9,11 @@
  * visualize-graph-html.js, with a thin adapter that converts the *-graph.yaml
  * structure into the data format those functions expect.
  *
- * Each ruleset page has a browse/experiment panel below the graph. Browse mode
- * shows example inputs (read-only, navigable); "Try it" unlocks the textarea for
- * live experimentation. Browser-side evaluation uses window.RulesEngine.evaluate
- * exposed by the rules-engine.js IIFE — no mock server required.
+ * Each ruleset page has a panel below the graph: the call that evaluates the
+ * ruleset with the generated TypeScript client, its inputs an example's, and
+ * the outputs they give. With the site's Try it on, the inputs are edited in
+ * the call. Browser-side evaluation uses window.RulesEngine.evaluate exposed
+ * by the rules-engine.js IIFE — no mock server required.
  */
 
 import { writeFileSync } from 'fs';
@@ -21,6 +22,8 @@ import { COLORS } from '../lib/theme.js';
 import { esc, apiReferenceHref, rulesetLabel, navGroups } from '../lib/html.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { PALETTE, MONOSPACE, box, rawSvgElement } from '../lib/diagram.js';
+import { renderCodeSamples, CODE_STYLE, CODE_SAMPLES_SCRIPT } from '../lib/operation-page.js';
+import { namespaceOf, clientImport } from '../lib/typescript.js';
 
 const ZOOM_BUTTON = 'font:inherit;font-size:12px;min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;';
 
@@ -215,10 +218,18 @@ function renderDetailStrip() {
 }
 
 // ── Two-column panel: Inputs (left) + Outputs (right) ─────────────────────────
-// Browse mode (default): textarea is read-only, example nav is visible.
-// Experiment mode: "Try it" unlocks textarea (pre-seeded with current example),
-//   hides nav, and changes the button to "Reset".
-// "Reset" restores the current example, re-locks the textarea, and re-enables nav.
+// The inputs are in the call that evaluates them with the generated
+// TypeScript client. With the site's Try it off (control-panel.js), the
+// reference: the call reads as code, and the example nav picks its inputs.
+// With it on, the inputs are edited in the call, starting from the example
+// shown, and the outputs follow as they change; turning it off puts the
+// example back.
+
+/** The call that evaluates a ruleset with the generated client, split where its inputs go. */
+const clientEvaluate = (graph) => {
+  const namespace = namespaceOf(graph.domain);
+  return [`${clientImport(namespace)}\n\nconst result = ${namespace}.Rules.${graph.ruleset}.evaluate(`, ');'];
+};
 
 function renderBottomPanel(graph, examples) {
   const template = buildInputTemplate(graph.inputs);
@@ -226,7 +237,7 @@ function renderBottomPanel(graph, examples) {
   const initialJson = hasExamples
     ? JSON.stringify(examples[0].inputs, null, 2)
     : JSON.stringify(template, null, 2);
-  const textareaRows = Math.min(Math.max(initialJson.split('\n').length + 1, 6), 20);
+  const [before, after] = clientEvaluate(graph);
   const examplesNav = hasExamples ? `
   <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
     <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">‹</button>
@@ -234,28 +245,15 @@ function renderBottomPanel(graph, examples) {
     <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">›</button>
   </div>` : '';
 
-  const tryItBtn = hasExamples
-    ? `<button id="experiment-btn" onclick="toggleExperimentMode()" style="padding:3px 10px;background:none;color:#2B1A78;border:1px solid #2B1A78;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Try it</button>`
-    : '';
-
-  const textareaStyle = `width:100%;font-family:${MONOSPACE};font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:4px;resize:vertical;box-sizing:border-box;`;
-  const lockedStyle  = `${textareaStyle}background:#f9fafb;color:#374151;`;
-  const initialStyle = hasExamples ? lockedStyle : `${textareaStyle}background:#fff;`;
-
+  // The inputs are edited in the code, between its parentheses; this holds their text.
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
 
   <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;">Inputs</div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button id="evaluate-btn" onclick="runEval()" style="display:none;padding:3px 10px;background:#2B1A78;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Evaluate</button>
-        ${tryItBtn}
-      </div>
-    </div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
     ${examplesNav}
-    <textarea id="eval-inputs" rows="${textareaRows}"
-      style="${initialStyle}"
-      ${hasExamples ? 'readonly' : ''}>${esc(initialJson)}</textarea>
+    <p style="font-size:12px;color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
+    ${renderCodeSamples([{ lang: 'TypeScript', source: before + initialJson + after }])}
+    <textarea id="eval-inputs" hidden>${esc(initialJson)}</textarea>
   </div>
 
   <div style="padding:16px;">
@@ -289,6 +287,7 @@ function shell(title, body, contextEnd, outputs) {
     navSearch: true,
     navWidth: 260,
     extraStyle: `${CONTENT_STYLE}
+    ${CODE_STYLE}
     #content { font-size: 14px; line-height: 1.6; }
     #sidebar a.rules-view { word-break: break-word; }
     .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
@@ -370,8 +369,29 @@ const EXAMPLES = ${examplesJson};
 const RULESET_INPUTS = ${rulesetInputsJson};
 // Each annotation field backed by a registry, with the domain whose registry it is.
 const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
+const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
+const STARTING_INPUTS = document.getElementById('eval-inputs').value;
 let exampleIndex = 0;
-let isExperimentMode = !EXAMPLES.length; // start unlocked when no examples
+let isExperimentMode = false;
+
+// The client's call, with the inputs as they are now between its
+// parentheses, where they're edited; redrawn unless they're what was just typed.
+const inputsEdit = Object.assign(document.createElement('span'), { className: 'body-edit', spellcheck: false });
+inputsEdit.contentEditable = 'false';
+function showCode({ typed = false } = {}) {
+  const pre = document.querySelector('.code-samples pre');
+  const inputs = document.getElementById('eval-inputs').value.trim();
+  pre.dataset.copy = CLIENT_CALL[0] + inputs + CLIENT_CALL[1];
+  if (!typed) inputsEdit.textContent = inputs;
+  if (inputsEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(CLIENT_CALL[0]), inputsEdit, document.createTextNode(CLIENT_CALL[1]));
+}
+inputsEdit.addEventListener('input', () => {
+  if (!isExperimentMode) return;
+  document.getElementById('eval-inputs').value = inputsEdit.textContent;
+  try { JSON.parse(inputsEdit.textContent); inputsEdit.classList.remove('invalid'); } catch { inputsEdit.classList.add('invalid'); }
+  showCode({ typed: true });
+  runEval();
+});
 
 function loadExample(delta) {
   if (!EXAMPLES.length || isExperimentMode) return;
@@ -380,50 +400,48 @@ function loadExample(delta) {
   document.getElementById('eval-inputs').value = JSON.stringify(ex.inputs, null, 2);
   const label = document.getElementById('example-label');
   if (label) { label.textContent = ex.description; label.title = ex.description; }
+  showCode();
+  // The examples can start alike, so the code shows it changed.
+  flashHighlight(document.querySelector('.code-samples pre'), '#4b4390');
   runEval();
-}
-
-function toggleExperimentMode() {
-  if (isExperimentMode) { resetToExample(); } else { enterExperimentMode(); }
-}
-
-function experimentEls() {
-  return {
-    textarea:    document.getElementById('eval-inputs'),
-    nav:         document.getElementById('example-nav'),
-    btn:         document.getElementById('experiment-btn'),
-    evaluateBtn: document.getElementById('evaluate-btn'),
-  };
 }
 
 function enterExperimentMode() {
   isExperimentMode = true;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
-  textarea.removeAttribute('readonly');
-  textarea.style.background    = '#fff';
-  textarea.style.borderColor   = '#2B1A78';
-  if (nav)         nav.style.display         = 'none';
-  if (btn)         btn.textContent            = 'Reset';
-  if (evaluateBtn) evaluateBtn.style.display  = '';
+  inputsEdit.contentEditable = 'plaintext-only';
+  const nav = document.getElementById('example-nav');
+  if (nav) nav.style.display = 'none';
 }
 
 function resetToExample() {
   isExperimentMode = false;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
+  const textarea = document.getElementById('eval-inputs');
+  const nav = document.getElementById('example-nav');
+  inputsEdit.contentEditable = 'false';
+  inputsEdit.classList.remove('invalid');
   if (EXAMPLES.length) {
     const ex = EXAMPLES[exampleIndex];
     textarea.value = JSON.stringify(ex.inputs, null, 2);
     const label = document.getElementById('example-label');
     if (label) { label.textContent = ex.description; label.title = ex.description; }
+  } else {
+    textarea.value = STARTING_INPUTS;
   }
-  textarea.setAttribute('readonly', '');
-  textarea.style.background  = '#f9fafb';
-  textarea.style.borderColor = '#d1d5db';
-  if (nav)         nav.style.display        = '';
-  if (btn)         btn.textContent          = 'Try it';
-  if (evaluateBtn) evaluateBtn.style.display = 'none';
+  if (nav) nav.style.display = '';
+  showCode();
   runEval();
 }
+
+// The site's Try it switch (control-panel.js): on, the inputs are editable,
+// and the outputs and the code follow them as they change.
+const followTryIt = () => {
+  const on = document.documentElement.dataset.tryIt === 'on';
+  if (on && !isExperimentMode) enterExperimentMode();
+  if (!on && isExperimentMode) resetToExample();
+};
+new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
+showCode();
+${CODE_SAMPLES_SCRIPT}
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
 // Clicking a node dims unconnected nodes/edges, highlights connected ones,
@@ -699,9 +717,9 @@ function renderOutputs(nodes, prevNodes) {
   }
 }
 
-function flashHighlight(el) {
+function flashHighlight(el, color = '#fef9c3') {
   el.style.transition = 'none';
-  el.style.background = '#fef9c3';
+  el.style.background = color;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.style.transition = 'background 1.5s ease-out';
     el.style.background = '';

@@ -182,6 +182,13 @@ settingsSchema:
       minLength: 1
 
 generators:
+  # A curl sample on every operation, in its x-codeSamples, once the build
+  # has made its operations, before the TypeScript one.
+  - command: [node, generators/curl-samples.js]
+    phase: build:core
+  # And a TypeScript sample, a call through the generated client.
+  - command: [node, generators/typescript-samples.js]
+    phase: build:core
   # The site, once the build passes validation, the same for every
   # environment: the documentation, and what runs the contracts in the page,
   # which the portal gives environments to (bin/portal.js).

@@ -1,0 +1,52 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/blueprint-core/domains/communication/communication-transcription-sessions-adapter-openapi.yaml
+  version: 1.0.0
+extends: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcription-sessions-adapter-openapi.yaml
+actions:
+  - target: $.paths['/streams'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.startStream({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/streams/{transcriptionSessionId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.pauseStream({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/streams/{transcriptionSessionId}/stop'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.stopStream({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/credentials'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.requestCredentials({
+              body: {{$request.body}},
+            });

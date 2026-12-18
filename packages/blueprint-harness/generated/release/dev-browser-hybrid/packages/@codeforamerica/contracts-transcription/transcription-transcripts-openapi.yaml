@@ -2,13 +2,14 @@ openapi: 3.1.0
 info:
   title: Transcripts
   version: 0.1.0
-  x-domain: transcription
+  x-domain: communication
+  x-capability: transcripts
   x-status: alpha
   description: |
     The written record of a conversation, and the profiles that say which
     transcription service and languages to use for each kind of conversation.
 servers:
-  - url: /transcription
+  - url: /communication
 tags:
   - name: Transcripts
     description: The written record of a conversation.
@@ -32,10 +33,10 @@ paths:
         default: "-createdAt"
         tieBreaker: id
       parameters:
-        - $ref: ../blueprint-core/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/LimitParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/OffsetParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/SortParam
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A paginated collection of transcripts.
@@ -44,9 +45,29 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptList"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/communication/transcripts' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.listTranscripts({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Start a transcript
       description: |
@@ -83,17 +104,30 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transcript"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "409":
-          $ref: ../blueprint-core/components/responses.yaml#/Conflict
+          $ref: ../../components/responses.yaml#/Conflict
           description: |
             The transcript is refused: its profile does not exist, the
             profile names a transcription service and no `model` was given,
             or another record already has the `id` given.
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcripts' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.createTranscript({
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -114,9 +148,21 @@ paths:
                 TranscriptExample1:
                   $ref: "#/components/examples/TranscriptExample1"
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '/communication/transcripts/{{$request.path.transcriptId}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.getTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+            });
     patch:
       summary: Update a transcript
       description: |
@@ -140,17 +186,33 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transcript"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/communication/transcripts/{{$request.path.transcriptId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.updateTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
     delete:
       summary: Delete a transcript
       description: |
-        Permanently remove a transcript. The `transcription.transcript.deleted`
+        Permanently remove a transcript. The `communication.transcript.deleted`
         event records which transcript was removed and who removed it.
       operationId: deleteTranscript
       tags:
@@ -159,11 +221,23 @@ paths:
         "204":
           description: Transcript deleted.
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
-          $ref: ../blueprint-core/components/responses.yaml#/Conflict
+          $ref: ../../components/responses.yaml#/Conflict
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl -X DELETE '/communication/transcripts/{{$request.path.transcriptId}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.deleteTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+            });
   /transcripts/{transcriptId}/entries:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -188,10 +262,10 @@ paths:
         default: startedAt
         tieBreaker: id
       parameters:
-        - $ref: ../blueprint-core/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/LimitParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/OffsetParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/SortParam
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
         - name: kind
           in: query
           description: Only entries of this kind.
@@ -205,11 +279,36 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptEntryList"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/communication/transcripts/{{$request.path.transcriptId}}/entries' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'kind={{$request.query.kind}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.listTranscriptEntries({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+                kind: '{{$request.query.kind}}', // communication.TranscriptEntryKind: 'line' | 'gap' | 'pause'
+              },
+            });
     post:
       summary: Add an entry to a transcript
       description: |
@@ -224,7 +323,7 @@ paths:
       tags:
         - Transcript entries
       parameters:
-        - $ref: ../blueprint-core/components/parameters.yaml#/IdempotencyKeyParam
+        - $ref: ../../components/parameters.yaml#/IdempotencyKeyParam
       requestBody:
         required: true
         content:
@@ -241,19 +340,19 @@ paths:
                 type: string
                 format: uri
             Idempotent-Replayed:
-              $ref: ../blueprint-core/components/headers.yaml#/IdempotentReplayed
+              $ref: ../../components/headers.yaml#/IdempotentReplayed
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/TranscriptEntry"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
-          $ref: ../blueprint-core/components/responses.yaml#/Conflict
+          $ref: ../../components/responses.yaml#/Conflict
           description: |
             The transcript refuses the entry: it started while the transcript
             was paused or after it closed, it ends before it starts, it is a
@@ -266,9 +365,29 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcripts/{{$request.path.transcriptId}}/entries' \
+              -H 'Idempotency-Key: {{$request.header.Idempotency-Key}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.addTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              headers: {
+                'Idempotency-Key': '{{$request.header.Idempotency-Key}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/entries/{entryId}:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -287,9 +406,22 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptEntry"
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '/communication/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.getTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+            });
     patch:
       summary: End a pause entry
       description: |
@@ -313,13 +445,30 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptEntry"
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/communication/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.updateTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+              body: {{$request.body}},
+            });
   /profiles:
     get:
       summary: List transcription profiles
@@ -334,10 +483,10 @@ paths:
         default: name
         tieBreaker: id
       parameters:
-        - $ref: ../blueprint-core/components/parameters.yaml#/SearchQueryParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/LimitParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/OffsetParam
-        - $ref: ../blueprint-core/components/parameters.yaml#/SortParam
+        - $ref: ../../components/parameters.yaml#/SearchQueryParam
+        - $ref: ../../components/parameters.yaml#/LimitParam
+        - $ref: ../../components/parameters.yaml#/OffsetParam
+        - $ref: ../../components/parameters.yaml#/SortParam
       responses:
         "200":
           description: A paginated collection of profiles.
@@ -346,9 +495,29 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptionProfileList"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/communication/profiles' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.listTranscriptionProfiles({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Add a transcription profile
       description: |
@@ -377,13 +546,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptionProfile"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "409":
-          $ref: ../blueprint-core/components/responses.yaml#/Conflict
+          $ref: ../../components/responses.yaml#/Conflict
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/profiles' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.createTranscriptionProfile({
+              body: {{$request.body}},
+            });
   /profiles/{profileId}:
     parameters:
       - $ref: "#/components/parameters/ProfileIdParam"
@@ -404,9 +586,21 @@ paths:
                 TranscriptionProfileExample1:
                   $ref: "#/components/examples/TranscriptionProfileExample1"
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '/communication/profiles/{{$request.path.profileId}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.getTranscriptionProfile({
+              path: {
+                profileId: '{{$request.path.profileId}}',
+              },
+            });
     patch:
       summary: Change a transcription profile
       description: |
@@ -431,13 +625,29 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptionProfile"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/communication/profiles/{{$request.path.profileId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.updateTranscriptionProfile({
+              path: {
+                profileId: '{{$request.path.profileId}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/pause:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -464,26 +674,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transcript"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
-        domain: transcription
+        domain: communication
         resource: Transcript
         id: pause
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcripts/{{$request.path.transcriptId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.pauseTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/resume:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -510,26 +736,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transcript"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
-        domain: transcription
+        domain: communication
         resource: Transcript
         id: resume
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcripts/{{$request.path.transcriptId}}/resume' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.resumeTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/close:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -556,26 +798,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transcript"
         "400":
-          $ref: ../blueprint-core/components/responses.yaml#/BadRequest
+          $ref: ../../components/responses.yaml#/BadRequest
         "403":
-          $ref: ../blueprint-core/components/responses.yaml#/Forbidden
+          $ref: ../../components/responses.yaml#/Forbidden
         "404":
-          $ref: ../blueprint-core/components/responses.yaml#/NotFound
+          $ref: ../../components/responses.yaml#/NotFound
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                $ref: ../../components/responses.yaml#/Error
         "422":
-          $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+          $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
-          $ref: ../blueprint-core/components/responses.yaml#/InternalError
+          $ref: ../../components/responses.yaml#/InternalError
       x-relationship:
         type: state-machine-action
-        domain: transcription
+        domain: communication
         resource: Transcript
         id: close
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/communication/transcripts/{{$request.path.transcriptId}}/close' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.closeTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
 components:
   parameters:
     TranscriptIdParam:
@@ -612,14 +870,11 @@ components:
       properties:
         subjectType:
           type: string
-          description: |
-            What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+          description: What kind of thing the transcript records, e.g. `interview` or `call`.
           example: interview
           enum:
-            - chat
             - interview
-          x-enum-source:
-            registry: transcript-subjects
+            - chat
         subjectId:
           type: string
           format: uuid
@@ -720,7 +975,7 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/TranscriptWritable"
-        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
+        - $ref: ../../defs/operations.yaml#/$defs/NewId
         - type: object
           description: |
             Payload to start a transcript. What produced it is required — the
@@ -866,7 +1121,7 @@ components:
           maximum: 1
           description: The transcription service's confidence in the line. Spoken lines only.
         language:
-          $ref: ../blueprint-core/defs/enums.yaml#/$defs/Language
+          $ref: ../../defs/enums.yaml#/$defs/Language
           description: |
             The language the line was transcribed in, as the transcription
             service reported it — one of its profile's languages. People switch
@@ -905,7 +1160,7 @@ components:
     TranscriptLineCreate:
       type: object
       allOf:
-        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
+        - $ref: ../../defs/operations.yaml#/$defs/NewId
       description: A finished line, said or typed.
       unevaluatedProperties: false
       required:
@@ -920,11 +1175,13 @@ components:
         startedAt:
           type: string
           format: date-time
-          description: When it began, by the client's clock.
+          description: When it began
+          by the client's clock.: null
         endedAt:
           type: string
           format: date-time
-          description: When it ended. For a typed line, the same as startedAt.
+          description: When it ended. For a typed line
+          the same as startedAt.: null
         text:
           type: string
           minLength: 1
@@ -937,11 +1194,11 @@ components:
           minimum: 0
           maximum: 1
         language:
-          $ref: ../blueprint-core/defs/enums.yaml#/$defs/Language
+          $ref: ../../defs/enums.yaml#/$defs/Language
     TranscriptGapCreate:
       type: object
       allOf:
-        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
+        - $ref: ../../defs/operations.yaml#/$defs/NewId
       description: A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
       unevaluatedProperties: false
       required:
@@ -1041,7 +1298,7 @@ components:
           minItems: 1
           uniqueItems: true
           items:
-            $ref: ../blueprint-core/defs/enums.yaml#/$defs/Language
+            $ref: ../../defs/enums.yaml#/$defs/Language
           description: |
             The languages the conversation may be in. One fixes the language;
             several let the service tell which is being spoken among them.
@@ -1080,7 +1337,7 @@ components:
               readOnly: true
               description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
             source:
-              $ref: ../blueprint-core/defs/enums.yaml#/$defs/ConfigSource
+              $ref: ../../defs/enums.yaml#/$defs/ConfigSource
             createdAt:
               type: string
               format: date-time
@@ -1095,7 +1352,7 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/TranscriptionProfileWritable"
-        - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
+        - $ref: ../../defs/operations.yaml#/$defs/NewId
         - type: object
           description: Payload to add a profile.
           required:
@@ -1166,9 +1423,11 @@ components:
           description: Everyone the state requires has consented to recording again.
   examples:
     TranscriptExample1:
-      summary: A transcript, recording
+      summary: A transcript of an interview, recording
       value:
         id: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        subjectType: interview
+        subjectId: 5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c
         profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
         model: standard
         client: interview-assistant/0.1.0
@@ -1202,6 +1461,6 @@ components:
         updatedAt: "2026-10-01T00:00:00Z"
   securitySchemes:
     bearerAuth:
-      $ref: ../blueprint-core/components/security-schemes.yaml#/bearerAuth
+      $ref: ../../components/security-schemes.yaml#/bearerAuth
 security:
   - bearerAuth: []

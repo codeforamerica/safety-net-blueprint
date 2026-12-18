@@ -786,6 +786,26 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${DECISION_SUPPORT_URL}/suggestions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.listSuggestions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Propose a suggestion
       description: |
@@ -1780,6 +1800,19 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.createSuggestion({
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}:
     parameters:
       - name: suggestionId
@@ -2362,6 +2395,18 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: curl '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.getSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });
   /suggestions/{suggestionId}/accept:
     parameters:
       - name: suggestionId
@@ -3075,6 +3120,22 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: accept
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/accept' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.acceptSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}/dismiss:
     parameters:
       - name: suggestionId
@@ -3742,6 +3803,22 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: dismiss
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/dismiss' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.dismissSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}/expire:
     parameters:
       - name: suggestionId
@@ -4372,6 +4449,18 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: expire
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/expire'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.expireSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });
 components:
   parameters:
     SuggestionIdParam:

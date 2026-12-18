@@ -81,6 +81,20 @@
     td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #F7EDE8; }
+    
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
+  .try-code .tabs button { font: 600 11px sans-serif; padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs button.on { background: #2B1A78; color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
+  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
+  .try-code .tabs.variants { background: #fff; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: #2B1A78; }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; max-height: 24rem; white-space: pre; }
+  /* What Try it lets you edit in the code, and when it isn't JSON. */
+  .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
+  .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+
     #content { font-size: 14px; line-height: 1.6; }
     #sidebar a.rules-view { word-break: break-word; }
     .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
@@ -248,22 +262,168 @@
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
 
   <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;">Inputs</div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button id="evaluate-btn" onclick="runEval()" style="display:none;padding:3px 10px;background:#2B1A78;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Evaluate</button>
-        <button id="experiment-btn" onclick="toggleExperimentMode()" style="padding:3px 10px;background:none;color:#2B1A78;border:1px solid #2B1A78;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Try it</button>
-      </div>
-    </div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
     
   <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
     <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">‹</button>
     <span id="example-label" style="font-size:11px;color:#374151;flex:1;">A renewal where much has changed and the answers don't agree</span>
     <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">›</button>
   </div>
-    <textarea id="eval-inputs" rows="20"
-      style="width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:4px;resize:vertical;box-sizing:border-box;background:#f9fafb;color:#374151;"
-      readonly>{
+    <p style="font-size:12px;color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
+    <div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="TypeScript" class="on">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="TypeScript" data-sample="0">import { intake } from './generated'; // where you generated the client
+
+const result = intake.Rules.interviewFlags.evaluate({
+  &quot;asOf&quot;: &quot;2026-10-14&quot;,
+  &quot;programsAppliedFor&quot;: [
+    &quot;snap&quot;
+  ],
+  &quot;previous&quot;: {
+    &quot;size&quot;: 3,
+    &quot;utilitiesIncludedInRent&quot;: true,
+    &quot;monthlyIncome&quot;: 2400,
+    &quot;monthlyExpenses&quot;: 1500,
+    &quot;members&quot;: [
+      {
+        &quot;id&quot;: &quot;client&quot;,
+        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;daughter&quot;,
+        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;son&quot;,
+        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
+        &quot;isDisabled&quot;: false
+      }
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;id&quot;: &quot;warehouse&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;employer&quot;: &quot;Northgate Distribution&quot;
+      }
+    ],
+    &quot;incomes&quot;: [
+      {
+        &quot;id&quot;: &quot;wages&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;jobId&quot;: &quot;warehouse&quot;,
+        &quot;source&quot;: &quot;earned&quot;,
+        &quot;amount&quot;: 1110,
+        &quot;frequency&quot;: &quot;biweekly&quot;,
+        &quot;paidInCash&quot;: false,
+        &quot;amountVaries&quot;: false
+      }
+    ],
+    &quot;expenses&quot;: [
+      {
+        &quot;type&quot;: &quot;rent&quot;,
+        &quot;amount&quot;: 1150,
+        &quot;frequency&quot;: &quot;monthly&quot;
+      }
+    ]
+  },
+  &quot;current&quot;: {
+    &quot;size&quot;: 3,
+    &quot;utilitiesIncludedInRent&quot;: true,
+    &quot;monthlyIncome&quot;: 2200,
+    &quot;monthlyExpenses&quot;: 2600,
+    &quot;members&quot;: [
+      {
+        &quot;id&quot;: &quot;client&quot;,
+        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;daughter&quot;,
+        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;son&quot;,
+        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;mother&quot;,
+        &quot;dateOfBirth&quot;: &quot;1958-05-20&quot;,
+        &quot;isDisabled&quot;: false
+      }
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;id&quot;: &quot;warehouse&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;employer&quot;: &quot;Northgate Distribution&quot;
+      }
+    ],
+    &quot;incomes&quot;: [
+      {
+        &quot;id&quot;: &quot;wages&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;jobId&quot;: &quot;warehouse&quot;,
+        &quot;source&quot;: &quot;earned&quot;,
+        &quot;amount&quot;: 510,
+        &quot;frequency&quot;: &quot;biweekly&quot;,
+        &quot;paidInCash&quot;: false,
+        &quot;amountVaries&quot;: true
+      },
+      {
+        &quot;id&quot;: &quot;cleaning&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;source&quot;: &quot;self_employment&quot;,
+        &quot;amount&quot;: 200,
+        &quot;frequency&quot;: &quot;irregular&quot;,
+        &quot;paidInCash&quot;: true,
+        &quot;amountVaries&quot;: true
+      },
+      {
+        &quot;id&quot;: &quot;ss&quot;,
+        &quot;memberId&quot;: &quot;mother&quot;,
+        &quot;source&quot;: &quot;unearned&quot;,
+        &quot;amount&quot;: 900,
+        &quot;frequency&quot;: &quot;monthly&quot;,
+        &quot;paidInCash&quot;: false,
+        &quot;amountVaries&quot;: false
+      }
+    ],
+    &quot;expenses&quot;: [
+      {
+        &quot;type&quot;: &quot;rent&quot;,
+        &quot;amount&quot;: 1400,
+        &quot;frequency&quot;: &quot;monthly&quot;
+      },
+      {
+        &quot;type&quot;: &quot;utilities&quot;,
+        &quot;amount&quot;: 128,
+        &quot;frequency&quot;: &quot;monthly&quot;
+      }
+    ]
+  },
+  &quot;verified&quot;: [
+    {
+      &quot;kind&quot;: &quot;wage_record&quot;,
+      &quot;memberId&quot;: &quot;client&quot;,
+      &quot;period&quot;: &quot;2026-Q3&quot;,
+      &quot;amount&quot;: 5400
+    },
+    {
+      &quot;kind&quot;: &quot;pay_stub&quot;,
+      &quot;memberId&quot;: &quot;client&quot;,
+      &quot;incomeId&quot;: &quot;wages&quot;,
+      &quot;period&quot;: &quot;2026-09-26&quot;,
+      &quot;amount&quot;: 840,
+      &quot;frequency&quot;: &quot;biweekly&quot;
+    }
+  ]
+});</pre>
+  </div>
+    <textarea id="eval-inputs" hidden>{
   &quot;asOf&quot;: &quot;2026-10-14&quot;,
   &quot;programsAppliedFor&quot;: [
     &quot;snap&quot;
@@ -493,8 +653,29 @@ const EXAMPLES = [{"description":"A renewal where much has changed and the answe
 const RULESET_INPUTS = {"current":{"$ref":"./schemas/household.yaml#/$defs/Household"},"previous":{"$ref":"./schemas/household.yaml#/$defs/Household"},"verified":{"type":"array","description":"What outside records show for this application.","items":{"$ref":"./intake-openapi.yaml#/components/schemas/IncomeVerificationWritable"}},"asOf":{"type":"string","format":"date","description":"The date ages are measured from — the interview date."},"programsAppliedFor":{"type":"array","items":{"type":"string"},"description":"The programs the household applied for."}};
 // Each annotation field backed by a registry, with the domain whose registry it is.
 const REGISTRY_FIELDS = new Map(Object.entries({"policies":"platform","patterns":"platform"}));
+const CLIENT_CALL = ["import { intake } from './generated'; // where you generated the client\n\nconst result = intake.Rules.interviewFlags.evaluate(",");"];
+const STARTING_INPUTS = document.getElementById('eval-inputs').value;
 let exampleIndex = 0;
-let isExperimentMode = !EXAMPLES.length; // start unlocked when no examples
+let isExperimentMode = false;
+
+// The client's call, with the inputs as they are now between its
+// parentheses, where they're edited; redrawn unless they're what was just typed.
+const inputsEdit = Object.assign(document.createElement('span'), { className: 'body-edit', spellcheck: false });
+inputsEdit.contentEditable = 'false';
+function showCode({ typed = false } = {}) {
+  const pre = document.querySelector('.code-samples pre');
+  const inputs = document.getElementById('eval-inputs').value.trim();
+  pre.dataset.copy = CLIENT_CALL[0] + inputs + CLIENT_CALL[1];
+  if (!typed) inputsEdit.textContent = inputs;
+  if (inputsEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(CLIENT_CALL[0]), inputsEdit, document.createTextNode(CLIENT_CALL[1]));
+}
+inputsEdit.addEventListener('input', () => {
+  if (!isExperimentMode) return;
+  document.getElementById('eval-inputs').value = inputsEdit.textContent;
+  try { JSON.parse(inputsEdit.textContent); inputsEdit.classList.remove('invalid'); } catch { inputsEdit.classList.add('invalid'); }
+  showCode({ typed: true });
+  runEval();
+});
 
 function loadExample(delta) {
   if (!EXAMPLES.length || isExperimentMode) return;
@@ -503,50 +684,75 @@ function loadExample(delta) {
   document.getElementById('eval-inputs').value = JSON.stringify(ex.inputs, null, 2);
   const label = document.getElementById('example-label');
   if (label) { label.textContent = ex.description; label.title = ex.description; }
+  showCode();
+  // The examples can start alike, so the code shows it changed.
+  flashHighlight(document.querySelector('.code-samples pre'), '#4b4390');
   runEval();
-}
-
-function toggleExperimentMode() {
-  if (isExperimentMode) { resetToExample(); } else { enterExperimentMode(); }
-}
-
-function experimentEls() {
-  return {
-    textarea:    document.getElementById('eval-inputs'),
-    nav:         document.getElementById('example-nav'),
-    btn:         document.getElementById('experiment-btn'),
-    evaluateBtn: document.getElementById('evaluate-btn'),
-  };
 }
 
 function enterExperimentMode() {
   isExperimentMode = true;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
-  textarea.removeAttribute('readonly');
-  textarea.style.background    = '#fff';
-  textarea.style.borderColor   = '#2B1A78';
-  if (nav)         nav.style.display         = 'none';
-  if (btn)         btn.textContent            = 'Reset';
-  if (evaluateBtn) evaluateBtn.style.display  = '';
+  inputsEdit.contentEditable = 'plaintext-only';
+  const nav = document.getElementById('example-nav');
+  if (nav) nav.style.display = 'none';
 }
 
 function resetToExample() {
   isExperimentMode = false;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
+  const textarea = document.getElementById('eval-inputs');
+  const nav = document.getElementById('example-nav');
+  inputsEdit.contentEditable = 'false';
+  inputsEdit.classList.remove('invalid');
   if (EXAMPLES.length) {
     const ex = EXAMPLES[exampleIndex];
     textarea.value = JSON.stringify(ex.inputs, null, 2);
     const label = document.getElementById('example-label');
     if (label) { label.textContent = ex.description; label.title = ex.description; }
+  } else {
+    textarea.value = STARTING_INPUTS;
   }
-  textarea.setAttribute('readonly', '');
-  textarea.style.background  = '#f9fafb';
-  textarea.style.borderColor = '#d1d5db';
-  if (nav)         nav.style.display        = '';
-  if (btn)         btn.textContent          = 'Try it';
-  if (evaluateBtn) evaluateBtn.style.display = 'none';
+  if (nav) nav.style.display = '';
+  showCode();
   runEval();
 }
+
+// The site's Try it switch (control-panel.js): on, the inputs are editable,
+// and the outputs and the code follow them as they change.
+const followTryIt = () => {
+  const on = document.documentElement.dataset.tryIt === 'on';
+  if (on && !isExperimentMode) enterExperimentMode();
+  if (!on && isExperimentMode) resetToExample();
+};
+new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
+showCode();
+
+  const showSample = (block, lang, sample) => {
+    const variants = block.querySelector('.variants[data-lang="' + CSS.escape(lang) + '"]');
+    sample ??= variants?.querySelector('button.on')?.dataset.sample ?? '0';
+    for (const tab of block.querySelectorAll(':scope > .tabs:not(.variants) button[data-lang]')) tab.classList.toggle('on', tab.dataset.lang === lang);
+    for (const row of block.querySelectorAll('.variants')) row.hidden = row !== variants;
+    for (const tab of variants?.querySelectorAll('button') ?? []) tab.classList.toggle('on', tab.dataset.sample === sample);
+    for (const pre of block.querySelectorAll('pre')) pre.hidden = !(pre.dataset.lang === lang && pre.dataset.sample === sample);
+  };
+  document.addEventListener('click', async (event) => {
+    const block = event.target.closest('.code-samples');
+    if (!block) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.classList.contains('copy')) {
+      // As filled in by Try it, where it has (try-it/send-panel.js), else as shown.
+      const shown = block.querySelector('pre:not([hidden])');
+      try { await navigator.clipboard.writeText(shown.dataset.copy ?? shown.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } else if (button.closest('.variants')) {
+      showSample(block, button.closest('.variants').dataset.lang, button.dataset.sample);
+    } else if (button.dataset.lang) {
+      for (const other of document.querySelectorAll('.code-samples')) {
+        if (other.querySelector('pre[data-lang="' + CSS.escape(button.dataset.lang) + '"]')) showSample(other, button.dataset.lang);
+      }
+    }
+  });
+
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
 // Clicking a node dims unconnected nodes/edges, highlights connected ones,
@@ -822,9 +1028,9 @@ function renderOutputs(nodes, prevNodes) {
   }
 }
 
-function flashHighlight(el) {
+function flashHighlight(el, color = '#fef9c3') {
   el.style.transition = 'none';
-  el.style.background = '#fef9c3';
+  el.style.background = color;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.style.transition = 'background 1.5s ease-out';
     el.style.background = '';
@@ -1269,6 +1475,69 @@ window.addEventListener('hashchange', activateFactFromHash);
         || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
     }
   } catch { /* nothing saved */ }
+})();
+</script>
+<style>
+  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif;
+    color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
+  #try-it-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; transition: background .15s; }
+  #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+  #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
+  #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
+  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: #2B1A78; }
+
+</style>
+<script>
+(() => {
+  const root = new URL('../', location.href);
+  const scope = new URL('mock/', root).href;
+  const key = 'blueprint-try-it:' + scope;
+  const stored = () => { try { return sessionStorage.getItem(key) === 'on'; } catch { return false; } };
+  const remember = (on) => { try { if (on) sessionStorage.setItem(key, 'on'); else sessionStorage.removeItem(key); } catch { /* this page only */ } };
+  const load = (src) => new Promise((resolve, reject) => document.head.append(
+    Object.assign(document.createElement('script'), { src, onload: resolve, onerror: reject })));
+  // A page that runs the mock has it loading already; any other loads it now.
+  const ready = () => {
+    if (globalThis.BlueprintMock) return Promise.resolve();
+    if (document.querySelector('script[src$="mock/mock.js"]')) {
+      return new Promise((resolve) => (document.readyState === 'complete' ? resolve() : addEventListener('load', resolve)));
+    }
+    return load(new URL('mock/mock.js', root).href);
+  };
+
+  const toggle = document.createElement('button');
+  toggle.id = 'try-it-switch';
+  toggle.type = 'button';
+  toggle.setAttribute('role', 'switch');
+  
+  toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
+  const controls = document.querySelector('.page-controls');
+  if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+
+  const show = (on) => {
+    document.documentElement.dataset.tryIt = on ? 'on' : 'off';
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
+  };
+  const turn = (on) => {
+    remember(on);
+    show(on);
+    // In the environment the reader picked, as released (try-it/environments.js).
+    // No mock here: the page follows data-try-it itself.
+  };
+  toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
+  // The panel's own Close turns it off too.
+  addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
+  show(stored());
+  // Wait until every script on the page has run: environments.js, which lists
+  // the environments, comes after this one. A site with none, the
+  // documentation alone, has nothing to try, so the switch goes.
+  const settle = () => {
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle.remove(); return; }
+    if (stored()) turn(true);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });
+  else settle();
 })();
 </script>
 </body>

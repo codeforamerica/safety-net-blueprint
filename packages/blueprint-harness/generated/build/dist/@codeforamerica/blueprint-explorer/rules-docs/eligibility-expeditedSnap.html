@@ -81,6 +81,20 @@
     td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: #F7EDE8; }
+    
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
+  .try-code .tabs button { font: 600 11px sans-serif; padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs button.on { background: #2B1A78; color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
+  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
+  .try-code .tabs.variants { background: #fff; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: #2B1A78; }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; max-height: 24rem; white-space: pre; }
+  /* What Try it lets you edit in the code, and when it isn't JSON. */
+  .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
+  .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+
     #content { font-size: 14px; line-height: 1.6; }
     #sidebar a.rules-view { word-break: break-word; }
     .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
@@ -169,22 +183,32 @@
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
 
   <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;">Inputs</div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button id="evaluate-btn" onclick="runEval()" style="display:none;padding:3px 10px;background:#2B1A78;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Evaluate</button>
-        <button id="experiment-btn" onclick="toggleExperimentMode()" style="padding:3px 10px;background:none;color:#2B1A78;border:1px solid #2B1A78;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Try it</button>
-      </div>
-    </div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
     
   <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
     <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">‹</button>
     <span id="example-label" style="font-size:11px;color:#374151;flex:1;">Low income and low resources — qualifies on condition 1</span>
     <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">›</button>
   </div>
-    <textarea id="eval-inputs" rows="13"
-      style="width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:4px;resize:vertical;box-sizing:border-box;background:#f9fafb;color:#374151;"
-      readonly>{
+    <p style="font-size:12px;color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
+    <div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="TypeScript" class="on">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="TypeScript" data-sample="0">import { eligibility } from './generated'; // where you generated the client
+
+const result = eligibility.Rules.expeditedSnap.evaluate({
+  &quot;household&quot;: {
+    &quot;monthlyGrossIncome&quot;: 120,
+    &quot;liquidResources&quot;: 75,
+    &quot;monthlyShelterCost&quot;: 800,
+    &quot;isMigrantFarmworker&quot;: false
+  },
+  &quot;policy&quot;: {
+    &quot;incomeThreshold&quot;: 150,
+    &quot;resourceThreshold&quot;: 100
+  }
+});</pre>
+  </div>
+    <textarea id="eval-inputs" hidden>{
   &quot;household&quot;: {
     &quot;monthlyGrossIncome&quot;: 120,
     &quot;liquidResources&quot;: 75,
@@ -278,8 +302,29 @@ const EXAMPLES = [{"description":"Low income and low resources — qualifies on 
 const RULESET_INPUTS = {"household":{"type":"object","description":"Household financial circumstances at the time of application.","properties":{"monthlyGrossIncome":{"type":"number","description":"Total monthly gross income for all household members (dollars)."},"liquidResources":{"type":"number","description":"Total liquid resources (cash, bank accounts) available to the household (dollars)."},"monthlyShelterCost":{"type":"number","description":"Monthly shelter cost including rent/mortgage and utilities (dollars)."},"isMigrantFarmworker":{"type":"boolean","description":"Whether any household member is a migrant or seasonal farmworker."}}},"policy":{"type":"object","properties":{"incomeThreshold":{"type":"number","default":150,"description":"Monthly gross income threshold for expedited eligibility (7 CFR § 273.2(i)(1)(i))."},"resourceThreshold":{"type":"number","default":100,"description":"Liquid resource threshold for expedited eligibility (7 CFR § 273.2(i)(1)(i))."}}}};
 // Each annotation field backed by a registry, with the domain whose registry it is.
 const REGISTRY_FIELDS = new Map(Object.entries({"policies":"platform","patterns":"platform"}));
+const CLIENT_CALL = ["import { eligibility } from './generated'; // where you generated the client\n\nconst result = eligibility.Rules.expeditedSnap.evaluate(",");"];
+const STARTING_INPUTS = document.getElementById('eval-inputs').value;
 let exampleIndex = 0;
-let isExperimentMode = !EXAMPLES.length; // start unlocked when no examples
+let isExperimentMode = false;
+
+// The client's call, with the inputs as they are now between its
+// parentheses, where they're edited; redrawn unless they're what was just typed.
+const inputsEdit = Object.assign(document.createElement('span'), { className: 'body-edit', spellcheck: false });
+inputsEdit.contentEditable = 'false';
+function showCode({ typed = false } = {}) {
+  const pre = document.querySelector('.code-samples pre');
+  const inputs = document.getElementById('eval-inputs').value.trim();
+  pre.dataset.copy = CLIENT_CALL[0] + inputs + CLIENT_CALL[1];
+  if (!typed) inputsEdit.textContent = inputs;
+  if (inputsEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(CLIENT_CALL[0]), inputsEdit, document.createTextNode(CLIENT_CALL[1]));
+}
+inputsEdit.addEventListener('input', () => {
+  if (!isExperimentMode) return;
+  document.getElementById('eval-inputs').value = inputsEdit.textContent;
+  try { JSON.parse(inputsEdit.textContent); inputsEdit.classList.remove('invalid'); } catch { inputsEdit.classList.add('invalid'); }
+  showCode({ typed: true });
+  runEval();
+});
 
 function loadExample(delta) {
   if (!EXAMPLES.length || isExperimentMode) return;
@@ -288,50 +333,75 @@ function loadExample(delta) {
   document.getElementById('eval-inputs').value = JSON.stringify(ex.inputs, null, 2);
   const label = document.getElementById('example-label');
   if (label) { label.textContent = ex.description; label.title = ex.description; }
+  showCode();
+  // The examples can start alike, so the code shows it changed.
+  flashHighlight(document.querySelector('.code-samples pre'), '#4b4390');
   runEval();
-}
-
-function toggleExperimentMode() {
-  if (isExperimentMode) { resetToExample(); } else { enterExperimentMode(); }
-}
-
-function experimentEls() {
-  return {
-    textarea:    document.getElementById('eval-inputs'),
-    nav:         document.getElementById('example-nav'),
-    btn:         document.getElementById('experiment-btn'),
-    evaluateBtn: document.getElementById('evaluate-btn'),
-  };
 }
 
 function enterExperimentMode() {
   isExperimentMode = true;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
-  textarea.removeAttribute('readonly');
-  textarea.style.background    = '#fff';
-  textarea.style.borderColor   = '#2B1A78';
-  if (nav)         nav.style.display         = 'none';
-  if (btn)         btn.textContent            = 'Reset';
-  if (evaluateBtn) evaluateBtn.style.display  = '';
+  inputsEdit.contentEditable = 'plaintext-only';
+  const nav = document.getElementById('example-nav');
+  if (nav) nav.style.display = 'none';
 }
 
 function resetToExample() {
   isExperimentMode = false;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
+  const textarea = document.getElementById('eval-inputs');
+  const nav = document.getElementById('example-nav');
+  inputsEdit.contentEditable = 'false';
+  inputsEdit.classList.remove('invalid');
   if (EXAMPLES.length) {
     const ex = EXAMPLES[exampleIndex];
     textarea.value = JSON.stringify(ex.inputs, null, 2);
     const label = document.getElementById('example-label');
     if (label) { label.textContent = ex.description; label.title = ex.description; }
+  } else {
+    textarea.value = STARTING_INPUTS;
   }
-  textarea.setAttribute('readonly', '');
-  textarea.style.background  = '#f9fafb';
-  textarea.style.borderColor = '#d1d5db';
-  if (nav)         nav.style.display        = '';
-  if (btn)         btn.textContent          = 'Try it';
-  if (evaluateBtn) evaluateBtn.style.display = 'none';
+  if (nav) nav.style.display = '';
+  showCode();
   runEval();
 }
+
+// The site's Try it switch (control-panel.js): on, the inputs are editable,
+// and the outputs and the code follow them as they change.
+const followTryIt = () => {
+  const on = document.documentElement.dataset.tryIt === 'on';
+  if (on && !isExperimentMode) enterExperimentMode();
+  if (!on && isExperimentMode) resetToExample();
+};
+new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
+showCode();
+
+  const showSample = (block, lang, sample) => {
+    const variants = block.querySelector('.variants[data-lang="' + CSS.escape(lang) + '"]');
+    sample ??= variants?.querySelector('button.on')?.dataset.sample ?? '0';
+    for (const tab of block.querySelectorAll(':scope > .tabs:not(.variants) button[data-lang]')) tab.classList.toggle('on', tab.dataset.lang === lang);
+    for (const row of block.querySelectorAll('.variants')) row.hidden = row !== variants;
+    for (const tab of variants?.querySelectorAll('button') ?? []) tab.classList.toggle('on', tab.dataset.sample === sample);
+    for (const pre of block.querySelectorAll('pre')) pre.hidden = !(pre.dataset.lang === lang && pre.dataset.sample === sample);
+  };
+  document.addEventListener('click', async (event) => {
+    const block = event.target.closest('.code-samples');
+    if (!block) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.classList.contains('copy')) {
+      // As filled in by Try it, where it has (try-it/send-panel.js), else as shown.
+      const shown = block.querySelector('pre:not([hidden])');
+      try { await navigator.clipboard.writeText(shown.dataset.copy ?? shown.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } else if (button.closest('.variants')) {
+      showSample(block, button.closest('.variants').dataset.lang, button.dataset.sample);
+    } else if (button.dataset.lang) {
+      for (const other of document.querySelectorAll('.code-samples')) {
+        if (other.querySelector('pre[data-lang="' + CSS.escape(button.dataset.lang) + '"]')) showSample(other, button.dataset.lang);
+      }
+    }
+  });
+
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
 // Clicking a node dims unconnected nodes/edges, highlights connected ones,
@@ -607,9 +677,9 @@ function renderOutputs(nodes, prevNodes) {
   }
 }
 
-function flashHighlight(el) {
+function flashHighlight(el, color = '#fef9c3') {
   el.style.transition = 'none';
-  el.style.background = '#fef9c3';
+  el.style.background = color;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.style.transition = 'background 1.5s ease-out';
     el.style.background = '';

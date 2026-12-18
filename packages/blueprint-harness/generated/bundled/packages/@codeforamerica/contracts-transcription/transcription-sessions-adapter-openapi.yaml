@@ -4,8 +4,9 @@ x-relationship:
 info:
   title: Transcription Session Adapter API
   version: 0.1.0
-  x-domain: transcription
-  x-api: sessions
+  x-domain: communication
+  x-api: transcription-sessions
+  x-capability: transcripts
   x-status: alpha
   description: |
     How a transcription session reaches one transcription service: the
@@ -13,7 +14,7 @@ info:
     session's events with `publishEvent`. Requests extend AdapterRequest, so
     the adapter echoes metadata back unchanged.
 servers:
-  - url: ${TRANSCRIPTION_SESSIONS_ADAPTER_URL}
+  - url: ${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}
 tags:
   - name: Streaming
     description: The adapter. Starting, pausing and stopping the stream, called by the session.
@@ -31,7 +32,7 @@ paths:
         session's events as things happen, each with the session's id as its
         subject and partition key, so one session's events stay in order.
         What it sends is
-        transcription-sessions-adapter-asyncapi.yaml:
+        communication-transcription-sessions-adapter-asyncapi.yaml:
 
         - `connected` when the connection opens, with the stretch nothing
           was captured in as `gap`: after a reconnect, from when it dropped;
@@ -70,16 +71,16 @@ paths:
                   additionalProperties: true
                 - type: object
                   required:
-                    - sessionId
+                    - transcriptionSessionId
                     - transcriptId
                     - provider
                   properties:
-                    sessionId:
+                    transcriptionSessionId:
                       type: string
                       format: uuid
                       description: The session, the subject of every event the adapter publishes.
                       x-relationship:
-                        resource: Session
+                        resource: TranscriptionSession
                         style: links-only
                     transcriptId:
                       type: string
@@ -132,10 +133,10 @@ paths:
                       readOnly: true
                       description: Related resource links.
                       properties:
-                        session:
+                        transcriptionSession:
                           type: string
                           format: uri-reference
-                          description: Link to the related Session resource.
+                          description: Link to the related TranscriptionSession resource.
                         transcript:
                           type: string
                           format: uri-reference
@@ -208,7 +209,20 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
-  /streams/{sessionId}/pause:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.startStream({
+              body: {{$request.body}},
+            });
+  /streams/{transcriptionSessionId}/pause:
     post:
       summary: Pause streaming
       description: |
@@ -220,7 +234,7 @@ paths:
       tags:
         - Streaming
       parameters:
-        - name: sessionId
+        - name: transcriptionSessionId
           in: path
           required: true
           description: The session being streamed for.
@@ -309,7 +323,23 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
-  /streams/{sessionId}/stop:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.transcriptionSessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.pauseStream({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  /streams/{transcriptionSessionId}/stop:
     post:
       summary: Stop streaming
       description: |
@@ -322,7 +352,7 @@ paths:
       tags:
         - Streaming
       parameters:
-        - name: sessionId
+        - name: transcriptionSessionId
           in: path
           required: true
           description: The session being streamed for.
@@ -411,6 +441,22 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.transcriptionSessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.stopStream({
+              path: {
+                transcriptionSessionId: '{{$request.path.transcriptionSessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /credentials:
     post:
       summary: Request credentials for a transcription service
@@ -630,7 +676,7 @@ paths:
                           language_code: en
               example:
                 metadata:
-                  sessionId: 7a1e0c2d-0000-4000-8000-0000000000c9
+                  transcriptionSessionId: 7a1e0c2d-0000-4000-8000-0000000000c9
                   transcriptId: 7a1e0c2d-0000-4000-8000-0000000000c1
                 provider: elevenlabs-scribe
                 protocol: websocket
@@ -734,10 +780,23 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}/credentials' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { communication } from './generated'; // where you generated the client
+
+            const response = await communication.requestCredentials({
+              body: {{$request.body}},
+            });
 components:
   parameters:
-    SessionIdParam:
-      name: sessionId
+    TranscriptionSessionIdParam:
+      name: transcriptionSessionId
       in: path
       required: true
       description: The session being streamed for.
@@ -770,16 +829,16 @@ components:
           additionalProperties: true
         - type: object
           required:
-            - sessionId
+            - transcriptionSessionId
             - transcriptId
             - provider
           properties:
-            sessionId:
+            transcriptionSessionId:
               type: string
               format: uuid
               description: The session, the subject of every event the adapter publishes.
               x-relationship:
-                resource: Session
+                resource: TranscriptionSession
                 style: links-only
             transcriptId:
               type: string
@@ -832,10 +891,10 @@ components:
               readOnly: true
               description: Related resource links.
               properties:
-                session:
+                transcriptionSession:
                   type: string
                   format: uri-reference
-                  description: Link to the related Session resource.
+                  description: Link to the related TranscriptionSession resource.
                 transcript:
                   type: string
                   format: uri-reference

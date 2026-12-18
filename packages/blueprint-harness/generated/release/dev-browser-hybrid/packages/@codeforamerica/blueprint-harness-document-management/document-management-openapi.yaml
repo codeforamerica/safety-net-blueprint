@@ -35,6 +35,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DocumentList"
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/document-management/documents' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { documentManagement } from './generated'; // where you generated the client
+
+            const response = await documentManagement.listDocuments({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       operationId: uploadDocument
       tags:
@@ -81,6 +101,19 @@ paths:
                 $ref: "#/components/schemas/Document"
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/document-management/documents' \
+              -H 'Content-Type: multipart/form-data' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { documentManagement } from './generated'; // where you generated the client
+
+            const response = await documentManagement.uploadDocument({
+              body: {{$request.body}},
+            });
   /documents/{documentId}:
     parameters:
       - name: documentId
@@ -103,6 +136,18 @@ paths:
                 $ref: "#/components/schemas/Document"
         "404":
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
+      x-codeSamples:
+        - lang: curl
+          source: curl '/document-management/documents/{{$request.path.documentId}}'
+        - lang: TypeScript
+          source: |-
+            import { documentManagement } from './generated'; // where you generated the client
+
+            const response = await documentManagement.getDocument({
+              path: {
+                documentId: '{{$request.path.documentId}}',
+              },
+            });
 components:
   schemas:
     DocumentWritable:

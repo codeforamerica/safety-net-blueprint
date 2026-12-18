@@ -1,9 +1,12 @@
 # Written by blueprint-release. Don't edit.
-build: sha256:d5766441e4502936cb34e35f505703b36575168ce2e0b41c46be9398a832136f
+build: sha256:549b82c32a2e2f44bc71284245a61cf0ebf2a40ce73ec45ee6742dccf0fa667f
 dist: dist
 packages:
   - name: '@codeforamerica/blueprint-harness'
     folder: .
+  - name: '@codeforamerica/blueprint-explorer'
+    url: https://blueprint.codeforamerica.org/explorer/
+    folder: generated/@codeforamerica/blueprint-explorer
   - name: '@codeforamerica/blueprint-harness-intake'
     url: https://blueprint.codeforamerica.org/harness/intake/
     folder: generated/@codeforamerica/blueprint-harness-intake

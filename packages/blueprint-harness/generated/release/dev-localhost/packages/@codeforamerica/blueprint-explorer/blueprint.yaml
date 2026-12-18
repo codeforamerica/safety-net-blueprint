@@ -142,5 +142,13 @@ settingsSchema:
 generators:
   - command:
       - node
+      - generators/curl-samples.js
+    phase: build:core
+  - command:
+      - node
+      - generators/typescript-samples.js
+    phase: build:core
+  - command:
+      - node
       - generators/site.js
     phase: build:validate

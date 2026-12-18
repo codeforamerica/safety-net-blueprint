@@ -6,8 +6,12 @@
  * loads the mock, if the page hasn't, and docks the control panel beside the
  * page (try-it/control-panel.js).
  *
- * Only API reference pages with operations get the switch: they're where you
- * send something. The Scenarios page runs a mock of its own. Every page
+ * Pages with something to try get the switch: an API reference page with
+ * operations, where you send them, and a ruleset's page, where you edit its
+ * inputs. Only a page that sends to the mock gets the control panel; on a
+ * ruleset's page, which runs no mock, the switch only makes its inputs
+ * editable. The choice holds across pages either way. The Scenarios page runs
+ * a mock of its own. Every page
  * starts the mock's records over when it's reloaded, as a page running the
  * mock does (try-it/records.js): a reload anywhere starts again from the
  * sample records.
@@ -59,11 +63,16 @@ const resetOnReload = (root) => `
  * explorer's top: '' for index.html, '../' for a page in a folder.
  *
  * Like a browser's developer tools: off, the page is the reference alone;
- * on, the control panel docks beside it (try-it/control-panel.js), and the
- * page narrows to make room. The choice is stored in sessionStorage, so it
- * holds for every page in the browser tab.
+ * on, a page that sends to the mock has the control panel dock beside it
+ * (try-it/control-panel.js), and narrows to make room; any other page only
+ * marks itself as tried (`data-try-it`), which its own script follows. The
+ * choice is stored in sessionStorage, so it holds for every page in the
+ * browser tab.
+ *
+ * @param {string} root
+ * @param {boolean} panel - Whether the page sends to the mock, so has the control panel
  */
-const launcher = (root) => `
+const launcher = (root, panel) => `
 <style>
   #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif;
     color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
@@ -72,9 +81,9 @@ const launcher = (root) => `
   #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
   #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
   #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: #2B1A78; }
-  html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }
+${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }
   /* Narrow, the panel docks along the bottom instead, as developer tools do. */
-  @media (max-width: 1200px) { html[data-try-it="on"] body { padding-right: 0; padding-bottom: var(--mock-panel-height, 40vh); } }
+  @media (max-width: 1200px) { html[data-try-it="on"] body { padding-right: 0; padding-bottom: var(--mock-panel-height, 40vh); } }` : ''}
 </style>
 <script>
 (() => {
@@ -98,7 +107,7 @@ const launcher = (root) => `
   toggle.id = 'try-it-switch';
   toggle.type = 'button';
   toggle.setAttribute('role', 'switch');
-  toggle.setAttribute('aria-controls', 'mock-panel');
+  ${panel ? "toggle.setAttribute('aria-controls', 'mock-panel');" : ''}
   toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
   const controls = document.querySelector('.page-controls');
   if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
@@ -106,13 +115,13 @@ const launcher = (root) => `
   const show = (on) => {
     document.documentElement.dataset.tryIt = on ? 'on' : 'off';
     toggle.setAttribute('aria-checked', String(on));
-    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to send requests to the mock running in this page';
+    toggle.title = on ? 'Turn off Try it and show the reference only' : ${panel ? "'Turn on Try it to send requests to the mock running in this page'" : "'Turn on Try it to edit the inputs'"};
   };
   const turn = (on) => {
     remember(on);
     show(on);
     // In the environment the reader picked, as released (try-it/environments.js).
-    return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site));
+    ${panel ? 'return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site));' : '// No mock here: the page follows data-try-it itself.'}
   };
   toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
   // The panel's own Close turns it off too.
@@ -133,8 +142,11 @@ const launcher = (root) => `
 /** A page that asks to be left as it is, such as a stand-in sign-in page a site adds. */
 const OPT_OUT = /<meta\s+name="blueprint-try-it"\s+content="off"/;
 
-/** A page with something to send: an operation (api-reference.js). */
-const INTERACTIVE = /id="op-/;
+/** A page that sends to the mock: one with an operation (api-reference.js). */
+const SENDS = /id="op-/;
+
+/** A page with something to try: one that sends, or a ruleset's, with inputs to edit (rules-docs). */
+const TRIES = /id="op-|id="eval-inputs"/;
 
 /** The page the sign-in popup returns to: it hands what it was given to the page that opened it. */
 export const SIGN_IN_RETURN = 'sign-in-return.html';
@@ -164,7 +176,7 @@ export function addControlPanel(contentDir) {
     if (html.includes(MARK) || !html.includes('</body>') || OPT_OUT.test(html)) continue;
     const parts = relative(contentDir, page).split(sep);
     const root = '../'.repeat(parts.length - 1);
-    const added = MARK + resetOnReload(root) + (INTERACTIVE.test(html) ? launcher(root) : '');
+    const added = MARK + resetOnReload(root) + (TRIES.test(html) ? launcher(root, SENDS.test(html)) : '');
     const at = html.lastIndexOf('</body>');
     writeFileSync(page, `${html.slice(0, at)}${added}\n${html.slice(at)}`);
   }

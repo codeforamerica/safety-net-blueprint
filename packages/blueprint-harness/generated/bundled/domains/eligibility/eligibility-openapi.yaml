@@ -357,6 +357,30 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${ELIGIBILITY_URL}/determinations' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'status={{$request.query.status}}' \
+              --data-urlencode 'applicationId={{$request.query.applicationId}}'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.listDeterminations({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+                status: '{{$request.query.status}}',
+                applicationId: '{{$request.query.applicationId}}',
+              },
+            });
     post:
       summary: Create a determination
       operationId: createDetermination
@@ -563,6 +587,19 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${ELIGIBILITY_URL}/determinations' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.createDetermination({
+              body: {{$request.body}},
+            });
   /determinations/{determinationId}:
     parameters:
       - name: determinationId
@@ -690,6 +727,18 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: curl '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.getDetermination({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+            });
     patch:
       summary: Update a determination
       operationId: updateDetermination
@@ -880,6 +929,22 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.updateDetermination({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+              body: {{$request.body}},
+            });
   /determinations/{determinationId}/decisions:
     parameters:
       - name: determinationId
@@ -1164,6 +1229,27 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}/decisions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.listDecisions({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
   /determinations/{determinationId}/decisions/{decisionId}:
     parameters:
       - name: determinationId
@@ -1300,6 +1386,19 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: curl '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}/decisions/{{$request.path.decisionId}}'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.getDecision({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+                decisionId: '{{$request.path.decisionId}}',
+              },
+            });
   /determinations/{determinationId}/complete:
     parameters:
       - name: determinationId
@@ -1502,6 +1601,18 @@ paths:
         domain: eligibility
         resource: Determination
         id: complete
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${ELIGIBILITY_URL}/determinations/{{$request.path.determinationId}}/complete'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.completeDetermination({
+              path: {
+                determinationId: '{{$request.path.determinationId}}',
+              },
+            });
 components:
   parameters:
     DeterminationIdParam:
