@@ -10,13 +10,16 @@
  * (breadcrumb() in html.js), and addContextTabs fills it once the site is
  * built, on the pages that are about a context, with a tab for each of its
  * pages that's there. A context's overview also lists them in its side menu,
- * in the place it marks with CONTEXT_LINKS.
+ * in the place it marks with CONTEXT_LINKS. A site with one context is
+ * about it throughout, so its site's own pages, such as Registries, have its
+ * row too, with no tab current.
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { COLORS, FONT } from './theme.js';
 import { esc, rulesetLabel } from './html.js';
+import { pagesUnder } from './paths.js';
 
 /** The marked place, filled or not. */
 const PLACE = /<!-- context tabs -->[\s\S]*?<!-- \/context tabs -->/;
@@ -34,17 +37,23 @@ const LINKS_PLACE = /<!-- context links -->[\s\S]*?<!-- \/context links -->/;
  *   the context map has them (resolve-config.js, domainsFromContracts)
  */
 export function addContextTabs(contentDir, contexts) {
+  const fill = (page, context, tabs, current) => {
+    const html = readFileSync(page, 'utf8');
+    const place = html.match(PLACE)?.[0];
+    if (!place) return;
+    const end = place.match(END)?.[1] ?? '';
+    const root = '../'.repeat(relative(contentDir, page).split(sep).length - 1);
+    writeFileSync(page, html
+      .replace(PLACE, `<!-- context tabs -->${row(context, tabs, current, end, root)}<!-- /context tabs -->`)
+      .replace(LINKS_PLACE, `<!-- context links -->${menu(context, tabs, current)}<!-- /context links -->`));
+  };
   for (const context of contexts) {
     const tabs = tabsOf(contentDir, context);
-    for (const tab of tabs) {
-      const page = join(contentDir, tab.page);
-      const html = readFileSync(page, 'utf8');
-      const place = html.match(PLACE)?.[0];
-      if (!place) continue;
-      const end = place.match(END)?.[1] ?? '';
-      writeFileSync(page, html
-        .replace(PLACE, `<!-- context tabs -->${row(context, tabs, tab, end)}<!-- /context tabs -->`)
-        .replace(LINKS_PLACE, `<!-- context links -->${menu(context, tabs, tab)}<!-- /context links -->`));
+    for (const tab of tabs) fill(join(contentDir, tab.page), context, tabs, tab);
+    // The only context's row on the site's own pages too.
+    if (contexts.length === 1 && tabs.length) {
+      const own = new Set(tabs.map((tab) => join(contentDir, tab.page)));
+      for (const page of pagesUnder(contentDir)) if (!own.has(page)) fill(page, context, tabs, null);
     }
   }
 }
@@ -68,14 +77,17 @@ function tabsOf(contentDir, { id }) {
   ];
 }
 
-/** The row on one of the context's pages, from that page's folder, ending with what the page put there. */
-function row(context, tabs, current, end) {
+/**
+ * The row on a page, from its folder `root` away from the site's, ending with
+ * what the page put there; `current` is the context's tab the page is, if any.
+ */
+function row(context, tabs, current, end, root) {
   const link = (tab) => {
     const on = tab === current;
     const style = on
       ? `color:${COLORS.white};border-bottom-color:${COLORS.white};font-weight:700;`
       : `color:${COLORS.lightBlue};border-bottom-color:transparent;`;
-    return `<a href="../${tab.page}"${on ? ' aria-current="page"' : ''} style="${style}border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">${esc(tab.label)}</a>`;
+    return `<a href="${root}${tab.page}"${on ? ' aria-current="page"' : ''} style="${style}border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">${esc(tab.label)}</a>`;
   };
   return `<nav class="context-tabs" aria-label="${esc(context.label)}" style="background:${COLORS.darkBlue};padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:${FONT};border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:${COLORS.white};font-weight:800;white-space:nowrap;">${esc(context.label)}</span>${tabs.map(link).join('')}<span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->${end}<!-- /end --></span></nav>`;
 }

@@ -25,6 +25,8 @@ import { build as buildPlayground } from './playground/build.js';
 import { build as buildHub } from './hub.js';
 import { unlinkHiddenSections } from './site.js';
 import { addSiteTabs } from './lib/site-tabs.js';
+import { addContextTabs } from './lib/context-tabs.js';
+import { domainsFromContracts } from './context-map/resolve-config.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -101,7 +103,9 @@ export async function buildPortal({ build, releases, out }) {
   // The home page again, with cards for what's been added, and the control
   // panel now that there's a mock.
   buildHub({ contentDir: out, docs, config });
-  // Again, with tabs for the sections just added.
+  // Again, with tabs for the sections just added, and a set with one
+  // context's row on their pages.
+  addContextTabs(out, domainsFromContracts(docs));
   addSiteTabs(out, config);
   unlinkHiddenSections(out, hide);
   addEnvironments(out);
