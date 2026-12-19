@@ -95,7 +95,11 @@ export function resolveActionTargets(action, docs, overlay = {}, { packages = fa
   if (!action?.target) return { targets: [], warnings: [], errors: [] };
 
   const description = action.description || action.target;
-  const candidates = docsContaining(docs.filter((doc) => (doc.type === 'package') === packages), checkTargetFor(action));
+  const eligible = docs.filter((doc) => (doc.type === 'package') === packages);
+  let candidates = docsContaining(eligible, checkTargetFor(action));
+  // An append creates the list it adds to when it isn't there yet, so where
+  // no document has the list, the documents with the field that holds it.
+  if (candidates.length === 0 && action.append !== undefined) candidates = docsContaining(eligible, parentOf(action.target));
 
   if (overlay.extends !== undefined) {
     return matchExtends(overlay.extends, candidates, action.target, description);
@@ -115,10 +119,18 @@ export function resolveActionTargets(action, docs, overlay = {}, { packages = fa
  * @returns {string}
  */
 function checkTargetFor(action) {
-  if (action.add === undefined) return action.target;
+  return action.add === undefined ? action.target : parentOf(action.target);
+}
 
-  const tokens = parsePath(action.target);
-  if (tokens.length === 0) return action.target;
+/**
+ * The path holding a target's final segment.
+ *
+ * @param {string} target
+ * @returns {string}
+ */
+function parentOf(target) {
+  const tokens = parsePath(target);
+  if (tokens.length === 0) return target;
   // A top-level key's parent is the whole document, `$`.
   if (tokens.length === 1) return '$';
 

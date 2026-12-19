@@ -414,15 +414,25 @@ export function replaceAtPath(obj, path, value) {
 }
 
 /**
- * Append items to an array at a JSONPath-like location.
- * Does not remove existing items — use update: to replace the whole array.
+ * Append items to an array at a JSONPath-like location, creating the array
+ * when what holds it is there and it isn't yet, so packages can each add to a
+ * list none of them starts. Does not remove existing items — use update: to
+ * replace the whole array.
  *
  * @param {Object} obj - The object to modify
  * @param {string} path - JSONPath-like path to an array
  * @param {*} items - Item or array of items to append
  */
 export function appendAtPath(obj, path, items) {
-  const target = navigatePath(obj, parsePath(path));
+  const tokens = parsePath(path);
+  const last = tokens[tokens.length - 1];
+  const parent = navigatePath(obj, tokens.slice(0, -1));
+  // A list that isn't there yet is created, when what holds it is.
+  if (last?.type === 'key' && parent !== null && typeof parent === 'object' && !Array.isArray(parent) && parent[last.value] === undefined) {
+    parent[last.value] = Array.isArray(items) ? [...items] : [items];
+    return;
+  }
+  const target = navigatePath(obj, tokens);
   if (Array.isArray(target)) {
     const toAppend = Array.isArray(items) ? items : [items];
     target.push(...toAppend);
@@ -535,8 +545,13 @@ export function applyOverlay(spec, overlay, options = {}) {
     // Determine if this is an "update properties" action (adding new fields is expected)
     const isAddingProperties = target.endsWith('.properties') && typeof update === 'object';
 
+    // An append creates a list that isn't there yet, when what holds it is.
+    const tokens = parsePath(target);
+    const createsList = append !== undefined && !pathCheck.fullPathExists && tokens.length > 1 &&
+      checkPathExists(result, formatPath(tokens.slice(0, -1))).fullPathExists;
+
     // Warn if target doesn't fully exist (except when intentionally adding new properties or replacing)
-    if (!pathCheck.fullPathExists && !isAddingProperties && !replace && add === undefined) {
+    if (!pathCheck.fullPathExists && !isAddingProperties && !replace && add === undefined && !createsList) {
       const actionDesc = action.description || target;
       warnings.push(`Target $.${pathCheck.missingAt} does not exist in base schema (action: "${actionDesc}")`);
     }

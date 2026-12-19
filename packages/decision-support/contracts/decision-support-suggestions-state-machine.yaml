@@ -5,10 +5,9 @@
 # so its `created` event is the proposal's. A suggestion expires at its
 # `expiresAt`, a day after it was proposed unless it says otherwise; an overlay
 # changes the default by replacing `$now+P1D`. See
-# docs/architecture/domains/decision-support.md.
+# docs/decision-support.md in this package.
 $schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
 domain: decision-support
-capability: suggestions
 machines:
   - object: Suggestion
     states:

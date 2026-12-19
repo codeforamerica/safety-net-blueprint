@@ -21,7 +21,11 @@
  * fields drawing on the same registry draw on the same list.
  *
  * An annotation that names no values stops the build, every one listed: a
- * field meant to have a fixed list and left open would accept anything.
+ * field meant to have a fixed list and left open would accept anything. The
+ * exception is a registry declared with no entries, as a package declares one
+ * for the set that uses it to fill: until the set does, the field accepts no
+ * value, written as `not: {}`, since JSON Schema validators refuse an empty
+ * `enum`.
  * Only the documents that hold schemas are read.
  *
  * The object form picks one machine's states; the string form takes every
@@ -199,6 +203,7 @@ function transform(node, path, handlers, naming = false) {
   handlers.onInjected();
   // The annotation stays beside the values, so a reader of the build
   // can still tell two fields draw on the same source.
+  if (values.length === 0) return { ...children, not: {}, [ANNOTATION]: annotation };
   return { ...children, enum: values, [ANNOTATION]: annotation };
 }
 
@@ -212,8 +217,8 @@ function resolveAnnotation(annotation, path, handlers) {
   if (typeof annotation === 'object' && annotation?.registry !== undefined) {
     const type = annotation.registry;
     const values = typeof type === 'string' ? handlers.inDomain(`registry:${type}`) : null;
-    if (!values || values.length === 0) {
-      handlers.onWarning(`${ANNOTATION}: no registry entries of type "${type}" in this document's domain at #${path}`);
+    if (!values) {
+      handlers.onWarning(`${ANNOTATION}: no registry of type "${type}" in this document's domain at #${path}`);
       return null;
     }
     return values;

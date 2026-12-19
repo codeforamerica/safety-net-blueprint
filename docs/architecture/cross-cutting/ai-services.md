@@ -347,7 +347,7 @@ accepting makes as the worker, or something to notice. Its evidence refers to
 transcript lines and other sources rather than quoting them. The worker's
 acceptance is what vouches that a value is *true*; schema validation only says
 it has the right shape, so a worker's screen must show each suggestion's
-evidence beside it. Its design is in [Decision Support](../domains/decision-support.md).
+evidence beside it. Its design is in [Decision Support](../../../packages/decision-support/docs/decision-support.md).
 
 **Interview**, in intake, extended. `safety-net-contracts` already declares an
 `Interview` in `intake-openapi.yaml` — the regulatory record that the interview
@@ -369,7 +369,7 @@ Declared in the `emits:` of each resource's state machine, in whichever domain
 owns it, and generated into that domain's events AsyncAPI document. A
 transcript's paused, resumed and closed exist, and an entry's created event
 covers a line or gap recorded. Still to come: a suggestion's, one for each
-state (see [Decision Support](../domains/decision-support.md#domain-events));
+state (see [Decision Support](../../../packages/decision-support/docs/decision-support.md#domain-events));
 `interview.started` and `interview.completed`. *To define.*
 
 **Whether an event is stored could be declared too.** Some events are wanted

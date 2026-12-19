@@ -4,8 +4,9 @@ $schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # Nobody refers to its files from outside, so it gives them no URL.
 sources: [contracts]
 
-# The framework's optional capabilities it exercises.
-capabilities: [transcripts, suggestions]
+# The framework's optional capabilities it exercises. Suggestions come from
+# the decision-support package, which the set depends on.
+capabilities: [transcripts]
 
 # Every relationship without a style of its own adds the related record.
 relationships:

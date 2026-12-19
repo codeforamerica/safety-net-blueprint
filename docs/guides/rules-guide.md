@@ -412,7 +412,7 @@ category, so renaming one brings back everything dismissed under the old name.
 A flag can be renamed freely.
 
 How a state machine evaluates the ruleset and turns each flagged record into a
-suggestion is in [Decision Support](../architecture/domains/decision-support.md#from-flags-to-suggestions).
+suggestion is in [Decision Support](../../packages/decision-support/docs/decision-support.md#from-flags-to-suggestions).
 
 ## Examples
 
