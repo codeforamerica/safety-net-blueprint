@@ -31,7 +31,7 @@ const packages = Object.keys(dependencies).filter((name) => existsSync(join(fold
 
 /** The error a package fails with alone, when it needs whoever uses it to finish it. */
 const FAILS_ALONE = {
-  '@codeforamerica/blueprint-decision-support': /polymorphic-type-no-values .*subjectType, the type of subjectId, has no values/,
+  '@codeforamerica/contracts-decision-support': /polymorphic-type-no-values .*subjectType, the type of subjectId, has no values/,
 };
 
 /**
@@ -96,7 +96,7 @@ describe('a set changes a package\'s contracts by overlay', () => {
       },
     });
     assert.equal(status, 0, stdout + stderr);
-    const resolved = readFileSync(join(out, 'packages/@codeforamerica/blueprint-decision-support/decision-support-suggestions-state-machine.yaml'), 'utf8');
+    const resolved = readFileSync(join(out, 'packages/@codeforamerica/contracts-decision-support/decision-support-suggestions-state-machine.yaml'), 'utf8');
     const [machine] = yaml.load(resolved).machines;
     assert.deepEqual(machine.actions.find((action) => action.id === 'accept').guards[0].actors, ['admin']);
     const created = machine.on.find((entry) => entry.type.endsWith('decision-support.suggestion.created'));

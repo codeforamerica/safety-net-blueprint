@@ -49,7 +49,7 @@ export function refuseNotYet(settings) {
 
 /** `config:` keys that are no setting now, and what to do instead. */
 const GONE = {
-  'x-capabilities': 'a set chooses what it includes by the contract packages it depends on, such as @codeforamerica/blueprint-transcription.',
+  'x-capabilities': 'a set chooses what it includes by the contract packages it depends on, such as @codeforamerica/contracts-transcription.',
   'x-event-type-prefix': 'event types are no longer prefixed. To say which deployment sent an event, give events.source, ' +
     'the URL its events are from, such as https://dss.ca.gov/.',
 };

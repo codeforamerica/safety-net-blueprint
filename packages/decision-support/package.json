@@ -1,5 +1,5 @@
 {
-  "name": "@codeforamerica/blueprint-decision-support",
+  "name": "@codeforamerica/contracts-decision-support",
   "version": "0.1.0",
   "description": "Suggestions put in front of a person acting on a record, and their decision on each — a context for Blueprint contract sets",
   "type": "module",
