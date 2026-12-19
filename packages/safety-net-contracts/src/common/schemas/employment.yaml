@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/common/schemas/employment.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/common/schemas/employment.yaml"
 title: Job
 description: >
   A single job record for a household member. Covers W-2 employment and

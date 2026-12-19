@@ -15,8 +15,8 @@ safety-net-blueprint/
 │   │
 │   ├── blueprint-core/             # Framework library (domain-agnostic)
 │   │   ├── package.json
-│   │   ├── blueprint.yaml          # The framework as a contract package: base-contracts/, at https://blueprint.codeforamerica.org/core/
-│   │   ├── base-contracts/         # The framework's contracts, known by https://blueprint.codeforamerica.org/core/ URLs
+│   │   ├── blueprint.yaml          # The framework as a contract package: base-contracts/, at https://contracts.codeforamerica.org/core/
+│   │   ├── base-contracts/         # The framework's contracts, known by https://contracts.codeforamerica.org/core/ URLs
 │   │   │   ├── components/         # parameters.yaml, responses.yaml, pagination.yaml, security-schemes.yaml, …
 │   │   │   ├── defs/               # Reusable definitions: events.yaml, enums.yaml, operations.yaml, extensions.yaml (each x- extension), …
 │   │   │   ├── domains/            # communication, decision-support, platform
@@ -233,7 +233,7 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 | File | Purpose |
 |------|---------|
 | `packages/safety-net-contracts/src/domains/*/{domain}-openapi.yaml` | Main API specifications |
-| `packages/blueprint-core/base-contracts/` | The framework's contracts, named by `https://blueprint.codeforamerica.org/core/` URLs |
+| `packages/blueprint-core/base-contracts/` | The framework's contracts, named by `https://contracts.codeforamerica.org/core/` URLs |
 | `packages/safety-net-contracts/src/overlays/` | Safety-net-level overlay configuration |
 
 ### Generated (Gitignored)

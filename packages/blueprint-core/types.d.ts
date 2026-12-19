@@ -118,7 +118,7 @@ export interface Doc {
    * The URL other contracts use in a `$ref` to point at this document: the
    * `$id` it declares, or else its package's `url` prefix followed by its
    * path within the package's source folder, such as
-   * `https://blueprint.codeforamerica.org/core/components/responses.yaml`.
+   * `https://contracts.codeforamerica.org/core/components/responses.yaml`.
    * An identifier, not an address; nothing is fetched from it. Null when the
    * document doesn't come from a contract package. From `DiscoveredFile`.
    */
@@ -128,12 +128,6 @@ export interface Doc {
   type: ContractType;
   /** Same derivation as `DiscoveredFile`; falls back to what the content states. */
   domain: string | null;
-  /**
-   * The framework capability the document belongs to: `info.x-capability`,
-   * or a top-level `capability`. Null for platform's files and for every
-   * file a contract set writes itself.
-   */
-  capability: string | null;
   /**
    * The API within its domain an OpenAPI or AsyncAPI document belongs to, as
    * its `info.x-api` declares: null for the domain's own API, which is every
@@ -315,8 +309,6 @@ export interface Overlay {
 
 /** A set's settings, as its blueprint.yaml makes them (schemas/blueprint-schema.yaml). */
 export interface BuildSettings {
-  /** The framework's optional capabilities the set includes, such as `transcripts`. */
-  capabilities?: string[];
   /** The URL the system's events are from, such as `https://dss.ca.gov/`: each event's `source` is it followed by its context's name. */
   events?: { source?: string };
   /** How every x-relationship without a style of its own is written. `include` and `embed` aren't implemented yet. */
@@ -346,12 +338,10 @@ export interface BuildOptions {
    * Keep only documents declaring these domains, with what they need to stand
    * on their own: what they `$ref` or extend, the parts of platform they use,
    * and the scenarios whose every source is kept. A polymorphic type whose
-   * resource is left out is mapped to `External`. Adds to `capabilities`;
-   * omit both for the whole set. A name no document declares throws.
+   * resource is left out is mapped to `External`. Omit it for the whole set.
+   * A name no document declares throws.
    */
   domains?: string[];
-  /** Keep only documents declaring these capabilities (`x-capability`), likewise. */
-  capabilities?: string[];
 }
 
 export interface BuildResult {
@@ -501,7 +491,7 @@ export function generate(
 /**
  * The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.
  *
- * @throws When a domain, capability or API chosen is none the set declares.
+ * @throws When a domain chosen is none the set declares.
  * @throws When an `x-enum-source` names no values, listing every one that doesn't.
  */
 export function build(docs: Doc[], options?: BuildOptions): BuildResult;

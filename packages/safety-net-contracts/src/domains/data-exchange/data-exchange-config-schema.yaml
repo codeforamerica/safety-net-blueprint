@@ -3,13 +3,13 @@
 # with ExternalService catalog entry validation.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/domains/data-exchange/data-exchange-config-schema.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/domains/data-exchange/data-exchange-config-schema.yaml"
 title: Data Exchange Config
 domain: data-exchange
 description: Schema for data-exchange-config.yaml. Validates the ExternalService catalog.
 
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml"
+  - $ref: "https://contracts.codeforamerica.org/core/schemas/config-schema.yaml"
 
 type: object
 required:
@@ -76,9 +76,9 @@ $defs:
         type: array
         description: Programs this service is relevant to. Omit if the service applies regardless of program.
         items:
-          $ref: "https://blueprint.codeforamerica.org/safety-net/common/schemas/enums.yaml#/$defs/Program"
+          $ref: "https://contracts.codeforamerica.org/safety-net/common/schemas/enums.yaml#/$defs/Program"
       endpoint:
-        $ref: "https://blueprint.codeforamerica.org/core/defs/auth.yaml#/$defs/Endpoint"
+        $ref: "https://contracts.codeforamerica.org/core/defs/auth.yaml#/$defs/Endpoint"
         description: >
           Connection parameters for this service. States fill in this object
           via overlay. Omit in the blueprint baseline — adapters will fail to

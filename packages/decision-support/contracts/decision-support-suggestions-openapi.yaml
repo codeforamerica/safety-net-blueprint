@@ -37,10 +37,10 @@ paths:
         default: -createdAt
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: A paginated collection of suggestions.
@@ -49,9 +49,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/SuggestionList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Propose a suggestion
       description: |
@@ -120,13 +120,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Suggestion"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /suggestions/{suggestionId}:
     parameters:
       - $ref: "#/components/parameters/SuggestionIdParam"
@@ -147,9 +147,9 @@ paths:
                 SuggestionExample1:
                   $ref: "#/components/examples/SuggestionExample1"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 components:
   parameters:
     SuggestionIdParam:
@@ -226,7 +226,7 @@ components:
       properties:
         kind: {const: operation}
         call:
-          $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
+          $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
         category:
           type: string
           description: |
@@ -374,7 +374,7 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/SuggestionCommon"
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - $ref: "#/components/schemas/OperationSuggestionFields"
 
     InformingSuggestionCreate:
@@ -382,7 +382,7 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/SuggestionCommon"
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - $ref: "#/components/schemas/InformingSuggestionFields"
 
     Suggestion:
@@ -416,7 +416,7 @@ components:
             performed:
               readOnly: true
               description: The call as it was accepted, only when the person changed it first.
-              $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
+              $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
 
     InformingSuggestion:
       description: Something pointed out, including server-managed fields.

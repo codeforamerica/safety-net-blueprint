@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/safety-net/domains/document-management/document-management-config-schema.yaml
+$schema: https://contracts.codeforamerica.org/safety-net/domains/document-management/document-management-config-schema.yaml
 domain: document-management
 
 # Document type catalog — all entries are config-managed and cannot be deleted via API.

@@ -30,9 +30,9 @@ paths:
       tags:
       - Search
       parameters:
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
       - name: types
         in: query
         required: false
@@ -49,9 +49,9 @@ paths:
               schema:
                 "$ref": "#/components/schemas/SearchResultList"
         '400':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 components:
   schemas:
     # Primary schema — a single search result

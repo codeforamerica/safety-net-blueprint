@@ -1,6 +1,5 @@
-$schema: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-config-schema.yaml
-domain: communication
-capability: transcripts
+$schema: https://contracts.codeforamerica.org/transcription/transcription-transcripts-config-schema.yaml
+domain: transcription
 
 # Profile catalog — the transcription service and languages for each kind of
 # conversation. A starting point: states overlay this file to choose their own

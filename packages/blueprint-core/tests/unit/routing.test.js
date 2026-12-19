@@ -10,7 +10,7 @@ import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 const harness = releaseDir;
 const docs = discover(harness).map(load);
 const check = (...routing) => validateRouting({ routing }, docs);
-// The communication adapter's operations: answered outside the contracts, routed by naming them.
+// The transcription sessions' adapter's operations: answered outside the contracts, routed by naming them.
 const ADAPTER = ['startStream', 'stopStream', 'pauseStream', 'requestCredentials'];
 
 test('an adapter\'s operations routed to a module for one provider pass', () => {
@@ -28,8 +28,8 @@ test('a match value the field does not allow is an error, listing what it does',
 });
 
 test('a match on a domain is an error', () => {
-  assert.deepEqual(check({ domain: 'communication', match: { provider: 'whisper' }, to: 'https://x.example' }).errors,
-    ['Routed domain "communication" has a match, so it routes operations, not a domain']);
+  assert.deepEqual(check({ domain: 'transcription', match: { provider: 'whisper' }, to: 'https://x.example' }).errors,
+    ['Routed domain "transcription" has a match, so it routes operations, not a domain']);
 });
 
 test('a match on a field no request it routes has is an error', () => {
@@ -37,8 +37,8 @@ test('a match on a field no request it routes has is an error', () => {
 });
 
 test('a route takes exactly one of to and handler', () => {
-  assert.match(check({ domain: 'communication', to: 'https://x.example', handler: './a.js' }).errors[0], /exactly one of "to" or "handler"/);
-  assert.match(check({ domain: 'communication' }).errors[0], /needs exactly one of "to" or "handler"/);
+  assert.match(check({ domain: 'transcription', to: 'https://x.example', handler: './a.js' }).errors[0], /exactly one of "to" or "handler"/);
+  assert.match(check({ domain: 'transcription' }).errors[0], /needs exactly one of "to" or "handler"/);
 });
 
 test('a handler in a file is a JavaScript module', () => {
@@ -46,22 +46,22 @@ test('a handler in a file is a JavaScript module', () => {
 });
 
 test('an API declared within a domain is routed with its domain; a domain\'s own API is the domain', () => {
-  assert.deepEqual(check({ domain: 'communication', api: 'transcription-sessions', to: 'https://x.example' }).errors, []);
-  assert.deepEqual(check({ api: 'transcription-sessions', to: 'https://x.example' }).errors,
-    ['Routed API "transcription-sessions" names an API without its domain: an API is declared within a domain, and named with it']);
-  assert.deepEqual(check({ domain: 'communication', api: 'transcripts', to: 'https://x.example' }).errors,
-    ['Routed API "transcripts" of communication: communication declares no API "transcripts". APIs declared within it: transcription-sessions']);
-  assert.match(check({ domain: 'communication', operation: 'createTranscript', to: 'https://x.example' }).errors[0], /needs exactly one of "domain" or "operation"/);
+  assert.deepEqual(check({ domain: 'transcription', api: 'sessions', to: 'https://x.example' }).errors, []);
+  assert.deepEqual(check({ api: 'sessions', to: 'https://x.example' }).errors,
+    ['Routed API "sessions" names an API without its domain: an API is declared within a domain, and named with it']);
+  assert.deepEqual(check({ domain: 'transcription', api: 'transcripts', to: 'https://x.example' }).errors,
+    ['Routed API "transcripts" of transcription: transcription declares no API "transcripts". APIs declared within it: sessions']);
+  assert.match(check({ domain: 'transcription', operation: 'createTranscript', to: 'https://x.example' }).errors[0], /needs exactly one of "domain" or "operation"/);
 });
 
 test('an except can keep an API declared within the domain', () => {
-  assert.deepEqual(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'communication', api: 'transcription-sessions' }] }).errors, []);
-  assert.deepEqual(check({ domain: 'communication', to: 'https://x.example', except: [{ domain: 'communication', api: 'transcription-sessions' }] }).errors, []);
-  assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'communication', api: 'transcription-sessions' }] }).errors[0], /which isn't inside it/);
+  assert.deepEqual(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'transcription', api: 'sessions' }] }).errors, []);
+  assert.deepEqual(check({ domain: 'transcription', to: 'https://x.example', except: [{ domain: 'transcription', api: 'sessions' }] }).errors, []);
+  assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'transcription', api: 'sessions' }] }).errors[0], /which isn't inside it/);
 });
 
 test('naming something the contracts do not declare is an error, listing what they do', () => {
-  assert.match(check({ domain: 'comunication', to: 'https://x.example' }).errors[0], /declares no APIs\. Domains the contracts declare: .*communication/);
+  assert.match(check({ domain: 'transcriptoin', to: 'https://x.example' }).errors[0], /declares no APIs\. Domains the contracts declare: .*transcription/);
   assert.match(check({ operation: 'createTranscrip', to: 'https://x.example' }).errors[0], /names no operation the contracts declare/);
   assert.match(check({ operation: ['startStream', 'startStreem'], to: 'https://x.example' }).errors[0], /"startStreem" names no operation the contracts declare/);
 });
@@ -71,22 +71,22 @@ test('every problem is listed, not only the first', () => {
 });
 
 test('an except names a domain on *, and an operation in the entry\'s domain', () => {
-  assert.deepEqual(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'communication' }] }).errors, []);
-  assert.deepEqual(check({ domain: 'communication', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors, []);
-  assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'communication' }] }).errors[0], /excepts domain "communication", which isn't inside it/);
+  assert.deepEqual(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'transcription' }] }).errors, []);
+  assert.deepEqual(check({ domain: 'transcription', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors, []);
+  assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'transcription' }] }).errors[0], /excepts domain "transcription", which isn't inside it/);
   assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors[0], /excepts "createTranscript", which isn't inside it/);
 });
 
 test('an operation routed apart from its domain warns; an external one does not', () => {
   const apart = check({ operation: 'createTranscript', to: 'https://x.example' });
   assert.deepEqual(apart.errors, []);
-  assert.match(apart.warnings[0], /routed apart from the rest of communication/);
+  assert.match(apart.warnings[0], /routed apart from the rest of transcription/);
   assert.deepEqual(check({ operation: 'requestCredentials', to: 'https://x.example' }).warnings, []);
   // Its domain routed too: nothing is split.
-  assert.deepEqual(check({ domain: 'communication', to: 'https://a.example' }, { operation: 'createTranscript', to: 'https://b.example' }).warnings, []);
+  assert.deepEqual(check({ domain: 'transcription', to: 'https://a.example' }, { operation: 'createTranscript', to: 'https://b.example' }).warnings, []);
 });
 
 test('a routing file can name its schema, for an editor', () => {
-  const { errors } = validateRouting({ $schema: 'https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml', routing: [{ domain: 'communication', to: 'https://x.example' }] }, docs);
+  const { errors } = validateRouting({ $schema: 'https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml', routing: [{ domain: 'transcription', to: 'https://x.example' }] }, docs);
   assert.deepEqual(errors, []);
 });

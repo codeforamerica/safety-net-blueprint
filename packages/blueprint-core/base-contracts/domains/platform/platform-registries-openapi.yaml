@@ -40,10 +40,10 @@ paths:
         default: domain
         tieBreaker: type
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: The registries, by domain and then type.
@@ -52,7 +52,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/RegistryTypeList"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /registry/{domain}/{type}:
     parameters:
@@ -71,10 +71,10 @@ paths:
         default: id
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: Paginated list of entries.
@@ -83,9 +83,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/RegistryEntryList"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /registry/{domain}/{type}/{entryId}:
     parameters:
@@ -111,9 +111,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/RegistryEntry"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   parameters:
@@ -150,7 +150,7 @@ components:
     RegistryTypeList:
       description: Paginated list of registries.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
+        - $ref: "https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination"
         - type: object
           required:
             - items
@@ -179,7 +179,7 @@ components:
     RegistryEntryList:
       description: Paginated list of registry entries.
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
+        - $ref: "https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination"
         - type: object
           required:
             - items

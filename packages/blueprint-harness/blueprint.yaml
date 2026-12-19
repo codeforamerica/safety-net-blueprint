@@ -1,12 +1,8 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
 # The harness's contract set: its contracts, and the settings it's built with.
 # Nobody refers to its files from outside, so it gives them no URL.
 sources: [contracts]
-
-# The framework's optional capabilities it exercises. Suggestions come from
-# the decision-support package, which the set depends on.
-capabilities: [transcripts]
 
 # Every relationship without a style of its own adds the related record.
 relationships:

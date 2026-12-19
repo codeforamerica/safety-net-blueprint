@@ -84,10 +84,10 @@ can't tell.
 | Part | API | Defined in | What it does |
 |---|---|---|---|
 | App | — | — | The software in the browser: the staff member's screen. It calls the session's actions — start, pause, resume, stop — through the SDK generated from the contracts, and follows the session's events ([Decision 16](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events)). |
-| Session | sessions API | `communication-transcription-sessions-openapi.yaml`; its actions, events and reactions in `communication-transcription-sessions-state-machine.yaml` | Keeps track of the connection. Its actions start the transcript, call the transcripts API to pause and resume, and start, pause and stop its adapter; it follows what the adapter publishes, and closes the transcript when the adapter has ended. Usually kept in the page by routing. |
-| Session adapter | adapter API: `startStream`, `pauseStream`, `stopStream` | `communication-transcription-sessions-adapter-openapi.yaml` | Code for one transcription service, running in the page: it gets a credential when its service takes one, captures and streams the audio, turns the service's results into lines, reconnects after a drop, renews its credential, and publishes the session's events — `connected`, `line_updated`, `line_finished`, `disconnected`, `failed`, `ended` — with `publishEvent`. One per service: Amazon Transcribe, Deepgram, Google behind a server the state runs, a model in the page. |
-| Credential service | adapter API: `requestCredentials` | `communication-transcription-sessions-adapter-openapi.yaml` | Holds the service's secret, so it runs on a server: it answers the adapter's `requestCredentials` with where to connect and a credential that lasts minutes, after checking the staff member is signed in ([Decision 11](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service)). Once the adapter connects, it's out of the picture until a renewal or a reconnect. |
-| Transcript | transcripts API | `communication-transcripts-openapi.yaml`; its actions, events and reactions in `communication-transcripts-state-machine.yaml` | Keeps the transcript and its rules. It follows the session's `line_finished` and the gap on `connected`, and keeps each line once ([Decision 17](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key)). Sends every change as an event. |
+| Session | sessions API | `transcription-sessions-openapi.yaml`; its actions, events and reactions in `transcription-sessions-state-machine.yaml` | Keeps track of the connection. Its actions start the transcript, call the transcripts API to pause and resume, and start, pause and stop its adapter; it follows what the adapter publishes, and closes the transcript when the adapter has ended. Usually kept in the page by routing. |
+| Session adapter | adapter API: `startStream`, `pauseStream`, `stopStream` | `transcription-sessions-adapter-openapi.yaml` | Code for one transcription service, running in the page: it gets a credential when its service takes one, captures and streams the audio, turns the service's results into lines, reconnects after a drop, renews its credential, and publishes the session's events — `connected`, `line_updated`, `line_finished`, `disconnected`, `failed`, `ended` — with `publishEvent`. One per service: Amazon Transcribe, Deepgram, Google behind a server the state runs, a model in the page. |
+| Credential service | adapter API: `requestCredentials` | `transcription-sessions-adapter-openapi.yaml` | Holds the service's secret, so it runs on a server: it answers the adapter's `requestCredentials` with where to connect and a credential that lasts minutes, after checking the staff member is signed in ([Decision 11](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service)). Once the adapter connects, it's out of the picture until a renewal or a reconnect. |
+| Transcript | transcripts API | `transcription-transcripts-openapi.yaml`; its actions, events and reactions in `transcription-transcripts-state-machine.yaml` | Keeps the transcript and its rules. It follows the session's `line_finished` and the gap on `connected`, and keeps each line once ([Decision 17](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key)). Sends every change as an event. |
 | Service | service's API | The vendor's documentation, such as [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html) | Turns speech into text: Amazon Transcribe, Deepgram, Whisper, a model the state runs. |
 
 All the blueprint's files are in `blueprint-core/base-contracts/domains/communication/`.
@@ -155,7 +155,7 @@ arrow ending in an x is a connection closing.
 
 Arrows are labeled with what the contracts name them: a request to the session
 with its action, a request anywhere else with its operation, and an event with
-its name. The session's events are `communication.transcription_session.<event>`,
+its name. The session's events are `transcription.session.<event>`,
 written here by their last part, whether the session or its adapter publishes
 them; the transcript's are written in full. An event goes to everyone who
 follows it, and the diagrams draw only the followers that act on it. Arrows to
@@ -217,7 +217,7 @@ sequenceDiagram
     Adapter--)App: line_finished, with its key
     Adapter--)Server: line_finished, with its key
     Note over Server: addTranscriptEntry, once<br/>for the session and the key
-    Server--)App: communication.transcript_entry.created
+    Server--)App: transcription.transcript_entry.created
 ```
 
 `line_finished` says the adapter finished the line; the entry's `created` event
@@ -274,7 +274,7 @@ sequenceDiagram
     participant Service
 
     Note over Server: Someone else pauses the transcript,<br/>or it closes when idle
-    Server--)Session: communication.transcript.paused, or .closed
+    Server--)Session: transcription.transcript.paused, or .closed
     Session->>Adapter: pauseStream, or stopStream
     Session--)App: paused, or closed
     Adapter-)Service: The end of the audio
@@ -476,17 +476,17 @@ A refusal names the rule that did not hold.
 
 | Event | Why it's needed | Trigger | Primary consumers |
 |---|---|---|---|
-| `communication.transcript.created` | A conversation began being recorded | Starting a transcript | The staff member's screen; anything that will read the transcript |
-| `communication.transcript.paused` | The conversation went off the record | Pausing | The staff member's screen; audit |
-| `communication.transcript.resumed` | It is back on the record | Resuming | The staff member's screen; audit |
-| `communication.transcript.closed` | The record is complete, so work that needs the whole conversation can begin | Closing | Fact extraction and suggestions |
-| `communication.transcript_entry.created` | A line, a lost stretch or a pause was added | Adding an entry, or pausing | The staff member's screen; anything reading the conversation live |
-| `communication.transcript_entry.updated` | A pause ended | Resuming, or closing while paused | The staff member's screen |
-| `communication.transcript.updated` / `.deleted` | What a transcript records was corrected, or it was removed | Updating or deleting it | Audit |
-| `communication.transcription_profile.created` | A profile was added through the API | Adding a profile | Audit |
-| `communication.transcription_profile.updated` | A profile changed; records each change with what it changed from | Changing a profile | Audit; anyone asking what a transcript was started under |
+| `transcription.transcript.created` | A conversation began being recorded | Starting a transcript | The staff member's screen; anything that will read the transcript |
+| `transcription.transcript.paused` | The conversation went off the record | Pausing | The staff member's screen; audit |
+| `transcription.transcript.resumed` | It is back on the record | Resuming | The staff member's screen; audit |
+| `transcription.transcript.closed` | The record is complete, so work that needs the whole conversation can begin | Closing | Fact extraction and suggestions |
+| `transcription.transcript_entry.created` | A line, a lost stretch or a pause was added | Adding an entry, or pausing | The staff member's screen; anything reading the conversation live |
+| `transcription.transcript_entry.updated` | A pause ended | Resuming, or closing while paused | The staff member's screen |
+| `transcription.transcript.updated` / `.deleted` | What a transcript records was corrected, or it was removed | Updating or deleting it | Audit |
+| `transcription.transcription_profile.created` | A profile was added through the API | Adding a profile | Audit |
+| `transcription.transcription_profile.updated` | A profile changed; records each change with what it changed from | Changing a profile | Audit; anyone asking what a transcript was started under |
 
-The session's events are `communication.transcription_session.<event>`. The
+The session's events are `transcription.session.<event>`. The
 session publishes some itself; its adapter publishes the rest
 ([Decision 16](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events)),
 and the session follows those.
@@ -510,16 +510,16 @@ All in `blueprint-core/base-contracts/domains/communication/`.
 
 | Artifact | File |
 |---|---|
-| API — transcripts, their entries, and profiles | `communication-transcripts-openapi.yaml` |
-| Lifecycle and the rules for entries | `communication-transcripts-state-machine.yaml` |
-| API — the session, usually kept in the page by routing (Decisions 14 to 17) | `communication-transcription-sessions-openapi.yaml` |
-| The session's lifecycle: its actions, the events its adapter publishes, and what it follows | `communication-transcription-sessions-state-machine.yaml` |
-| Events | Generated by the build for each API, as `communication-events-asyncapi.yaml` for communication's own and `communication-transcription-sessions-events-asyncapi.yaml` for the sessions API declared within it, from the APIs and the state machines' `emits:` |
-| Transcription services, including `whisper` and `none` | `communication-transcripts-registry-transcription-services.yaml` |
-| The session adapter: the streaming operations the session calls, and the credential the credential service issues (Decisions 11 and 16) | `communication-transcription-sessions-adapter-openapi.yaml` |
-| What the session adapter sends: the session's events, each a reference to its generated channel | `communication-transcription-sessions-adapter-asyncapi.yaml` |
-| Profiles a deployment starts with | `communication-transcripts-config.yaml`, validated by `communication-transcripts-config-schema.yaml` |
-| Sample transcripts | `communication-transcripts-mock-data.yaml` |
+| API — transcripts, their entries, and profiles | `transcription-transcripts-openapi.yaml` |
+| Lifecycle and the rules for entries | `transcription-transcripts-state-machine.yaml` |
+| API — the session, usually kept in the page by routing (Decisions 14 to 17) | `transcription-sessions-openapi.yaml` |
+| The session's lifecycle: its actions, the events its adapter publishes, and what it follows | `transcription-sessions-state-machine.yaml` |
+| Events | Generated by the build for each API, as `communication-events-asyncapi.yaml` for communication's own and `transcription-sessions-events-asyncapi.yaml` for the sessions API declared within it, from the APIs and the state machines' `emits:` |
+| Transcription services, including `whisper` and `none` | `transcription-transcripts-registry-transcription-services.yaml` |
+| The session adapter: the streaming operations the session calls, and the credential the credential service issues (Decisions 11 and 16) | `transcription-sessions-adapter-openapi.yaml` |
+| What the session adapter sends: the session's events, each a reference to its generated channel | `transcription-sessions-adapter-asyncapi.yaml` |
+| Profiles a deployment starts with | `transcription-transcripts-config.yaml`, validated by `transcription-transcripts-config-schema.yaml` |
+| Sample transcripts | `transcription-transcripts-mock-data.yaml` |
 
 ## Key design decisions
 
@@ -861,7 +861,7 @@ documentation, November 2026:
 
 **Decision:** OAuth's names, with its meaning and in the blueprint's camelCase.
 The operation is `requestCredentials`, `POST /credentials`, in
-`communication-transcription-sessions-adapter-openapi.yaml`. The adapter
+`transcription-sessions-adapter-openapi.yaml`. The adapter
 calls it, routed to the server, when it starts, again to renew a
 credential, and again to reconnect. It answers `200`: nothing is stored, and
 each call issues a fresh credential. It requires the caller's sign-in, since a

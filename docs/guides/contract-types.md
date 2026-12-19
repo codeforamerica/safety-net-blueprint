@@ -31,13 +31,13 @@ properties:
   items: { type: array, items: { ... } }
 ```
 
-The schema's URL is your package's `url` from `blueprint.yaml` followed by the file's path, here `https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml`, or the `$id` the schema declares. See [Contract Packages](contract-packages.md#naming-files-by-url).
+The schema's URL is your package's `url` from `blueprint.yaml` followed by the file's path, here `https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml`, or the `$id` the schema declares. See [Contract Packages](contract-packages.md#naming-files-by-url).
 
 A contract of the type names that URL in full in `$schema`, and says which domain it belongs to:
 
 ```yaml
 # a set's contracts: domains/intake/intake-document-checklist.yaml
-$schema: https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml
+$schema: https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml
 domain: intake
 name: Application documents
 items:
@@ -62,14 +62,14 @@ List its command in your package's `blueprint.yaml`, run with your package's fol
 ```yaml
 # intake's package: blueprint.yaml
 sources: [contracts]
-url: https://blueprint.codeforamerica.org/harness/intake/
+url: https://contracts.codeforamerica.org/harness/intake/
 validators:
   - command: [node, validators/checklists.js]
 ```
 
 ```js
 // intake's package: validators/checklists.js
-const CHECKLIST = 'https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
+const CHECKLIST = 'https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
 
 let text = '';
 for await (const chunk of process.stdin) text += chunk;
@@ -94,7 +94,7 @@ process.stdout.write(JSON.stringify(findings));
 
 In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`. Write nothing else to stdout. Anything for people, such as progress or an error, goes to stderr, which shows in the terminal as it's written.
 
-What it's given and returns is defined in JSON Schema, in `https://blueprint.codeforamerica.org/core/defs/validators.yaml`:
+What it's given and returns is defined in JSON Schema, in `https://contracts.codeforamerica.org/core/defs/validators.yaml`:
 
 - **`Input`:** `{ docs, extracts }`, every document in the set, the packages' included, and what core reads out of the whole set.
 - **`Document`:** each of `docs`, a `Doc` exactly as core's own code has it, since a `Doc` is plain data: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `type`, `domain`, `capability`, `api`, `protocols`, `adapter`, `content`, the parsed file, `refs`, every `$ref` in it, and `model`, a state machine's or an OpenAPI document's normalized view, its resources naming their parent and children by collection path.
@@ -124,7 +124,7 @@ Two framework types leave room for a package to shape: a registry's entries, and
 $schema: "https://json-schema.org/draft/2020-12/schema"
 title: Workflow Config
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml"
+  - $ref: "https://contracts.codeforamerica.org/core/schemas/config-schema.yaml"
 required: [queues]
 properties:
   queues: { ... }      # the queue catalog, with what each queue must have

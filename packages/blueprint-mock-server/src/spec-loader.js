@@ -278,7 +278,7 @@ export function apiSpecsFromDocs(docs) {
  * domain and resource name without guessing at its collection — and where it
  * is read, so a link to one points at its own route, in its own API. Read from
  * core's model of the API documents, so a TranscriptionProfile served at
- * /profiles is found in `communication/profiles`. A resource name is unique
+ * /profiles is found in `transcription/profiles`. A resource name is unique
  * only within a domain, so both are by domain, then name. Each mock keeps its
  * own (instance.js).
  *

@@ -96,7 +96,7 @@ rules:
 example: >
   Transcription, in the communication domain: the transcription session, the
   transcript and the transcription session adapter
-  (docs/architecture/domains/communication-transcripts.md, "How the parts work
+  (packages/transcription/docs/transcription.md, "How the parts work
   together" and Decisions 3, 11 to 17).
 
 rationale: docs/architecture/cross-cutting/browser-vendor-stream.md

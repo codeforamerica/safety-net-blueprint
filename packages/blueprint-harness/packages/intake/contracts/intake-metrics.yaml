@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/metrics-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/metrics-schema.yaml
 domain: intake
 metrics:
   - id: applications_submitted

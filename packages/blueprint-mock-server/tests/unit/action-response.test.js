@@ -38,7 +38,7 @@ const ask = {
   steps: [{
     call: {
       operationId: 'requestCredentials',
-      requestBody: { payload: { provider: 'aws-transcribe', audio: { encoding: 'linear16', sampleRateHertz: 16000, channelCount: 1 }, protocols: ['websocket'], metadata: { transcriptionSessionId: '$object.id' } } },
+      requestBody: { payload: { provider: 'aws-transcribe', audio: { encoding: 'linear16', sampleRateHertz: 16000, channelCount: 1 }, protocols: ['websocket'], metadata: { sessionId: '$object.id' } } },
     },
     bind: '$credentials',
   }],
@@ -55,17 +55,17 @@ const ask = {
  */
 function contracts() {
   const docs = discover(harness).map(load).map((doc) => {
-    if (doc.type === 'openapi' && doc.api === 'transcription-sessions' && !doc.adapter) {
+    if (doc.type === 'openapi' && doc.api === 'sessions' && !doc.adapter) {
       const endpoint = {
         post: {
-          operationId: 'askForCredentialsTranscriptionSession',
-          parameters: [{ name: 'transcriptionSessionId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
+          operationId: 'askForCredentialsSession',
+          parameters: [{ name: 'sessionId', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } }],
           responses: { 200: { description: 'Where and how to connect.', content: { 'application/json': { schema: CONNECTION } } } },
         },
       };
-      return { ...doc, content: { ...doc.content, paths: { ...doc.content.paths, '/transcription-sessions/{transcriptionSessionId}/ask-for-credentials': endpoint } } };
+      return { ...doc, content: { ...doc.content, paths: { ...doc.content.paths, '/sessions/{sessionId}/ask-for-credentials': endpoint } } };
     }
-    const machine = doc.type === 'state-machine' && doc.content?.machines?.find((m) => m.object === 'TranscriptionSession');
+    const machine = doc.type === 'state-machine' && doc.content?.machines?.find((m) => m.object === 'Session');
     if (!machine) return doc;
     return { ...doc, content: { ...doc.content, machines: doc.content.machines.map((m) => (m === machine ? { ...m, actions: [...m.actions, ask] } : m)) } };
   });
@@ -90,20 +90,20 @@ const send = async (method, path, body) => {
 };
 
 const created = async () => {
-  const { body: profile } = await send('POST', '/communication/profiles', { name: 'english', provider: 'aws-transcribe', languages: ['en-US'] });
-  const { body: session } = await send('POST', '/communication/transcription-sessions', {
+  const { body: profile } = await send('POST', '/transcription/profiles', { name: 'english', provider: 'aws-transcribe', languages: ['en-US'] });
+  const { body: session } = await send('POST', '/transcription/sessions', {
     profileId: profile.id, model: 'standard', client: 'interview-assistant/0.1.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
   return session;
 };
 const adapterAnswers = (body) => send('POST', '/mock/stubs/http', { match: { method: 'POST', url: '/credentials' }, response: { status: 200, body } });
-const askFor = (session) => send('POST', `/communication/transcription-sessions/${session.id}/ask-for-credentials`, {});
+const askFor = (session) => send('POST', `/transcription/sessions/${session.id}/ask-for-credentials`, {});
 
 const PRESIGNED = { provider: 'aws-transcribe', protocol: 'websocket', url: 'wss://transcribe.example/stream?X-Amz-Expires=300', expiresIn: 300 };
 
 test('a response leaves out what the call didn\'t send, and what its schema doesn\'t take', async () => {
   const session = await created();
-  await adapterAnswers({ ...PRESIGNED, metadata: { transcriptionSessionId: session.id } });
+  await adapterAnswers({ ...PRESIGNED, metadata: { sessionId: session.id } });
   const { status, body } = await askFor(session);
   assert.strictEqual(status, 200, JSON.stringify(body));
   assert.deepStrictEqual(body, PRESIGNED);

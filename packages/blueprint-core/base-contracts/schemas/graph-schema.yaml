@@ -6,7 +6,7 @@
 #
 # Example:
 #
-#   $schema: "https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml"
+#   $schema: "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml"
 #   domain: intake
 #   ruleset: workRequirements
 #   outputs:
@@ -46,7 +46,7 @@
 # a whole object in the CEL context; leaf paths describe structure for type info.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml"
+$id: "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml"
 title: Rule Graph
 description: >
   Universal intermediate representation of a compiled rule graph.

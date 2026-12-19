@@ -29,7 +29,7 @@ const api = toDoc({
     components: {
       schemas: {
         Case: { type: 'object' }, CaseList: { type: 'object' }, LogList: { type: 'object' }, Priority: { type: 'object' },
-        LogEntry: { $ref: 'https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Event' },
+        LogEntry: { $ref: 'https://contracts.codeforamerica.org/core/defs/events.yaml#/$defs/Event' },
       },
     },
   },
@@ -40,7 +40,7 @@ const machine = toDoc({
   relativePath: 'domains/case-management/case-management-state-machine.yaml',
   type: 'state-machine',
   content: {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'case-management',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'case-management',
     machines: [{
       object: 'Case', states: [{ id: 'open', slaClock: 'stopped' }], initialState: 'open',
       emits: [{ id: 'transferred', description: 'The case moved county.', schema: { type: 'object', required: ['county'] } }],
@@ -76,7 +76,7 @@ const noticesMachine = toDoc({
   relativePath: 'domains/notices/notices-state-machine.yaml',
   type: 'state-machine',
   content: {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'notices',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'notices',
     machines: [{
       object: 'Notice', states: [{ id: 'draft', slaClock: 'stopped' }], initialState: 'draft',
       on: [
@@ -104,7 +104,7 @@ describe('the generated event catalog', () => {
 
   test('has a channel for each timer its machine declares, carrying the timer service\'s callback', () => {
     const data = catalog.content.components.schemas.CaseManagementCaseReviewDueEvent.schema.allOf[1].properties.data;
-    assert.deepEqual(data, { $ref: 'https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/TimerCallbackEvent' });
+    assert.deepEqual(data, { $ref: 'https://contracts.codeforamerica.org/core/defs/events.yaml#/$defs/TimerCallbackEvent' });
     assert.match(catalog.content.components.messages.CaseManagementCaseReviewDue.summary, /^Reviews a case nobody has looked at\. Published by the timer service/);
   });
 

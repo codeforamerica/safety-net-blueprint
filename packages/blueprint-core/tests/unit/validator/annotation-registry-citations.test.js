@@ -29,7 +29,7 @@ function withSet(files, check) {
 }
 
 const rules = {
-  $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+  $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
   domain: 'eligibility',
   rulesets: {
     hours: {
@@ -41,11 +41,11 @@ const rules = {
   },
 };
 const registry = (domain, type, ids) => ({
-  $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml', version: '1.0', domain, type,
+  $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml', version: '1.0', domain, type,
   entries: Object.fromEntries(ids.map((id) => [id, { description: `The ${id} entry.` }])),
 });
 const annotations = (policies, extra = {}) => ({
-  $schema: 'https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml', version: '1.0', domain: 'eligibility', ...extra,
+  $schema: 'https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml', version: '1.0', domain: 'eligibility', ...extra,
   facts: { 'hours.meetsHours': { policies } },
 });
 const errorsOf = (docs) => validate(docs).results

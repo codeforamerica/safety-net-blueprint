@@ -46,8 +46,8 @@ function stateDescriptions(docs, object) {
 
 /** The operations the conversation calls. Where each one is served comes from the contracts. */
 const OPERATIONS = [
-  'createTranscriptionSession', 'getTranscriptionSession', 'startTranscriptionSession', 'pauseTranscriptionSession',
-  'resumeTranscriptionSession', 'stopTranscriptionSession', 'createTranscript', 'getTranscript', 'listTranscriptEntries',
+  'createSession', 'getSession', 'startSession', 'pauseSession',
+  'resumeSession', 'stopSession', 'createTranscript', 'getTranscript', 'listTranscriptEntries',
   'addTranscriptEntry', 'pauseTranscript', 'resumeTranscript', 'closeTranscript', 'getTranscriptionProfile',
   'updateTranscriptionProfile', 'listEvents',
 ];
@@ -87,12 +87,12 @@ function startingBody(doc, operation) {
 }
 
 /** The operations the conversation creates with, whose bodies start from the contracts' examples. */
-const CREATES = ['createTranscriptionSession', 'createTranscript'];
+const CREATES = ['createSession', 'createTranscript'];
 
 /**
  * Where each operation the conversation calls is served, by operationId: its
  * method and its path with the server's base path, such as
- * `/communication/transcripts/{transcriptId}/entries`. A create also has the
+ * `/transcription/transcripts/{transcriptId}/entries`. A create also has the
  * body its request starts from (`start`).
  */
 export function conversationOperations(docs) {
@@ -103,7 +103,7 @@ export function conversationOperations(docs) {
         const operation = item?.[method];
         const id = operation?.operationId;
         if (!OPERATIONS.includes(id)) continue;
-        found[id] = { method: method.toUpperCase(), path: servedBase(doc) + path, capability: doc.capability ?? null };
+        found[id] = { method: method.toUpperCase(), path: servedBase(doc) + path, domain: doc.domain ?? null };
         if (CREATES.includes(id)) found[id].start = startingBody(doc, operation);
       }
     }
@@ -114,13 +114,12 @@ export function conversationOperations(docs) {
 }
 
 /**
- * The capability the conversation is part of: the one the documents of the
- * operations it creates with declare (x-capability), such as `transcripts`.
- * Null when they declare none.
+ * The context the conversation is part of: the one the document of the
+ * operation that creates a transcript declares, such as `transcription`.
+ * Null when it declares none.
  */
-export function conversationCapability(docs) {
-  const operations = conversationOperations(docs);
-  return operations.createTranscript.capability ?? operations.createTranscriptionSession.capability ?? null;
+export function conversationDomain(docs) {
+  return conversationOperations(docs).createTranscript.domain;
 }
 
 /** Who can say a line: the values of the transcript entry's speaker. */
@@ -164,7 +163,7 @@ function conversationLabels(docs) {
   const actions = (object) => Object.fromEntries((machineOf(docs, object)?.actions ?? [])
     .map(({ id }) => [id, operation(`${object.toLowerCase()}.${id}`)]).filter(([, label]) => label));
   return {
-    session: actions('TranscriptionSession'),
+    session: actions('Session'),
     transcript: actions('Transcript'),
     speakers: Object.assign({}, ...annotations.map((doc) => doc.content?.schema?.['transcriptEntry.speaker']?.labels ?? {})),
   };
@@ -176,18 +175,18 @@ const operationsOf = (doc) => new Set(JSON.stringify(doc.content ?? {}).match(/\
 
 /**
  * The scenarios that show a conversation step by step: the conversation's
- * capability's own (x-capability) that start a transcription session, for
- * spoken; and those that create a transcript with no session, for typed.
+ * context's own (x-domain) that start a session, for spoken; and those that
+ * create a transcript with no session, for typed.
  */
 function conversationScenarios(docs) {
-  const capability = conversationCapability(docs);
+  const domain = conversationDomain(docs);
   const tours = new Map(toursIn(docs).map((tour) => [tour.path, tour]));
   const link = (doc) => ({ href: `../scenarios/index.html#tour=${encodeURIComponent(doc.relativePath)}`, title: tours.get(doc.relativePath).title });
   const scenarios = docs.filter((doc) => doc.type === 'arazzo' && tours.has(doc.relativePath)
-    && capability && doc.content?.info?.['x-capability'] === capability);
+    && domain && doc.content?.info?.['x-domain'] === domain);
   return {
-    spoken: scenarios.filter((doc) => operationsOf(doc).has('createTranscriptionSession')).map(link),
-    typed: scenarios.filter((doc) => { const ops = operationsOf(doc); return ops.has('createTranscript') && !ops.has('createTranscriptionSession'); }).map(link),
+    spoken: scenarios.filter((doc) => operationsOf(doc).has('createSession')).map(link),
+    typed: scenarios.filter((doc) => { const ops = operationsOf(doc); return ops.has('createTranscript') && !ops.has('createSession'); }).map(link),
   };
 }
 
@@ -245,7 +244,7 @@ export function build({ contentDir, docs, config, configDir }) {
     typed: moment.typed ?? null,
     operations: conversationOperations(docs),
     speakers: speakersOf(docs),
-    states: { session: stateDescriptions(docs, 'TranscriptionSession'), transcript: stateDescriptions(docs, 'Transcript') },
+    states: { session: stateDescriptions(docs, 'Session'), transcript: stateDescriptions(docs, 'Transcript') },
     scenarios: conversationScenarios(docs),
     services: transcriptionServices(docs),
     choices: profileChoices(docs),

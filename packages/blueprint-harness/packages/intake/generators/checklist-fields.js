@@ -19,7 +19,7 @@
 
 import yaml from 'js-yaml';
 
-const CHECKLIST = 'https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
+const CHECKLIST = 'https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
 
 let text = '';
 for await (const chunk of process.stdin) text += chunk;

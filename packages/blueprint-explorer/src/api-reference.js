@@ -27,7 +27,7 @@ import { dereferenceDoc } from './lib/dereference.js';
 import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
 import { toursIn } from './try-it/build.js';
-import { conversationCapability as capabilityOfConversation } from './playground/build.js';
+import { conversationDomain as domainOfConversation } from './playground/build.js';
 import { POINTER } from './lib/hidden-sections.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
@@ -81,8 +81,8 @@ for (const tour of toursIn(docs)) {
 const outDir = resolve(contentDir, 'api-reference');
 const hubHref = relative(outDir, join(contentDir, 'index.html'));
 const { name: projectName, repo, organization, playground } = config;
-// The capability the playground's conversation is part of, when the site has one.
-const conversationCapability = playground?.moments?.conversation ? capabilityOfConversation(docs) : null;
+// The context the playground's conversation is part of, when the site has one.
+const conversationDomain = playground?.moments?.conversation ? domainOfConversation(docs) : null;
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
 
@@ -1048,9 +1048,9 @@ function buildDomainPage(domain, entries) {
   const scenarios = [...new Map(entries.filter((e) => e.doc)
     .flatMap((e) => scenariosByFile.get(fileOf(e.doc.relativePath)) ?? [])
     .map((tour) => [tour.path, tour])).values()];
-  // And to the playground's conversation, for the APIs of the capability it's
+  // And to the playground's conversation, for the APIs of the context it's
   // part of (playground/build.js), to try it live.
-  const tryLive = conversationCapability && entries.some((e) => e.doc?.capability === conversationCapability && !e.doc.adapter)
+  const tryLive = conversationDomain && entries.some((e) => e.doc?.domain === conversationDomain && !e.doc.adapter)
     ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/conversation.html">Try it live in the playground</a>`
     : '';
   const scenarioLinks = scenarios.length || tryLive

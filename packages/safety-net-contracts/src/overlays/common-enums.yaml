@@ -3,7 +3,7 @@ info:
   title: Safety Net common enum extensions
   version: 1.0.0
 
-extends: https://blueprint.codeforamerica.org/core/defs/enums.yaml
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
 
 actions:
   - target: "$.$defs.MetricCollection"

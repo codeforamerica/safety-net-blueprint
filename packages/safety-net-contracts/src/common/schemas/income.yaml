@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/common/schemas/income.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/common/schemas/income.yaml"
 title: Income
 description: >
   A single income record for a household member. Covers earned income

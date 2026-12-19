@@ -12,7 +12,7 @@ import {
 } from '../../scripts/add-api-resource.js';
 
 /** The framework's shared components, by the URL its blueprint.yaml gives them. */
-const COMPONENTS = 'https://blueprint.codeforamerica.org/core/components';
+const COMPONENTS = 'https://contracts.codeforamerica.org/core/components';
 
 // Helper: minimal existing spec with a /workflow prefix
 function makeWorkflowSpec() {

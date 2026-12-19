@@ -5,7 +5,7 @@
 #
 # Example usage:
 #
-#   $schema: "https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml"
+#   $schema: "https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml"
 #   domain: intake
 #   rulesets:
 #     workRequirements:
@@ -13,7 +13,7 @@
 #         path: /assess-work-requirements
 #       inputs:
 #         person:
-#           $ref: 'https://blueprint.codeforamerica.org/core/schemas/Person.yaml'
+#           $ref: 'https://contracts.codeforamerica.org/core/schemas/Person.yaml'
 #         policy:
 #           type: object
 #           properties:
@@ -32,7 +32,7 @@
 #           expression: "'Work requirement met'"
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml"
+$id: "https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml"
 title: Domain Rules
 description: >
   Schema for domain rules files ({domain}-rules.yaml).
@@ -58,12 +58,6 @@ properties:
     type: string
     description: Domain namespace (e.g., intake, eligibility).
 
-  capability:
-    type: string
-    description: >
-      The framework capability this document belongs to. Only the framework's
-      own files declare one; a contract set includes them by listing the
-      capability in its blueprint.yaml's capabilities.
 
   rulesets:
     type: object
@@ -97,7 +91,7 @@ $defs:
     #       path: /assess-work-requirements
     #     inputs:
     #       person:
-    #         $ref: 'https://blueprint.codeforamerica.org/core/schemas/Person.yaml'
+    #         $ref: 'https://contracts.codeforamerica.org/core/schemas/Person.yaml'
     #     outputs:
     #       eligible:
     #         type: boolean
@@ -306,7 +300,7 @@ $defs:
     description: >
       A JSON Schema definition (inline) or a $ref to a shared schema.
       Cross-package references use canonical URIs
-      (https://blueprint.codeforamerica.org/core/schemas/...).
+      (https://contracts.codeforamerica.org/core/schemas/...).
       Any object is structurally valid here — $ref resolution and schema
       correctness are checked by the validate pipeline.
 

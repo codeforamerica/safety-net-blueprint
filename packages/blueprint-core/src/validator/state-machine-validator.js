@@ -357,7 +357,7 @@ function checkGuardClauses(guards, path, validRoles, guardIds) {
         // its roles by overlaying RoleType.
         errors.push({
           rule: 'invalid-actor-role',
-          message: `Actor role "${actor}" isn't in RoleType, which has: ${[...validRoles].join(', ')}. Roles beyond these are added by an overlay on RoleType in the framework's defs/enums.yaml (https://blueprint.codeforamerica.org/core/defs/enums.yaml).`,
+          message: `Actor role "${actor}" isn't in RoleType, which has: ${[...validRoles].join(', ')}. Roles beyond these are added by an overlay on RoleType in the framework's defs/enums.yaml (https://contracts.codeforamerica.org/core/defs/enums.yaml).`,
           path,
         });
       }
@@ -786,9 +786,8 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
       }
     }
 
-    // A call to an operation names one the set has — one a capability the
-    // set hasn't listed is named as such, by validate — and only one: an id
-    // two APIs declare is qualified by the API it means.
+    // A call to an operation names one the set has, and only one: an id two
+    // APIs declare is qualified by the API it means.
     function validateOperationCalls(steps, locationPath) {
       if (!operations) return;
       for (const ref of new Set(walkOperationCalls(steps))) {

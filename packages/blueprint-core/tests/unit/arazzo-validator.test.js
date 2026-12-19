@@ -95,7 +95,7 @@ describe('an Arazzo document naming more than one source', () => {
       arazzo: '1.0.1', info: { title: 'S', version: '1' },
       sourceDescriptions: [
         { name: 'api', url: '../domains/demo/demo-openapi.yaml', type: 'openapi' },
-        { name: 'mock', url: 'https://blueprint.codeforamerica.org/mock/mock-openapi.yaml', type: 'openapi' },
+        { name: 'mock', url: 'https://contracts.codeforamerica.org/mock/mock-openapi.yaml', type: 'openapi' },
       ],
       workflows: [{ workflowId: 'w', steps: [{ stepId: 'a', operationId }] }],
     },
@@ -166,7 +166,7 @@ describe('a source', () => {
   });
 
   test('or the mock\'s own routes, which are no contract', () => {
-    assert.deepEqual(messages('https://blueprint.codeforamerica.org/mock/mock-openapi.yaml'), []);
+    assert.deepEqual(messages('https://contracts.codeforamerica.org/mock/mock-openapi.yaml'), []);
   });
 
   test('naming nothing in the set is an error, as a package that isn\'t there', () => {

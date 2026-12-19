@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { repeatedRecord, idsInStore } from '../../src/unique-keys.js';
 
-const OPERATION_CALL = { $ref: 'https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall' };
+const OPERATION_CALL = { $ref: 'https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall' };
 
 const schema = {
   'x-unique-keys': [

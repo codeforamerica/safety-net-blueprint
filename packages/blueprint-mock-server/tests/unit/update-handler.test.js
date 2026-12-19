@@ -262,11 +262,11 @@ describe('PATCH', () => {
   });
 
   // The framework's own TranscriptionProfileUpdate is closed.
-  test('the framework\'s PATCH /communication/profiles/{profileId} succeeds', async () => {
+  test('the framework\'s PATCH /transcription/profiles/{profileId} succeeds', async () => {
     const send = await boot(JSON.parse(readFileSync(contractsArtifact, 'utf8')));
-    const { body: list } = await send('GET', '/communication/profiles?limit=1');
+    const { body: list } = await send('GET', '/transcription/profiles?limit=1');
     const [profile] = list.items;
-    const { status, body } = await send('PATCH', `/communication/profiles/${profile.id}`, { description: 'Changed.' });
+    const { status, body } = await send('PATCH', `/transcription/profiles/${profile.id}`, { description: 'Changed.' });
     assert.strictEqual(status, 200, JSON.stringify(body));
     assert.strictEqual(body.description, 'Changed.');
   });

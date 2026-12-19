@@ -109,24 +109,24 @@ test('an id the log doesn\'t have is answered 410', async () => {
 async function pageWithSession(serve) {
   const asked = [];
   const mock = await boot({
-    // Communication's own API, the transcripts, elsewhere; the sessions, an API declared within it, here.
+    // Transcription's own API, the transcripts, elsewhere; the sessions, an API declared within it, here.
     routing: [{
-      domain: 'communication',
-      except: [{ domain: 'communication', api: 'transcription-sessions' }],
+      domain: 'transcription',
+      except: [{ domain: 'transcription', api: 'sessions' }],
       handler: async (request) => { asked.push(request); return serve(request); },
     }],
   });
-  const created = await call(mock, 'POST', '/communication/transcription-sessions', {
+  const created = await call(mock, 'POST', '/transcription/sessions', {
     profileId: '00000000-0000-4000-8000-000000000001', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
   const collection = Object.keys(mock.store.snapshot()).find((name) => mock.store.findById(name, created.body.id));
   mock.store.update(collection, created.body.id, { status: 'connected', transcriptId: '00000000-0000-4000-8000-0000000000aa' });
-  const statusOf = async () => (await call(mock, 'GET', `/communication/transcription-sessions/${created.body.id}`)).body.status;
+  const statusOf = async () => (await call(mock, 'GET', `/transcription/sessions/${created.body.id}`)).body.status;
   return { mock, asked, statusOf };
 }
 
-const paused = { specversion: '1.0', id: 'ev-paused', type: 'communication.transcript.paused', source: '/communication', subject: '00000000-0000-4000-8000-0000000000aa', time: '2026-10-12T10:05:00Z', data: {} };
+const paused = { specversion: '1.0', id: 'ev-paused', type: 'transcription.transcript.paused', source: '/transcription', subject: '00000000-0000-4000-8000-0000000000aa', time: '2026-10-12T10:05:00Z', data: {} };
 
 /** A stream a test writes events onto. */
 function sseStream() {
@@ -141,7 +141,7 @@ test('the session follows its transcript paused on the service, through its stre
     new URL(request.url).pathname === '/platform/events/stream' ? stream.response() : new Response(null, { status: 404 })));
   await eventually(() => asked.some((r) => new URL(r.url).pathname === '/platform/events/stream'), 'the mock never asked for the stream');
   const streamRequest = asked.find((r) => new URL(r.url).pathname === '/platform/events/stream');
-  assert.equal(new URL(streamRequest.url).searchParams.get('type'), 'communication.transcript.*');
+  assert.equal(new URL(streamRequest.url).searchParams.get('type'), 'transcription.transcript.*');
   stream.push(paused);
   await eventually(async () => (await statusOf()) === 'paused', 'the session didn\'t follow');
   // Arrived from the service, so not sent back to it.

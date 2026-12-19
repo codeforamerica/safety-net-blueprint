@@ -30,7 +30,7 @@ import { extractDomain } from './contract-types.js';
 import { docIn, FRAMEWORK } from './manifest.js';
 
 /** Envelope keys a config document carries that are not catalogs. */
-export const CONFIG_METADATA_KEYS = new Set(['$schema', 'version', 'domain', 'capability']);
+export const CONFIG_METADATA_KEYS = new Set(['$schema', 'version', 'domain']);
 
 /** @param {import('../types.js').Doc[]} docs @param {string} type */
 const ofType = (docs, type) => docs.filter((d) => d.type === type && d.content?.domain);
@@ -121,7 +121,7 @@ export function readConfigs(docs) {
  *   action `$ref`s    `schema.request`, `response.schema` and the deprecated
  *                     `schema.response` are replaced by what they point at.
  *   short emits       `emit: paused` gets its full type,
- *                     `communication.transcript.paused` (event-names.js).
+ *                     `transcription.transcript.paused` (event-names.js).
  *
  * @param {import('../types.js').Doc[]} docs
  * Each entry also carries what its machine governs: `apiPath`, the `path` of

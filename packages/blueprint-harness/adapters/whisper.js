@@ -1,12 +1,12 @@
 /**
  * Whisper in this page: a transcription session adapter for a profile whose
- * provider is `whisper` (communication-transcription-sessions-adapter-openapi.yaml).
+ * provider is `whisper` (transcription-sessions-adapter-openapi.yaml).
  * It transcribes in the browser, with Whisper (whisper-model.js), so a
  * session can be tried with no transcription service and no account. The
  * harness site routes the session adapter to it (../routing.yaml):
  *
  *   routing:
- *     - api: communication-transcription-sessions-adapter
+ *     - api: transcription-sessions-adapter
  *       match: { provider: whisper }
  *       handler: ./adapters/whisper.js
  *
@@ -15,7 +15,7 @@
  * answers 202 at once, and the work goes on after. Whisper runs here and
  * takes no credential, so the adapter has no credential service and asks for
  * none: it hears the microphone, and reports only by publishing the
- * session's events (communication-transcription-sessions-adapter-asyncapi.yaml):
+ * session's events (transcription-sessions-adapter-asyncapi.yaml):
  * connected, line_updated, line_finished, failed, and after a stop, ended.
  * Pausing stops it; the session starts it again to resume.
  *
@@ -200,7 +200,7 @@ const transcripts = new Map();
 
 /** Publish one of a session's events, about the session, with its transcript. */
 const publisher = (context, sessionId) => async (event, data = {}) => {
-  const answer = await context.publish(`transcription_session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
+  const answer = await context.publish(`session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
   if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.message ?? ''}`.trim());
 };
 
@@ -216,7 +216,7 @@ async function halt(sessionId) {
 
 export async function startStream(request, context) {
   const stream = await request.json();
-  const sessionId = stream.transcriptionSessionId;
+  const sessionId = stream.sessionId;
   transcripts.set(sessionId, stream.transcriptId);
   const publish = publisher(context, sessionId);
   later(async () => {
@@ -231,18 +231,18 @@ export async function startStream(request, context) {
 
 export async function pauseStream(request, context) {
   const body = await request.json().catch(() => ({}));
-  later(() => halt(context.params.transcriptionSessionId));
+  later(() => halt(context.params.sessionId));
   return Response.json({ metadata: body.metadata ?? {} }, { status: 202 });
 }
 
 export async function stopStream(request, context) {
-  const sessionId = context.params.transcriptionSessionId;
+  const sessionId = context.params.sessionId;
   const body = await request.json().catch(() => ({}));
   later(async () => {
     await halt(sessionId);
     // After a reload, the session says which transcript it has.
     if (!transcripts.has(sessionId)) {
-      const session = await context.call('getTranscriptionSession', { params: { transcriptionSessionId: sessionId } });
+      const session = await context.call('getSession', { params: { sessionId: sessionId } });
       transcripts.set(sessionId, session.body?.transcriptId);
     }
     await publisher(context, sessionId)('ended', { at: new Date().toISOString() });

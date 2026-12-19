@@ -1,7 +1,7 @@
 # A transcript: the written record of one conversation — who said what, and
 # when. A transcription client writes to it; the audio goes from the client to
 # its provider and never through the blueprint. Its lifecycle — recording,
-# paused, closed — is communication-transcripts-state-machine.yaml beside this file.
+# paused, closed — is transcription-transcripts-state-machine.yaml beside this file.
 #
 # A transcript's timeline is its entries: lines said or typed, gaps where
 # nothing was captured, and pauses when the conversation was off the record.
@@ -12,14 +12,13 @@
 # the domain's config and can be changed through the API; their update events
 # record what a profile said when any transcript started under it.
 #
-# See docs/architecture/domains/communication-transcripts.md for the design, including
+# See packages/transcription/docs/transcription.md for the design, including
 # the rules a client is held to.
 openapi: 3.1.0
 info:
   title: Transcripts
   version: 0.1.0
-  x-domain: communication
-  x-capability: transcripts
+  x-domain: transcription
   x-status: alpha
   description: |
     The written record of a conversation, and the profiles that say which
@@ -46,10 +45,10 @@ paths:
         default: -createdAt
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: A paginated collection of transcripts.
@@ -58,9 +57,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Start a transcript
       description: |
@@ -99,17 +98,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transcript"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
           description: |
             The transcript is refused: its profile does not exist, the
             profile names a transcription service and no `model` was given,
             or another record already has the `id` given.
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /transcripts/{transcriptId}:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -130,9 +129,9 @@ paths:
                 TranscriptExample1:
                   $ref: "#/components/examples/TranscriptExample1"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: Update a transcript
       description: |
@@ -156,17 +155,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/Transcript"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     delete:
       summary: Delete a transcript
       description: |
-        Permanently remove a transcript. The `communication.transcript.deleted`
+        Permanently remove a transcript. The `transcription.transcript.deleted`
         event records which transcript was removed and who removed it.
       operationId: deleteTranscript
       tags:
@@ -175,11 +174,11 @@ paths:
         "204":
           description: Transcript deleted.
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /transcripts/{transcriptId}/entries:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -202,10 +201,10 @@ paths:
         default: startedAt
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
         - name: kind
           in: query
           description: Only entries of this kind.
@@ -219,11 +218,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptEntryList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Add an entry to a transcript
       description: |
@@ -238,7 +237,7 @@ paths:
       tags:
         - Transcript entries
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/IdempotencyKeyParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/IdempotencyKeyParam"
       requestBody:
         required: true
         content:
@@ -255,19 +254,19 @@ paths:
                 type: string
                 format: uri
             Idempotent-Replayed:
-              $ref: "https://blueprint.codeforamerica.org/core/components/headers.yaml#/IdempotentReplayed"
+              $ref: "https://contracts.codeforamerica.org/core/components/headers.yaml#/IdempotentReplayed"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/TranscriptEntry"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "403":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Forbidden"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Forbidden"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
           description: |
             The transcript refuses the entry: it started while the transcript
             was paused or after it closed, it ends before it starts, it is a
@@ -280,9 +279,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Error"
+                $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /transcripts/{transcriptId}/entries/{entryId}:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -301,9 +300,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptEntry"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: End a pause entry
       description: |
@@ -327,13 +326,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptEntry"
         "403":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Forbidden"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Forbidden"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /profiles:
     get:
       summary: List transcription profiles
@@ -346,10 +345,10 @@ paths:
         default: name
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: A paginated collection of profiles.
@@ -358,9 +357,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptionProfileList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Add a transcription profile
       description: |
@@ -389,13 +388,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptionProfile"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /profiles/{profileId}:
     parameters:
       - $ref: "#/components/parameters/ProfileIdParam"
@@ -416,9 +415,9 @@ paths:
                 TranscriptionProfileExample1:
                   $ref: "#/components/examples/TranscriptionProfileExample1"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: Change a transcription profile
       description: |
@@ -443,13 +442,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/TranscriptionProfile"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 components:
   parameters:
     TranscriptIdParam:
@@ -489,7 +488,12 @@ components:
       properties:
         subjectType:
           type: string
-          description: What kind of thing the transcript records, e.g. `interview` or `call`.
+          description: >
+            What kind of thing the transcript records, e.g. `interview` or
+            `call`. Each package whose records are transcribed, or the set, adds
+            its kinds by appending to this field's enum with an overlay, mapping
+            each in subjectId's discriminator. With none, the build warns, and
+            a transcript can't name what it records.
           example: interview
         subjectId:
           type: string
@@ -499,6 +503,7 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
+              mapping: {}
             onDelete: cascade
         model:
           type: string
@@ -580,7 +585,7 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/TranscriptWritable"
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to start a transcript. What produced it is required — the
@@ -711,7 +716,7 @@ components:
           maximum: 1
           description: The transcription service's confidence in the line. Spoken lines only.
         language:
-          $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
+          $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
           description: |
             The language the line was transcribed in, as the transcription
             service reported it — one of its profile's languages. People switch
@@ -745,7 +750,7 @@ components:
     TranscriptLineCreate:
       type: object
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
       description: A finished line, said or typed.
       unevaluatedProperties: false
       required: [kind, startedAt, endedAt, text, speaker]
@@ -757,12 +762,12 @@ components:
         speaker: {$ref: "#/components/schemas/Speaker"}
         speakerLabel: {type: string}
         confidence: {type: number, minimum: 0, maximum: 1}
-        language: {$ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"}
+        language: {$ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"}
 
     TranscriptGapCreate:
       type: object
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
       description: A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
       unevaluatedProperties: false
       required: [kind, startedAt, endedAt]
@@ -823,7 +828,7 @@ components:
           minItems: 1
           uniqueItems: true
           items:
-            $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
+            $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
           description: |
             The languages the conversation may be in. One fixes the language;
             several let the service tell which is being spoken among them.
@@ -854,7 +859,7 @@ components:
               readOnly: true
               description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
             source:
-              $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
+              $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
             createdAt:
               type: string
               format: date-time
@@ -869,7 +874,7 @@ components:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/TranscriptionProfileWritable"
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: Payload to add a profile.
           required: [name, provider]
@@ -896,11 +901,9 @@ components:
 
   examples:
     TranscriptExample1:
-      summary: A transcript of an interview, recording
+      summary: A transcript, recording
       value:
         id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-        subjectType: interview
-        subjectId: "5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c"
         profileId: "7a1e0c2d-0000-4000-8000-0000000000b1"
         model: standard
         client: interview-assistant/0.1.0

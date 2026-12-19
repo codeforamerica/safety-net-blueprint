@@ -28,15 +28,15 @@ info:
 # explorer doesn't link the walkthrough from their pages.
 sourceDescriptions:
   - name: intake
-    url: https://blueprint.codeforamerica.org/harness/intake/intake-openapi.yaml
+    url: https://contracts.codeforamerica.org/harness/intake/intake-openapi.yaml
     type: openapi
     x-internal: true
   - name: intakeRules
-    url: https://blueprint.codeforamerica.org/harness/intake/intake-rules-openapi.yaml
+    url: https://contracts.codeforamerica.org/harness/intake/intake-rules-openapi.yaml
     type: openapi
     x-internal: true
   - name: documents
-    url: https://blueprint.codeforamerica.org/harness/document-management/document-management-openapi.yaml
+    url: https://contracts.codeforamerica.org/harness/document-management/document-management-openapi.yaml
     type: openapi
     x-internal: true
   - name: eligibilityRules
@@ -44,11 +44,11 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: events
-    url: https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
+    url: https://contracts.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
     type: openapi
     x-internal: true
   - name: mock
-    url: https://blueprint.codeforamerica.org/mock/mock-openapi.yaml
+    url: https://contracts.codeforamerica.org/mock/mock-openapi.yaml
     type: openapi
     x-internal: true
 components:
@@ -615,7 +615,7 @@ workflows:
           List the events this walkthrough sent
 
           - Every change the client app made emitted one of these, and nothing asked for them. Uploading a document wrote to this log; so did submitting, opening and closing.
-          - The types are declared as channels in the contract set — `communication.transcript.created`, `communication.transcript.updated`, `communication.transcript.deleted`, `communication.transcript_entry.created`, and the rest.
+          - The types are declared as channels in the contract set — `transcription.transcript.created`, `transcription.transcript.updated`, `transcription.transcript.deleted`, `transcription.transcript_entry.created`, and the rest.
           - One log, every domain. Nothing wired them together.
         operationId: $sourceDescriptions.events.listEvents
         parameters:

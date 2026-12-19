@@ -17,14 +17,14 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateSchemas } from '../../../src/validator/json-schema-validator.js';
 
-const BASE = 'https://blueprint.codeforamerica.org/safety-net';
+const BASE = 'https://contracts.codeforamerica.org/safety-net';
 
 /** A schema in a sibling directory, referenced by relative path. */
 const authSchema = {
   relativePath: 'base/schemas/auth.yaml',
   spec: {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
-    $id: 'https://blueprint.codeforamerica.org/core/defs/auth.yaml',
+    $id: 'https://contracts.codeforamerica.org/core/defs/auth.yaml',
     $defs: {
       Endpoint: {
         type: 'object',

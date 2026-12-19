@@ -4,7 +4,7 @@
 # the set's settings against it.
 
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/explorer/schemas/explorer-settings.yaml
+$id: https://contracts.codeforamerica.org/explorer/schemas/explorer-settings.yaml
 title: Explorer settings
 description: >-
   A contract set's settings for the explorer's site, under packages,

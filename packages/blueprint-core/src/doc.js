@@ -26,7 +26,7 @@
  */
 
 import { buildApiModel } from './openapi/model.js';
-import { extractDomain, extractCapability, extractApi, protocolsOf, isAdapter } from './contract-types.js';
+import { extractDomain, extractApi, protocolsOf, isAdapter } from './contract-types.js';
 
 /**
  * Build a Doc from already-parsed document data.
@@ -62,8 +62,6 @@ export function toDoc({ path, relativePath = null, url = null, package: packageN
     // A domain is only ever declared: info.x-domain, or domain on anything
     // that is not OpenAPI, AsyncAPI or Arazzo.
     domain: domain ?? extractDomain(content),
-    // A framework file's capability, null for anything else; see extractCapability.
-    capability: extractCapability(content),
     // The API within its domain, when it declares one; see extractApi.
     api: type === 'openapi' || type === 'asyncapi' ? extractApi(content) : null,
     // What the API is reached over; none for an events document. See protocolsOf.

@@ -31,7 +31,7 @@ function withSet(files, check) {
 }
 
 const rules = {
-  $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+  $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
   domain: 'eligibility',
   rulesets: {
     hours: {
@@ -42,7 +42,7 @@ const rules = {
     },
   },
 };
-const annotations = (facts) => ({ $schema: 'https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml', version: '1.0', domain: 'eligibility', facts });
+const annotations = (facts) => ({ $schema: 'https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml', version: '1.0', domain: 'eligibility', facts });
 const factKeyErrors = (docs) => validate(docs).results
   .flatMap((result) => result.errors.filter((e) => e.rule === 'unknown-annotation-facts-key'));
 

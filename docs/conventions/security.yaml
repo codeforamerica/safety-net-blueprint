@@ -58,7 +58,7 @@ authentication:
       docs/architecture/cross-cutting/identity-access.md, API security declarations.
     example: |
       # environments/production.yaml
-      extends: https://blueprint.codeforamerica.org/core/components/security-schemes.yaml
+      extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
       actions:
         - target: "$"
           update:

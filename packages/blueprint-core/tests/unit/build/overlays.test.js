@@ -19,7 +19,7 @@ const apiSpec = (relativePath, paths = { '/items': { get: {} } }) => doc(
 );
 
 const stateMachine = (relativePath, content) => doc(
-  { $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', ...content },
+  { $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', ...content },
   { relativePath, type: 'state-machine' }
 );
 

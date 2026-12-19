@@ -47,10 +47,10 @@ paths:
         default: -updatedAt
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: Paginated list of users.
@@ -59,11 +59,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "401":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         "403":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Forbidden"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Forbidden"
 
     post:
       summary: Create a user
@@ -93,15 +93,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/User"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "401":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         "403":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Forbidden"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Forbidden"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
 
   /users/me:
     get:
@@ -121,9 +121,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/User"
         "401":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
 
   /users/{userId}:
     parameters:
@@ -147,11 +147,11 @@ paths:
                 UserExample1:
                   $ref: "#/components/examples/UserExample1"
         "401":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         "403":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Forbidden"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Forbidden"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
 
     patch:
       summary: Update a user
@@ -175,15 +175,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/User"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "401":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         "403":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Forbidden"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Forbidden"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
 
     delete:
       summary: Deactivate a user
@@ -197,13 +197,13 @@ paths:
         "204":
           description: User deactivated successfully.
         "401":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         "403":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Forbidden"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Forbidden"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Token Enrichment (IdP Integration)
@@ -241,9 +241,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/TokenClaims"
         "401":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Unauthorized"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
 
 components:
   securitySchemes:
@@ -331,7 +331,7 @@ components:
     UserCreate:
       allOf:
         - $ref: "../identity-access/identity-access-schema.yaml#/$defs/User"
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to create a new user.
@@ -347,7 +347,7 @@ components:
       description: Paginated list of users.
       unevaluatedProperties: false
       allOf:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
+        - $ref: "https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination"
         - type: object
           required:
             - items

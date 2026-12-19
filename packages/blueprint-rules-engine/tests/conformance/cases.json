@@ -12,7 +12,7 @@
   },
   "graphs": {
     "eligibility": {
-      "$schema": "https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml",
+      "$schema": "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml",
       "domain": "eligibility",
       "ruleset": "conformance",
       "outputs": [
@@ -258,7 +258,7 @@
       }
     },
     "booleans": {
-      "$schema": "https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml",
+      "$schema": "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml",
       "domain": "eligibility",
       "ruleset": "conformance",
       "outputs": [
@@ -286,7 +286,7 @@
       }
     },
     "shortCircuit": {
-      "$schema": "https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml",
+      "$schema": "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml",
       "domain": "eligibility",
       "ruleset": "conformance",
       "outputs": [

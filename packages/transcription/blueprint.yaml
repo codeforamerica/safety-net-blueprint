@@ -1,0 +1,8 @@
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
+
+# Transcription, as a contract package a set uses by depending on it:
+# transcripts of conversations, the sessions that transcribe them as they
+# happen, and the transcription services and profiles they use. Its files are
+# known by this URL prefix plus their path under contracts/.
+sources: [contracts]
+url: https://contracts.codeforamerica.org/transcription/

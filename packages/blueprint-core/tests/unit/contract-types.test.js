@@ -18,7 +18,6 @@ import { basename } from 'node:path';
 import {
   detectType,
   extractDomain,
-  extractCapability,
   CONTRACT_TYPES,
   requiresDomain,
   fileNameOf,
@@ -90,7 +89,7 @@ describe('detectType', () => {
 
   test('a blueprint $schema wins over the filename', () => {
     assert.equal(
-      detectType('anything.yaml', { $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml' }),
+      detectType('anything.yaml', { $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml' }),
       'rules'
     );
   });
@@ -103,7 +102,7 @@ describe('detectType', () => {
   });
 
   test("a package's schema named like one of the framework's is the package's, at the framework's prefix only the framework's", () => {
-    const CORE = 'https://blueprint.codeforamerica.org/core/';
+    const CORE = 'https://contracts.codeforamerica.org/core/';
     assert.equal(detectType('kinds.yaml', { $schema: 'https://example.org/permits/schemas/registry-schema.yaml' }, CORE), 'custom');
     assert.equal(detectType('kinds.yaml', { $schema: `${CORE}schemas/registry-schema.yaml` }, CORE), 'registry');
   });
@@ -198,19 +197,6 @@ describe('extractDomain', () => {
     // does not.
     for (const content of [{}, null, undefined, { info: {} }]) {
       assert.equal(extractDomain(content), null);
-    }
-  });
-});
-
-describe('extractCapability', () => {
-  test('what the content declares, the way a domain is declared', () => {
-    assert.equal(extractCapability({ info: { 'x-capability': 'transcripts' } }), 'transcripts');
-    assert.equal(extractCapability({ capability: 'transcripts' }), 'transcripts');
-  });
-
-  test('nothing declared is no capability: the file comes with every set', () => {
-    for (const content of [{}, null, undefined, { info: {} }, { domain: 'communication' }]) {
-      assert.equal(extractCapability(content), null);
     }
   });
 });

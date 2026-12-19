@@ -48,10 +48,10 @@ const FLAGS = {
   spec: { type: 'string', multiple: true, default: [] },
   overlay: { type: 'string', multiple: true, default: [] },
   out: { type: 'string' },
-  // Refused: what's built is chosen by domain or capability.
+  // Refused: what's built is chosen by domain, and a set includes what the
+  // contract packages it depends on hold.
   api: { type: 'string', multiple: true, default: [] },
   domain: { type: 'string', multiple: true, default: [] },
-  capability: { type: 'string', multiple: true, default: [] },
   verbose: { type: 'boolean', default: false },
   // Before, a set with no overlays and nothing to generate was copied
   // unchanged unless --resolve was given. Now it's always built.
@@ -65,7 +65,7 @@ function parseOptions() {
     console.warn('--resolve is no longer needed, and is ignored: blueprint-build always builds. It will be removed in a future minor version.');
   }
   if (flags.api.length > 0) {
-    console.error('Error: --api is no longer taken. Choose with --domain or --capability.');
+    console.error('Error: --api is no longer taken. Choose with --domain.');
     process.exit(1);
   }
   // One contract set. A second --spec used to replace the first without a word.
@@ -80,7 +80,6 @@ function parseOptions() {
     overlays: flags.overlay,
     out: flags.out ?? null,
     domains: flags.domain,
-    capabilities: flags.capability,
     verbose: flags.verbose,
     help: flags.help ?? false,
   };
@@ -105,8 +104,7 @@ Flags:
   --out=<dir>        Where to write the build (required)
   --domain=<name>    Keep only this domain, with what it needs to stand on its
                      own: its own API and any it declares within it.
-                     Repeatable, and adds to --capability.
-  --capability=<name>  Keep only this capability (x-capability), likewise
+                     Repeatable.
   --verbose          Print a per-schema relationship-resolution summary
   -h, --help         Show this help message
 
@@ -119,7 +117,7 @@ build, release, run puts it (https://12factor.net/build-release-run). A \${VAR}
 is left as written, and carried into what's generated from its document.
 Release the build for each environment with blueprint-release, without building
 again: it applies the environment's overlay and fills in the \${VAR}s.
-With --domain or --capability, only what's chosen is written: the documents
+With --domain, only what's chosen is written: the documents
 declaring it, everything they $ref or extend, the parts of platform they use
 (events, timers, registries), and the scenarios whose every document is kept.
 A type whose resource is left out, such as a transcript's interview, is mapped
@@ -130,7 +128,7 @@ Examples:
   blueprint-build --spec=./src --overlay=./overlays --out=./build
   blueprint-build --spec=eligibility-openapi.yaml --overlay=my-overlay.yaml --out=./build
   blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
-  blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
+  blueprint-build --spec=./blueprint.yaml --domain=intake --out=./build
 `);
 }
 
@@ -232,7 +230,7 @@ const FRAMEWORK = '@codeforamerica/blueprint-core';
  * the build can be read file by file.
  *
  * A file's URL is the one its package gives it (`Doc.url`): with the
- * framework's `https://blueprint.codeforamerica.org/core/`,
+ * framework's `https://contracts.codeforamerica.org/core/`,
  * `.../core/defs/enums.yaml#/$defs/RoleType` from `domains/intake/x.yaml`
  * becomes `../../packages/@codeforamerica/blueprint-core/defs/enums.yaml#/$defs/RoleType`. A URL naming no
  * file in the build is left as it is.
@@ -351,9 +349,6 @@ async function main() {
     console.error(`Error: ${specPath} has a blueprint.yaml, which a folder's build leaves out. Build with --spec=${blueprintPath}.`);
     process.exit(1);
   }
-  // The set's own blueprint.yaml, whose settings core's build applies.
-  const set = docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml');
-
   let allWarnings = [];
 
   // Everything from here to the write is the core pipeline. The CLI's job is
@@ -386,12 +381,8 @@ async function main() {
     console.log(`Overlay: ${overlayInput} (${count} document(s))`);
   }
 
-  // The framework's files. Shared schemas, components and the platform domain
-  // — infrastructure every set needs — declare no capability and always stay.
-  // Every other framework file declares the capability it belongs to, and
-  // stays only when the set lists that capability in its blueprint.yaml's
-  // `capabilities` — so a set takes the framework's transcripts without
-  // anything else the framework adds to communication.
+  // The framework's files: shared schemas, components and the platform
+  // domain, infrastructure every set needs.
   const isFramework = (doc) => doc.package === FRAMEWORK;
   const frameworkDocs = docs.filter(isFramework);
   if (frameworkDocs.length === 0) {
@@ -399,16 +390,7 @@ async function main() {
     console.error('This usually means blueprint-core was installed from an incomplete tarball. Re-install @codeforamerica/blueprint-core.');
     process.exit(1);
   }
-  const available = [...new Set(frameworkDocs.map((doc) => doc.capability).filter(Boolean))].sort();
-  const wanted = set?.content?.capabilities ?? [];
-  const unknown = wanted.filter((name) => !available.includes(name));
-  if (unknown.length > 0) {
-    console.error(`Error: capabilities in ${blueprintPath} names ${unknown.map((n) => `"${n}"`).join(', ')}, which the framework does not provide. Available: ${available.join(', ') || 'none'}.`);
-    process.exit(1);
-  }
-
-  docs = docs.filter((doc) => !isFramework(doc) || !doc.capability || wanted.includes(doc.capability));
-  console.log(`Framework: ${docs.filter(isFramework).length} file(s)${wanted.length ? `; capabilities: ${wanted.join(', ')}` : ''}`);
+  console.log(`Framework: ${frameworkDocs.length} file(s)`);
 
   // Generated documents — the rules API, the events AsyncAPI and the endpoints
   // rulesets, state machines and compositions imply — come from the build, which
@@ -417,7 +399,6 @@ async function main() {
   const built = coreBuild(docs, {
     overlays: authoredOverlays,
     domains: options.domains,
-    capabilities: options.capabilities,
   });
   // What was kept, when only part of the set was asked for.
   built.applied.filter((line) => line.startsWith('Kept ')).forEach((line) => console.log(line));

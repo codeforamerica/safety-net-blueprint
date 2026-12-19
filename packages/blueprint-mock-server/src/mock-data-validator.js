@@ -30,8 +30,8 @@ function mockDataDocuments(docs) {
       // the document came off disk or out of an artifact.
       apiName: (doc.relativePath ?? doc.path).split('/').pop().replace(/-mock-data\.yaml$/, ''),
       context: doc.domain,
-      // Everything but `domain` and `capability`, the document's own declarations.
-      examples: Object.fromEntries(Object.entries(doc.content ?? {}).filter(([key]) => key !== 'domain' && key !== 'capability')),
+      // Everything but `domain`, the document's own declaration.
+      examples: Object.fromEntries(Object.entries(doc.content ?? {}).filter(([key]) => key !== 'domain')),
     }));
 }
 

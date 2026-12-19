@@ -1,6 +1,6 @@
 # The lifecycle of a transcription session: the software's connection to its
 # transcription service, kept track of for one conversation. See
-# docs/architecture/domains/communication-transcripts.md.
+# packages/transcription/docs/transcription.md.
 #
 # The session's actions are what the app does: start, pause, resume and stop.
 # Its adapter is how it reaches its transcription
@@ -19,11 +19,10 @@
 # the transcript existed. Steps are written in the actions, not as
 # procedures, because a procedure runs after an action's steps, not where
 # it's called.
-$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
-domain: communication
-capability: transcripts
+$schema: https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml
+domain: transcription
 machines:
-  - object: TranscriptionSession
+  - object: Session
     states:
       - id: created
         slaClock: stopped
@@ -68,7 +67,7 @@ machines:
         description: the event was published by the caller who started the session, or the session was started with no caller identified
         condition: '!has(object.startedById) || (has(this.authid) && this.authid == object.startedById)'
     # The session's own events, and those its adapter publishes for it
-    # (communication-transcription-sessions-adapter-asyncapi.yaml),
+    # (transcription-sessions-adapter-asyncapi.yaml),
     # each with the session's id as its subject and partition key.
     emits:
       - id: connecting
@@ -175,7 +174,7 @@ machines:
                   operationId: startStream
                   requestBody:
                     payload:
-                      transcriptionSessionId: $object.id
+                      sessionId: $object.id
                       transcriptId: $object.transcriptId
                       provider: $profile.provider
                       model: $current.model
@@ -209,7 +208,7 @@ machines:
                   operationId: startStream
                   requestBody:
                     payload:
-                      transcriptionSessionId: $object.id
+                      sessionId: $object.id
                       transcriptId: $transcript.id
                       provider: $profile.provider
                       model: $transcript.model
@@ -229,7 +228,7 @@ machines:
           - call:
               operationId: pauseStream
               parameters:
-                - {name: transcriptionSessionId, in: path, value: $object.id}
+                - {name: sessionId, in: path, value: $object.id}
             runAs: caller
           - call:
               operationId: pauseTranscript
@@ -277,7 +276,7 @@ machines:
               operationId: startStream
               requestBody:
                 payload:
-                  transcriptionSessionId: $object.id
+                  sessionId: $object.id
                   transcriptId: $object.transcriptId
                   provider: $profile.provider
                   model: $current.model
@@ -296,33 +295,33 @@ machines:
           - call:
               operationId: stopStream
               parameters:
-                - {name: transcriptionSessionId, in: path, value: $object.id}
+                - {name: sessionId, in: path, value: $object.id}
             runAs: caller
           - emit: stopping
     on:
       # What the adapter publishes for the session.
-      - type: communication.transcription_session.connected
+      - type: transcription.session.connected
         description: Follow the adapter connected.
         transition:
           from: [connecting, disconnected]
           to: connected
         guards:
           - conditions: [publishedByStarter]
-      - type: communication.transcription_session.disconnected
+      - type: transcription.session.disconnected
         description: Follow the adapter's connection dropping.
         transition:
           from: connected
           to: disconnected
         guards:
           - conditions: [publishedByStarter]
-      - type: communication.transcription_session.failed
+      - type: transcription.session.failed
         description: Follow the adapter giving up.
         transition:
           from: [connecting, disconnected]
           to: failed
         guards:
           - conditions: [publishedByStarter]
-      - type: communication.transcription_session.ended
+      - type: transcription.session.ended
         description: The last line is in; close the transcript.
         transition:
           from: stopping
@@ -342,7 +341,7 @@ machines:
       # stops its adapter streaming. It follows even when the adapter can't be
       # reached, since the transcript has already changed. Resuming isn't
       # followed: only the app that's capturing the audio starts it again.
-      - type: communication.transcript.paused
+      - type: transcription.transcript.paused
         description: Follow the transcript off the record.
         transition:
           from: [connecting, connected, disconnected]
@@ -351,12 +350,12 @@ machines:
           - call:
               operationId: pauseStream
               parameters:
-                - {name: transcriptionSessionId, in: path, value: $object.id}
+                - {name: sessionId, in: path, value: $object.id}
             catch:
               do:
                 - emit: paused
           - emit: paused
-      - type: communication.transcript.closed
+      - type: transcription.transcript.closed
         description: Follow the transcript closed.
         transition:
           from: [connecting, connected, disconnected, paused, stopping]
@@ -365,17 +364,17 @@ machines:
           - call:
               operationId: stopStream
               parameters:
-                - {name: transcriptionSessionId, in: path, value: $object.id}
+                - {name: sessionId, in: path, value: $object.id}
             catch:
               do:
                 - emit: closed
           - emit: closed
     resources:
-      TranscriptionSession:
+      Session:
         create:
           context:
             - transcript:
-                from: communication/transcripts
+                from: transcription/transcripts
                 where: has(request.transcriptId) && item.id == request.transcriptId
           guards:
             - conditions: [transcriptOrStart, transcriptExists]

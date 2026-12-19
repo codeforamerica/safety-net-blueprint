@@ -35,7 +35,7 @@ const plans = {
         required: ['change'],
         properties: {
           id: { type: 'string', format: 'uuid', readOnly: true },
-          change: { $ref: 'https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall' },
+          change: { $ref: 'https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall' },
         },
       },
     },

@@ -2,7 +2,7 @@
 # interview flag (intake-rules.yaml, flagged.*): intake's additions to the
 # suggestion categories, which the decision-support package declares with no
 # entries. Keep the ids stable: a dismissal is matched by its category.
-$schema: https://blueprint.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
+$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
 domain: decision-support
 type: suggestion-categories
 

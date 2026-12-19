@@ -85,7 +85,7 @@ export function scaffoldProject({ name, url, out }) {
 
   mkdirSync(join(out, 'contracts'), { recursive: true });
   writeFileSync(files.blueprint, [
-    '$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml',
+    '$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml',
     '',
     '# Where the project\'s contracts are.',
     'sources: [contracts]',

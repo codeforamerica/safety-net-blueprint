@@ -16,10 +16,10 @@ paths:
         default: '-createdAt'
       tags: [Applications]
       parameters:
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam'
         - name: status
           in: query
           schema:
@@ -38,9 +38,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationList'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Create an application
       operationId: createApplication
@@ -65,13 +65,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '409':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}:
     parameters:
@@ -88,9 +88,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: Update an application
       operationId: updateApplication
@@ -109,13 +109,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     delete:
       summary: Delete a draft application
       operationId: deleteApplication
@@ -124,11 +124,11 @@ paths:
         '204':
           description: Application deleted successfully.
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}/income-verifications:
     parameters:
@@ -138,9 +138,9 @@ paths:
       operationId: listIncomeVerifications
       tags: [Applications]
       parameters:
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
       responses:
         '200':
           description: The income verifications gathered for this application.
@@ -149,9 +149,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/IncomeVerificationList'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Record an income verification
       operationId: createIncomeVerification
@@ -170,15 +170,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/IncomeVerification'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}/income-verifications/{incomeVerificationId}:
     parameters:
@@ -201,9 +201,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/IncomeVerification'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   # Incomes and the interview are records of their own under the application,
   # pared down from safety-net's, so an interview's flags and suggestions can
@@ -216,9 +216,9 @@ paths:
       operationId: listApplicationIncomes
       tags: [Applications]
       parameters:
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
       responses:
         '200':
           description: The incomes reported on this application.
@@ -227,9 +227,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationIncomeList'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Report an income
       operationId: createApplicationIncome
@@ -248,15 +248,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationIncome'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}/incomes/{incomeId}:
     parameters:
@@ -279,9 +279,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationIncome'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: Update an income
       operationId: updateApplicationIncome
@@ -300,13 +300,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationIncome'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}/interviews:
     parameters:
@@ -316,9 +316,9 @@ paths:
       operationId: listApplicationInterviews
       tags: [Applications]
       parameters:
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
       responses:
         '200':
           description: The interviews scheduled for this application.
@@ -327,9 +327,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/InterviewList'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Schedule an interview
       operationId: createApplicationInterview
@@ -348,15 +348,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Interview'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}/interviews/{interviewId}:
     parameters:
@@ -379,9 +379,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Interview'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}/members:
     parameters:
@@ -394,10 +394,10 @@ paths:
         default: 'createdAt'
       tags: [Household Members]
       parameters:
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
-        - $ref: 'https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam'
+        - $ref: 'https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam'
       responses:
         '200':
           description: Household members for this application.
@@ -406,9 +406,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationMemberList'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Add a household member
       operationId: createApplicationMember
@@ -427,15 +427,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationMember'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
   /applications/{applicationId}/members/{memberId}:
     parameters:
@@ -453,9 +453,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationMember'
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: Update a household member
       operationId: updateApplicationMember
@@ -474,13 +474,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationMember'
         '400':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '422':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     delete:
       summary: Remove a household member
       operationId: deleteApplicationMember
@@ -489,11 +489,11 @@ paths:
         '204':
           description: Household member removed successfully.
         '404':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '500':
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
 components:
   parameters:
@@ -661,7 +661,7 @@ components:
               readOnly: true
               items:
                 allOf:
-                  - $ref: 'https://blueprint.codeforamerica.org/core/components/sla.yaml#/SlaInfo'
+                  - $ref: 'https://contracts.codeforamerica.org/core/components/sla.yaml#/SlaInfo'
                   # One of intake's own SLA types.
                   - properties:
                       slaTypeCode:
@@ -688,7 +688,7 @@ components:
     ApplicationCreate:
       allOf:
         - $ref: '#/components/schemas/ApplicationWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [programsAppliedFor, channel]
 
@@ -758,7 +758,7 @@ components:
     IncomeVerificationCreate:
       allOf:
         - $ref: '#/components/schemas/IncomeVerificationWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [kind, memberId, amount]
 
@@ -843,7 +843,7 @@ components:
     ApplicationIncomeCreate:
       allOf:
         - $ref: '#/components/schemas/ApplicationIncomeWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [memberId, source, amount, frequency]
 
@@ -930,7 +930,7 @@ components:
     InterviewCreate:
       allOf:
         - $ref: '#/components/schemas/InterviewWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
 
     InterviewList:
       type: object
@@ -1065,7 +1065,7 @@ components:
     ApplicationMemberCreate:
       allOf:
         - $ref: '#/components/schemas/ApplicationMemberWritable'
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           required: [firstName, lastName, relationship]
 

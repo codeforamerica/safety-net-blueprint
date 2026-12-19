@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/explorer/schemas/portal-settings.yaml
+$schema: https://contracts.codeforamerica.org/explorer/schemas/portal-settings.yaml
 # dev-localhost in the explorer's portal: a server on this machine at
 # localhost:1080, such as the mock server (npm run mock:start). Nothing is
 # mocked in the page; each call goes to its address there.

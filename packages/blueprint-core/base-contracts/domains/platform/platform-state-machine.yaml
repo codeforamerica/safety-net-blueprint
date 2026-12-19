@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml
 # The framework's procedures, which every state machine in every set has
 # without naming this file, as every Smithy model includes its prelude
 # (https://smithy.io/2.0/spec/model.html). A library, not a machine: it names no

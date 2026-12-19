@@ -26,7 +26,7 @@ import { COLORS } from '../lib/theme.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const ANNOTATION_METADATA_FIELDS = new Set(['$schema', 'version', 'domain', 'capability', 'registryDomains']);
+const ANNOTATION_METADATA_FIELDS = new Set(['$schema', 'version', 'domain', 'registryDomains']);
 
 // ── Registry loading ───────────────────────────────────────────────────────────
 

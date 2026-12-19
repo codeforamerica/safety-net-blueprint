@@ -30,7 +30,7 @@ const send = async (method, path, body) => {
   const text = await response.text();
   return { status: response.status, body: text ? JSON.parse(text) : null };
 };
-const start = (more = {}) => send('POST', '/communication/transcripts', {
+const start = (more = {}) => send('POST', '/transcription/transcripts', {
   profileId: TYPED, client: 'chat-app/0.1.0', startedAt: '2026-10-12T16:00:00Z', ...more,
 });
 const fields = (response) => response.body.details.map((d) => d.field);
@@ -45,22 +45,22 @@ test("one started with consent records, and doesn't keep the statement", async (
   const { status, body } = await start({ consentGiven: true });
   assert.strictEqual(status, 201, JSON.stringify(body));
   assert.strictEqual(body.status, 'recording');
-  const { body: read } = await send('GET', `/communication/transcripts/${body.id}`);
+  const { body: read } = await send('GET', `/transcription/transcripts/${body.id}`);
   assert.strictEqual(read.consentGiven, undefined);
 });
 
 test('resuming states consent again, every time', async () => {
   const { body: transcript } = await start({ consentGiven: true });
-  await send('POST', `/communication/transcripts/${transcript.id}/pause`, { at: '2026-10-12T16:00:10Z' });
-  const without = await send('POST', `/communication/transcripts/${transcript.id}/resume`, { at: '2026-10-12T16:00:20Z' });
+  await send('POST', `/transcription/transcripts/${transcript.id}/pause`, { at: '2026-10-12T16:00:10Z' });
+  const without = await send('POST', `/transcription/transcripts/${transcript.id}/resume`, { at: '2026-10-12T16:00:20Z' });
   assert.strictEqual(without.status, 422);
-  const withConsent = await send('POST', `/communication/transcripts/${transcript.id}/resume`, { at: '2026-10-12T16:00:20Z', consentGiven: true });
+  const withConsent = await send('POST', `/transcription/transcripts/${transcript.id}/resume`, { at: '2026-10-12T16:00:20Z', consentGiven: true });
   assert.strictEqual(withConsent.status, 200, JSON.stringify(withConsent.body));
   assert.strictEqual(withConsent.body.status, 'recording');
 });
 
 test('a session starting a new transcript states consent, or is refused', async () => {
-  const session = (more) => send('POST', '/communication/transcription-sessions', {
+  const session = (more) => send('POST', '/transcription/sessions', {
     profileId: TYPED, client: 'chat-app/0.1.0', startedAt: '2026-10-12T16:00:00Z', ...more,
   });
   assert.strictEqual((await session({})).status, 409);

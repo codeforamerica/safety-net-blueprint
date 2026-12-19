@@ -33,7 +33,7 @@ function errorPaths(errors) {
   return errors.map(e => `${e.instancePath || '(root)'}: ${e.message}`);
 }
 
-const SCHEMA_URI = 'https://blueprint.codeforamerica.org/core/schemas/graph-schema.yaml';
+const SCHEMA_URI = 'https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml';
 
 const base = {
   $schema: SCHEMA_URI,

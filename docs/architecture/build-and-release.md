@@ -106,7 +106,7 @@ A contract set's files aren't only its own. The build starts with `discover`, wh
 - **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `blueprint.yaml` lists that capability in `capabilities`. A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set hasn't listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
 - **Each contract package the set uses,** when it's given as its `blueprint.yaml`. A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in the `package.json` beside its `blueprint.yaml`, and a package that depends on another brings that one too.
 
-Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://blueprint.codeforamerica.org/core/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
+Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://contracts.codeforamerica.org/core/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
 
 The build stops, naming what's wrong, when:
 
@@ -121,8 +121,8 @@ Validation also reports two files with the same URL, such as two schemas declari
 ```yaml
 # In source spec (intake-openapi.yaml)
 parameters:
-  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+  - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+  - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
 ```
 
 The build writes each package's files under `packages/`, in a folder named for the package (`packages/@codeforamerica/blueprint-core/` for the framework), and rewrites every `$ref`, and every scenario source's `url`, that names a file by its URL into a relative path:
@@ -146,10 +146,10 @@ events:
 dist: dist                      # what generators made for people, never contracts
 packages:
   - name: '@codeforamerica/blueprint-safety-net-contracts'
-    url: https://blueprint.codeforamerica.org/safety-net/
+    url: https://contracts.codeforamerica.org/safety-net/
     folder: .
   - name: '@codeforamerica/blueprint-core'
-    url: https://blueprint.codeforamerica.org/core/
+    url: https://contracts.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
 ```
 
@@ -181,7 +181,7 @@ YAML files that declare a `$schema` field against their referenced schemas.
   safety-net file that uses an extended value. Running here, the in-memory specs
   already contain the overlay-extended enums.
 - **Before URL rewriting** — cross-schema `$ref`s still name files by their
-  `https://blueprint.codeforamerica.org/...` URLs at this point. AJV resolves
+  `https://contracts.codeforamerica.org/...` URLs at this point. AJV resolves
   these by URI lookup in its internal registry. After URL rewriting, refs
   become relative file paths that AJV cannot resolve via the registry.
 
@@ -326,7 +326,7 @@ overlay: 1.0.0
 info:
   title: Production
   version: 1.0.0
-extends: https://blueprint.codeforamerica.org/core/components/security-schemes.yaml
+extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
 actions:
   - target: $
     update:

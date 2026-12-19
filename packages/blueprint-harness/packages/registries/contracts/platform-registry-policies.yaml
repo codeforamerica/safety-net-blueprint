@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/harness/registries/schemas/policies-schema.yaml
+$schema: https://contracts.codeforamerica.org/harness/registries/schemas/policies-schema.yaml
 domain: platform
 type: policies
 

@@ -39,7 +39,7 @@ before(async () => {
           if (holdPause && request.method === 'POST' && /\/transcripts\/[^/]+\/pause$/.test(new URL(request.url).pathname)) await holdPause;
           return answer;
         },
-        except: [{ domain: 'communication', api: 'transcription-sessions' }, { domain: 'platform' }],
+        except: [{ domain: 'transcription', api: 'sessions' }, { domain: 'platform' }],
       }, ...adapter],
     });
   } finally { console.log = log; console.warn = warn; }
@@ -54,14 +54,14 @@ const send = async (mock, method, path, body) => {
 const at = '2026-10-12T10:00:00Z';
 
 test('a reaction arriving during an action on its record waits for it, and finds the record as the action left it', async () => {
-  const profile = (await send(server, 'POST', '/communication/profiles', { name: 'english', provider: 'aws-transcribe', languages: ['en-US'] })).body;
-  const session = (await send(client, 'POST', '/communication/transcription-sessions', { profileId: profile.id, model: 'standard', client: 'test/1', startedAt: at, consentGiven: true })).body;
-  const path = `/communication/transcription-sessions/${session.id}`;
+  const profile = (await send(server, 'POST', '/transcription/profiles', { name: 'english', provider: 'aws-transcribe', languages: ['en-US'] })).body;
+  const session = (await send(client, 'POST', '/transcription/sessions', { profileId: profile.id, model: 'standard', client: 'test/1', startedAt: at, consentGiven: true })).body;
+  const path = `/transcription/sessions/${session.id}`;
   assert.strictEqual((await send(client, 'POST', `${path}/start`, {})).status, 200);
   const { transcriptId } = (await send(client, 'GET', path)).body;
   // The adapter says it connected.
   await send(client, 'POST', '/platform/events', {
-    specversion: '1.0', id: 'connected-1', source: '/communication', type: 'communication.transcription_session.connected',
+    specversion: '1.0', id: 'connected-1', source: '/transcription', type: 'transcription.session.connected',
     subject: session.id, partitionkey: session.id, data: { transcriptId },
   });
   for (let i = 0; i < 100 && (await send(client, 'GET', path)).body.status !== 'connected'; i++) {
@@ -73,7 +73,7 @@ test('a reaction arriving during an action on its record waits for it, and finds
   const pausing = send(client, 'POST', `${path}/pause`, { at });
   // The transcript is paused on the server, and its paused event reaches the
   // client, while pause waits for its answer.
-  for (let i = 0; i < 100 && (await send(server, 'GET', `/communication/transcripts/${transcriptId}`)).body.status !== 'paused'; i++) {
+  for (let i = 0; i < 100 && (await send(server, 'GET', `/transcription/transcripts/${transcriptId}`)).body.status !== 'paused'; i++) {
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
   await new Promise((resolve) => setTimeout(resolve, 50));
@@ -85,6 +85,6 @@ test('a reaction arriving during an action on its record waits for it, and finds
   await new Promise((resolve) => setTimeout(resolve, 20));
   assert.strictEqual((await send(client, 'GET', path)).body.status, 'paused');
   const events = (await send(client, 'GET', '/platform/events?limit=100')).body.items
-    .filter((event) => event.subject === session.id && event.type.endsWith('.transcription_session.paused'));
+    .filter((event) => event.subject === session.id && event.type.endsWith('.session.paused'));
   assert.strictEqual(events.length, 1, 'paused is sent once');
 });

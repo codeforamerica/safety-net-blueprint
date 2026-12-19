@@ -93,9 +93,9 @@ describe('readPackage', () => {
 
   test("reads a set's settings, apart from where its files are", () => {
     const dir = writePackage(join(root, 'set'), {
-      name: 'set', blueprint: { sources: ['contracts'], events: { source: 'https://example.org/' }, relationships: { style: 'expand' }, capabilities: ['transcripts'] },
+      name: 'set', blueprint: { sources: ['contracts'], events: { source: 'https://example.org/' }, relationships: { style: 'expand' } },
     });
-    assert.deepEqual(readPackage(dir).settings, { capabilities: ['transcripts'], events: { source: 'https://example.org/' }, relationships: { style: 'expand' } });
+    assert.deepEqual(readPackage(dir).settings, { events: { source: 'https://example.org/' }, relationships: { style: 'expand' } });
   });
 
   test('a setting the schema does not allow is refused, naming it', () => {
@@ -332,7 +332,7 @@ describe("discover reads a package through its blueprint.yaml, and a folder as a
   const urls = (path) => Object.fromEntries(contractsOf(discover(path)).map((f) => [f.relativePath, f.url]));
 
   test("a set whose source is its own folder doesn't count its blueprint.yaml among its contracts", () => {
-    const dir = writePackage(join(root, 'set'), { name: 'set', blueprint: { capabilities: ['transcripts'] } });
+    const dir = writePackage(join(root, 'set'), { name: 'set', blueprint: { relationships: { style: 'expand' } } });
     contract(dir, 'domains/permits-openapi.yaml');
     assert.deepEqual(Object.keys(urls(join(dir, 'blueprint.yaml'))), ['domains/permits-openapi.yaml']);
     const own = discover(join(dir, 'blueprint.yaml')).filter((f) => f.relativePath === 'blueprint.yaml');
@@ -461,7 +461,7 @@ describe('the framework, and built folders', () => {
     contract(root, 'intake-openapi.yaml');
     const files = discover(root);
     const responses = files.find((f) => f.relativePath === `${FRAMEWORK}components/responses.yaml`);
-    assert.equal(responses?.url, 'https://blueprint.codeforamerica.org/core/components/responses.yaml');
+    assert.equal(responses?.url, 'https://contracts.codeforamerica.org/core/components/responses.yaml');
     assert.ok(files.some((f) => f.relativePath === 'intake-openapi.yaml'));
   });
 
@@ -524,15 +524,15 @@ describe("the framework's own package", () => {
     const core = readPackage(coreDir);
     assert.equal(core.name, '@codeforamerica/blueprint-core');
     assert.deepEqual(core.sources, [join(coreDir, 'base-contracts')]);
-    assert.equal(core.url, 'https://blueprint.codeforamerica.org/core/');
+    assert.equal(core.url, 'https://contracts.codeforamerica.org/core/');
   });
 
   test('every base contract has a URL of its own, at the path contracts already use', () => {
     const urls = new Map(discover(join(coreDir, 'base-contracts')).map((f) => [f.url, f.path]));
     assert.equal(
-      urls.get('https://blueprint.codeforamerica.org/core/components/responses.yaml'),
+      urls.get('https://contracts.codeforamerica.org/core/components/responses.yaml'),
       join(coreDir, 'base-contracts/components/responses.yaml'),
     );
-    assert.ok(urls.has('https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml'));
+    assert.ok(urls.has('https://contracts.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml'));
   });
 });

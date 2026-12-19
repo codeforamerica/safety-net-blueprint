@@ -34,7 +34,7 @@ describe('build({ settings })', () => {
   });
 
   test("a field that isn't a setting is refused, listing what are", () => {
-    assert.throws(() => build([api], { settings: { url: 'https://example.org/' } }), /build: url is no setting\. Settings are capabilities, events, relationships, casing, pagination, search, outputs, packages\./);
+    assert.throws(() => build([api], { settings: { url: 'https://example.org/' } }), /build: url is no setting\. Settings are events, relationships, casing, pagination, search, outputs, packages\./);
   });
 });
 
@@ -46,7 +46,8 @@ describe("an overlay's config: block", () => {
     assert.throws(() => build([api], { overlays: [overlay] }), (error) =>
       /State config sets config, which the build no longer reads from overlays/.test(error.message)
       && /Move them to your set's blueprint\.yaml, beside your contracts:/.test(error.message)
-      && error.message.includes('  relationships: {style: expand}\n  capabilities: [transcripts]')
+      && error.message.includes('  relationships: {style: expand}\n')
+      && error.message.includes('x-capabilities: a set chooses what it includes by the contract packages it depends on')
       && error.message.includes('x-event-type-prefix: event types are no longer prefixed. To say which deployment sent an event, give events.source')
       && /build with --spec=blueprint\.yaml/.test(error.message));
   });

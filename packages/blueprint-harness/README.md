@@ -30,11 +30,11 @@ Tests in every package name these folders through [`paths.js`](paths.js) rather 
 
 ## Contract packages
 
-`packages/document-management/` is a contract package: its `blueprint.yaml` gives `sources: [contracts]` and `url: https://blueprint.codeforamerica.org/harness/document-management/`. The harness's `package.json` depends on it, and the build writes its files under `generated/build/packages/@codeforamerica/blueprint-harness-document-management/`.
+`packages/document-management/` is a contract package: its `blueprint.yaml` gives `sources: [contracts]` and `url: https://contracts.codeforamerica.org/harness/document-management/`. The harness's `package.json` depends on it, and the build writes its files under `generated/build/packages/@codeforamerica/blueprint-harness-document-management/`.
 
-`packages/registries/` is another, with `url: https://blueprint.codeforamerica.org/harness/registries/`: the program policies and contract patterns intake and eligibility both cite, as platform registry files. It's a shared kernel, a small model several contexts use, kept in a package of its own rather than in any one of them.
+`packages/registries/` is another, with `url: https://contracts.codeforamerica.org/harness/registries/`: the program policies and contract patterns intake and eligibility both cite, as platform registry files. It's a shared kernel, a small model several contexts use, kept in a package of its own rather than in any one of them.
 
-`packages/intake/`, with `url: https://blueprint.codeforamerica.org/harness/intake/`, is a context that builds on others: its `package.json` lists document management, the registries package and `blueprint-core` in `peerDependencies`, and refers to their files by URL. Eligibility, still in the harness's own set, uses intake as intake publishes it: it reacts to intake's events and links to its records. The schemas only intake uses, such as `Household`, are in `packages/intake/contracts/schemas/`.
+`packages/intake/`, with `url: https://contracts.codeforamerica.org/harness/intake/`, is a context that builds on others: its `package.json` lists document management, the registries package and `blueprint-core` in `peerDependencies`, and refers to their files by URL. Eligibility, still in the harness's own set, uses intake as intake publishes it: it reacts to intake's events and links to its records. The schemas only intake uses, such as `Household`, are in `packages/intake/contracts/schemas/`.
 
 See [Contract Packages](../../docs/guides/contract-packages.md).
 
@@ -130,7 +130,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - Each has a main path (start, the normal use, stop) and other situations (rejections, pausing, a dropped connection, closing after 30 minutes with nothing added and the rest), marked on each workflow with `x-branch` (see `docs/conventions/extensions.yaml`). Each other situation starts from scratch, its first step running the main path's opening by `workflowId`, so it runs on its own
 - Use the same actors, by the same names, in both, so their steps can be compared
 - Calls the sessions and transcripts APIs, and receives the events they send as Arazzo 1.1 AsyncAPI steps (`action: receive`), so a step shows the event the client hears
-- Found by their contract type, not their folder — `scenarios/` is for organizing. Their domain comes from `info.x-domain`, and their capability from `info.x-capability: transcripts`, which groups them in the Scenarios page's list
+- Found by their contract type, not their folder — `scenarios/` is for organizing. Their domain comes from `info.x-domain`, which groups them in the Scenarios page's list
 - Each runs as a test against a fresh mock (`blueprint-mock-server/tests/unit/harness-scenarios.test.js`) and is a scenario on the Scenarios page
 
 **[`contracts/scenarios/suggestion-lifecycle.arazzo.yaml`](contracts/scenarios/suggestion-lifecycle.arazzo.yaml)**
@@ -140,7 +140,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 ### Settings
 
 **[`blueprint.yaml`](blueprint.yaml)**
-- The set's settings: `capabilities: [transcripts, suggestions]`, `relationships: { style: expand }` and `outputs: { generators: generated }`, the folder generators' files go in, written out though it's the default. No `events.source`: the harness names no real state, so its events' source is their context alone (`/intake`)
+- The set's settings: `relationships: { style: expand }` and `outputs: { generators: generated }`, the folder generators' files go in, written out though it's the default. No `events.source`: the harness names no real state, so its events' source is their context alone (`/intake`)
 - Built from it (`--spec=blueprint.yaml`), so the settings apply
 
 ### Overlays
@@ -148,7 +148,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 Each overlay names what it changes: a context with `x-domain`, or one file with the Overlay Specification's `extends`.
 
 **[`contracts/overlays/transcription-profiles.yaml`](contracts/overlays/transcription-profiles.yaml)**
-- Names its context, `x-domain: communication`, and adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid/sign-in.yaml`)
+- Names its context, `x-domain: communication`, and adds one profile to the framework's profile catalog (`transcription-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid/sign-in.yaml`)
 - The scenarios use the framework's own profiles: `whisper` for a spoken conversation, which the explorer runs in the page, and `typed` for a chat
 
 **[`packages/intake/contracts/overlays/enums.yaml`](packages/intake/contracts/overlays/enums.yaml)**
@@ -159,7 +159,7 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 - Replaces the base `RoleType` with the harness's roles, which guard actors are validated against
 - Names the base enums schema, which no context owns, with `extends` and its URL
 
-**[`contracts/overlays/subject-types-communication.yaml`](contracts/overlays/subject-types-communication.yaml)** and **[`subject-types-decision-support.yaml`](contracts/overlays/subject-types-decision-support.yaml)**
+**[`contracts/overlays/subject-types-transcription.yaml`](contracts/overlays/subject-types-transcription.yaml)** and **[`subject-types-decision-support.yaml`](contracts/overlays/subject-types-decision-support.yaml)**
 - One overlay per context, each naming it with `x-domain`: what the framework's polymorphic references may name in the harness
 
 **[`contracts/overlays/playground-samples-services.yaml`](contracts/overlays/playground-samples-services.yaml)** and **[`playground-samples-profiles.yaml`](contracts/overlays/playground-samples-profiles.yaml)**
@@ -186,7 +186,7 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 Commands a package or the set lists in its `blueprint.yaml`, each run in the phase it names, which add to the build. See [Contract Packages](../../docs/guides/contract-packages.md#adding-to-the-build).
 
 **[`packages/intake/generators/checklist-fields.js`](packages/intake/generators/checklist-fields.js)**, in the `build:load` phase
-- Puts each intake checklist in intake's API. It returns two contracts, which join the set: a JSON Schema of the checklist's items, at intake's URL prefix (`https://blueprint.codeforamerica.org/harness/intake/checklists/application-documents.yaml`), and an overlay adding `applicationDocumentsReceived` to `ApplicationWritable`, its schema a `$ref` to the first file's `#/$defs/Received`
+- Puts each intake checklist in intake's API. It returns two contracts, which join the set: a JSON Schema of the checklist's items, at intake's URL prefix (`https://contracts.codeforamerica.org/harness/intake/checklists/application-documents.yaml`), and an overlay adding `applicationDocumentsReceived` to `ApplicationWritable`, its schema a `$ref` to the first file's `#/$defs/Received`
 - The field is in intake's API like any other: in the explorer, the mock server and the clients
 
 **[`packages/intake/generators/checklist-page.js`](packages/intake/generators/checklist-page.js)**, in the `build:validate` phase

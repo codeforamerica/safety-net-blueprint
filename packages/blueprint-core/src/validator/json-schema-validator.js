@@ -34,12 +34,12 @@
  * ------------------
  * Files declare $schema as one of:
  *   - bare filename:    state-machine-schema.yaml
- *   - canonical URI:    https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
+ *   - canonical URI:    https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml
  *   - external URL:     https://json-schema.org/... (skipped — not validated locally)
  *
  * Resolution order for bare filenames:
  *   1. Direct AJV lookup (exact match)
- *   2. Blueprint-core canonical URI: https://blueprint.codeforamerica.org/core/schemas/<name>
+ *   2. Blueprint-core canonical URI: https://contracts.codeforamerica.org/core/schemas/<name>
  *   3. Suffix search: any registered $id ending with /<name>
  */
 

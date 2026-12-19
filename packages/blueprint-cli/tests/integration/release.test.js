@@ -41,7 +41,7 @@ function overlayWith(file, actions) {
   return path;
 }
 
-const SCHEMES = 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml';
+const SCHEMES = 'https://contracts.codeforamerica.org/core/components/security-schemes.yaml';
 const SIGN_IN = [
   { target: '$', update: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
   { target: '$.callerId', remove: true },

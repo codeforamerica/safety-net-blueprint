@@ -5,7 +5,7 @@
  */
 
 /** The fields of a `blueprint.yaml` that are settings, not where the files are. */
-export const SETTING_NAMES = ['capabilities', 'events', 'relationships', 'casing', 'pagination', 'search', 'outputs', 'packages'];
+export const SETTING_NAMES = ['events', 'relationships', 'casing', 'pagination', 'search', 'outputs', 'packages'];
 
 /**
  * The settings among a `blueprint.yaml`'s fields.

@@ -23,7 +23,7 @@ Each domain that uses compositions declares them in a `{domain}-compositions.yam
 Top-level structure:
 
 ```yaml
-$schema: https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/compositions-schema.yaml
 domain: {domain}
 
 compositions:  # required — named composition definitions

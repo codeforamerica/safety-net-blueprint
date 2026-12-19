@@ -5,7 +5,7 @@ description: >
   it comes from. Write one per domain that has policies, naming this schema's
   URL in $schema; it's a registry like any other, with type policies.
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml"
+  - $ref: "https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml"
 properties:
   type:
     const: policies

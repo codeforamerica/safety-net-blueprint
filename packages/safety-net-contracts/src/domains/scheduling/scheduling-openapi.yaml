@@ -30,10 +30,10 @@ paths:
         default: startAt
         tieBreaker: id
       parameters:
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         '200':
           description: A paginated collection of appointments.
@@ -42,9 +42,9 @@ paths:
               schema:
                 "$ref": "#/components/schemas/AppointmentList"
         '400':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Create an appointment
       description: Create a new appointment record.
@@ -71,13 +71,13 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Appointment"
         '400':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '409':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '422':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   "/appointments/{appointmentId}":
     parameters:
     - "$ref": "#/components/parameters/AppointmentIdParam"
@@ -98,9 +98,9 @@ paths:
                 AppointmentExample1:
                   $ref: "#/components/examples/AppointmentExample1"
         '404':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     patch:
       summary: Update an appointment
       description: Apply partial updates to an existing appointment.
@@ -121,13 +121,13 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Appointment"
         '400':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         '404':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '422':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     delete:
       summary: Delete an appointment
       description: Permanently remove an appointment record.
@@ -138,11 +138,11 @@ paths:
         '204':
           description: Appointment deleted successfully.
         '404':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         '409':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
         '500':
-          "$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          "$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 components:
   parameters:
     AppointmentIdParam:
@@ -205,7 +205,7 @@ components:
     AppointmentCreate:
       allOf:
       - $ref: "../scheduling/scheduling-schema.yaml#/$defs/Appointment"
-      - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+      - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
       - type: object
         description: |
           Payload to create a new appointment.
@@ -229,7 +229,7 @@ components:
     AppointmentList:
       unevaluatedProperties: false
       allOf:
-      - "$ref": "https://blueprint.codeforamerica.org/core/components/pagination.yaml#/Pagination"
+      - "$ref": "https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination"
       - type: object
         required:
         - items

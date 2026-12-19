@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/common/schemas/identity.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/common/schemas/identity.yaml"
 title: Identity
 description: >
   Shared identity schemas used across domains. Referenced by OpenAPI specs,
@@ -7,13 +7,13 @@ description: >
 
 $defs:
   DateOfBirth:
-    $ref: "https://blueprint.codeforamerica.org/core/defs/identity.yaml#/$defs/DateOfBirth"
+    $ref: "https://contracts.codeforamerica.org/core/defs/identity.yaml#/$defs/DateOfBirth"
 
   Name:
-    $ref: "https://blueprint.codeforamerica.org/core/defs/identity.yaml#/$defs/Name"
+    $ref: "https://contracts.codeforamerica.org/core/defs/identity.yaml#/$defs/Name"
 
   SocialSecurityNumber:
-    $ref: "https://blueprint.codeforamerica.org/core/defs/identity.yaml#/$defs/SocialSecurityNumber"
+    $ref: "https://contracts.codeforamerica.org/core/defs/identity.yaml#/$defs/SocialSecurityNumber"
 
   ImmigrationInfo:
     title: ImmigrationInfo

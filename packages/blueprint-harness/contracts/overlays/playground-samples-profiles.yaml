@@ -6,7 +6,7 @@ info:
 # Sample data the playground shows: a profile in another language that uses
 # the unreachable service playground-samples-services.yaml adds.
 
-extends: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-config.yaml
+extends: https://contracts.codeforamerica.org/transcription/transcription-transcripts-config.yaml
 
 actions:
   - target: "$.profiles.entries"

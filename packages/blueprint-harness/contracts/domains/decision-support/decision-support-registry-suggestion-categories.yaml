@@ -4,7 +4,7 @@
 # the list with no entries, for the set to fill: files of this type in
 # decision-support combine. Intake adds the ones its interview proposes, in a
 # file of its own.
-$schema: https://blueprint.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
+$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
 domain: decision-support
 type: suggestion-categories
 

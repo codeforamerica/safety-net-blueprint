@@ -70,7 +70,7 @@ describe('a site with sections hidden', () => {
         assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*(state-machine-docs|scenarios)\//, `${file} links into neither`);
       }
       assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'intake.html'), 'utf8'), /State machine →/, 'a badge into a hidden section is gone, text and all');
-      assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'communication.html'), 'utf8'), /See it work/);
+      assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'transcription.html'), 'utf8'), /See it work/);
       await assert.rejects(siteFrom({ ...site, only: 'state-machine-docs' }), /state-machine-docs is hidden in the explorer's settings/);
       await assert.rejects(siteFrom({ ...site, only: 'scenarios' }), /scenarios is hidden in the explorer's settings/);
     } finally {
@@ -96,7 +96,7 @@ describe('a site with sections hidden', () => {
       for (const file of pagesUnder(out)) {
         assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*scenarios\//, `${file} links into it`);
       }
-      assert.match(readFileSync(join(out, 'api-reference', 'communication.html'), 'utf8'),
+      assert.match(readFileSync(join(out, 'api-reference', 'transcription.html'), 'utf8'),
         /id="blueprint-hidden-sections">\["scenarios"\]/, 'a page that runs the mock knows which are hidden');
     } finally {
       rmSync(dir, { recursive: true, force: true });

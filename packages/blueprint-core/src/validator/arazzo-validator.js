@@ -18,7 +18,7 @@ import { findOperation } from '../operations.js';
  * contracts/mock-openapi.yaml): the one API a scenario calls that's no
  * contract in the set.
  */
-const MOCK_ROUTES = 'https://blueprint.codeforamerica.org/mock/mock-openapi.yaml';
+const MOCK_ROUTES = 'https://contracts.codeforamerica.org/mock/mock-openapi.yaml';
 
 /**
  * @param {import('../types.js').Doc} doc - An Arazzo document

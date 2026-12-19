@@ -139,7 +139,7 @@ would make both portable.
 
 Every contract type is either validated or explicitly reported as having no validator, so a type nobody checks surfaces as a gap rather than passing silently.
 
-A reference that names something not in the set is an error, not a warning. A `$ref` to a missing document, or an `x-relationship.resource` naming no schema, used to be either ignored or reported as a warning during resolution — which is how 56 broken refs and five inert relationships survived in this repo's own contracts. Canonical `https://blueprint.codeforamerica.org/...` refs are exempt: they resolve through the schema registry rather than by path.
+A reference that names something not in the set is an error, not a warning. A `$ref` to a missing document, or an `x-relationship.resource` naming no schema, used to be either ignored or reported as a warning during resolution — which is how 56 broken refs and five inert relationships survived in this repo's own contracts. Canonical `https://contracts.codeforamerica.org/...` refs are exempt: they resolve through the schema registry rather than by path.
 
 OpenAPI structural validation and example-data validation live in `blueprint-mock-server`, which is what serves them.
 

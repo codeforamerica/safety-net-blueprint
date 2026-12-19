@@ -7,8 +7,8 @@
 # Here for trying transcription out. Program terms belong to the program's own
 # domains, which can each add a file of this type; the entries combine into one
 # list.
-$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml
-domain: communication
+$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
+domain: transcription
 type: terms
 
 entries:
