@@ -29,6 +29,7 @@
  * root            the document's own top level, peer to info and paths
  * info            inside the info object
  * operation       inside an HTTP method object under paths
+ * schema          a schema of the document's components, at its top level
  * schema-property inside a single property of a schema
  */
 export const EXTENSION_LOCATIONS = {
@@ -37,6 +38,7 @@ export const EXTENSION_LOCATIONS = {
   'x-relationship': ['root', 'schema-property', 'operation'],
   'x-sortable': ['operation'],
   'x-status': ['info', 'operation'],
+  'x-unique-keys': ['schema'],
 };
 
 /** How each context reads in a diagnostic. */
@@ -44,5 +46,6 @@ export const LOCATION_LABELS = {
   root: 'the document root',
   info: 'info',
   operation: 'an operation',
+  schema: 'a component schema',
   'schema-property': 'a schema property',
 };

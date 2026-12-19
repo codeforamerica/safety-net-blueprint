@@ -398,6 +398,32 @@ x_extensions:
             parameters:
               - $ref: "./components/parameters.yaml#/SortParam"
 
+  x-unique-keys:
+    description: >
+      Declare x-unique-keys on a resource's schema when the same record must
+      not be made twice, such as a suggestion proposed again while the first
+      is open. List each key's fields; add a CEL where, with the record as
+      item, when only some records count, as a partial unique index does. The
+      mock refuses a repeat with 409, naming the record it repeats.
+    location: a component schema's top level (the resource's schema)
+    type: array
+    fields:
+      fields: >
+        Required. The fields whose values, together, identify a record. Dots
+        for nested fields. A field holding an operation call compares by what
+        the call does, not how it's sent.
+      where: >
+        Optional. A CEL condition with the record as item. Only records it's
+        true for, new and existing, count. Write it with item. and has(), as a
+        context binding's where is written.
+    example: |
+      components:
+        schemas:
+          Suggestion:
+            x-unique-keys:
+              - fields: [call]
+                where: item.kind == "operation" && item.status in ["proposed", "refused", "dismissed"]
+
   x-status:
     description: >
       Implementation or lifecycle status of the API or a specific operation.

@@ -331,8 +331,9 @@ export interface BuildSettings {
 
 export interface BuildOptions {
   /**
-   * The set's settings, from its blueprint.yaml. An overlay that still carries
-   * a `config:` block, where settings once were, throws, with the lines to move.
+   * The set's settings, from its blueprint.yaml. Left out, they're the ones the
+   * set's own blueprint.yaml among the documents makes. An overlay that still
+   * carries a `config:` block, where settings once were, throws, with the lines to move.
    */
   settings?: BuildSettings;
   /**

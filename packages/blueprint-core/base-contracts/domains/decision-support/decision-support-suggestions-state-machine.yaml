@@ -71,6 +71,15 @@ machines:
       - id: subjectMatchesCategory
         description: a suggestion with a subject and a category is about the kind of record its category is
         condition: '!has(request.subjectType) || !has(request.category) || category.subjectType == request.subjectType'
+      # Evidence backs up one change of a patch by its path, so a path is only
+      # for a suggestion whose call is a JSON Patch, and only one of its changes.
+      - id: evidenceNamesAChange
+        description: each evidence path is the path of one of the patch's changes
+        condition: >-
+          !has(request.evidence) || request.evidence.all(e, !has(e.path)
+            || (request.kind == "operation" && has(request.call.requestBody) && has(request.call.requestBody.contentType)
+                && request.call.requestBody.contentType == "application/json-patch+json"
+                && request.call.requestBody.payload.exists(c, c.op != "test" && c.path == e.path)))
     # A suggestion in a category is about the kind of record the category's
     # registry entry says, read from the registry the platform serves.
     resources:
@@ -81,7 +90,7 @@ machines:
                 from: platform/registry/decision-support/suggestion-categories
                 where: item.id == request.category
           guards:
-            - conditions: [subjectMatchesCategory]
+            - conditions: [subjectMatchesCategory, evidenceNamesAChange]
     # No actor guards: who may decide is the set's to say, by overlay.
     actions:
       # Accepting an operation suggestion makes its call as the person

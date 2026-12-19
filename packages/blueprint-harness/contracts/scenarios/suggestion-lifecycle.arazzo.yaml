@@ -241,7 +241,7 @@ workflows:
 
           - A `call` is a request written down to be made later: an operation's `operationId`, with the `parameters` and `requestBody` it would send. Here it's a change to one record: `createApplicationIncome`, adding unearned income of 250 a month.
           - `evidence` cites Rosa's line: `sourceType: transcript_entry` and the entry's id as `sourceId`. The server adds `links.source`, where the line is read. Evidence doesn't quote the line, so whoever reads it goes through the transcripts API and its access rules.
-          - `201`, with `status: proposed`. `fingerprint` is a hash of the change, used to detect duplicates.
+          - `201`, with `status: proposed`.
         operationId: $sourceDescriptions.suggestions.createSuggestion
         parameters:
           - reference: $components.parameters.assistant
@@ -332,7 +332,7 @@ workflows:
           Suggest Maria again, under different ids and with no evidence
 
           - `409`: it repeats the open suggestion, which `details` names.
-          - The fingerprint covers the change, but not the ids made up for new records, and not the evidence. So this has the same fingerprint as the first.
+          - A suggestion is identified by its change, not by the ids made up for new records, and not by its evidence. So this is the same suggestion as the first.
         operationId: $sourceDescriptions.suggestions.createSuggestion
         parameters:
           - reference: $components.parameters.assistant

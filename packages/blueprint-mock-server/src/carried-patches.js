@@ -1,16 +1,17 @@
 /**
- * Checking a proposed suggestion whose call is a JSON Patch to an editable
- * composition, as createSuggestion's description sets out.
+ * Checking a call a record carries, to be made later, whose body is a JSON
+ * Patch to an editable composition, as core's OperationCall says: a
+ * suggestion's proposed change, or any other record holding such a call.
  *
  * The patch is applied, in memory, to the composition as it is now, and
  * planned into the calls it would become, the way the composition's own PATCH
- * plans it; nothing is saved. It's refused with 422 when a `replace`, or a
- * `remove` of a field, doesn't come right after a `test` of the same path;
- * when it names a record that neither exists nor is created earlier in the
- * patch; when a record it creates or changes doesn't fit its operation's
- * request schema; or when an evidence entry's `path` is no change's path. A
- * failed `test` is 409: the data changed after the proposer read it. Each
- * record's own operation isn't run until the suggestion is accepted.
+ * plans it; nothing is saved. The record is refused with 422 when a
+ * `replace`, or a `remove` of a field, doesn't come right after a `test` of
+ * the same path; when the patch names a record that neither exists nor is
+ * created earlier in it; or when a record it creates or changes doesn't fit
+ * its operation's request schema. A failed `test` is 409: the data changed
+ * after whoever wrote the call read it. Each record's own operation isn't run
+ * until the call is made.
  */
 
 import { previewPatch } from './editable-composition.js';
@@ -39,38 +40,25 @@ const refuse = (status, message, details) => ({
 });
 
 /**
- * Check a proposed suggestion. Anything other than an operation suggestion
- * whose call is a patch passes, except that only a patch's evidence may name
- * a change.
+ * Check a call a record carries. One whose body isn't a JSON Patch passes.
  *
- * @param {object} suggestion - As proposed
+ * @param {{ field: string, call: object }} found - From callsIn
  * @param {Map} operations - From operationsOf
- * @param {object} instance - The mock it's proposed to (instance.js)
- * @returns {Promise<{ refused?: { status: number, body: object }, created: Set<string> }>}
- *   `created`: the ids of records the patch creates, for its fingerprint
+ * @param {object} instance - The mock the record is made in (instance.js)
+ * @returns {Promise<{ refused?: { status: number, body: object } }>}
  */
-export async function checkProposedPatch(suggestion, operations = operationsOf([]), instance) {
-  const created = new Set();
-  const call = suggestion?.kind === 'operation' ? suggestion.call : null;
-  const cited = (suggestion?.evidence ?? []).map((entry, i) => ({ entry, i })).filter(({ entry }) => entry.path !== undefined);
-
-  if (!isPatchCall(call)) {
-    if (cited.length > 0) {
-      return { ...refuse(422, 'An evidence path names a change in a patch, and this suggestion carries no patch.',
-        cited.map(({ i }) => ({ field: `evidence[${i}].path`, message: 'only for a suggestion whose call is a JSON Patch' }))), created };
-    }
-    return { created };
-  }
+export async function checkCarriedPatch({ field: carriedIn, call }, operations = operationsOf([]), instance) {
+  if (!isPatchCall(call)) return {};
 
   const patch = call.requestBody.payload;
-  const field = (i, rest = '') => `call.requestBody.payload[${i}]${rest}`;
+  const field = (i, rest = '') => `${carriedIn ? `${carriedIn}.` : ''}requestBody.payload[${i}]${rest}`;
   const params = Object.fromEntries((call.parameters ?? []).filter((p) => p.in === 'path').map((p) => [p.name, p.value]));
   const preview = await previewPatch(instance, call.operationId, params, patch);
-  if (!preview) return { created };
+  if (!preview) return {};
   if (preview.refused) {
     const { status, body } = preview.refused;
     const details = (body.details ?? []).map(({ index, ...rest }) => (index === undefined ? rest : { ...rest, field: field(index) }));
-    return { refused: { status, body: { ...body, details } }, created };
+    return { refused: { status, body: { ...body, details } } };
   }
 
   // Each replace, and each remove of a field, right after a test of its path.
@@ -82,7 +70,7 @@ export async function checkProposedPatch(suggestion, operations = operationsOf([
   });
   if (untested.length > 0) {
     return { ...refuse(422, 'Each replace, and each remove of a field, must come right after a test of the same path with the value that was read.',
-      untested.map(({ change, i }) => ({ field: field(i), message: `${change.op} ${change.path} has no test before it` }))), created };
+      untested.map(({ change, i }) => ({ field: field(i), message: `${change.op} ${change.path} has no test before it` }))) };
   }
 
   // Each change, as the ordinary call it becomes, fits its operation, checked
@@ -91,16 +79,13 @@ export async function checkProposedPatch(suggestion, operations = operationsOf([
   const unfit = preview.steps.flatMap((step) => callProblems({ field: '', call: step.call }, operations, instance.schemas)
     .map((problem) => ({ field: field(changeAt(step)), message: `${step.call.operationId}: ${problem.field} ${problem.message}` })));
   if (unfit.length > 0) {
-    return { ...refuse(422, "A change doesn't fit what its record's operation accepts.", unfit), created };
+    return { ...refuse(422, "A change doesn't fit what its record's operation accepts.", unfit) };
   }
 
   // Every record a new or changed record names exists, or is created earlier
   // in the patch.
   const madeHere = new Map();
-  for (const step of preview.steps.filter((s) => s.kind === 'create')) {
-    created.add(step.body.id);
-    madeHere.set(step.body.id, step.body);
-  }
+  for (const step of preview.steps.filter((s) => s.kind === 'create')) madeHere.set(step.body.id, step.body);
   // Records the patch creates count as existing, as they will when it runs.
   const store = { findById: (collection, id) => preview.store.findById(collection, id) ?? madeHere.get(id) ?? null };
   const missing = [];
@@ -112,15 +97,8 @@ export async function checkProposedPatch(suggestion, operations = operationsOf([
     }
   }
   if (missing.length > 0) {
-    return { ...refuse(422, 'The patch names a record that neither exists nor is created earlier in it.', missing), created };
+    return { ...refuse(422, 'The patch names a record that neither exists nor is created earlier in it.', missing) };
   }
 
-  // An evidence entry's path is one of the changes'.
-  const changed = new Set(patch.filter((change) => change.op !== 'test').map((change) => change.path));
-  const stray = cited.filter(({ entry }) => !changed.has(entry.path));
-  if (stray.length > 0) {
-    return { ...refuse(422, 'An evidence path names no change in the patch.',
-      stray.map(({ entry, i }) => ({ field: `evidence[${i}].path`, message: `no change in the patch has the path ${entry.path}` }))), created };
-  }
-  return { created };
+  return {};
 }

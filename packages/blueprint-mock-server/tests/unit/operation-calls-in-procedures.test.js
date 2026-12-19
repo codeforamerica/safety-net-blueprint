@@ -104,7 +104,6 @@ test('a procedure calls an operation, and a repeat it handles with catch ends on
   assert.deepEqual(made.map((s) => s.category).sort(), ['missing-income', 'name-mismatch']);
   const added = made.find((s) => s.category === 'missing-income');
   assert.equal(added.status, 'proposed');
-  assert.match(added.fingerprint, /^[0-9a-f]{64}$/);
 });
 
 test('a procedure\'s call failing with no catch fails the action, and nothing is saved', async () => {
