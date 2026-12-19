@@ -72,8 +72,7 @@ paths:
         with `422` when a `replace`, or a `remove` of a field, doesn't come
         right after a `test` of the same path with the value the proposer
         read, or when a change names a record that neither exists nor is
-        created earlier in the same patch, or when an `evidence` entry's `path`
-        is no change's path. Each record the patch creates, changes or removes
+        created earlier in the same patch. Each record the patch creates, changes or removes
         becomes a call to that record's own operation, and each call is checked
         as an operation suggestion's call is, refused with `422` when it
         doesn't fit. It is refused with `409` when a `test` fails: the data
@@ -90,12 +89,15 @@ paths:
 
         One with a subject and a category whose `subjectType` isn't its
         category's, such as a `name-mismatch` about an income, is refused with
-        `409`.
+        `409`, as is one with an `evidence` entry whose `path` is no change's
+        path in its patch.
 
-        One whose fingerprint matches a suggestion still open (`proposed` or
-        `refused`) or `dismissed` is refused with `409`, naming that suggestion
-        in `details`. One matching an `accepted` or `expired` suggestion may be
-        proposed again.
+        One repeating a suggestion still open (`proposed` or `refused`) or
+        `dismissed` is refused with `409`, naming that suggestion in
+        `details`: an operation suggestion with the same call, or an informing
+        one with the same subject, path and category, or, uncategorized, the
+        same message (the schema's `x-unique-keys`). One repeating an
+        `accepted` or `expired` suggestion may be proposed again.
       operationId: createSuggestion
       tags:
         - Suggestions
@@ -296,28 +298,6 @@ components:
             said yes and, for an operation, the call was made; `refused` when
             a person said yes and the call failed; `dismissed` when a person
             said no; `expired` once it stopped applying.
-        fingerprint:
-          type: string
-          readOnly: true
-          description: |
-            What identifies it, for refusing the same one proposed again: an
-            operation suggestion's call (its operation, path and query
-            parameters, and body, but not headers or cookies, which are about
-            how a request is sent); an informing one's subject, path and
-            category — or, uncategorized, its message. A keyed hash, so
-            nothing can be read back from it.
-
-            Before hashing, values are made comparable, so two suggestions that
-            differ only in these ways have the same fingerprint: text is
-            trimmed, runs of spaces become one, and case is ignored; a
-            date-time is compared as the instant it names; an object's keys
-            and a call's parameters may come in any order.
-
-            In a JSON Patch, the id of each record the patch creates (one an
-            `add` puts a record under, which no record has yet) is replaced by
-            its order of appearance, wherever the patch names it. So the same
-            new member proposed again under a freshly chosen id has the same
-            fingerprint. Ids of existing records are kept.
         reason:
           type: string
           readOnly: true
@@ -361,7 +341,7 @@ components:
             For a suggestion whose call carries a JSON Patch, the change this
             backs up: the `path` of one of the patch's changes, such as
             `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
-            A path no change in the patch has is refused with `422`.
+            A path no change in the patch has is refused with `409`.
           example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
 
     SuggestionCreate:
@@ -391,6 +371,15 @@ components:
         - $ref: "#/components/schemas/InformingSuggestionFields"
 
     Suggestion:
+      # What identifies a suggestion, for refusing the same one proposed again
+      # while the first is open or was turned down.
+      x-unique-keys:
+        - fields: [call]
+          where: item.kind == "operation" && item.status in ["proposed", "refused", "dismissed"]
+        - fields: [subjectType, subjectId, path, category]
+          where: item.kind == "informing" && has(item.category) && item.status in ["proposed", "refused", "dismissed"]
+        - fields: [subjectType, subjectId, path, message]
+          where: item.kind == "informing" && !has(item.category) && item.status in ["proposed", "refused", "dismissed"]
       oneOf:
         - $ref: "#/components/schemas/OperationSuggestion"
         - $ref: "#/components/schemas/InformingSuggestion"

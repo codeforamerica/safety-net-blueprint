@@ -106,6 +106,31 @@ $defs:
     description: An API's or operation's implementation status.
     enum: [planned, alpha, beta, stable, deprecated]
 
+  x-unique-keys:
+    description: >
+      The fields that identify a resource's records, as a partial unique index
+      does: a record is refused with 409 when its values in a key's fields
+      equal an existing record's, and both match the key's where. Each key is
+      checked on its own.
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [fields]
+      additionalProperties: false
+      properties:
+        fields:
+          description: The fields whose values, together, identify a record; dots for nested fields.
+          type: array
+          minItems: 1
+          items: { $ref: "#/$defs/SortField" }
+        where:
+          description: >
+            A CEL condition, with the record as item: only records it's true
+            for, the new one and existing ones, count. With none, every record.
+          type: string
+          minLength: 1
+
   SortField:
     description: >
       A field name, with dots for nested fields. A security boundary as well as

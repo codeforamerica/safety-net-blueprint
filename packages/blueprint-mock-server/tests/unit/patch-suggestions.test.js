@@ -3,9 +3,9 @@
  * JSON Patch to an editable composition. Against the harness's
  * applicationDetails and Rosa's seeded application.
  *
- * Proposing one tries the patch against the composition as it is now; its
- * fingerprint reads the records it creates in order, so the same new member
- * under a fresh id is the same suggestion; accepting may change values only,
+ * Proposing one tries the patch against the composition as it is now; the
+ * records it creates are compared in order (x-unique-keys), so the same new
+ * member under a fresh id is the same suggestion; accepting may change values only,
  * and makes the call with the suggestion's id as its Idempotency-Key.
  */
 
@@ -111,7 +111,7 @@ test('the same new member proposed again under fresh ids repeats the dismissed o
   assert.strictEqual(different.status, 201, JSON.stringify(different.body));
 });
 
-test('evidence names the change it backs up by its path, and a path no change has is refused with 422', async () => {
+test('evidence names the change it backs up by its path, and a path no change has is refused with 409', async () => {
   const memberId = crypto.randomUUID();
   const payload = newMember(memberId, crypto.randomUUID());
   const cited = await propose(payload, { evidence: [{ sourceType: 'transcript_entry', sourceId: LINE, path: `/members/${memberId}` }] });
@@ -119,8 +119,8 @@ test('evidence names the change it backs up by its path, and a path no change ha
 
   const stray = await propose(newMember(crypto.randomUUID(), crypto.randomUUID(), 900),
     { evidence: [{ sourceType: 'transcript_entry', sourceId: LINE, path: '/members/nobody' }] });
-  assert.strictEqual(stray.status, 422, JSON.stringify(stray.body));
-  assert.strictEqual(stray.body.details[0].field, 'evidence[0].path');
+  assert.strictEqual(stray.status, 409, JSON.stringify(stray.body));
+  assert.match(stray.body.message, /evidence path/);
 });
 
 test('accepting saves every change in one call, as the person accepting, caused by the acceptance, with the suggestion\'s id as its key', async () => {

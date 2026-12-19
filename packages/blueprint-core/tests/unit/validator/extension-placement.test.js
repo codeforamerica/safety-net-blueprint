@@ -110,6 +110,14 @@ describe('validateExtensionPlacement', () => {
     );
   });
 
+  test('x-unique-keys belongs on a component schema, not on one of its properties', () => {
+    const keys = [{ fields: ['email'] }];
+    assert.deepEqual(check(spec({ components: { schemas: { Person: { type: 'object', 'x-unique-keys': keys } } } })), []);
+    const [finding] = check(spec({ components: { schemas: { Person: { type: 'object', properties: { email: { type: 'string', 'x-unique-keys': keys } } } } } }));
+    assert.equal(finding.rule, 'extension-misplaced');
+    assert.match(finding.message, /belongs at a component schema/);
+  });
+
   test('reports every misplacement, not just the first', () => {
     assert.equal(check(spec({ 'x-status': 'deprecated', 'x-domain': 'intake' })).length, 2);
   });

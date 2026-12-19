@@ -343,20 +343,16 @@ async function main() {
     docs = discover(specPath).map(load);
   }
 
-  // The set's settings, from its blueprint.yaml, which discover has checked.
-  // A folder is read as a set with none, so one whose blueprint.yaml makes
-  // some is refused rather than built without them.
-  const blueprintPath = specIsFile ? null : basename(specPath) === 'blueprint.yaml' ? specPath : join(specPath, 'blueprint.yaml');
-  // Its other fields are the package's, not settings: where its contracts are,
-  // its URL prefix, its validators and its generators.
-  const { $schema: _schema, sources: _sources, url: _url, validators: _validators, generators: _generators, ...setSettings } = blueprintPath && existsSync(blueprintPath)
-    ? yaml.load(readFileSync(blueprintPath, 'utf8')) ?? {}
-    : {};
-  if (blueprintPath !== specPath && Object.keys(setSettings).length > 0) {
-    console.error(`Error: ${blueprintPath} makes settings (${Object.keys(setSettings).join(', ')}), which apply only when the set is built from it. Build with --spec=${blueprintPath}.`);
+  // A folder is read as a set using no packages, which leaves out everything
+  // a blueprint.yaml in it says: its sources, URL, packages and settings. So
+  // one that has a blueprint.yaml is built from that instead.
+  const blueprintPath = basename(specPath) === 'blueprint.yaml' ? specPath : join(specPath, 'blueprint.yaml');
+  if (!specIsFile && blueprintPath !== specPath && existsSync(blueprintPath)) {
+    console.error(`Error: ${specPath} has a blueprint.yaml, which a folder's build leaves out. Build with --spec=${blueprintPath}.`);
     process.exit(1);
   }
-  const settings = blueprintPath === specPath ? setSettings : {};
+  // The set's own blueprint.yaml, whose settings core's build applies.
+  const set = docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml');
 
   let allWarnings = [];
 
@@ -404,7 +400,7 @@ async function main() {
     process.exit(1);
   }
   const available = [...new Set(frameworkDocs.map((doc) => doc.capability).filter(Boolean))].sort();
-  const wanted = settings.capabilities ?? [];
+  const wanted = set?.content?.capabilities ?? [];
   const unknown = wanted.filter((name) => !available.includes(name));
   if (unknown.length > 0) {
     console.error(`Error: capabilities in ${blueprintPath} names ${unknown.map((n) => `"${n}"`).join(', ')}, which the framework does not provide. Available: ${available.join(', ') || 'none'}.`);
@@ -419,7 +415,6 @@ async function main() {
   // builds them after the state's overlays so they describe the contracts as
   // overlaid (#500).
   const built = coreBuild(docs, {
-    settings,
     overlays: authoredOverlays,
     domains: options.domains,
     capabilities: options.capabilities,

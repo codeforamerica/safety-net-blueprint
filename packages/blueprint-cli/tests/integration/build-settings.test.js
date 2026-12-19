@@ -1,7 +1,7 @@
 /**
  * A set's settings come from its blueprint.yaml, and the build is run from it.
- * A folder is a set with none, so one whose blueprint.yaml makes settings is
- * refused rather than built without them; a package's own fields aren't
+ * A folder is read as a set with none, so one that has a blueprint.yaml is
+ * refused rather than built without it; a package's own fields aren't
  * settings; and an overlay still carrying the old config: block is refused,
  * with the lines to move.
  */
@@ -41,18 +41,19 @@ describe('blueprint-build and a set\'s settings', () => {
     assert.match(readFileSync(join(out, '.blueprint/manifest.yaml'), 'utf8'), /source: https:\/\/dss\.example\.gov\//);
   });
 
-  test('built from the folder, its settings would be left out, so the build is refused, saying how to run it', () => {
+  test('built from the folder, its blueprint.yaml would be left out, so the build is refused, saying how to run it', () => {
     const { status, stderr } = build(`--spec=${dir}`, `--out=${join(dir, 'out-folder')}`);
     assert.notEqual(status, 0);
-    assert.match(stderr, /blueprint\.yaml makes settings \(events\), which apply only when the set is built from it\. Build with --spec=.*blueprint\.yaml\./);
+    assert.match(stderr, /has a blueprint\.yaml, which a folder's build leaves out\. Build with --spec=.*blueprint\.yaml\./);
   });
 
-  test("a package's own fields, such as its validators, aren't settings, so a package builds itself", () => {
+  test("a package's own fields, such as its validators and settingsSchema, aren't settings, so a package builds itself", () => {
     const pkg = join(dir, 'pkg');
     mkdirSync(join(pkg, 'contracts'), { recursive: true });
     writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@x/pkg', files: ['blueprint.yaml', 'contracts/', 'check.mjs'] }));
     writeFileSync(join(pkg, 'check.mjs'), "process.stdout.write('[]');\n");
-    writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\nvalidators:\n  - command: [node, check.mjs]\n');
+    writeFileSync(join(pkg, 'contracts/pkg-settings.yaml'), '$schema: https://json-schema.org/draft/2020-12/schema\n$id: https://example.org/pkg/pkg-settings.yaml\ntype: object\n');
+    writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\nsettingsSchema: https://example.org/pkg/pkg-settings.yaml\nvalidators:\n  - command: [node, check.mjs]\n');
     const { status, stderr } = build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${join(pkg, 'build')}`);
     assert.equal(status, 0, stderr);
   });

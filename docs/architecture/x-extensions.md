@@ -27,6 +27,7 @@ The machine-readable catalog is in [`docs/conventions/`](../conventions/) under 
 | `x-relationship` | Spec | `*-openapi.yaml` | Schema property (FK fields) or operation level (generated endpoints); the set's default style is `relationships.style` in its `blueprint.yaml` |
 | `x-sortable` | Spec | `*-openapi.yaml` | List operation level |
 | `x-status` | Spec | `*-openapi.yaml` | `info` level or operation level |
+| `x-unique-keys` | Spec | `*-openapi.yaml` | A component schema's top level (a resource's schema) |
 
 ---
 
@@ -406,6 +407,30 @@ info:
 ```
 
 Valid values: `planned`, `alpha`, `beta`, `stable`, `deprecated`.
+
+---
+
+## x-unique-keys
+
+**File type:** `*-openapi.yaml` — a resource's component schema, at its top level.
+
+The fields that identify a resource's records, as a partial unique index does in a database. A record whose values in a key's `fields` equal an existing record's, when both match the key's `where`, is refused with `409`, naming the record it repeats. Each key is checked on its own. `where` is CEL, with the record as `item`, as a context binding's `where` is; with none, every record counts. A new record is checked as it would be stored, in its state machine's initial state.
+
+```yaml
+# suggestions-openapi.yaml
+components:
+  schemas:
+    Suggestion:
+      x-unique-keys:
+        - fields: [call]
+          where: item.kind == "operation" && item.status in ["proposed", "refused", "dismissed"]
+        - fields: [subjectType, subjectId, path, category]
+          where: item.kind == "informing" && has(item.category) && item.status in ["proposed", "refused", "dismissed"]
+```
+
+Values compare as written, except that text is trimmed, runs of spaces made one and case ignored; a date-time is the instant it names; and an object's keys may come in any order. A field holding an operation call (`OperationCall`) compares by what the call does: its operation, its path and query parameters in any order, and its body, but not headers or cookies. In a JSON Patch, the id of each record an `add` puts in compares by its order of appearance, so the same new record proposed again under a fresh id matches.
+
+The name follows LinkML's `unique_keys`; `where` follows PostgreSQL's partial unique indexes.
 
 ---
 

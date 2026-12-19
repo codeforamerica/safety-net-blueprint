@@ -35,7 +35,7 @@ import { injectEnumSources } from './build/enum-sources.js';
 import { expandEmitTypes } from './build/emits.js';
 import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
-import { buildManifest, manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder, distFolder } from './manifest.js';
+import { buildManifest, manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder, distFolder, setSettings } from './manifest.js';
 import { toDoc } from './doc.js';
 import { refuseOverlayConfig } from './build/settings.js';
 import { checkSettings } from './read-package.js';
@@ -56,18 +56,19 @@ import { validate } from './validate.js';
  * is that caller; it knows nothing about phases or generators.
  *
  * @param {import('../types.js').Doc[]} docs
- * @param {object} [options] - As `assemble` takes them
+ * @param {object} [options] - As `assemble` takes them; `settings` defaults to
+ *   the ones the set's own blueprint.yaml among the documents makes
  * @returns {import('../types.js').BuildResult}
  * @throws {Error} As `assemble` does, and when a generator fails (generators.js)
  */
-export function build(docs, options = {}) {
-  const assembled = assemble(docs, options);
+export function build(docs, { settings = setSettings(docs), ...options } = {}) {
+  const assembled = assemble(docs, { ...options, settings });
   // The assembled set, checked; then what generators of the build:validate
   // phase add, only when the check passes, since they read what it checked
   // and would otherwise make files from contracts known to be wrong.
   const validation = validate(assembled.docs);
   const passed = validation.results.every((result) => result.errors.length === 0);
-  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', options.settings) : [])];
+  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', settings) : [])];
   return { ...assembled, validation, files };
 }
 
