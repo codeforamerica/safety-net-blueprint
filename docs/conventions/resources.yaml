@@ -902,7 +902,7 @@ config_managed_resources:
       Required on every resource a catalog seeds; validation fails when it is
       missing (config-resource-without-source). Declared once, as the shared
       ConfigSource enum, and referenced from each resource.
-    reference: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
+    reference: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
     values:
       system: Seeded from *-config.yaml. Can be changed through the API where the API allows it; cannot be deleted (409).
       user: Created through the API; deletable where the API allows it.
@@ -913,7 +913,7 @@ config_managed_resources:
         required: [id, name, source, createdAt, updatedAt]
         properties:
           source:
-            $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
+            $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
 
   deploying:
     rule: A deploy seeds only the entries not already there. It never overwrites or removes a record.

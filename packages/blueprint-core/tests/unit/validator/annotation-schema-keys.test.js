@@ -27,7 +27,7 @@ test('a field of the domain\'s second API is a known schema key; a missing one i
       'domains/communication/communication-sessions-openapi.yaml': api('Sessions', { Session: { type: 'object', properties: { id: { type: 'string' } } } }),
       'domains/communication/communication-transcripts-openapi.yaml': api('Transcripts', { TranscriptEntry: { type: 'object', properties: { speaker: { type: 'string' } } } }),
       'domains/communication/communication-annotations.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml', version: '1.0', domain: 'communication',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml', version: '1.0', domain: 'communication',
         schema: { 'transcriptEntry.speaker': { labels: { staff: 'Staff' } }, 'transcriptEntry.nope': { labels: {} } },
       },
     };

@@ -21,14 +21,14 @@ const implementation = (service) => ({
   async startStream(request, { publish }) {
     const stream = await request.json();
     heard.push(`${service} start`);
-    await publish('transcription_session.connected', { transcriptId: stream.transcriptId }, { subject: stream.transcriptionSessionId });
+    await publish('session.connected', { transcriptId: stream.transcriptId }, { subject: stream.sessionId });
     return Response.json({ metadata: stream.metadata ?? {} }, { status: 202 });
   },
   async pauseStream() { heard.push(`${service} pause`); return Response.json({ metadata: {} }, { status: 202 }); },
   async stopStream(request, { params, call }) {
     heard.push(`${service} stop`);
     // The handler can read the session it's stopping, through routing.
-    const { body } = await call('getTranscriptionSession', { params: { transcriptionSessionId: params.transcriptionSessionId } });
+    const { body } = await call('getSession', { params: { sessionId: params.sessionId } });
     heard.push(`${service} saw ${body.status}`);
     return Response.json({ metadata: {} }, { status: 202 });
   },
@@ -67,11 +67,11 @@ const eventually = async (check, message) => {
 };
 
 test('the profile\'s provider chooses the implementation, and stopping goes to the same one', async () => {
-  const { body: profile } = await send('POST', '/communication/profiles', { name: 'english-transcribe', provider: 'aws-transcribe', languages: ['en-US'] });
-  const { body: session } = await send('POST', '/communication/transcription-sessions', {
+  const { body: profile } = await send('POST', '/transcription/profiles', { name: 'english-transcribe', provider: 'aws-transcribe', languages: ['en-US'] });
+  const { body: session } = await send('POST', '/transcription/sessions', {
     profileId: profile.id, model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
-  const path = `/communication/transcription-sessions/${session.id}`;
+  const path = `/transcription/sessions/${session.id}`;
   const started = await send('POST', `${path}/start`, {});
   assert.equal(started.status, 200, JSON.stringify(started.body));
   // What the implementation published moved the session.
@@ -100,17 +100,17 @@ test('the session records who started it, and follows only the events that calle
     const text = await response.text();
     return { status: response.status, body: text ? JSON.parse(text) : null };
   };
-  const { body: profile } = await as('worker-1', 'POST', '/communication/profiles', { name: 'english-quiet', provider: 'whisper', languages: ['en-US'] });
-  const { body: session } = await as('worker-1', 'POST', '/communication/transcription-sessions', {
+  const { body: profile } = await as('worker-1', 'POST', '/transcription/profiles', { name: 'english-quiet', provider: 'whisper', languages: ['en-US'] });
+  const { body: session } = await as('worker-1', 'POST', '/transcription/sessions', {
     profileId: profile.id, model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
-  const path = `/communication/transcription-sessions/${session.id}`;
+  const path = `/transcription/sessions/${session.id}`;
   assert.equal((await as('worker-1', 'POST', `${path}/start`, {})).status, 200);
   const started = (await as('worker-1', 'GET', path)).body;
   assert.equal(started.startedById, 'worker-1');
 
   const connected = (caller) => as(caller, 'POST', '/platform/events', {
-    specversion: '1.0', id: crypto.randomUUID(), source: '/communication', type: 'communication.transcription_session.connected',
+    specversion: '1.0', id: crypto.randomUUID(), source: '/transcription', type: 'transcription.session.connected',
     subject: session.id, partitionkey: session.id, data: { transcriptId: started.transcriptId },
   });
   assert.equal((await connected('worker-2')).status, 201);

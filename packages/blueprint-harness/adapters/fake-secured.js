@@ -1,7 +1,7 @@
 /**
  * A fake transcription service behind sign-in: a transcription session
  * adapter for a profile whose provider is `fake-secured`
- * (communication-transcription-sessions-adapter-openapi.yaml). It stands in
+ * (transcription-sessions-adapter-openapi.yaml). It stands in
  * for a service a state hosts, so a session under it shows what signing in
  * looks like: its credentials go only to a signed-in caller, as a real
  * credentials service's do. Once it has one, it sends a few set lines, one
@@ -10,7 +10,7 @@
  * The harness site routes the session adapter to it (../routing.yaml):
  *
  *   routing:
- *     - api: communication-transcription-sessions-adapter
+ *     - api: transcription-sessions-adapter
  *       match: { provider: fake-secured }
  *       handler: ./adapters/fake-secured.js
  *
@@ -33,7 +33,7 @@ const transcripts = new Map();
 
 /** Publish one of a session's events, about the session, with its transcript. */
 const publisher = (context, sessionId) => async (event, data = {}) => {
-  const answer = await context.publish(`transcription_session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
+  const answer = await context.publish(`session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
   if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.message ?? ''}`.trim());
 };
 
@@ -63,14 +63,14 @@ function halt(sessionId) {
 
 export async function startStream(request, context) {
   const stream = await request.json();
-  const sessionId = stream.transcriptionSessionId;
+  const sessionId = stream.sessionId;
   transcripts.set(sessionId, stream.transcriptId);
   const publish = publisher(context, sessionId);
   later(async () => {
     try {
       const credentials = await context.call('requestCredentials', {
         body: {
-          metadata: { transcriptionSessionId: sessionId, transcriptId: stream.transcriptId },
+          metadata: { sessionId: sessionId, transcriptId: stream.transcriptId },
           provider: stream.provider,
           ...(stream.model ? { model: stream.model } : {}),
           ...(stream.languages ? { languages: stream.languages } : {}),
@@ -91,18 +91,18 @@ export async function startStream(request, context) {
 
 export async function pauseStream(request, context) {
   const body = await request.json().catch(() => ({}));
-  halt(context.params.transcriptionSessionId);
+  halt(context.params.sessionId);
   return Response.json({ metadata: body.metadata ?? {} }, { status: 202 });
 }
 
 export async function stopStream(request, context) {
-  const sessionId = context.params.transcriptionSessionId;
+  const sessionId = context.params.sessionId;
   const body = await request.json().catch(() => ({}));
   halt(sessionId);
   later(async () => {
     // After a reload, the session says which transcript it has.
     if (!transcripts.has(sessionId)) {
-      const session = await context.call('getTranscriptionSession', { params: { transcriptionSessionId: sessionId } });
+      const session = await context.call('getSession', { params: { sessionId: sessionId } });
       transcripts.set(sessionId, session.body?.transcriptId);
     }
     await publisher(context, sessionId)('ended', { at: new Date().toISOString() });

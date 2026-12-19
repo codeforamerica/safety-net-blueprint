@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml"
+$id: "https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml"
 title: Suggestion Categories
 description: >
   The kinds of thing a suggestion can point out or propose. Each entry says
@@ -10,7 +10,7 @@ description: >
   files of its own, which combine with it. Name this schema's URL in $schema,
   or a schema of your own that extends it.
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml"
+  - $ref: "https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml"
 properties:
   type:
     const: suggestion-categories

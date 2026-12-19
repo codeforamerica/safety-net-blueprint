@@ -46,15 +46,15 @@ const eventually = async (check, message) => {
 };
 
 test('the entry a finished line became names the line_finished event as its cause, and the line is kept once', async () => {
-  const { body: session } = await send('POST', '/communication/transcription-sessions', {
+  const { body: session } = await send('POST', '/transcription/sessions', {
     // whisper, the framework's profile.
     profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
-  assert.strictEqual((await send('POST', `/communication/transcription-sessions/${session.id}/start`, {})).status, 200);
-  const { transcriptId } = (await send('GET', `/communication/transcription-sessions/${session.id}`)).body;
+  assert.strictEqual((await send('POST', `/transcription/sessions/${session.id}/start`, {})).status, 200);
+  const { transcriptId } = (await send('GET', `/transcription/sessions/${session.id}`)).body;
 
   const line = {
-    specversion: '1.0', source: '/communication', type: 'communication.transcription_session.line_finished',
+    specversion: '1.0', source: '/transcription', type: 'transcription.session.line_finished',
     subject: session.id, partitionkey: session.id,
     data: { transcriptId, key: 'c1.l1', text: 'Who lives with you?', speaker: 'staff', startedAt: '2026-10-12T10:00:01Z', endedAt: '2026-10-12T10:00:03Z' },
   };
@@ -66,22 +66,22 @@ test('the entry a finished line became names the line_finished event as its caus
     .find((event) => event.type.endsWith('.transcript_entry.created') && event.data?.transcriptId === transcriptId), 'no entry was created');
   assert.strictEqual(created.causationid, 'line-1');
   await mock.whenIdle();
-  const { body: entries } = await send('GET', `/communication/transcripts/${transcriptId}/entries`);
+  const { body: entries } = await send('GET', `/transcription/transcripts/${transcriptId}/entries`);
   assert.deepStrictEqual(entries.items.map((entry) => entry.text), ['Who lives with you?']);
 });
 
 test('a line naming a transcript that isn\'t its session\'s is refused, and neither transcript keeps it', async () => {
   const started = async () => {
-    const { body: session } = await send('POST', '/communication/transcription-sessions', {
+    const { body: session } = await send('POST', '/transcription/sessions', {
       profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
     });
-    await send('POST', `/communication/transcription-sessions/${session.id}/start`, {});
-    return (await send('GET', `/communication/transcription-sessions/${session.id}`)).body;
+    await send('POST', `/transcription/sessions/${session.id}/start`, {});
+    return (await send('GET', `/transcription/sessions/${session.id}`)).body;
   };
   const a = await started();
   const b = await started();
   const line = (id, subject, transcriptId, text) => send('POST', '/platform/events', {
-    specversion: '1.0', id, source: '/communication', type: 'communication.transcription_session.line_finished',
+    specversion: '1.0', id, source: '/transcription', type: 'transcription.session.line_finished',
     subject, partitionkey: subject,
     data: { transcriptId, key: id, text, speaker: 'staff', startedAt: '2026-10-12T10:00:05Z', endedAt: '2026-10-12T10:00:06Z' },
   });
@@ -93,32 +93,32 @@ test('a line naming a transcript that isn\'t its session\'s is refused, and neit
     // Session A's line, naming session B's transcript; then one that's right, to wait on.
     assert.strictEqual((await line('a-to-b', a.id, b.transcriptId, 'Written by session A')).status, 201);
     assert.strictEqual((await line('a-to-a', a.id, a.transcriptId, 'Kept')).status, 201);
-    await eventually(async () => (await send('GET', `/communication/transcripts/${a.transcriptId}/entries`)).body.items
+    await eventually(async () => (await send('GET', `/transcription/transcripts/${a.transcriptId}/entries`)).body.items
       .some((entry) => entry.text === 'Kept'), 'the right line was not kept');
   } finally { console.error = error; }
 
-  const texts = async (id) => (await send('GET', `/communication/transcripts/${id}/entries`)).body.items.map((entry) => entry.text);
+  const texts = async (id) => (await send('GET', `/transcription/transcripts/${id}/entries`)).body.items.map((entry) => entry.text);
   assert.ok(!(await texts(a.transcriptId)).includes('Written by session A'), 'session A\'s transcript kept the refused line');
   assert.ok(!(await texts(b.transcriptId)).includes('Written by session A'), 'session B\'s transcript got session A\'s line');
   assert.ok(logged.some((line) => /failed with 409: The line names a transcript that isn't its session's/.test(line)), 'the refusal is logged');
 });
 
 test('a line for a session that doesn\'t exist is kept nowhere', async () => {
-  const { body: session } = await send('POST', '/communication/transcription-sessions', {
+  const { body: session } = await send('POST', '/transcription/sessions', {
     profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'standard', client: 'test/1.0.0', startedAt: '2026-10-12T10:00:00Z', consentGiven: true,
   });
-  await send('POST', `/communication/transcription-sessions/${session.id}/start`, {});
-  const { transcriptId } = (await send('GET', `/communication/transcription-sessions/${session.id}`)).body;
+  await send('POST', `/transcription/sessions/${session.id}/start`, {});
+  const { transcriptId } = (await send('GET', `/transcription/sessions/${session.id}`)).body;
   const { error } = console;
   console.error = () => {};
   try {
     assert.strictEqual((await send('POST', '/platform/events', {
-      specversion: '1.0', id: 'no-session', source: '/communication', type: 'communication.transcription_session.line_finished',
+      specversion: '1.0', id: 'no-session', source: '/transcription', type: 'transcription.session.line_finished',
       subject: '00000000-0000-4000-8000-000000000000', partitionkey: '00000000-0000-4000-8000-000000000000',
       data: { transcriptId, key: 'x.l1', text: 'From nowhere', speaker: 'staff', startedAt: '2026-10-12T10:00:05Z', endedAt: '2026-10-12T10:00:06Z' },
     })).status, 201);
     await mock.whenIdle();
   } finally { console.error = error; }
-  const { body: entries } = await send('GET', `/communication/transcripts/${transcriptId}/entries`);
+  const { body: entries } = await send('GET', `/transcription/transcripts/${transcriptId}/entries`);
   assert.ok(!entries.items.some((entry) => entry.text === 'From nowhere'));
 });

@@ -31,7 +31,7 @@ before(() => {
 describe('the schemas a transcript\'s steps fill values into', () => {
   test('a call by method and path: the route\'s request schema', () => {
     // A profile's description and idleTimeout are optional strings.
-    assert.deepStrictEqual(schemas.body('POST', 'communication/profiles', { name: 'x', description: null, idleTimeout: null }), { name: 'x' });
+    assert.deepStrictEqual(schemas.body('POST', 'transcription/profiles', { name: 'x', description: null, idleTimeout: null }), { name: 'x' });
   });
 
   test('a call by operationId: the operation\'s request schema', () => {
@@ -39,7 +39,7 @@ describe('the schemas a transcript\'s steps fill values into', () => {
   });
 
   test('an event\'s data: its schema in the events document, past the envelope\'s', () => {
-    assert.deepStrictEqual(schemas.event('communication.transcript.created', { id: 'a', model: null, closedAt: null }), { id: 'a' });
+    assert.deepStrictEqual(schemas.event('transcription.transcript.created', { id: 'a', model: null, closedAt: null }), { id: 'a' });
   });
 
   test('a field set: the machine\'s resource', () => {

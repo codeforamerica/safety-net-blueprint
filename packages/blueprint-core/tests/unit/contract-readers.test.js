@@ -32,7 +32,7 @@ describe('extract(docs, "sla-types")', () => {
   test('reads the types each domain declares', () => {
     const docs = setOf({
       'workflow-sla-types.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/sla-types-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/sla-types-schema.yaml',
         domain: 'workflow',
         slaTypes: [{ id: 'review', hours: 24 }],
       },
@@ -45,7 +45,7 @@ describe('extract(docs, "sla-types")', () => {
 
   test('skips a document declaring no slaTypes', () => {
     const docs = setOf({
-      'workflow-sla-types.yaml': { $schema: 'https://blueprint.codeforamerica.org/core/schemas/sla-types-schema.yaml', domain: 'workflow' },
+      'workflow-sla-types.yaml': { $schema: 'https://contracts.codeforamerica.org/core/schemas/sla-types-schema.yaml', domain: 'workflow' },
     });
     assert.deepEqual(extract(docs, 'sla-types'), []);
   });
@@ -55,7 +55,7 @@ describe('extract(docs, "metrics")', () => {
   test('reads the metrics each domain declares', () => {
     const docs = setOf({
       'workflow-metrics.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/metrics-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/metrics-schema.yaml',
         domain: 'workflow',
         metrics: [{ id: 'tasksOpen', type: 'gauge' }],
       },
@@ -71,7 +71,7 @@ describe('extract(docs, "config")', () => {
   test('a catalog declares the resource it seeds; the envelope is not a catalog', () => {
     const docs = setOf({
       'intake-config.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/config-schema.yaml',
         version: '2.0',
         domain: 'intake',
         'document-types': { resource: 'DocumentType', entries: [{ id: 'paystub' }] },
@@ -127,7 +127,7 @@ describe('extract(docs, "config")', () => {
 
 describe('extract(docs, "state-machines")', () => {
   const machineDoc = {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
     domain: 'intake',
     apiSpec: 'intake-openapi.yaml',
     machines: [
@@ -151,7 +151,7 @@ describe('extract(docs, "state-machines")', () => {
     const entries = extract(
       setOf({
         'intake-state-machine.yaml': {
-          $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
+          $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
           domain: 'intake',
           object: 'Application',
           transitions: [{ from: 'draft', to: 'submitted' }],
@@ -169,7 +169,7 @@ describe('extract(docs, "state-machines")', () => {
     const entries = extract(
       setOf({
         'intake-state-machine.yaml': {
-          $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
+          $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
           domain: 'intake',
           machines: [{ states: ['draft'] }, { object: 'Document' }],
         },
@@ -184,11 +184,11 @@ describe('extract(docs, "state-machines")', () => {
     const framework = toDoc({
       path: '/set/base.yaml', relativePath: 'packages/@codeforamerica/blueprint-core/domains/platform/platform-state-machine.yaml',
       package: '@codeforamerica/blueprint-core', type: 'state-machine',
-      content: { $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', procedures: [{ id: 'requestTimer', steps: [] }] },
+      content: { $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', procedures: [{ id: 'requestTimer', steps: [] }] },
     });
     const intake = toDoc({
       path: '/set/intake.yaml', relativePath: 'domains/intake/intake-state-machine.yaml', type: 'state-machine',
-      content: { $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'intake', machines: [{ object: 'Application', states: ['draft'] }] },
+      content: { $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'intake', machines: [{ object: 'Application', states: ['draft'] }] },
     });
 
     const entries = extract([framework, intake], 'state-machines');
@@ -208,7 +208,7 @@ describe('extract(docs, "registries")', () => {
   test('groups entries by the domain that owns each registry, then its type', () => {
     const docs = setOf({
       'registries/policies.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'platform',
         type: 'policies',
         entries: {
@@ -217,7 +217,7 @@ describe('extract(docs, "registries")', () => {
         },
       },
       'registries/queues.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'workflow',
         type: 'taskQueues',
         entries: { intake: { title: 'Intake queue' } },
@@ -235,13 +235,13 @@ describe('extract(docs, "registries")', () => {
     // How a system fills a list a package left open: a file of its own.
     const docs = setOf({
       'registries/a-policies.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'platform',
         type: 'policies',
         entries: { onlyA: { title: 'a' } },
       },
       'registries/b-policies.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'platform',
         type: 'policies',
         entries: { onlyB: { title: 'b' } },
@@ -255,13 +255,13 @@ describe('extract(docs, "registries")', () => {
   test('keeps two domains\' registries of one type apart', () => {
     const docs = setOf({
       'registries/communication-terms.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'communication',
         type: 'terms',
         entries: { utterance: { title: 'One thing said' } },
       },
       'registries/intake-terms.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'intake',
         type: 'terms',
         entries: { utterance: { title: 'Something different' } },
@@ -278,13 +278,13 @@ describe('extract(docs, "registries")', () => {
     // the same id would replace the first without a word.
     const docs = setOf({
       'registries/a-policies.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'platform',
         type: 'policies',
         entries: { shared: { title: 'from a' } },
       },
       'registries/b-policies.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'platform',
         type: 'policies',
         entries: { shared: { title: 'from b' } },
@@ -306,7 +306,7 @@ describe('extract(docs, "registries")', () => {
       test(name, () => {
         const docs = setOf({
           'registries/odd.yaml': {
-            $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+            $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
             ...extra,
           },
         });
@@ -318,7 +318,7 @@ describe('extract(docs, "registries")', () => {
   test('a registry declaring no entries contributes its type and nothing else', () => {
     const docs = setOf({
       'registries/empty.yaml': {
-        $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+        $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
         domain: 'platform',
         type: 'policies',
       },

@@ -9,7 +9,7 @@ info:
 # framework's own profiles: `whisper` for a spoken conversation, which the
 # explorer runs in the page, and `typed` for a chat.
 
-x-domain: communication
+x-domain: transcription
 
 actions:
   - target: "$.profiles.entries"

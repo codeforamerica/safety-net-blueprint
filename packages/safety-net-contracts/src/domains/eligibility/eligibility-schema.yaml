@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/domains/eligibility/eligibility-schema.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/domains/eligibility/eligibility-schema.yaml"
 title: Eligibility
 domain: eligibility
 description: >

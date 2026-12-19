@@ -2,7 +2,7 @@
 # The categories are the set's, which adds them in files of this type in
 # decision-support, combined with this one. Until it does, a suggestion has no
 # category.
-$schema: https://blueprint.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
+$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
 domain: decision-support
 type: suggestion-categories
 

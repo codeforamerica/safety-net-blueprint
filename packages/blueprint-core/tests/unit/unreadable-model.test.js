@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { validate } from '../../src/index.js';
 import { toDoc } from '../../src/doc.js';
 
-const STATE_MACHINE = 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml';
+const STATE_MACHINE = 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml';
 const rulesOf = (doc) => validate([doc]).results.flatMap((r) => r.errors).map((e) => e.rule);
 
 test('a state machine whose content can\'t be read as one', () => {

@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
 # The Safety Net Blueprint's explorer, published with GitHub Pages: a contract
 # set with no contracts of its own, using safety-net-contracts and the

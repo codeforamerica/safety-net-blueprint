@@ -1,10 +1,10 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
 # The explorer, as a contract package: a set that uses it gets a site of its
 # contracts in its build, made by the generator below. Its contracts are the
 # schema of an environment's settings for its portal (bin/portal.js).
 sources: [contracts]
-url: https://blueprint.codeforamerica.org/explorer/
+url: https://contracts.codeforamerica.org/explorer/
 # What a set that uses the explorer can choose for its site, under packages,
 # '@codeforamerica/blueprint-explorer', in its own blueprint.yaml, which
 # validation checks against this and the site's generator is given. A file a

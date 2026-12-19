@@ -485,7 +485,7 @@ Targets use JSONPath-like syntax. Where a schema lives determines its path prefi
 `$` targets the whole document, as the OpenAPI Overlay specification defines it. An `update` on it merges its keys in, which is how an overlay adds a new top-level key, such as a second sign-in scheme:
 
 ```yaml
-extends: https://blueprint.codeforamerica.org/core/components/security-schemes.yaml
+extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
 actions:
   - target: "$"
     description: Callers sign in with OpenID Connect
@@ -504,7 +504,7 @@ An environment's overlay, in the same format, is applied at release rather than 
 An action's `target` is a path within a document, so an overlay says which document it means in one of three ways:
 
 - **A context, with `x-domain`.** Each action applies to the one document in that context where its path exists. Name a context's documents this way, a package's included: it keeps working however the package lays out its files. `x-domain` is an extension of ours, named as the Overlay Specification requires extensions to be.
-- **A file, with `extends`.** The Overlay Specification's own field, naming the one document the overlay updates. Use it for a file no context owns, such as the framework's shared schemas and components, or where a context has two documents with the path. Name one of the set's own files by its path in the set, such as `components/common.yaml`, and a file from the framework or a contract package by its URL, such as `https://blueprint.codeforamerica.org/core/components/security-schemes.yaml`: it matches the document with that URL or `$id`, wherever the build puts the file.
+- **A file, with `extends`.** The Overlay Specification's own field, naming the one document the overlay updates. Use it for a file no context owns, such as the framework's shared schemas and components, or where a context has two documents with the path. Name one of the set's own files by its path in the set, such as `components/common.yaml`, and a file from the framework or a contract package by its URL, such as `https://contracts.codeforamerica.org/core/components/security-schemes.yaml`: it matches the document with that URL or `$id`, wherever the build puts the file.
 - **Neither.** Each action applies to the one document in the whole set where its path exists.
 
 ```yaml
@@ -689,7 +689,7 @@ The build stops with an error like this:
 
 ```
 The overlays leave examples that don't match their schemas. Change each example with an overlay too, so it uses values the set accepts:
-  - TranscriptExample1 in packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml no longer matches its schema as the overlays change it: /subjectType: must be one of outside (changed by: Only outside)
+  - TranscriptExample1 in packages/@codeforamerica/blueprint-core/domains/communication/transcription-transcripts-openapi.yaml no longer matches its schema as the overlays change it: /subjectType: must be one of outside (changed by: Only outside)
 ```
 
 **Cause:** An overlay changed a schema, here narrowing `subjectType` to the values the set uses, and an example in the same document still has a value the schema no longer accepts. Examples are documentation: the API reference shows them, and Try it sends a request example, so one the set doesn't accept is wrong for it.

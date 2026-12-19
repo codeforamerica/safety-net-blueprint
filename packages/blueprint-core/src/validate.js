@@ -51,7 +51,6 @@ import { readConfigs, CONFIG_METADATA_KEYS, inheritedOf } from './contract-reade
 import { validateArazzo } from './validator/arazzo-validator.js';
 import { readOperations } from './operations.js';
 import { eventsAsyncapis } from './generate.js';
-import { unlistedCapabilityNames, withCapability } from './capabilities.js';
 import { readYaml } from './load.js';
 import { readdirSync, readFileSync } from 'fs';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -188,16 +187,6 @@ export function validate(docs) {
     .map((finding) => `${finding.rule} at ${finding.path}`));
   if (malformed.length > 0) {
     throw new Error(`validate reported findings that aren't Findings (defs/validators.yaml), each with the document's path and a JSON Pointer: ${malformed.join(', ')}`);
-  }
-
-  // A finding naming something from a framework capability the set has not
-  // listed says so: the unknown operation or domain is not a typo, it is a
-  // capability left out. Worked out only when there is something to explain.
-  if (results.some((r) => !r.ok)) {
-    const unlisted = unlistedCapabilityNames(docs);
-    for (const finding of results.flatMap((r) => r.errors)) {
-      finding.message = withCapability(finding.message, unlisted);
-    }
   }
 
   return {
@@ -881,7 +870,7 @@ function configCatalogs(doc, docs, schemaIndex) {
       errors.push({
         rule: 'config-resource-without-source',
         message: `${catalog.resourceName} is seeded by catalog "${key}" but does not declare \`source\`. ` +
-          'Add `source: { $ref: https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource }`.',
+          'Add `source: { $ref: https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource }`.',
         path: where,
       });
     }

@@ -1,23 +1,22 @@
-# JSON Schema for communication-transcripts-config.yaml
+# JSON Schema for transcription-transcripts-config.yaml
 # Extends the generic config envelope (schemas/config-schema.yaml)
 # with validation of the profile catalog's entries.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-config-schema.yaml"
-title: Communication Config
-domain: communication
-capability: transcripts
-description: Schema for communication-transcripts-config.yaml. Validates the profile catalog's entries.
+$id: "https://contracts.codeforamerica.org/transcription/transcription-transcripts-config-schema.yaml"
+title: Transcription Config
+domain: transcription
+description: Schema for transcription-transcripts-config.yaml. Validates the profile catalog's entries.
 
 allOf:
-  - $ref: "https://blueprint.codeforamerica.org/core/schemas/config-schema.yaml"
+  - $ref: "https://contracts.codeforamerica.org/core/schemas/config-schema.yaml"
 
 type: object
 
 properties:
   domain:
-    const: communication
-    description: Must be "communication".
+    const: transcription
+    description: Must be "transcription".
 
   profiles:
     type: object
@@ -62,7 +61,7 @@ $defs:
         minItems: 1
         uniqueItems: true
         items:
-          $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
+          $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
       idleTimeout:
         type: string
         format: duration

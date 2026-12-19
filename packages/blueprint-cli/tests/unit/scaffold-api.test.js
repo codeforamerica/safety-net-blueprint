@@ -16,7 +16,7 @@ import {
 } from '../../scripts/scaffold-api.js';
 
 /** The framework's shared components, by the URL its blueprint.yaml gives them. */
-const COMPONENTS = 'https://blueprint.codeforamerica.org/core/components';
+const COMPONENTS = 'https://contracts.codeforamerica.org/core/components';
 
 test('generate-api tests', async (t) => {
 
@@ -229,8 +229,8 @@ test('generate-api tests', async (t) => {
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitList"'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitCreate"'));
     assert.ok(spec.includes('"$ref": "#/components/schemas/BenefitUpdate"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
+    assert.ok(spec.includes('"$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
+    assert.ok(spec.includes('"$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
   });
 
   await t.test('generateApiSpec - handles multi-word resources', () => {
@@ -284,9 +284,9 @@ test('generate-api tests', async (t) => {
 
   await t.test('generateApiSpec - refers to the framework components by default', () => {
     const spec = generateApiSpec('benefits', 'Benefit', COMPONENTS);
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
-    assert.ok(spec.includes('"$ref": "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"'));
+    assert.ok(spec.includes('"$ref": "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"'));
+    assert.ok(spec.includes('"$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"'));
+    assert.ok(spec.includes('"$ref": "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"'));
   });
 
   await t.test('generateApiSpec - names its context and leaves its address to the environment', () => {

@@ -1,6 +1,6 @@
 /**
- * Proposing and deciding a suggestion, run against the harness's contracts, which list the
- * `suggestions` capability.
+ * Proposing and deciding a suggestion, run against the harness's contracts, which use the
+ * decision-support package.
  *
  * An operation suggestion carries a call, and the call is checked the way the
  * operation it names would check the request it stands for. An informing one

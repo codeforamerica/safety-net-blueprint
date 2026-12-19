@@ -91,7 +91,7 @@ describe("a package's schema that extends one of the framework's", () => {
       'blueprint.yaml': yaml.dump({ sources: ['contracts'], url: 'https://example.org/permits/' }),
       'contracts/schemas/fee-schedule-schema.yaml': yaml.dump({
         $schema: 'https://json-schema.org/draft/2020-12/schema',
-        ...(extend ? { allOf: [{ $ref: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml' }] } : {}),
+        ...(extend ? { allOf: [{ $ref: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml' }] } : {}),
         properties: { entries: { additionalProperties: { required: ['amount'] } } },
       }),
       'contracts/domains/permits/permits-openapi.yaml': yaml.dump({
@@ -121,7 +121,7 @@ describe("a package's schema that extends one of the framework's", () => {
     const root = join(dir, 'built');
     const files = {
       '.blueprint/manifest.yaml': yaml.dump({ packages: [
-        { name: '@codeforamerica/blueprint-core', url: 'https://blueprint.codeforamerica.org/core/', folder: 'packages/@codeforamerica/blueprint-core' },
+        { name: '@codeforamerica/blueprint-core', url: 'https://contracts.codeforamerica.org/core/', folder: 'packages/@codeforamerica/blueprint-core' },
         { name: 'permits', url: 'https://example.org/permits/', folder: 'packages/permits' },
       ] }),
       'packages/@codeforamerica/blueprint-core/schemas/registry-schema.yaml': yaml.dump({ $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object' }),
@@ -146,7 +146,7 @@ describe("a package's schema that extends one of the framework's", () => {
       'schemas/fee-schedule-schema.yaml': yaml.dump({
         $schema: 'https://json-schema.org/draft/2020-12/schema',
         $id: 'https://example.org/permits/schemas/fee-schedule-schema.yaml',
-        allOf: [{ $ref: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml' }],
+        allOf: [{ $ref: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml' }],
       }),
       'domains/permits/permits-fees.yaml': yaml.dump({
         $schema: 'https://example.org/permits/schemas/fee-schedule-schema.yaml', domain: 'permits', type: 'fee-schedule', entries: {},
@@ -170,7 +170,7 @@ describe("a package's schema that extends one of the framework's", () => {
       'blueprint.yaml': yaml.dump({ sources: ['contracts'], url: 'https://example.org/permits/' }),
       'contracts/schemas/permit-machine-schema.yaml': yaml.dump({
         $schema: 'https://json-schema.org/draft/2020-12/schema',
-        allOf: [{ $ref: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml' }],
+        allOf: [{ $ref: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml' }],
       }),
     };
     for (const [path, content] of Object.entries(files)) {

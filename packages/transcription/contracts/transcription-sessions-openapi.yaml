@@ -2,22 +2,21 @@
 # transcription service, kept track of for one conversation. The app calls the
 # session's actions; the session's adapter streams the audio and publishes
 # the session's events; everything that's kept is the transcript's. Its
-# lifecycle is communication-transcription-sessions-state-machine.yaml beside
+# lifecycle is transcription-sessions-state-machine.yaml beside
 # this file.
 #
 # Where it runs is routing's: a deployment usually keeps it beside the app,
 # and the transcripts API elsewhere (patterns/routing.yaml). See
-# docs/architecture/domains/communication-transcripts.md, "How the parts work together" and
+# packages/transcription/docs/transcription.md, "How the parts work together" and
 # Decisions 14 to 17.
 openapi: 3.1.0
 info:
   title: Transcription sessions
   version: 0.1.0
-  x-domain: communication
-  # An API of its own in communication: the session runs where the
+  x-domain: transcription
+  # An API of its own in transcription: the session runs where the
   # microphone is, in the page, apart from the transcripts it fills.
-  x-api: transcription-sessions
-  x-capability: transcripts
+  x-api: sessions
   x-status: alpha
   description: |
     The transcription software's connection to its transcription service,
@@ -26,13 +25,13 @@ tags:
   - name: Transcription sessions
     description: The transcription software's connection to its transcription service.
 paths:
-  /transcription-sessions:
+  /sessions:
     get:
       summary: List transcription sessions
       description: |
         Retrieve a paginated list of sessions. Filter by `status` to find the
         ones still running, or by `transcriptId` to find a transcript's.
-      operationId: listTranscriptionSessions
+      operationId: listSessions
       tags:
         - Transcription sessions
       x-sortable:
@@ -40,21 +39,21 @@ paths:
         default: -createdAt
         tieBreaker: id
       parameters:
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
-        - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/SortParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+        - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
       responses:
         "200":
           description: A paginated collection of sessions.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TranscriptionSessionList"
+                $ref: "#/components/schemas/SessionList"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
       summary: Start a transcription session
       description: |
@@ -64,7 +63,7 @@ paths:
         — `profileId`, `client` and `startedAt`, and `model` unless the
         profile's service is `none` — and it's started when the session
         starts. The session begins in `created`.
-      operationId: createTranscriptionSession
+      operationId: createSession
       tags:
         - Transcription sessions
       requestBody:
@@ -72,7 +71,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/TranscriptionSessionCreate"
+              $ref: "#/components/schemas/SessionCreate"
             # A new transcript under the framework's whisper profile.
             example:
               profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
@@ -92,25 +91,25 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TranscriptionSession"
+                $ref: "#/components/schemas/Session"
         "400":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/BadRequest"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/BadRequest"
         "409":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Conflict"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
           description: |
             The session is refused: it names a transcript that doesn't exist,
             or gives neither a transcript nor what to start one with.
         "422":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
-  /transcription-sessions/{transcriptionSessionId}:
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
+  /sessions/{sessionId}:
     parameters:
-      - $ref: "#/components/parameters/TranscriptionSessionIdParam"
+      - $ref: "#/components/parameters/SessionIdParam"
     get:
       summary: Get a transcription session
       description: Retrieve a session by identifier.
-      operationId: getTranscriptionSession
+      operationId: getSession
       tags:
         - Transcription sessions
       responses:
@@ -119,15 +118,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TranscriptionSession"
+                $ref: "#/components/schemas/Session"
         "404":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
         "500":
-          $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/InternalError"
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 components:
   parameters:
-    TranscriptionSessionIdParam:
-      name: transcriptionSessionId
+    SessionIdParam:
+      name: sessionId
       in: path
       required: true
       description: Unique identifier of the session.
@@ -136,10 +135,10 @@ components:
         format: uuid
       example: 2b7d5e1a-4c3f-4a8e-9d6b-0e1f2a3b4c5d
   schemas:
-    # Writable base: what creating a session takes. TranscriptionSession and
-    # TranscriptionSessionCreate extend it via allOf, so a write never carries
+    # Writable base: what creating a session takes. Session and
+    # SessionCreate extend it via allOf, so a write never carries
     # a server-managed field.
-    TranscriptionSessionWritable:
+    SessionWritable:
       type: object
       description: |
         Which transcript the session writes to: `transcriptId` for an existing
@@ -188,10 +187,10 @@ components:
         # What a new transcript records: the transcript's own fields, so a
         # contract set's subject types, overlaid there, apply here too.
         subjectType:
-          $ref: "./communication-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectType"
+          $ref: "./transcription-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectType"
         subjectId:
-          $ref: "./communication-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectId"
-    TranscriptionSessionList:
+          $ref: "./transcription-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectId"
+    SessionList:
       type: object
       additionalProperties: false
       required:
@@ -203,7 +202,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/TranscriptionSession"
+            $ref: "#/components/schemas/Session"
         total:
           type: integer
           minimum: 0
@@ -220,7 +219,7 @@ components:
         hasNext:
           type: boolean
           description: Whether more sessions are available beyond this page.
-    TranscriptionSession:
+    Session:
       description: A transcription session, including server-managed fields.
       unevaluatedProperties: false
       required:
@@ -229,7 +228,7 @@ components:
         - createdAt
         - updatedAt
       allOf:
-        - $ref: "#/components/schemas/TranscriptionSessionWritable"
+        - $ref: "#/components/schemas/SessionWritable"
         - type: object
           properties:
             id:
@@ -242,7 +241,7 @@ components:
               readOnly: true
               x-enum-source:
                 source: states[].id
-                machine: TranscriptionSession
+                machine: Session
               description: Where the connection is; see the session's state machine.
             startedById:
               type: string
@@ -263,11 +262,11 @@ components:
               format: date-time
               readOnly: true
               description: When the session last changed.
-    TranscriptionSessionCreate:
+    SessionCreate:
       unevaluatedProperties: false
       allOf:
-        - $ref: "#/components/schemas/TranscriptionSessionWritable"
-        - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+        - $ref: "#/components/schemas/SessionWritable"
+        - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
             Payload to start a session: `transcriptId`, or `profileId`,

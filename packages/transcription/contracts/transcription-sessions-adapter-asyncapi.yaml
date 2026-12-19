@@ -1,6 +1,6 @@
 # What the transcription session adapter sends: the
 # session's events it publishes to report what it did, once the session has
-# started it (communication-transcription-sessions-adapter-openapi.yaml,
+# started it (transcription-sessions-adapter-openapi.yaml,
 # startStream). The events are the session's, declared in its state machine
 # and generated beside its API; each channel here refers to that one, so
 # nothing is described twice. Written from the adapter's side: what it sends.
@@ -13,11 +13,10 @@ x-relationship:
 info:
   title: Transcription session adapter
   version: 0.1.0
-  x-domain: communication
-  # An API of its own in communication: the session runs where the
+  x-domain: transcription
+  # An API of its own in transcription: the session runs where the
   # microphone is, in the page, apart from the transcripts it fills.
-  x-api: transcription-sessions
-  x-capability: transcripts
+  x-api: sessions
   x-status: alpha
   description: |
     The session's events the adapter publishes with `publishEvent`, each with
@@ -27,17 +26,17 @@ info:
     on `connected`; the app shows `line_updated`.
 channels:
   connected:
-    $ref: "./communication-transcription-sessions-events-asyncapi.yaml#/channels/communication.transcription_session.connected"
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.connected"
   disconnected:
-    $ref: "./communication-transcription-sessions-events-asyncapi.yaml#/channels/communication.transcription_session.disconnected"
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.disconnected"
   failed:
-    $ref: "./communication-transcription-sessions-events-asyncapi.yaml#/channels/communication.transcription_session.failed"
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.failed"
   line_updated:
-    $ref: "./communication-transcription-sessions-events-asyncapi.yaml#/channels/communication.transcription_session.line_updated"
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.line_updated"
   line_finished:
-    $ref: "./communication-transcription-sessions-events-asyncapi.yaml#/channels/communication.transcription_session.line_finished"
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.line_finished"
   ended:
-    $ref: "./communication-transcription-sessions-events-asyncapi.yaml#/channels/communication.transcription_session.ended"
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.ended"
 operations:
   sendConnected:
     action: send

@@ -51,7 +51,7 @@ describe('blueprint-build with contract packages', () => {
                 content: { 'application/json': { schema: { $ref: 'https://example.org/documents/schemas/document.yaml#/Document' } } },
               },
               // The framework's, beside the packages'.
-              404: { $ref: 'https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound' },
+              404: { $ref: 'https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound' },
             },
           },
         },

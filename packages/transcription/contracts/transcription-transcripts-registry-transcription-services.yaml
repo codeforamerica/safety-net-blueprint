@@ -1,12 +1,11 @@
 # The transcription services a transcript may name in its `provider`. A
 # contract set using another adds its own `transcription-services` registry
 # file; the entries combine, and the Transcript accepts every one.
-$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml
-domain: communication
-capability: transcripts
+$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
+domain: transcription
 type: transcription-services
 
-# How a browser reaches each is in docs/architecture/domains/communication-transcripts.md,
+# How a browser reaches each is in packages/transcription/docs/transcription.md,
 # Decision 11; for a service it can't reach, see Decision 12.
 entries:
   aws-transcribe:

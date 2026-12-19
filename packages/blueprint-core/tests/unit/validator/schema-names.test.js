@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { toDoc } from '../../../src/doc.js';
 import { validate } from '../../../src/validate.js';
 
-const STATE_MACHINE = 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml';
+const STATE_MACHINE = 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml';
 
 /** A library of guards and procedures, the smallest state machine document. */
 const machine = (content) => toDoc({

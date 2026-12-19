@@ -1,10 +1,10 @@
-# Example transcripts, seeded into the mock for any contract set that includes
-# the transcripts capability. Fictional. An interview being transcribed, with
-# a few lines, a dropped connection and a pause the applicant asked for, and a
-# typed chat with no transcription service.
+# The harness's example transcripts, seeded into the mock. Fictional. An
+# interview being transcribed, with a few lines, a dropped connection and a
+# pause the applicant asked for, and a typed chat with no transcription
+# service: the kinds of record the harness's transcripts are about
+# (overlays/subject-types-transcription.yaml).
 
-domain: communication
-capability: transcripts
+domain: transcription
 
 TranscriptExample1:
   id: 7a1e0c2d-0000-4000-8000-000000000001

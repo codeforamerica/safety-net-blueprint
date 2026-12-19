@@ -34,16 +34,16 @@ const TREE = {
         speaker: { $ref: '../../schemas/enums.yaml#/$defs/Speaker' },
       },
     },
-  }, { 'x-capability': 'transcripts' }),
+  }),
   'domains/communication/communication-transcripts-events-asyncapi.yaml': {
-    asyncapi: '3.0.0', info: { title: 'Transcript events', version: '1.0.0', 'x-domain': 'communication', 'x-capability': 'transcripts' }, channels: {},
+    asyncapi: '3.0.0', info: { title: 'Transcript events', version: '1.0.0', 'x-domain': 'communication' }, channels: {},
   },
   'domains/communication/communication-transcripts-socket-asyncapi.yaml': {
-    asyncapi: '3.0.0', info: { title: 'Socket', version: '1.0.0', 'x-domain': 'communication', 'x-capability': 'transcripts' },
+    asyncapi: '3.0.0', info: { title: 'Socket', version: '1.0.0', 'x-domain': 'communication' },
     servers: { local: { host: 'localhost:1080', protocol: 'ws' } }, channels: {},
   },
   'domains/communication/communication-transcripts-state-machine.yaml': {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'communication', capability: 'transcripts',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'communication',
     machines: [{ object: 'Transcript', timers: [{ id: 'idle' }], states: [] }],
   },
   'schemas/enums.yaml': { $defs: { Speaker: { type: 'string' } } },
@@ -66,8 +66,8 @@ const TREE = {
 describe('selectDocs', () => {
   const docs = set(TREE);
 
-  test('keeps a capability, what it references, the platform parts it uses, and the scenarios that fit', () => {
-    assert.deepEqual(paths(selectDocs(docs, { capabilities: ['transcripts'] })), [
+  test('keeps a domain, what it references, the platform parts it uses, and the scenarios that fit', () => {
+    assert.deepEqual(paths(selectDocs(docs, { domains: ['communication'] })), [
       'domains/communication/communication-transcripts-events-asyncapi.yaml',
       'domains/communication/communication-transcripts-openapi.yaml',
       'domains/communication/communication-transcripts-socket-asyncapi.yaml',
@@ -86,18 +86,18 @@ describe('selectDocs', () => {
   test('a registry brings the platform registries API, which serves it', () => {
     const withRegistry = set({
       ...TREE,
-      'domains/intake/intake-registry-terms.yaml': { $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml', version: '1.0.0', domain: 'intake', type: 'terms', entries: {} },
+      'domains/intake/intake-registry-terms.yaml': { $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml', version: '1.0.0', domain: 'intake', type: 'terms', entries: {} },
     });
     assert.ok(paths(selectDocs(withRegistry, { domains: ['intake'] })).includes('domains/platform/platform-registries-openapi.yaml'));
   });
 
   test('a scenario never widens the choice: one calling intake is left out until intake is chosen', () => {
-    assert.ok(!paths(selectDocs(docs, { capabilities: ['transcripts'] })).includes('scenarios/interview.arazzo.yaml'));
-    assert.ok(paths(selectDocs(docs, { capabilities: ['transcripts'], domains: ['intake'] })).includes('scenarios/interview.arazzo.yaml'));
+    assert.ok(!paths(selectDocs(docs, { domains: ['communication'] })).includes('scenarios/interview.arazzo.yaml'));
+    assert.ok(paths(selectDocs(docs, { domains: ['communication', 'intake'] })).includes('scenarios/interview.arazzo.yaml'));
   });
 
   test('maps a type whose resource was left out to External, so the part validates on its own', () => {
-    const part = selectDocs(docs, { capabilities: ['transcripts'] });
+    const part = selectDocs(docs, { domains: ['communication'] });
     const transcripts = part.find((doc) => doc.relativePath?.endsWith('/communication-transcripts-openapi.yaml'));
     const { mapping } = transcripts.content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator;
     assert.deepEqual(mapping, { call: 'External', interview: 'External' });
@@ -115,7 +115,7 @@ describe('selectDocs', () => {
         components: { schemas: { TranscriptCreated: { type: 'object', properties: { interviewId: { type: 'string', 'x-relationship': { domain: 'intake', resource: 'Interview' } } } } } },
       },
     });
-    const part = selectDocs(withLink, { capabilities: ['transcripts'] });
+    const part = selectDocs(withLink, { domains: ['communication'] });
     const kept = part.find((doc) => doc.relativePath === events);
     assert.equal(kept.content.components.schemas.TranscriptCreated.properties.interviewId['x-relationship'].resource, 'External');
   });
@@ -130,13 +130,12 @@ describe('selectDocs', () => {
   });
 
   test('keeps the type as it is when its resource was kept', () => {
-    const part = selectDocs(docs, { capabilities: ['transcripts'], domains: ['intake'] });
+    const part = selectDocs(docs, { domains: ['communication', 'intake'] });
     const transcripts = part.find((doc) => doc.relativePath?.endsWith('/communication-transcripts-openapi.yaml'));
     assert.deepEqual(transcripts.content.components.schemas.Transcript.properties.subjectId['x-relationship'].discriminator.mapping, { interview: { resource: 'Interview', domain: 'intake' }, call: 'External' });
   });
 
   test('a name the set doesn\'t declare is an error listing the ones it does', () => {
-    assert.throws(() => selectDocs(docs, { capabilities: ['transcript'] }), /No document declares the capability transcript\. The set's capabilities: transcripts/);
     assert.throws(() => selectDocs(docs, { domains: ['intkae'] }), /No document declares the domain intkae\. The set's domains: communication, intake, platform/);
   });
 });
@@ -145,7 +144,7 @@ describe('selectDocs, an API a kept one calls', () => {
   const calling = set({
     ...TREE,
     'domains/intake/intake-state-machine.yaml': {
-      $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'intake',
+      $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', domain: 'intake',
       machines: [{ object: 'Interview', states: [], procedures: [{ id: 'flag', steps: [{ call: { operationId: 'getTranscript' } }, { call: 'notify' }] }] }],
     },
   });
@@ -161,7 +160,7 @@ describe('selectDocs, an API a kept one calls', () => {
   });
 
   test('leaves the API as it is when it was chosen too', () => {
-    const transcripts = selectDocs(calling, { domains: ['intake'], capabilities: ['transcripts'] }).find((doc) => doc.relativePath?.endsWith('/communication-transcripts-openapi.yaml'));
+    const transcripts = selectDocs(calling, { domains: ['intake', 'communication'] }).find((doc) => doc.relativePath?.endsWith('/communication-transcripts-openapi.yaml'));
     assert.equal(Object.values(transcripts.content.paths)[0].get['x-relationship'], undefined);
   });
 
@@ -170,33 +169,33 @@ describe('selectDocs, an API a kept one calls', () => {
   });
 });
 
-test('build takes no apis: it chooses by domain or capability', () => {
-  assert.throws(() => build([], { apis: ['intake'] }), /build no longer takes apis\. Choose with domains or capabilities\./);
+test('build takes no apis: it chooses by domain', () => {
+  assert.throws(() => build([], { apis: ['intake'] }), /build no longer takes apis\. Choose with domains\./);
 });
 
 describe('resolve, choosing', () => {
   const docs = set(TREE);
 
   test('keeps only what was chosen, as its last pass, and says so', () => {
-    const result = build(docs, { capabilities: ['transcripts'] });
+    const result = build(docs, { domains: ['communication'] });
     assert.ok(result.docs.some((doc) => doc.relativePath?.endsWith('/communication-transcripts-openapi.yaml')));
     assert.ok(!result.docs.some((doc) => doc.domain === 'intake'));
-    assert.ok(result.applied.some((line) => /^Kept \d+ of \d+ documents: capability transcripts/.test(line)));
+    assert.ok(result.applied.some((line) => /^Kept \d+ of \d+ documents: domain communication/.test(line)));
   });
 
   test('keeps the whole set when nothing is chosen', () => {
-    assert.equal(build(docs).docs.length, build(docs, { domains: [], capabilities: [] }).docs.length);
+    assert.equal(build(docs).docs.length, build(docs, { domains: [] }).docs.length);
     assert.ok(build(docs).docs.some((doc) => doc.domain === 'intake'));
   });
 
   test("follows a ref to a package file's URL, to wherever the set has the file", () => {
     const FRAMEWORK = 'packages/@codeforamerica/blueprint-core';
     const canonical = set({
-      'domains/intake/intake-openapi.yaml': openapi('intake', { Interview: { type: 'object', properties: { kind: { $ref: 'https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Kind' } } } }),
+      'domains/intake/intake-openapi.yaml': openapi('intake', { Interview: { type: 'object', properties: { kind: { $ref: 'https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Kind' } } } }),
       [`${FRAMEWORK}/defs/enums.yaml`]: { $defs: { Kind: { type: 'string' } } },
       [`${FRAMEWORK}/schemas/unused.yaml`]: { $defs: {} },
     }).map((doc) => (doc.relativePath.startsWith(FRAMEWORK)
-      ? toDoc({ ...doc, url: `https://blueprint.codeforamerica.org/core/${doc.relativePath.slice(FRAMEWORK.length + 1)}` })
+      ? toDoc({ ...doc, url: `https://contracts.codeforamerica.org/core/${doc.relativePath.slice(FRAMEWORK.length + 1)}` })
       : doc));
     assert.deepEqual(paths(selectDocs(canonical, { domains: ['intake'] })), ['domains/intake/intake-openapi.yaml', `${FRAMEWORK}/defs/enums.yaml`]);
   });

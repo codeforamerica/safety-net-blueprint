@@ -9,7 +9,7 @@ Extensions fall into two categories:
 
 Settings for a whole contract set — `capabilities`, `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
-What each extension may hold is defined in JSON Schema, one definition per extension named for it, in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml), known by `https://blueprint.codeforamerica.org/core/defs/extensions.yaml`. Validation checks every `x-` field a contract has against the definition of that name, and reports one that doesn't match (`extension-shape`). An `x-` field the file doesn't define, a package's own, isn't checked. Where an extension may go, and what it must agree with in other contracts, a definition can't say; those are checked as each section below describes.
+What each extension may hold is defined in JSON Schema, one definition per extension named for it, in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml), known by `https://contracts.codeforamerica.org/core/defs/extensions.yaml`. Validation checks every `x-` field a contract has against the definition of that name, and reports one that doesn't match (`extension-shape`). An `x-` field the file doesn't define, a package's own, isn't checked. Where an extension may go, and what it must agree with in other contracts, a definition can't say; those are checked as each section below describes.
 
 The machine-readable catalog is in [`docs/conventions/`](../conventions/) under `x_extensions`.
 
@@ -111,7 +111,7 @@ A domain's documents are its own API, whatever their files are named: intake's O
 **On an overlay,** at its top level, `x-domain` names the context the overlay changes: each action applies to the one document of that context where its path exists. See [Naming what an overlay changes](../guides/overlay-guide.md#naming-what-an-overlay-changes) for when to use it.
 
 ```yaml
-# overlays/subject-types-communication.yaml
+# overlays/subject-types-transcription.yaml
 overlay: 1.0.0
 info:
   title: Subject types for communication
@@ -128,17 +128,17 @@ actions:
 
 **File type:** `*-openapi.yaml` and `*-asyncapi.yaml` — `info` level. Optional.
 
-An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: communication's transcription sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: transcription-sessions`.
+An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: communication's transcription sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: sessions`.
 
 ```yaml
-# communication-transcription-sessions-openapi.yaml
+# transcription-sessions-openapi.yaml
 info:
   title: Transcription sessions
   x-domain: communication
-  x-api: transcription-sessions
+  x-api: sessions
 ```
 
-An API declared within a domain gets its own events document (`communication-transcription-sessions-events-asyncapi.yaml`) and receive operations (`communicationTranscriptionSessionsReceives…`), and routing names it with its domain: `domain: communication`, `api: transcription-sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
+An API declared within a domain gets its own events document (`transcription-sessions-events-asyncapi.yaml`) and receive operations (`transcriptionSessionsReceives…`), and routing names it with its domain: `domain: communication`, `api: sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
 
 The name is lower case with dashes, unique within its domain; validation refuses any other (`invalid-api-name`).
 
@@ -178,7 +178,7 @@ slaInfo:
   type: array
   items:
     allOf:
-      - $ref: "https://blueprint.codeforamerica.org/core/components/sla.yaml#/SlaInfo"
+      - $ref: "https://contracts.codeforamerica.org/core/components/sla.yaml#/SlaInfo"
       - properties:
           slaTypeCode:
             x-enum-source: slaTypes[].id
@@ -207,7 +207,7 @@ status:
 **Registry form** — the entry ids of the field's own domain's registry of a type, from every file of it, sorted, so a list several files contribute to, such as a package's and the set's, is written nowhere as one:
 
 ```yaml
-# communication-transcripts-openapi.yaml
+# transcription-transcripts-openapi.yaml
 provider:
   type: string
   x-enum-source:

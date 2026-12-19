@@ -20,9 +20,9 @@ actions:
     append: [transcript_entry]
 
   - target: "$.components.schemas.SuggestionEvidence.properties.sourceId.x-relationship.discriminator.mapping"
-    description: A transcript's entries are communication's
+    description: A transcript's entries are transcription's
     update:
-      transcript_entry: { resource: TranscriptEntry, domain: communication }
+      transcript_entry: { resource: TranscriptEntry, domain: transcription }
 
   - target: "$.components.schemas.SuggestionCommon.properties.authorType.enum"
     description: An assistant's session proposes suggestions too

@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { transcriptRows, lineInProgress, durationMs, dueAt, stateName } from '../../src/playground/conversation.js';
-import { conversationOperations, conversationCapability } from '../../src/playground/build.js';
+import { conversationOperations, conversationDomain } from '../../src/playground/build.js';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -14,7 +14,7 @@ import yaml from 'js-yaml';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
-const event = (type, key, text, time) => ({ type: `communication.transcription_session.${type}`, time, data: { key, text } });
+const event = (type, key, text, time) => ({ type: `transcription.session.${type}`, time, data: { key, text } });
 
 describe("the conversation's transcript", () => {
   it('shows entries in order, a pause and a gap as stretches, and the line still being heard last', () => {
@@ -62,8 +62,8 @@ describe('what the conversation takes from the contracts', () => {
 
   it('calls each operation where its API is served, with the server\'s base path', () => {
     const operations = conversationOperations(docs());
-    assert.deepEqual(operations.startTranscriptionSession, { method: 'POST', path: '/communication/transcription-sessions/{transcriptionSessionId}/start', capability: 'transcripts' });
-    assert.equal(operations.addTranscriptEntry.path, '/communication/transcripts/{transcriptId}/entries');
+    assert.deepEqual(operations.startSession, { method: 'POST', path: '/transcription/sessions/{sessionId}/start', domain: 'transcription' });
+    assert.equal(operations.addTranscriptEntry.path, '/transcription/transcripts/{transcriptId}/entries');
     assert.equal(operations.listEvents.path, '/platform/events');
   });
 
@@ -91,7 +91,7 @@ describe('what the conversation takes from the contracts', () => {
 
   it("starts each create from its request example in the contracts", () => {
     const operations = conversationOperations(docs());
-    assert.deepEqual(operations.createTranscriptionSession.start, {
+    assert.deepEqual(operations.createSession.start, {
       profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'whisper-tiny.en', client: 'interview-assistant/0.1.0', startedAt: '2026-01-15T14:00:00Z', consentGiven: true,
     });
     // The typed example has no model, so the schema's own example is there,
@@ -103,12 +103,12 @@ describe('what the conversation takes from the contracts', () => {
 
   it("takes the model from the schema's own example when a set's request example has none", () => {
     const without = docs();
-    const sessions = without.find((doc) => doc.content?.paths?.['/transcription-sessions']);
-    delete sessions.content.paths['/transcription-sessions'].post.requestBody.content['application/json'].example;
-    assert.deepEqual(conversationOperations(without).createTranscriptionSession.start, { model: 'scribe_v2' });
+    const sessions = without.find((doc) => doc.content?.paths?.['/sessions']);
+    delete sessions.content.paths['/sessions'].post.requestBody.content['application/json'].example;
+    assert.deepEqual(conversationOperations(without).createSession.start, { model: 'scribe_v2' });
   });
 
-  it("is part of the capability its operations' documents declare", () => {
-    assert.equal(conversationCapability(docs()), 'transcripts');
+  it("is part of the context its transcripts' API declares", () => {
+    assert.equal(conversationDomain(docs()), 'transcription');
   });
 });

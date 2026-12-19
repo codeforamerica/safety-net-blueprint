@@ -10,7 +10,7 @@ import { buildDir, releasesDir } from '@codeforamerica/blueprint-harness/paths.j
 // OAuth 2.0, through its stand-in sign-in page.
 const local = discover(buildDir).map(load);
 const docs = discover(join(releasesDir, 'dev-browser-hybrid')).map(load);
-const adapter = docs.find((d) => d.type === 'openapi' && d.api === 'transcription-sessions' && d.adapter);
+const adapter = docs.find((d) => d.type === 'openapi' && d.api === 'sessions' && d.adapter);
 const operation = (id) => Object.values(adapter.content.paths).flatMap((item) => Object.values(item)).find((o) => o?.operationId === id);
 
 describe('which calls need signing in', () => {

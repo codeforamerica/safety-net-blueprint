@@ -3,7 +3,7 @@
  *
  * A contract here can point to another of the set's files by the URL this
  * package's blueprint.yaml gives it, such as
- * https://blueprint.codeforamerica.org/safety-net/common/schemas/enums.yaml.
+ * https://contracts.codeforamerica.org/safety-net/common/schemas/enums.yaml.
  * The build rewrites each such $ref into a relative path, as it does for the
  * framework's, so bundling reads the file instead of trying to download it.
  *
@@ -27,7 +27,7 @@ const SRC = resolve(__dirname, '..', '..', 'src');
 const BLUEPRINT = resolve(__dirname, '..', '..', 'blueprint.yaml');
 const BUILD = fileURLToPath(import.meta.resolve('@codeforamerica/blueprint-cli/scripts/build.js'));
 const DEREFERENCE = fileURLToPath(import.meta.resolve('@codeforamerica/blueprint-cli/scripts/dereference.js'));
-const OWN_URL = 'https://blueprint.codeforamerica.org/safety-net/';
+const OWN_URL = 'https://contracts.codeforamerica.org/safety-net/';
 const PACKAGE_DIR = resolve(__dirname, '..', '..');
 const PACKAGE_NAME = JSON.parse(readFileSync(join(PACKAGE_DIR, 'package.json'), 'utf8')).name;
 
@@ -50,7 +50,7 @@ for (const dereference of [false, true]) {
         assert.strictEqual(copied.status, 0, copied.stderr || copied.stdout);
       }
 
-      const left = yamlFiles(out).filter((file) => readFileSync(file, 'utf8').match(/\$ref: "?https:\/\/blueprint\.codeforamerica\.org\/safety-net\//));
+      const left = yamlFiles(out).filter((file) => readFileSync(file, 'utf8').match(/\$ref: "?https:\/\/contracts\.codeforamerica\.org\/safety-net\//));
       assert.deepStrictEqual(left, [], `$refs to ${OWN_URL} left in the build`);
     } finally {
       rmSync(dir, { recursive: true, force: true });

@@ -1,8 +1,7 @@
 # Transcription services for the harness, so it can show signing in without
-# naming a real service. The entries combine with the framework's own.
-$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml
-domain: communication
-capability: transcripts
+# naming a real service. The entries combine with the transcription package's own.
+$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
+domain: transcription
 type: transcription-services
 
 entries:

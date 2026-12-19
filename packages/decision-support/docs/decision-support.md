@@ -505,4 +505,4 @@ arrives after the suggestion was decided does nothing.
 - [HL7 CDS Hooks](https://cds-hooks.hl7.org/)
 - [AI Services](../../../docs/architecture/cross-cutting/ai-services.md)
 - [Platform](../../../docs/architecture/cross-cutting/platform.md)
-- [Communication: Transcripts](../../../docs/architecture/domains/communication-transcripts.md) — transcripts, which suggestions cite as evidence
+- [Communication: Transcripts](../../../packages/transcription/docs/transcription.md) — transcripts, which suggestions cite as evidence

@@ -13,7 +13,7 @@ import { validate } from '../../src/validate.js';
 /** A state machine of the framework's package, at its path within it. */
 const library = (path, content) => toDoc({
   path: `/set/${path}`, relativePath: `packages/@codeforamerica/blueprint-core/${path}`, package: '@codeforamerica/blueprint-core',
-  type: 'state-machine', content: { $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', ...content },
+  type: 'state-machine', content: { $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', ...content },
 });
 
 const framework = library(FRAMEWORK_PROCEDURES, {
@@ -27,7 +27,7 @@ const machine = (extra = {}) => toDoc({
   relativePath: 'domains/intake/intake-state-machine.yaml',
   type: 'state-machine',
   content: {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'intake', ...extra,
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'intake', ...extra,
     machines: [{ object: 'Application', states: [{ id: 'draft' }], initialState: 'draft', actions: [{ id: 'submit', steps: [{ call: 'requestTimer' }] }] }],
   },
 });

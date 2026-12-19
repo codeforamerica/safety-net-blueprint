@@ -103,8 +103,8 @@ function examplesOf(docs, name, context, spec) {
 
   const pooled = {};
   for (const doc of docs.filter((d) => d.type === 'mock-data' && (d.domain ?? extractDomain(d.content)) === context)) {
-    // `domain` and `capability` are the document's own declarations, not records.
-    const { domain: _domain, capability: _capability, ...records } = doc.content ?? {};
+    // `domain` is the document's own declaration, not a record.
+    const { domain: _domain, ...records } = doc.content ?? {};
     Object.assign(pooled, records);
   }
   if (Object.keys(pooled).length > 0) return { examples: pooled, source: 'mock-data' };

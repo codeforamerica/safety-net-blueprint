@@ -114,11 +114,11 @@ The URL is a name, as JSON Schema's `$id` is: nothing is fetched from it, and th
 
 A file that declares its own `$id` must use its URL. Pick a prefix no other package uses, and not one inside another package's. See [Build and Release](../architecture/build-and-release.md#2-the-framework-and-contract-packages) for what the build and validation check.
 
-A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://blueprint.codeforamerica.org/core/`.
+A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://contracts.codeforamerica.org/core/`.
 
 ### Adding to the build
 
-A generator is a command in your package, in any language, that adds files to the build of every set that uses the package, as a protoc plugin adds files to a Protocol Buffers build. It reads JSON on stdin: the contract set, as a validator reads it, and the set's settings for your package as `settings`, `{}` when it gives none. It writes the files it adds as JSON on stdout, and nothing else there, as `https://blueprint.codeforamerica.org/core/defs/generators.yaml` defines. Anything for people, such as progress, goes to stderr, which shows in the terminal as it's written:
+A generator is a command in your package, in any language, that adds files to the build of every set that uses the package, as a protoc plugin adds files to a Protocol Buffers build. It reads JSON on stdin: the contract set, as a validator reads it, and the set's settings for your package as `settings`, `{}` when it gives none. It writes the files it adds as JSON on stdout, and nothing else there, as `https://contracts.codeforamerica.org/core/defs/generators.yaml` defines. Anything for people, such as progress, goes to stderr, which shows in the terminal as it's written:
 
 ```yaml
 # blueprint.yaml

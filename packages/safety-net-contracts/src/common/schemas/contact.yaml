@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/common/schemas/contact.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/common/schemas/contact.yaml"
 title: Contact
 description: >
   A person referenced in an application who is not a household member —

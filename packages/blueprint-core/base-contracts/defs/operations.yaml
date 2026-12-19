@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/core/defs/operations.yaml"
+$id: "https://contracts.codeforamerica.org/core/defs/operations.yaml"
 title: CommonOperations
 description: >
   What an operation's request carries, shared across the contracts: an
@@ -70,11 +70,11 @@ $defs:
         type: integer
         description: The HTTP status the call answered with.
       code:
-        $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Error/properties/code"
+        $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error/properties/code"
       message:
-        $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Error/properties/message"
+        $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error/properties/message"
       details:
-        $ref: "https://blueprint.codeforamerica.org/core/components/responses.yaml#/Error/properties/details"
+        $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error/properties/details"
 
   RequestBody:
     type: object

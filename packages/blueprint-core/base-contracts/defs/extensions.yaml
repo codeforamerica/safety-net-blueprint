@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/core/defs/extensions.yaml"
+$id: "https://contracts.codeforamerica.org/core/defs/extensions.yaml"
 title: Extensions
 description: >
   What each of the framework's x- extensions may hold, one definition per
