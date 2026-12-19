@@ -1,0 +1,9 @@
+# The kinds of thing a suggestion can point out or propose: none of its own.
+# The categories are the set's, which adds them in files of this type in
+# decision-support, combined with this one. Until it does, a suggestion has no
+# category.
+$schema: https://blueprint.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
+domain: decision-support
+type: suggestion-categories
+
+entries: {}

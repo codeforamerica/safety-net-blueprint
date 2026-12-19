@@ -11,11 +11,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import yaml from 'js-yaml';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BUILD = join(__dirname, '../../scripts/build.js');
@@ -58,26 +57,6 @@ function contractSet(capabilities) {
         ...example('TranscriptExample1.value.subjectType', 'outside'),
       ]);
     }
-    if (capabilities.includes('suggestions')) {
-      subjectTypes('decision-support', [
-        ...outside('InformingSuggestionFields', 'subjectType', 'subjectId'),
-        ...outside('SuggestionEvidence', 'sourceType', 'sourceId'),
-        ...outside('SuggestionCommon', 'authorType', 'authorId'),
-        ...example('SuggestionExample1.value.evidence[0].sourceType', 'outside'),
-      ]);
-    }
-    // The framework leaves a suggestion's categories open, for the set to fill.
-    if (capabilities.includes('suggestions')) {
-      mkdirSync(join(dir, 'domains/decision-support'), { recursive: true });
-      writeFileSync(join(dir, 'domains/decision-support/decision-support-registry-suggestion-categories.yaml'), [
-        '$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
-        'domain: decision-support',
-        'type: suggestion-categories',
-        'entries:',
-        '  missing-income: { description: Income was mentioned that the record does not have. }',
-        '',
-      ].join('\n'));
-    }
   }
   return dir;
 }
@@ -98,7 +77,6 @@ describe('capabilities', () => {
       assert.equal(status, 0, stderr);
       assert.ok(existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml')), 'platform always comes along');
       assert.ok(!existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication')), 'transcripts were not asked for');
-      assert.ok(!existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/decision-support')), 'suggestions were not asked for');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -118,53 +96,12 @@ describe('capabilities', () => {
     }
   });
 
-  test('a set listing suggestions gets the decision-support files, and not transcripts', () => {
-    const dir = contractSet(['suggestions']);
-    try {
-      const { out, status, stderr } = resolveSet(dir);
-      assert.equal(status, 0, stderr);
-      for (const file of ['openapi', 'state-machine']) {
-        assert.ok(existsSync(join(out, `packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-suggestions-${file}.yaml`)), file);
-      }
-      assert.ok(existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-events-asyncapi.yaml')), 'its generated events, as decision-support\'s API\'s');
-      assert.ok(!existsSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/communication')), 'transcripts were not asked for');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  test("a set narrows who may accept a suggestion, and changes how long one waits, by overlay", () => {
-    const dir = contractSet(['suggestions']);
-    try {
-      writeFileSync(join(dir, 'overlays/suggestions.yaml'), [
-        "overlay: '1.0.0'",
-        'info: { title: Suggestions, version: 1.0.0 }',
-        'actions:',
-        "  - target: $.machines[?(@.object == 'Suggestion')].actions[?(@.id == 'accept')].guards[0]",
-        '    update: { actors: [admin], conditions: [callOnlyForAnOperation, sameOperation] }',
-        "  - target: $.machines[?(@.object == 'Suggestion')].on[?(@.type == 'decision-support.suggestion.created')].steps[0].then[0].set",
-        '    update: { field: expiresAt, value: $now+P3D }',
-        '',
-      ].join('\n'));
-      const { out, status, stderr } = resolveSet(dir);
-      assert.equal(status, 0, stderr);
-      const resolved = readFileSync(join(out, 'packages/@codeforamerica/blueprint-core/domains/decision-support/decision-support-suggestions-state-machine.yaml'), 'utf8');
-      const [machine] = yaml.load(resolved).machines;
-      const accept = machine.actions.find((action) => action.id === 'accept');
-      assert.deepEqual(accept.guards[0].actors, ['admin']);
-      const created = machine.on.find((entry) => entry.type.endsWith('decision-support.suggestion.created'));
-      assert.equal(created.steps[0].then[0].set.value, '$now+P3D');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
   test('a domain name is not a capability: listing communication is refused, with the capabilities there are', () => {
     const dir = contractSet(['communication']);
     try {
       const { status, stderr } = resolveSet(dir);
       assert.notEqual(status, 0);
-      assert.match(stderr, /capabilities in .*blueprint\.yaml names "communication", which the framework does not provide\. Available: suggestions, transcripts\./);
+      assert.match(stderr, /capabilities in .*blueprint\.yaml names "communication", which the framework does not provide\. Available: transcripts\./);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

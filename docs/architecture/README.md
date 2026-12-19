@@ -37,7 +37,7 @@ One document per domain — entity model, lifecycle, events, and key design deci
 | [Scheduling](domains/scheduling.md) | Appointment scheduling across channels |
 | [Communication](domains/communication.md) | Messages to the people an organization serves, by email, text, mail or a portal, and records of conversations with them |
 | [Communication: Transcripts](domains/communication-transcripts.md) | The record of a conversation, and how the software in the browser streams audio to a transcription service |
-| [Decision Support](domains/decision-support.md) | Suggestions put in front of a person acting on a case, and their decision on each |
+| [Decision Support](../../packages/decision-support/docs/decision-support.md) | Suggestions put in front of a person acting on a case, and their decision on each |
 
 ## Cross-cutting docs
 

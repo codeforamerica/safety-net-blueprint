@@ -373,6 +373,13 @@ describe('injectEnumSources — registry source', () => {
 
   test('a type no registry declares stops the build', () => {
     assert.throws(() => injectEnumSources([registry('a-registry-policies.yaml', 'policies', ['snap-clock']), api]),
-      /no registry entries of type "transcription-services"/);
+      /no registry of type "transcription-services"/);
+  });
+
+  test('a registry declared with no entries, for the set to fill, allows no value', () => {
+    const result = injectEnumSources([registry('a-registry-transcription-services.yaml', 'transcription-services', []), api]);
+    assert.deepEqual(providers(result).not, {});
+    assert.equal(providers(result).enum, undefined);
+    assert.deepEqual(providers(result)['x-enum-source'], { registry: 'transcription-services' });
   });
 });

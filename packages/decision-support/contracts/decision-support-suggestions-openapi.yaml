@@ -8,13 +8,12 @@
 # made the call that caused it, and when; the caller isn't always the author,
 # such as a state's own system creating what an assistant proposed.
 #
-# See docs/architecture/domains/decision-support.md for the design.
+# See docs/decision-support.md in this package for the design.
 openapi: 3.1.0
 info:
   title: Suggestions
   version: 0.1.0
   x-domain: decision-support
-  x-capability: suggestions
   x-status: alpha
   description: |
     Suggestions put in front of a person, and their decisions on them. A
@@ -194,8 +193,11 @@ components:
           type: string
           description: >
             What kind of thing proposed it, such as `interview` or
-            `assistant_session`. The set lists the values, by overlay, as it
-            does for `subjectType`. Set when it's proposed; it doesn't change.
+            `assistant_session`. Set when it's proposed; it doesn't change.
+            Each package that proposes suggestions, or the set, adds its kinds
+            by appending to this field's enum with an overlay, mapping each in
+            authorId's discriminator. With none, the build warns, and no
+            author can be named.
           example: interview
         authorId:
           type: string
@@ -205,6 +207,7 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: authorType
+              mapping: {}
         metadata:
           type: object
           description: |
@@ -246,7 +249,12 @@ components:
         kind: {const: informing}
         subjectType:
           type: string
-          description: What kind of record it is about, e.g. `application_member`.
+          description: >
+            What kind of record it is about, e.g. `application_member`. Each
+            package whose records suggestions are about, or the set, adds its
+            kinds by appending to this field's enum with an overlay, mapping
+            each in subjectId's discriminator. With none, the build fails, since
+            an informing suggestion can't be made.
           example: application_member
         subjectId:
           type: string
@@ -256,6 +264,7 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
+              mapping: {}
             onDelete: cascade
         path:
           type: string
@@ -320,7 +329,12 @@ components:
       properties:
         sourceType:
           type: string
-          description: What kind of record it cites, e.g. `transcript_entry`.
+          description: >
+            What kind of record it cites, e.g. `transcript_entry`. Each package
+            whose records evidence cites, or the set, adds its kinds by
+            appending to this field's enum with an overlay, mapping each in
+            sourceId's discriminator. With none, the build warns, and no
+            evidence can be given.
           example: transcript_entry
         sourceId:
           type: string
@@ -332,6 +346,7 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: sourceType
+              mapping: {}
             onDelete: cascade
             style: links-only
         path:
@@ -427,7 +442,7 @@ components:
 
   examples:
     SuggestionExample1:
-      summary: A proposed change to a record, citing a transcript line
+      summary: A proposed change to a record
       value:
         id: "3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69"
         kind: operation
@@ -443,9 +458,6 @@ components:
           requestBody:
             payload:
               firstName: Rosa
-        evidence:
-          - sourceType: transcript_entry
-            sourceId: "9c2e4a10-7b1d-4f3e-8a62-1d5c0b7e9f24"
         confidence: 0.82
         metadata:
           intake:

@@ -34,7 +34,7 @@ sourceDescriptions:
     type: openapi
     x-internal: true
   - name: suggestions
-    url: https://blueprint.codeforamerica.org/core/domains/decision-support/decision-support-suggestions-openapi.yaml
+    url: https://blueprint.codeforamerica.org/decision-support/decision-support-suggestions-openapi.yaml
     type: openapi
   - name: events
     url: https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml

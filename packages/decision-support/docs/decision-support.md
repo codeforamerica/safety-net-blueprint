@@ -1,16 +1,15 @@
 # Decision Support Domain
 
-> **Status: partly built.** Suggestions are the framework's `suggestions`
-> capability, in a `decision-support` domain
-> (`blueprint-core/base-contracts/domains/decision-support/`). Proposing and
+> **Status: partly built.** Suggestions are the `decision-support` context, in
+> this package's `contracts/`, which a set uses by depending on it. Proposing and
 > reading them is built, with the proposal checked against the contracts, and
 > so are accepting, dismissing and expiring them, and refusing a proposal that
 > repeats one open or dismissed. The harness's interview puts its flags to the
 > worker as suggestions, end to end, walked through in
 > `blueprint-harness/contracts/scenarios/suggestion-lifecycle.arazzo.yaml`.
 
-See [AI Services](../cross-cutting/ai-services.md) for how suggestions fit with
-transcripts and fact extraction, and [Contract-Driven Architecture](../contract-driven-architecture.md)
+See [AI Services](../../../docs/architecture/cross-cutting/ai-services.md) for how suggestions fit with
+transcripts and fact extraction, and [Contract-Driven Architecture](../../../docs/architecture/contract-driven-architecture.md)
 for the contract approach.
 
 ## Overview
@@ -141,7 +140,7 @@ same order, with each `test` as proposed, since it records what was read.
 
 ## Contract artifacts
 
-In `blueprint-core/base-contracts/domains/decision-support/`.
+In this package's `contracts/`.
 
 | Artifact | File |
 |---|---|
@@ -176,7 +175,7 @@ decides who can use it and who has to carry it.
 - Suggestions come from rules and people as well as assistants, and about
   records in any domain.
 - Suggestion has a lifecycle and decisions of its own; platform holds only
-  infrastructure (see [Platform](../cross-cutting/platform.md#decision-3-the-platform-is-infrastructure-only)).
+  infrastructure (see [Platform](../../../docs/architecture/cross-cutting/platform.md#decision-3-the-platform-is-infrastructure-only)).
 - Clinical decision support is the established name for this: its standard,
   HL7 CDS Hooks, returns suggestions carrying actions to perform, and records
   whether each was accepted or overridden, and why.
@@ -216,7 +215,7 @@ it does.
   out in a message, or both.
 - **(C) ✓** A change to data is a proposed change whose call is a JSON Patch
   (RFC 6902) to an `editable` composition (see
-  [Resource Composition](../cross-cutting/resource-composition.md#editable)),
+  [Resource Composition](../../../docs/architecture/cross-cutting/resource-composition.md#editable)),
   whose records are keyed by id. It's still a proposed change, not a new kind:
   an app knows to preview it because the operation takes
   `application/json-patch+json`. On accept, the composition applies it all or
@@ -385,7 +384,7 @@ to know about every such context.
 **Decision:** A ruleset flags records — each flag returns the ids of the records
 it flags — and the state machine says which category each flag is suggested in.
 See [From flags to suggestions](#from-flags-to-suggestions), and, for writing
-the ruleset, [Rulesets that flag records](../../guides/rules-guide.md#rulesets-that-flag-records).
+the ruleset, [Rulesets that flag records](../../../docs/guides/rules-guide.md#rulesets-that-flag-records).
 
 ## From flags to suggestions
 
@@ -488,7 +487,7 @@ arrives after the suggestion was decided does nothing.
 ## Out of scope
 
 - **Producing suggestions** — assistants, rules and extraction services propose
-  them; see [AI Services](../cross-cutting/ai-services.md).
+  them; see [AI Services](../../../docs/architecture/cross-cutting/ai-services.md).
 - **Reporting** — across records, from each domain's metrics.
 - **The decision itself** — the person's, under the rules of the domain that
   owns the record; a suggestion only helps them make it.
@@ -504,6 +503,6 @@ arrives after the suggestion was decided does nothing.
 ## References
 
 - [HL7 CDS Hooks](https://cds-hooks.hl7.org/)
-- [AI Services](../cross-cutting/ai-services.md)
-- [Platform](../cross-cutting/platform.md)
-- [Communication: Transcripts](communication-transcripts.md) — transcripts, which suggestions cite as evidence
+- [AI Services](../../../docs/architecture/cross-cutting/ai-services.md)
+- [Platform](../../../docs/architecture/cross-cutting/platform.md)
+- [Communication: Transcripts](../../../docs/architecture/domains/communication-transcripts.md) — transcripts, which suggestions cite as evidence

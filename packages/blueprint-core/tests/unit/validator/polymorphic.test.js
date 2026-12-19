@@ -64,8 +64,39 @@ test('a reference must name its type field', () => {
   assert.deepEqual(rules(set(wrong)), ['polymorphic-type-field']);
 });
 
-test('the type field must be an enum', () => {
-  assert.deepEqual(rules(set(link({ type: { type: 'string' } }))), ['polymorphic-type-not-enum']);
+const severities = (docs) => polymorphicReferenceErrors({ docs }).map((e) => `${e.rule}:${e.severity ?? 'error'}`);
+
+test('a type field nothing gave values is a warning when no request has to name it', () => {
+  // A package leaves it open, as decision support does; here no request writes a link.
+  assert.deepEqual(severities(set(link({ type: { type: 'string' } }))), ['polymorphic-type-no-values:warning']);
+});
+
+test('a type field nothing gave values is an error when every request that writes the record names it', () => {
+  const required = { ...link({ type: { type: 'string', not: {} } }), required: ['subjectType', 'subjectId'] };
+  const [doc] = set(required);
+  const posted = toDoc({
+    ...doc,
+    content: {
+      ...doc.content,
+      paths: {
+        ...doc.content.paths,
+        '/links': { post: { requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/DocumentLink' } } } } } },
+      },
+    },
+  });
+  const findings = polymorphicReferenceErrors({ docs: [posted] });
+  assert.deepEqual(findings.map((f) => `${f.rule}:${f.severity ?? 'error'}`), ['polymorphic-type-no-values:error']);
+  assert.match(findings[0].message, /appending to subjectType's enum with an overlay/);
+});
+
+test('one in something optional the request may leave out, such as a list of evidence, is a warning', () => {
+  const evidence = { type: 'object', required: ['subjectType', 'subjectId'], ...link({ type: { type: 'string' } }) };
+  const [doc] = set({ type: 'object', properties: { evidence: { type: 'array', items: evidence } } });
+  const posted = toDoc({
+    ...doc,
+    content: { ...doc.content, paths: { '/links': { post: { requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/DocumentLink' } } } } } } } },
+  });
+  assert.deepEqual(severities([posted]), ['polymorphic-type-no-values:warning']);
 });
 
 test('a value that names no resource fails, unless mapped to one or to External', () => {

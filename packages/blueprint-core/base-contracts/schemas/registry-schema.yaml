@@ -64,8 +64,8 @@ properties:
       IDs must be unique within this file. IDs should be kebab-case and may be
       prefixed for clarity (e.g., external-ref-defs-oneOf, nullable-field).
       Renaming an entry ID is a breaking change — deprecate old IDs rather than
-      renaming them.
-    minProperties: 1
+      renaming them. A package may declare a registry with no entries, for the
+      set that uses it to fill: files of the same type and domain combine.
     propertyNames:
       pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     additionalProperties:
