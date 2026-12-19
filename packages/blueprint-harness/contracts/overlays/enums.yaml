@@ -10,22 +10,14 @@ info:
 extends: https://blueprint.codeforamerica.org/core/defs/enums.yaml
 
 actions:
-  # Extend the MetricCollection enum to include domain-specific resource collections.
-  # The base enum covers workflow (tasks, events); domain packages add their primary
-  # resource collections via overlay.
-  - target: "$.$defs.MetricCollection"
-    description: Add intake and eligibility resource collections to MetricCollection
-    replace:
-      type: string
-      description: >
-        Harness metric collections. Extends the base MetricCollection with the
-        primary resource collections for intake and eligibility domains.
-      enum:
-        - applications
-        - determinations
-        - events
+  # The collection eligibility's metrics count. The base enum has the audit
+  # events, and intake's package adds applications itself.
+  - target: "$.$defs.MetricCollection.enum"
+    description: Add determinations to MetricCollection
+    append: [determinations]
 
-  # Replace the generic base roles with the harness's own, as a program would.
+  # Replace the generic base roles with the harness's own, as a program would,
+  # after intake's package has added the ones its guards name.
   # Guard actors are validated against this list, and the demo page offers it
   # as the roles a caller can hold.
   - target: "$.$defs.RoleType"
