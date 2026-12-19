@@ -159,8 +159,8 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 - Replaces the base `RoleType` with the harness's roles, which guard actors are validated against
 - Names the base enums schema, which no context owns, with `extends` and its URL
 
-**[`contracts/overlays/subject-types-transcription.yaml`](contracts/overlays/subject-types-transcription.yaml)** and **[`subject-types-decision-support.yaml`](contracts/overlays/subject-types-decision-support.yaml)**
-- One overlay per context, each naming it with `x-domain`: what the framework's polymorphic references may name in the harness
+**[`contracts/domains/transcription/transcription-registry-transcript-subjects.yaml`](contracts/domains/transcription/transcription-registry-transcript-subjects.yaml)**, and decision support's **[`suggestion-authors`](contracts/domains/decision-support/decision-support-registry-suggestion-authors.yaml)** and **[`suggestion-evidence-sources`](contracts/domains/decision-support/decision-support-registry-suggestion-evidence-sources.yaml)**
+- What the transcription and decision-support packages' references may name in the harness: registries those packages leave empty, which the harness adds to as intake does (`packages/intake/contracts/decision-support-registry-suggestion-*.yaml`), each entry saying which resource it is
 
 **[`contracts/overlays/playground-samples-services.yaml`](contracts/overlays/playground-samples-services.yaml)** and **[`playground-samples-profiles.yaml`](contracts/overlays/playground-samples-profiles.yaml)**
 - Name the framework's files with `extends`, since the harness has a transcription-services registry of its own in the same context

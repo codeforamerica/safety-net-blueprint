@@ -111,15 +111,16 @@ A domain's documents are its own API, whatever their files are named: intake's O
 **On an overlay,** at its top level, `x-domain` names the context the overlay changes: each action applies to the one document of that context where its path exists. See [Naming what an overlay changes](../guides/overlay-guide.md#naming-what-an-overlay-changes) for when to use it.
 
 ```yaml
-# overlays/subject-types-transcription.yaml
+# overlays/state-overlay.yaml
 overlay: 1.0.0
 info:
-  title: Subject types for communication
+  title: A state's county field
   version: 1.0.0
-x-domain: communication
+x-domain: intake
 actions:
-  - target: $.components.schemas.TranscriptWritable.properties.subjectType
-    update: { enum: [interview, chat] }
+  - target: $.components.schemas.ApplicationWritable.properties
+    update:
+      countyCode: { type: string, maxLength: 10 }
 ```
 
 ---

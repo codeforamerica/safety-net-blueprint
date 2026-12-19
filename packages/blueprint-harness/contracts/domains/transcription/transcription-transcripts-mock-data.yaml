@@ -2,7 +2,7 @@
 # interview being transcribed, with a few lines, a dropped connection and a
 # pause the applicant asked for, and a typed chat with no transcription
 # service: the kinds of record the harness's transcripts are about
-# (overlays/subject-types-transcription.yaml).
+# (transcription-registry-transcript-subjects.yaml).
 
 domain: transcription
 

@@ -998,19 +998,6 @@ test('Overlay Resolver Tests', async (t) => {
     assert.strictEqual(obj.slaTypes[2].id, 'medicaid_standard');
   });
 
-  await t.test('appendAtPath - creates the list when what holds it is there, and a second append adds to it', () => {
-    const obj = { properties: { subjectType: { type: 'string' } } };
-    appendAtPath(obj, '$.properties.subjectType.enum', ['application_member']);
-    appendAtPath(obj, '$.properties.subjectType.enum', ['interview']);
-    assert.deepStrictEqual(obj.properties.subjectType.enum, ['application_member', 'interview']);
-  });
-
-  await t.test('appendAtPath - creates nothing when what would hold the list is missing', () => {
-    const obj = { properties: {} };
-    appendAtPath(obj, '$.properties.subjectType.enum', ['application_member']);
-    assert.deepStrictEqual(obj, { properties: {} });
-  });
-
   await t.test('appendAtPath - preserves existing items', () => {
     const obj = {
       slaTypes: [

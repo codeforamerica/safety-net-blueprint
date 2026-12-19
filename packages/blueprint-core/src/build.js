@@ -32,7 +32,7 @@
 import { applyOverlays } from './build/overlays.js';
 import { changesPackage } from './build/targets.js';
 import { injectEnumSources } from './build/enum-sources.js';
-import { closeEmptyPolymorphicTypes } from './build/polymorphic-types.js';
+import { resolvePolymorphicTypes } from './build/polymorphic-types.js';
 import { expandEmitTypes } from './build/emits.js';
 import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
@@ -140,7 +140,7 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], ...
     (set) => addGenerated(set, outputs),
     (set) => addServers(set),
     (set) => injectEnumSources(set),
-    (set) => closeEmptyPolymorphicTypes(set),
+    (set) => resolvePolymorphicTypes(set),
     (set) => expandEmitTypes(set),
     (set) => resolveRelationshipAnnotations(set, settings.relationships?.style ?? null),
     (set) => choose(set, { domains }),
