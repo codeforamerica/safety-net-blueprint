@@ -490,11 +490,13 @@ components:
           type: string
           description: >
             What kind of thing the transcript records, e.g. `interview` or
-            `call`. Each package whose records are transcribed, or the set, adds
-            its kinds by appending to this field's enum with an overlay, mapping
-            each in subjectId's discriminator. With none, the build warns, and
-            a transcript can't name what it records.
+            `call`. The kinds are the transcript-subjects registry's, which
+            each package whose records are transcribed, or the set, adds to.
+            With none, the build warns, and a transcript names nothing it
+            records.
           example: interview
+          x-enum-source:
+            registry: transcript-subjects
         subjectId:
           type: string
           format: uuid
@@ -503,7 +505,6 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
-              mapping: {}
             onDelete: cascade
         model:
           type: string

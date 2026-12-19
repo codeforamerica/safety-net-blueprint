@@ -1,0 +1,10 @@
+# What can propose a suggestion: kinds of record, none of its own.
+# They're the records of whoever uses decision support: each package or set
+# adds its own in files of this type in decision-support, which combine with
+# this one, each entry saying which resource it is.
+# Optional: with none, the build warns, and a suggestion names no author.
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: decision-support
+type: suggestion-authors
+
+entries: {}

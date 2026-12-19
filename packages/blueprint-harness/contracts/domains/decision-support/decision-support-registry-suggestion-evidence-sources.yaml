@@ -1,0 +1,10 @@
+# What the harness's suggestions cite as evidence: the lines of a transcript.
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: decision-support
+type: suggestion-evidence-sources
+
+entries:
+  transcript_entry:
+    description: A line, gap or pause in a transcript.
+    resource: TranscriptEntry
+    domain: transcription

@@ -18,14 +18,36 @@ Depend on it, and the build includes it:
 npm install @codeforamerica/blueprint-decision-support
 ```
 
-Then say what your suggestions point at, with overlays on its contracts (`x-domain: decision-support`) that append to each type field's `enum` and map each value to a resource:
+## What you provide
 
-- **`subjectType`**, what an informing suggestion is about. Required: the build fails until something adds a value.
-- **`authorType`**, what proposed it, and **`sourceType`**, what its evidence cites. Optional: the build warns, and the field can't be given.
+**Settings:** none.
 
-Add categories, if you want them, in a `suggestion-categories` registry of your own in `decision-support`, following [`contracts/schemas/suggestion-categories-schema.yaml`](contracts/schemas/suggestion-categories-schema.yaml), or a schema of your own that extends it. Files of that type combine with this package's, which has no entries.
+**Lists to fill:** registries this package ships empty.
 
-The harness's intake shows both: [`overlays/decision-support-types.yaml`](../blueprint-harness/packages/intake/contracts/overlays/decision-support-types.yaml) and [`decision-support-registry-suggestion-categories.yaml`](../blueprint-harness/packages/intake/contracts/decision-support-registry-suggestion-categories.yaml).
+| Registry | Lists | |
+|---|---|---|
+| `suggestion-subjects` | What an informing suggestion can be about | Required |
+| `suggestion-authors` | What can propose a suggestion | Optional |
+| `suggestion-evidence-sources` | What a suggestion's evidence can cite | Optional |
+| `suggestion-categories` | What a suggestion points out or proposes | Optional |
+
+- **To add entries:** write a registry file of the same type, with `domain: decision-support`. Files of one type combine, from any package.
+- **Required:** the build fails until something adds an entry.
+- **Optional:** the build warns, and that part can't be used.
+- **Subjects, authors, evidence sources:** follow core's [`record-kinds-schema.yaml`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/base-contracts/schemas/record-kinds-schema.yaml). Each entry id is a value, in snake_case, naming a resource or `external: true`.
+- **Categories:** follow [`suggestion-categories-schema.yaml`](contracts/schemas/suggestion-categories-schema.yaml), or a schema that extends it.
+- **Example:** the harness's intake, the `decision-support-registry-*` files in [`packages/intake/contracts/`](../blueprint-harness/packages/intake/contracts/).
+
+```yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: decision-support
+type: suggestion-subjects
+entries:
+  application_member:
+    description: A member of the household on an application.
+    resource: ApplicationMember
+    domain: intake
+```
 
 ## What's included
 
@@ -33,7 +55,7 @@ The harness's intake shows both: [`overlays/decision-support-types.yaml`](../blu
 |---|---|
 | `contracts/decision-support-suggestions-openapi.yaml` | The API: list, propose and read suggestions |
 | `contracts/decision-support-suggestions-state-machine.yaml` | Their lifecycle: accept, dismiss, expire |
-| `contracts/decision-support-registry-suggestion-categories.yaml` | The categories, with no entries |
+| `contracts/decision-support-registry-suggestion-*.yaml` | The four lists you fill, with no entries |
 | `contracts/schemas/suggestion-categories-schema.yaml` | What a category says |
 
 The design is in [docs/decision-support.md](docs/decision-support.md).

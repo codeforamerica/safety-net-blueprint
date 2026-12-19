@@ -1,0 +1,11 @@
+# What a transcript can record: kinds of record, none of its own. They're the
+# records of whoever uses transcription: each package or set adds its own in
+# files of this type in transcription, which combine with this one, each entry
+# saying which resource it is.
+# Optional: with none, the build warns, and a transcript names nothing it
+# records.
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: transcription
+type: transcript-subjects
+
+entries: {}

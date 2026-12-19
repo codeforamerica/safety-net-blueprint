@@ -111,8 +111,8 @@ naming:
   # Values: snake_case. That covers enum values, state ids, SLA type ids and
   # registry entry ids.
   # Example: in_person, awaiting_client, snap_expedited
-  # Exception: registry entry ids are kebab-case (name-mismatch), which
-  # registry-schema.yaml enforces, until they're renamed.
+  # Exception: registry entry ids may still be kebab-case (name-mismatch),
+  # which registry-schema.yaml allows until existing ones are renamed.
   values: snake_case
 
   # CloudEvents types: {domain}.{resource}.{event}

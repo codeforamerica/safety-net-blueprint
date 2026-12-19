@@ -194,10 +194,11 @@ components:
           description: >
             What kind of thing proposed it, such as `interview` or
             `assistant_session`. Set when it's proposed; it doesn't change.
-            Each package that proposes suggestions, or the set, adds its kinds
-            by appending to this field's enum with an overlay, mapping each in
-            authorId's discriminator. With none, the build warns, and no
-            author can be named.
+            The kinds are the suggestion-authors registry's, which each
+            package that proposes suggestions, or the set, adds to. With none,
+            the build warns, and no author can be named.
+          x-enum-source:
+            registry: suggestion-authors
           example: interview
         authorId:
           type: string
@@ -207,7 +208,6 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: authorType
-              mapping: {}
         metadata:
           type: object
           description: |
@@ -250,11 +250,12 @@ components:
         subjectType:
           type: string
           description: >
-            What kind of record it is about, e.g. `application_member`. Each
-            package whose records suggestions are about, or the set, adds its
-            kinds by appending to this field's enum with an overlay, mapping
-            each in subjectId's discriminator. With none, the build fails, since
-            an informing suggestion can't be made.
+            What kind of record it is about, e.g. `application_member`. The
+            kinds are the suggestion-subjects registry's, which each package
+            whose records suggestions are about, or the set, adds to. With
+            none, the build fails, since an informing suggestion can't be made.
+          x-enum-source:
+            registry: suggestion-subjects
           example: application_member
         subjectId:
           type: string
@@ -264,7 +265,6 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: subjectType
-              mapping: {}
             onDelete: cascade
         path:
           type: string
@@ -330,11 +330,12 @@ components:
         sourceType:
           type: string
           description: >
-            What kind of record it cites, e.g. `transcript_entry`. Each package
-            whose records evidence cites, or the set, adds its kinds by
-            appending to this field's enum with an overlay, mapping each in
-            sourceId's discriminator. With none, the build warns, and no
-            evidence can be given.
+            What kind of record it cites, e.g. `transcript_entry`. The kinds
+            are the suggestion-evidence-sources registry's, which each package
+            whose records evidence cites, or the set, adds to. With none, the
+            build warns, and no evidence can be given.
+          x-enum-source:
+            registry: suggestion-evidence-sources
           example: transcript_entry
         sourceId:
           type: string
@@ -346,7 +347,6 @@ components:
             resource: Polymorphic
             discriminator:
               propertyName: sourceType
-              mapping: {}
             onDelete: cascade
             style: links-only
         path:

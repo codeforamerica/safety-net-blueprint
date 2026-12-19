@@ -1,0 +1,16 @@
+# What intake's suggestions are about: the household's members and incomes,
+# which its interview flags. Intake's additions to the kinds the
+# decision-support package leaves for whoever uses it.
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: decision-support
+type: suggestion-subjects
+
+entries:
+  application_member:
+    description: A member of the household on an application.
+    resource: ApplicationMember
+    domain: intake
+  application_income:
+    description: An income of a member of the household on an application.
+    resource: ApplicationIncome
+    domain: intake
