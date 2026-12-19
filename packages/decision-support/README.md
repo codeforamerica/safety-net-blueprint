@@ -1,4 +1,4 @@
-# @codeforamerica/blueprint-decision-support
+# @codeforamerica/contracts-decision-support
 
 > Suggestions put in front of a person acting on a record, and their decision on each — a context for Blueprint contract sets
 
@@ -15,7 +15,7 @@ It works like a library: the kinds of record a suggestion can be about, who prop
 Depend on it, and the build includes it:
 
 ```bash
-npm install @codeforamerica/blueprint-decision-support
+npm install @codeforamerica/contracts-decision-support
 ```
 
 ## What you provide

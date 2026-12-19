@@ -1,5 +1,5 @@
 {
-  "name": "@codeforamerica/blueprint-transcription",
+  "name": "@codeforamerica/contracts-transcription",
   "version": "0.1.0",
   "description": "Transcripts of conversations, and the sessions that transcribe them as they happen — a context for Blueprint contract sets",
   "type": "module",

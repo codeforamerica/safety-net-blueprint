@@ -1,4 +1,4 @@
-# @codeforamerica/blueprint-transcription
+# @codeforamerica/contracts-transcription
 
 > Transcripts of conversations, and the sessions that transcribe them as they happen — a context for Blueprint contract sets
 
@@ -13,7 +13,7 @@ The `transcription` context: a transcript is the record of a conversation, such 
 Depend on it, and the build includes it:
 
 ```bash
-npm install @codeforamerica/blueprint-transcription
+npm install @codeforamerica/contracts-transcription
 ```
 
 ## What you provide
