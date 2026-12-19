@@ -5,7 +5,11 @@ info:
 
 # The harness's settings are in its blueprint.yaml.
 
-# JSONPath-targeted actions that add or modify fields in specific specs.
+# A field a state adds to intake's applications, with what makes it usable:
+# applications can be sorted by it, and its annotation cites the pattern it
+# shows. Intake itself knows nothing of it.
+x-domain: intake
+
 actions:
   # Add a state-specific field to the Application schema.
   - target: "$.components.schemas.ApplicationWritable.properties"
@@ -15,3 +19,11 @@ actions:
         maxLength: 10
         description: County code for routing this application to the correct local office.
 
+  - target: "$.paths['/applications'].get.x-sortable.fields"
+    description: Applications can be sorted by county
+    append: [countyCode]
+
+  - target: "$.schema['applicationWritable.countyCode']"
+    description: The county field shows a field an overlay adds
+    add:
+      patterns: [overlay]

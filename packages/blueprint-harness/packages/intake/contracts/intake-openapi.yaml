@@ -12,7 +12,7 @@ paths:
       summary: List applications
       operationId: listApplications
       x-sortable:
-        fields: [createdAt, updatedAt, submittedAt, status, channel, countyCode]
+        fields: [createdAt, updatedAt, submittedAt, status, channel]
         default: '-createdAt'
       tags: [Applications]
       parameters:

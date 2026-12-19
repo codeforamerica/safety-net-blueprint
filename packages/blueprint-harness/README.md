@@ -65,7 +65,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - `x-enum-source: { source: "states[].id", machine: "Application" }` — status field populated from state machine
 - `x-relationship` expand-style relationship injection
 - Composition endpoint injection (from `intake-compositions.yaml`)
-- State overlay customization: `county_code` field added to `ApplicationWritable`
+- State overlay customization: `countyCode` field added to `ApplicationWritable`, by the harness's `contracts/overlays/state-overlay.yaml`
 
 **[`contracts/domains/eligibility/eligibility-openapi.yaml`](contracts/domains/eligibility/eligibility-openapi.yaml)**
 - Rules endpoint injection (two POST endpoints added from `eligibility-rules.yaml`)
@@ -108,7 +108,7 @@ So when you add a feature to a tooling package, adding a contract here that exer
 ### Metrics
 
 **[`packages/intake/contracts/intake-metrics.yaml`](packages/intake/contracts/intake-metrics.yaml)**
-- Uses the `applications` MetricCollection value (extended from base via overlay)
+- Uses the `applications` MetricCollection value, which intake's own overlay adds to the base enum
 
 **[`contracts/domains/eligibility/eligibility-metrics.yaml`](contracts/domains/eligibility/eligibility-metrics.yaml)**
 - Uses the `determinations` MetricCollection value (extended from base via overlay)
@@ -151,8 +151,11 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 - Names its context, `x-domain: communication`, and adds one profile to the framework's profile catalog (`communication-transcripts-config.yaml`), with `append:`, as a state seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid/sign-in.yaml`)
 - The scenarios use the framework's own profiles: `whisper` for a spoken conversation, which the explorer runs in the page, and `typed` for a chat
 
+**[`packages/intake/contracts/overlays/enums.yaml`](packages/intake/contracts/overlays/enums.yaml)**
+- A package's own overlay, applied wherever intake is used, before the set's: appends intake's roles, `applicant` and `case_worker`, to the base `RoleType`, and `applications` to `MetricCollection`, so intake builds without the harness
+
 **[`contracts/overlays/enums.yaml`](contracts/overlays/enums.yaml)**
-- Extends the base `MetricCollection` enum to add `applications` and `determinations`
+- Appends `determinations`, which eligibility's metrics count, to the base `MetricCollection` enum
 - Replaces the base `RoleType` with the harness's roles, which guard actors are validated against
 - Names the base enums schema, which no context owns, with `extends` and its URL
 
@@ -163,7 +166,7 @@ Each overlay names what it changes: a context with `x-domain`, or one file with 
 - Name the framework's files with `extends`, since the harness has a transcription-services registry of its own in the same context
 
 **[`contracts/overlays/state-overlay.yaml`](contracts/overlays/state-overlay.yaml)**
-- Action: adds a `county_code` field to `ApplicationWritable` — exercises state-specific schema extension
+- Names its context, `x-domain: intake`, and adds a `countyCode` field to `ApplicationWritable`, a sort field for it on the applications list, and its annotation: a state's field, which intake itself doesn't know
 
 ### Policies
 

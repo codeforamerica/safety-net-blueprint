@@ -46,9 +46,6 @@ schema:
   applicationSummary:
     patterns: [singleton-sub-resource, composition]
 
-  applicationWritable.countyCode:
-    patterns: [overlay]
-
   # spec-relative: navigates from the root Application resource
   application.members[]:
     patterns: [sub-resource, polymorphic-base, paginated-list]
