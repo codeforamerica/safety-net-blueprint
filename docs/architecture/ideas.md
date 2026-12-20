@@ -94,3 +94,15 @@ It could grow into templates, infrastructure as code a team fills in with its ow
   | Notifications | Request and answer | The notice |
 
   A system that starts work on its own, such as a partner submitting an application, isn't a service type: it calls the consumer's API as a client. What Data Exchange did that still matters would move: the audit of every call comes from each kind's resource and its events, keeping personal data out of the API becomes a rule on adapters, and the catalog is per service type. Verification's federal requirements (7 CFR § 272.8) move with it; whether it needs a domain of its own is part of the rethink.
+
+## AI services
+
+Generic services others build on, beside the ones planned in ai-services (transcription, document intelligence, the assistant and the voice agent). Each is named for what it owns (`docs/conventions/naming.yaml`, `context_names`), most useful first.
+
+- **Redaction.** Find and mask personal information, such as names, Social Security numbers, case numbers and addresses, in text, transcripts and documents, recording what was found and where. Almost every other service needs it before sending content to a model, sharing it or keeping it. Prior art: Amazon Comprehend's PII detection, Azure's PII redaction, Google's Sensitive Data Protection.
+- **Translation.** Text, or a transcript's lines, in another language, recording the language and the model. Language access is a legal requirement for benefits programs, and it pairs with transcription for interpreted interviews. Prior art: Amazon Translate, Google Translation, Azure Translator.
+- **Speech synthesis.** Text to spoken audio in a chosen voice, for phone lines, reading notices aloud to someone with low vision or low literacy, and the voice agent's voice, recording the voices and what was said to whom. Nothing planned covers it: codeforamerica/ai-services#2 leaves it out of scope. Prior art: Amazon Polly, Azure Speech, Google Text-to-Speech, ElevenLabs.
+- **Retrieval with citations.** Search a body of documents, such as policy manuals, returning passages with where they came from, so any assistant can answer with sources. It owns collections, indexed documents and results. Prior art: Azure AI Search, Amazon Bedrock Knowledge Bases, Vertex AI Search.
+- **Evaluation.** Run any AI service against examples with known answers and score its results over time. The assistant and document intelligence each plan an evaluation set, so one service would save building it twice. Prior art: OpenAI Evals, Amazon Bedrock's model evaluation, LangSmith.
+
+Not separate services: classifying and extracting from text, which document intelligence does, and can take text as an input it already leaves room for; and identity verification, which is high risk and better bought than built.
