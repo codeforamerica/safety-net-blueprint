@@ -73,8 +73,9 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   // A hidden section's pages from an earlier build don't ship.
   for (const section of hide) rmSync(join(outDir, section), { recursive: true, force: true });
   if (wanted('annotations-explorer')) buildAnnotationsExplorer({ contentDir, docs, config });
-  if (wanted('context-map')) buildContextMap({ contentDir, docs, config });
   if (wanted('data-dictionaries')) await buildDataDictionaries({ contentDir, docs, config });
+  // After the data dictionaries, which a context's overview links into.
+  if (wanted('context-map')) buildContextMap({ contentDir, docs, config });
   if (wanted('state-machine-docs')) buildStateMachineDocs({ contentDir, docs });
   if (wanted('rules-docs')) buildRulesDocs({ contentDir, docs });
   if (wanted('event-catalog')) buildEventCatalog({ contentDir, docs, config });

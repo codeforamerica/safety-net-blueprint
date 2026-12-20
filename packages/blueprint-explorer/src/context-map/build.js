@@ -17,7 +17,7 @@ export function build({ contentDir, docs, config }) {
   const outDir = join(contentDir, 'context-map');
   mkdirSync(outDir, { recursive: true });
   readdirSync(outDir).filter((f) => f.endsWith('.html')).forEach((f) => rmSync(join(outDir, f)));
-  for (const [id, html] of contextPages({ docs, config, mapConfig: resolveConfig(docs, config) })) {
+  for (const [id, html] of contextPages({ contentDir, docs, config, mapConfig: resolveConfig(docs, config) })) {
     writeFileSync(join(outDir, `domain_${id}.html`), html, 'utf8');
   }
 }
