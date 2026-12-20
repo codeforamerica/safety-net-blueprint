@@ -39,10 +39,10 @@ describe('contextPages', () => {
     assert.match(html, /<a href="domain_eligibility\.html">/);
   });
 
-  it('says when a context exchanges no calls or events with another', () => {
+  it('says when a context exchanges no calls, events or references with another, and shares no kernel', () => {
     const html = pages([{ id: 'communication', label: 'Communication' }, { id: 'intake', label: 'Intake' }]).get('communication');
 
-    assert.match(html, /Communication exchanges no calls or events with another context\./);
+    assert.match(html, /Communication exchanges no calls, events or references with another context, and shares no kernel\./);
   });
 
   it('has no relationships when it is the only context', () => {

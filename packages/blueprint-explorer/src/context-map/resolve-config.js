@@ -1,11 +1,13 @@
 /**
  * resolve-config.js
  *
- * The context map's domains, events and calls between domains, from the contracts.
+ * The context map's domains, the events, calls and references between them,
+ * and the kernels they share, from the contracts.
  */
 
 import { eventFlows } from '../lib/events.js';
 import { callFlows } from '../lib/calls.js';
+import { sharedKernels, referenceFlows } from './relationships.js';
 
 /**
  * The site's settings, with the domains and the events the contracts define,
@@ -13,7 +15,7 @@ import { callFlows } from '../lib/calls.js';
  *
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
  * @param {object} config - The site's settings
- * @returns {Object} The settings, with `domains`, `events` and `apis` from the contracts
+ * @returns {Object} The settings, with `domains`, `events`, `apis`, `references` and `kernels` from the contracts
  */
 export function resolveConfig(docs, config) {
   const snake = (domain) => String(domain).replace(/-/g, '_');
@@ -22,6 +24,8 @@ export function resolveConfig(docs, config) {
     domains: domainsFromContracts(docs),
     events: eventFlows(docs).map((event) => ({ ...event, publisher: snake(event.publisher), subscribers: event.subscribers.map(snake) })),
     apis: callFlows(docs).map((call) => ({ ...call, domain: snake(call.domain), callers: call.callers.map(snake) })),
+    references: referenceFlows(docs),
+    kernels: sharedKernels(docs),
   };
 }
 
