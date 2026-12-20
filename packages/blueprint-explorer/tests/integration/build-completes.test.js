@@ -159,7 +159,7 @@ describe('the explorer build of a set with one context', () => {
   before(() => {
     // A registry no annotation cites, as a list other contracts use is.
     ({ contentDir } = buildSite(TWO_DOMAINS.slice(0, 1), {
-      'domains/intake/intake-registry-offices.yaml': '$schema: https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml\ndomain: intake\ntype: offices\nentries:\n  north: { description: The north office. }\n',
+      'domains/intake/intake-registry-offices.yaml': '$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml\ndomain: intake\ntype: offices\nentries:\n  north: { description: The north office. }\n',
     }));
   });
 
