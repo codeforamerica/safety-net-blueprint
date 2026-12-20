@@ -152,6 +152,8 @@ packages:
       url: https://github.com/codeforamerica/safety-net-blueprint
       directory: packages/safety-net-contracts
     sources: [src]              # from its blueprint.yaml
+    generated:                  # what the build made in its folder, in no repository
+      - domains/intake/intake-events-asyncapi.yaml
   - name: '@codeforamerica/blueprint-core'
     url: https://contracts.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
@@ -159,8 +161,6 @@ packages:
       url: https://github.com/codeforamerica/safety-net-blueprint
       directory: packages/blueprint-core
     sources: [base-contracts]
-    generated:                  # what the build made in its folder, in no repository
-      - domains/communication/communication-events-asyncapi.yaml
 ```
 
 The manifest does seven things:

@@ -11,7 +11,7 @@ import { specSourcePairs } from '../lib/paths.js';
 import { POINTER } from '../lib/hidden-sections.js';
 import { NEEDS_ENVIRONMENTS } from '../lib/environment-script.js';
 import { toursIn } from '../try-it/build.js';
-import { conversationCapability } from '../playground/build.js';
+import { conversationDomain } from '../playground/build.js';
 
 /** A path or URL's file name. */
 const fileOf = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
@@ -40,10 +40,10 @@ export function contextAbout({ docs, config, domain }) {
   // but for one it marks x-internal, which it only uses along the way.
   const scenarios = toursIn(docs).filter((tour) => docs.find((d) => d.relativePath === tour.path)?.content?.sourceDescriptions
     ?.some((source) => source.type === 'openapi' && source['x-internal'] !== true && files.has(fileOf(source.url))));
-  // And the playground's conversation, for the APIs of the capability it's
+  // And the playground's conversation, for the APIs of the context it's
   // part of (playground/build.js), to try it live.
-  const capability = config.playground?.moments?.conversation ? conversationCapability(docs) : null;
-  const tryLive = capability && apis.some((doc) => doc.capability === capability && !doc.adapter)
+  const conversation = config.playground?.moments?.conversation ? conversationDomain(docs) : null;
+  const tryLive = conversation && apis.some((doc) => doc.domain === conversation && !doc.adapter)
     ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/conversation.html">Try it live in the playground</a>`
     : '';
   const seeIt = scenarios.length || tryLive

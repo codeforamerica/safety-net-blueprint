@@ -79,7 +79,8 @@ export function ownFiles(docs) {
 /**
  * Dynamically discover all resolved source files for a domain slug.
  * Returns [label, filename, href?] tuples — href present when the file is in a
- * repository (sourceLink). Files a generator added aren't sources, and are left out.
+ * repository (sourceLink). Files a generator added aren't sources, and are left out,
+ * and so are scenarios, which name the domain's APIs but aren't its contracts.
  * API spec and state machine first, then remaining files alphabetically.
  * annotations-docs is merged into annotations.
  *
@@ -92,7 +93,7 @@ export function ownFiles(docs) {
 export function specSourcePairs(slug, docs, { include, exclude = [] } = {}) {
   // Every document of the domain, wherever it is in the set.
   const own = ownFiles(docs);
-  const byPath = new Map(docs.filter(own).map((doc) => [doc.relativePath, doc]));
+  const byPath = new Map(docs.filter((doc) => own(doc) && doc.type !== 'arazzo').map((doc) => [doc.relativePath, doc]));
   const allRelPaths = [...byPath.keys()]
     .filter(f => typeof f === 'string' && basename(f).startsWith(`${slug}-`) && f.endsWith('.yaml'));
 

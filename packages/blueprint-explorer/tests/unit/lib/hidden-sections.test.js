@@ -67,7 +67,8 @@ describe('a site with sections hidden', () => {
       assert.ok(!existsSync(join(outDir, 'mock')), 'and the documentation runs nothing');
       assert.doesNotMatch(readFileSync(join(outDir, 'index.html'), 'utf8'), /State Machine Docs/, 'the home page has no card for it');
       for (const file of pagesUnder(outDir)) {
-        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*(state-machine-docs|scenarios)\//, `${file} links into neither`);
+        // A link to another site, such as a file's place in its repository, isn't into the site.
+        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="(?![a-z]+:)[^"]*(state-machine-docs|scenarios)\//, `${file} links into neither`);
       }
       assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'intake.html'), 'utf8'), /State machine →/, 'a badge into a hidden section is gone, text and all');
       assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'transcription.html'), 'utf8'), /See it work/);
