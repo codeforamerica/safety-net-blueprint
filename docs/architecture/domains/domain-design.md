@@ -136,7 +136,7 @@ Work items, tasks, and SLA tracking. **[Details →](domains/workflow.md)**
 
 #### Communication (Cross-Cutting)
 
-What passes between an organization and the people it serves: messages by email, text, mail or a portal, which any domain can cause, and transcripts of conversations. **[Details →](communication.md)** · **[Transcripts →](communication-transcripts.md)**
+What passes between an organization and the people it serves: messages by email, text, mail or a portal, which any domain can cause. Transcripts of conversations are a context of their own. **[Details →](communication.md)** · **[Transcription →](../../../packages/transcription/docs/transcription.md)**
 
 | Entity | Purpose |
 |--------|---------|
@@ -326,8 +326,8 @@ Domain-specific design has been moved to separate files:
 | Data Exchange | [domains/data-exchange.md](domains/data-exchange.md) |
 | Scheduling | [domains/scheduling.md](domains/scheduling.md) |
 | Communication | [communication.md](communication.md) |
-| Communication: Transcripts | [communication-transcripts.md](communication-transcripts.md) |
-| Decision Support | [decision-support.md](decision-support.md) |
+| Transcription | [transcription.md](../../../packages/transcription/docs/transcription.md) |
+| Decision Support | [decision-support.md](../../../packages/decision-support/docs/decision-support.md) |
 | Search | [cross-cutting/search.md](cross-cutting/search.md) |
 
 *Note: Client Management, Intake, Eligibility, and Document Management will be added as those domains are designed. Reporting aggregates data from other domains and doesn't have its own design doc.*

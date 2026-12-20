@@ -84,7 +84,7 @@ rules:
     none.
 
 example: >
-  For transcription, the communication domain is routed to the state's
+  For transcription, the transcription domain is routed to the state's
   service except the session's API, which stays in the page; the session's
   actions call the transcript by operationId, so those calls reach the
   service. The session adapter's streaming operations stay in the page, and

@@ -198,7 +198,7 @@ See [Rules Contracts](../architecture/rules-contracts.md) for the full model, wh
 
 ## Settings (optional)
 
-Settings apply across all your domains — relationship styles, the URL your events are from, the framework's capabilities you include. They go in a `blueprint.yaml` beside your `src/` directory, which names `src/` as where your contracts are:
+Settings apply across all your domains — relationship styles, the URL your events are from. They go in a `blueprint.yaml` beside your `src/` directory, which names `src/` as where your contracts are:
 
 ```yaml
 # blueprint.yaml

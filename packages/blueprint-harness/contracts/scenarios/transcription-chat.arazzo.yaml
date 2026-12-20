@@ -55,14 +55,14 @@ workflows:
         description: |
           Start, under the typed profile
 
-          - `typed` is one of the framework's own profiles, for a conversation with no service, so no model is needed. A transcript under it closes after 30 minutes with nothing added.
+          - `typed` is one of the transcription package's own profiles, for a conversation with no service, so no model is needed. A transcript under it closes after 30 minutes with nothing added.
           - `status` is `recording`. `startedAt` is by the client's clock, and every time on the transcript's entries is compared on that same clock.
         operationId: $sourceDescriptions.transcripts.createTranscript
         parameters:
           - reference: $components.parameters.caller
         requestBody:
           payload:
-            # typed, one of the framework's own profiles
+            # typed, one of the transcription package's own profiles
             profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
             client: chat-app/0.1.0
             startedAt: '2026-10-12T16:00:00Z'

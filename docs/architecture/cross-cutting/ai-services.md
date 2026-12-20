@@ -59,7 +59,7 @@ The work splits by layer, not by feature:
 
 | Layer | What goes there |
 |---|---|
-| **The framework** — `blueprint-core` and `blueprint-mock-server` | The general mechanisms, which know nothing about benefits: the Transcript (the `transcripts` capability, in `communication`), Suggestion (the `suggestions` capability, in `decision-support`, which every domain contributes categories to), analysis beside what it reads (transcript analysis in `communication`, document analysis in `document-management`, each a capability with its adapter), request and response templates and their schema, the toolsets contract type, the extension saying whether a model may use an operation, and the mock acting as the Data Exchange adapter. A contract set includes each capability it lists. |
+| **The framework** — `blueprint-core` and `blueprint-mock-server` | The general mechanisms, which know nothing about benefits: the Transcript (the `transcription` context, a package of its own), Suggestion (the `decision-support` context, a package of its own, which every domain contributes categories to), analysis beside what it reads (transcript analysis in `transcription`, document analysis in `document-management`, each with its adapter), request and response templates and their schema, the toolsets contract type, the extension saying whether a model may use an operation, and the mock acting as the Data Exchange adapter. A contract set includes each context package it depends on. |
 | **`safety-net-contracts`** | The interview assistant, the first use of those mechanisms: the interview's conduct and its transcript, the SNAP interview requirements, the risk ruleset, the eligibility ruleset the guidance evaluates, and the interview's use of transcript analysis. This is program policy, and belongs with the real domain contracts. |
 | **The application** | What speaks a provider's protocol — the transcription client — and the page code that captures audio. Neither is a contract, and neither belongs in the framework, which stays vendor-neutral. |
 | **The harness** | Fictional fixtures that test the framework mechanisms in isolation, as it already exercises routing and stubs. Not policy. |
@@ -237,13 +237,13 @@ said them — and partial evaluation then reports those as missing. What it
 receives and returns in detail, such as a patch to the application with a
 citation for each change, is still open; see [Open questions](#open-questions).
 
-**Data Exchange moves into the framework first.** Each AI service type is a
-framework capability a set can leave out, but today the catalog, the call and
-its lifecycle are `safety-net-contracts`' own, so a framework capability would
-have nothing to plug into. Built with the first AI service type:
+**Data Exchange's general part comes first.** Each AI service type is a
+package a set can leave out, but today the catalog, the call and its lifecycle
+are `safety-net-contracts`' own, so a package of one would have nothing to plug
+into. Built with the first AI service type:
 
-- The framework provides the `data-exchange` domain's general part — the service
-  catalog, the call and its lifecycle, the result events — as a capability. Its
+- The `data-exchange` domain's general part — the service catalog, the call and
+  its lifecycle, the result events — becomes a package of its own. Its
   paths and events keep their names; only where the files live changes.
 - `safety-net-contracts` adds its federal service types, their schemas and
   their catalog entries to the same domain, with files of its own.
@@ -326,10 +326,10 @@ template schema is written.
 
 ### Transcripts
 
-The written record of a conversation, in a `communication` domain the framework
-provides. Built: its lifecycle, its timeline of lines, lost stretches and
+The written record of a conversation, in the `transcription` context, a
+package of its own. Built: its lifecycle, its timeline of lines, lost stretches and
 pauses, and the rules for accepting them. Its design, and what is still to
-come, is in [Communication: Transcripts](../domains/communication-transcripts.md).
+come, is in [Transcription](../../../packages/transcription/docs/transcription.md).
 
 ### Provider session
 
@@ -340,8 +340,7 @@ AWS. An adapter contract. *To define.*
 
 ### New resources
 
-**Suggestion**, the `suggestions` capability, in a `decision-support` domain
-the framework provides. Anything an assistant, a rule or a person puts in front
+**Suggestion**, in the `decision-support` context, a package of its own. Anything an assistant, a rule or a person puts in front
 of a worker, and the worker's decision on it: a proposed change, which
 accepting makes as the worker, or something to notice. Its evidence refers to
 transcript lines and other sources rather than quoting them. The worker's
@@ -355,7 +354,7 @@ happened, linked to scheduling appointments, as `intake.md` describes. Its
 conduct belongs on the same resource rather than a separate session: starting,
 the applicable interview requirements, and completing, guarded on every
 applicable item being covered. It refers to its
-[transcript](../domains/communication-transcripts.md#transcript), whose
+[transcript](../../../packages/transcription/docs/transcription.md#transcript), whose
 completion closes it; consent to record is the transcript's, stated each time
 it starts or resumes. Its state machine also re-runs the guidance rulesets when the interview's application changes, and
 creates the resulting suggestions. Recertification belongs to case management
@@ -508,7 +507,7 @@ The audio stream stays out deliberately: providers design for the browser
 connecting directly, and a mock that relayed audio would become a real
 implementation of a provider integration.
 The blueprint's part is the transcript: what the client reports, and the rules
-it is held to. See [Communication: Transcripts](../domains/communication-transcripts.md#decision-3-audio-never-passes-through-the-blueprint).
+it is held to. See [Transcription](../../../packages/transcription/docs/transcription.md#decision-3-audio-never-passes-through-the-blueprint).
 
 ### On a server
 
@@ -908,13 +907,13 @@ reviewed once and enforced everywhere, rather than trusted to each service.
 None of this is decided. Each is something to try as soon as it exists, since
 the mock serves a contract the moment it is declared.
 
-1. **The transcript**, in a `communication` domain the framework provides: its
+1. **The transcript**, in the `transcription` context, a package of its own: its
    states, lines and gaps, the rules a client is held to, its settings, and a
    recorded transcript replayed with no live call. Then an application's client
    streaming to Transcribe from a page and writing to it — the first proof that
    a page with no backend reaches an AI service securely and the blueprint
    follows the conversation.
-2. **The suggestion resource**, the `suggestions` capability in `decision-support`: its two kinds, its lifecycle and
+2. **The suggestion resource**, in `decision-support`: its two kinds, its lifecycle and
    its events (#469). Usable at once — propose, accept and dismiss suggestions
    against the mock — with no model and no AWS.
 3. **The interview's conduct and its requirements**, in
@@ -922,7 +921,7 @@ the mock serves a contract the moment it is declared.
    `interview-requirements` registry, the ruleset deciding which apply, and
    complete guarded on them. Useful alone, and it can start before any ruleset
    exists: requirements that always apply need no condition.
-4. **Transcript analysis**, a framework capability in `communication` with its
+4. **Transcript analysis**, in `transcription` with its
    adapter contract, which the interview in `safety-net-contracts` calls. The
    first working assistant end to end.
 5. **The risk ruleset**, in `safety-net-contracts`, with severity and probes in

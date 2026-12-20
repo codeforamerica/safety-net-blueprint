@@ -42,9 +42,9 @@ rules:
     without proposing anything. A worker or a rule accepts a proposed change
     before it runs, through the record's own operation.
   - >-
-    Make it a capability in the domain that owns what it reads — transcript
-    analysis in communication beside transcripts, document analysis in
-    document-management — so a contract set lists it to opt in. Don't make
+    Put it in the context that owns what it reads — transcript analysis in
+    transcription beside transcripts, document analysis in
+    document-management — so a contract set gets it with that context. Don't make
     analysis a domain of its own: it has no subject of its own, only the
     transcript or document version it read.
   - >-

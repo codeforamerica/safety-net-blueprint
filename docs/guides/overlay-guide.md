@@ -43,7 +43,7 @@ Don't overlay `servers`. Where an API runs is an environment's value: the build 
 ```bash
 # environments/production.env
 INTAKE_URL=https://benefits.example.gov/intake
-COMMUNICATION_URL=https://ai.example.gov/communication
+TRANSCRIPTION_URL=https://ai.example.gov/transcription
 ```
 
 See [Release](../architecture/build-and-release.md#7-release).
@@ -689,10 +689,10 @@ The build stops with an error like this:
 
 ```
 The overlays leave examples that don't match their schemas. Change each example with an overlay too, so it uses values the set accepts:
-  - TranscriptExample1 in packages/@codeforamerica/blueprint-core/domains/communication/transcription-transcripts-openapi.yaml no longer matches its schema as the overlays change it: /subjectType: must be one of outside (changed by: Only outside)
+  - ApplicationExample1 in domains/intake/intake-openapi.yaml no longer matches its schema as the overlays change it: /channel: must be one of online, phone (changed by: The channels we offer)
 ```
 
-**Cause:** An overlay changed a schema, here narrowing `subjectType` to the values the set uses, and an example in the same document still has a value the schema no longer accepts. Examples are documentation: the API reference shows them, and Try it sends a request example, so one the set doesn't accept is wrong for it.
+**Cause:** An overlay changed a schema, here narrowing `channel` to the values the set uses, and an example in the same document still has a value the schema no longer accepts. Examples are documentation: the API reference shows them, and Try it sends a request example, so one the set doesn't accept is wrong for it.
 
 **Fix:** Change the example in the same overlay:
 

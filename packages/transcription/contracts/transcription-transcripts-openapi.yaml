@@ -757,8 +757,8 @@ components:
       required: [kind, startedAt, endedAt, text, speaker]
       properties:
         kind: {const: line}
-        startedAt: {type: string, format: date-time, description: When it began, by the client's clock.}
-        endedAt: {type: string, format: date-time, description: When it ended. For a typed line, the same as startedAt.}
+        startedAt: {type: string, format: date-time, description: "When it began, by the client's clock."}
+        endedAt: {type: string, format: date-time, description: "When it ended. For a typed line, the same as startedAt."}
         text: {type: string, minLength: 1}
         speaker: {$ref: "#/components/schemas/Speaker"}
         speakerLabel: {type: string}

@@ -950,6 +950,6 @@ config_managed_resources:
 # These extensions enable filtering, documentation generation, and tooling
 # without requiring physical file reorganization.
 #
-# Note: x-actors and x-capability concepts still apply but belong to contract
+# Note: x-actors still applies but belongs to contract
 # artifacts (state machine YAML), not a separate API metadata layer. See
 # docs/architecture/contract-driven-architecture.md.

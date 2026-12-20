@@ -25,7 +25,7 @@ import { storageName } from './collection-utils.js';
  * @param {Array} apiSpecs - The loaded APIs, whose documents those paths name
  * @returns {Map<string, Array<{ entry: object, name: string, operation: object, owner: object }>>}
  *   Keyed `${operation} ${domain} ${path}`: a create by its collection path, an
- *   update by its item path, e.g. `create communication /transcripts/{transcriptId}/entries`
+ *   update by its item path, e.g. `create transcription /transcripts/{transcriptId}/entries`
  */
 export function governorsByRoute(stateMachines, apiSpecs = []) {
   const governors = new Map();

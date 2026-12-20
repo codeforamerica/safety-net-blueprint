@@ -15,10 +15,9 @@ its programs and domains: one log of every event every domain sends, the
 named, citable entries — regulatory policies, design patterns — the contracts
 declare, the measures they define over each domain's records, and the events
 that ask for a timer. It owns no business process and
-no lifecycle. Everything else the framework provides belongs to a business
-domain — transcripts to communication,
-suggestions to decision support — and comes as a capability a set opts into;
-the platform is what is left when every domain is taken away.
+no lifecycle. Everything with business meaning, such as transcripts or
+suggestions, is a context in a package of its own, which a set includes by
+depending on it; the platform is what is left when every context is taken away.
 
 ## What every contract set gets
 
@@ -103,7 +102,7 @@ the metrics API computes.
 |---|---|---|
 | 1 | [The event log belongs to the framework](#decision-1-the-event-log-belongs-to-the-framework) | Every set gets it; no set declares its own |
 | 2 | [Registries are served from their files](#decision-2-registries-are-served-from-their-files) | One generic API for every registry type, nothing stored |
-| 3 | [The platform is infrastructure only](#decision-3-the-platform-is-infrastructure-only) | The framework's other contracts belong to business domains, and a set opts into them one capability at a time |
+| 3 | [The platform is infrastructure only](#decision-3-the-platform-is-infrastructure-only) | Anything with business meaning is a context in a package of its own, which a set depends on |
 | 4 | [Metrics are served by the platform](#decision-4-metrics-are-served-by-the-platform) | One generic API computing every domain's metrics, filtered and grouped by each metric's declared dimensions |
 
 ### Decision 1: The event log belongs to the framework
@@ -146,45 +145,43 @@ an API written for it.
 
 ### Decision 3: The platform is infrastructure only
 
-**Status:** Decided: B
+**Status:** Decided: C
 
-**What's being decided:** The framework provides more than infrastructure —
-transcripts, suggestions, and later the calls that extract facts from them — so
-where those contracts live, and what a set opts into, decides both their names
-and what a set is made to carry.
+**What's being decided:** Some contracts every set could use have business
+meaning — transcripts, suggestions, and later the calls that extract facts from
+them — so where those contracts live decides both their names and what a set is
+made to carry.
 
 **Considerations:**
 - A transcript or a suggestion has business meaning, a lifecycle and its own
   decisions; the event log and registries have none.
-- A domain is an area of meaning the framework and a set both add to: the
-  framework's transcripts sit beside a set's notices in communication. A set
-  that wants one should not be made to take the other, so the unit a set opts
-  into has to be smaller than a domain.
+- One name should have one meaning. Transcripts and a set's notices are both
+  about communicating, but they're different models with words of their own,
+  so one domain name for both would give that name two meanings.
 - A domain's name is in every path and event type. Salesforce managed packages
   and ServiceNow scoped applications fix the namespace whoever publishes them
   chooses, so a tool built against one customer's works against another's.
-- A domain named for one capability repeats itself in every name
-  (`transcription.transcript.created`), and stops fitting when a second
-  capability joins it.
+- A domain named for what it holds can repeat itself in names. Naming its
+  resources plainly within it keeps that small: a transcription session is
+  `Session` in `transcription`, so its events are `transcription.session.*`.
 
 **Options:**
 - **(A)** Everything the framework provides lives on the platform, with the
   optional parts switched on one by one. One name, but an optional part's
   paths would change if it moved, and a set extending a business area such as
   data exchange would find its half under another name.
-- **(B)** Each capability is a framework domain of its own, included whole when
-  a set lists it. Opting in is by domain, so a domain can never hold two
-  things a set might want apart.
+- **(B)** The framework holds them in business domains, and each set lists the
+  parts it wants. The framework would then hold domains' models, and a set
+  would choose them in a way of their own, apart from the packages it uses.
 - **(C) ✓** The platform holds only infrastructure, and always comes along.
-  Everything else the framework provides belongs to the business domain it
-  means something in, whose name the framework fixes and a set adds to but
-  never renames. Each framework file declares the capability it belongs to,
-  as it declares its domain, and a set lists the capabilities it wants.
+  Everything with business meaning is a context in a package of its own, such
+  as `@codeforamerica/contracts-transcription`, whose name its package fixes.
+  A set includes one by depending on its package, the one way it includes any
+  context, and adds to it, or changes it with overlays, as it does any other.
 
-**Decision:** A capability's name comes from the files that declare it, as a
-domain's does, so a misspelled one is caught by nothing declaring it. What one
-capability needs from another is not listed: a reference to a capability the
-set has not included fails validation, naming the capability it belongs to.
+**Decision:** What a context leaves for whoever uses it to fill, such as what a
+transcript records, is a registry its package ships empty; a set, or any
+package it uses, adds entries.
 
 ### Decision 4: Metrics are served by the platform
 
@@ -230,7 +227,7 @@ each event's source is that followed by its context (`https://dss.ca.gov/intake`
 A set adds a registry, or entries to an existing one, with a registry file of
 its own that declares the domain whose list it is: its own domain's for a new
 one, or a package's domain to fill a list the package left open, as the harness
-adds a provider to communication's `transcription-services`.
+adds a provider to transcription's `transcription-services`.
 
 ### Metrics
 
@@ -238,20 +235,20 @@ A set adds metrics with a metrics file in the domain whose records they count,
 and lists each one's dimensions. It changes a package's metrics with overlays,
 targeting a metric by its id.
 
-### Capabilities
+### Contexts in packages
 
-A set lists the framework capabilities it wants in `capabilities` in its
-`blueprint.yaml` ([Settings](../../guides/contract-sets.md#settings)), and gets
-nothing of the ones it leaves out. It adds to the domains they belong to with
-files of its own, and changes them with overlays, as it does any other
-domain's. See [Decision 3](#decision-3-the-platform-is-infrastructure-only).
+A set includes a context, such as transcription, by depending on its package,
+and gets nothing of the ones it doesn't. It adds to the context with files of
+its own, and changes it with overlays, as it does any other. See
+[Decision 3](#decision-3-the-platform-is-infrastructure-only).
 
 ## Out of scope
 
 - **Search** — a contract set's own concern; see [Search](search.md).
 - **Identity and access** — see [Identity & Access](identity-access.md).
-- **Capabilities such as transcripts and suggestions** — in the business
-  domains they belong to; see [Communication: Transcripts](../domains/communication-transcripts.md) and
+- **Contexts such as transcription and decision support** — each in a package
+  of its own; see [Transcription](../../../packages/transcription/docs/transcription.md),
+  [Decision Support](../../../packages/decision-support/docs/decision-support.md) and
   [AI Services](ai-services.md).
 
 ## Capability coverage

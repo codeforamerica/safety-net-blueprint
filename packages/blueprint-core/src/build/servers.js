@@ -10,7 +10,7 @@
  * whatever its file is named. An adapter's operations are answered by a
  * service of their own, so they're at their API's adapter address: the
  * domain's, `${ELIGIBILITY_ADAPTER_URL}`, or for an API declared within it,
- * the domain's and the API's, `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
+ * the domain's and the API's, `${TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
  *
  * A document that declares servers of its own has them replaced, with a
  * warning, so an address never reaches a release the environment didn't set.
@@ -23,7 +23,7 @@ import { load } from '../load.browser.js';
  * The variable a document's address is in: its domain's, `INTAKE_URL`, for
  * the domain's APIs share its address. An adapter's operations are
  * answered by a service of their own, so they share their API's adapter
- * address: `ELIGIBILITY_ADAPTER_URL`, or `COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL`
+ * address: `ELIGIBILITY_ADAPTER_URL`, or `TRANSCRIPTION_SESSIONS_ADAPTER_URL`
  * for an API declared within its domain.
  *
  * @param {import('../../types.js').Doc} doc - An OpenAPI document

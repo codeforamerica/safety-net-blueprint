@@ -212,7 +212,7 @@ export function buildSpecsByDomain(docs) {
     const domain = doc.content?.info?.['x-domain'];
     if (!domain) continue;
     // Every API of the domain: a domain can have several, such as
-    // communication's transcripts and transcription sessions.
+    // transcription's transcripts and sessions.
     // relativePath, not a set root: refs now resolve by naming a document in
     // the set rather than by being inside a bounding directory.
     if (!index.has(domain)) index.set(domain, []);

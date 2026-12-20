@@ -83,7 +83,7 @@ Each milestone ends with something in use, and leaves everything working. The mi
 - **How a composition includes another context's records,** since it names them by schema only (`x-relationship` has `domain` for this). Settled in milestone 6.
 - **Who checks a package's own contract type, beyond its schema.** The framework checks each document against the type's schema. Checks across documents, such as references to other contracts, and how the mock server and explorer treat the type, fall either to the package that declares it or to a way the framework offers to plug them in. Settled in milestone 3.
 - **Whether making an accepted suggestion's change belongs to Suggestions or to the framework,** as timers do. Settled in milestone 10.
-- **How a contract set takes only some of a package's contexts,** replacing the `capabilities` setting. Settled in milestone 10.
+- **How a contract set takes only some of a package's contexts,** replacing the `capabilities` setting. Settled in milestone 10: each context is a package of its own, and a set takes the ones it depends on.
 - **Compositions,** the contract type that assembles several kinds of record into one response: today it covers both read-only views and groups of records changed together, and an editable composition's records can still be changed one at a time, around it. Part of rethinking composition state. Settled in milestone 5.
 - **Version conflicts:** take the highest version every package accepts, as Smithy does [Smithy, build], or require one copy, as TypeSpec does [TypeSpec, libraries].
 
