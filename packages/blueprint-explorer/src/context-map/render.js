@@ -7,6 +7,8 @@
  * Exports: overviewSvg(pkgConfig, base), neighborsSvg(pkgConfig, domainId)
  */
 
+import { relationshipsOf, dependencies } from './relationships.js';
+
 // Set by overviewSvg() or neighborsSvg() before any helper function is called.
 let config;
 
@@ -19,9 +21,13 @@ const HEX_STYLE = { fill: '#E6EBF9', stroke: '#5650BE', sw: 2 };
 
 // The color of what passes between domains, by kind, as each context page's legend shows it.
 export const FLOW_COLOR = {
-  event: '#00AD93',
-  api:   '#2B1A78',
+  event:     '#00AD93',
+  api:       '#2B1A78',
+  reference: '#64748b',
 };
+
+// The mark before each, as the legend shows it.
+export const FLOW_MARK = { event: '⚡', api: '⇄', reference: '↗' };
 
 // ── Hex geometry helpers ───────────────────────────────────────────────────
 
@@ -94,35 +100,6 @@ function textBlock(cx, startY, lines, lh, size, fill, weight = 'normal') {
   );
 }
 
-// ── Flow grouping (used by renderNeighbors) ───────────────────────────────
-
-function groupIntoFlows(cfg) {
-  const flowMap = new Map();
-
-  for (const e of cfg.events || []) {
-    const subs = Array.isArray(e.subscribers) ? e.subscribers : (e.subscribers ? [e.subscribers] : []);
-    for (const sub of subs) {
-      const key = `${e.publisher}\u2192${sub}`;
-      if (!flowMap.has(key)) {
-        flowMap.set(key, { from: e.publisher, to: sub, type: 'event', names: [] });
-      }
-      if (e.name) flowMap.get(key).names.push(e.name);
-    }
-  }
-
-  for (const a of cfg.apis || []) {
-    for (const caller of a.callers) {
-      const key = `${caller}\u2192${a.domain}:api`;
-      if (!flowMap.has(key)) {
-        flowMap.set(key, { from: caller, to: a.domain, type: 'api', names: [] });
-      }
-      flowMap.get(key).names.push(a.call);
-    }
-  }
-
-  return [...flowMap.values()];
-}
-
 // ── Overview (SVG hex grid) ────────────────────────────────────────────────
 
 function renderOverview(base) {
@@ -186,78 +163,93 @@ function renderOverview(base) {
 // ── A domain and its neighbors (for its context page) ─────────────────────
 
 /**
- * A domain with the domains it calls, sends events to or hears from, in a
- * row: the domain in the middle, its neighbors either side, and what passes
- * between them labeled on the line. More than four neighbors go on further
- * rows below. The drawing is as tall as its rows, no taller.
+ * A domain with the domains it calls, sends events to, hears from, refers to
+ * or shares a kernel with: the domain in the middle, its neighbors on a
+ * circle around it, each on its own spoke, so no line passes through another
+ * neighbor, and what passes between them labeled on the spoke. The drawing
+ * is as big as what it draws, no bigger.
  */
 function renderNeighbors(domainId) {
   const CR = 80, PR = 64;           // center and neighbor hex radii
-  const STEP = 330;                 // center-to-center distance along a row
-  const ROW = 250;                  // distance between rows
-  const PER_ROW = 4;
+  const RADIUS = 210;               // center to each neighbor's center: room for the marks, and neighbors apart
   const PAD = 24;
 
   const center = config.domains.find(d => d.id === domainId);
   if (!center) throw new Error(`Unknown domain: ${domainId}`);
   const domainMap = Object.fromEntries(config.domains.map(d => [d.id, d]));
 
-  // What passes each way between the domain and each neighbor.
-  const byPartner = new Map();
-  for (const f of groupIntoFlows(config)) {
-    const dir = f.from === domainId ? 'out' : f.to === domainId ? 'in' : null;
-    const pid = dir === 'out' ? f.to : f.from;
-    if (!dir || pid === domainId || !domainMap[pid]) continue;
-    const items = byPartner.get(pid) ?? { out: [], in: [] };
-    items[dir].push(...f.names.map((name) => ({ name, type: f.type })));
-    byPartner.set(pid, items);
-  }
-  const partners = [...byPartner.keys()].sort();
+  // What passes each way between the domain and each neighbor, and the
+  // kernels they share.
+  const byPartner = relationshipsOf(config, domainId);
+  const partners = [...byPartner.keys()];
   if (!partners.length) return '';
 
-  // The first row: half the neighbors left of the domain, half right.
-  const first = partners.slice(0, PER_ROW);
-  const rest = partners.slice(PER_ROW);
-  const left = first.slice(0, Math.floor(first.length / 2));
-  const right = first.slice(left.length);
-  const cols = Math.max(left.length, right.length);
-  const W = 2 * (cols * STEP + PR) + 2 * PAD;
-  const CX = W / 2, CY = PAD + CR;
-  const place = {};
-  left.forEach((id, i) => { place[id] = [CX - (left.length - i) * STEP, CY]; });
-  right.forEach((id, i) => { place[id] = [CX + (i + 1) * STEP, CY]; });
-  for (let r = 0; r * PER_ROW < rest.length; r++) {
-    const row = rest.slice(r * PER_ROW, (r + 1) * PER_ROW);
-    row.forEach((id, i) => { place[id] = [CX + (i - (row.length - 1) / 2) * STEP, CY + (r + 1) * ROW]; });
-  }
-  const rows = 1 + Math.ceil(rest.length / PER_ROW);
-  const H = CY + (rows - 1) * ROW + CR + PAD;
+  // Each neighbor on its own spoke, evenly around the circle: one to the
+  // right, two either side, and an even number starting off the vertical, so
+  // the first spokes lie across rather than up and down.
+  const n = partners.length;
+  const start = n % 2 === 0 && n > 2 ? 180 / n : 0;
+  const CX = 0, CY = 0;
+  const place = Object.fromEntries(partners.map((id, i) => {
+    const angle = d2r(start + (i * 360) / n);
+    return [id, [CX + RADIUS * Math.cos(angle), CY + RADIUS * Math.sin(angle)]];
+  }));
 
   const parts = [
     `<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E9CCBE"/></marker></defs>`,
   ];
+  // What's drawn, for the drawing's size.
+  const box = { x0: -CR, y0: -CR, x1: CR, y1: CR };
+  const fit = (x0, y0, x1, y1) => { box.x0 = Math.min(box.x0, x0); box.y0 = Math.min(box.y0, y0); box.x1 = Math.max(box.x1, x1); box.y1 = Math.max(box.y1, y1); };
 
   // Lines, with what passes each way written along them.
   for (const pid of partners) {
     const [px, py] = place[pid];
+    fit(px - PR, py - PR, px + PR, py + PR);
     const angle = Math.atan2(py - CY, px - CX) * 180 / Math.PI;
     const [x1, y1] = hexFacePt(CX, CY, CR, angle, 4);
     const [x2, y2] = hexFacePt(px, py, PR, angle + 180, 4);
-    const { out, in: inn } = byPartner.get(pid);
-    const ends = `${out.length ? ' marker-end="url(#nb-arrow)"' : ''}${inn.length ? ' marker-start="url(#nb-arrow)"' : ''}`;
-    parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#E9CCBE" stroke-width="2"${ends}/>`);
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-    const label = (item) => {
-      const isApi = item.type === 'api';
-      const color = FLOW_COLOR[item.type];
-      return { text: (isApi ? '⇄ ' : '⚡ ') + item.name, color, italic: isApi };
-    };
-    // Outgoing above the line, incoming below it, each headed by its direction.
-    const LH = 13;
-    const above = out.length ? [{ text: `${center.label} → ${domainMap[pid].label}`, color: '#94a3b8', head: true }, ...out.map(label)] : [];
-    const below = inn.length ? [{ text: `${domainMap[pid].label} → ${center.label}`, color: '#94a3b8', head: true }, ...inn.map(label)] : [];
-    above.forEach((l, i) => parts.push(svgText(l.text, mx, my - 8 - (above.length - 1 - i) * LH, { anchor: 'middle', size: l.head ? 9 : 10.5, weight: l.head ? 700 : 'normal', fill: l.color, italic: l.italic })));
-    below.forEach((l, i) => parts.push(svgText(l.text, mx, my + 16 + i * LH, { anchor: 'middle', size: l.head ? 9 : 10.5, weight: l.head ? 700 : 'normal', fill: l.color, italic: l.italic })));
+    const { kernels, ...flows } = byPartner.get(pid);
+    const { uses, usedBy } = dependencies(flows);
+    const dx = x2 - x1, dy = y2 - y1;
+    const length = Math.hypot(dx, dy);
+    // At right angles to the spoke, to the right of it.
+    let nx = -dy / length, ny = dx / length;
+    if (nx < 0 || (nx === 0 && ny > 0)) { nx = -nx; ny = -ny; }
+    // How, as marks only: the overview's table names what passes.
+    const marksOf = (items, extra = []) => [
+      ...['event', 'api', 'reference'].filter((type) => items.some((item) => item.type === type))
+        .map((type) => ({ text: FLOW_MARK[type], fill: FLOW_COLOR[type] })),
+      ...extra,
+    ];
+    const sk = kernels.length ? [{ text: 'SK', fill: FLOW_COLOR.reference }] : [];
+    // One arrow for each way a context depends on the other, pointing to the
+    // one depended on, each with its own marks; two side by side when each
+    // depends on the other. A shared kernel alone is a dashed line with no
+    // direction: neither is upstream.
+    const arrows = [
+      ...(uses.length ? [{ to: true, marks: marksOf(uses) }] : []),
+      ...(usedBy.length ? [{ to: false, marks: marksOf(usedBy) }] : []),
+    ];
+    if (!arrows.length) arrows.push({ to: null, marks: [] });
+    arrows[arrows.length - 1].marks.push(...sk);
+    const GAP = arrows.length > 1 ? 7 : 0;
+    arrows.forEach((arrow, i) => {
+      const side = arrows.length > 1 ? (i === 0 ? -1 : 1) : 0;
+      const ox = nx * GAP * side, oy = ny * GAP * side;
+      const end = arrow.to === true ? ' marker-end="url(#nb-arrow)"' : arrow.to === false ? ' marker-start="url(#nb-arrow)"' : ' stroke-dasharray="6 4"';
+      parts.push(`<line x1="${(x1 + ox).toFixed(1)}" y1="${(y1 + oy).toFixed(1)}" x2="${(x2 + ox).toFixed(1)}" y2="${(y2 + oy).toFixed(1)}" stroke="#E9CCBE" stroke-width="2"${end}/>`);
+      if (!arrow.marks.length) return;
+      // Its marks beside it, on its own side: the second arrow's on the right,
+      // the first's on the left, one alone's on the right.
+      const away = side === -1 ? -1 : 1;
+      const mx = (x1 + x2) / 2 + ox, my = (y1 + y2) / 2 + oy;
+      const tx = mx + nx * 14 * away, ty = my + ny * 14 * away + 4;
+      const anchor = Math.abs(nx) < 0.2 ? 'middle' : (nx * away > 0 ? 'start' : 'end');
+      const text = arrow.marks.map((m) => `<tspan fill="${m.fill}">${m.text}</tspan>`).join(' ');
+      parts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-family="${FONT}" font-size="13" font-weight="700">${text}</text>`);
+      fit(tx - 60, ty - 16, tx + 60, ty + 6);
+    });
   }
 
   // Hexes: the neighbors, each opening its own page, and the domain.
@@ -279,7 +271,9 @@ function renderNeighbors(domainId) {
   }
   parts.push(...hex(center, CX, CY, CR, true));
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H.toFixed(0)}" width="100%" style="display:block;max-width:${W}px;margin:0 auto;" role="img" aria-label="${center.label} and the domains it exchanges calls or events with">\n${parts.join('\n')}\n</svg>`;
+  const x = Math.floor(box.x0 - PAD), y = Math.floor(box.y0 - PAD);
+  const W = Math.ceil(box.x1 + PAD) - x, H = Math.ceil(box.y1 + PAD) - y;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${W} ${H}" width="100%" style="display:block;max-width:${W}px;margin:0 auto;" role="img" aria-label="${center.label} and the domains it exchanges calls, events or references with, or shares a kernel with">\n${parts.join('\n')}\n</svg>`;
 }
 
 // ── Entry point ────────────────────────────────────────────────────────────
@@ -288,6 +282,8 @@ function useConfig(pkgConfig) {
   config = {
     events:        pkgConfig.events,
     apis:          pkgConfig.apis,
+    references:    pkgConfig.references,
+    kernels:       pkgConfig.kernels,
     domains:       pkgConfig.domains || [],
   };
 }
@@ -307,7 +303,7 @@ export function overviewSvg(pkgConfig, base) {
 
 /**
  * A domain and its neighbors, for its context page (context-page.js); empty
- * when it exchanges no calls or events with another domain.
+ * when it exchanges no calls or events with another domain, and shares no kernel.
  *
  * @param {Object} pkgConfig  enriched explorer config (from resolveConfig())
  * @param {string} domainId   the domain's snake_case id

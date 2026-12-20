@@ -99,10 +99,12 @@ describe('calls between domains', () => {
     assert.ok(apis.every((call) => !call.callers.includes(call.domain)));
   });
 
-  it("labels the arrow between the two domains on each one's drawing", () => {
+  it("marks the arrow between the two domains as a call on each one's drawing, which names no call: the overview's table does", () => {
     const config = resolveConfig(discover(buildDir).map(load), {});
     for (const domain of ['intake', 'decision_support']) {
-      assert.match(neighborsSvg(config, domain), /createSuggestion/, domain);
+      const svg = neighborsSvg(config, domain);
+      assert.match(svg, /⇄/, domain);
+      assert.doesNotMatch(svg, /createSuggestion/, domain);
     }
   });
 });
