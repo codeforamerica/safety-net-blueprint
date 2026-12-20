@@ -1,12 +1,12 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/defs/generators.yaml
+$id: https://contracts.codeforamerica.org/core/defs/generators.yaml
 title: Generators
 description: |
   What a package's generator returns. A package lists its generators in its blueprint.yaml (`generators`): commands, in any language, each reading the contract set as JSON on stdin, an Input, and writing an Output as JSON on stdout. Each names the phase it runs in. The build checks each one's Output against this file. See docs/guides/contract-packages.md, "Adding to the build".
 $defs:
   Input:
     description: |
-      What a generator is given: what a validator is given (https://blueprint.codeforamerica.org/core/defs/validators.yaml#/$defs/Input), and the set's settings for the generator's package.
+      What a generator is given: what a validator is given (https://contracts.codeforamerica.org/core/defs/validators.yaml#/$defs/Input), and the set's settings for the generator's package.
     type: object
     required:
       - docs

@@ -2,8 +2,7 @@ arazzo: 1.1.0
 info:
   title: Transcribing a typed conversation (a chat)
   version: 1.0.0
-  x-domain: communication
-  x-capability: transcripts
+  x-domain: transcription
   description: |
     A staff member and the person they're helping type messages to each other. There's no audio, no session and no transcription service: the client adds each message to the transcript itself.
 
@@ -23,13 +22,13 @@ info:
       description: The platform's scheduler, which sends an event when a timer is due. In this demo, the mock stands in for it with a stub.
 sourceDescriptions:
   - name: transcripts
-    url: ../packages/@codeforamerica/blueprint-core/domains/communication/communication-transcripts-openapi.yaml
+    url: ../packages/@codeforamerica/contracts-transcription/transcription-transcripts-openapi.yaml
     type: openapi
   - name: transcriptEvents
-    url: ../packages/@codeforamerica/blueprint-core/domains/communication/communication-events-asyncapi.yaml
+    url: ../packages/@codeforamerica/contracts-transcription/transcription-events-asyncapi.yaml
     type: asyncapi
   - name: mock
-    url: https://blueprint.codeforamerica.org/mock/mock-openapi.yaml
+    url: https://contracts.codeforamerica.org/mock/mock-openapi.yaml
     type: openapi
     x-internal: true
 components:
@@ -51,7 +50,7 @@ workflows:
         description: |
           Start, under the typed profile
 
-          - `typed` is one of the framework's own profiles, for a conversation with no service, so no model is needed. A transcript under it closes after 30 minutes with nothing added.
+          - `typed` is one of the transcription package's own profiles, for a conversation with no service, so no model is needed. A transcript under it closes after 30 minutes with nothing added.
           - `status` is `recording`. `startedAt` is by the client's clock, and every time on the transcript's entries is compared on that same clock.
         operationId: $sourceDescriptions.transcripts.createTranscript
         parameters:
@@ -75,7 +74,7 @@ workflows:
           Created
 
           - Anyone following the transcript gets its events.
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptCreated
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptCreated
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.start.outputs.id
@@ -179,7 +178,7 @@ workflows:
           - transcript
           - client
         description: "Status: closed"
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptClosed
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptClosed
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $workflows.starting.outputs.transcriptId
@@ -516,7 +515,7 @@ workflows:
           payload:
             "on": platform.timer.requested
             match:
-              data.timerId: communication.idle_check.{$steps.start.outputs.id}
+              data.timerId: transcription.idle_check.{$steps.start.outputs.id}
         successCriteria:
           - condition: $statusCode == 201
       - stepId: idleCheck
@@ -528,7 +527,7 @@ workflows:
 
           - When it started, the transcript asked the scheduler for this reminder, due after its profile's time limit. The stub sent it back at once.
           - The reminder says when it was asked for. Nothing was added since, so the transcript closes.
-        operationId: $sourceDescriptions.transcriptEvents.communicationReceivesCommunicationTranscriptIdleCheck
+        operationId: $sourceDescriptions.transcriptEvents.transcriptionReceivesTranscriptionTranscriptIdleCheck
         action: receive
       - stepId: closed
         x-actors:
@@ -538,7 +537,7 @@ workflows:
           Status: closed
 
           - Nobody asked for it to close, so the event is from the system.
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptClosed
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptClosed
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.start.outputs.id

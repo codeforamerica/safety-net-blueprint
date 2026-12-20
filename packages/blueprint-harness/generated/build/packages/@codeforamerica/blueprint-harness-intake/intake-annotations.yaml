@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml
 domain: intake
 registryDomains:
   platform:
@@ -58,9 +58,6 @@ schema:
     patterns:
       - singleton-sub-resource
       - composition
-  applicationWritable.countyCode:
-    patterns:
-      - overlay
   application.members[]:
     patterns:
       - sub-resource
@@ -94,6 +91,9 @@ schema:
   applicationMember.verificationEvidence:
     patterns:
       - anyof
+  applicationWritable.countyCode:
+    patterns:
+      - overlay
 facts:
   interviewFlags.risks.earnedIncomeVaries:
     reason: |

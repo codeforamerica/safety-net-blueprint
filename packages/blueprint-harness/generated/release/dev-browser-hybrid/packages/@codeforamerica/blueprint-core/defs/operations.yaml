@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/defs/operations.yaml
+$id: https://contracts.codeforamerica.org/core/defs/operations.yaml
 title: CommonOperations
 description: |
   What an operation's request carries, shared across the contracts: an operation named by its operationId with its arguments, as a suggestion proposes it; why a call failed; the id a caller may choose for a new record; and a JSON Patch. A call is written as an Arazzo step writes one: parameters by name and location, and the request body as `requestBody` with its `payload`.
@@ -8,6 +8,7 @@ $defs:
     type: object
     description: |
       An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
+      A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
     additionalProperties: false
     required:
       - operationId

@@ -1,0 +1,4 @@
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: decision-support
+type: suggestion-evidence-sources
+entries: {}

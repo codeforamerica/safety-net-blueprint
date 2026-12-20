@@ -1,0 +1,33 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+title: Record Kinds
+description: |
+  The kinds of record a polymorphic reference may name, such as what a suggestion is about: a registry like any other, of whatever type the reference's type field names in its x-enum-source. A package whose records point at others' declares one with no entries, and each package or set that uses it adds the kinds its records can be, in files of the same type and domain, which combine. Each entry id is a value of the type field, in snake_case, and says which resource it is, or that it's outside the contracts; the build fills the reference's discriminator mapping from them.
+allOf:
+  - $ref: registry-schema.yaml
+properties:
+  entries:
+    additionalProperties:
+      oneOf:
+        - required:
+            - resource
+            - domain
+          properties:
+            resource:
+              type: string
+              minLength: 1
+              description: The resource this kind is, such as ApplicationMember.
+            domain:
+              type: string
+              minLength: 1
+              description: The context the resource is in, such as intake.
+            external: false
+        - required:
+            - external
+          properties:
+            external:
+              const: true
+              description: |
+                Something outside the contracts, such as an assistant's session: its id isn't checked against a record.
+            resource: false
+            domain: false

@@ -1,8 +1,8 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - contracts
-url: https://blueprint.codeforamerica.org/explorer/
-settingsSchema: https://blueprint.codeforamerica.org/explorer/schemas/explorer-settings.yaml
+url: https://contracts.codeforamerica.org/explorer/
+settingsSchema: https://contracts.codeforamerica.org/explorer/schemas/explorer-settings.yaml
 generators:
   - command:
       - node

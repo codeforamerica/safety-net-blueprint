@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "at",
+    "consentGiven"
+  ],
+  "properties": {
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it happened, by the client's clock."
+    },
+    "consentGiven": {
+      "const": true,
+      "description": "Everyone the state requires has consented to recording again."
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "#/components/schemas/ResumeRequest"
+}

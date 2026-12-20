@@ -1,8 +1,8 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - contracts
-url: https://blueprint.codeforamerica.org/harness/intake/
-settingsSchema: https://blueprint.codeforamerica.org/harness/intake/schemas/intake-settings.yaml
+url: https://contracts.codeforamerica.org/harness/intake/
+settingsSchema: https://contracts.codeforamerica.org/harness/intake/schemas/intake-settings.yaml
 validators:
   - command:
       - node

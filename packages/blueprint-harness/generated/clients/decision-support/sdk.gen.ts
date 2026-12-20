@@ -55,8 +55,7 @@ export const listSuggestions = <ThrowOnError extends boolean = false>(options?: 
  * with `422` when a `replace`, or a `remove` of a field, doesn't come
  * right after a `test` of the same path with the value the proposer
  * read, or when a change names a record that neither exists nor is
- * created earlier in the same patch, or when an `evidence` entry's `path`
- * is no change's path. Each record the patch creates, changes or removes
+ * created earlier in the same patch. Each record the patch creates, changes or removes
  * becomes a call to that record's own operation, and each call is checked
  * as an operation suggestion's call is, refused with `422` when it
  * doesn't fit. It is refused with `409` when a `test` fails: the data
@@ -73,12 +72,15 @@ export const listSuggestions = <ThrowOnError extends boolean = false>(options?: 
  *
  * One with a subject and a category whose `subjectType` isn't its
  * category's, such as a `name-mismatch` about an income, is refused with
- * `409`.
+ * `409`, as is one with an `evidence` entry whose `path` is no change's
+ * path in its patch.
  *
- * One whose fingerprint matches a suggestion still open (`proposed` or
- * `refused`) or `dismissed` is refused with `409`, naming that suggestion
- * in `details`. One matching an `accepted` or `expired` suggestion may be
- * proposed again.
+ * One repeating a suggestion still open (`proposed` or `refused`) or
+ * `dismissed` is refused with `409`, naming that suggestion in
+ * `details`: an operation suggestion with the same call, or an informing
+ * one with the same subject, path and category, or, uncategorized, the
+ * same message (the schema's `x-unique-keys`). One repeating an
+ * `accepted` or `expired` suggestion may be proposed again.
  *
  */
 export const createSuggestion = <ThrowOnError extends boolean = false>(options: Options<CreateSuggestionData, ThrowOnError>) => (options.client ?? client).post<CreateSuggestionResponses, CreateSuggestionErrors, ThrowOnError>({

@@ -1,0 +1,15 @@
+overlay: 1.0.0
+info:
+  title: Intake enum extensions
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
+actions:
+  - target: $.$defs.RoleType.enum
+    description: Add intake's roles to RoleType
+    append:
+      - applicant
+      - case_worker
+  - target: $.$defs.MetricCollection.enum
+    description: Add applications to MetricCollection
+    append:
+      - applications

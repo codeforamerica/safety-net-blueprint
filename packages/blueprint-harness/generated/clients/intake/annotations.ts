@@ -80,11 +80,6 @@ export const Annotations = {
         "composition"
       ]
     },
-    "applicationWritable.countyCode": {
-      "patterns": [
-        "overlay"
-      ]
-    },
     "application.members[]": {
       "patterns": [
         "sub-resource",
@@ -134,6 +129,11 @@ export const Annotations = {
     "applicationMember.verificationEvidence": {
       "patterns": [
         "anyof"
+      ]
+    },
+    "applicationWritable.countyCode": {
+      "patterns": [
+        "overlay"
       ]
     }
   },

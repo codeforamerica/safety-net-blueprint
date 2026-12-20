@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/explorer/schemas/explorer-settings.yaml
+$id: https://contracts.codeforamerica.org/explorer/schemas/explorer-settings.yaml
 title: Explorer settings
 description: "A contract set's settings for the explorer's site, under packages, '@codeforamerica/blueprint-explorer', in the set's blueprint.yaml. A file they name is relative to the blueprint.yaml. What the contracts say, such as their domains and events, isn't a setting: the site takes it from the contracts."
 type: object

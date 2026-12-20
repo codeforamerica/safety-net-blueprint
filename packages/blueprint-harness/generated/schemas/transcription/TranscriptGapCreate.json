@@ -1,0 +1,48 @@
+{
+  "type": "object",
+  "allOf": [
+    {
+      "type": "object",
+      "description": "The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.\n",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The new record's id, a UUID (RFC 9562)."
+        }
+      }
+    }
+  ],
+  "description": "A stretch where nothing was captured, recorded once transcription works again or the transcript closes.",
+  "unevaluatedProperties": false,
+  "required": [
+    "kind",
+    "startedAt",
+    "endedAt"
+  ],
+  "properties": {
+    "kind": {
+      "const": "gap"
+    },
+    "startedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "endedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cause": {
+      "type": "string",
+      "enum": [
+        "connection",
+        "provider",
+        "client",
+        "unknown"
+      ],
+      "description": "Why nothing was captured, as far as the client knows."
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "#/components/schemas/TranscriptGapCreate"
+}

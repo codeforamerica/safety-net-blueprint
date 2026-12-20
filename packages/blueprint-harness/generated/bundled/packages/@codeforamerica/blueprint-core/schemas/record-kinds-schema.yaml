@@ -1,0 +1,103 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+title: Record Kinds
+description: |
+  The kinds of record a polymorphic reference may name, such as what a suggestion is about: a registry like any other, of whatever type the reference's type field names in its x-enum-source. A package whose records point at others' declares one with no entries, and each package or set that uses it adds the kinds its records can be, in files of the same type and domain, which combine. Each entry id is a value of the type field, in snake_case, and says which resource it is, or that it's outside the contracts; the build fills the reference's discriminator mapping from them.
+allOf:
+  - $schema: https://json-schema.org/draft/2020-12/schema
+    $id: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
+    title: Registry
+    description: |
+      Generic schema for named registry files (*-registry-{type}.yaml). Each registry file defines one type of reusable, citable items. Tooling discovers all registry files by glob and builds a per-type index used to validate annotation references and render tooltips.
+      Registry types are open — any kebab-case identifier is valid. Common types:
+        policies  — regulatory citations
+        patterns  — contract modeling patterns exercised by the harness
+
+      Annotation files reference entries by ID using the type name as the key:
+        patterns: [external-ref-defs-oneOf]
+    type: object
+    required:
+      - type
+      - entries
+    additionalProperties: false
+    properties:
+      $schema:
+        type: string
+      version:
+        deprecated: true
+        description: |
+          No longer read, and refused by validation (version-removed): $schema names the schema the document follows, by its URL.
+      domain:
+        type: string
+        description: |
+          The domain that defines and owns this registry (e.g., platform, intake). Used by tooling to show the defining domain in the annotations explorer index.
+      type:
+        type: string
+        pattern: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$
+        description: |
+          Registry type identifier in kebab-case (e.g., policies, patterns, design-patterns). Used by tooling to build a per-type index and to validate annotation references.
+      entries:
+        type: object
+        description: |
+          Map of stable entry IDs to entry definitions. IDs must be unique within this file. IDs should be snake_case and may be prefixed for clarity (e.g., external-ref-defs-oneOf, nullable-field). Renaming an entry ID is a breaking change — deprecate old IDs rather than renaming them. A package may declare a registry with no entries, for the set that uses it to fill: files of the same type and domain combine.
+        propertyNames:
+          pattern: ^[a-z][a-z0-9]*((_[a-z0-9]+)*|(-[a-z0-9]+)*)$
+        additionalProperties:
+          type: object
+          required:
+            - description
+          additionalProperties: true
+          description: |
+            A named, citable item in the registry. The description field is required and serves as the primary human-readable display text. Additional type-specific fields (e.g., citation, citationUrl, programs for policies) are allowed.
+          properties:
+            description:
+              type: string
+              description: |
+                Human-readable explanation of this entry. Used as display text in tooling, design references, and annotation renderers.
+            deprecated:
+              type: boolean
+              description: |
+                When true, tooling should warn when this entry is referenced. Add a deprecation notice to the description explaining what to use instead.
+    $defs:
+      Entry:
+        type: object
+        required:
+          - description
+        additionalProperties: true
+        description: |
+          A named, citable item in the registry. The description field is required and serves as the primary human-readable display text. Additional type-specific fields (e.g., citation, citationUrl, programs for policies) are allowed.
+        properties:
+          description:
+            type: string
+            description: |
+              Human-readable explanation of this entry. Used as display text in tooling, design references, and annotation renderers.
+          deprecated:
+            type: boolean
+            description: |
+              When true, tooling should warn when this entry is referenced. Add a deprecation notice to the description explaining what to use instead.
+properties:
+  entries:
+    additionalProperties:
+      oneOf:
+        - required:
+            - resource
+            - domain
+          properties:
+            resource:
+              type: string
+              minLength: 1
+              description: The resource this kind is, such as ApplicationMember.
+            domain:
+              type: string
+              minLength: 1
+              description: The context the resource is in, such as intake.
+            external: false
+        - required:
+            - external
+          properties:
+            external:
+              const: true
+              description: |
+                Something outside the contracts, such as an assistant's session: its id isn't checked against a record.
+            resource: false
+            domain: false

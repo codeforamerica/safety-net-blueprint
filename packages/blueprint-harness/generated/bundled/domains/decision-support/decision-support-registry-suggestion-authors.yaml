@@ -1,0 +1,7 @@
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: decision-support
+type: suggestion-authors
+entries:
+  assistant_session:
+    description: An assistant's session, which runs outside the contracts.
+    external: true

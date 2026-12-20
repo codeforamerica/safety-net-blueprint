@@ -9,7 +9,7 @@ var EVERY_MS = 2e3;
 var running = /* @__PURE__ */ new Map();
 var transcripts = /* @__PURE__ */ new Map();
 var publisher = (context, sessionId) => async (event, data = {}) => {
-  const answer = await context.publish(`transcription_session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
+  const answer = await context.publish(`session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
   if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.message ?? ""}`.trim());
 };
 var later = (work) => setTimeout(() => {
@@ -34,14 +34,14 @@ function halt(sessionId) {
 }
 async function startStream(request, context) {
   const stream = await request.json();
-  const sessionId = stream.transcriptionSessionId;
+  const sessionId = stream.sessionId;
   transcripts.set(sessionId, stream.transcriptId);
   const publish = publisher(context, sessionId);
   later(async () => {
     try {
       const credentials = await context.call("requestCredentials", {
         body: {
-          metadata: { transcriptionSessionId: sessionId, transcriptId: stream.transcriptId },
+          metadata: { sessionId, transcriptId: stream.transcriptId },
           provider: stream.provider,
           ...stream.model ? { model: stream.model } : {},
           ...stream.languages ? { languages: stream.languages } : {},
@@ -61,16 +61,16 @@ async function startStream(request, context) {
 }
 async function pauseStream(request, context) {
   const body = await request.json().catch(() => ({}));
-  halt(context.params.transcriptionSessionId);
+  halt(context.params.sessionId);
   return Response.json({ metadata: body.metadata ?? {} }, { status: 202 });
 }
 async function stopStream(request, context) {
-  const sessionId = context.params.transcriptionSessionId;
+  const sessionId = context.params.sessionId;
   const body = await request.json().catch(() => ({}));
   halt(sessionId);
   later(async () => {
     if (!transcripts.has(sessionId)) {
-      const session = await context.call("getTranscriptionSession", { params: { transcriptionSessionId: sessionId } });
+      const session = await context.call("getSession", { params: { sessionId } });
       transcripts.set(sessionId, session.body?.transcriptId);
     }
     await publisher(context, sessionId)("ended", { at: (/* @__PURE__ */ new Date()).toISOString() });

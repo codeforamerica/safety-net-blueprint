@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/defs/sla.yaml
+$id: https://contracts.codeforamerica.org/core/defs/sla.yaml
 title: Sla
 description: |
   SLA tracking on a record, shared by any domain with SLA types: each SLA clock the record runs (SlaInfo), what a client names to start one (SlaInfoCreate), and the earliest deadline among them (SlaDeadline). The engine running the domain's SLA types manages every field but slaTypeCode.

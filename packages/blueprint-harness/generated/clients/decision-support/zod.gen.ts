@@ -54,7 +54,7 @@ export const zOperationSuggestionFields = z.object({
 
 export const zInformingSuggestionFields = z.intersection(z.unknown(), z.object({
     kind: z.literal('informing'),
-    subjectType: z.enum(['application_member', 'application_income']),
+    subjectType: z.enum(['application_income', 'application_member']),
     subjectId: z.uuid(),
     path: z.optional(z.string()),
     category: z.optional(z.enum([
@@ -75,7 +75,6 @@ export const zSuggestionRead = z.object({
         'dismissed',
         'expired'
     ]),
-    fingerprint: z.optional(z.string().readonly()),
     reason: z.optional(z.string().readonly()),
     createdAt: z.iso.datetime({ offset: true }).readonly(),
     updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -149,7 +148,7 @@ export const zSuggestionCreate = z.union([
         id: z.optional(z.uuid())
     })).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -227,7 +226,7 @@ export const zInformingSuggestionCreate = z.object({
     id: z.optional(z.uuid())
 })).and(z.intersection(z.unknown(), z.object({
     kind: z.literal('informing'),
-    subjectType: z.enum(['application_member', 'application_income']),
+    subjectType: z.enum(['application_income', 'application_member']),
     subjectId: z.uuid(),
     path: z.optional(z.string()),
     category: z.optional(z.enum([
@@ -287,7 +286,6 @@ export const zSuggestion = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -325,7 +323,7 @@ export const zSuggestion = z.union([
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -344,7 +342,6 @@ export const zSuggestion = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -401,7 +398,6 @@ export const zOperationSuggestion = z.object({
         'dismissed',
         'expired'
     ]),
-    fingerprint: z.optional(z.string().readonly()),
     reason: z.optional(z.string().readonly()),
     createdAt: z.iso.datetime({ offset: true }).readonly(),
     updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -443,7 +439,7 @@ export const zInformingSuggestion = z.object({
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.intersection(z.unknown(), z.object({
     kind: z.literal('informing'),
-    subjectType: z.enum(['application_member', 'application_income']),
+    subjectType: z.enum(['application_income', 'application_member']),
     subjectId: z.uuid(),
     path: z.optional(z.string()),
     category: z.optional(z.enum([
@@ -462,7 +458,6 @@ export const zInformingSuggestion = z.object({
         'dismissed',
         'expired'
     ]),
-    fingerprint: z.optional(z.string().readonly()),
     reason: z.optional(z.string().readonly()),
     createdAt: z.iso.datetime({ offset: true }).readonly(),
     updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -516,7 +511,6 @@ export const zSuggestionList = z.object({
                 'dismissed',
                 'expired'
             ]),
-            fingerprint: z.optional(z.string().readonly()),
             reason: z.optional(z.string().readonly()),
             createdAt: z.iso.datetime({ offset: true }).readonly(),
             updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -553,7 +547,7 @@ export const zSuggestionList = z.object({
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.intersection(z.unknown(), z.object({
             kind: z.literal('informing'),
-            subjectType: z.enum(['application_member', 'application_income']),
+            subjectType: z.enum(['application_income', 'application_member']),
             subjectId: z.uuid(),
             path: z.optional(z.string()),
             category: z.optional(z.enum([
@@ -572,7 +566,6 @@ export const zSuggestionList = z.object({
                 'dismissed',
                 'expired'
             ]),
-            fingerprint: z.optional(z.string().readonly()),
             reason: z.optional(z.string().readonly()),
             createdAt: z.iso.datetime({ offset: true }).readonly(),
             updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -678,7 +671,7 @@ export const zSuggestionCreateWritable = z.union([
         id: z.optional(z.uuid())
     })).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -750,7 +743,7 @@ export const zInformingSuggestionCreateWritable = z.object({
     id: z.optional(z.uuid())
 })).and(z.intersection(z.unknown(), z.object({
     kind: z.literal('informing'),
-    subjectType: z.enum(['application_member', 'application_income']),
+    subjectType: z.enum(['application_income', 'application_member']),
     subjectId: z.uuid(),
     path: z.optional(z.string()),
     category: z.optional(z.enum([
@@ -811,7 +804,7 @@ export const zSuggestionWritable = z.union([
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -879,7 +872,7 @@ export const zInformingSuggestionWritable = z.object({
     expiresAt: z.optional(z.iso.datetime({ offset: true }))
 }).and(z.intersection(z.unknown(), z.object({
     kind: z.literal('informing'),
-    subjectType: z.enum(['application_member', 'application_income']),
+    subjectType: z.enum(['application_income', 'application_member']),
     subjectId: z.uuid(),
     path: z.optional(z.string()),
     category: z.optional(z.enum([
@@ -939,7 +932,7 @@ export const zSuggestionListWritable = z.object({
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.intersection(z.unknown(), z.object({
             kind: z.literal('informing'),
-            subjectType: z.enum(['application_member', 'application_income']),
+            subjectType: z.enum(['application_income', 'application_member']),
             subjectId: z.uuid(),
             path: z.optional(z.string()),
             category: z.optional(z.enum([
@@ -1024,7 +1017,6 @@ export const zListSuggestionsResponse = z.object({
                 'dismissed',
                 'expired'
             ]),
-            fingerprint: z.optional(z.string().readonly()),
             reason: z.optional(z.string().readonly()),
             createdAt: z.iso.datetime({ offset: true }).readonly(),
             updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1062,7 +1054,7 @@ export const zListSuggestionsResponse = z.object({
             expiresAt: z.optional(z.iso.datetime({ offset: true }))
         }).and(z.intersection(z.unknown(), z.object({
             kind: z.literal('informing'),
-            subjectType: z.enum(['application_member', 'application_income']),
+            subjectType: z.enum(['application_income', 'application_member']),
             subjectId: z.uuid(),
             path: z.optional(z.string()),
             category: z.optional(z.enum([
@@ -1081,7 +1073,6 @@ export const zListSuggestionsResponse = z.object({
                 'dismissed',
                 'expired'
             ]),
-            fingerprint: z.optional(z.string().readonly()),
             reason: z.optional(z.string().readonly()),
             createdAt: z.iso.datetime({ offset: true }).readonly(),
             updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1154,7 +1145,7 @@ export const zCreateSuggestionData = z.object({
             id: z.optional(z.uuid())
         })).and(z.intersection(z.unknown(), z.object({
             kind: z.literal('informing'),
-            subjectType: z.enum(['application_member', 'application_income']),
+            subjectType: z.enum(['application_income', 'application_member']),
             subjectId: z.uuid(),
             path: z.optional(z.string()),
             category: z.optional(z.enum([
@@ -1222,7 +1213,6 @@ export const zCreateSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1261,7 +1251,7 @@ export const zCreateSuggestionResponse = z.union([
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -1280,7 +1270,6 @@ export const zCreateSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1347,7 +1336,6 @@ export const zGetSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1386,7 +1374,7 @@ export const zGetSuggestionResponse = z.union([
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -1405,7 +1393,6 @@ export const zGetSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1490,7 +1477,6 @@ export const zAcceptSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1529,7 +1515,7 @@ export const zAcceptSuggestionResponse = z.union([
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -1548,7 +1534,6 @@ export const zAcceptSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1617,7 +1602,6 @@ export const zDismissSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1656,7 +1640,7 @@ export const zDismissSuggestionResponse = z.union([
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -1675,7 +1659,6 @@ export const zDismissSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1742,7 +1725,6 @@ export const zExpireSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
@@ -1781,7 +1763,7 @@ export const zExpireSuggestionResponse = z.union([
         expiresAt: z.optional(z.iso.datetime({ offset: true }))
     }).and(z.intersection(z.unknown(), z.object({
         kind: z.literal('informing'),
-        subjectType: z.enum(['application_member', 'application_income']),
+        subjectType: z.enum(['application_income', 'application_member']),
         subjectId: z.uuid(),
         path: z.optional(z.string()),
         category: z.optional(z.enum([
@@ -1800,7 +1782,6 @@ export const zExpireSuggestionResponse = z.union([
             'dismissed',
             'expired'
         ]),
-        fingerprint: z.optional(z.string().readonly()),
         reason: z.optional(z.string().readonly()),
         createdAt: z.iso.datetime({ offset: true }).readonly(),
         updatedAt: z.iso.datetime({ offset: true }).readonly()
