@@ -1,0 +1,4 @@
+$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
+domain: decision-support
+type: suggestion-categories
+entries: {}

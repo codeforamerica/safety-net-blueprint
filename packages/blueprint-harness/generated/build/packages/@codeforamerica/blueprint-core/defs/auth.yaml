@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/defs/auth.yaml
+$id: https://contracts.codeforamerica.org/core/defs/auth.yaml
 title: CommonAuth
 description: |
   Shared connection and credential configuration schemas. Used in domain config files (e.g., data-exchange-config.yaml, eligibility-adapter-config.yaml) to define how adapters connect to external services.

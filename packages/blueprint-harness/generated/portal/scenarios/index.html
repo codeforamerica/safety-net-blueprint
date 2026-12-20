@@ -338,7 +338,7 @@
   <main id="stage"></main>
 </div>
 
-<script type="application/json" id="page-config">{"sourceUrl":"https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts","firstTour":"scenarios/framework-features.arazzo.yaml","apiPages":["communication","decision-support","document-management","eligibility","intake","platform"]}</script>
+<script type="application/json" id="page-config">{"sourceUrl":"https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts","firstTour":"scenarios/framework-features.arazzo.yaml","apiPages":["decision-support","document-management","eligibility","intake","platform","transcription"]}</script>
 <script src="../mock/mock.js"></script>
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
@@ -430,7 +430,7 @@ const operations = () => {
 const contextOf = (doc) => doc.domain ?? doc.content?.domain ?? doc.content?.info?.['x-domain'];
 
 /** The framework's procedures, which every state machine has. */
-const FRAMEWORK_PROCEDURES = 'https://blueprint.codeforamerica.org/core/domains/platform/platform-state-machine.yaml';
+const FRAMEWORK_PROCEDURES = 'https://contracts.codeforamerica.org/core/domains/platform/platform-state-machine.yaml';
 
 /**
  * A context's state machine documents, and the framework's, whose procedures
@@ -579,7 +579,7 @@ const deref = (node, doc, seen = 0) => {
 
   // Another one. A relative reference resolves against the document it is
   // written in — `../../components/parameters.yaml` from
-  // domains/communication/ is components/parameters.yaml. One written as a
+  // domains/intake/ is components/parameters.yaml. One written as a
   // URL names the document with that URL.
   const isUrl = /^[a-z]+:/i.test(file);
   const relative = !isUrl && doc.relativePath ? resolveRelative(doc.relativePath, file) : null;
@@ -1218,10 +1218,10 @@ const tourPicker = () => {
   const field = el('label', '', 'tour-picker');
   field.append(el('span', 'Scenario'));
   const picker = el('select');
-  // A scenario of a framework capability, which it declares in
-  // info.x-capability, is grouped with the others of that capability; one of
-  // no capability stands on its own, first. Within a group, by file name
-  // without its extension, so `transcription` comes before `transcription-chat`.
+  // A scenario is grouped with the others of its context, which it declares in
+  // info.x-domain; one that declares none stands on its own, first. Within a
+  // group, by file name without its extension, so `transcription` comes before
+  // `transcription-chat`.
   const stem = (doc) => fileNameOf(doc.relativePath).replace(/\.arazzo\.ya?ml$/, '');
   const optionOf = (doc) => {
     const option = el('option', doc.content.info?.title ?? doc.relativePath);
@@ -1230,15 +1230,15 @@ const tourPicker = () => {
   };
   const groups = new Map();
   for (const doc of scenarios()) {
-    const capability = doc.content.info?.['x-capability'];
-    if (!capability) { picker.append(optionOf(doc)); continue; }
-    if (!groups.has(capability)) groups.set(capability, []);
-    groups.get(capability).push(doc);
+    const domain = doc.content.info?.['x-domain'];
+    if (!domain) { picker.append(optionOf(doc)); continue; }
+    if (!groups.has(domain)) groups.set(domain, []);
+    groups.get(domain).push(doc);
   }
-  for (const [capability, inCapability] of groups) {
+  for (const [domain, inDomain] of groups) {
     const group = el('optgroup');
-    group.label = capability.replace(/(^|-)(.)/g, (_, dash, c) => `${dash ? ' ' : ''}${c.toUpperCase()}`);
-    group.append(...inCapability.sort((a, b) => stem(a).localeCompare(stem(b))).map(optionOf));
+    group.label = domain.replace(/(^|-)(.)/g, (_, dash, c) => `${dash ? ' ' : ''}${c.toUpperCase()}`);
+    group.append(...inDomain.sort((a, b) => stem(a).localeCompare(stem(b))).map(optionOf));
     picker.append(group);
   }
   picker.value = currentScenario()?.relativePath ?? '';

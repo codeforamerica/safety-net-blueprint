@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/schemas/rules-examples-schema.yaml
+$id: https://contracts.codeforamerica.org/core/schemas/rules-examples-schema.yaml
 title: Domain Rules Examples
 description: |
   Schema for domain rules examples files ({domain}-rules-examples.yaml). Each file provides worked input sets for the rulesets declared in the sibling rules contract, so a ruleset can be run and demonstrated without a caller.
@@ -17,10 +17,6 @@ properties:
     type: string
     description: |
       Domain namespace (e.g., intake, eligibility). Must match the domain of the rules contract whose rulesets these examples exercise.
-  capability:
-    type: string
-    description: |
-      The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in its blueprint.yaml's capabilities.
   rulesets:
     type: object
     description: |

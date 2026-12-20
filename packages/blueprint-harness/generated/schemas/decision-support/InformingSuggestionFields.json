@@ -23,10 +23,10 @@
     },
     "subjectType": {
       "type": "string",
-      "description": "What kind of record it is about, e.g. `application_member`.",
+      "description": "What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.\n",
       "enum": [
-        "application_member",
-        "application_income"
+        "application_income",
+        "application_member"
       ]
     },
     "subjectId": {

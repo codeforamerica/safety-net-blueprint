@@ -1,0 +1,11 @@
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: transcription
+type: transcript-subjects
+entries:
+  interview:
+    description: An intake interview, recorded while it happens.
+    resource: Interview
+    domain: intake
+  chat:
+    description: A typed chat, held in a tool outside the contracts.
+    external: true

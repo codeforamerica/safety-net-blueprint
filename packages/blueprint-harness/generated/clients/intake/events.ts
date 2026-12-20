@@ -30,7 +30,7 @@ export type EventOf<T extends EventType> = Extract<Event, { type: T }>;
 
 /**
  * Whether an event is of a type, narrowing it, its data included:
- * `if (Events.is(event, 'communication.transcription_session.line_finished')) event.data.text`.
+ * `if (Events.is(event, 'transcription.session.line_finished')) event.data.text`.
  */
 export function is<T extends EventType>(event: { type?: string } | null | undefined, type: T): event is EventOf<T> {
   return event?.type === type;

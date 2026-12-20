@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - contracts
-url: https://blueprint.codeforamerica.org/harness/document-management/
+url: https://contracts.codeforamerica.org/harness/document-management/

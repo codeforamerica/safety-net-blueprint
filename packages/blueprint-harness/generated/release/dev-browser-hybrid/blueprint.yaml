@@ -1,9 +1,6 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - contracts
-capabilities:
-  - transcripts
-  - suggestions
 relationships:
   style: expand
 outputs:

@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/suggestion-categories-schema.yaml
+$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
 domain: decision-support
 type: suggestion-categories
 entries:
@@ -8,9 +8,3 @@ entries:
   missing-income:
     description: Income was mentioned that the record does not have.
     subjectType: application_member
-  earned-income-varies:
-    description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
-    subjectType: application_income
-  cash-or-self-employment-income:
-    description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
-    subjectType: application_income

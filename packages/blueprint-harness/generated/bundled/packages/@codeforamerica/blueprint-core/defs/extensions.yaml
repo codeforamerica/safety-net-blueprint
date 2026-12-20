@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/defs/extensions.yaml
+$id: https://contracts.codeforamerica.org/core/defs/extensions.yaml
 title: Extensions
 description: |
   What each of the framework's x- extensions may hold, one definition per extension, named for it. Validation checks every x- field a contract has against the definition of that name; an x- field with none, a package's own, isn't checked. Where each goes in a document, and what it does, is in docs/architecture/x-extensions.md.
@@ -136,6 +136,31 @@ $defs:
       - beta
       - stable
       - deprecated
+  x-unique-keys:
+    description: |
+      The fields that identify a resource's records, as a partial unique index does: a record is refused with 409 when its values in a key's fields equal an existing record's, and both match the key's where. Each key is checked on its own.
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required:
+        - fields
+      additionalProperties: false
+      properties:
+        fields:
+          description: The fields whose values, together, identify a record; dots for nested fields.
+          type: array
+          minItems: 1
+          items:
+            description: |
+              A field name, with dots for nested fields. A security boundary as well as a shape: adapters write sort fields into SQL identifiers and other expressions that don't take parameters.
+            type: string
+            pattern: ^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$
+        where:
+          description: |
+            A CEL condition, with the record as item: only records it's true for, the new one and existing ones, count. With none, every record.
+          type: string
+          minLength: 1
   SortField:
     description: |
       A field name, with dots for nested fields. A security boundary as well as a shape: adapters write sort fields into SQL identifiers and other expressions that don't take parameters.

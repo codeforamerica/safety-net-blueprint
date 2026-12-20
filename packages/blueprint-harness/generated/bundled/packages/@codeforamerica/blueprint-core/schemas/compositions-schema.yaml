@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml
+$id: https://contracts.codeforamerica.org/core/schemas/compositions-schema.yaml
 title: Domain Compositions
 description: |
   Schema for domain composition YAML files ({domain}-compositions.yaml). Defines declarative resource compositions — composite views assembled from multiple source resources at request time.
@@ -15,10 +15,6 @@ properties:
   domain:
     type: string
     description: Domain namespace (e.g., intake, eligibility).
-  capability:
-    type: string
-    description: |
-      The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in its blueprint.yaml's capabilities.
   compositions:
     type: object
     description: |

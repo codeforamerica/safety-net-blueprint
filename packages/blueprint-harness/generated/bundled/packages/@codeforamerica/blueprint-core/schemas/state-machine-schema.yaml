@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
+$id: https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml
 title: State Machine
 description: |
   Schema for behavioral contract state machine YAML files. Each file covers one domain and may contain one or more machines.
@@ -48,10 +48,6 @@ properties:
     type: string
     description: |
       Domain namespace (e.g., workflow, eligibility). Required of any document declaring machines; omitted by the framework's library, which every domain inherits.
-  capability:
-    type: string
-    description: |
-      The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in its blueprint.yaml's capabilities.
   apiSpec:
     type: string
     deprecated: true
@@ -210,7 +206,7 @@ $defs:
       emits:
         type: array
         description: |
-          The events this machine's resource sends, beside the created, updated and deleted events every resource sends. Each is named here once, and its full name is `{domain}.{resource}.{id}` — `communication.transcript.paused`. A step sends one by its id: `emit: paused`.
+          The events this machine's resource sends, beside the created, updated and deleted events every resource sends. Each is named here once, and its full name is `{domain}.{resource}.{id}` — `transcription.transcript.paused`. A step sends one by its id: `emit: paused`.
         items:
           type: object
           description: An event a machine's resource sends.
@@ -1184,11 +1180,7 @@ $defs:
                 type: string
                 description: Field name on the governed object.
               value:
-                description: Value expression ($now
-                $caller.field: null
-                $object.field: null
-                $request.field: null
-                or a literal).: null
+                description: Value expression ($now, $caller.field, $object.field, $request.field, or a literal).
               description:
                 type: string
       - type: object
@@ -1335,11 +1327,7 @@ $defs:
             type: string
             description: Field name on the governed object.
           value:
-            description: Value expression ($now
-            $caller.field: null
-            $object.field: null
-            $request.field: null
-            or a literal).: null
+            description: Value expression ($now, $caller.field, $object.field, $request.field, or a literal).
           description:
             type: string
   EmitStep:

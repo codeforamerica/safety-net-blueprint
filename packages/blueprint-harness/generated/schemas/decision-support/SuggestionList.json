@@ -32,7 +32,7 @@
                       "properties": {
                         "sourceType": {
                           "type": "string",
-                          "description": "What kind of record it cites, e.g. `transcript_entry`.",
+                          "description": "What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.\n",
                           "enum": [
                             "transcript_entry"
                           ]
@@ -45,7 +45,7 @@
                         "path": {
                           "type": "string",
                           "format": "json-pointer",
-                          "description": "For a suggestion whose call carries a JSON Patch, the change this\nbacks up: the `path` of one of the patch's changes, such as\n`/incomes/e218…/amount`. Absent, it backs up the whole suggestion.\nA path no change in the patch has is refused with `422`.\n"
+                          "description": "For a suggestion whose call carries a JSON Patch, the change this\nbacks up: the `path` of one of the patch's changes, such as\n`/incomes/e218…/amount`. Absent, it backs up the whole suggestion.\nA path no change in the patch has is refused with `409`.\n"
                         },
                         "links": {
                           "type": "object",
@@ -70,7 +70,7 @@
                   },
                   "authorType": {
                     "type": "string",
-                    "description": "What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.\n",
+                    "description": "What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.\n",
                     "enum": [
                       "assistant_session",
                       "interview"
@@ -104,7 +104,7 @@
                   },
                   "call": {
                     "type": "object",
-                    "description": "An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.\n",
+                    "description": "An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.\nA record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.\n",
                     "additionalProperties": false,
                     "required": [
                       "operationId"
@@ -200,11 +200,6 @@
                       "expired"
                     ]
                   },
-                  "fingerprint": {
-                    "type": "string",
-                    "readOnly": true,
-                    "description": "What identifies it, for refusing the same one proposed again: an\noperation suggestion's call (its operation, path and query\nparameters, and body, but not headers or cookies, which are about\nhow a request is sent); an informing one's subject, path and\ncategory — or, uncategorized, its message. A keyed hash, so\nnothing can be read back from it.\n\nBefore hashing, values are made comparable, so two suggestions that\ndiffer only in these ways have the same fingerprint: text is\ntrimmed, runs of spaces become one, and case is ignored; a\ndate-time is compared as the instant it names; an object's keys\nand a call's parameters may come in any order.\n\nIn a JSON Patch, the id of each record the patch creates (one an\n`add` puts a record under, which no record has yet) is replaced by\nits order of appearance, wherever the patch names it. So the same\nnew member proposed again under a freshly chosen id has the same\nfingerprint. Ids of existing records are kept.\n"
-                  },
                   "reason": {
                     "type": "string",
                     "readOnly": true,
@@ -229,7 +224,7 @@
                 "properties": {
                   "performed": {
                     "type": "object",
-                    "description": "An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.\n",
+                    "description": "An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.\nA record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.\n",
                     "additionalProperties": false,
                     "required": [
                       "operationId"
@@ -311,7 +306,7 @@
                       "properties": {
                         "sourceType": {
                           "type": "string",
-                          "description": "What kind of record it cites, e.g. `transcript_entry`.",
+                          "description": "What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.\n",
                           "enum": [
                             "transcript_entry"
                           ]
@@ -324,7 +319,7 @@
                         "path": {
                           "type": "string",
                           "format": "json-pointer",
-                          "description": "For a suggestion whose call carries a JSON Patch, the change this\nbacks up: the `path` of one of the patch's changes, such as\n`/incomes/e218…/amount`. Absent, it backs up the whole suggestion.\nA path no change in the patch has is refused with `422`.\n"
+                          "description": "For a suggestion whose call carries a JSON Patch, the change this\nbacks up: the `path` of one of the patch's changes, such as\n`/incomes/e218…/amount`. Absent, it backs up the whole suggestion.\nA path no change in the patch has is refused with `409`.\n"
                         },
                         "links": {
                           "type": "object",
@@ -349,7 +344,7 @@
                   },
                   "authorType": {
                     "type": "string",
-                    "description": "What kind of thing proposed it, such as `interview` or `assistant_session`. The set lists the values, by overlay, as it does for `subjectType`. Set when it's proposed; it doesn't change.\n",
+                    "description": "What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.\n",
                     "enum": [
                       "assistant_session",
                       "interview"
@@ -396,10 +391,10 @@
                   },
                   "subjectType": {
                     "type": "string",
-                    "description": "What kind of record it is about, e.g. `application_member`.",
+                    "description": "What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.\n",
                     "enum": [
-                      "application_member",
-                      "application_income"
+                      "application_income",
+                      "application_member"
                     ]
                   },
                   "subjectId": {
@@ -455,11 +450,6 @@
                       "dismissed",
                       "expired"
                     ]
-                  },
-                  "fingerprint": {
-                    "type": "string",
-                    "readOnly": true,
-                    "description": "What identifies it, for refusing the same one proposed again: an\noperation suggestion's call (its operation, path and query\nparameters, and body, but not headers or cookies, which are about\nhow a request is sent); an informing one's subject, path and\ncategory — or, uncategorized, its message. A keyed hash, so\nnothing can be read back from it.\n\nBefore hashing, values are made comparable, so two suggestions that\ndiffer only in these ways have the same fingerprint: text is\ntrimmed, runs of spaces become one, and case is ignored; a\ndate-time is compared as the instant it names; an object's keys\nand a call's parameters may come in any order.\n\nIn a JSON Patch, the id of each record the patch creates (one an\n`add` puts a record under, which no record has yet) is replaced by\nits order of appearance, wherever the patch names it. So the same\nnew member proposed again under a freshly chosen id has the same\nfingerprint. Ids of existing records are kept.\n"
                   },
                   "reason": {
                     "type": "string",

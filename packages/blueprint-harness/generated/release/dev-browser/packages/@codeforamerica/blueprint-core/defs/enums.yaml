@@ -1,26 +1,26 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/defs/enums.yaml
+$id: https://contracts.codeforamerica.org/core/defs/enums.yaml
 $defs:
   Domain:
     type: string
     description: |
       Blueprint domain identifier. Used as the {domain} path parameter on metadata mutation endpoints and as the value type for x-domain annotations on domain OpenAPI specs. Its values are generated at build time: the domains the set's OpenAPI, AsyncAPI and rules documents declare.
     enum:
-      - communication
       - decision-support
       - document-management
       - eligibility
       - intake
       - platform
+      - transcription
     x-enum-source: domains
   MetricCollection:
     type: string
     description: |
-      Harness metric collections. Extends the base MetricCollection with the primary resource collections for intake and eligibility domains.
+      Data collection a metric queries. Used in MetricSource.collection for count, ratio, and duration metrics. The base value covers the audit event log; domain packages extend this enum via overlay to add their primary resource collections.
     enum:
+      - events
       - applications
       - determinations
-      - events
   Frequency:
     type: string
     description: |
