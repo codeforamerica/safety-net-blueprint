@@ -15,33 +15,9 @@ import { join } from 'path';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { esc, usageChip, dataDictFieldHref, stateMachineDocsHref, rulesDocsHref, eventCatalogHref, annotationRows, ANNOTATION_CSS, navGroups } from '../lib/html.js';
 import { loadAnnotations } from '../annotations.js';
+import { loadRegistries, registryPage } from '../lib/registries.js';
 import { COLORS } from '../lib/theme.js';
 import { namespaceOf, clientImport } from '../lib/typescript.js';
-
-// ── Registry loading ───────────────────────────────────────────────────────────
-
-/**
- * Returns: Map<`${domain}/${type}`, { entries: Map<id, entryData>, domain: string, type: string }>
- */
-function loadRegistries(docs) {
-  const registries = new Map();
-
-  for (const file of docs.filter((d) => d.type === 'registry')) {
-    const doc = file.content;
-    if (!doc || typeof doc !== 'object') continue;
-
-    const domain = file.domain;
-    const type = doc.type;
-    if (!type || !domain || typeof doc.entries !== 'object') continue;
-    const key = `${domain}/${type}`;
-    if (!registries.has(key)) registries.set(key, { entries: new Map(), domain, type });
-    for (const [id, entry] of Object.entries(doc.entries ?? {})) {
-      registries.get(key).entries.set(id, entry ?? {});
-    }
-  }
-
-  return registries;
-}
 
 // ── Annotation scanning ────────────────────────────────────────────────────────
 
@@ -248,14 +224,14 @@ function registryCounts(registry, data) {
 function generateIndexHtml(annotationTypes, registries, outputDir, projectName) {
   const rows = [...annotationTypes].filter(([type]) => registries.has(type)).sort(([a], [b]) => a.localeCompare(b)).map(([type, { data }]) => {
     const registry = registries.get(type);
-    return { slug: slugify(type), label: registry.type ?? type, domain: registry.domain, ...registryCounts(registry, data) };
+    return { page: registryPage(type), label: registry.type ?? type, domain: registry.domain, ...registryCounts(registry, data) };
   });
   if (!rows.length) return;
 
   const navHtml = `<div class="nav-section"><div class="nav-section-label">Registries</div>
-      ${rows.map((r) => `<a class="nav-link" href="${esc(r.slug)}.html">${esc(r.label)}</a>`).join('\n      ')}</div>`;
+      ${rows.map((r) => `<a class="nav-link" href="${esc(r.page)}">${esc(r.label)}</a>`).join('\n      ')}</div>`;
   const tableRows = rows.map((r) => `<tr>
-      <td><a href="${esc(r.slug)}.html"><code>${esc(r.label)}</code></a></td>
+      <td><a href="${esc(r.page)}"><code>${esc(r.label)}</code></a></td>
       <td>${esc(r.domain ?? '')}</td>
       <td>${r.entryCount} entr${r.entryCount === 1 ? 'y' : 'ies'}</td>
       <td>${r.usageCount ? `${r.usageCount} usage${r.usageCount === 1 ? '' : 's'}` : 'not cited'}</td>
@@ -369,7 +345,7 @@ function generateRegistryPage(key, typeData, registry, outputDir, indexHref, pro
       ${entriesHtml}
     </div>`;
 
-  writeFileSync(join(outputDir, `${slugify(key)}.html`), twoColumnPage({
+  writeFileSync(join(outputDir, registryPage(key)), twoColumnPage({
     title: `${type} — Registries — ${projectName}`,
     breadcrumbs: [
       { label: 'Registries', href: indexHref },

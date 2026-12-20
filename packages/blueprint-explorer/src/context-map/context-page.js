@@ -24,16 +24,17 @@ import { siteHeader, siteFooter } from '../lib/site-header.js';
  * Each domain's overview, by the snake_case id the context map uses.
  *
  * @param {object} opts
+ * @param {string} [opts.contentDir] - The site, with its data dictionaries built, which overviews link into
  * @param {import('@codeforamerica/blueprint-core').Doc[]} opts.docs - The build
  * @param {object} opts.config - The site's settings
  * @param {object} opts.mapConfig - The context map's domains, events and calls (resolveConfig())
  * @returns {Map<string, string>} HTML, by domain id
  */
-export function contextPages({ docs, config, mapConfig }) {
+export function contextPages({ contentDir, docs, config, mapConfig }) {
   const domains = mapConfig.domains ?? [];
   return new Map(domains.map((entry) => [entry.id, page({
     entry,
-    ...contextAbout({ docs, config, domain: entry.id.replace(/_/g, '-') }),
+    ...contextAbout({ contentDir, docs, config, domain: entry.id.replace(/_/g, '-') }),
     config,
     neighbors: neighborsSvg(mapConfig, entry.id),
     relationships: relationshipList(entry, relationshipsOf(mapConfig, entry.id), domains),
@@ -84,7 +85,7 @@ function relationshipList(entry, partners, domains) {
     : '';
 }
 
-function page({ entry, about, sources, neighbors, relationships, others, config }) {
+function page({ entry, about, needs, sources, neighbors, relationships, others, config }) {
   const label = entry.label;
   const navHtml = `
     ${CONTEXT_LINKS}
@@ -101,6 +102,7 @@ function page({ entry, about, sources, neighbors, relationships, others, config 
         ? `<div class="ctx-legend"><span>→ depends on</span><span style="color:${FLOW_COLOR.event}">${FLOW_MARK.event} listens to its events</span><span style="color:${FLOW_COLOR.api}">${FLOW_MARK.api} calls its API</span><span style="color:${FLOW_COLOR.reference}">${FLOW_MARK.reference} uses its records or schemas</span><span>SK shares definitions</span></div>${neighbors}${relationships}`
         : `<p class="ctx-none">${esc(label)} exchanges no calls, events or references with another context, and shares no kernel.</p>`}
     </section>` : ''}
+    ${needs ? `<section id="needs" class="ctx-panel"><h2>What it needs</h2>${needs}</section>` : ''}
     ${sources ? `<section id="sources" class="ctx-panel"><h2>Made from</h2>${sources}</section>` : ''}
     ${others.length ? '' : siteFooter(config)}`;
 

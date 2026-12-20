@@ -1,5 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { contextPages } from '../../../src/context-map/context-page.js';
 
 /** The overviews of these domains, which exchange these events, from these documents. */
@@ -49,5 +52,48 @@ describe('contextPages', () => {
     const html = pages([{ id: 'communication', label: 'Communication' }]).get('communication');
 
     assert.doesNotMatch(html, /Relationships/);
+  });
+
+  it("leaves out the APIs a generator made and adapters, and lists the records it holds, linking to the data dictionary's", () => {
+    const contentDir = mkdtempSync(join(tmpdir(), 'overview-'));
+    mkdirSync(join(contentDir, 'data-dictionaries'));
+    writeFileSync(join(contentDir, 'data-dictionaries', 'intake-field-inventory.yaml'), '# ── Application ──────\napplication.id: { type: uuid }\n');
+    const repository = { url: 'https://github.com/example/intake', path: 'intake-openapi.yaml' };
+    const docs = [
+      { type: 'package', package: 'intake', relativePath: 'packages/intake/blueprint.yaml', repository, content: {} },
+      { ...openapi('intake', { title: 'Intake API', description: 'Application intake.' }), package: 'intake', repository,
+        model: { resources: [{ name: 'Application' }, { name: 'Interview' }] } },
+      { ...openapi('intake', { title: 'Intake rules', description: 'Generated from the rules.' }, 'intake-rules-openapi.yaml'), package: 'intake' },
+      { ...openapi('intake', { title: 'Screener adapter', description: 'An outside service.' }, 'intake-screener-adapter-openapi.yaml'), package: 'intake', repository, adapter: true },
+    ];
+    const html = contextPages({ contentDir, docs, config: { name: 'Test' }, mapConfig: { domains: [{ id: 'intake', label: 'Intake' }], events: [], apis: [] } }).get('intake');
+
+    assert.match(html, /Application intake\./);
+    assert.doesNotMatch(html, /Generated from the rules|An outside service|<h3/);
+    assert.match(html, /Records: <a href="\.\.\/data-dictionaries\/intake\.html#sec-Application">Application<\/a>, Interview\./);
+  });
+
+  it('says what the context needs: each list it leaves to fill, what it is for, and who added each entry', () => {
+    const registry = (pkg, relativePath, content) => ({ type: 'registry', domain: 'decision-support', package: pkg, relativePath, content: { domain: 'decision-support', type: 'suggestion-subjects', ...content } });
+    const docs = [
+      { type: 'package', package: 'my-set', relativePath: 'blueprint.yaml', content: {} },
+      { ...openapi('decision-support', { title: 'Suggestions' }), package: 'decision-support' },
+      registry('decision-support', 'packages/decision-support/subjects.yaml', { description: 'What a suggestion can be about.', entries: {} }),
+      registry('intake', 'packages/intake/subjects.yaml', { entries: { interview: { resource: 'Interview', domain: 'intake' } } }),
+      registry('my-set', 'subjects.yaml', { entries: { chat: { external: true } } }),
+    ];
+    const html = pages([{ id: 'decision_support', label: 'Decision Support' }], [], docs).get('decision_support');
+
+    assert.match(html, /<h2>What it needs<\/h2>[\s\S]*suggestion-subjects<\/a>: What a suggestion can be about\.<br>Added: <code>interview<\/code> from intake, <code>chat<\/code> from this set/);
+  });
+
+  it("needs nothing when every list it declares has entries of its own", () => {
+    const docs = [
+      { ...openapi('transcription', { title: 'Transcripts' }), package: 'transcription' },
+      { type: 'registry', domain: 'transcription', package: 'transcription', relativePath: 'services.yaml', content: { type: 'transcription-services', entries: { whisper: { description: 'Whisper.' } } } },
+    ];
+    const html = pages([{ id: 'transcription', label: 'Transcription' }], [], docs).get('transcription');
+
+    assert.doesNotMatch(html, /What it needs/);
   });
 });
