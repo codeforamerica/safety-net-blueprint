@@ -94,7 +94,7 @@ rules:
     showing where each part runs.
 
 example: >
-  Transcription, in the communication domain: the transcription session, the
+  Transcription, in the transcription domain: the transcription session, the
   transcript and the transcription session adapter
   (packages/transcription/docs/transcription.md, "How the parts work
   together" and Decisions 3, 11 to 17).

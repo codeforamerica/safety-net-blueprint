@@ -11,7 +11,7 @@
 
 import { esc as h, titleCase, apiEndpointSlug, actionAnchor, objectSlug } from './html.js';
 
-/** What sends an event, said as a path from its domain: Communication › Transcript › close. */
+/** What sends an event, said as a path from its domain: Transcription › Transcript › close. */
 export const pathLabel = (...parts) => parts.map(h).join(' › ');
 
 /**

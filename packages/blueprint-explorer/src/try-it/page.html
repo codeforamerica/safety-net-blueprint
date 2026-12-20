@@ -576,7 +576,7 @@ const deref = (node, doc, seen = 0) => {
 
   // Another one. A relative reference resolves against the document it is
   // written in — `../../components/parameters.yaml` from
-  // domains/communication/ is components/parameters.yaml. One written as a
+  // domains/intake/ is components/parameters.yaml. One written as a
   // URL names the document with that URL.
   const isUrl = /^[a-z]+:/i.test(file);
   const relative = !isUrl && doc.relativePath ? resolveRelative(doc.relativePath, file) : null;

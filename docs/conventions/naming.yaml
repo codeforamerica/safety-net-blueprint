@@ -157,6 +157,45 @@ naming:
       connects. Its adapter publishes connected and ended, and the session
       follows them to connected and closed.
 
+  # A context's name, and the names of the resources in it.
+  context_names:
+    use_when: >-
+      Naming a new context (its x-domain and package), or a resource in one.
+      The name is in every path and event type, so it's costly to change.
+    rules:
+      - >-
+        Name a context for the model it owns: its records and the words it
+        uses for them. Not for its first user, the product behind it, or how
+        it works. Transcription, not interview-transcripts; decision-support,
+        not suggestions; roleplay, not voice-agent. Using AI is how something
+        works, not what it is.
+      - >-
+        Make the name pass the stranger test: someone with another purpose,
+        who has never heard of the first user, recognizes it as what they
+        need. A word from the first user's world, such as interview,
+        applicant or case, belongs to that user's context.
+      - >-
+        Put a use in the context of whoever uses it, not in the shared one:
+        an interview's transcript is intake's use of transcription, and a
+        training exercise is a training context's use of roleplay.
+      - >-
+        Name a resource plainly, never prefixed with its context: Session in
+        transcription, not TranscriptionSession.
+      - >-
+        Write out one path, /context/collection, and one event type,
+        context.resource.event. When a word repeats, rename the resource,
+        not the context.
+      - >-
+        Before naming a context for a product or a service, check whether it
+        produces another context's records. If so, it's that context's
+        adapter: a model behind decision support's adapter, not a context of
+        its own.
+    example: >-
+      transcription owns Transcript and Session (/transcription/sessions,
+      transcription.session.paused); decision-support owns Suggestion
+      (/decision-support/suggestions), and an assistant proposing them is a
+      model behind its adapter.
+
 # =============================================================================
 # Spec Authoring Style
 # =============================================================================

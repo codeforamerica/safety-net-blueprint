@@ -309,9 +309,9 @@ routing:
   - operation: evaluateInterviewFlags
     to: http://localhost:4000
     timeoutMs: 5000
-  - domain: communication
-    except: [{ domain: communication, api: sessions }]
-    to: https://communication.state.example.gov
+  - domain: transcription
+    except: [{ domain: transcription, api: sessions }]
+    to: https://transcription.state.example.gov
 ```
 
 An environment's routing belongs in its folder, beside its `.env`, and `blueprint-release` carries it into the release's `config/routing.yaml`, with each module a handler names bundled in `config/adapters/` (see [Release](../architecture/build-and-release.md#7-release)). Started on that release, the mock uses it:

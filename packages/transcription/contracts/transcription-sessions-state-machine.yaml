@@ -94,7 +94,7 @@ machines:
           required: [transcriptId]
           properties:
             transcriptId: {type: string, format: uuid, description: The session's transcript., x-relationship: {resource: Transcript, style: links-only}}
-            at: {type: string, format: date-time, description: When it dropped, by the client's clock.}
+            at: {type: string, format: date-time, description: "When it dropped, by the client's clock."}
       - id: failed
         description: It gave up connecting or reconnecting. The transcript is still open.
         schema:
@@ -102,7 +102,7 @@ machines:
           required: [transcriptId]
           properties:
             transcriptId: {type: string, format: uuid, description: The session's transcript., x-relationship: {resource: Transcript, style: links-only}}
-            reason: {type: string, description: Why, for people.}
+            reason: {type: string, description: "Why, for people."}
       - id: line_updated
         description: A line in progress, to show. Not kept.
         schema:
@@ -136,7 +136,7 @@ machines:
           required: [transcriptId, at]
           properties:
             transcriptId: {type: string, format: uuid, description: The session's transcript., x-relationship: {resource: Transcript, style: links-only}}
-            at: {type: string, format: date-time, description: When the last text came in, by the client's clock; the transcript closes at it.}
+            at: {type: string, format: date-time, description: "When the last text came in, by the client's clock; the transcript closes at it."}
       - id: paused
         description: Off the record. The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.
       - id: stopping

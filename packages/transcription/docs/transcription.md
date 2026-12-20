@@ -1,11 +1,12 @@
-# Communication: Transcripts
+# Transcription
 
 > **Status:** Built.
 
-Transcripts are a capability of the framework's [Communication](communication.md)
-domain that a contract set opts into. See [AI Services](../cross-cutting/ai-services.md)
+Transcription is a context of its own, in the package
+`@codeforamerica/contracts-transcription`, which a contract set includes by
+depending on it. See [AI Services](../../../docs/architecture/cross-cutting/ai-services.md)
 for how transcripts fit with suggestions and fact extraction, and
-[Contract-Driven Architecture](../contract-driven-architecture.md) for the
+[Contract-Driven Architecture](../../../docs/architecture/contract-driven-architecture.md) for the
 contract approach.
 
 ## Overview
@@ -17,10 +18,9 @@ one too — and everything that comes after it, from fact extraction to the line
 a suggestion cites as evidence, needs only the record, not how it was
 captured. The blueprint holds the record and the rules for keeping it; turning
 speech into text is done by a transcription service the staff member's
-software talks to directly. Transcripts are provided by the framework, and a
-contract set includes them by listing the `transcripts` capability
-([Decision 1](#decision-1-a-framework-domain-of-its-own)), without taking
-anything else the framework adds to the domain.
+software talks to directly. Transcription is a package of its own, which a
+contract set includes by depending on it
+([Decision 1](#decision-1-a-context-of-its-own)).
 
 ## What happens during a transcribed conversation
 
@@ -76,7 +76,7 @@ implementation for one transcription service: the session tells it to start,
 pause and stop, and it reports what happens by publishing the session's own
 events, which the session, the app and the transcript follow — the app
 hears the same events whoever publishes them. That's a
-[running adapter](../cross-cutting/adapters.md#a-running-adapter). Whether the
+[running adapter](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter). Whether the
 adapter streams to a vendor directly, to a server the state runs in front of
 one, or to a model in the page is its own business; the session and the app
 can't tell.
@@ -90,13 +90,13 @@ can't tell.
 | Transcript | transcripts API | `transcription-transcripts-openapi.yaml`; its actions, events and reactions in `transcription-transcripts-state-machine.yaml` | Keeps the transcript and its rules. It follows the session's `line_finished` and the gap on `connected`, and keeps each line once ([Decision 17](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key)). Sends every change as an event. |
 | Service | service's API | The vendor's documentation, such as [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html) | Turns speech into text: Amazon Transcribe, Deepgram, Whisper, a model the state runs. |
 
-All the blueprint's files are in `blueprint-core/base-contracts/domains/communication/`.
+All the blueprint's files are in this package's `contracts/`.
 
 Audio goes from the page to the service, or the server the adapter streams to,
 and never through the blueprint. Lines in progress are events nothing keeps;
 only finished lines are kept. The secret never reaches the page. Every diagram
 below starts with the staff member signed in; how they sign in is part of the
-security model in [Identity & Access](../cross-cutting/identity-access.md), and
+security model in [Identity & Access](../../../docs/architecture/cross-cutting/identity-access.md), and
 the credential service checks it before it issues a credential.
 
 The contracts define every part but the adapter's own code: the transcript,
@@ -110,7 +110,7 @@ conversation (`transcription.arazzo.yaml`) and a chat
 (`transcription-chat.arazzo.yaml`). Each has a main path and its other
 situations: pausing, a dropped connection, what's rejected and the rest. The
 shape is a general one, for any live stream from the browser to a vendor:
-[Browser-to-Vendor Stream](../cross-cutting/browser-vendor-stream.md) says when
+[Browser-to-Vendor Stream](../../../docs/architecture/cross-cutting/browser-vendor-stream.md) says when
 it fits and why each part is there.
 
 ### Where each part runs: routing
@@ -132,10 +132,10 @@ no contract has to say where it runs.
   with the platform's `publishEvent`, an operation routed like any other: to
   the state's event log when the transcript is on the server, where the
   transcript follows them. Publishing from a browser brings checks of its own,
-  in [events from outside the server](../inter-domain-communication.md#events-from-outside-the-server),
-  and [where the event bus runs](../inter-domain-communication.md#where-the-event-bus-runs)
+  in [events from outside the server](../../../docs/architecture/inter-domain-communication.md#events-from-outside-the-server),
+  and [where the event bus runs](../../../docs/architecture/inter-domain-communication.md#where-the-event-bus-runs)
   says why the contract doesn't fix it.
-- **One routing entry does most of it:** route the communication domain to the
+- **One routing entry does most of it:** route the transcription domain to the
   server, except the session's API and the adapter's streaming operations,
   which stay in the page. The session's actions call the transcript's
   operations by their ids, so routing carries those calls to the server too.
@@ -144,7 +144,7 @@ no contract has to say where it runs.
   answered by a routing `handler` in the page or by HTTP stubs, and the events
   never leave the browser.
 
-The [mock guide's routing section](../../guides/mock-server.md#routing-to-a-real-service)
+The [mock guide's routing section](../../../docs/guides/mock-server.md#routing-to-a-real-service)
 has the configuration. The diagrams below show the end state, with the
 blueprint in both places.
 
@@ -221,7 +221,7 @@ sequenceDiagram
 ```
 
 `line_finished` says the adapter finished the line; the entry's `created` event
-says the transcript kept it ([who publishes an event](../inter-domain-communication.md#who-publishes-an-event)).
+says the transcript kept it ([who publishes an event](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event)).
 The entry's event names the `line_finished` it came from as its cause, in
 `causationid`, the CloudEvents correlation extension the blueprint's events
 carry, so a consumer that saw the line can find the entry it became.
@@ -506,7 +506,7 @@ and the session follows those.
 
 ## Contract artifacts
 
-All in `blueprint-core/base-contracts/domains/communication/`.
+All in this package's `contracts/`.
 
 | Artifact | File |
 |---|---|
@@ -514,18 +514,18 @@ All in `blueprint-core/base-contracts/domains/communication/`.
 | Lifecycle and the rules for entries | `transcription-transcripts-state-machine.yaml` |
 | API — the session, usually kept in the page by routing (Decisions 14 to 17) | `transcription-sessions-openapi.yaml` |
 | The session's lifecycle: its actions, the events its adapter publishes, and what it follows | `transcription-sessions-state-machine.yaml` |
-| Events | Generated by the build for each API, as `communication-events-asyncapi.yaml` for communication's own and `transcription-sessions-events-asyncapi.yaml` for the sessions API declared within it, from the APIs and the state machines' `emits:` |
+| Events | Generated by the build for each API, as `transcription-events-asyncapi.yaml` for transcription's own and `transcription-sessions-events-asyncapi.yaml` for the sessions API declared within it, from the APIs and the state machines' `emits:` |
 | Transcription services, including `whisper` and `none` | `transcription-transcripts-registry-transcription-services.yaml` |
 | The session adapter: the streaming operations the session calls, and the credential the credential service issues (Decisions 11 and 16) | `transcription-sessions-adapter-openapi.yaml` |
 | What the session adapter sends: the session's events, each a reference to its generated channel | `transcription-sessions-adapter-asyncapi.yaml` |
 | Profiles a deployment starts with | `transcription-transcripts-config.yaml`, validated by `transcription-transcripts-config-schema.yaml` |
-| Sample transcripts | `transcription-transcripts-mock-data.yaml` |
+| What a transcript can record, filled by whoever uses it | `transcription-registry-transcript-subjects.yaml`, empty |
 
 ## Key design decisions
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [A framework domain of its own](#decision-1-a-framework-domain-of-its-own) | Transcription is a capability the framework provides and a contract set opts into |
+| 1 | [A context of its own](#decision-1-a-context-of-its-own) | Transcription is a package of its own, which a contract set depends on |
 | 2 | [Live transcription is not a data exchange call](#decision-2-live-transcription-is-not-a-data-exchange-call) | Its own resource; recordings transcribed after the fact can still use data exchange |
 | 3 | [Audio never passes through the blueprint](#decision-3-audio-never-passes-through-the-blueprint) | The software streams audio to the service; the blueprint receives finished lines |
 | 4 | [One timeline of entries](#decision-4-one-timeline-of-entries) | Lines, lost stretches and pauses in one ordered list |
@@ -543,9 +543,9 @@ All in `blueprint-core/base-contracts/domains/communication/`.
 | 16 | [The app's actions go in, and the adapter reports by publishing the session's events](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events) | The session's API is start, pause, resume and stop; the session and the transcript follow what the adapter publishes |
 | 17 | [A line in progress is tied to its finished line by the adapter's key](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key) | The transcript keeps a finished line once, by the session and the key, with an id from the server |
 
-### Decision 1: A framework domain of its own
+### Decision 1: A context of its own
 
-**Status:** Decided: C
+**Status:** Decided: D
 
 **What's being decided:** A transcript has nothing specific to one program or
 one kind of conversation in it, so where it is defined decides who can use it.
@@ -555,23 +555,28 @@ one kind of conversation in it, so where it is defined decides who can use it.
   hearings all produce conversations worth a record, across domains and across
   contract sets.
 - Platform holds infrastructure every domain plugs into — the event log,
-  registries. A transcript is a capability some domains use, with its own
+  registries. A transcript is something some domains use, with its own
   records, lifecycle and rules, the way scheduling and document management are.
 - A contract set that never transcribes anything should carry none of it.
-- A transcript is the record of a conversation, one kind of communication;
-  notices and messages are others. A set that has a `communication` domain of
-  its own adds to the framework's rather than conflicting with it, since
-  documents of one domain combine.
+- The framework holds only the contracts for its own features, such as events,
+  timers and registries ([Target architecture](../../../docs/architecture/target-architecture.md),
+  principle 5).
+- A transcript is the record of a conversation, and so are notices and
+  messages in a sense, but each is a different model with words of its own:
+  recordings, lines and sessions here. One context name for both would give one
+  word two meanings.
 
 **Options:**
 - **(A)** In the domain of its first use — intake, in the safety net contracts. Another domain could not use it, and
   since intake belongs to one contract set, neither could another set.
 - **(B)** In the framework's platform domain. Every contract set would get it,
   needed or not.
-- **(C) ✓** In a `communication` domain the framework provides, as the
-  `transcripts` capability a contract set includes by listing it. See
-  [Platform](../cross-cutting/platform.md#decision-3-the-platform-is-infrastructure-only)
-  for why a set opts into a capability rather than a whole domain.
+- **(C)** In the framework, in a `communication` domain a set opts into. The
+  framework would then hold a domain's model, under a name other contract sets
+  use for something else, such as notices.
+- **(D) ✓** A package of its own, the `transcription` context, which a set
+  includes by depending on it, as it does any other context. What a transcript
+  records is a registry the package leaves empty, which whoever uses it fills.
 
 ### Decision 2: Live transcription is not a data exchange call
 
@@ -1090,12 +1095,12 @@ what the session's API is and who can tell what happened.
   happens, and something reports it.
 - The adapter isn't an outside client of the session. It's how the session
   does its work for one service, its implementation
-  ([a running adapter](../cross-cutting/adapters.md#a-running-adapter)).
+  ([a running adapter](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter)).
 - Whoever follows along — the page, another tab, the transcript — needs every
   report as an event either way.
 - Only the owner of a record can say what happened to it. "The adapter
   finished a line" is the adapter's fact; "the transcript kept it" is the
-  transcript's ([who publishes an event](../inter-domain-communication.md#who-publishes-an-event)).
+  transcript's ([who publishes an event](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event)).
 - Checks still apply to events. A state machine follows an event under `on:`
   only from the states its transition names, so a `connected` after the
   session closed changes nothing; the transcript judges each line by its own
@@ -1167,7 +1172,7 @@ at once.
 When the transcript is on a server and the session in the page, the
 adapter's events reach it through the platform's `publishEvent`, routed to the
 state's event log. Publishing from a browser needs the checks in
-[events from outside the server](../inter-domain-communication.md#events-from-outside-the-server):
+[events from outside the server](../../../docs/architecture/inter-domain-communication.md#events-from-outside-the-server):
 who may publish each event type, and for which session.
 
 ### Decision 17: A line in progress is tied to its finished line by the adapter's key
@@ -1223,8 +1228,15 @@ the server.
 
 ### Including transcripts
 
-A contract set includes transcripts by listing the `transcripts` capability in
-`capabilities` in its `blueprint.yaml` ([Settings](../../guides/contract-sets.md#settings)). A set that does not has none of it.
+A contract set includes transcripts by depending on this package. A set that
+does not has none of it.
+
+### What a transcript records
+
+The kinds of record a transcript can be of, such as an interview, are the
+`transcript-subjects` registry, which this package leaves empty. The set, or
+any package it uses, adds entries, each naming a resource or outside the
+contracts. The package's README shows how.
 
 ### Speaker roles
 
@@ -1238,13 +1250,13 @@ its own entries.
 
 ### Profiles
 
-A state chooses its profiles by overlaying the configuration the framework
+A state chooses its profiles by overlaying the configuration this package
 provides, and adds or changes them through the API. A deploy adds only the
 profiles not already there, so a change made through the API is kept.
 
 A profile also sets how long a recording transcript may go without activity
 before it closes itself. A profile that sets none leaves its transcripts open
-until they are closed; the profiles the framework provides set 30 minutes.
+until they are closed; the profiles this package provides set 30 minutes.
 
 ## Out of scope
 
@@ -1273,12 +1285,11 @@ until they are closed; the profiles the framework provides set 30 minutes.
 
 ## References
 
-- [Communication](communication.md) — the domain transcripts are a capability of
-- [Browser-to-Vendor Stream](../cross-cutting/browser-vendor-stream.md) — the general shape the session and its adapter follow
-- [Adapter Pattern](../cross-cutting/adapters.md#a-running-adapter) — the running adapter the session adapter is
-- [Inter-Domain Communication](../inter-domain-communication.md#who-publishes-an-event) — who publishes an event, events from outside the server, and where the event bus runs
-- [Contract-Driven Architecture](../contract-driven-architecture.md) — contract artifacts and the adapter pattern
-- [AI Services](../cross-cutting/ai-services.md) — how transcripts feed fact extraction and suggestions
-- [Timers](../cross-cutting/timers.md) — the timers closing an abandoned transcript uses
+- [Browser-to-Vendor Stream](../../../docs/architecture/cross-cutting/browser-vendor-stream.md) — the general shape the session and its adapter follow
+- [Adapter Pattern](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter) — the running adapter the session adapter is
+- [Inter-Domain Communication](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event) — who publishes an event, events from outside the server, and where the event bus runs
+- [Contract-Driven Architecture](../../../docs/architecture/contract-driven-architecture.md) — contract artifacts and the adapter pattern
+- [AI Services](../../../docs/architecture/cross-cutting/ai-services.md) — how transcripts feed fact extraction and suggestions
+- [Timers](../../../docs/architecture/cross-cutting/timers.md) — the timers closing an abandoned transcript uses
 - [IETF Idempotency-Key HTTP header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 - [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html)

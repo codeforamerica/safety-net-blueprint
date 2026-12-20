@@ -773,7 +773,7 @@ $defs:
         additionalProperties: false
         properties:
           field: {type: string, description: Field name on the governed object.}
-          value: {description: Value expression ($now, $caller.field, $object.field, $request.field, or a literal).}
+          value: {description: "Value expression ($now, $caller.field, $object.field, $request.field, or a literal)."}
           description: {type: string}
 
   # An emit names an event of its own machine by id — `emit: paused`, or

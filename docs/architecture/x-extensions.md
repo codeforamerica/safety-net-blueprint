@@ -7,7 +7,7 @@ Extensions fall into two categories:
 - **Spec extensions** — appear inside `*-openapi.yaml` files, on schemas, operations, or info nodes
 - **Overlay extensions** — appear on an overlay, beside the OpenAPI Overlay Specification's own fields: `x-domain`, naming the context the overlay changes
 
-Settings for a whole contract set — `capabilities`, `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
+Settings for a whole contract set — `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
 What each extension may hold is defined in JSON Schema, one definition per extension named for it, in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml), known by `https://contracts.codeforamerica.org/core/defs/extensions.yaml`. Validation checks every `x-` field a contract has against the definition of that name, and reports one that doesn't match (`extension-shape`). An `x-` field the file doesn't define, a package's own, isn't checked. Where an extension may go, and what it must agree with in other contracts, a definition can't say; those are checked as each section below describes.
 
@@ -129,17 +129,17 @@ actions:
 
 **File type:** `*-openapi.yaml` and `*-asyncapi.yaml` — `info` level. Optional.
 
-An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: communication's transcription sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: sessions`.
+An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: transcription's sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: sessions`.
 
 ```yaml
 # transcription-sessions-openapi.yaml
 info:
   title: Transcription sessions
-  x-domain: communication
+  x-domain: transcription
   x-api: sessions
 ```
 
-An API declared within a domain gets its own events document (`transcription-sessions-events-asyncapi.yaml`) and receive operations (`transcriptionSessionsReceives…`), and routing names it with its domain: `domain: communication`, `api: sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
+An API declared within a domain gets its own events document (`transcription-sessions-events-asyncapi.yaml`) and receive operations (`transcriptionSessionsReceives…`), and routing names it with its domain: `domain: transcription`, `api: sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
 
 The name is lower case with dashes, unique within its domain; validation refuses any other (`invalid-api-name`).
 

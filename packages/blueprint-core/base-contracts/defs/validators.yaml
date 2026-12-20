@@ -142,10 +142,10 @@ $defs:
           required: [from, ref, document, resolved, target]
           properties:
             from: { type: string, description: The path of the document the ref is in. }
-            ref: { type: string, description: The ref, as written. }
-            document: { type: [string, "null"], description: The path of the document it points into, or null when that isn't in the set. }
+            ref: { type: string, description: "The ref, as written." }
+            document: { type: [string, "null"], description: "The path of the document it points into, or null when that isn't in the set." }
             resolved: { type: boolean }
-            target: { description: What it points at, or null. }
+            target: { description: "What it points at, or null." }
 
   Output:
     description: What a validator returns. Empty when it finds nothing.

@@ -35,8 +35,8 @@ if (!stateMachines.length) {
 // What each machine attaches to comes from core, which needs the whole set.
 const set = docs;
 const entries = extract(set, 'state-machines');
-// A domain's page shows every machine its documents declare: communication
-// has one document for transcripts and one for transcription sessions.
+// A domain's page shows every machine its documents declare: transcription
+// has one document for transcripts and one for sessions.
 const byDomain = new Map();
 for (const view of stateMachines
   .filter((doc) => doc.domain && Array.isArray(doc.content?.machines))

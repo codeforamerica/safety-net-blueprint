@@ -33,8 +33,8 @@ service mesh — and the rules carry over. The same routes, for a gateway:
 
 | Routing file | Gateway |
 |---|---|
-| `domain: communication`, `to: https://api.example.gov/communication` | Send communication's paths to its service |
-| `domain: '*'`, `except: [{ domain: communication, api: sessions }]` | Everything to the state's services, but the sessions API declared within communication, which the page answers |
+| `domain: transcription`, `to: https://api.example.gov/transcription` | Send transcription's paths to its service |
+| `domain: '*'`, `except: [{ domain: transcription, api: sessions }]` | Everything to the state's services, but the sessions API declared within transcription, which the page answers |
 | `operation: [startStream, …]`, `match: { provider: aws-transcribe }`, `to: https://…` | A rule on the request body, or a small service in front that reads `provider` and forwards |
 
 ## Code that answers

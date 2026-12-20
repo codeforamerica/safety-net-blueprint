@@ -24,7 +24,6 @@ relationships:
 
 | Setting | Options | Default | Description |
 |-----|---------|---------|-------------|
-| `capabilities` | the framework's capabilities, such as `transcripts`, `suggestions` | none | The framework's optional capabilities the set includes. |
 | `events.source` | a URL ending in `/` | none | Where the system's events are from: each event's CloudEvents `source` is this followed by its context (`https://dss.ca.gov/intake`). Without it, an event's source is its context alone (`/intake`). Event types aren't changed. |
 | `relationships.style` | `links-only`, `expand`, `include`, `embed` | none (metadata only) | Default style for every `x-relationship` without a style of its own. `include` and `embed` aren't implemented yet. See [Relationship Configuration](overlay-guide.md#relationship-configuration). |
 | `casing` | `camelCase`, `snake_case` | `camelCase` | How field names are written on the wire. **Only `camelCase` works so far**. |

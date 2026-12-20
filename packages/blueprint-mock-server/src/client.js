@@ -14,7 +14,7 @@
  *     routing: [{
  *       domain: '*',
  *       to: 'https://api.example.gov',
- *       except: [{ domain: 'communication', api: 'sessions' }],
+ *       except: [{ domain: 'transcription', api: 'sessions' }],
  *       includeHeaders: ['Authorization'],
  *     }],
  *   });

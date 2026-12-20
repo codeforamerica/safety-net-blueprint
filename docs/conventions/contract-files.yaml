@@ -2,7 +2,7 @@
 # Part of the blueprint conventions. See conventions/ for the full set.
 #
 # A contract set is a directory of files. These rules are what let files from
-# the framework, a state, and a capability sit side by side without anyone
+# the framework, a state, and the packages it uses sit side by side without anyone
 # editing anyone else's.
 
 version: "1.0"
@@ -107,14 +107,11 @@ contract_files:
       (duplicate-registry-entry), where it would otherwise be first one wins.
 
   framework_files:
-    rule: Name a framework file by its URL, https://contracts.codeforamerica.org/core/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set. Its shared schemas and components and the platform domain always come; every other framework file declares the capability it belongs to — x-capability in info on OpenAPI, AsyncAPI and Arazzo, capability on everything else — and is included only when the set's blueprint.yaml lists that capability in capabilities.
+    rule: Name a framework file by its URL, https://contracts.codeforamerica.org/core/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set: its shared schemas and components and the platform domain. A context with business meaning, such as transcription, is a package of its own, which comes when the set depends on it.
     rationale: >
-      Every set gets the platform's infrastructure without writing it, and opts
-      into a capability rather than carrying contracts it does not use. The
-      unit is the capability, not the domain, so a set can take the framework's
-      transcripts without anything else the framework adds to communication.
-      A capability, like a domain, is declared rather than inferred from a
-      folder or a file name.
+      Every set gets the platform's infrastructure without writing it, and
+      takes a context by depending on its package rather than carrying
+      contracts it does not use. A set includes any context the same way.
 
   scenarios:
     rule: When you add or change a capability that takes several calls to see working, write an Arazzo scenario of it in the harness's contract set (packages/blueprint-harness/contracts/scenarios/).
