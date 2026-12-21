@@ -21,6 +21,9 @@
     },
     "./cel": {
       "default": "./src/cel.js"
+    },
+    "./components": {
+      "default": "./src/components/index.js"
     }
   },
   "scripts": {
@@ -49,8 +52,22 @@
     "js-yaml": "^4.1.0",
     "minimatch": "^11.0.12"
   },
+  "peerDependencies": {
+    "@lit/context": "^1.1.6",
+    "lit": "^3.3.3"
+  },
+  "peerDependenciesMeta": {
+    "@lit/context": {
+      "optional": true
+    },
+    "lit": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@asyncapi/parser": "^3.6.6",
-    "@codeforamerica/blueprint-harness": "*"
+    "@codeforamerica/blueprint-harness": "*",
+    "@lit/context": "^1.1.6",
+    "lit": "^3.3.3"
   }
 }

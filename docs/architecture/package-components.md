@@ -31,8 +31,9 @@ button does ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_componen
     a mock or a real server, which the logic calls;
   - **a renderer set,** the design system's building blocks: an object that
     maps each building block's name to a function that returns that design
-    system's markup for it. With none, the components use the package's plain
-    default set.
+    system's markup for it. With none, the components use the plain default
+    set in core's `./components`, beside the keys the page provides these two
+    under and the base every package's components extend.
 - **Each package describes its components** in a Custom Elements Manifest,
   which tools read to list them and their properties.
 
@@ -169,12 +170,15 @@ the page uses.
   reactive controller that uses the API. Its rendering asks for building blocks
   by name from a renderer set, an object of functions, each taking plain values
   and returning a design system's markup: a button is given its label, whether
-  it's disabled and what happens when it's pressed. A package ships a plain
-  default set; a design system supplies its own.
+  it's disabled and what happens when it's pressed. Core ships a plain default
+  set; a design system supplies its own.
 
-  The building blocks' names, and what each is given, are ours, since nothing
-  standard defines them. They're borrowed from react-jsonschema-form's widgets
-  and Form.io's templates where those have one.
+  No standard says which building blocks a design system supplies, and web
+  components have no standard names. Each building block is named for the
+  [WAI-ARIA role](https://www.w3.org/TR/wai-aria-1.2/#role_definitions) of what
+  it draws, such as `button`, `combobox` or `status`: the W3C's vocabulary for
+  what a piece of UI is, apart from any design system, which a renderer set
+  honors for accessibility anyway. What each is given is ours.
 
 ### Decision 5: The page supplies the client and the renderer set
 
