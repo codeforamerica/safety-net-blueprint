@@ -27,6 +27,8 @@ schema:
   transcriptEntry.kind.pause:
     label: Off the record
     description: Nothing was heard or kept.
+  session.consentGiven: { label: Everyone has agreed to be recorded }
+  transcriptCreate.consentGiven: { label: Everyone has agreed to be recorded }
   transcriptionProfile.provider: { label: Transcription service }
   transcriptionProfile.languages: { label: Language }
   transcriptionProfile.idleTimeout: { label: Closes after }

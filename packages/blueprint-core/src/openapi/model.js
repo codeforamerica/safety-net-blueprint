@@ -21,10 +21,12 @@
  */
 
 import { snakeCase } from '../event-names.js';
+import { isListSchema } from './utils.js';
 
 /**
  * @param {object} content - An OpenAPI document's content
- * @returns {{ servers: { url: string, base: string }[], resources: Resource[] }}
+ * @returns {{ servers: { url: string, base: string }[], resources: Resource[], singletons: { path: string, name: string|null }[] }}
+ *   `singletons` are the top-level ones; one under a parent is on its resource
  */
 export function buildApiModel(content) {
   const nodes = new Map();
@@ -103,7 +105,22 @@ export function buildApiModel(content) {
     parent.singletons.push(node);
   }
 
-  return { servers: serversOf(content), resources: resources.map(asData) };
+  // A top-level singleton is one object the API has, with no parent and no
+  // id — `/environment`, `/users/me` — read with GET, never created with
+  // POST, with no item path beneath it, and answered with one object, not a
+  // list (conventions/resources.yaml, "Top-level singleton").
+  const singletons = [];
+  for (const [path, pathItem] of Object.entries(paths)) {
+    const segments = path.split('/').filter(Boolean);
+    if (!segments.length || segments.some(isParameter) || !pathItem?.get || pathItem.post) continue;
+    if (Object.keys(paths).some((other) => other.startsWith(`${path}/{`))) continue;
+    const schema = pathItem.get.responses?.['200']?.content?.['application/json']?.schema;
+    if (isListSchema(schema, content)) continue;
+    const ref = refOf(pathItem.get, '200');
+    singletons.push({ path, name: typeof ref === 'string' ? ref.split('/').pop() : null });
+  }
+
+  return { servers: serversOf(content), resources: resources.map(asData), singletons };
 }
 
 /**

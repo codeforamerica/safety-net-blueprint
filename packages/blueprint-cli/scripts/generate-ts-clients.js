@@ -201,7 +201,11 @@ export default {
     },
     {
       name: '@hey-api/sdk',
-      validator: true,
+      // Responses are checked against the contracts; requests aren't, as by
+      // hey-api's default: its check of a request's headers fails whenever
+      // one is required, with the fetch client (hey-api/hey-api#2643). The
+      // server checks every request against the contracts in any case.
+      validator: { request: false, response: true },
     },
     {
       name: 'zod',

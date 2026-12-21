@@ -22,8 +22,8 @@
     "./cel": {
       "default": "./src/cel.js"
     },
-    "./components": {
-      "default": "./src/components/index.js"
+    "./web-components": {
+      "default": "./src/web-components/index.js"
     }
   },
   "scripts": {

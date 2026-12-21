@@ -2,30 +2,26 @@
  * The playground's conversation moment: two people talk or type, and the
  * conversation is kept as a transcript.
  *
- * Spoken, it runs as an app would: it creates a transcription session under
- * the site's spoken profile and starts it, and the session's adapter, as the
- * site's routing has it (Whisper, in the harness), hears what the person
- * picked (as-microphone.js) and publishes the lines. Typed, there's no
- * session and no service: it creates a transcript under the typed profile
- * and adds each message itself, as a chat app does.
+ * The page puts transcription's components together, as an app would: the
+ * profile the conversation runs under, the controls that start and stop it,
+ * the transcript, and, typed, a box per speaker. They call the transcription
+ * API through the set's client, which the page points at its mock, logging
+ * what it sends for the Activity pane (activity.js).
  *
- * Pause and Resume, the contracts' own commands, take the conversation off
- * the record and back on it. What the page says about each state is the contracts' own
- * description of it.
+ * Spoken, the controls start a session, and its adapter, as the site's
+ * routing has it (Whisper, in the harness), hears what the person picked here
+ * (as-microphone.js) and publishes the lines. Typed, there's no session and
+ * no service: each message is added as it's sent, as a chat app does.
  *
- * The profile the conversation runs under is shown, and its quiet-time
- * limit can be changed before starting, through the profiles API, as an
- * administrator would.
- *
- * The page reads what happened through the same API an app would, polling
- * the transcript's entries and the session's events, and every request it
- * sends is logged for the Activity pane (activity.js). It also plays the
- * timer service, which the mock leaves to someone else: a timer the
- * conversation asks for fires when it's due (timerService).
+ * Beside them the page has its own pieces: what to listen to, what to notice
+ * and the scenarios that show it step by step. It also plays the timer
+ * service, which the mock leaves to someone else: a timer the conversation
+ * asks for fires when it's due (timerService).
  */
 
+import { extract } from '@codeforamerica/blueprint-core/browser';
 import { answerMicrophone } from './as-microphone.js';
-import { loggedFetch } from '../try-it/activity.js';
+import { loggedFetch, logError, causeText } from '../try-it/activity.js';
 import { mockChanged } from '../try-it/control-panel.js';
 import { waitingTimers } from '../try-it/event-trail.js';
 import { POINTER, unlinkHiddenIn } from '../lib/hidden-sections.js';
@@ -34,16 +30,6 @@ const ORIGIN = 'http://mock.invalid';
 const CALLER = 'playground-staff';
 /** The client a transcript says produced it: this page. */
 const CLIENT = 'blueprint-playground/1.0.0';
-const EVENT = 'transcription.session.';
-
-/** The quiet-time limits a person can pick, as ISO 8601 durations. */
-const LIMITS = [['PT30S', '30 seconds'], ['PT1M', '1 minute'], ['PT5M', '5 minutes'], ['PT30M', '30 minutes']];
-
-/** A state's id as words: `connected` → Connected, `idle_check` → Idle check. */
-export const stateName = (id) => {
-  const words = String(id).replace(/[_-]+/g, ' ').trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-};
 
 /**
  * An ISO 8601 duration in milliseconds: days, hours, minutes and seconds.
@@ -118,42 +104,6 @@ export const NOTICES = {
   ],
 };
 
-/**
- * The transcript as the page shows it: its entries in order, each as a row,
- * and the line still being heard after them.
- *
- * @param {object[]} entries - The transcript's entries (line, gap, pause)
- * @param {{ text: string, speaker?: string }|null} inProgress - The newest line_updated not yet finished
- * @returns {{ kind: 'line'|'gap'|'pause'|'heard', time?: string, speaker?: string, text: string }[]}
- */
-export function transcriptRows(entries, inProgress = null) {
-  const rows = [...entries]
-    .sort((a, b) => String(a.startedAt).localeCompare(String(b.startedAt)))
-    .map((entry) => {
-      if (entry.kind === 'pause') return { kind: 'pause', time: entry.startedAt, text: 'Off the record: nothing was heard or kept' };
-      if (entry.kind === 'gap') return { kind: 'gap', time: entry.startedAt, text: 'Not captured: the connection wasn\'t open' };
-      return { kind: 'line', time: entry.startedAt, speaker: entry.speaker, text: entry.text ?? '' };
-    });
-  if (inProgress?.text) rows.push({ kind: 'heard', speaker: inProgress.speaker, text: inProgress.text });
-  return rows;
-}
-
-/**
- * The newest line still being heard: the latest line_updated whose key has
- * no line_finished yet.
- *
- * @param {object[]} events - The session's line_updated and line_finished events
- * @returns {{ text: string, speaker?: string }|null}
- */
-export function lineInProgress(events) {
-  const finished = new Set(events.filter((e) => e.type === `${EVENT}line_finished`).map((e) => e.data?.key));
-  const updates = events
-    .filter((e) => e.type === `${EVENT}line_updated` && !finished.has(e.data?.key))
-    .sort((a, b) => String(a.time).localeCompare(String(b.time)));
-  const latest = updates.at(-1);
-  return latest ? { text: latest.data?.text ?? '', speaker: latest.data?.speaker } : null;
-}
-
 const el = (tag, text = '', className = '') => {
   const node = document.createElement(tag);
   if (text !== '') node.textContent = text;
@@ -165,22 +115,17 @@ const el = (tag, text = '', className = '') => {
  * Mount the conversation moment.
  *
  * @param {HTMLElement} root
- * @param {{ mock: () => object, where: { scope: string }, spoken?: string, typed?: string,
- *   operations: Record<string, { method: string, path: string }>, speakers: string[],
- *   states: { session: Record<string, string>, transcript: Record<string, string> },
+ * @param {{ mock: () => object, where: { scope: string }, components: { provide: Function },
+ *   contracts: object, spoken?: string, typed?: string, model?: string, sample?: string,
  *   scenarios: { spoken?: { href: string, title: string }[], typed?: { href: string, title: string }[] } }} options -
- *   The page's mock; where Activity keeps what was sent; the profiles for
- *   spoken and typed conversations (either may be missing); where each
- *   operation it calls is served and who can say a line, from the contracts;
- *   each state's description from the contracts; and the scenarios that show
- *   each step by step
+ *   The page's mock; where Activity keeps what was sent; the packages'
+ *   components and the set's clients (components.js); the environment's
+ *   contracts, which the page's mock runs; the profiles for spoken and typed
+ *   conversations (either may be missing); the model a spoken one asks its
+ *   service for; the site's sample audio; and the scenarios that show each
+ *   step by step
  */
-export function mountConversation(root, { mock, where, spoken, typed, operations, speakers = [], states, scenarios = {}, services = [], choices = { providers: [], languages: [] }, sample = null, reachable = [], labels = { session: {}, transcript: {}, speakers: {} } }) {
-  /** An operation's path, with its path parameters filled in, in order. */
-  const pathOf = (operationId, ...values) => {
-    let i = 0;
-    return operations[operationId].path.replace(/\{[^}]+\}/g, () => encodeURIComponent(values[i++]));
-  };
+export function mountConversation(root, { mock, where, components, contracts, spoken, typed, model = null, sample = null, scenarios = {} }) {
   const modes = [spoken && 'spoken', typed && 'typed'].filter(Boolean);
   let mode = modes[0];
   // What's heard: a recording (the site's sample, or the person's own file),
@@ -190,12 +135,10 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   let ownFile = !sample;
   let file = null;
   let sampled = null;
-  let session = null;
-  let transcriptId = null;
-  let polling = null;
+  let running = false;
   // Leaving the page ends the conversation, so while one is going the
   // browser asks first: Back, a link, a reload or closing the tab.
-  addEventListener('beforeunload', (event) => { if (polling) event.preventDefault(); });
+  addEventListener('beforeunload', (event) => { if (running) event.preventDefault(); });
 
   answerMicrophone(() => (audio === 'microphone' ? { microphone: true }
     : audio === 'call' ? { call: true }
@@ -211,34 +154,39 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     sampled = await (await fetch(globalThis.BlueprintPlaygroundSample)).blob();
   };
 
-  // Requests to the page's mock, logged for Activity, but not the page
-  // reading what happened, as an app does over and over.
+  // The components' requests go to the page's mock, logged for Activity, but
+  // not their reading what happened, as an app does over and over.
   const logged = loggedFetch((request) => mock().fetch(request), where, {
     logs: (request) => request.method !== 'GET',
     logged: () => mockChanged(),
   });
-
-  /** A request to the page's mock. */
-  const send = async (method, path, body, headers = {}) => {
-    const response = await logged(new Request(ORIGIN + path, {
-      method,
-      headers: { 'X-Caller-Id': CALLER, ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
-      body: body ? JSON.stringify(body) : undefined,
-    }));
-    const text = await response.text();
-    let json = null;
-    try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
-    return { status: response.status, ok: response.ok, body: json };
+  // Where the page's mock serves each context's API: its server's path in the
+  // environment's contracts, as the mock mounts it (start-mock.js).
+  const docs = extract(contracts, 'docs');
+  const baseOf = (context) => {
+    const api = docs.find((doc) => doc.type === 'openapi' && doc.domain === context && !doc.adapter);
+    return `${ORIGIN}${api?.model?.servers?.[0]?.base ?? ''}`;
   };
+  const conversation = el('div', '', 'pg-conversation');
+  const notices = el('aside', '', 'pg-notices');
+  root.append(conversation, notices);
+  const clients = components.provide(conversation, { baseOf, fetch: logged, headers: { 'X-Caller-Id': CALLER } }).value;
+  // What went wrong when a component's call fails goes to Activity; the
+  // component says only a few words.
+  conversation.addEventListener(components.errorEvent, ({ detail }) => {
+    logError(where, { time: new Date().toISOString(), message: detail.message, cause: causeText(detail.cause) });
+    mockChanged();
+  });
+  const { platform } = clients;
 
   /**
    * The timer service, for the timers this page's mock asks for: each one
    * fires when it's due, through the mock's own stub for it, as Activity's
-   * Fire does (control-panel.js).
+   * Fire does (control-panel.js). The stub is the mock's, not the contracts'.
    */
   const scheduled = new Map();
   const timerService = async () => {
-    const events = (await send('GET', `${pathOf('listEvents')}?limit=1000`)).body?.items ?? [];
+    const events = (await platform.listEvents({ query: { limit: 1000 } })).data?.items ?? [];
     const waiting = waitingTimers([...events].sort((a, b) => String(a.time).localeCompare(String(b.time))));
     const still = new Set(waiting.map((request) => request.data.timerId));
     for (const [timerId, handle] of scheduled) {
@@ -250,64 +198,47 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       if (scheduled.has(timerId) || due === null) continue;
       scheduled.set(timerId, setTimeout(async () => {
         scheduled.delete(timerId);
-        await send('POST', '/mock/stubs/events', { on: request.type, match: { 'data.timerId': timerId } });
-        refresh();
+        await logged(new Request(`${ORIGIN}/mock/stubs/events`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ on: request.type, match: { 'data.timerId': timerId } }),
+        }));
       }, Math.max(0, due - Date.now())));
+    }
+  };
+  /** Run the timer service on each timer event, until the conversation ends. */
+  let timers = null;
+  const followTimers = async () => {
+    timers = new AbortController();
+    timerService();
+    const { stream } = await platform.streamEvents({ query: { type: 'platform.timer.*' }, signal: timers.signal });
+    try {
+      for await (const event of stream) if (event) timerService();
+    } catch {
+      // Stopped when the conversation ended.
     }
   };
 
   const tabs = el('div', '', 'pg-modes');
   const setup = el('div', '', 'pg-setup');
-  const controls = el('div', '', 'pg-controls');
-  const status = el('p', '', 'pg-status');
-  const profile = el('div', '', 'pg-profile');
-  const transcript = el('ol', '', 'pg-transcript');
-  const compose = el('div', '', 'pg-compose');
-  const notices = el('aside', '', 'pg-notices');
-  const conversation = el('div', '', 'pg-conversation');
-  conversation.append(tabs, profile, setup, controls, status, transcript, compose);
-  root.append(conversation, notices);
+  const prompt = el('p', '', 'pg-status');
 
-  // What each action is called, from the set's annotations, or its id in words.
-  const actionLabel = (id) => (mode === 'spoken' ? labels.session : labels.transcript)[id] ?? stateName(id);
-  const speakerLabel = (value) => labels.speakers?.[value] ?? stateName(value);
-  const start = Object.assign(el('button'), { type: 'button' });
-  const record = Object.assign(el('button'), { type: 'button' });
-  const stop = Object.assign(el('button'), { type: 'button' });
-  controls.append(start, record, stop);
-  let offTheRecord = false;
-  // Each profile's service, as last read, by mode.
-  const providers = {};
-
-  /**
-   * A create's body: the contracts' example, under this conversation's
-   * profile, from this page, starting now. A profile with no service takes no
-   * model, and a new conversation carries on no transcript.
-   */
-  const bodyFor = (operationId, profileId, startedAt) => {
-    const { model, ...rest } = operations[operationId].start ?? {};
-    delete rest.transcriptId;
-    const withModel = model !== undefined && providers[mode] !== 'none';
-    return { ...rest, ...(withModel ? { model } : {}), profileId, client: CLIENT, startedAt };
+  // The page's own pieces lock while a conversation runs.
+  const lock = (locked) => {
+    running = locked;
+    for (const control of [...tabs.querySelectorAll('button'), ...setup.querySelectorAll('input, button')]) control.disabled = locked;
   };
-
-  const say = (text, name = null) => {
-    status.replaceChildren();
-    if (name) status.append(el('strong', `${name}: `));
-    status.append(text);
-  };
-  const showControls = (running) => {
-    start.hidden = running;
-    record.hidden = !running;
-    stop.hidden = !running;
-    for (const tab of tabs.querySelectorAll('button')) tab.disabled = running;
-    for (const input of setup.querySelectorAll('input, button')) input.disabled = running;
-    for (const input of profile.querySelectorAll('select')) input.disabled = running;
-    for (const input of compose.querySelectorAll('input, button')) input.disabled = !running;
-    start.textContent = actionLabel('start');
-    record.textContent = actionLabel(offTheRecord ? 'resume' : 'pause');
-    stop.textContent = actionLabel(mode === 'spoken' ? 'stop' : 'close');
-  };
+  conversation.addEventListener('transcription-started', () => {
+    prompt.textContent = '';
+    lock(true);
+    followTimers();
+  });
+  conversation.addEventListener('transcription-ended', () => {
+    timers?.abort();
+    for (const handle of scheduled.values()) clearTimeout(handle);
+    scheduled.clear();
+    lock(false);
+  });
 
   const drawTabs = () => {
     tabs.replaceChildren();
@@ -319,83 +250,10 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       tab.onclick = () => {
         if (each === mode) return;
         mode = each;
-        session = null;
-        transcriptId = null;
-        transcript.replaceChildren();
         draw();
       };
       tabs.append(tab);
     }
-  };
-
-  /** A service's name, from its registry description up to the first comma or full stop: Amazon Transcribe streaming. */
-  const serviceName = (name) => {
-    const description = services.find((service) => service.name === name)?.description ?? '';
-    return description.split(/[,.](?:\s|$)/)[0].trim() || stateName(name);
-  };
-
-  /**
-   * The profile the conversation runs under: its service, its languages and
-   * its quiet-time limit, each changeable through the profiles API, as an
-   * administrator would. A service this page's environment can't reach gets
-   * a note saying so.
-   */
-  const drawProfile = async () => {
-    const id = mode === 'spoken' ? spoken : typed;
-    profile.replaceChildren();
-    const found = await send('GET', pathOf('getTranscriptionProfile', id));
-    if (!found.ok) return;
-    const { provider, languages = [], idleTimeout } = found.body;
-    providers[mode] = provider;
-    const change = async (patch) => {
-      const changed = await send('PATCH', pathOf('updateTranscriptionProfile', id), patch);
-      if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.message ?? changed.status}`);
-      drawProfile();
-    };
-    const choose = (label, options, current, onPick) => {
-      const pick = el('select');
-      pick.setAttribute('aria-label', label);
-      const known = options.some(([value]) => value === current);
-      for (const [value, text] of known ? options : [...options, [current, current]]) {
-        pick.append(Object.assign(el('option', text), { value, selected: value === current }));
-      }
-      pick.onchange = () => onPick(pick.value);
-      return pick;
-    };
-
-    const box = el('div', '', 'pg-profile-box');
-    const head = el('div', '', 'pg-profile-head');
-    head.append(el('strong', 'Profile'));
-    const rows = el('div', '', 'pg-profile-rows');
-    const row = (label, ...value) => {
-      const cell = el('span');
-      cell.append(...value);
-      rows.append(el('span', label, 'pg-profile-label'), cell);
-    };
-    if (mode === 'spoken') {
-      // What the set's profiles use, as examples of what a profile can say.
-      const offered = [...new Set([...choices.providers, provider])].map((each) => [each, serviceName(each)]);
-      row('Service', choose('Transcription service', offered, provider, (value) => change({ provider: value })));
-      const spoken = [...new Set([...choices.languages, languages[0]].filter(Boolean))].map((tag) => [tag, languageName(tag)]);
-      row('Language', choose('Language', spoken, languages[0] ?? '', (value) => change({ languages: [value] })));
-    } else {
-      row('Service', 'None: each message is kept as typed');
-    }
-    row('Closes after', choose('Quiet-time limit', LIMITS, idleTimeout, (value) => change({ idleTimeout: value })), ' with nothing said');
-
-    const notes = [];
-    // What this page's environment reaches, from its routing (playground/build.js).
-    const reached = reachable.map(serviceName).join(' or ');
-    if (mode === 'spoken' && reachable.length && !reachable.includes(provider)) {
-      notes.push(`This page can only reach ${reached}, so a session under this service fails to connect.`);
-    }
-    box.append(head, rows, ...notes.map((note) => el('p', note, 'pg-profile-note')));
-    profile.append(box);
-  };
-
-  /** A language tag in words, as the browser names it: en-US → American English. */
-  const languageName = (tag) => {
-    try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(tag) ?? tag; } catch { return tag; }
   };
 
   /** What's heard, by situation: a recording, in the room, or on a call, each with what it uses beside it. */
@@ -407,6 +265,8 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     grid.setAttribute('aria-label', 'Audio');
     const picker = Object.assign(el('input'), { type: 'file', accept: 'audio/*', hidden: true });
     picker.onchange = () => { file = picker.files?.[0] ?? null; if (file) { ownFile = true; audio = 'recording'; } drawSetup(); };
+    // The sample, ready before Start, for the session's adapter to hear.
+    if (audio === 'recording' && !ownFile) loadSample();
     const link = (text, onclick) => Object.assign(el('a', text), { href: '#', onclick: (event) => { event.preventDefault(); onclick(); } });
     const choose = (text) => Object.assign(el('button', text, 'pg-choose'), { type: 'button', onclick: () => picker.click() });
 
@@ -436,34 +296,6 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     setup.append(grid, picker);
   };
 
-  const refused = el('p', '', 'pg-refused');
-  const drawCompose = () => {
-    compose.replaceChildren();
-    refused.textContent = '';
-    if (mode !== 'typed') return;
-    for (const speaker of speakers) {
-      const label = speakerLabel(speaker);
-      const form = el('form', '', 'pg-message');
-      const input = Object.assign(el('input'), { type: 'text', placeholder: `${label}: type a message` });
-      input.setAttribute('aria-label', `${label}'s message`);
-      const sendButton = Object.assign(el('button', 'Send'), { type: 'submit' });
-      form.append(el('span', label, 'pg-who'), input, sendButton);
-      form.onsubmit = async (event) => {
-        event.preventDefault();
-        const text = input.value.trim();
-        if (!text || !transcriptId) return;
-        const at = new Date().toISOString();
-        const added = await send('POST', pathOf('addTranscriptEntry', transcriptId),
-          { kind: 'line', startedAt: at, endedAt: at, text, speaker }, { 'Idempotency-Key': crypto.randomUUID() });
-        refused.textContent = added.ok ? '' : `Not kept: ${added.body?.message ?? `refused with ${added.status}`}`;
-        if (added.ok) input.value = '';
-        refresh();
-      };
-      compose.append(form);
-    }
-    compose.append(refused);
-  };
-
   const drawNotices = () => {
     notices.replaceChildren(el('h2', 'Things to notice'));
     for (const notice of NOTICES[mode] ?? []) {
@@ -491,109 +323,27 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     unlinkHiddenIn(notices, new URL('../', location.href).href);
   };
 
-  const drawRows = (rows) => {
-    transcript.replaceChildren(...rows.map((row) => {
-      const item = el('li', '', `pg-row pg-${row.kind}`);
-      if (row.time) item.append(el('time', new Date(row.time).toLocaleTimeString()));
-      if (row.speaker) item.append(el('span', speakerLabel(row.speaker), 'pg-who'));
-      item.append(el('span', row.text, 'pg-text'));
-      if (row.kind === 'heard') item.append(el('em', 'still being heard, may change', 'pg-note'));
-      return item;
-    }));
-    transcript.scrollTop = transcript.scrollHeight;
-  };
-
-  /** Read what happened, as an app would. */
-  const refresh = async () => {
-    if (!transcriptId) return;
-    const [entries, current, events] = await Promise.all([
-      send('GET', `${pathOf('listTranscriptEntries', transcriptId)}?limit=500`),
-      session ? send('GET', pathOf('getSession', session)) : send('GET', pathOf('getTranscript', transcriptId)),
-      session ? send('GET', `${pathOf('listEvents')}?subject=${session}&limit=500`) : Promise.resolve({ body: { items: [] } }),
-    ]);
-    drawRows(transcriptRows(entries.body?.items ?? [], lineInProgress(events.body?.items ?? [])));
-    const state = current.body?.status;
-    const said = (session ? states.session : states.transcript)[state];
-    if (said) say(said, stateName(state));
-    timerService();
-    if (state === 'closed' || state === 'failed') finish();
-  };
-
-  const finish = () => {
-    for (const handle of scheduled.values()) clearTimeout(handle);
-    scheduled.clear();
-    clearInterval(polling);
-    polling = null;
-    offTheRecord = false;
-    record.disabled = false;
-    stop.disabled = false;
-    showControls(false);
-    start.textContent = 'Start again';
-  };
-
-  start.onclick = async () => {
-    start.disabled = true;
-    offTheRecord = false;
-    transcript.replaceChildren();
-    const now = new Date().toISOString();
-    try {
-      if (mode === 'spoken') {
-        if (audio === 'recording' && ownFile && !file) { say('Choose an audio file first.'); return; }
-        if (audio === 'recording' && !ownFile) await loadSample();
-        const created = await send('POST', pathOf('createSession'), bodyFor('createSession', spoken, now));
-        if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
-        session = created.body.id;
-        const started = await send('POST', pathOf('startSession', session), {});
-        if (!started.ok) { say(`Couldn't start: ${started.body?.message ?? started.status}`); return; }
-        transcriptId = started.body?.transcriptId ?? (await send('GET', pathOf('getSession', session))).body?.transcriptId;
-      } else {
-        session = null;
-        const created = await send('POST', pathOf('createTranscript'), bodyFor('createTranscript', typed, now));
-        if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
-        transcriptId = created.body.id;
-      }
-      showControls(true);
-      polling = setInterval(refresh, 400);
-      refresh();
-    } finally {
-      start.disabled = false;
-    }
-  };
-
-  record.onclick = async () => {
-    const action = offTheRecord ? 'resume' : 'pause';
-    const path = session
-      ? pathOf(action === 'pause' ? 'pauseSession' : 'resumeSession', session)
-      : pathOf(action === 'pause' ? 'pauseTranscript' : 'resumeTranscript', transcriptId);
-    // Resuming states consent again; the visitor speaking is the one who gives it.
-    const body = action === 'resume' ? { at: new Date().toISOString(), consentGiven: true } : { at: new Date().toISOString() };
-    const done = await send('POST', path, body);
-    if (!done.ok) { say(`Couldn't ${action}: ${done.body?.message ?? done.status}`); return; }
-    offTheRecord = !offTheRecord;
-    showControls(true);
-    refresh();
-  };
-
-  // A session takes a moment to finish: the last audio is sent and the last
-  // text comes back. The page keeps reading until it's closed (refresh).
-  stop.onclick = async () => {
-    record.disabled = true;
-    stop.disabled = true;
-    const path = session ? pathOf('stopSession', session) : pathOf('closeTranscript', transcriptId);
-    await send('POST', path, { at: new Date().toISOString() });
-    await refresh();
-  };
-
   const draw = () => {
+    const profileId = mode === 'spoken' ? spoken : typed;
+    const component = (tag, properties = {}) => Object.assign(document.createElement(tag), properties);
+    // Transcription's components, in an area holding the conversation, made
+    // anew for each one. Being in it is all that connects them.
+    const area = component('transcription-conversation');
+    area.append(
+      component('transcription-profile', { profileId }),
+      setup,
+      component('transcription-controls', { profileId, client: CLIENT, ...(model ? { model } : {}) }),
+      prompt,
+      component('transcription-transcript'),
+      ...(mode === 'typed' ? [component('transcription-messages')] : []),
+    );
+    conversation.replaceChildren(tabs, area);
     drawTabs();
-    drawProfile();
     drawSetup();
-    drawCompose();
     drawNotices();
-    showControls(false);
-    say(mode === 'spoken'
+    prompt.textContent = mode === 'spoken'
       ? 'Pick what to listen to, then Start.'
-      : 'Start, then type a message.');
+      : 'Start, then type a message.';
   };
   draw();
 }

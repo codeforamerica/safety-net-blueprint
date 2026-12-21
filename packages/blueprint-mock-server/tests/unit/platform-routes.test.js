@@ -206,3 +206,15 @@ test('an override finds its route by operationId, and none when two routes have 
   const two = new Map([['GET /intake/search', route('intake', 'search')], ['GET /workflow/search', route('workflow', 'search')]]);
   assert.deepStrictEqual(overrideByOperationId(two, { search: mine }), { applied: [], unmatched: ['search'] });
 });
+
+test('the environment: its name from the release\'s manifest, and what it answers with its routing', async () => {
+  const instance = createInstance({ store: createMemoryStore(), docs: [], manifest: { environment: 'dev-browser' } });
+  instance.answered = { listTranscripts: {} };
+  const response = await contractOverrides({ store: instance.store, instance }).getEnvironment(new Request('http://m/platform/environment'));
+  assert.deepStrictEqual(await response.json(), { name: 'dev-browser', operations: { listTranscripts: {} } });
+
+  // Contracts that weren't released for an environment have no name.
+  const unreleased = createInstance({ store: createMemoryStore() });
+  const answer = await contractOverrides({ store: unreleased.store, instance: unreleased }).getEnvironment(new Request('http://m/platform/environment'));
+  assert.deepStrictEqual(await answer.json(), { operations: {} });
+});

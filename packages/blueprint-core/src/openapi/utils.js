@@ -168,3 +168,39 @@ export function extractIndividualResources(examples) {
 function isListResponse(value) {
   return Array.isArray(value.items) && ['total', 'limit', 'offset'].every((field) => field in value);
 }
+
+/**
+ * Resolve an internal JSON pointer like "#/components/schemas/Task" against
+ * the spec root. Returns null for unresolvable or external refs.
+ *
+ * @param {object} spec
+ * @param {string} ref
+ * @returns {object|null}
+ */
+export function resolveLocalRef(spec, ref) {
+  if (typeof ref !== 'string' || !ref.startsWith('#/')) return null;
+  const segments = ref.slice(2).split('/');
+  let node = spec;
+  for (const seg of segments) {
+    if (node == null || typeof node !== 'object') return null;
+    node = node[seg];
+  }
+  return node ?? null;
+}
+
+/**
+ * Whether a response schema is a list: an array, or an object with an
+ * `items` array, the shared pagination schema, or `limit` and `offset`,
+ * directly or in an `allOf` branch, through a same-document $ref.
+ *
+ * @param {object|undefined} schema
+ * @param {object} spec - The document it's in
+ * @returns {boolean}
+ */
+export function isListSchema(schema, spec) {
+  const resolved = schema?.$ref ? resolveLocalRef(spec, schema.$ref) : schema;
+  if (resolved?.type === 'array') return true;
+  return [resolved, ...(resolved?.allOf ?? [])].some((part) => part?.properties?.items?.type === 'array'
+    || (typeof part?.$ref === 'string' && part.$ref.includes('pagination.yaml'))
+    || (part?.properties?.limit !== undefined && part?.properties?.offset !== undefined));
+}

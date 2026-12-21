@@ -15,7 +15,7 @@ import yaml from 'js-yaml';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { siteFrom } from '../../../src/site.js';
 import { buildPortal } from '../../../src/portal.js';
-import { buildDir, blueprintFile, harnessDir, releasesDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { buildDir, blueprintFile, harnessDir, releasesDir, fetchClientsDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 /** Run without the build's progress. */
 const quiet = async (fn) => {
@@ -89,7 +89,7 @@ describe('a site with sections hidden', () => {
     content.packages['@codeforamerica/blueprint-explorer'].hide = ['scenarios'];
     writeFileSync(blueprint, yaml.dump(content));
     const out = join(dir, 'portal');
-    await quiet(() => buildPortal({ build, releases: [join(releasesDir, 'dev-browser')], out }));
+    await quiet(() => buildPortal({ build, releases: [join(releasesDir, 'dev-browser')], out, clients: fetchClientsDir }));
     try {
       assert.ok(!existsSync(join(out, 'scenarios')), 'it is not built');
       assert.ok(existsSync(join(out, 'mock', 'mock.js')), 'the mock is, for Try it and the playground');

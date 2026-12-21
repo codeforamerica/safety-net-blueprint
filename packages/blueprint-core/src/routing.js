@@ -140,14 +140,17 @@ function collectFields(schema, root, fields, seen = new Set()) {
  *
  * @param {unknown} document - A routing file's content: `{ routing: [...] }`
  * @param {import('../types.js').Doc[] | ReturnType<typeof routingFacts>} contracts - The contract set, or its facts
- * @returns {{ errors: string[], warnings: string[], entries: Array<{ entry: object, name: string, operations: object[], except: object[] }> }}
- *   `entries` is for a runtime applying the routing: `operations` holds the
- *   operations an operation entry names, empty for a domain entry
+ * @returns {{ errors: string[], warnings: string[], entries: Array<{ entry: object, name: string, operations: object[], except: object[] }>,
+ *   covering: (thing: { domain: string, api: string|null, id: string }) => object|null, answered: Record<string, object> }}
+ *   The rest is for a runtime applying the routing: `entries`, whose
+ *   `operations` holds the operations an operation entry names, empty for a
+ *   domain entry; `covering`, which entry answers a thing (coveringOf); and
+ *   `answered`, the operations it answers (answeredOperations)
  */
 export function validateRouting(document, contracts) {
   const errors = schemaProblems(document);
   const warnings = [];
-  if (errors.length) return { errors, warnings, entries: [] };
+  if (errors.length) return { errors, warnings, entries: [], covering: () => null, answered: {} };
   const { operations, requestFields = new Map(), external = new Set() } = Array.isArray(contracts) ? routingFacts(contracts) : contracts;
   const domains = new Set((operations?.all ?? []).map((operation) => operation.domain).filter(Boolean));
   const routing = document.routing;
@@ -269,5 +272,66 @@ export function validateRouting(document, contracts) {
       }
     }
   }
-  return { errors, warnings, entries };
+  const covering = coveringOf(entries);
+  return { errors, warnings, entries, covering, answered: answeredOperations(covering, operations, external) };
+}
+
+/** How narrow an entry is: operations over an API, an API over its domain, a domain over every one. */
+const narrowness = (entry) => (entry.operation ? 2 : entry.api ? 1 : entry.domain === EVERY_DOMAIN ? -1 : 0);
+
+/**
+ * Who answers a thing, from checked entries: the narrowest entry that covers
+ * it, unless its except takes it back; or, when entries of that narrowness
+ * have a match, all of them, chosen between per request (`{ matching }`).
+ * Null when no entry covers it. An operation id is unique in the set.
+ */
+function coveringOf(entries) {
+  return ({ domain, api, id }) => {
+    const covers = entries.filter(({ entry, operations: named }) => (named.length
+      ? named.some((operation) => operation.id === id)
+      : entry.api ? entry.domain === domain && entry.api === api : entry.domain === EVERY_DOMAIN || entry.domain === domain));
+    const chosen = covers.sort((a, b) => narrowness(b.entry) - narrowness(a.entry))[0];
+    if (!chosen) return null;
+    const excepted = chosen.except.some((e) => (e.api ? e.domain === domain && e.api === api
+      : e.domain ? e.domain === domain : e.operation.id === id));
+    if (excepted) return null;
+    if (!chosen.entry.match) return chosen;
+    const matching = covers.filter((c) => c.entry.match && narrowness(c.entry) === narrowness(chosen.entry));
+    return { ...chosen, entry: { matching: matching.map((c) => c.entry) } };
+  };
+}
+
+/**
+ * The API operations this routing answers, by operationId, as the platform's
+ * environment endpoint gives them (platform-environment-openapi.yaml): one the
+ * contracts answer, which no entry covers, or one an entry covers, unless
+ * it's answered outside the contracts and no entry covers it. Its entry is
+ * empty, or, when entries chosen by a match cover it, the request body they
+ * take, in OpenAPI's Request Body Object form: one field's values as its
+ * `enum`, or one schema per entry under `anyOf` when they match on
+ * different fields. A request no entry matches is refused.
+ */
+function answeredOperations(covering, operations, external) {
+  const answered = {};
+  for (const operation of operations?.all ?? []) {
+    if (operation.kind !== 'openapi') continue;
+    const chosen = covering({ domain: operation.domain, api: operation.api ?? null, id: operation.id });
+    if (!chosen) {
+      if (!external.has(factKey(operation.file, operation.id))) answered[operation.id] = {};
+      continue;
+    }
+    const matching = chosen.entry.matching;
+    answered[operation.id] = matching ? { requestBody: { content: { 'application/json': { schema: matchedSchema(matching) } } } } : {};
+  }
+  return answered;
+}
+
+/** The request body entries' matches take: a value at each dotted path. */
+function matchedSchema(matching) {
+  const at = (path, value) => path.split('.').reduceRight((inner, field) => ({ properties: { [field]: inner }, required: [field] }), value);
+  const paths = [...new Set(matching.flatMap((entry) => Object.keys(entry.match)))];
+  if (paths.length === 1 && matching.every((entry) => Object.keys(entry.match).length === 1)) {
+    return at(paths[0], { enum: [...new Set(matching.map((entry) => entry.match[paths[0]]))] });
+  }
+  return { anyOf: matching.map((entry) => ({ allOf: Object.entries(entry.match).map(([path, value]) => at(path, { enum: [value] })) })) };
 }

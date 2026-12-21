@@ -215,7 +215,7 @@ const json = async (response) => (response.ok ? response.json() : null);
 
 /** Which of the activity log's kinds it shows. */
 let shownKinds = 'all';
-const KINDS = [['all', 'All'], ['requests', 'Requests'], ['events', 'Events']];
+const KINDS = [['all', 'All'], ['requests', 'Requests'], ['events', 'Events'], ['errors', 'Errors']];
 
 /** A request sent, opening to its body, the response and what it ran. */
 function requestLine(request, trail) {
@@ -232,15 +232,25 @@ function requestLine(request, trail) {
   return row;
 }
 
+/** An error a component on the page reported, opening to what went wrong. */
+function errorLine(error) {
+  const row = el('details', '', 'happened-event');
+  const summary = el('summary');
+  summary.append(el('span', error.message, 'happened-bad'));
+  row.append(summary, el('div', 'What went wrong', 'happened-heading'), el('pre', error.cause, 'happened-body'));
+  return row;
+}
+
 /**
  * Everything that happened in the mock, the latest first: each request Try
  * it sent with the events it set off under it, and the events nothing logged
- * set off, such as a timer firing, on their own. Clear empties it.
+ * set off, such as a timer firing, on their own; and the errors the page's
+ * components reported. Clear empties it.
  */
 function activitySection(running, events) {
   const docs = extract(options.contracts, 'docs');
   const trail = trailFor(docs, { scope: options.scope, routes: running.mock().routes });
-  const { requests, clearedAt } = activityOf(options);
+  const { requests, errors, clearedAt } = activityOf(options);
   const since = clearedAt ? events.filter((event) => !event.time || event.time >= clearedAt) : events;
 
   const bar = el('div', '', 'mp-filters');
@@ -256,6 +266,8 @@ function activitySection(running, events) {
   const box = el('div', '', 'happened');
   if (shownKinds === 'events') {
     box.append(...eventLines(since, { trail, newestFirst: true }));
+  } else if (shownKinds === 'errors') {
+    box.append(...[...errors].reverse().map(errorLine));
   } else {
     // Each request's events, by the trace it sent them with, and what followed from them.
     const claimed = new Set();
@@ -273,9 +285,14 @@ function activitySection(running, events) {
         const group = [root, ...followedFrom([root.id], loose)];
         items.push({ time: root.time ?? '', events: group });
       }
+      for (const error of errors) items.push({ time: error.time, error, events: [] });
     }
     items.sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0));
     for (const item of items) {
+      if (item.error) {
+        box.append(errorLine(item.error));
+        continue;
+      }
       if (!item.request) {
         box.append(...eventLines(item.events, { trail }));
         continue;

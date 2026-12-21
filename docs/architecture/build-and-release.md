@@ -369,6 +369,8 @@ This follows the split the Twelve-Factor App calls build, release, run (https://
 
 An environment's routing and adapters are for the runtime that environment runs in. An adapter written for a page, such as one that transcribes with Whisper in the browser, belongs to an environment that runs in a page.
 
+A client asks the running environment what it answers, rather than reading its routing: the platform's `GET /environment` (`getEnvironment`, in `platform-environment-openapi.yaml`) gives the environment's name and each operation it answers, with the narrower request it takes where routing chooses by a field, such as a transcription service's adapter answering only for `provider: whisper`. An operation answered outside the API that no route covers isn't listed. The idea is a FHIR server's capability statement (https://hl7.org/fhir/capabilitystatement.html), written with OpenAPI's and JSON Schema's own terms. The mock works it out from the routing it runs with; a deployment's own server answers from its own setup.
+
 See [Decision 2](#decision-2-how-an-environment-differs).
 
 ### 8. Output

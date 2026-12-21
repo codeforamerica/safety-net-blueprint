@@ -255,7 +255,7 @@ describe('Client-side schema validation — income flow', () => {
 
   it('lists incomes — zod validates each record matches the schema', async () => {
     // This is the Leo reproduction. The SDK call parses the response through
-    // zod automatically (validator: true in the hey-api config). If the mock
+    // zod automatically (the response validator in the hey-api config). If the mock
     // returns a shape that doesn't match the built spec — e.g. an expanded
     // member object instead of memberId + links, or null on a non-nullable field —
     // this call throws a ZodError and the test fails.

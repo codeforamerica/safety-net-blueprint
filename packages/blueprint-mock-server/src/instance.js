@@ -31,6 +31,11 @@ export function createInstance({ store, docs = null, apiSpecs = [], manifest = n
     // The build's event settings, such as the prefix every event type carries.
     // Null until contracts are loaded.
     events: docs ? eventsOf(manifest) : null,
+    // The environment the documents were released for, from the release's
+    // manifest; null for documents that weren't released.
+    environment: manifest?.environment ?? null,
+    // The operations it answers, with its routing (assemble-server.js).
+    answered: {},
     bus: createEventBus(),
     stubs: createStubs(),
     schemas: createSchemaRegistry(docs),
@@ -81,6 +86,7 @@ export function loadContracts(instance, { docs, apiSpecs, manifest = null }) {
       );
     }
     instance.events = events;
+    instance.environment = manifest?.environment ?? instance.environment;
     instance.schemas.load(docs);
   }
   if (apiSpecs) {

@@ -21,39 +21,26 @@
  * the build's, from its overlays.
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
+import { createRequire } from 'module';
 import { dirname, extname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { buildSync } from 'esbuild';
 import { breadcrumb } from '../lib/html.js';
 import { toursIn } from '../try-it/build.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/** The state machine of an object, or null. */
-function machineOf(docs, object) {
-  for (const doc of docs.filter((d) => d.type === 'state-machine')) {
-    const machine = (doc.content?.machines ?? []).find((m) => m?.object === object);
-    if (machine) return machine;
-  }
-  return null;
+/**
+ * The context the conversation is part of: the one the API that creates a
+ * transcript declares, such as `transcription`. Null when it declares none,
+ * or the contracts have no such API.
+ */
+export function conversationDomain(docs) {
+  const api = docs.find((doc) => doc.type === 'openapi'
+    && Object.values(doc.content?.paths ?? {}).some((item) => item?.post?.operationId === 'createTranscript'));
+  return api?.domain ?? null;
 }
-
-/** Each state's description, by id, for the machine of an object. */
-function stateDescriptions(docs, object) {
-  const states = machineOf(docs, object)?.states ?? [];
-  return Object.fromEntries(states.filter((s) => s?.id && s.description).map((s) => [s.id, s.description]));
-}
-
-/** The operations the conversation calls. Where each one is served comes from the contracts. */
-const OPERATIONS = [
-  'createSession', 'getSession', 'startSession', 'pauseSession',
-  'resumeSession', 'stopSession', 'createTranscript', 'getTranscript', 'listTranscriptEntries',
-  'addTranscriptEntry', 'pauseTranscript', 'resumeTranscript', 'closeTranscript', 'getTranscriptionProfile',
-  'updateTranscriptionProfile', 'listEvents',
-];
-
-/** The path an API's paths are served under: its server's, which the build gives it. */
-const servedBase = (doc) => doc.model.servers[0]?.base ?? '';
 
 /** A same-document `$ref`, followed; anything else as it is. */
 const local = (doc, node) => (typeof node?.$ref === 'string' && node.$ref.startsWith('#/')
@@ -74,101 +61,20 @@ function propertyExample(doc, schema, name, seen = new Set()) {
 }
 
 /**
- * The body a create's request starts from: its request example, or the
- * first of its examples, with a `model` from the schema's own example of it
- * when the example has none. The page sets the profile, the client and when
- * it started.
+ * The model a spoken conversation asks its service for: the one the
+ * contracts' example request to create a session gives, or the schema's own
+ * example of it. Null when they give none.
  */
-function startingBody(doc, operation) {
-  const json = operation.requestBody?.content?.['application/json'];
-  const example = json?.example ?? local(doc, Object.values(json?.examples ?? {})[0])?.value ?? {};
-  const model = example.model ?? propertyExample(doc, json?.schema, 'model');
-  return { ...example, ...(model !== undefined ? { model } : {}) };
-}
-
-/** The operations the conversation creates with, whose bodies start from the contracts' examples. */
-const CREATES = ['createSession', 'createTranscript'];
-
-/**
- * Where each operation the conversation calls is served, by operationId: its
- * method and its path with the server's base path, such as
- * `/transcription/transcripts/{transcriptId}/entries`. A create also has the
- * body its request starts from (`start`).
- */
-export function conversationOperations(docs) {
-  const found = {};
+export function sessionModel(docs) {
   for (const doc of docs.filter((d) => d.type === 'openapi')) {
-    for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
-      for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
-        const operation = item?.[method];
-        const id = operation?.operationId;
-        if (!OPERATIONS.includes(id)) continue;
-        found[id] = { method: method.toUpperCase(), path: servedBase(doc) + path, domain: doc.domain ?? null };
-        if (CREATES.includes(id)) found[id].start = startingBody(doc, operation);
-      }
+    for (const item of Object.values(doc.content?.paths ?? {})) {
+      if (item?.post?.operationId !== 'createSession') continue;
+      const json = item.post.requestBody?.content?.['application/json'];
+      const example = json?.example ?? local(doc, Object.values(json?.examples ?? {})[0])?.value ?? {};
+      return example.model ?? propertyExample(doc, json?.schema, 'model') ?? null;
     }
   }
-  const missing = OPERATIONS.filter((id) => !found[id]);
-  if (missing.length) throw new Error(`Playground: the contracts have no ${missing.join(', ')}, which the conversation calls.`);
-  return found;
-}
-
-/**
- * The context the conversation is part of: the one the document of the
- * operation that creates a transcript declares, such as `transcription`.
- * Null when it declares none.
- */
-export function conversationDomain(docs) {
-  return conversationOperations(docs).createTranscript.domain;
-}
-
-/** Who can say a line: the values of the transcript entry's speaker. */
-function speakersOf(docs) {
-  for (const doc of docs.filter((d) => d.type === 'openapi')) {
-    const values = doc.content?.components?.schemas?.Speaker?.enum;
-    if (Array.isArray(values)) return values;
-  }
-  return [];
-}
-
-/** The transcription services the contracts' registry lists, by name, with what each is. */
-function transcriptionServices(docs) {
-  // The framework's registry and any a set adds, which combine.
-  return docs.filter((doc) => doc.type === 'registry' && doc.content?.type === 'transcription-services')
-    .flatMap((registry) => Object.entries(registry.content?.entries ?? {}))
-    .map(([name, entry]) => ({ name, description: String(entry?.description ?? '').trim() }));
-}
-
-/** The profiles the set's profile catalog lists. */
-const profilesIn = (docs) => docs.find((doc) => Array.isArray(doc.content?.profiles?.entries))?.content.profiles.entries ?? [];
-
-/** What the page's menus offer: every profile's service and language. */
-function profileChoices(docs) {
-  const entries = profilesIn(docs);
-  return {
-    providers: [...new Set(entries.map((entry) => entry.provider).filter((provider) => provider && provider !== 'none'))],
-    languages: [...new Set(entries.flatMap((entry) => entry.languages ?? []))],
-  };
-}
-
-/**
- * What people call things, from the set's annotations: each action's `label`
- * (operations: `{object}.{action}`, the object in lower case), for the actions
- * its state machine has, and the `label` of each of the speaker field's values
- * (schema: `transcriptEntry.speaker.{value}`). Missing ones fall back in the
- * page.
- */
-function conversationLabels(docs) {
-  const annotations = docs.filter((doc) => doc.type === 'annotations');
-  const label = (section, key) => annotations.map((doc) => doc.content?.[section]?.[key]?.label).find(Boolean);
-  const operation = (key) => label('operations', key);
-  const actions = (object) => Object.fromEntries((machineOf(docs, object)?.actions ?? [])
-    .map(({ id }) => [id, operation(`${object.toLowerCase()}.${id}`)]).filter(([, label]) => label));
-  return {
-    session: actions('Session'),
-    transcript: actions('Transcript'),
-    speakers: Object.fromEntries(speakersOf(docs).map((value) => [value, label('schema', `transcriptEntry.speaker.${value}`)]).filter(([, said]) => said)),
-  };
+  return null;
 }
 
 /** The operationIds a scenario's steps call. */
@@ -214,17 +120,72 @@ function writeSample(configDir, sample, outputDir) {
 }
 
 /**
+ * The packages' components and the set's clients, as components.js: a classic
+ * script defining `BlueprintPlaygroundComponents`, since a page opened from
+ * disk can't import a file beside it. It defines the components of each
+ * package in the build that has them, its `./web-components` export, found where
+ * the packages are installed; and its `provide(element, { baseOf, fetch,
+ * headers })` points each context's client at its address in the page's mock
+ * and provides them to the components inside the element. It gives the page
+ * `errorEvent` too, the event a component fires when a call fails.
+ *
+ * @param {string} outputDir
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
+ * @param {string} clients - The set's TypeScript clients, with the fetch transport
+ */
+function writeComponents(outputDir, docs, clients) {
+  const contexts = readdirSync(clients, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(clients, entry.name, 'client.gen.ts')))
+    .map((entry) => entry.name);
+  const installed = createRequire(join(process.cwd(), 'package.json'));
+  const packages = [...new Set(docs.map((doc) => doc.package).filter(Boolean))].filter((name) => {
+    try { installed.resolve(`${name}/web-components`); return true; } catch { return false; }
+  });
+  const path = (file) => JSON.stringify(file.replace(/\\/g, '/'));
+  const entry = [
+    "import { ContextProvider } from '@lit/context';",
+    "import { clientsContext } from '@codeforamerica/blueprint-core/web-components';",
+    // The event a component fires when a call fails, for the page to hear.
+    "export { errorEvent } from '@codeforamerica/blueprint-core/web-components';",
+    ...packages.map((name) => `import ${JSON.stringify(`${name}/web-components`)};`),
+    ...contexts.flatMap((name, i) => [
+      `import * as api${i} from ${path(join(clients, name, 'index.ts'))};`,
+      `import { client as client${i} } from ${path(join(clients, name, 'client.gen.ts'))};`,
+    ]),
+    'export function provide(element, { baseOf, fetch, headers }) {',
+    ...contexts.map((name, i) => `  client${i}.setConfig({ baseUrl: baseOf(${JSON.stringify(name)}), fetch, headers });`),
+    `  return new ContextProvider(element, { context: clientsContext, initialValue: { ${contexts.map((name, i) => `${JSON.stringify(name)}: api${i}`).join(', ')} } });`,
+    '}',
+  ].join('\n');
+  buildSync({
+    stdin: { contents: entry, resolveDir: process.cwd(), loader: 'js' },
+    bundle: true,
+    format: 'iife',
+    globalName: 'BlueprintPlaygroundComponents',
+    outfile: join(outputDir, 'components.js'),
+    // The clients import their dependencies, such as zod, from where they
+    // were generated; these are installed where the set is.
+    nodePaths: [join(process.cwd(), 'node_modules')],
+    logLevel: 'error',
+  });
+}
+
+/**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object, configDir: string }} opts -
  *   docs: the build; config: the site's settings; configDir: the folder of
- *   the set's blueprint.yaml, which the files they name are relative to
+ *   the set's blueprint.yaml, which the files they name are relative to;
+ *   clients: the set's TypeScript clients, with the fetch transport
  */
-export function build({ contentDir, docs, config, configDir }) {
+export function build({ contentDir, docs, config, configDir, clients }) {
   const outputDir = join(contentDir, 'playground');
   rmSync(outputDir, { recursive: true, force: true });
   const moment = config.playground?.moments?.conversation;
   if (!moment) return;
   if (!existsSync(join(contentDir, 'mock', 'mock.js'))) {
     throw new Error('Playground: the mock is missing. Build it first (try-it/build-mock.js); siteFrom does.');
+  }
+  if (!clients) {
+    throw new Error('Playground: the conversation\'s components call the set\'s TypeScript clients. Generate them with blueprint-generate-ts-clients --http-client=fetch, and give their folder with --clients.');
   }
   if (!moment.spoken && !moment.typed) {
     throw new Error('Playground: the conversation moment names no profile. Set spoken, typed or both in the explorer\'s settings.');
@@ -244,13 +205,8 @@ export function build({ contentDir, docs, config, configDir }) {
     description: moment.description ?? null,
     spoken: moment.spoken ?? null,
     typed: moment.typed ?? null,
-    operations: conversationOperations(docs),
-    speakers: speakersOf(docs),
-    states: { session: stateDescriptions(docs, 'Session'), transcript: stateDescriptions(docs, 'Transcript') },
+    model: sessionModel(docs),
     scenarios: conversationScenarios(docs),
-    services: transcriptionServices(docs),
-    choices: profileChoices(docs),
-    labels: conversationLabels(docs),
     sample: moment.sample ? 'sample.js' : null,
   });
   const crumbs = breadcrumb([{ label: 'Playground' }, { label: title }]);
@@ -261,8 +217,9 @@ export function build({ contentDir, docs, config, configDir }) {
     .replace('<!-- playground menu -->', () => `<div class="pg-side-label">Playground</div><a href="conversation.html" aria-current="page">${title.replace(/</g, '&lt;')}</a>`)
     .replace('<script type="module">', () =>
       `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
-      '<script src="../mock/mock.js"></script>\n<script type="module">');
+      '<script src="../mock/mock.js"></script>\n<script src="components.js"></script>\n<script type="module">');
   mkdirSync(outputDir, { recursive: true });
+  writeComponents(outputDir, docs, clients);
   writeFileSync(join(outputDir, 'conversation.html'), page);
   if (moment.sample) writeSample(configDir, moment.sample, outputDir);
   console.error(`Playground: ${title} → ${outputDir}`);

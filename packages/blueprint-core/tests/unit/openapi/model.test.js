@@ -147,3 +147,34 @@ describe('singletons', () => {
     assert.equal(byName(buildApiModel(doc), 'HouseholdInfo'), undefined);
   });
 });
+
+describe('top-level singletons', () => {
+  const one = (schema) => ({ get: { responses: { 200: { content: { 'application/json': { schema } } } } } });
+  const model = buildApiModel({
+    openapi: '3.1.0',
+    info: { title: 'Platform', version: '1.0.0', 'x-domain': 'platform' },
+    paths: {
+      '/environment': one({ $ref: '#/components/schemas/Environment' }),
+      '/events': one({ $ref: '#/components/schemas/EventList' }),
+      '/users': { ...one({ type: 'object' }), post: {} },
+      '/users/{userId}': one({ $ref: '#/components/schemas/User' }),
+      '/users/me': one({ $ref: '#/components/schemas/User' }),
+    },
+    components: {
+      schemas: {
+        Environment: { type: 'object', properties: { name: { type: 'string' } } },
+        EventList: { allOf: [{ $ref: 'https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination' }] },
+        User: { type: 'object' },
+      },
+    },
+  });
+
+  test('one object read at a path with no id, never created, with nothing beneath it, is a top-level singleton', () => {
+    assert.deepEqual(model.singletons, [{ path: '/environment', name: 'Environment' }, { path: '/users/me', name: 'User' }]);
+  });
+
+  test('a list, or a path created with POST or with an item path beneath it, is not', () => {
+    const paths = model.singletons.map((s) => s.path);
+    for (const path of ['/events', '/users']) assert.ok(!paths.includes(path), path);
+  });
+});

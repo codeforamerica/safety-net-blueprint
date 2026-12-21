@@ -90,3 +90,33 @@ test('a routing file can name its schema, for an editor', () => {
   const { errors } = validateRouting({ $schema: 'https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml', routing: [{ domain: 'transcription', to: 'https://x.example' }] }, docs);
   assert.deepEqual(errors, []);
 });
+
+// What a routing answers, as the platform's environment endpoint gives it
+// (platform-environment-openapi.yaml).
+const body = (schema) => ({ requestBody: { content: { 'application/json': { schema } } } });
+
+test('an operation the contracts answer is answered, with nothing narrowed', () => {
+  assert.deepEqual(check().answered.listTranscripts, {});
+});
+
+test('an operation answered outside the contracts is answered only where routing covers it', () => {
+  assert.equal(check().answered.startStream, undefined);
+  assert.deepEqual(check({ operation: ADAPTER, to: 'https://adapter.example' }).answered.startStream, {});
+});
+
+test('entries chosen by one field answer for its values, as its enum', () => {
+  const { answered } = check(
+    { operation: ADAPTER, match: { provider: 'whisper' }, handler: './w.js' },
+    { operation: ADAPTER, match: { provider: 'aws-transcribe' }, handler: './t.js' });
+  assert.deepEqual(answered.startStream, body({ properties: { provider: { enum: ['whisper', 'aws-transcribe'] } }, required: ['provider'] }));
+});
+
+test('entries chosen by different fields answer for any one entry\'s, under anyOf', () => {
+  const { answered } = check(
+    { operation: 'startStream', match: { provider: 'whisper' }, handler: './w.js' },
+    { operation: 'startStream', match: { model: 'nova-3' }, handler: './n.js' });
+  assert.deepEqual(answered.startStream, body({ anyOf: [
+    { allOf: [{ properties: { provider: { enum: ['whisper'] } }, required: ['provider'] }] },
+    { allOf: [{ properties: { model: { enum: ['nova-3'] } }, required: ['model'] }] },
+  ] }));
+});

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import yaml from 'js-yaml';
 import { buildPortal } from '../../src/portal.js';
-import { buildDir, releasesDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { buildDir, releasesDir, fetchClientsDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const release = (name) => join(releasesDir, name);
 const quiet = async (fn) => {
@@ -21,7 +21,7 @@ const quiet = async (fn) => {
 
 test("the build's site, with each release's environment, in the order given, the first the default", async () => {
   const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
-  const names = await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-localhost'), release('dev-browser')], out }));
+  const names = await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-localhost'), release('dev-browser')], out, clients: fetchClientsDir }));
   assert.deepEqual(names, ['dev-localhost', 'dev-browser']);
   assert.ok(existsSync(join(out, 'index.html')), 'the site');
   const page = { Response: class {} };
@@ -35,7 +35,7 @@ test("the build's site, with each release's environment, in the order given, the
 
 test('an environment whose portal settings name an OAuth client brings the page the popup returns to', async () => {
   const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
-  await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-browser-hybrid')], out }));
+  await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-browser-hybrid')], out, clients: fetchClientsDir }));
   assert.ok(existsSync(join(out, 'sign-in-return.html')));
 });
 

@@ -1,0 +1,778 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "web-components/controls.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Start, Pause or Resume, and Stop for one conversation under a profile, with\nthe state it's in. A profile whose provider is `none` keeps a typed\ntranscript; any other runs a session that transcribes what's said.",
+          "name": "TranscriptionControls",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#conversation",
+              "privacy": "private",
+              "default": "new Conversation(this)"
+            },
+            {
+              "kind": "field",
+              "name": "profileId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The profile the conversation runs under.",
+              "attribute": "profile-id"
+            },
+            {
+              "kind": "field",
+              "name": "subjectType",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the conversation is about: `chat` or `interview`.",
+              "attribute": "subject-type"
+            },
+            {
+              "kind": "field",
+              "name": "subjectId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The id of what it's about.",
+              "attribute": "subject-id"
+            },
+            {
+              "kind": "field",
+              "name": "client",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The app the transcript says produced it, such as `intake-app/1.2.0`.",
+              "attribute": "client"
+            },
+            {
+              "kind": "field",
+              "name": "model",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The transcription service's model, needed when the profile names a service, such as `whisper-tiny.en`.",
+              "attribute": "model"
+            }
+          ],
+          "events": [
+            {
+              "description": "The conversation started; detail: { transcriptId, sessionId }",
+              "name": "transcription-started"
+            },
+            {
+              "description": "The conversation is over; detail: { transcriptId, sessionId }",
+              "name": "transcription-ended"
+            },
+            {
+              "description": "A call failed; detail: an Error, its message what the person is told, its cause what went wrong",
+              "name": "blueprint-error"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "profile-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "The profile the conversation runs under.",
+              "fieldName": "profileId"
+            },
+            {
+              "name": "subject-type",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the conversation is about: `chat` or `interview`.",
+              "fieldName": "subjectType"
+            },
+            {
+              "name": "subject-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "The id of what it's about.",
+              "fieldName": "subjectId"
+            },
+            {
+              "name": "client",
+              "type": {
+                "text": "string"
+              },
+              "description": "The app the transcript says produced it, such as `intake-app/1.2.0`.",
+              "fieldName": "client"
+            },
+            {
+              "name": "model",
+              "type": {
+                "text": "string"
+              },
+              "description": "The transcription service's model, needed when the profile names a service, such as `whisper-tiny.en`.",
+              "fieldName": "model"
+            }
+          ],
+          "superclass": {
+            "name": "BlueprintElement",
+            "package": "@codeforamerica/blueprint-core/web-components"
+          },
+          "tagName": "transcription-controls",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TranscriptionControls",
+          "declaration": {
+            "name": "TranscriptionControls",
+            "module": "web-components/controls.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "transcription-controls",
+          "declaration": {
+            "name": "TranscriptionControls",
+            "module": "web-components/controls.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/conversation.js",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "conversationContext",
+          "description": "The conversation an area holds: `{ transcriptId, sessionId, running }`,\nempty until one starts. A string key, so copies of this module match."
+        },
+        {
+          "kind": "class",
+          "description": "An area holding one conversation, for the components placed inside it.\nIt takes the conversation from the controls' events.",
+          "name": "TranscriptionConversation",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#current",
+              "privacy": "private",
+              "default": "new ContextProvider(this, { context: conversationContext, initialValue: {} })"
+            }
+          ],
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "tagName": "transcription-conversation",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "conversationContext",
+          "declaration": {
+            "name": "conversationContext",
+            "module": "web-components/conversation.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TranscriptionConversation",
+          "declaration": {
+            "name": "TranscriptionConversation",
+            "module": "web-components/conversation.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "transcription-conversation",
+          "declaration": {
+            "name": "TranscriptionConversation",
+            "module": "web-components/conversation.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/environment.js",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "answeredValues",
+          "parameters": [
+            {
+              "name": "environment",
+              "description": "getEnvironment's answer",
+              "type": {
+                "text": "object|null"
+              }
+            },
+            {
+              "name": "operationId",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "field",
+              "description": "A top-level field of the request body",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The values of a request body field an operation is answered for here.\nNull when it's answered for any the contract allows, or when there's no\nenvironment to go by; an empty list when it isn't answered at all.",
+          "return": {
+            "type": {
+              "text": "unknown[]|null"
+            }
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "answeredValues",
+          "declaration": {
+            "name": "answeredValues",
+            "module": "web-components/environment.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/heard.js",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "heardAfter",
+          "parameters": [
+            {
+              "name": "heard",
+              "description": "By key, oldest first",
+              "type": {
+                "text": "Map<string, { text?: string, speaker?: string }>"
+              }
+            },
+            {
+              "name": "event",
+              "type": {
+                "text": "{ type: string, data?: { key?: string, text?: string, speaker?: string } }"
+              }
+            }
+          ],
+          "description": "The lines still being heard after one of the session's line events.",
+          "return": {
+            "type": {
+              "text": "Map<string, { text?: string, speaker?: string }>"
+            }
+          }
+        },
+        {
+          "kind": "function",
+          "name": "stillHeard",
+          "parameters": [
+            {
+              "name": "heard"
+            }
+          ],
+          "description": "The newest line still being heard, or undefined."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "heardAfter",
+          "declaration": {
+            "name": "heardAfter",
+            "module": "web-components/heard.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "stillHeard",
+          "declaration": {
+            "name": "stillHeard",
+            "module": "web-components/heard.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/index.js",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TranscriptionConversation",
+          "declaration": {
+            "name": "TranscriptionConversation",
+            "module": "./conversation.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "conversationContext",
+          "declaration": {
+            "name": "conversationContext",
+            "module": "./conversation.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TranscriptionTranscript",
+          "declaration": {
+            "name": "TranscriptionTranscript",
+            "module": "./transcript.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TranscriptionControls",
+          "declaration": {
+            "name": "TranscriptionControls",
+            "module": "./controls.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TranscriptionMessages",
+          "declaration": {
+            "name": "TranscriptionMessages",
+            "module": "./messages.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TranscriptionProfile",
+          "declaration": {
+            "name": "TranscriptionProfile",
+            "module": "./profile.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/labels.js",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "inWords",
+          "parameters": [
+            {
+              "name": "id"
+            }
+          ],
+          "description": "An id in words, for one with no label: `in_person` → In person."
+        },
+        {
+          "kind": "function",
+          "name": "labelOf",
+          "parameters": [
+            {
+              "name": "client",
+              "description": "A context's generated client module",
+              "optional": true,
+              "type": {
+                "text": "object"
+              }
+            },
+            {
+              "name": "section",
+              "description": "Such as `operations`, `state-machine` or `registry`",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "key",
+              "description": "Such as `transcript.recording`",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "id",
+              "description": "What to put in words when there's no label",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "An element's label, or its id in words.",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          }
+        },
+        {
+          "kind": "function",
+          "name": "descriptionOf",
+          "parameters": [
+            {
+              "name": "client"
+            },
+            {
+              "name": "section"
+            },
+            {
+              "name": "key"
+            }
+          ],
+          "description": "An element's description, for the person using the app, or undefined."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "inWords",
+          "declaration": {
+            "name": "inWords",
+            "module": "web-components/labels.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "labelOf",
+          "declaration": {
+            "name": "labelOf",
+            "module": "web-components/labels.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "descriptionOf",
+          "declaration": {
+            "name": "descriptionOf",
+            "module": "web-components/labels.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/messages.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A box to type a message as each speaker, for a typed conversation such as a\nchat; each message is added to the transcript as a line at once. It adds to\nthe conversation of the area it's in while it runs, or the transcript it's\ngiven.",
+          "name": "TranscriptionMessages",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#conversation",
+              "privacy": "private",
+              "default": "new ContextConsumer(this, { context: conversationContext, subscribe: true })"
+            },
+            {
+              "kind": "field",
+              "name": "#messages",
+              "privacy": "private",
+              "default": "new Messages(this)"
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "description": "The transcript it adds to, and whether it's taking messages.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "transcriptId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The transcript to add messages to, when it isn't the conversation of the area it's in.",
+              "attribute": "transcript-id"
+            }
+          ],
+          "events": [
+            {
+              "description": "A call failed; detail: an Error, its message what the person is told, its cause what went wrong",
+              "name": "blueprint-error"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "transcript-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "The transcript to add messages to, when it isn't the conversation of the area it's in.",
+              "fieldName": "transcriptId"
+            }
+          ],
+          "superclass": {
+            "name": "BlueprintElement",
+            "package": "@codeforamerica/blueprint-core/web-components"
+          },
+          "tagName": "transcription-messages",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TranscriptionMessages",
+          "declaration": {
+            "name": "TranscriptionMessages",
+            "module": "web-components/messages.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "transcription-messages",
+          "declaration": {
+            "name": "TranscriptionMessages",
+            "module": "web-components/messages.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/profile.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The settings a conversation runs under, each changeable: which\ntranscription service, which language, and how long it waits in silence\nbefore closing.",
+          "name": "TranscriptionProfile",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#conversation",
+              "privacy": "private",
+              "default": "new ContextConsumer(this, { context: conversationContext, subscribe: true })"
+            },
+            {
+              "kind": "field",
+              "name": "#profile",
+              "privacy": "private",
+              "default": "new Profile(this)"
+            },
+            {
+              "kind": "field",
+              "name": "profileId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The profile to show.",
+              "attribute": "profile-id"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it can't be changed. It can't, either, while the conversation of the area it's in runs.",
+              "attribute": "disabled"
+            }
+          ],
+          "events": [
+            {
+              "description": "The profile was read or changed; detail: { profile }",
+              "name": "transcription-profile-changed"
+            },
+            {
+              "description": "A call failed; detail: an Error, its message what the person is told, its cause what went wrong",
+              "name": "blueprint-error"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "profile-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "The profile to show.",
+              "fieldName": "profileId"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it can't be changed. It can't, either, while the conversation of the area it's in runs.",
+              "fieldName": "disabled"
+            }
+          ],
+          "superclass": {
+            "name": "BlueprintElement",
+            "package": "@codeforamerica/blueprint-core/web-components"
+          },
+          "tagName": "transcription-profile",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TranscriptionProfile",
+          "declaration": {
+            "name": "TranscriptionProfile",
+            "module": "web-components/profile.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "transcription-profile",
+          "declaration": {
+            "name": "TranscriptionProfile",
+            "module": "web-components/profile.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "web-components/transcript.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "What's been said in a conversation, line by line, with who said it and\nwhen, and the stretches off the record or not captured; while a session\ntranscribes it, the line still being heard, last. It shows the\nconversation of the area it's in, or the transcript it's given.",
+          "name": "TranscriptionTranscript",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#conversation",
+              "privacy": "private",
+              "default": "new ContextConsumer(this, { context: conversationContext, subscribe: true })"
+            },
+            {
+              "kind": "field",
+              "name": "#heard",
+              "privacy": "private",
+              "default": "new Map()",
+              "description": "The lines still being heard, by their key, from the session's events, and the transcript they're of."
+            },
+            {
+              "kind": "field",
+              "name": "#heardOf",
+              "privacy": "private",
+              "type": {
+                "text": "null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "#entries",
+              "privacy": "private",
+              "default": "new Task(this, { args: () => [this.clients.transcription, this.#transcriptId], task: async ([transcription, transcriptId]) => { if (!transcription || !transcriptId) return initialState; const { data } = await transcription.listTranscriptEntries({ path: { transcriptId }, query: { limit: 500 }, throwOnError: true }); return { transcriptId, items: data?.items ?? [] }; }, onError: (error) => this.failed(LOAD, error), })",
+              "description": "Its entries, once there's a client and a transcript, and again when either changes (@lit/task)."
+            },
+            {
+              "kind": "field",
+              "name": "#transcriptId",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#sessionId",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#items",
+              "privacy": "private",
+              "description": "The entries of the transcript shown, as last loaded.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "transcriptId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The transcript to show, when it isn't the conversation of the area it's in.",
+              "attribute": "transcript-id"
+            },
+            {
+              "kind": "field",
+              "name": "sessionId",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "The session transcribing it, if one is, for the line still being heard.",
+              "attribute": "session-id"
+            }
+          ],
+          "events": [
+            {
+              "description": "A call failed; detail: an Error, its message what the person is told, its cause what went wrong",
+              "name": "blueprint-error"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "transcript-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "The transcript to show, when it isn't the conversation of the area it's in.",
+              "fieldName": "transcriptId"
+            },
+            {
+              "name": "session-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "The session transcribing it, if one is, for the line still being heard.",
+              "fieldName": "sessionId"
+            }
+          ],
+          "superclass": {
+            "name": "BlueprintElement",
+            "package": "@codeforamerica/blueprint-core/web-components"
+          },
+          "tagName": "transcription-transcript",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TranscriptionTranscript",
+          "declaration": {
+            "name": "TranscriptionTranscript",
+            "module": "web-components/transcript.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "transcription-transcript",
+          "declaration": {
+            "name": "TranscriptionTranscript",
+            "module": "web-components/transcript.js"
+          }
+        }
+      ]
+    }
+  ]
+}

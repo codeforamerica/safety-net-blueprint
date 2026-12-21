@@ -141,7 +141,7 @@ export function assembleServer(
   // A routed handler's calls go through the mock's own dispatcher, routing
   // included, once it exists.
   let dispatcher = null;
-  const { routed, receives, sends, unmatched } = applyRouting(routes, routing, {
+  const { routed, receives, sends, unmatched, answered } = applyRouting(routes, routing, {
     instance,
     operations,
     docs,
@@ -158,6 +158,8 @@ export function assembleServer(
     },
   });
   routedEvents.receives = receives;
+  // What getEnvironment answers: the operations answered with this routing.
+  instance.answered = answered;
   // The events routed services send that reactions here need, read from them.
   const following = followRoutedEvents(eventsToFollow(stateMachines, sends, receives, apiSpecs), { instance });
 

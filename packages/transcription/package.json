@@ -6,10 +6,37 @@
   "files": [
     "blueprint.yaml",
     "contracts/",
-    "docs/"
+    "docs/",
+    "web-components/",
+    "custom-elements.json"
   ],
+  "exports": {
+    "./web-components": {
+      "default": "./web-components/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "customElements": "custom-elements.json",
+  "scripts": {
+    "analyze": "cem analyze --litelement --globs \"web-components/*.js\"",
+    "test": "node --test"
+  },
   "peerDependencies": {
-    "@codeforamerica/blueprint-core": ">=0.5.0"
+    "@codeforamerica/blueprint-core": ">=0.5.0",
+    "@lit/context": "^1.1.6",
+    "@lit/task": "^1.0.3",
+    "lit": "^3.3.3"
+  },
+  "peerDependenciesMeta": {
+    "@lit/context": {
+      "optional": true
+    },
+    "@lit/task": {
+      "optional": true
+    },
+    "lit": {
+      "optional": true
+    }
   },
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
@@ -19,5 +46,11 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "^0.11.0",
+    "@lit/context": "^1.1.6",
+    "@lit/task": "^1.0.3",
+    "lit": "^3.3.3"
   }
 }

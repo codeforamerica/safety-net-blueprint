@@ -214,6 +214,13 @@ export function contractOverrides({ store, instance, registries = {}, metrics = 
     // holds when they're requested.
     ...metricsHandlers(metrics, { store, sortable: listMetrics?.sortable }),
 
+    // The environment it runs in, and the operations it answers, which core
+    // works out from its routing when the routing is applied.
+    getEnvironment: () => Response.json({
+      ...(instance.environment ? { name: instance.environment } : {}),
+      operations: instance.answered,
+    }),
+
     // A stream, not a collection read.
     streamEvents: createSseHandler({ store, instance }),
 

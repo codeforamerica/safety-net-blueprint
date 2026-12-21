@@ -111,11 +111,11 @@ describe('Client Generation', () => {
       assert(config.includes("style: 'PascalCase'"));
     });
 
-    it('should include SDK plugin with validator', () => {
+    it('should include SDK plugin, checking responses but not requests', () => {
       const config = createOpenApiTsConfig('./input.yaml', './output');
 
       assert(config.includes("name: '@hey-api/sdk'"));
-      assert(config.includes('validator: true'));
+      assert(config.includes('validator: { request: false, response: true }'));
     });
 
     it('should include Zod plugin', () => {

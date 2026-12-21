@@ -219,9 +219,6 @@ export const refusedInPage = (error) => (typeof document !== 'undefined' && erro
 /** The domain an entry names to route every domain, as a proxy's catch-all is written. */
 const EVERY_DOMAIN = '*';
 
-/** How narrow an entry is: operations over an API, an API over its domain, a domain over every one. */
-const narrowness = (entry) => (entry.operation ? 2 : entry.api ? 1 : entry.domain === EVERY_DOMAIN ? -1 : 0);
-
 /**
  * Check configuration against the schema and against what the contracts
  * declare, and resolve it to who answers each route and each received event.
@@ -243,29 +240,11 @@ export function planRouting(routing, { routes, operations, docs }) {
   // so the mock, the explorer and `blueprint validate` say the same thing.
   // Without the contract set, as in a test, what's known of it.
   const contracts = docs ?? { operations, requestFields: new Map(), external: new Set() };
-  const { errors, warnings, entries } = validateRouting({ routing }, contracts);
+  const { errors, warnings, entries, covering, answered } = validateRouting({ routing }, contracts);
   if (errors.length) throw new Error(errors.join('\n'));
   for (const warning of warnings) console.warn(`  Warning: ${warning}`);
 
-  /**
-   * The narrowest entry that covers a thing, unless its except takes it back;
-   * or, when entries of that narrowness have a match, all of them, chosen
-   * between per request (byMatch). An operation id is unique in the set.
-   */
-  const covering = ({ domain, api, id }) => {
-    const covers = entries.filter(({ entry, operations: named }) => (named.length
-      ? named.some((operation) => operation.id === id)
-      : entry.api ? entry.domain === domain && entry.api === api : entry.domain === EVERY_DOMAIN || entry.domain === domain));
-    const chosen = covers.sort((a, b) => narrowness(b.entry) - narrowness(a.entry))[0];
-    if (!chosen) return null;
-    const excepted = chosen.except.some((e) => (e.api ? e.domain === domain && e.api === api
-      : e.domain ? e.domain === domain : e.operation.id === id));
-    if (excepted) return null;
-    if (!chosen.entry.match) return chosen;
-    const matching = covers.filter((c) => c.entry.match && narrowness(c.entry) === narrowness(chosen.entry));
-    return { ...chosen, entry: { matching: matching.map((c) => c.entry) } };
-  };
-
+  // Who answers each thing: core's, so every runtime chooses the same way.
   const byRoute = new Map();
   for (const [key, route] of routes) {
     if (route.mock) continue;
@@ -298,7 +277,7 @@ export function planRouting(routing, { routes, operations, docs }) {
   }
   // A request for a route the mock doesn't have goes where every domain does.
   const everything = entries.find(({ entry }) => entry.domain === EVERY_DOMAIN)?.entry ?? null;
-  return { byRoute, receives, sends, everything };
+  return { byRoute, receives, sends, everything, answered };
 }
 
 /**
@@ -351,13 +330,15 @@ function checkedHandler(handler, responseSchema, name, schemas, context = {}) {
  * @param {object} context - As for planRouting, and:
  * @param {(route: object, status: number) => { schema: object, key: string } | null} context.responseSchema
  * @param {object} context.instance - The mock being routed (instance.js)
- * @returns {{ routed: string[], receives: Array<{ api: string, event: string, id: string, entry: object }>, sends: Array<{ api: string, event: string, id: string, entry: object }>, unmatched: ((request: Request) => Promise<Response>) | null }}
+ * @returns {{ routed: string[], receives: Array<{ api: string, event: string, id: string, entry: object }>, sends: Array<{ api: string, event: string, id: string, entry: object }>, unmatched: ((request: Request) => Promise<Response>) | null, answered: Record<string, object> }}
  *   `unmatched` answers a request for a route the mock doesn't have, when an
- *   entry routes every domain.
+ *   entry routes every domain. `answered` is the operations the mock answers
+ *   with this routing, as the environment endpoint gives them (core's
+ *   validateRouting).
  */
 export function applyRouting(routes, routing = [], context) {
-  if (routing.length === 0) return { routed: [], receives: [], sends: [], unmatched: null };
-  const { byRoute, receives, sends, everything } = planRouting(routing, { ...context, routes });
+  if (routing.length === 0) return { routed: [], receives: [], sends: [], unmatched: null, answered: planRouting([], { ...context, routes }).answered };
+  const { byRoute, receives, sends, everything, answered } = planRouting(routing, { ...context, routes });
   const reporting = handlerContext(routes, context);
 
   /**
@@ -411,7 +392,7 @@ export function applyRouting(routes, routing = [], context) {
   const unmatched = everything && (everything.handler
     ? async (request) => everything.handler(request, reporting)
     : forwardTo(everything.to, { includeHeaders: everything.includeHeaders, timeoutMs: everything.timeoutMs, stubs: context.instance.stubs }));
-  return { routed: [...byRoute.keys()], receives, sends, unmatched };
+  return { routed: [...byRoute.keys()], receives, sends, unmatched, answered };
 }
 
 /**

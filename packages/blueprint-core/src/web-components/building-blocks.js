@@ -10,18 +10,23 @@
  * Lit template:
  *
  *   button    label, disabled, onPress()
- *   combobox  label, options: { value, label }[], value, onChange(value)
- *   textbox   label, placeholder, value, onInput(text), onSubmit(text), on Enter
+ *   checkbox  label, checked, disabled, onChange(checked)
+ *   combobox  label, options: { value, label }[], value, disabled, onChange(value)
+ *   textbox   label, placeholder, value, disabled, onInput(text), onSubmit(text), on Enter
  *   list      label, items: templates
+ *   log       label, items: { kind, time, author, text, note }[], in order, such as
+ *             a transcript's lines; time is ISO 8601
  *   status    label, description
  *   note      heading, body: a template
  *   group     label, control: a template, hint
  */
 export const BUILDING_BLOCKS = Object.freeze({
   button: ['label', 'disabled', 'onPress'],
-  combobox: ['label', 'options', 'value', 'onChange'],
-  textbox: ['label', 'placeholder', 'value', 'onInput', 'onSubmit'],
+  checkbox: ['label', 'checked', 'disabled', 'onChange'],
+  combobox: ['label', 'options', 'value', 'disabled', 'onChange'],
+  textbox: ['label', 'placeholder', 'value', 'disabled', 'onInput', 'onSubmit'],
   list: ['label', 'items'],
+  log: ['label', 'items'],
   status: ['label', 'description'],
   note: ['heading', 'body'],
   group: ['label', 'control', 'hint'],

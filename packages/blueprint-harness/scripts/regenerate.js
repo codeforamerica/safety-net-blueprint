@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import {
   blueprintFile, contractOverlaysDir, environmentsDir, buildDir, bundledDir, releasesDir, releaseDir,
-  contractsArtifact, clientsDir, postmanDir, schemasDir, explorerDir,
+  contractsArtifact, clientsDir, fetchClientsDir, postmanDir, schemasDir, explorerDir,
 } from '../paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -44,18 +44,23 @@ const ENVIRONMENTS = ['dev-browser', 'dev-browser-hybrid', 'dev-localhost'];
 run(join(CLI, 'release.js'), [`--spec=${buildDir}`, `--out=${releasesDir}`,
   ...ENVIRONMENTS.map((name) => `--environment=${join(environmentsDir, name)}`)]);
 
-console.log('  [4/9] Putting the explorer\'s portal together...');
-// The build's site, with every environment, each from its release, the first the default.
-run(resolve(__dirname, '../../blueprint-explorer/bin/portal.js'), [`--build=${buildDir}`, `--out=${explorerDir}`,
-  ...ENVIRONMENTS.map((name) => `--release=${join(releasesDir, name)}`)]);
+console.log('  [4/9] Generating TypeScript clients...');
+// As the generator makes them by default, and sending with fetch, which the
+// portal's playground bundles.
+run(join(CLI, 'generate-ts-clients.js'), [`--spec=${releaseDir}`, `--out=${clientsDir}`]);
+run(join(CLI, 'generate-ts-clients.js'), [`--spec=${releaseDir}`, `--out=${fetchClientsDir}`, '--http-client=fetch']);
 
-console.log('  [5/9] Dereferencing the build...');
+console.log('  [5/9] Putting the explorer\'s portal together...');
+// The build's site, with every environment, each from its release, the first
+// the default; and the clients its playground's components call, which the
+// page points at its mock.
+run(resolve(__dirname, '../../blueprint-explorer/bin/portal.js'), [`--build=${buildDir}`, `--out=${explorerDir}`,
+  ...ENVIRONMENTS.map((name) => `--release=${join(releasesDir, name)}`), `--clients=${fetchClientsDir}`]);
+
+console.log('  [6/9] Dereferencing the build...');
 // The build with every $ref inlined, for tools that can't follow one into
 // another file, made from the build rather than by building again.
 run(join(CLI, 'dereference.js'), [`--spec=${buildDir}`, `--out=${bundledDir}`]);
-
-console.log('  [6/9] Generating TypeScript clients...');
-run(join(CLI, 'generate-ts-clients.js'), [`--spec=${releaseDir}`, `--out=${clientsDir}`]);
 
 console.log('  [7/9] Generating Postman collection...');
 run(join(CLI, 'generate-postman-collection.js'), [`--spec=${releaseDir}`, `--out=${join(postmanDir, 'postman-collection.json')}`]);

@@ -22,7 +22,8 @@ A complete sample blueprint project, used as the shared test fixture across all 
 | `generated/release/NAME/` | The build released for each environment, with its config in `config/`. dev-localhost's, with no overlay and the mock server's addresses on this machine, is what the clients, the Postman collection, the schemas and the mock server's tests come from |
 | `generated/portal/` | The explorer's portal: the build's site with each environment's release, put together by `blueprint-portal`. Compare it with the build's site to see what the portal adds |
 | `generated/bundled/` | The build with every `$ref` inlined, by `blueprint-dereference` |
-| `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
+| `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients`, as it makes them by default |
+| `generated/fetch-clients/` | The same clients sending with fetch (`--http-client=fetch`), which the explorer's playground bundles |
 | `generated/contracts.json` | The dev-localhost release as one artifact, which the mock server's tests boot from |
 | `generated/postman/`, `generated/schemas/` | A Postman collection, exported JSON Schemas |
 
@@ -215,7 +216,7 @@ Generated outputs are committed to this repo as golden files. Regenerate them wh
 node packages/blueprint-harness/scripts/regenerate.js
 ```
 
-It builds the browser bundles the explorer's site copies, then the contracts into `generated/build/`. It releases that build for each environment in `environments/` into `generated/release/`, and puts the explorer's portal together from the build and the releases in `generated/portal/`. It writes `generated/bundled/` from the build with `blueprint-dereference`, and generates the clients, the Postman collection, the schemas and `generated/contracts.json` from dev-localhost's release.
+It builds the browser bundles the explorer's site copies, then the contracts into `generated/build/`. It releases that build for each environment in `environments/` into `generated/release/`, and generates both sets of clients from dev-localhost's release. It puts the explorer's portal together from the build, the releases and the fetch clients in `generated/portal/`. It writes `generated/bundled/` from the build with `blueprint-dereference`, and generates the Postman collection, the schemas and `generated/contracts.json` from dev-localhost's release.
 
 Review the git diff before committing — a golden update should match an intentional contract or script change.
 

@@ -55,12 +55,14 @@ function settingsCheck() {
  * @param {string[]} options.releases - Releases of that build, in the order the
  *   reader's menu shows them, the first the default
  * @param {string} options.out - Where the portal goes; anything there is replaced
+ * @param {string} [options.clients] - The set's TypeScript clients, with the
+ *   fetch transport, which the playground's components call
  * @returns {Promise<string[]>} The environments, by name
  * @throws {Error} When the build has no explorer site, a release isn't of that
  *   build, two share a name, its portal settings are wrong, or its routing
  *   doesn't fit it
  */
-export async function buildPortal({ build, releases, out }) {
+export async function buildPortal({ build, releases, out, clients }) {
   const built = manifestOf(build);
   const site = join(build, built.dist ?? 'dist', EXPLORER);
   if (!existsSync(join(site, 'index.html'))) {
@@ -100,7 +102,7 @@ export async function buildPortal({ build, releases, out }) {
   buildMock({ contentDir: out });
   addTryIt(out);
   if (!hide.includes('scenarios')) buildScenarios({ contentDir: out, docs, config });
-  if (!hide.includes('playground')) buildPlayground({ contentDir: out, docs, config, configDir: out });
+  if (!hide.includes('playground')) buildPlayground({ contentDir: out, docs, config, configDir: out, clients });
   // The home page again, with cards for what's been added, and the control
   // panel now that there's a mock.
   buildHub({ contentDir: out, docs, config });

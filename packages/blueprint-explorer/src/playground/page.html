@@ -35,30 +35,27 @@
   .pg-option { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
   .pg-choose { font: 600 12px system-ui, sans-serif; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
   .pg-chosen { font-size: 13px; color: var(--muted); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
-  .pg-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .pg-controls button { font: 600 14px system-ui, sans-serif; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  .pg-controls button + button { background: #fff; color: var(--accent); }
-  .pg-controls button:disabled { opacity: .5; cursor: default; }
+  /* Transcription's components, drawn with the plain renderer set, styled here. */
+  :is(transcription-controls, transcription-messages) button { font: 600 14px system-ui, sans-serif; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  :is(transcription-controls, transcription-messages) button:disabled { opacity: .5; cursor: default; }
+  transcription-controls { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  transcription-controls > button:first-of-type { background: var(--accent); color: #fff; }
+  transcription-controls [role="status"] { flex-basis: 100%; margin: .25rem 0 0; color: var(--muted); }
   .pg-status { color: var(--muted); margin: .5rem 0; min-height: 1.5em; }
-  .pg-transcript { list-style: none; margin: 0; padding: .5rem; min-height: 12rem; max-height: 28rem; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-  .pg-row { display: flex; gap: .5rem; padding: 3px 0; align-items: baseline; flex-wrap: wrap; }
-  .pg-row time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .pg-who { font-weight: 600; font-size: 13px; min-width: 3.5rem; }
-  .pg-heard .pg-text { color: #999; }
-  .pg-note { color: #999; font-size: 12px; }
-  .pg-pause, .pg-gap { color: var(--muted); font-style: italic; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); margin: 2px 0; }
-  .pg-compose { display: grid; gap: .4rem; margin-top: .75rem; }
-  .pg-message { display: flex; gap: .5rem; align-items: center; }
-  .pg-message input { flex: 1; font: inherit; padding: 4px 8px; border: 1px solid #c7c4ea; border-radius: 4px; }
-  .pg-message button { font: 600 13px system-ui, sans-serif; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
-  .pg-profile { margin-bottom: .75rem; }
-  .pg-profile-box { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; background: var(--soft); font-size: 14px; }
-  .pg-profile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-  .pg-profile-rows { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .75rem; align-items: center; margin-top: .4rem; }
-  .pg-profile-label { color: var(--muted); }
-  .pg-profile-rows select { font: inherit; }
-  .pg-profile-note { margin: .4rem 0 0; font-size: 13px; color: #8a6d3b; }
-  .pg-refused { color: #b02b2b; font-size: 13px; margin: 0; min-height: 1.2em; }
+  transcription-transcript [role="log"] { list-style: none; margin: .5rem 0 0; padding: .5rem; min-height: 12rem; max-height: 28rem; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  transcription-transcript li { display: flex; gap: .5rem; padding: 3px 0; align-items: baseline; flex-wrap: wrap; }
+  transcription-transcript time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  transcription-transcript strong { font-size: 13px; min-width: 3.5rem; }
+  transcription-transcript li[data-kind="in-progress"] { color: #999; }
+  transcription-transcript em { color: #999; font-size: 12px; }
+  transcription-transcript li[data-kind="pause"], transcription-transcript li[data-kind="gap"] { color: var(--muted); font-style: italic; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); margin: 2px 0; }
+  transcription-messages { display: grid; gap: .4rem; margin-top: .75rem; }
+  transcription-messages label { display: flex; gap: .5rem; align-items: center; font-weight: 600; font-size: 13px; }
+  transcription-messages input { flex: 1; font: inherit; font-weight: 400; padding: 4px 8px; border: 1px solid #c7c4ea; border-radius: 4px; }
+  transcription-messages [role="status"] { color: #b02b2b; font-size: 13px; margin: 0; }
+  transcription-profile { display: grid; grid-template-columns: minmax(0, max-content); gap: .3rem; margin-bottom: .5rem; border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; background: var(--soft); font-size: 14px; }
+  transcription-profile label { color: var(--muted); }
+  transcription-profile select { font: inherit; margin-left: .5rem; }
   .pg-notices { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; }
   .pg-notices h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent); }
   .pg-notice { border-top: 1px solid var(--line); padding: .4rem 0; }
@@ -112,12 +109,8 @@ const host = {
 hostMock(host);
 
 mountConversation(document.getElementById('moment'), {
-  mock: () => running.mock, where, spoken: pageConfig.spoken, typed: pageConfig.typed, operations: pageConfig.operations, speakers: pageConfig.speakers,
-  states: pageConfig.states, scenarios: pageConfig.scenarios,
-  services: pageConfig.services, choices: pageConfig.choices, sample: pageConfig.sample,
-  // The services its routing answers in the page: each entry's provider with a handler.
-  reachable: [...new Set((site.environment?.routing?.entries ?? []).filter((entry) => entry.handler && entry.match?.provider).map((entry) => entry.match.provider))],
-  labels: pageConfig.labels,
+  mock: () => running.mock, where, components: globalThis.BlueprintPlaygroundComponents, contracts: site.contracts,
+  spoken: pageConfig.spoken, typed: pageConfig.typed, model: pageConfig.model, sample: pageConfig.sample, scenarios: pageConfig.scenarios,
 });
 </script>
 </body>

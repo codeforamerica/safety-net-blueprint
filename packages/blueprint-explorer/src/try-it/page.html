@@ -61,7 +61,7 @@
   }
   .op:hover { background: #f1f4f8; color: var(--ink); }
   .op.here { background: #eef4fb; color: var(--accent); font-weight: 600; }
-  .steps { counter-reset: none; }
+  .steps { counter-reset: none; list-style: none; padding-left: 0; }
   .op.step { padding: .34rem .45rem; font-size: .84rem; display: flex; gap: .2rem; align-items: baseline; }
   /* A long title wraps under itself, not under its number. */
   .op.step .n { flex: none; }
@@ -137,7 +137,7 @@
   .panel .sectionline { margin: 0 0 .2rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
   .op .n {
     font-family: var(--mono); font-size: .7rem; color: var(--faint);
-    display: inline-block; min-width: 1.9rem;
+    display: inline-block; min-width: 2.6rem;
   }
   .op.step.here .n { color: var(--accent); }
   /* The step picked on the whole page, matching its place in the list. */
@@ -197,6 +197,9 @@
   }
   .ref .card code { background: none; padding: 0; }
   .op .n.run { color: var(--ok); font-weight: 700; }
+  .op .n.failed { color: var(--bad); font-weight: 700; }
+  .steps .outcome { margin: .3rem 0 .2rem .45rem; font-size: .8rem; font-weight: 600; color: var(--ok); }
+  .steps .outcome.failed { color: var(--bad); }
   .to-come { margin: .5rem 0 0 .45rem; font-size: .78rem; color: var(--faint); font-style: italic; }
   .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
   /* The other way through: dashed, because it is the alternative route and
@@ -1322,6 +1325,15 @@ const renderTourNav = (nav, doc) => {
       list.append(heading);
       if (branch !== open) continue;
     }
+    // How the run has gone so far: the step it failed at, or how many of the
+    // steps have passed.
+    const ran = branch === tourBranch ? entries.filter((entry) => tourResults.has(entry.key)) : [];
+    if (ran.length > 0) {
+      const failed = entries.findIndex((entry) => tourResults.get(entry.key)?.passed === false);
+      list.append(failed !== -1
+        ? el('li', `Failed at step ${failed + 1}: ${describe(entries[failed].step).title}`, 'outcome failed')
+        : el('li', ran.length === entries.length ? `All ${entries.length} steps passed` : `${ran.length} of ${entries.length} steps passed so far`, 'outcome'));
+    }
     // At the top, so no number of open steps pushes it out of view.
     const runAll = runBranchButton(doc, branch, { named: false });
     if (runAll) {
@@ -1375,7 +1387,7 @@ const stepItem = (doc, entries, index, ops) => {
   const entry = entries[index];
   const item = el('li');
   const button = el('button', '', 'op step');
-  const run = Boolean(tourResults.get(entry.key)?.passed);
+  const result = tourResults.get(entry.key);
   // A call to the mock's own routes registers a stub: setup, not the flow.
   const stub = isStub(doc, entry.step);
   const via = stub ? 'stub' : transportOf(entry.step);
@@ -1386,8 +1398,10 @@ const stepItem = (doc, entries, index, ops) => {
   const between = betweenLine(doc, entry.step);
   if (between) title.append(between);
   button.append(
-    // Its number, as the step's heading has it; green once it has run.
-    el('span', String(index + 1).padStart(2, '0'), run ? 'n run' : 'n'),
+    // Its number, as the step's heading has it; once it has run, marked
+    // passed or failed.
+    el('span', `${String(index + 1).padStart(2, '0')}${result ? (result.passed ? ' ✓' : ' ✗') : ''}`,
+      result ? (result.passed ? 'n run' : 'n failed') : 'n'),
     title,
     ...[gapTag(entry.step)].filter(Boolean),
     tag

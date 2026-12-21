@@ -37,9 +37,12 @@
     "@apidevtools/json-schema-ref-parser": "^11.7.2",
     "@codeforamerica/blueprint-core": "^0.5.0",
     "@codeforamerica/blueprint-rules-engine": "^0.2.1",
+    "@lit/context": "^1.1.6",
+    "@lit/task": "^1.0.3",
     "ajv": "^8.17.1",
     "esbuild": "^0.28.2",
     "js-yaml": "^4.1.0",
+    "lit": "^3.3.3",
     "marked": "^18.2.1"
   },
   "devDependencies": {

@@ -12,6 +12,8 @@
 import { RESERVED_RESOURCES } from '../contract-types.js';
 import { EXTENSION_LOCATIONS, LOCATION_LABELS } from '../extensions.js';
 import { pointer } from './pointer.js';
+import { resolveLocalRef, isListSchema } from '../openapi/utils.js';
+import { buildApiModel } from '../openapi/model.js';
 
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
 
@@ -240,20 +242,6 @@ export const SORTABLE_FIELD_REGEX = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0
  */
 const SENSITIVE_FIELD_NAMES = /^(ssn|socialSecurityNumber|dateOfBirth|dob|birthDate|taxpayerId|taxpayerNumber|ein|riskScore|fraudScore|isFlagged|email|emailAddress|phoneNumber|phone|address|addressLine1|addressLine2|streetAddress|bankAccount|accountNumber|routingNumber|amount|incomeAmount|annualIncome|wageAmount|idpSubject)$/i;
 
-/**
- * Resolve an internal JSON pointer like "#/components/schemas/Task" against
- * the spec root. Returns null for unresolvable or external refs.
- */
-function resolveLocalRef(spec, ref) {
-  if (typeof ref !== 'string' || !ref.startsWith('#/')) return null;
-  const segments = ref.slice(2).split('/');
-  let node = spec;
-  for (const seg of segments) {
-    if (node == null || typeof node !== 'object') return null;
-    node = node[seg];
-  }
-  return node ?? null;
-}
 
 /**
  * Locate the items-element schema for a list endpoint's 200 response.
@@ -799,26 +787,30 @@ export function hasJsonResponse(operation) {
 }
 
 /**
- * Check if path is a collection endpoint (no {id} parameter, not a named singleton like /me)
+ * Check if path is a collection endpoint (no {id} parameter)
  * @param {string} path - The endpoint path
  * @returns {boolean}
  */
 export function isCollectionPath(path) {
-  return !path.includes('{') && !path.endsWith('/me');
+  return !path.includes('{');
 }
 
 /**
- * Whether a GET is held to the list rules: a collection path, or one whose
- * 200 response is a list schema, with an `items` array directly or in an
- * `allOf` branch beside the shared pagination schema.
+ * Whether a GET is held to the list rules: one whose 200 response is a list
+ * schema, with an `items` array directly or in an `allOf` branch, or the
+ * shared pagination schema, or an array; or a collection path, unless it
+ * returns one object.
  *
  * The response is what catches a nested list. A path parameter doesn't make
  * an endpoint a single record — `/transcripts/{transcriptId}/entries` is a
  * list — and judging by the path alone let every nested list skip the list
- * rules. A collection path stays a list whatever it returns, so a list
- * response missing its `items` is still reported. A path ending in a
- * parameter reads one record, never a list, even when that record has an
- * `items` array of its own — a basket and the things in it.
+ * rules. A collection path is a list unless it's a top-level singleton, such
+ * as `/environment` or `/me`, as core's model of the API finds them
+ * (openapi/model.js; docs/conventions/resources.yaml, top_level_singleton). A
+ * list response missing its `items` still has its pagination, or its POST and
+ * item path, and is still reported. A
+ * path ending in a parameter reads one record, never a list, even when that
+ * record has an `items` array of its own — a basket and the things in it.
  *
  * @param {Object} spec - The OpenAPI spec object
  * @param {string} path - The endpoint path
@@ -826,20 +818,18 @@ export function isCollectionPath(path) {
  * @returns {boolean}
  */
 export function isListOperation(spec, path, operation) {
-  if (isCollectionPath(path)) return true;
   if (path.endsWith('}')) return false;
-  let schema = operation.responses?.['200']?.content?.['application/json']?.schema;
-  if (schema?.$ref) schema = resolveLocalRef(spec, schema.$ref);
-  return [schema, ...(schema?.allOf ?? [])].some((candidate) => candidate?.properties?.items?.type === 'array');
+  if (isListSchema(operation.responses?.['200']?.content?.['application/json']?.schema, spec)) return true;
+  return isCollectionPath(path) && !buildApiModel(spec).singletons.some((singleton) => singleton.path === path);
 }
 
 /**
- * Check if path is a single resource endpoint (has {id} parameter or is a named singleton like /me)
+ * Check if path is a single resource endpoint (has {id} parameter)
  * @param {string} path - The endpoint path
  * @returns {boolean}
  */
 export function isSingleResourcePath(path) {
-  return path.includes('{') || path.endsWith('/me');
+  return path.includes('{');
 }
 
 /**

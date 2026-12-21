@@ -1,8 +1,9 @@
 /**
  * What was sent to the mock in this browser tab, for the control panel's
  * activity log: each request sent, with its response and the events it set
- * off. The events themselves are the mock's own, read from its event log; a
- * request keeps only the trace they carry (loggedFetch).
+ * off; and each error a component on the page reported (logError). The events
+ * themselves are the mock's own, read from its event log; a request keeps
+ * only the trace they carry (loggedFetch).
  *
  * Kept for the tab, as the records are (records.js), and forgotten on a
  * reload by the same name (lib/control-panel.js). Clear empties it, and hides
@@ -23,14 +24,14 @@ const KEPT = 200;
  * cleared, before which no event is shown.
  *
  * @param {{ scope: string, log?: string }} where
- * @returns {{ requests: object[], clearedAt: string|null }}
+ * @returns {{ requests: object[], errors: object[], clearedAt: string|null }}
  */
 export function activityOf(where) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(keyFor(where)) ?? 'null');
-    if (saved && Array.isArray(saved.requests)) return saved;
+    if (saved && Array.isArray(saved.requests)) return { errors: [], ...saved };
   } catch { /* nothing kept */ }
-  return { requests: [], clearedAt: null };
+  return { requests: [], errors: [], clearedAt: null };
 }
 
 const keep = (where, activity) => {
@@ -51,6 +52,32 @@ export function logRequest(where, request) {
   keep(where, activity);
 }
 
+/**
+ * Log an error a component reported (`blueprint-error`): what it told the
+ * person, and what went wrong.
+ *
+ * @param {{ scope: string, log?: string }} where
+ * @param {{ time: string, message: string, cause: string }} error
+ */
+export function logError(where, error) {
+  const activity = activityOf(where);
+  activity.errors = [...activity.errors, error].slice(-KEPT);
+  keep(where, activity);
+}
+
+/**
+ * What went wrong, in words: an Error's message, and what caused it, as far
+ * down as it goes; anything else as JSON.
+ *
+ * @param {unknown} cause
+ * @returns {string}
+ */
+export function causeText(cause) {
+  if (cause instanceof Error) return [cause.message, ...(cause.cause === undefined ? [] : [causeText(cause.cause)])].join('\n');
+  if (typeof cause === 'string') return cause;
+  try { return JSON.stringify(cause, null, 2); } catch { return String(cause); }
+}
+
 /** A new W3C trace context: a trace of the request's own, as a client starts one. */
 const newTrace = () => {
   const hex = (bytes) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -66,24 +93,27 @@ const newTrace = () => {
  * @param {(request: Request) => Promise<Response>} fetch - The mock's
  * @param {{ scope: string, log?: string }} where
  * @param {{ logs?: (request: Request) => boolean, logged?: (entry: object) => void }} [options] - Which
- *   requests to log, all by default; and what to do once one is, such as
- *   showing it
+ *   requests to log, all by default, though one that fails is logged
+ *   whatever it is; and what to do once one is, such as showing it
  * @returns {(request: Request) => Promise<Response>}
  */
 export function loggedFetch(fetch, where, { logs = () => true, logged = () => {} } = {}) {
   return async (request) => {
-    if (!logs(request)) return fetch(request);
+    // One it doesn't log is still logged when it fails, which someone looking
+    // into it needs to see; it goes as it was, with no trace of its own.
+    const always = logs(request);
     const headers = new Headers(request.headers);
-    if (!headers.has('traceparent')) headers.set('traceparent', newTrace());
-    const sent = new Request(request, { headers });
+    if (always && !headers.has('traceparent')) headers.set('traceparent', newTrace());
+    const sent = always ? new Request(request, { headers }) : request;
     const { pathname, search } = new URL(sent.url);
     const type = headers.get('content-type') ?? '';
     // What was sent, as text; a form with files isn't shown.
     const body = sent.body === null ? undefined : type.startsWith('multipart/') ? '(a form with files)' : await sent.clone().text();
-    const entry = { time: new Date().toISOString(), method: sent.method, path: `${pathname}${search}`, body, traceparent: headers.get('traceparent') };
+    const entry = { time: new Date().toISOString(), method: sent.method, path: `${pathname}${search}`, body, traceparent: headers.get('traceparent') ?? undefined };
     const started = performance.now();
     try {
       const response = await fetch(sent);
+      if (!always && response.ok) return response;
       const ms = Math.round(performance.now() - started);
       // A stream doesn't end, so what it sends isn't kept.
       const streaming = (response.headers.get('content-type') ?? '').includes('text/event-stream');
@@ -104,7 +134,7 @@ export function loggedFetch(fetch, where, { logs = () => true, logged = () => {}
   };
 }
 
-/** Empty the log: its requests, and the events from before now. */
+/** Empty the log: its requests and errors, and the events from before now. */
 export function clearActivity(where) {
-  keep(where, { requests: [], clearedAt: new Date().toISOString() });
+  keep(where, { requests: [], errors: [], clearedAt: new Date().toISOString() });
 }

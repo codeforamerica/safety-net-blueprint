@@ -326,6 +326,36 @@ sub_resource_paths:
       - PATCH /applications/{applicationId}/interview
 
   # ---------------------------------------------------------------------------
+  # Top-level singleton: one object the API has, with no parent
+  # ---------------------------------------------------------------------------
+  # Example: GET /environment
+  #
+  # Use for a GET with no id in its path that returns one object, not a list:
+  # something the deployment or the caller has exactly one of, such as the
+  # environment it runs in or the caller signed in (/me). GitHub's GET /meta,
+  # /user and /rate_limit are this, and FHIR's GET /metadata. The validator
+  # knows one by its shape, not its name: a 200 that isn't a list, with no
+  # items array and no pagination, and not an array; no POST at its path; and
+  # no item path beneath it, as a singleton sub-resource has none. A GET that
+  # returns a list is held to the list rules wherever it is.
+  top_level_singleton:
+    path_pattern: "/{resource}"
+    methods: [GET]
+    description: |
+      Returns the one object, directly (not wrapped in items[]). It takes no
+      q, limit or offset, since there's nothing to search or page through.
+    success_responses:
+      get:
+        code: 200
+        body: Resource object (not wrapped in items[])
+    notes:
+      - Segment is singular, naming the one thing.
+      - No POST or DELETE; the deployment or the caller has it already.
+    examples:
+      - GET /environment
+      - GET /me
+
+  # ---------------------------------------------------------------------------
   # Editable composition: related records changed together
   # ---------------------------------------------------------------------------
   # Example: GET   /applications/{applicationId}/details

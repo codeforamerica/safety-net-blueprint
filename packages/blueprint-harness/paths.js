@@ -31,7 +31,10 @@ export const releasesDir = join(harnessDir, 'generated/release');
 export const releaseDir = join(releasesDir, 'dev-localhost');
 /** The release as one artifact, which a page or the mock boots from. */
 export const contractsArtifact = join(harnessDir, 'generated/contracts.json');
+/** The release's TypeScript clients, as the generator makes them by default, sending with axios. */
 export const clientsDir = join(harnessDir, 'generated/clients');
+/** The same clients sending with fetch, which a page bundles, as the explorer's playground does. */
+export const fetchClientsDir = join(harnessDir, 'generated/fetch-clients');
 export const postmanDir = join(harnessDir, 'generated/postman');
 export const schemasDir = join(harnessDir, 'generated/schemas');
 /** The explorer's portal: the build's site, with each environment's release. */

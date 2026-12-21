@@ -677,6 +677,40 @@ test('Pattern Validator Tests', async (t) => {
     assert.ok(!errors.some(e => e.rule?.startsWith('list-endpoint-')), JSON.stringify(errors));
   });
 
+  // A top-level singleton (docs/conventions/resources.yaml): one object at a
+  // path with no id, known by its response, whatever it's called.
+  const topLevel = (schema) => ({
+    paths: {
+      '/environment': {
+        get: { responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/Answer' } } } } } },
+      },
+    },
+    components: { schemas: { Answer: schema } },
+  });
+
+  await t.test('validateSpec - one object at a path with no id is a top-level singleton, not a list', () => {
+    const errors = validateSpec(topLevel({ type: 'object', properties: { name: { type: 'string' } } }), 'test.yaml');
+
+    assert.ok(!errors.some(e => e.rule?.startsWith('list-endpoint-') || e.rule === 'get-single-404'), JSON.stringify(errors));
+  });
+
+  await t.test('validateSpec - one composed object at a path with no id is a top-level singleton', () => {
+    const errors = validateSpec(topLevel({ allOf: [{ $ref: './components/common-schemas.yaml#/Identified' }, { properties: { name: { type: 'string' } } }] }), 'test.yaml');
+
+    assert.ok(!errors.some(e => e.rule?.startsWith('list-endpoint-')), JSON.stringify(errors));
+  });
+
+  await t.test('validateSpec - a list at a path with no id is held to the list rules, even missing its items', () => {
+    for (const schema of [
+      { allOf: [{ $ref: 'https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination' }, { type: 'object', properties: {} }] },
+      { type: 'object', properties: { limit: { type: 'integer' }, offset: { type: 'integer' } } },
+      { type: 'array', items: { type: 'string' } },
+    ]) {
+      const errors = validateSpec(topLevel(schema), 'test.yaml');
+      assert.ok(errors.some(e => e.rule === 'list-endpoint-search-param'), JSON.stringify(schema));
+    }
+  });
+
   await t.test('validateSpec - returns empty array for spec without paths', () => {
     const spec = {
       info: { title: 'Test', version: '1.0' }

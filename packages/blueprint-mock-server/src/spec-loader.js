@@ -237,10 +237,13 @@ function markResources(metadata, doc, domain) {
     const collection = resources.find((r) => r.paths.collection === path);
     const item = resources.find((r) => r.paths.item === path);
     const me = path.endsWith('/me') ? resources.find((r) => r.paths.collection === path.slice(0, -'/me'.length)) : null;
+    // One object the API has, with no parent: `/environment`.
+    const topLevel = (doc.model?.singletons ?? []).some((s) => s.path === path);
     const [kind, resource] = singleton ? ['singleton', singleton]
       : collection ? ['collection', collection]
       : item ? ['item', item]
       : me ? ['me', me]
+      : topLevel ? ['top-level-singleton', null]
       : [null, null];
     endpoint.kind = kind;
     endpoint.modelResource = resource;

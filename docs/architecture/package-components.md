@@ -17,9 +17,12 @@ button does ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_componen
 
 ## How the parts fit together
 
-- **A package's components** are in its `components/` folder, exported as
-  `./components`, so `@codeforamerica/contracts-transcription/components`
-  imports transcription's.
+- **A package's components** are in its `web-components/` folder, exported as
+  `./web-components`, so
+  `@codeforamerica/contracts-transcription/web-components` imports
+  transcription's. The name says what they are, web components, and keeps
+  them apart from OpenAPI's `components` and core's shared contract files
+  under `core/components/`.
 - **Each component has two halves.** Its logic loads and changes records
   through the package's API, such as a transcript view loading a transcript and
   following its new lines. Its rendering never writes markup of its own: it
@@ -32,8 +35,15 @@ button does ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_componen
   - **a renderer set,** the design system's building blocks: an object that
     maps each building block's name to a function that returns that design
     system's markup for it. With none, the components use the plain default
-    set in core's `./components`, beside the keys the page provides these two
+    set in core's `./web-components`, beside the keys the page provides these two
     under and the base every package's components extend.
+- **When a call fails,** a component says so in a few words for the person
+  using it, and fires `blueprint-error` (core's `errorEvent`), which bubbles
+  up to the page. Its detail is an `Error`: its `message` what the person was
+  told, its `cause` what went wrong. The page puts that wherever it keeps such
+  things, as the explorer's playground does in Activity. React's error
+  boundaries split it the same way: a short fallback on screen, the error
+  handed up to the app.
 - **Each package describes its components** in a Custom Elements Manifest,
   which tools read to list them and their properties.
 
@@ -69,7 +79,7 @@ apps.
 - **(A)** A package beside each contract package, such as
   `components-transcription`, depending on it. Its version can drift from the
   contract it was built for, and each context needs two packages.
-- **(B) ✓** In the contract package, under its own export, `./components`,
+- **(B) ✓** In the contract package, under its own export, `./web-components`,
   with Lit as an optional peer dependency
   ([npm](https://docs.npmjs.com/cli/v10/configuring-npm/package-json#peerdependenciesmeta)).
   The contract and its components share a version. A set that imports only the

@@ -1,0 +1,103 @@
+# The environment a deployment runs in, as it describes itself, as a FHIR
+# server's capability statement describes the one deployment it is
+# (https://hl7.org/fhir/capabilitystatement.html): what it answers, so a
+# client asks rather than assumes. The contracts are the same in every
+# environment; this says what this one does with them.
+#
+# The mock works it out from the routing it runs with
+# (blueprint-mock-server platform-routes.js); a deployment's own server
+# answers from its own setup.
+openapi: 3.1.0
+info:
+  title: Environment
+  version: 1.0.0
+  x-domain: platform
+  x-status: beta
+  description: |
+    The environment this deployment runs in, and which of the contracts'
+    operations it answers. An operation answered outside the API, through an
+    adapter to an outside service, may be answered only for some of the
+    values a request can name, such as only the transcription services this
+    environment has set up; a client offers those, rather than ones that
+    would be refused.
+
+tags:
+  - name: Environment
+    description: The environment this deployment runs in, and what it answers.
+
+paths:
+  /environment:
+    get:
+      summary: Get the environment
+      description: |
+        The environment's name, and the operations it answers: each by its
+        operationId, with the narrower request it accepts, where it accepts
+        less than the contract allows.
+      operationId: getEnvironment
+      tags:
+        - Environment
+      responses:
+        "200":
+          description: The environment.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Environment"
+              example:
+                name: dev-browser
+                operations:
+                  listTranscripts: {}
+                  startStream:
+                    requestBody:
+                      content:
+                        application/json:
+                          schema:
+                            properties:
+                              provider:
+                                enum: [whisper]
+        "500":
+          $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
+
+components:
+  schemas:
+    Environment:
+      type: object
+      required: [operations]
+      properties:
+        name:
+          type: string
+          description: The environment's name, as its release names it; absent when the contracts weren't released for one.
+          example: dev-browser
+        operations:
+          type: object
+          description: |
+            The API operations this environment answers, by operationId. One
+            that isn't listed isn't answered here, and a call to it is refused.
+            An operation that's listed is answered for any request its
+            contract allows, unless its entry narrows that.
+          additionalProperties:
+            $ref: "#/components/schemas/AnsweredOperation"
+
+    AnsweredOperation:
+      type: object
+      description: |
+        An operation this environment answers. Empty when it answers any
+        request the contract allows; otherwise its request body, in OpenAPI's
+        Request Body Object form, with a schema that narrows the contract's:
+        a request must match both. Each field the environment narrows lists
+        the values it answers for, as `enum`.
+      properties:
+        requestBody:
+          type: object
+          required: [content]
+          properties:
+            content:
+              type: object
+              description: The narrowing, by media type, as OpenAPI's Request Body Object has it.
+              additionalProperties:
+                type: object
+                required: [schema]
+                properties:
+                  schema:
+                    type: object
+                    description: A JSON Schema the request body must also match.

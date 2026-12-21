@@ -267,6 +267,13 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
   for (const endpoint of sortedEndpoints) {
     const expressPath = convertPathFormat(endpoint.path);
     const method = endpoint.method.toLowerCase();
+    // A method this has no handler for, unless something registered before
+    // already serves the route, as a composition's routes serve a state
+    // record's PUT; addRoute keeps the first.
+    const unsupported = (on) => {
+      if (routes.has(routeKey(method, templateOf(expressPath)))) return;
+      console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on ${on}${endpoint.path}`);
+    };
     const relativePath = endpoint.path.slice(apiMetadata.serverBasePath?.length ?? 0);
     // What the path is and the resource it serves, from core's model of the
     // document (spec-loader.js markResources). A path the model has no
@@ -314,11 +321,20 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
     } else if (kind === 'me') {
       // GET /resource/me — the caller's own record, in the resource's collection
       if (method !== 'get') {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on ${endpoint.path}`);
+        unsupported('');
         continue;
       }
       handler = createCurrentUserHandler(apiMetadata, endpointWithCollection, deps);
       description = 'Get authenticated user';
+    } else if (kind === 'top-level-singleton') {
+      // One object the API has, such as GET /environment: nothing in the
+      // store is it, so it's answered below, by a stub, unless the mock has
+      // a handler for its operation (platform-routes.js contractOverrides).
+      if (method !== 'get') {
+        unsupported('');
+        continue;
+      }
+      description = 'Get top-level singleton';
     } else if (kind === 'singleton') {
       // Singleton: at most one per parent (e.g., /applications/{applicationId}/interview)
       const parentParam = extractPrimaryParam(endpoint.path);
@@ -330,7 +346,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         handler = createSingletonUpdateHandler(apiMetadata, endpointWithCollection, parentParam, parentField, deps);
         description = 'Update singleton sub-resource';
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on singleton ${endpoint.path}`);
+        unsupported('singleton ');
         continue;
       }
     } else if (!kind && method === 'post' && /\}\/[^/{}]+$/.test(endpoint.path) && !endpoint.external) {
@@ -381,7 +397,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         };
         description = 'Create resource';
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on collection ${endpoint.path}`);
+        unsupported('collection ');
         continue;
       }
     } else if (isCollection) {
@@ -477,7 +493,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         };
         description = 'Create sub-resource';
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on sub-collection ${endpoint.path}`);
+        unsupported('sub-collection ');
         continue;
       }
     } else if (isItem) {
@@ -511,7 +527,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         handler = createDeleteHandler(apiMetadata, endpointWithCollection, deps);
         description = `Delete ${label}`;
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on item ${endpoint.path}`);
+        unsupported('item ');
         continue;
       }
     } else {
@@ -522,14 +538,19 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
     // An operation something outside the contracts answers (x-relationship
     // type external), such as a state's adapter's: the mock doesn't answer it
     // itself. A stub stands in, or routing sends the call to the real one.
-    if (endpoint.external) {
+    // So is a top-level singleton the mock has no handler for: it holds no
+    // record that is it.
+    if (endpoint.external || kind === 'top-level-singleton') {
+      const why = endpoint.external
+        ? 'is answered outside the contracts (x-relationship type external), so the mock cannot answer it itself'
+        : 'is one object the API has, which the mock holds no record of';
       handler = (request) => {
         const { pathname } = new URL(request.url);
         const httpStub = instance.stubs.matchAndPopHttp(request.method, pathname);
         if (httpStub) return Response.json(httpStub.response?.body ?? {}, { status: httpStub.response?.status ?? 200 });
         return Response.json({
           code: 'NOT_IMPLEMENTED',
-          message: `${request.method} ${pathname} is answered outside the contracts (x-relationship type external), so the mock cannot answer it itself. Register an HTTP stub for it: POST /mock/stubs/http with match { method: "${request.method}", url: "${pathname}" }, or route the API to the real service.`,
+          message: `${request.method} ${pathname} ${why}. Register an HTTP stub for it: POST /mock/stubs/http with match { method: "${request.method}", url: "${pathname}" }, or route the API to the real service.`,
         }, { status: 501 });
       };
     }
