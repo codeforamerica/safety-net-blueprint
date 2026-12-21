@@ -17,6 +17,7 @@ operations:
   transcript.close:  { label: Stop }
 
 schema:
+  transcript: { label: Transcript }
   transcriptEntry.speaker: { label: Speaker }
   transcriptEntry.speaker.staff: { label: Staff }
   transcriptEntry.speaker.client: { label: Person }
@@ -31,7 +32,14 @@ schema:
   transcriptCreate.consentGiven: { label: Everyone has agreed to be recorded }
   transcriptionProfile.provider: { label: Transcription service }
   transcriptionProfile.languages: { label: Language }
-  transcriptionProfile.idleTimeout: { label: Closes after }
+  transcriptionProfile.idleTimeout:
+    label: Closes after
+    description: with nothing said
+
+events:
+  transcription.session.line_updated:
+    label: Still being heard
+    description: It may change.
 
 state-machine:
   transcript.recording: { label: Recording }

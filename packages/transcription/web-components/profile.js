@@ -12,7 +12,7 @@ import { ContextConsumer } from '@lit/context';
 import { Task, TaskStatus, initialState } from '@lit/task';
 import { BlueprintElement, EventStream } from '@codeforamerica/blueprint-core/web-components';
 import { conversationContext } from './conversation.js';
-import { labelOf } from './labels.js';
+import { labelOf, descriptionOf } from './labels.js';
 import { answeredValues } from './environment.js';
 
 /** What the person is told when the settings can't be loaded, or changed. */
@@ -20,7 +20,20 @@ const LOAD = 'Couldn\'t load the transcription settings.';
 const CHANGE = 'Couldn\'t change the transcription settings.';
 
 /** The quiet-time limits offered, as ISO 8601 durations. */
-const LIMITS = [['PT30S', '30 seconds'], ['PT1M', '1 minute'], ['PT5M', '5 minutes'], ['PT30M', '30 minutes']];
+const LIMITS = ['PT30S', 'PT1M', 'PT5M', 'PT30M'];
+
+/**
+ * An ISO 8601 duration in words, as the browser says it (Intl.DurationFormat):
+ * PT30M → 30 minutes. As written, where the browser can't.
+ */
+const durationName = (iso) => {
+  const [, hours, minutes, seconds] = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso ?? '') ?? [];
+  try {
+    return new Intl.DurationFormat(['en'], { style: 'long' }).format({ hours: Number(hours ?? 0), minutes: Number(minutes ?? 0), seconds: Number(seconds ?? 0) });
+  } catch {
+    return iso;
+  }
+};
 
 /** A language tag in words, as the browser names it: en-US → American English. */
 const languageName = (tag) => {
@@ -129,8 +142,8 @@ export class TranscriptionProfile extends BlueprintElement {
         languages[0] ?? '', (value) => change({ languages: [value] })),
     })}${this.blocks.group({
       label: field('idleTimeout'),
-      control: choose('idleTimeout', LIMITS.map(([value, label]) => ({ value, label })), idleTimeout, (value) => change({ idleTimeout: value })),
-      hint: 'with nothing said',
+      control: choose('idleTimeout', LIMITS.map((value) => ({ value, label: durationName(value) })), idleTimeout, (value) => change({ idleTimeout: value })),
+      hint: descriptionOf(transcription, 'schema', 'transcriptionProfile.idleTimeout'),
     })}${problem ? this.blocks.status({ label: problem }) : nothing}`;
   }
 }

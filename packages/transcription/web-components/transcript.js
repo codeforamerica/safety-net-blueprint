@@ -105,8 +105,11 @@ export class TranscriptionTranscript extends BlueprintElement {
       if (line.finished && line.text) items.push({ kind: 'line', author: line.speaker ? speaker(line.speaker) : undefined, text: line.text });
     }
     const heard = stillHeard(this.#heard);
-    if (heard?.text) items.push({ kind: 'in-progress', author: heard.speaker ? speaker(heard.speaker) : undefined, text: heard.text, note: 'Still being heard; it may change.' });
-    return html`${this.blocks.log({ label: 'Transcript', items })}${this.#entries.status === TaskStatus.ERROR ? this.blocks.status({ label: LOAD }) : nothing}`;
+    // What a line still being heard is, from the session's line_updated event's annotation.
+    const hearing = 'transcription.session.line_updated';
+    const note = [labelOf(transcription, 'events', hearing, 'line_updated'), descriptionOf(transcription, 'events', hearing)].filter(Boolean).join('. ');
+    if (heard?.text) items.push({ kind: 'in-progress', author: heard.speaker ? speaker(heard.speaker) : undefined, text: heard.text, note });
+    return html`${this.blocks.log({ label: labelOf(transcription, 'schema', 'transcript', 'transcript'), items })}${this.#entries.status === TaskStatus.ERROR ? this.blocks.status({ label: LOAD }) : nothing}`;
   }
 }
 

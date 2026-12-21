@@ -1,2 +1,9 @@
 # Enforce LF line endings everywhere (repo and working tree)
 * text=auto eol=lf
+
+# Generated files: GitHub collapses them in a pull request's diff, so a
+# reviewer sees the changes made by hand (linguist-generated). Each is
+# written by a command, not edited.
+packages/*/generated/** linguist-generated=true
+packages/*/custom-elements.json linguist-generated=true
+package-lock.json linguist-generated=true
