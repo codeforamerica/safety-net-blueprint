@@ -37,6 +37,7 @@ import {
   buildCollectionPropertyIndex,
   buildSpecsByDomain,
   buildActionIndex,
+  buildStateIndex,
   buildGraphIndex,
   buildRegistryEntryIndex,
 } from './indexes.js';
@@ -150,6 +151,7 @@ export function validate(docs) {
       specsByDomain: buildSpecsByDomain(docs),
       byRelativePath,
       actions: buildActionIndex(docs),
+      states: buildStateIndex(docs),
       channels: events.channels.all,
       graphs: buildGraphIndex(docs),
       registryEntryIds: buildRegistryEntryIndex(docs),

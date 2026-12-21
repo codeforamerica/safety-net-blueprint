@@ -14,20 +14,17 @@ import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join } from 'path';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { esc, usageChip, dataDictFieldHref, stateMachineDocsHref, rulesDocsHref, eventCatalogHref, annotationRows, ANNOTATION_CSS, navGroups } from '../lib/html.js';
-import { loadAnnotations } from '../annotations.js';
+import { loadAnnotations, SECTIONS } from '../annotations.js';
 import { loadRegistries, registryPage } from '../lib/registries.js';
 import { COLORS } from '../lib/theme.js';
 import { namespaceOf, clientImport } from '../lib/typescript.js';
 
 // ── Annotation scanning ────────────────────────────────────────────────────────
 
-/** The sections a context's merged annotations have (loadAnnotations). */
-const SECTIONS = ['schema', 'operations', 'events', 'facts'];
-
 /**
  * Each context's annotations, merged (loadAnnotations), by domain.
  *
- * Returns: Map<domain, { schema, operations, events, facts, registries }>
+ * Returns: Map<domain, { ...each of SECTIONS, registries }>
  */
 function loadByDomain(docs) {
   const fileMap = new Map(docs.map((doc) => [doc.path, doc]));
@@ -363,7 +360,7 @@ function generateRegistryPage(key, typeData, registry, outputDir, indexHref, pro
 
 // ── A context's annotations ────────────────────────────────────────────────────
 
-const SECTION_LABELS = { schema: 'Schema', operations: 'Operations', events: 'Events', facts: 'Facts' };
+const SECTION_LABELS = { schema: 'Schema', operations: 'Operations', 'state-machine': 'States', registry: 'Registry entries', events: 'Events', facts: 'Facts' };
 
 /**
  * A context's Annotations tab, {domain}.html: each schema field, operation,

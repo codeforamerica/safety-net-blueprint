@@ -2,7 +2,8 @@
  * Check that annotation keys point at things that exist.
  *
  * An annotation file attaches documentation and metadata to contract elements
- * by key — a schema field path, an operation, an event, a fact. None of those
+ * by key — a schema field path or an enum field's value, an operation, a state
+ * machine's state, a registry entry, an event, a fact. None of those
  * keys are checked by the annotation schema itself, so a typo or a renamed
  * field leaves an annotation attached to nothing: it silently stops appearing
  * in the explorer and in generated documentation, with no error anywhere.
@@ -21,6 +22,7 @@ import { domainsWithRuleset } from '../indexes.js';
  * @param {Map<string, Array<{ spec: object, filePath: string, relativePath: string|null }>>} context.specsByDomain
  * @param {Map<string, *>} context.byRelativePath - The set, for following cross-file $refs
  * @param {Set<string>} context.actions - "<object>.<action>" keys from state machines
+ * @param {Set<string>} context.states - "<object>.<state>" keys from state machines
  * @param {Set<string>} context.channels - Every AsyncAPI channel
  * @param {Map<string, { domain: string, ruleset: string, facts: Set<string> }>} context.graphs - Facts per ruleset, by `domain/ruleset`
  * @param {Map<string, Set<string>>} context.registryEntryIds - Entry IDs per registry type
@@ -33,6 +35,9 @@ export function validateAnnotations(doc, context) {
     ...checkKeys(doc.content?.schema, (key) => schemaPathError(key, context.specsByDomain, domain, context.byRelativePath), 'schema'),
     ...checkKeys(doc.content?.operations, (key) =>
       context.actions.has(key) ? null : `Operation "${key}" matches no state machine action.`, 'operations'),
+    ...checkKeys(doc.content?.['state-machine'], (key) =>
+      context.states.has(key) ? null : `State "${key}" matches no state machine's state.`, 'state-machine'),
+    ...checkKeys(doc.content?.registry, (key) => registryEntryError(key, doc, context.registryEntryIds), 'registry'),
     ...checkKeys(doc.content?.events, (key) =>
       context.channels.has(key) ? null : `Event "${key}" is not a channel in any AsyncAPI document.`, 'events'),
     ...checkKeys(doc.content?.facts, (key) => factError(key, context.graphs, domain), 'facts'),
@@ -92,10 +97,50 @@ function schemaPathError(key, specsByDomain, domain, byRelativePath = null) {
   const schema = resolveSchemaRefs(spec.components.schemas[schemaName], { spec, byRelativePath, fromPath: relativePath });
 
   if (getPropertyAtPath(spec, schema, fieldPath)) return null;
+  if (isEnumValue(spec, schema, fieldPath)) return null;
 
   return walkPath(spec, relativePath, byRelativePath, schema, fieldPath)
     ? null
     : `Path "${key}" does not exist on schema "${base}".`;
+}
+
+/**
+ * Whether a field path ends in one of the values of the enum field before it,
+ * as in `transcriptEntry.speaker.staff`.
+ *
+ * @param {object} spec
+ * @param {object} schema - The resource's schema
+ * @param {string} fieldPath - The key after the resource
+ * @returns {boolean}
+ */
+function isEnumValue(spec, schema, fieldPath) {
+  const dot = fieldPath.lastIndexOf('.');
+  if (dot === -1) return false;
+  const field = getPropertyAtPath(spec, schema, fieldPath.slice(0, dot));
+  const resolved = field?.$ref ? resolveRef(spec, field.$ref) : field;
+  return Array.isArray(resolved?.enum) && resolved.enum.includes(fieldPath.slice(dot + 1));
+}
+
+/**
+ * Why a `registry:` key does not resolve, or null when it does.
+ *
+ * Keys are `{registryType}.{entryId}`. The registry is the document's own
+ * domain's, unless its `registryDomains` lists the type under another.
+ *
+ * @param {string} key
+ * @param {import('../../types.js').Doc} doc
+ * @param {Map<string, Set<string>>} registryEntryIds - By `domain/type`
+ * @returns {string|null}
+ */
+function registryEntryError(key, doc, registryEntryIds) {
+  const dot = key.indexOf('.');
+  if (dot === -1) return `Registry key "${key}" must be {registryType}.{entryId}.`;
+  const type = key.slice(0, dot);
+  const id = key.slice(dot + 1);
+  const domain = citedRegistryDomain(doc.content, type, doc.domain ?? doc.content?.domain ?? null);
+  const ids = registryEntryIds.get(`${domain}/${type}`);
+  if (!ids) return `${domain} has no ${type} registry.`;
+  return ids.has(id) ? null : `"${id}" is not an entry in ${domain}'s ${type} registry.`;
 }
 
 /**
@@ -300,7 +345,7 @@ function citationErrors(doc, registryEntryIds) {
     }
   }
 
-  for (const section of ['schema', 'operations', 'events', 'facts']) {
+  for (const section of ['schema', 'operations', 'state-machine', 'registry', 'events', 'facts']) {
     for (const [key, annotation] of Object.entries(doc.content?.[section] ?? {})) {
       for (const [field, value] of Object.entries(annotation ?? {})) {
         if (!Array.isArray(value)) continue;

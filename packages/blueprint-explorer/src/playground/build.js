@@ -154,18 +154,20 @@ function profileChoices(docs) {
 /**
  * What people call things, from the set's annotations: each action's `label`
  * (operations: `{object}.{action}`, the object in lower case), for the actions
- * its state machine has, and the `labels` of the speaker field's values.
- * Missing ones fall back in the page.
+ * its state machine has, and the `label` of each of the speaker field's values
+ * (schema: `transcriptEntry.speaker.{value}`). Missing ones fall back in the
+ * page.
  */
 function conversationLabels(docs) {
   const annotations = docs.filter((doc) => doc.type === 'annotations');
-  const operation = (key) => annotations.map((doc) => doc.content?.operations?.[key]?.label).find(Boolean);
+  const label = (section, key) => annotations.map((doc) => doc.content?.[section]?.[key]?.label).find(Boolean);
+  const operation = (key) => label('operations', key);
   const actions = (object) => Object.fromEntries((machineOf(docs, object)?.actions ?? [])
     .map(({ id }) => [id, operation(`${object.toLowerCase()}.${id}`)]).filter(([, label]) => label));
   return {
     session: actions('Session'),
     transcript: actions('Transcript'),
-    speakers: Object.assign({}, ...annotations.map((doc) => doc.content?.schema?.['transcriptEntry.speaker']?.labels ?? {})),
+    speakers: Object.fromEntries(speakersOf(docs).map((value) => [value, label('schema', `transcriptEntry.speaker.${value}`)]).filter(([, said]) => said)),
   };
 }
 
