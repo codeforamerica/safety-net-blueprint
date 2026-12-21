@@ -27,7 +27,11 @@ test("the build's site, with each release's environment, in the order given, the
   const page = { Response: class {} };
   page.globalThis = page;
   vm.runInNewContext(readFileSync(join(out, 'environments.js'), 'utf8'), page);
-  assert.deepEqual(JSON.parse(JSON.stringify(page.BlueprintExplorer.environments)), [{ name: 'dev-localhost' }, { name: 'dev-browser' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(page.BlueprintExplorer.environments)), [
+    // Each one's portal settings give it a notice.
+    { name: 'dev-localhost', notice: { type: 'info', label: 'This machine', html: 'Calls go to a server on this machine at localhost:1080, such as the mock server (npm run mock:start).' } },
+    { name: 'dev-browser', notice: { type: 'warning', label: 'Sandbox', html: 'Fictional data only. Calls go to a mock in your browser, not a real server.' } },
+  ]);
   vm.runInNewContext(readFileSync(join(out, 'environments/dev-localhost.js'), 'utf8'), page);
   assert.equal(page.BlueprintExplorer.loaded['dev-localhost'].routing.type, 'env', 'mock: false, from its portal settings');
   assert.equal(existsSync(join(out, 'sign-in-return.html')), false, 'no environment signs in');

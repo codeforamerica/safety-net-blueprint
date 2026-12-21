@@ -12,10 +12,23 @@
  * keeps its own records, stubs and sign-in, under a scope of its own.
  */
 
+/**
+ * An environment's own scope: the mock's folder and its name, so its records,
+ * stubs and sign-in are kept apart from another environment's.
+ *
+ * @param {string} scope - The mock's folder
+ * @param {string} name
+ */
+export const environmentScope = (scope, name) => `${scope}#${encodeURIComponent(name)}`;
+
 /** The environments the site lists, by name, as environments.js put them on the page. */
 export const environments = () => globalThis.BlueprintExplorer?.environments ?? [];
 
-const keyFor = (scope) => `blueprint-mock-environment:${scope}`;
+/** What the environment picked for the tab is kept under, before the mock's folder: the portal's list reads it too (lib/environment-script.js). */
+export const CHOSEN = 'blueprint-mock-environment:';
+/** Set, before the mock's folder, while the page reloads to switch environments, so the reload keeps what's saved (lib/control-panel.js). */
+export const SWITCHING = 'blueprint-mock-switching:';
+const keyFor = (scope) => `${CHOSEN}${scope}`;
 
 /**
  * The environment picked for the tab: the one stored, or else the first the
@@ -88,7 +101,7 @@ export async function inEnvironment({ scope }, { first = false } = {}) {
   return {
     contracts: environment.contracts,
     version: environment.version,
-    scope: `${scope}#${encodeURIComponent(environment.name)}`,
+    scope: environmentScope(scope, environment.name),
     environment,
   };
 }

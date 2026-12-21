@@ -17,11 +17,12 @@
  * This is how Swagger UI's Authorize works with its initOAuth settings.
  */
 
-const keyFor = (scope) => `blueprint-mock-sign-in:${scope}`;
-
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { currentEnvironment } from './environments.js';
 import { followedInto } from './references.js';
+import { signedIn, signOut, keepSignIn } from './signed-in.js';
+
+export { signedIn, signOut };
 
 /**
  * The picked environment's oauth settings (environments.js). Null when it
@@ -29,27 +30,6 @@ import { followedInto } from './references.js';
  */
 export const signInSettings = () => currentEnvironment()?.oauth ?? null;
 
-/** Who is signed in, for the tab: `{ accessToken, name, expiresAt }`, or null. */
-export function signedIn({ scope }) {
-  try {
-    const kept = JSON.parse(sessionStorage.getItem(keyFor(scope)) ?? 'null');
-    if (!kept?.accessToken) return null;
-    if (kept.expiresAt && Date.parse(kept.expiresAt) <= Date.now()) return null;
-    return kept;
-  } catch { return null; }
-}
-
-/** Sign out, for the tab. */
-export function signOut({ scope }) {
-  try { sessionStorage.removeItem(keyFor(scope)); } catch { /* nothing kept */ }
-  dispatchEvent(new Event('blueprint-sign-in'));
-}
-
-const keep = ({ scope }, token) => {
-  try { sessionStorage.setItem(keyFor(scope), JSON.stringify(token)); } catch { /* kept for this page only */ }
-  // The page's header says who's signed in (lib/control-panel.js).
-  dispatchEvent(new Event('blueprint-sign-in'));
-};
 
 /** A same-document `$ref` followed, or one into another document of the set. */
 const followed = (doc, node, docs) => {
@@ -184,7 +164,7 @@ export async function signIn(scheme, where) {
     }
     if (!accessToken) throw new Error('the provider gave no token');
     const token = { accessToken, name: nameOf(accessToken), expiresAt: expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null };
-    keep(where, token);
+    keepSignIn(where, token);
     return token;
   } finally {
     if (!popup.closed) popup.close();

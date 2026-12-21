@@ -1,0 +1,7 @@
+$schema: https://contracts.codeforamerica.org/explorer/schemas/portal-settings.yaml
+# dev-browser in the explorer's portal: the mock runs in the page, with made-up
+# records, so it says so across the top of every page.
+notice:
+  type: warning
+  label: Sandbox
+  text: Fictional data only. Calls go to a mock in your browser, not a real server.

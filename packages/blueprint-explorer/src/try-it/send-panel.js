@@ -217,7 +217,7 @@ const STYLE = `
   html[data-try-it="on"] .trying:not(.docs-open) .resp-tab:not(.sent),
   html[data-try-it="on"] .trying:not(.docs-open) .resp-panel:not([data-resp="sent"]),
   html[data-try-it="on"] .trying:not(.docs-open) .responses-section:not(:has(.resp-tab.sent)) { display: none; }
-  .try-docs { font: 600 12px system-ui, sans-serif; color: #2B1A78; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+  .try-docs { font: 600 12px system-ui, sans-serif; color: var(--color-primary); background: none; border: 0; padding: 4px 0; cursor: pointer; }
   .try-params .row { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: 8px; align-items: center; padding: 3px 0; }
   .try-params label { font: 600 12px monospace; color: #333; }
   .try-params label span { font: 400 11px sans-serif; color: #888; margin-left: 4px; }
@@ -226,12 +226,12 @@ const STYLE = `
   .try-body .pick { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11px; color: #555; }
   .try-body .pick select { width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
   .try-code .foot { display: flex; justify-content: flex-end; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
-  .try-code .send { font: 600 12px sans-serif; padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: #2B1A78; cursor: pointer; }
+  .try-code .send { font: 600 12px sans-serif; padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
   .try-code .send:disabled { opacity: .5; cursor: default; }
   .try-code .foot { gap: 8px; align-items: center; }
   .try-code .real { font: 600 11px system-ui, sans-serif; color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
   .resp-tab.sent { font-family: sans-serif; }
-  .resp-panel .sent-activity { margin: 2px 0 6px; font-size: 12px; color: #555; } .resp-panel .sent-activity a { color: #5650BE; }
+  .resp-panel .sent-activity { margin: 2px 0 6px; font-size: 12px; color: #555; } .resp-panel .sent-activity a { color: var(--color-secondary); }
   .resp-panel .sent-status { font-weight: 700; } .resp-panel .sent-status.ok { color: #15803d; } .resp-panel .sent-status.bad { color: #b42318; }
   .resp-panel .sent-headers { margin: 4px 0 0; font: 11px monospace; color: #555; }
   .resp-panel .sent-headers div { white-space: pre-wrap; word-break: break-all; }
