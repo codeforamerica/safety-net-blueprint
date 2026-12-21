@@ -8,6 +8,7 @@
  */
 
 import { relationshipsOf, dependencies } from './relationships.js';
+import { color } from '../lib/theme.js';
 
 // Set by overviewSvg() or neighborsSvg() before any helper function is called.
 let config;
@@ -17,12 +18,12 @@ let config;
 const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 // Every domain is drawn alike: the contracts say which exist, not how far along they are.
-const HEX_STYLE = { fill: '#E6EBF9', stroke: '#5650BE', sw: 2 };
+const HEX_STYLE = { fill: color('secondary-lighter'), stroke: color('secondary'), sw: 2 };
 
 // The color of what passes between domains, by kind, as each context page's legend shows it.
 export const FLOW_COLOR = {
-  event:     '#00AD93',
-  api:       '#2B1A78',
+  event:     color('accent-cool'),
+  api:       color('primary'),
   reference: '#64748b',
 };
 
@@ -85,12 +86,12 @@ function svgText(str, x, y, {
   const wa = anchor !== 'start' ? ` text-anchor="${anchor}"` : '';
   const fw = weight !== 'normal' ? ` font-weight="${weight}"` : '';
   const fi = italic ? ` font-style="italic"` : '';
-  return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${size}"${wa}${fw}${fi} fill="${fill}" font-family="${FONT}">${str}</text>`;
+  return `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${size}"${wa}${fw}${fi} style="fill:${fill}" font-family="${FONT}">${str}</text>`;
 }
 
 /** Build a hex <polygon>, with its stroke width (default the style's). */
 function hexPoly(cx, cy, r, sw = HEX_STYLE.sw) {
-  return `<polygon points="${hexPtsStr(cx, cy, r)}" fill="${HEX_STYLE.fill}" stroke="${HEX_STYLE.stroke}" stroke-width="${sw}"/>`;
+  return `<polygon points="${hexPtsStr(cx, cy, r)}" style="fill:${HEX_STYLE.fill};stroke:${HEX_STYLE.stroke}" stroke-width="${sw}"/>`;
 }
 
 /** Render wrapped text lines centered at cx. Returns an array of svgText strings. */
@@ -196,7 +197,7 @@ function renderNeighbors(domainId) {
   }));
 
   const parts = [
-    `<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E9CCBE"/></marker></defs>`,
+    `<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:${color('accent-warm')}"/></marker></defs>`,
   ];
   // What's drawn, for the drawing's size.
   const box = { x0: -CR, y0: -CR, x1: CR, y1: CR };
@@ -238,7 +239,7 @@ function renderNeighbors(domainId) {
       const side = arrows.length > 1 ? (i === 0 ? -1 : 1) : 0;
       const ox = nx * GAP * side, oy = ny * GAP * side;
       const end = arrow.to === true ? ' marker-end="url(#nb-arrow)"' : arrow.to === false ? ' marker-start="url(#nb-arrow)"' : ' stroke-dasharray="6 4"';
-      parts.push(`<line x1="${(x1 + ox).toFixed(1)}" y1="${(y1 + oy).toFixed(1)}" x2="${(x2 + ox).toFixed(1)}" y2="${(y2 + oy).toFixed(1)}" stroke="#E9CCBE" stroke-width="2"${end}/>`);
+      parts.push(`<line x1="${(x1 + ox).toFixed(1)}" y1="${(y1 + oy).toFixed(1)}" x2="${(x2 + ox).toFixed(1)}" y2="${(y2 + oy).toFixed(1)}" style="stroke:${color('accent-warm')}" stroke-width="2"${end}/>`);
       if (!arrow.marks.length) return;
       // Its marks beside it, on its own side: the second arrow's on the right,
       // the first's on the left, one alone's on the right.
@@ -246,7 +247,7 @@ function renderNeighbors(domainId) {
       const mx = (x1 + x2) / 2 + ox, my = (y1 + y2) / 2 + oy;
       const tx = mx + nx * 14 * away, ty = my + ny * 14 * away + 4;
       const anchor = Math.abs(nx) < 0.2 ? 'middle' : (nx * away > 0 ? 'start' : 'end');
-      const text = arrow.marks.map((m) => `<tspan fill="${m.fill}">${m.text}</tspan>`).join(' ');
+      const text = arrow.marks.map((m) => `<tspan style="fill:${m.fill}">${m.text}</tspan>`).join(' ');
       parts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-family="${FONT}" font-size="13" font-weight="700">${text}</text>`);
       fit(tx - 60, ty - 16, tx + 60, ty + 6);
     });

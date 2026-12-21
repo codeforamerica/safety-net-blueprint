@@ -20,6 +20,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { pagesUnder } from './paths.js';
+import { SWITCHING } from '../try-it/environments.js';
 
 const MARK = '<!-- the mock: control panel -->';
 
@@ -39,8 +40,8 @@ const resetOnReload = (root) => `
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('${root}mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem(${JSON.stringify(SWITCHING)} + scope)) {
+      sessionStorage.removeItem(${JSON.stringify(SWITCHING)} + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;
@@ -59,15 +60,16 @@ const resetOnReload = (root) => `
 </script>`;
 
 /**
- * The Try it switch and what it runs, for a page `root` away from the
- * explorer's top: '' for index.html, '../' for a page in a folder.
+ * Try it and what it runs, for a page `root` away from the explorer's top:
+ * '' for index.html, '../' for a page in a folder.
  *
- * Like a browser's developer tools: off, the page is the reference alone;
- * on, a page that sends to the mock has the control panel dock beside it
- * (try-it/control-panel.js), and narrows to make room; any other page only
- * marks itself as tried (`data-try-it`), which its own script follows. The
- * choice is stored in sessionStorage, so it holds for every page in the
- * browser tab.
+ * A page that sends to the mock has a Try it button in each operation, where
+ * its form is, as Swagger UI and Redocly put it; pressing one docks the
+ * control panel beside the page (try-it/control-panel.js), which narrows to
+ * make room, and the panel's Close turns it off. Any other page, such as a
+ * ruleset's, has one switch in the top bar, and only marks itself as tried
+ * (`data-try-it`), which its own script follows. Whether it's on is stored in
+ * sessionStorage, so it holds for every page in the browser tab.
  *
  * @param {string} root
  * @param {boolean} panel - Whether the page sends to the mock, so has the control panel
@@ -80,7 +82,10 @@ const launcher = (root, panel) => `
   #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
   #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
   #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
-  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: #2B1A78; }
+  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
+  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px system-ui, sans-serif; color: #fff; background: var(--color-secondary);
+    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  html[data-try-it="on"] .op-try { display: none; }
 ${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }
   /* Narrow, the panel docks along the bottom instead, as developer tools do. */
   @media (max-width: 1200px) { html[data-try-it="on"] body { padding-right: 0; padding-bottom: var(--mock-panel-height, 40vh); } }` : ''}
@@ -103,19 +108,34 @@ ${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width
     return load(new URL('mock/mock.js', root).href);
   };
 
-  const toggle = document.createElement('button');
-  toggle.id = 'try-it-switch';
-  toggle.type = 'button';
-  toggle.setAttribute('role', 'switch');
-  ${panel ? "toggle.setAttribute('aria-controls', 'mock-panel');" : ''}
-  toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
-  const controls = document.querySelector('.page-controls');
-  if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  // A page that sends to the mock has Try it on each operation, as Swagger UI
+  // and Redocly do, where its form is; any other, one switch in the top bar.
+  let toggle = null;
+  const tryButtons = [];
+  if (${panel}) {
+    for (const side of document.querySelectorAll('[data-try-op] .op-side')) {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'op-try', textContent: 'Try it' });
+      button.title = 'Send this request to the mock running in this page';
+      button.setAttribute('aria-controls', 'mock-panel');
+      button.onclick = () => turn(true);
+      side.prepend(button);
+      tryButtons.push(button);
+    }
+  } else {
+    toggle = document.createElement('button');
+    toggle.id = 'try-it-switch';
+    toggle.type = 'button';
+    toggle.setAttribute('role', 'switch');
+    toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
+    const controls = document.querySelector('.page-controls');
+    if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  }
 
   const show = (on) => {
     document.documentElement.dataset.tryIt = on ? 'on' : 'off';
+    if (!toggle) return;
     toggle.setAttribute('aria-checked', String(on));
-    toggle.title = on ? 'Turn off Try it and show the reference only' : ${panel ? "'Turn on Try it to send requests to the mock running in this page'" : "'Turn on Try it to edit the inputs'"};
+    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
   };
   const turn = (on) => {
     remember(on);
@@ -123,15 +143,15 @@ ${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width
     // In the environment the reader picked, as released (try-it/environments.js).
     ${panel ? 'return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site));' : '// No mock here: the page follows data-try-it itself.'}
   };
-  toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
-  // The panel's own Close turns it off too.
+  if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
+  // The panel's own Close turns it off.
   addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
   show(stored());
   // Wait until every script on the page has run: environments.js, which lists
   // the environments, comes after this one. A site with none, the
-  // documentation alone, has nothing to try, so the switch goes.
+  // documentation alone, has nothing to try, so Try it goes.
   const settle = () => {
-    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle.remove(); return; }
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); for (const button of tryButtons) button.remove(); return; }
     if (stored()) turn(true);
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });

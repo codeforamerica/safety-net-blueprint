@@ -290,7 +290,7 @@ function shell(title, body, contextEnd, outputs) {
     ${CODE_STYLE}
     #content { font-size: 14px; line-height: 1.6; }
     #sidebar a.rules-view { word-break: break-word; }
-    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
+    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
   });
 }
 
@@ -506,7 +506,7 @@ document.addEventListener('click', function (e) {
         ring.setAttribute('height', parseFloat(rect.getAttribute('height')) + 6);
         ring.setAttribute('rx', parseFloat(rect.getAttribute('rx') || 0) + 2);
         ring.setAttribute('fill', 'none');
-        ring.setAttribute('stroke', '#2B1A78');
+        ring.setAttribute('stroke', 'var(--color-primary)');
         ring.setAttribute('stroke-width', '2.5');
         ring.setAttribute('stroke-dasharray', '4 2');
         ring.classList.add('sg-selected-ring');
@@ -517,7 +517,7 @@ document.addEventListener('click', function (e) {
   allEdges.forEach(l => {
     const hit = connected.has(l.dataset.from) && connected.has(l.dataset.to);
     l.style.opacity = hit ? '1' : '0.1';
-    l.setAttribute('stroke', hit ? '#2B1A78' : '#6b7280');
+    l.setAttribute('stroke', hit ? 'var(--color-primary)' : '#6b7280');
     l.setAttribute('stroke-width', hit ? '2.5' : '1.5');
   });
   showDetail(node);
@@ -591,7 +591,7 @@ function showDetail(nodeName) {
   const isOutput = outputSet.has(nodeName);
   const isIntermediate = !isInput && !isOutput;
   const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
-  const roleColor = isInput ? '#00AD93' : isOutput ? '#2B1A78' : '#E65100';
+  const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
   let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:ui-monospace,monospace">' + escHtml(nodeName) + '</div>';
   html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';

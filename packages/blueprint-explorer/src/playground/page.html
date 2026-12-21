@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playground</title>
 <style>
-  :root { --ink: #1a1a1a; --muted: #555; --line: #e2e2e2; --bg: #fafafa; --card: #fff; --accent: #2B1A78; --soft: #E6EBF9; }
+  :root { --ink: #1a1a1a; --muted: #555; --line: #e2e2e2; --bg: #fafafa; --card: #fff; --accent: var(--color-primary); --soft: var(--color-secondary-lighter); }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
   .pg-layout { display: flex; min-height: calc(100vh - 48px); }
-  .pg-side { flex: 0 0 220px; background: #2B1A78; color: #fff; padding: .5rem 0; font: 11px system-ui, sans-serif; }
+  .pg-side { flex: 0 0 220px; background: var(--color-primary); color: #fff; padding: .5rem 0; font: 11px system-ui, sans-serif; }
   .pg-side-label { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.35); padding: .75rem .75rem .2rem; }
   .pg-side a { display: block; padding: 4px .75rem; color: rgba(255,255,255,.65); text-decoration: none; }
   .pg-side a[aria-current="page"] { background: rgba(255,255,255,.15); color: #fff; font-weight: 700; }
@@ -79,7 +79,7 @@
 </div>
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
-const { startMock, inEnvironment, hostMock, activitySwitch, whereHeader, mountConversation } = globalThis.BlueprintMock;
+const { startMock, inEnvironment, hostMock, activitySwitch, askToSignIn, mountConversation } = globalThis.BlueprintMock;
 
 const pageConfig = JSON.parse(document.getElementById('page-config').textContent);
 document.getElementById('title').textContent = pageConfig.title;
@@ -96,9 +96,9 @@ const where = { scope: site.scope, version: site.version, log: 'playground' };
 // Activity, like a browser's developer tools: closed until asked for, and
 // empty each visit, as the conversation is, however the page was opened.
 activitySwitch({ contracts: site.contracts, ...where });
-// The environment picker and sign-in beside it, and a call that needs the
-// visitor signed in, such as a service's credentials, asks them first.
-const ask = whereHeader(site, document.getElementById('sign-in-ask'));
+// A call that needs the visitor signed in, such as a service's credentials,
+// asks them first; who's signed in shows in the top bar.
+const ask = askToSignIn(site, document.getElementById('sign-in-ask'));
 
 let running = await startMock({ contracts: site.contracts, ...where, seed: true, shared: false, ask });
 const host = {

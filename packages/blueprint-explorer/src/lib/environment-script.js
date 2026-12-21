@@ -21,8 +21,14 @@ import { createHash } from 'crypto';
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { basename, dirname, relative, resolve, sep } from 'path';
 import yaml from 'js-yaml';
+import { buildSync } from 'esbuild';
 import { generate, validateRouting } from '@codeforamerica/blueprint-core';
 import { pagesUnder } from './paths.js';
+import { inlineMd } from './markdown.js';
+import { fileURLToPath } from 'url';
+
+/** The top bar every page of a portal runs, bundled into environments.js. */
+const TOP_BAR = fileURLToPath(new URL('../try-it/top-bar.js', import.meta.url));
 
 /** The list of environments, in a built portal. */
 export const ENVIRONMENTS = 'environments.js';
@@ -142,16 +148,32 @@ globalThis.BlueprintExplorer.loaded[${key}].contracts = ${contracts};
 }
 
 /**
- * The list of environments every page of a portal loads, the first the default.
+ * The list of environments every page of a portal loads, the first the
+ * default: each with its notice, if its portal settings give one
+ * (portal-settings.yaml), and whether calls in it need someone signed in,
+ * when its portal settings name a sign-in client and its contracts say how
+ * (try-it/sign-in.js, anyScheme). After it, the top bar that reads it
+ * (try-it/top-bar.js): the picker, who's signed in, and the picked one's
+ * notice.
  *
- * @param {string[]} names
+ * @param {Array<{ name: string, settings?: { notice?: { type?: string, label?: string, text: string }, oauth?: object }, signIn?: boolean }>} environments
  * @returns {string}
  */
-export function environmentsList(names) {
+export function environmentsList(environments) {
+  const listed = environments.map(({ name, settings, signIn }) => {
+    const notice = settings?.notice;
+    return {
+      name,
+      ...(notice ? { notice: { type: notice.type ?? 'info', label: notice.label ?? null, html: inlineMd(notice.text) } } : {}),
+      ...(signIn ? { signIn: true } : {}),
+    };
+  });
+  const topBar = buildSync({ entryPoints: [TOP_BAR], bundle: true, format: 'iife', platform: 'browser', target: 'es2022', write: false, logLevel: 'error' });
   return `// The environments released, the first the default, put together by the explorer.
 globalThis.BlueprintExplorer ??= {};
-globalThis.BlueprintExplorer.environments = ${JSON.stringify(names.map((name) => ({ name })))};
-`;
+globalThis.BlueprintExplorer.environments = ${JSON.stringify(listed)};
+// The top bar that shows them (try-it/top-bar.js).
+${topBar.outputFiles[0].text}`;
 }
 
 /** Marks where a page removes what runs the contracts when it has no environments. */

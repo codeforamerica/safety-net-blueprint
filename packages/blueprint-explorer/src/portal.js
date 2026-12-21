@@ -18,6 +18,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { addEnvironments, contractsScript, environmentFile, environmentsList, routingScript, ENVIRONMENTS } from './lib/environment-script.js';
 import { addSignInReturn } from './lib/control-panel.js';
+import { anyScheme } from './try-it/sign-in.js';
 import { addTryIt } from './lib/operation-page.js';
 import { buildMock } from './try-it/build-mock.js';
 import { build as buildScenarios } from './try-it/build.js';
@@ -115,7 +116,12 @@ export async function buildPortal({ build, releases, out }) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, await routingScript({ name, docs, routing, settings }) + contractsScript({ name, docs }));
   }
-  writeFileSync(join(out, ENVIRONMENTS), environmentsList(environments.map((environment) => environment.name)));
+  // Calls in an environment need someone signed in when its portal settings
+  // name a sign-in client and its contracts say how.
+  writeFileSync(join(out, ENVIRONMENTS), environmentsList(environments.map((environment) => ({
+    ...environment,
+    signIn: Boolean(environment.settings.oauth && anyScheme(environment.docs)),
+  }))));
   // Where the sign-in popup returns to, when an environment signs in.
   if (environments.some((environment) => environment.settings.oauth)) addSignInReturn(out);
   return environments.map((environment) => environment.name);

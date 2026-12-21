@@ -13,6 +13,7 @@ import { existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { esc } from './lib/html.js';
 import { COLORS } from './lib/theme.js';
+import { addColors } from './lib/site-colors.js';
 import { twoColumnPage } from './lib/layout.js';
 import { build as buildAuthored } from './authored.js';
 import { addControlPanel } from './lib/control-panel.js';
@@ -69,9 +70,11 @@ export function build({ contentDir, authoredDir, docs, config }) {
 /**
  * Built last, the hub puts the control panel's button on every page, its own
  * too, once a portal has added the mock, the site's own script, if the
- * settings name one, and what removes the portal's links without environments.
+ * settings name one, what removes the portal's links without environments,
+ * and the site's colors.
  */
 function finish(contentDir, config) {
+  addColors(contentDir, config.colors);
   addControlPanel(contentDir);
   addSiteScript(contentDir, config);
   addEnvironmentsHook(contentDir);

@@ -37,6 +37,57 @@ settingsSchema:
         the site.
       type: string
       pattern: ^(?!/)(?!.*\.\.).+\.(svg|png|jpg|jpeg|webp)$
+    colors:
+      description: >-
+        The site's colors, named as the U.S. Web Design System names a theme's colors
+        (https://designsystem.digital.gov/design-tokens/color/theme-tokens/): primary for the header
+        and headings, secondary for links and buttons, accent-cool and accent-warm beside them, base
+        for text and the page, and info, success, warning, error and emergency for what each says,
+        such as a notice (portal-settings.yaml). Each defaults to Code for America's. A lighter version
+        a set doesn't give is worked out from its color, when the set gives that.
+      type: object
+      additionalProperties: false
+      properties:
+        primary:
+          $ref: '#/$defs/color'
+        secondary:
+          $ref: '#/$defs/color'
+        secondary-light:
+          $ref: '#/$defs/color'
+        secondary-lighter:
+          $ref: '#/$defs/color'
+        accent-cool:
+          $ref: '#/$defs/color'
+        accent-warm:
+          $ref: '#/$defs/color'
+        accent-warm-lighter:
+          $ref: '#/$defs/color'
+        base:
+          $ref: '#/$defs/color'
+        base-light:
+          $ref: '#/$defs/color'
+        base-lightest:
+          $ref: '#/$defs/color'
+        info:
+          $ref: '#/$defs/color'
+        info-lighter:
+          $ref: '#/$defs/color'
+        success:
+          $ref: '#/$defs/color'
+        success-lighter:
+          $ref: '#/$defs/color'
+        warning:
+          $ref: '#/$defs/color'
+        warning-lighter:
+          $ref: '#/$defs/color'
+        error:
+          $ref: '#/$defs/color'
+        error-lighter:
+          $ref: '#/$defs/color'
+        emergency:
+          $ref: '#/$defs/color'
+        emergency-lighter:
+          $ref: '#/$defs/color'
     organization:
       description: Who publishes the site, named in the footer. Defaults to Code for America.
       type: object
@@ -160,6 +211,11 @@ settingsSchema:
       description: A label before the featured links (e.g. For state leadership). None by default.
       type: string
       minLength: 1
+  $defs:
+    color:
+      description: A CSS hex color, such as "#1d4f91".
+      type: string
+      pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
 
 generators:
   # A curl sample on every operation, in its x-codeSamples, once the build
