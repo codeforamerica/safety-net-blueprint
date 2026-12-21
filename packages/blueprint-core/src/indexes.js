@@ -231,6 +231,29 @@ export function buildSpecsByDomain(docs) {
  * @returns {Set<string>}
  */
 export function buildActionIndex(docs) {
+  return machineKeys(docs, 'actions');
+}
+
+/**
+ * State keys state machines define, as `{object}.{stateId}`.
+ *
+ * This is the vocabulary an annotation's `state-machine:` section may name.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @returns {Set<string>}
+ */
+export function buildStateIndex(docs) {
+  return machineKeys(docs, 'states');
+}
+
+/**
+ * `{object}.{id}` for each item of a list every state machine has.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @param {'actions'|'states'} list
+ * @returns {Set<string>}
+ */
+function machineKeys(docs, list) {
   const index = new Set();
 
   for (const doc of docs) {
@@ -238,8 +261,8 @@ export function buildActionIndex(docs) {
 
     for (const machine of doc.model?.machines ?? []) {
       if (!machine.object) continue;
-      for (const action of machine.actions ?? []) {
-        if (action.id) index.add(`${machine.object.toLowerCase()}.${action.id}`);
+      for (const item of Array.isArray(machine[list]) ? machine[list] : []) {
+        if (item?.id) index.add(`${machine.object.toLowerCase()}.${item.id}`);
       }
     }
   }

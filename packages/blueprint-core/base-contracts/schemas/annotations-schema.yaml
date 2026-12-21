@@ -2,9 +2,9 @@
 # Validates structural correctness. The leaf level (individual annotation objects)
 # is intentionally open — states add custom annotation types via additionalProperties.
 #
-# Section definitions follow the naming convention {SectionName}AnnotationMap in $defs,
-# where {SectionName} matches the pluralized section key (e.g., OperationsAnnotationMap → operations).
-# This allows tooling to derive the list of valid sections from $defs without hardcoding them.
+# Each section is a property whose $ref is a {SectionName}AnnotationMap in $defs
+# (e.g., operations → OperationsAnnotationMap). This allows tooling to derive the
+# list of valid sections from the properties without hardcoding them.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml"
@@ -14,14 +14,20 @@ description: >
   Annotation files attach machine-readable metadata to specific elements in
   contract artifacts. Sections correspond to contract artifact types:
 
-    schema     — data model fields, keyed by JSON path notation
-                 (e.g., application.members[].personalInformation.ssn)
-    operations — State machine actions, keyed by {objectName}.{actionId}
-                 (e.g., application.submit, verification.satisfy)
-    events     — AsyncAPI event channels, keyed by event type
-                 (e.g., intake.application.submitted)
-    facts      — Ruleset facts, keyed by {ruleset}.{factName}
-                 (e.g., snapInterviewProbes.incomeInconsistency)
+    schema        — data model fields, keyed by JSON path notation
+                    (e.g., application.members[].personalInformation.ssn),
+                    and an enum field's values, by the field's path and the
+                    value (e.g., transcriptEntry.speaker.staff)
+    operations    — State machine actions, keyed by {objectName}.{actionId}
+                    (e.g., application.submit, verification.satisfy)
+    state-machine — State machine states, keyed by {objectName}.{stateId}
+                    (e.g., transcript.recording)
+    registry      — Registry entries, keyed by {registryType}.{entryId}
+                    (e.g., transcription-services.aws-transcribe)
+    events        — AsyncAPI event channels, keyed by event type
+                    (e.g., intake.application.submitted)
+    facts         — Ruleset facts, keyed by {ruleset}.{factName}
+                    (e.g., snapInterviewProbes.incomeInconsistency)
 
   Annotations reference policies by ID from the policy registry. They never
   embed citation text directly.
@@ -64,7 +70,8 @@ properties:
       Annotations for data model fields, keyed by JSON path notation.
       Annotate at any granularity — a collection (e.g., application.incomes[]),
       a specific field (e.g., application.members[].citizenship.citizenshipStatus),
-      or a sub-object (e.g., application.members[].citizenship).
+      a sub-object (e.g., application.members[].citizenship), or one value of
+      an enum field (e.g., transcriptEntry.speaker.staff).
     $ref: "#/$defs/SchemaAnnotationMap"
 
   operations:
@@ -75,6 +82,22 @@ properties:
       machine object name using dot notation (e.g., application.submit,
       verification.satisfy).
     $ref: "#/$defs/OperationsAnnotationMap"
+
+  state-machine:
+    description: >
+      Annotations for state machine states, keyed by the state machine object
+      name and the state's id (e.g., transcript.recording). A field whose
+      values are a machine's states takes their annotations from here.
+    $ref: "#/$defs/StateMachineAnnotationMap"
+
+  registry:
+    description: >
+      Annotations for registry entries, keyed by the registry type and the
+      entry's id (e.g., transcription-services.aws-transcribe). The registry is
+      the document's own domain's, unless registryDomains lists its type under
+      another. A field whose values are a registry's entries takes their
+      annotations from here.
+    $ref: "#/$defs/RegistryAnnotationMap"
 
   events:
     description: >
@@ -96,9 +119,33 @@ $defs:
       Map of JSON path keys to annotation objects.
       Keys use dot-and-bracket notation: segments are camelCase identifiers,
       array segments are suffixed with [] (e.g., application.members[].citizenship.citizenshipStatus).
+      A key naming an enum's value ends with the value, which is snake_case
+      (e.g., transcriptEntry.speaker.staff).
     minProperties: 1
     propertyNames:
-      pattern: "^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*(\\[\\])?)*$"
+      pattern: "^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z][a-zA-Z0-9]*(\\[\\])?)*(\\.[a-z0-9][a-z0-9_]*)?$"
+    additionalProperties:
+      $ref: "#/$defs/Annotation"
+
+  StateMachineAnnotationMap:
+    type: object
+    description: >
+      Map of state keys to annotation objects: {objectName}.{stateId}
+      (e.g., transcript.recording).
+    minProperties: 1
+    propertyNames:
+      pattern: "^[a-z][a-zA-Z0-9]*\\.[a-z][a-z0-9_]*$"
+    additionalProperties:
+      $ref: "#/$defs/Annotation"
+
+  RegistryAnnotationMap:
+    type: object
+    description: >
+      Map of registry entry keys to annotation objects: {registryType}.{entryId}
+      (e.g., transcription-services.aws-transcribe).
+    minProperties: 1
+    propertyNames:
+      pattern: "^[a-z][a-z0-9-]*\\.[a-z0-9][a-z0-9_-]*$"
     additionalProperties:
       $ref: "#/$defs/Annotation"
 

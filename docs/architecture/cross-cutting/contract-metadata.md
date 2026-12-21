@@ -93,12 +93,23 @@ events:
 **`schema`** — Annotations for data model fields. Keys use JSON path notation from the data root
 (e.g., `application.members[].personalInformation.ssn`). Annotate at any granularity — a
 collection (`application.incomes[]`), a sub-object (`application.members[].citizenship`), or a
-specific field (`application.members[].citizenship.citizenshipStatus`).
+specific field (`application.members[].citizenship.citizenshipStatus`). A key can also name one
+value of an enum field, by the field's path and the value (`transcriptEntry.speaker.staff`).
 
 **`operations`** — Annotations for state machine actions and OpenAPI path operations. State machine
 actions and OpenAPI path operations are two representations of the same behavioral concept — a
 state machine action `submit` and its corresponding `POST /applications/{id}/submit` path operation
 are the same thing. Keys are the action or operation identifier.
+
+**`state-machine`** — Annotations for state machine states. Keys are the object and the state's id
+(`transcript.recording`). A field whose values are a machine's states, through
+`x-enum-source: states[].id`, takes its values' annotations from here.
+
+**`registry`** — Annotations for registry entries. Keys are the registry type and the entry's id
+(`transcription-services.aws-transcribe`). The registry is the domain's own, unless
+`registryDomains` lists its type under another. A field whose values are a registry's entries,
+through `x-enum-source`, takes its values' annotations from here, so a set that adds an entry
+annotates it the same way.
 
 **`events`** — Annotations for AsyncAPI event channels. Keys are the event type identifier.
 
@@ -110,6 +121,8 @@ Standard annotation properties at the baseline:
 |----------|------|-------------|
 | `policies` | `string[]` | Policy IDs from the registry that apply to this element |
 | `dataClassification` | `string[]` | Data sensitivity classifications from the baseline vocabulary (e.g., `pii`, `fti`, `phi`). See [Decision 7](#decision-7-dataclassification-vocabulary-and-inheritance). |
+| `label` | `string` | What a person sees the element called: an action's button, a field, a value, a state or a registry entry, as transcription's annotations name them. An app reads them from its generated client's `Annotations`. |
+| `description` | `string` | A sentence about the element for the person using an app, beside its label. The contracts' own descriptions are for developers. |
 | `programs` | `string[] \| object` | Programs this field or operation is relevant to. Shorthand array form defaults all entries to `required`. Map form allows per-program strength: `required`, `preferred`, or `optional`. See [Decision 8](#decision-8-programs-property-and-strength). |
 
 Annotation leaf objects use `additionalProperties: true` in the schema, so states can add
@@ -170,8 +183,10 @@ The cross-reference validator resolves keys as follows:
 
 | Section | Resolves against |
 |---------|-----------------|
-| `schema` | OpenAPI component schema field paths in `{domain}-openapi.yaml` |
+| `schema` | OpenAPI component schema field paths in `{domain}-openapi.yaml`, and their enum values |
 | `operations` | State machine action IDs in `{domain}-state-machine.yaml` and OpenAPI operationIds |
+| `state-machine` | State ids of the set's state machines |
+| `registry` | Entry ids of the set's registries |
 | `events` | AsyncAPI channel addresses in the domain's AsyncAPI documents, including the generated `*-events-asyncapi.yaml` |
 
 Policy ID references in `policies: [...]` are also validated — referencing a policy ID that does

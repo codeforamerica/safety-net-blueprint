@@ -275,18 +275,17 @@ async function generateAnnotationsAndPolicies(specsDir, outputDir, annotationDom
     domainMap.get(domain).push({ file: f, data });
   }
 
-  // Derive annotation section names from the schema $defs: entries named
-  // {Section}AnnotationMap define the valid sections. Strip the suffix and
-  // lowercase the first letter to get the section key (e.g. OperationsAnnotationMap → operations).
-  // The framework's annotations schema, at the URL prefix its blueprint.yaml
-  // gives its files; discover brings them with the specs.
+  // Derive annotation section names from the schema: each section is a
+  // property whose $ref is a {Section}AnnotationMap in $defs (e.g. operations,
+  // state-machine). The framework's annotations schema, at the URL prefix its
+  // blueprint.yaml gives its files; discover brings them with the specs.
   const files = discover(specsDir).map(load);
   const framework = files.find((doc) => doc.type === 'package' && doc.package === '@codeforamerica/blueprint-core');
   const annotationsSchema = files.find((doc) => doc.url === `${framework?.content?.url}schemas/annotations-schema.yaml`)?.content;
   if (!annotationsSchema) throw new Error(`No framework annotations schema among the files discover finds from ${specsDir}.`);
-  const annotationSections = Object.keys(annotationsSchema.$defs || {})
-    .filter(k => k.endsWith('AnnotationMap') && k !== 'Annotation')
-    .map(k => { const s = k.replace(/AnnotationMap$/, ''); return s[0].toLowerCase() + s.slice(1); });
+  const annotationSections = Object.entries(annotationsSchema.properties || {})
+    .filter(([, property]) => /^#\/\$defs\/\w+AnnotationMap$/.test(property?.$ref ?? ''))
+    .map(([section]) => section);
 
   for (const [domain, entries] of domainMap) {
     const merged = Object.fromEntries(annotationSections.map(s => [s, {}]));
