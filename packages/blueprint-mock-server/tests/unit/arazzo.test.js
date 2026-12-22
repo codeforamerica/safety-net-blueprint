@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { runScenario as runLoaded } from '../../src/arazzo.js';
+import { runScenario as runLoaded, startScenario } from '../../src/arazzo.js';
 
 /**
  * Runs a scenario's content as if loaded from scenarios/t.arazzo.yaml: the
@@ -44,6 +44,36 @@ test('runs steps, resolving parameters, bodies, outputs and embedded expressions
   assert.ok(run.passed);
   assert.strictEqual(seen[1].url, '/demo/things/t1?q=thing-t1');
   assert.strictEqual(seen[1].headers['x-caller-id'], 'tester');
+});
+
+test('a call another part plays is waited for, not made, and checked and read like one the run makes', async () => {
+  const { fetch, seen } = fakeFetch();
+  const waited = [];
+  const [run] = await runScenario(doc([
+    { stepId: 'create', 'x-actors': ['app'], operationId: 'createThing',
+      successCriteria: [{ condition: '$statusCode == 201' }], outputs: { id: '$response.body#/id' } },
+    { stepId: 'get', operationId: 'getThing', parameters: [{ name: 'thingId', in: 'path', value: '$steps.create.outputs.id' }] },
+  ]), { fetch, operations, actors: {
+    app: async (step, operation) => {
+      waited.push([step.stepId, operation.method, operation.path]);
+      return { request: { method: 'POST', url: '/demo/things', headers: {}, body: { name: 'made' } }, response: { status: 201, statusText: 'Created', body: { id: 'p1' }, headers: {} } };
+    },
+  } });
+  assert.ok(run.passed);
+  assert.deepStrictEqual(waited, [['create', 'POST', '/demo/things']]);
+  assert.deepStrictEqual(seen.map((request) => request.url), ['/demo/things/p1'], 'the run made only the call no one else plays');
+  assert.deepStrictEqual(run.steps[0].request.body, { name: 'made' });
+});
+
+test('a run resolves a value\'s runtime expressions from what its steps have produced so far', async () => {
+  const { fetch } = fakeFetch();
+  const run = startScenario({ relativePath: 'scenarios/t.arazzo.yaml', content: doc([
+    { stepId: 'create', operationId: 'createThing', requestBody: { payload: { name: 'x' } }, outputs: { id: '$response.body#/id' } },
+  ]) }, { fetch, operations });
+  assert.deepStrictEqual(run.resolve('w', { thingId: '$steps.create.outputs.id', kind: 'plain' }), { thingId: undefined, kind: 'plain' });
+  await run.next();
+  assert.deepStrictEqual(run.resolve('w', { thingId: '$steps.create.outputs.id', kind: 'plain' }), { thingId: 't1', kind: 'plain' });
+  run.close();
 });
 
 test('a failed check fails the workflow and stops it', async () => {

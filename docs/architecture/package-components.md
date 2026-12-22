@@ -46,6 +46,17 @@ button does ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_componen
   handed up to the app.
 - **Each package describes its components** in a Custom Elements Manifest,
   which tools read to list them and their properties.
+- **Each package gives examples of its components** as stories in
+  [Component Story Format](https://storybook.js.org/docs/api/csf),
+  `*.stories.js` beside them, using records its own mock data seeds and its
+  own config's ids, so they work in any set that uses the package.
+  The explorer shows them on the context's Components tab, running on its
+  mock, with their code; Storybook reads the same files as they are. A
+  story's args are the component's properties, as Storybook's web components
+  renderer sets them; one that puts several components together has a render.
+  Each story is named for the state it shows, such as "Recording", and says
+  what you're looking at in Storybook's `parameters.docs.description.story`,
+  which the explorer shows above it.
 
 So a state with its own design system writes one renderer set, about a dozen
 small functions, and every package's components look like the rest of its

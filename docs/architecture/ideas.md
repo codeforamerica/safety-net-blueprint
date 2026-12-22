@@ -95,6 +95,10 @@ It could grow into templates, infrastructure as code a team fills in with its ow
 
   A system that starts work on its own, such as a partner submitting an application, isn't a service type: it calls the consumer's API as a client. What Data Exchange did that still matters would move: the audit of every call comes from each kind's resource and its events, keeping personal data out of the API becomes a rule on adapters, and the catalog is per service type. Verification's federal requirements (7 CFR § 272.8) move with it; whether it needs a domain of its own is part of the rethink.
 
+## Generated clients
+
+- **Fetch as the default HTTP client.** `blueprint-generate-ts-clients` makes clients that send with axios unless `--http-client=fetch` is given, which is how it has worked from the start, with no reason recorded. The fetch client needs no dependency, since browsers and Node 18 and later have `fetch` built in; it's hey-api's own default; and it takes a `fetch` of your own, which is how a page sends its calls to the in-page mock server. Making it the default would leave one kind of client, and the axios option could go, since nothing outside the repo depends on it yet. The generated clients, the golden test of them and the API clients guide would change with it.
+
 ## AI services
 
 Generic services others build on, beside the ones planned in ai-services (transcription, document intelligence, the assistant and the voice agent). Each is named for what it owns (`docs/conventions/naming.yaml`, `context_names`), most useful first.

@@ -21,11 +21,10 @@
  * the build's, from its overlays.
  */
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
-import { createRequire } from 'module';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, extname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { buildSync } from 'esbuild';
+import { WEB_COMPONENTS } from '../lib/web-components.js';
 import { breadcrumb } from '../lib/html.js';
 import { toursIn } from '../try-it/build.js';
 
@@ -120,57 +119,6 @@ function writeSample(configDir, sample, outputDir) {
 }
 
 /**
- * The packages' components and the set's clients, as components.js: a classic
- * script defining `BlueprintPlaygroundComponents`, since a page opened from
- * disk can't import a file beside it. It defines the components of each
- * package in the build that has them, its `./web-components` export, found where
- * the packages are installed; and its `provide(element, { baseOf, fetch,
- * headers })` points each context's client at its address in the page's mock
- * and provides them to the components inside the element. It gives the page
- * `errorEvent` too, the event a component fires when a call fails.
- *
- * @param {string} outputDir
- * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
- * @param {string} clients - The set's TypeScript clients, with the fetch transport
- */
-function writeComponents(outputDir, docs, clients) {
-  const contexts = readdirSync(clients, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(clients, entry.name, 'client.gen.ts')))
-    .map((entry) => entry.name);
-  const installed = createRequire(join(process.cwd(), 'package.json'));
-  const packages = [...new Set(docs.map((doc) => doc.package).filter(Boolean))].filter((name) => {
-    try { installed.resolve(`${name}/web-components`); return true; } catch { return false; }
-  });
-  const path = (file) => JSON.stringify(file.replace(/\\/g, '/'));
-  const entry = [
-    "import { ContextProvider } from '@lit/context';",
-    "import { clientsContext } from '@codeforamerica/blueprint-core/web-components';",
-    // The event a component fires when a call fails, for the page to hear.
-    "export { errorEvent } from '@codeforamerica/blueprint-core/web-components';",
-    ...packages.map((name) => `import ${JSON.stringify(`${name}/web-components`)};`),
-    ...contexts.flatMap((name, i) => [
-      `import * as api${i} from ${path(join(clients, name, 'index.ts'))};`,
-      `import { client as client${i} } from ${path(join(clients, name, 'client.gen.ts'))};`,
-    ]),
-    'export function provide(element, { baseOf, fetch, headers }) {',
-    ...contexts.map((name, i) => `  client${i}.setConfig({ baseUrl: baseOf(${JSON.stringify(name)}), fetch, headers });`),
-    `  return new ContextProvider(element, { context: clientsContext, initialValue: { ${contexts.map((name, i) => `${JSON.stringify(name)}: api${i}`).join(', ')} } });`,
-    '}',
-  ].join('\n');
-  buildSync({
-    stdin: { contents: entry, resolveDir: process.cwd(), loader: 'js' },
-    bundle: true,
-    format: 'iife',
-    globalName: 'BlueprintPlaygroundComponents',
-    outfile: join(outputDir, 'components.js'),
-    // The clients import their dependencies, such as zod, from where they
-    // were generated; these are installed where the set is.
-    nodePaths: [join(process.cwd(), 'node_modules')],
-    logLevel: 'error',
-  });
-}
-
-/**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object, configDir: string }} opts -
  *   docs: the build; config: the site's settings; configDir: the folder of
  *   the set's blueprint.yaml, which the files they name are relative to;
@@ -217,9 +165,8 @@ export function build({ contentDir, docs, config, configDir, clients }) {
     .replace('<!-- playground menu -->', () => `<div class="pg-side-label">Playground</div><a href="conversation.html" aria-current="page">${title.replace(/</g, '&lt;')}</a>`)
     .replace('<script type="module">', () =>
       `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
-      '<script src="../mock/mock.js"></script>\n<script src="components.js"></script>\n<script type="module">');
+      `<script src="../mock/mock.js"></script>\n<script src="../${WEB_COMPONENTS}"></script>\n<script type="module">`);
   mkdirSync(outputDir, { recursive: true });
-  writeComponents(outputDir, docs, clients);
   writeFileSync(join(outputDir, 'conversation.html'), page);
   if (moment.sample) writeSample(configDir, moment.sample, outputDir);
   console.error(`Playground: ${title} → ${outputDir}`);

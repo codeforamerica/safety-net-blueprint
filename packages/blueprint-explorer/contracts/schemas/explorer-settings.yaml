@@ -144,6 +144,7 @@ properties:
         - api-reference
         - scenarios
         - playground
+        - web-components
     uniqueItems: true
   first_tour:
     description: >-

@@ -103,7 +103,7 @@ class Profile {
  */
 export class TranscriptionProfile extends BlueprintElement {
   static properties = {
-    /** The profile to show. */
+    /** The id of the profile to show. */
     profileId: { type: String, attribute: 'profile-id' },
     /** Whether it can't be changed. It can't, either, while the conversation of the area it's in runs. */
     disabled: { type: Boolean },

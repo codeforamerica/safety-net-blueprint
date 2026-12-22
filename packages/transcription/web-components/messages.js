@@ -60,8 +60,19 @@ class Messages {
  */
 export class TranscriptionMessages extends BlueprintElement {
   static properties = {
-    /** The transcript to add messages to, when it isn't the conversation of the area it's in. */
+    /** The id of the transcript to add messages to, when it isn't the conversation of the area it's in. */
     transcriptId: { type: String, attribute: 'transcript-id' },
+    /**
+     * The speakers who get a box, such as `staff client`; every speaker when
+     * not set. As an attribute, separated by spaces, as `class` is.
+     */
+    speakers: {
+      type: Array,
+      converter: {
+        fromAttribute: (value) => value?.split(/\s+/).filter(Boolean),
+        toAttribute: (value) => value?.join(' '),
+      },
+    },
   };
 
   #conversation = new ContextConsumer(this, { context: conversationContext, subscribe: true });
@@ -79,7 +90,7 @@ export class TranscriptionMessages extends BlueprintElement {
     const { transcription } = this.clients;
     const messages = this.#messages;
     const disabled = !transcription || !this.current.open;
-    const speakers = Object.values(transcription?.Speaker ?? {});
+    const speakers = this.speakers ?? Object.values(transcription?.Speaker ?? {});
     return html`${speakers.map((speaker) => {
       const who = labelOf(transcription, 'schema', `transcriptEntry.speaker.${speaker}`, speaker);
       return this.blocks.group({

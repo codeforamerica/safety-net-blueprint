@@ -1,7 +1,9 @@
 /**
  * What was sent to the mock in this browser tab, for the control panel's
  * activity log: each request sent, with its response and the events it set
- * off; and each error a component on the page reported (logError). The events
+ * off; each event a component on the page fired (logFired); each thing a
+ * story's play did with one (logPlayed); and each error one reported
+ * (logError). The events
  * themselves are the mock's own, read from its event log; a request keeps
  * only the trace they carry (loggedFetch).
  *
@@ -24,14 +26,14 @@ const KEPT = 200;
  * cleared, before which no event is shown.
  *
  * @param {{ scope: string, log?: string }} where
- * @returns {{ requests: object[], errors: object[], clearedAt: string|null }}
+ * @returns {{ requests: object[], errors: object[], fired: object[], played: object[], clearedAt: string|null }}
  */
 export function activityOf(where) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(keyFor(where)) ?? 'null');
-    if (saved && Array.isArray(saved.requests)) return { errors: [], ...saved };
+    if (saved && Array.isArray(saved.requests)) return { errors: [], fired: [], played: [], ...saved };
   } catch { /* nothing kept */ }
-  return { requests: [], errors: [], clearedAt: null };
+  return { requests: [], errors: [], fired: [], played: [], clearedAt: null };
 }
 
 const keep = (where, activity) => {
@@ -49,6 +51,32 @@ const keep = (where, activity) => {
 export function logRequest(where, request) {
   const activity = activityOf(where);
   activity.requests = [...activity.requests, request].slice(-KEPT);
+  keep(where, activity);
+}
+
+/**
+ * Log an event a component on the page fired, as Storybook's Actions panel
+ * does: which component, the event, and its detail.
+ *
+ * @param {{ scope: string, log?: string }} where
+ * @param {{ time: string, component: string, type: string, detail: string }} fired
+ */
+export function logFired(where, fired) {
+  const activity = activityOf(where);
+  activity.fired = [...(activity.fired ?? []), fired].slice(-KEPT);
+  keep(where, activity);
+}
+
+/**
+ * Log what a story's play did with its component, as a person would: which
+ * story, and what, in words.
+ *
+ * @param {{ scope: string, log?: string }} where
+ * @param {{ time: string, story: string, action: string }} played
+ */
+export function logPlayed(where, played) {
+  const activity = activityOf(where);
+  activity.played = [...(activity.played ?? []), played].slice(-KEPT);
   keep(where, activity);
 }
 
@@ -136,5 +164,5 @@ export function loggedFetch(fetch, where, { logs = () => true, logged = () => {}
 
 /** Empty the log: its requests and errors, and the events from before now. */
 export function clearActivity(where) {
-  keep(where, { requests: [], errors: [], clearedAt: new Date().toISOString() });
+  keep(where, { requests: [], errors: [], fired: [], played: [], clearedAt: new Date().toISOString() });
 }

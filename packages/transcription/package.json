@@ -18,7 +18,7 @@
   },
   "customElements": "custom-elements.json",
   "scripts": {
-    "analyze": "cem analyze --litelement --globs \"web-components/*.js\"",
+    "analyze": "cem analyze --litelement --globs \"web-components/*.js\" --exclude \"web-components/*.stories.js\"",
     "test": "node --test"
   },
   "peerDependencies": {
@@ -51,6 +51,7 @@
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@lit/context": "^1.1.6",
     "@lit/task": "^1.0.3",
+    "@testing-library/dom": "^10.4.2",
     "lit": "^3.3.3"
   }
 }

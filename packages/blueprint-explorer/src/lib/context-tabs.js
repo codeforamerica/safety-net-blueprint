@@ -1,7 +1,8 @@
 /**
  * The row of tabs on every page about one context: its overview, on the
  * context map, and the pages the other sections write about it, its
- * reference, state machines, events, rules, data dictionary and annotations.
+ * reference, state machines, events, rules, data dictionary, annotations and
+ * web components.
  * A context is a domain, so each tab opens its section's page for the
  * domain. Registries, which annotations cite across contexts, are the
  * site's, not a context's.
@@ -74,6 +75,7 @@ function tabsOf(contentDir, { id }) {
     ...rules.map((f) => ({ label: rules.length > 1 ? `Rules: ${rulesetLabel(f.slice(domain.length + 1, -'.html'.length))}` : 'Rules', page: `rules-docs/${f}` })),
     ...tab('Data dictionary', `data-dictionaries/${domain}.html`),
     ...tab('Annotations', `annotations-explorer/${domain}.html`),
+    ...tab('Components', `web-components/${domain}.html`),
   ];
 }
 

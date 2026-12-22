@@ -76,7 +76,7 @@
 </div>
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
-const { startMock, inEnvironment, hostMock, activitySwitch, askToSignIn, mountConversation } = globalThis.BlueprintMock;
+const { runOwnMock, mountConversation } = globalThis.BlueprintMock;
 
 const pageConfig = JSON.parse(document.getElementById('page-config').textContent);
 document.getElementById('title').textContent = pageConfig.title;
@@ -84,32 +84,15 @@ document.getElementById('title').textContent = pageConfig.title;
 document.getElementById('intro').textContent = pageConfig.description ?? '';
 document.getElementById('intro').hidden = !pageConfig.description;
 
-// The contracts as released for the environment picked in the header, with
-// its routing and sign-in, as on the API reference pages.
-const site = await inEnvironment({ scope: new URL('../mock/', location.href).href });
-// Its Activity log is its own, apart from the API reference pages'.
-const where = { scope: site.scope, version: site.version, log: 'playground' };
-
-// Activity, like a browser's developer tools: closed until asked for, and
-// empty each visit, as the conversation is, however the page was opened.
-activitySwitch({ contracts: site.contracts, ...where });
-// A call that needs the visitor signed in, such as a service's credentials,
-// asks them first; who's signed in shows in the top bar.
-const ask = askToSignIn(site, document.getElementById('sign-in-ask'));
-
-let running = await startMock({ contracts: site.contracts, ...where, seed: true, shared: false, ask });
-const host = {
-  mock: () => running.mock,
-  restart: async ({ seed }) => { running = await startMock({ contracts: site.contracts, ...where, seed, shared: false, ask }); hostMock({ ...host, seeded: seed, ms: running.ms }); },
-  reroute: async () => {},
-  seeded: true,
-  ms: running.ms,
-  keep: async () => {},
-};
-hostMock(host);
+// The picked environment's mock, the page's own, with its own Activity log;
+// a call that needs someone signed in, such as a service's credentials, asks
+// them first.
+const { site, where, mock } = await runOwnMock({
+  scope: new URL('../mock/', location.href).href, log: 'playground', askIn: document.getElementById('sign-in-ask'),
+});
 
 mountConversation(document.getElementById('moment'), {
-  mock: () => running.mock, where, components: globalThis.BlueprintPlaygroundComponents, contracts: site.contracts,
+  mock, where, components: globalThis.BlueprintComponents, contracts: site.contracts,
   spoken: pageConfig.spoken, typed: pageConfig.typed, model: pageConfig.model, sample: pageConfig.sample, scenarios: pageConfig.scenarios,
 });
 </script>

@@ -24,7 +24,8 @@ import { extract } from '@codeforamerica/blueprint-core/browser';
 import { logRequest } from './activity.js';
 import { mockChanged } from './control-panel.js';
 
-const ORIGIN = 'http://mock.invalid';
+/** The address the page's mock answers at: no real host. */
+export const ORIGIN = 'http://mock.invalid';
 
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 

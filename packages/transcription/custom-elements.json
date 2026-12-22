@@ -24,7 +24,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The profile the conversation runs under.",
+              "description": "The id of the profile a new conversation runs under.",
               "attribute": "profile-id"
             },
             {
@@ -34,7 +34,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "What the conversation is about: `chat` or `interview`.",
+              "description": "What kind of record the conversation is about, one of the set's transcript subjects.",
               "attribute": "subject-type"
             },
             {
@@ -44,7 +44,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The id of what it's about.",
+              "description": "The id of the record it's about.",
               "attribute": "subject-id"
             },
             {
@@ -54,7 +54,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The app the transcript says produced it, such as `intake-app/1.2.0`.",
+              "description": "The app the transcript says produced it, by name and version, such as `notes-app/1.2.0`.",
               "attribute": "client"
             },
             {
@@ -88,7 +88,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The profile the conversation runs under.",
+              "description": "The id of the profile a new conversation runs under.",
               "fieldName": "profileId"
             },
             {
@@ -96,7 +96,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "What the conversation is about: `chat` or `interview`.",
+              "description": "What kind of record the conversation is about, one of the set's transcript subjects.",
               "fieldName": "subjectType"
             },
             {
@@ -104,7 +104,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The id of what it's about.",
+              "description": "The id of the record it's about.",
               "fieldName": "subjectId"
             },
             {
@@ -112,7 +112,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The app the transcript says produced it, such as `intake-app/1.2.0`.",
+              "description": "The app the transcript says produced it, by name and version, such as `notes-app/1.2.0`.",
               "fieldName": "client"
             },
             {
@@ -266,20 +266,45 @@
               "name": "heard",
               "description": "By key, oldest first",
               "type": {
-                "text": "Map<string, { text?: string, speaker?: string }>"
+                "text": "Map<string, { text?: string, speaker?: string, finished?: string }>"
               }
             },
             {
               "name": "event",
               "type": {
-                "text": "{ type: string, data?: { key?: string, text?: string, speaker?: string } }"
+                "text": "{ id?: string, type: string, data?: { key?: string, text?: string, speaker?: string } }"
               }
             }
           ],
-          "description": "The lines still being heard after one of the session's line events.",
+          "description": "The lines being heard after one of the session's line events.",
           "return": {
             "type": {
-              "text": "Map<string, { text?: string, speaker?: string }>"
+              "text": "Map<string, { text?: string, speaker?: string, finished?: string }>"
+            }
+          }
+        },
+        {
+          "kind": "function",
+          "name": "heardAfterEntry",
+          "parameters": [
+            {
+              "name": "heard",
+              "type": {
+                "text": "Map<string, { finished?: string }>"
+              }
+            },
+            {
+              "name": "causationid",
+              "description": "The entry's created event's",
+              "type": {
+                "text": "string|undefined"
+              }
+            }
+          ],
+          "description": "The lines being heard once a transcript entry is created: the line it\ncame from, the line_finished its created event names as its cause, is the\nentry now.",
+          "return": {
+            "type": {
+              "text": "Map<string, object>"
             }
           }
         },
@@ -291,7 +316,7 @@
               "name": "heard"
             }
           ],
-          "description": "The newest line still being heard, or undefined."
+          "description": "The newest line still being heard, not yet finished, or undefined."
         }
       ],
       "exports": [
@@ -300,6 +325,14 @@
           "name": "heardAfter",
           "declaration": {
             "name": "heardAfter",
+            "module": "web-components/heard.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "heardAfterEntry",
+          "declaration": {
+            "name": "heardAfterEntry",
             "module": "web-components/heard.js"
           }
         },
@@ -501,8 +534,18 @@
               "type": {
                 "text": "string"
               },
-              "description": "The transcript to add messages to, when it isn't the conversation of the area it's in.",
+              "description": "The id of the transcript to add messages to, when it isn't the conversation of the area it's in.",
               "attribute": "transcript-id"
+            },
+            {
+              "kind": "field",
+              "name": "speakers",
+              "privacy": "public",
+              "type": {
+                "text": "array"
+              },
+              "description": "The speakers who get a box, such as `staff client`; every speaker when\nnot set. As an attribute, separated by spaces, as `class` is.",
+              "attribute": "speakers"
             }
           ],
           "events": [
@@ -517,8 +560,16 @@
               "type": {
                 "text": "string"
               },
-              "description": "The transcript to add messages to, when it isn't the conversation of the area it's in.",
+              "description": "The id of the transcript to add messages to, when it isn't the conversation of the area it's in.",
               "fieldName": "transcriptId"
+            },
+            {
+              "name": "speakers",
+              "type": {
+                "text": "array"
+              },
+              "description": "The speakers who get a box, such as `staff client`; every speaker when\nnot set. As an attribute, separated by spaces, as `class` is.",
+              "fieldName": "speakers"
             }
           ],
           "superclass": {
@@ -576,7 +627,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The profile to show.",
+              "description": "The id of the profile to show.",
               "attribute": "profile-id"
             },
             {
@@ -606,7 +657,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The profile to show.",
+              "description": "The id of the profile to show.",
               "fieldName": "profileId"
             },
             {
@@ -709,7 +760,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The transcript to show, when it isn't the conversation of the area it's in.",
+              "description": "The id of the transcript to show, when it isn't the conversation of the area it's in.",
               "attribute": "transcript-id"
             },
             {
@@ -719,7 +770,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The session transcribing it, if one is, for the line still being heard.",
+              "description": "The id of the session transcribing it, if one is, for the line still being heard.",
               "attribute": "session-id"
             }
           ],
@@ -735,7 +786,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The transcript to show, when it isn't the conversation of the area it's in.",
+              "description": "The id of the transcript to show, when it isn't the conversation of the area it's in.",
               "fieldName": "transcriptId"
             },
             {
@@ -743,7 +794,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The session transcribing it, if one is, for the line still being heard.",
+              "description": "The id of the session transcribing it, if one is, for the line still being heard.",
               "fieldName": "sessionId"
             }
           ],

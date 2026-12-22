@@ -2,7 +2,7 @@
  * Shared filesystem paths for all explorer build scripts.
  */
 
-import { readdirSync } from 'fs';
+import { existsSync, readdirSync } from 'fs';
 import { dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
 import { warnDeprecated } from './flags.js';
@@ -50,6 +50,49 @@ export function sourceLink(doc) {
   const { url, path } = doc.repository;
   const view = FILE_VIEWS[new URL(url).hostname];
   return view ? `${url}/${view}/${path}` : null;
+}
+
+/**
+ * Where each contract file is in its package's repository, by its path in the
+ * set (sourceLink), for a page to link a file it shows to its source.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ * @returns {Object<string, string>}
+ */
+export const sourceLinks = (docs) => Object.fromEntries(docs.flatMap((doc) => {
+  const link = sourceLink(doc);
+  return link ? [[doc.relativePath, link]] : [];
+}));
+
+/**
+ * Where a file of a package's that isn't a contract, such as one of its web
+ * components, is in its repository: its path from the package's folder, under
+ * the folder of the package's blueprint.yaml. Null as for sourceLink.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ * @param {string} name - The package's npm name
+ * @param {string} path - The file's path in the package, such as `web-components/controls.js`
+ * @returns {string|null}
+ */
+export function packageFileLink(docs, name, path) {
+  const own = docs.find((doc) => doc.type === 'package' && doc.package === name && doc.repository);
+  if (!own) return null;
+  const folder = dirname(own.repository.path);
+  return sourceLink({ repository: { url: own.repository.url, path: folder === '.' ? path : `${folder}/${path}` } });
+}
+
+/**
+ * The domains the site's API reference has a page for, so a page links to an
+ * operation's page only when there is one.
+ *
+ * @param {string} contentDir - The site
+ * @returns {string[]}
+ */
+export function apiReferencePages(contentDir) {
+  const apiDir = join(contentDir, 'api-reference');
+  return existsSync(apiDir)
+    ? readdirSync(apiDir).filter((name) => name.endsWith('.html') && name !== 'index.html').map((name) => name.slice(0, -'.html'.length))
+    : [];
 }
 
 /**

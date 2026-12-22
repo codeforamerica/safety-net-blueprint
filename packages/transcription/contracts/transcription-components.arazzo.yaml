@@ -1,0 +1,335 @@
+arazzo: 1.1.0
+info:
+  title: Transcription's components, at work
+  version: 1.0.0
+  x-domain: transcription
+  description: |
+    What each of the package's web components does, a step at a time: the calls it makes when a person uses it, the calls others make that it shows, and the events in between. Each story of a component (web-components/*.stories.js) names one of these workflows and the actor the component plays. On the explorer's Components tab, a step the component makes waits for a person to use it, or for the story's play to, and its request here is what the component sends; run without the components, as a test, the runner sends it.
+
+    Each workflow starts its own transcript, under one of the package's own profiles (transcription-transcripts-config.yaml), so each can be run on its own.
+  # Who acts. A step lists them in x-actors in the order they act, starting
+  # with the one who starts the step.
+  x-actors:
+    - id: app
+      name: App
+      description: The app on the page, with the story's component in it. It makes its own calls when a person uses it.
+    - id: otherApp
+      name: Another app
+      description: Another app working on the same transcript, such as one a second person uses. This scenario plays its part.
+    - id: transcript
+      name: Transcript
+      description: Keeps the transcript and its rules, on the server. In this demo, the mock runs it.
+sourceDescriptions:
+  - name: transcripts
+    url: https://contracts.codeforamerica.org/transcription/transcription-transcripts-openapi.yaml
+    type: openapi
+  - name: transcriptEvents
+    url: https://contracts.codeforamerica.org/transcription/transcription-events-asyncapi.yaml
+    type: asyncapi
+components:
+  parameters:
+    caller:
+      name: X-Caller-Id
+      in: header
+      value: example-app
+workflows:
+  - workflowId: watchingATranscript
+    summary: Watching a transcript
+    description: Another app starts a transcript and adds to it. The transcript component shows each line as it's added, and the pause.
+    steps:
+      - stepId: start
+        x-actors: [otherApp, transcript]
+        description: |
+          Start a transcript
+
+          - Under the typed profile, one of the package's own, which needs no transcription service.
+          - The transcript component is given its id.
+        operationId: $sourceDescriptions.transcripts.createTranscript
+        parameters:
+          - reference: $components.parameters.caller
+        requestBody:
+          payload:
+            # typed, one of the package's own profiles
+            profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
+            client: other-app/1.0.0
+            startedAt: '2026-10-12T16:00:00Z'
+            consentGiven: true
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          id: $response.body#/id
+
+      - stepId: addLine
+        x-actors: [otherApp, transcript]
+        description: |
+          Add a line
+
+          - The line shows in the transcript.
+        operationId: $sourceDescriptions.transcripts.addTranscriptEntry
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.start.outputs.id
+          - name: Idempotency-Key
+            in: header
+            value: line-1
+        requestBody:
+          payload:
+            kind: line
+            text: Is the meeting still on for Thursday?
+            speaker: staff
+            startedAt: '2026-10-12T16:00:05Z'
+            endedAt: '2026-10-12T16:00:05Z'
+        successCriteria:
+          - condition: $statusCode == 201
+
+      - stepId: addReply
+        x-actors: [otherApp, transcript]
+        description: |
+          Add a reply
+
+          - The reply shows under it.
+        operationId: $sourceDescriptions.transcripts.addTranscriptEntry
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.start.outputs.id
+          - name: Idempotency-Key
+            in: header
+            value: reply-1
+        requestBody:
+          payload:
+            kind: line
+            text: Yes, at two in the afternoon.
+            speaker: client
+            startedAt: '2026-10-12T16:00:09Z'
+            endedAt: '2026-10-12T16:00:09Z'
+        successCriteria:
+          - condition: $statusCode == 201
+
+      - stepId: pause
+        x-actors: [otherApp, transcript]
+        description: |
+          Pause
+
+          - The transcript shows that it's off the record.
+        operationId: $sourceDescriptions.transcripts.pauseTranscript
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.start.outputs.id
+        requestBody:
+          payload: {at: '2026-10-12T16:00:20Z'}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/status == 'paused'
+
+  - workflowId: changingAProfile
+    summary: Changing a profile
+    description: A person changes how long a profile waits in silence before a transcript closes.
+    steps:
+      - stepId: change
+        x-actors: [app, transcript]
+        description: |
+          Change how long it waits
+
+          - The person picks another time under "Closes after".
+          - The profile is changed for every transcript started under it from now on.
+        operationId: $sourceDescriptions.transcripts.updateTranscriptionProfile
+        parameters:
+          - reference: $components.parameters.caller
+          - name: profileId
+            in: path
+            # whisper, one of the package's own profiles
+            value: 7a1e0c2d-0000-4000-8000-0000000000b1
+        requestBody:
+          payload: {idleTimeout: PT5M}
+        successCriteria:
+          - condition: $statusCode == 200
+
+  - workflowId: startingAndStopping
+    summary: Starting and stopping
+    description: A person starts a typed transcript, and stops it.
+    steps:
+      - stepId: start
+        x-actors: [app, transcript]
+        description: |
+          Start
+
+          - The person confirms everyone has agreed to be recorded, and presses Start.
+        operationId: $sourceDescriptions.transcripts.createTranscript
+        parameters:
+          - reference: $components.parameters.caller
+        requestBody:
+          payload:
+            # typed, one of the package's own profiles
+            profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
+            client: example/1.0.0
+            startedAt: '2026-10-12T16:00:00Z'
+            consentGiven: true
+        successCriteria:
+          - condition: $statusCode == 201
+          - condition: $response.body#/status == 'recording'
+        outputs:
+          id: $response.body#/id
+
+      - stepId: created
+        x-actors: [transcript, app]
+        description: |
+          Created
+
+          - Anyone following the transcript gets its events.
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptCreated
+        action: receive
+        successCriteria:
+          - condition: $message.payload#/subject == $steps.start.outputs.id
+
+      - stepId: stop
+        x-actors: [app, transcript]
+        description: |
+          Stop
+
+          - The person presses Stop.
+        operationId: $sourceDescriptions.transcripts.closeTranscript
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.start.outputs.id
+        requestBody:
+          payload: {at: '2026-10-12T16:00:30Z'}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/status == 'closed'
+
+      - stepId: closed
+        x-actors: [transcript, app]
+        description: 'Status: closed'
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptClosed
+        action: receive
+        successCriteria:
+          - condition: $message.payload#/subject == $steps.start.outputs.id
+
+  - workflowId: typingAMessage
+    summary: Typing a message
+    description: Another app starts a transcript, and a person types a message into it.
+    steps:
+      - stepId: start
+        x-actors: [otherApp, transcript]
+        description: |
+          Start a transcript
+
+          - Under the typed profile. The typing boxes are given its id.
+        operationId: $sourceDescriptions.transcripts.createTranscript
+        parameters:
+          - reference: $components.parameters.caller
+        requestBody:
+          payload:
+            # typed, one of the package's own profiles
+            profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
+            client: other-app/1.0.0
+            startedAt: '2026-10-12T16:00:00Z'
+            consentGiven: true
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          id: $response.body#/id
+
+      - stepId: send
+        x-actors: [app, transcript]
+        description: |
+          Send a message
+
+          - The person types in Staff's box and presses Send.
+          - It's added as a line, said by staff, and shows in the transcript.
+        operationId: $sourceDescriptions.transcripts.addTranscriptEntry
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.start.outputs.id
+          - name: Idempotency-Key
+            in: header
+            value: message-1
+        requestBody:
+          payload:
+            kind: line
+            text: Is the meeting still on for Thursday?
+            speaker: staff
+            startedAt: '2026-10-12T16:00:05Z'
+            endedAt: '2026-10-12T16:00:05Z'
+        successCriteria:
+          - condition: $statusCode == 201
+          - condition: $response.body#/speaker == 'staff'
+
+  - workflowId: aTypedConversation
+    summary: A typed conversation
+    description: A person starts a transcript, types into it and stops it, with the components together in one conversation.
+    steps:
+      - stepId: start
+        x-actors: [app, transcript]
+        description: |
+          Start
+
+          - The person confirms everyone has agreed to be recorded, and presses Start.
+          - The transcript and the typing boxes take the new transcript from the conversation they're in.
+        operationId: $sourceDescriptions.transcripts.createTranscript
+        parameters:
+          - reference: $components.parameters.caller
+        requestBody:
+          payload:
+            # typed, one of the package's own profiles
+            profileId: 7a1e0c2d-0000-4000-8000-0000000000b3
+            client: example/1.0.0
+            startedAt: '2026-10-12T16:00:00Z'
+            consentGiven: true
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          id: $response.body#/id
+
+      - stepId: send
+        x-actors: [app, transcript]
+        description: |
+          Send a message
+
+          - The person types in Staff's box and presses Send. The line shows in the transcript.
+        operationId: $sourceDescriptions.transcripts.addTranscriptEntry
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.start.outputs.id
+          - name: Idempotency-Key
+            in: header
+            value: message-2
+        requestBody:
+          payload:
+            kind: line
+            text: Is the meeting still on for Thursday?
+            speaker: staff
+            startedAt: '2026-10-12T16:00:05Z'
+            endedAt: '2026-10-12T16:00:05Z'
+        successCriteria:
+          - condition: $statusCode == 201
+
+      - stepId: stop
+        x-actors: [app, transcript]
+        description: |
+          Stop
+
+          - The person presses Stop.
+        operationId: $sourceDescriptions.transcripts.closeTranscript
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.start.outputs.id
+        requestBody:
+          payload: {at: '2026-10-12T16:00:30Z'}
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/status == 'closed'

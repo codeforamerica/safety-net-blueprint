@@ -22,12 +22,11 @@
 import { signIn } from './sign-in.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
 import { extract } from '@codeforamerica/blueprint-core/browser';
-import { startMock } from './start-mock.js';
+import { startMock, ORIGIN } from './start-mock.js';
 import { trailFor, eventLines, followedFrom, HAPPENED_STYLE } from './event-trail.js';
 import { activityOf, clearActivity } from './activity.js';
 import { WHAT_RAN_STYLE } from './what-ran.js';
 
-const ORIGIN = 'http://mock.invalid';
 
 const el = (tag, text = '', className = '') => {
   const node = document.createElement(tag);
@@ -171,7 +170,13 @@ let panel = null;
  */
 export function mockChanged() {
   if (panel?.classList.contains('open')) render();
+  else openOnActivity?.();
 }
+
+// On a page whose point is watching calls happen, Activity opening the first
+// time something happens: set by activitySwitch, and gone once it has, or
+// once the person has switched it either way.
+let openOnActivity = null;
 
 /**
  * Hand the panel the page's mock, each time the page starts it.
@@ -233,7 +238,7 @@ const json = async (response) => (response.ok ? response.json() : null);
 
 /** Which of the activity log's kinds it shows. */
 let shownKinds = 'all';
-const KINDS = [['all', 'All'], ['requests', 'Requests'], ['events', 'Events'], ['errors', 'Errors']];
+const KINDS = [['all', 'All'], ['requests', 'Requests'], ['events', 'Events'], ['components', 'Components'], ['errors', 'Errors']];
 
 /** A request sent, opening to its body, the response and what it ran. */
 function requestLine(request, trail) {
@@ -259,16 +264,33 @@ function errorLine(error) {
   return row;
 }
 
+/** What a story's play did with its component, as a person would. */
+function playedLine(played) {
+  const row = el('div', '', 'happened-event');
+  row.append(el('span', `Play: ${played.action}`, 'happened-type'), el('span', `  in "${played.story}"`, 'happened-subject'));
+  return row;
+}
+
+/** An event a component on the page fired, opening to its detail. */
+function firedLine(fired) {
+  const row = el('details', '', 'happened-event');
+  const summary = el('summary');
+  summary.append(el('span', fired.type, 'happened-type'), el('span', `  from <${fired.component}>`, 'happened-subject'));
+  row.append(summary, el('div', 'Detail', 'happened-heading'), el('pre', fired.detail, 'happened-body'));
+  return row;
+}
+
 /**
  * Everything that happened in the mock, the latest first: each request Try
  * it sent with the events it set off under it, and the events nothing logged
- * set off, such as a timer firing, on their own; and the errors the page's
- * components reported. Clear empties it.
+ * set off, such as a timer firing, on their own; and the events the page's
+ * components fired, what a story's play did with them, and the errors they
+ * reported. Clear empties it.
  */
 function activitySection(running, events) {
   const docs = extract(options.contracts, 'docs');
   const trail = trailFor(docs, { scope: options.scope, routes: running.mock().routes });
-  const { requests, errors, clearedAt } = activityOf(options);
+  const { requests, errors, fired, played, clearedAt } = activityOf(options);
   const since = clearedAt ? events.filter((event) => !event.time || event.time >= clearedAt) : events;
 
   const bar = el('div', '', 'mp-filters');
@@ -284,6 +306,9 @@ function activitySection(running, events) {
   const box = el('div', '', 'happened');
   if (shownKinds === 'events') {
     box.append(...eventLines(since, { trail, newestFirst: true }));
+  } else if (shownKinds === 'components') {
+    const both = [...fired.map((each) => ({ time: each.time, line: firedLine(each) })), ...played.map((each) => ({ time: each.time, line: playedLine(each) }))];
+    box.append(...both.sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0)).map((each) => each.line));
   } else if (shownKinds === 'errors') {
     box.append(...[...errors].reverse().map(errorLine));
   } else {
@@ -304,11 +329,21 @@ function activitySection(running, events) {
         items.push({ time: root.time ?? '', events: group });
       }
       for (const error of errors) items.push({ time: error.time, error, events: [] });
+      for (const each of fired) items.push({ time: each.time, fired: each, events: [] });
+      for (const each of played) items.push({ time: each.time, played: each, events: [] });
     }
     items.sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0));
     for (const item of items) {
       if (item.error) {
         box.append(errorLine(item.error));
+        continue;
+      }
+      if (item.fired) {
+        box.append(firedLine(item.fired));
+        continue;
+      }
+      if (item.played) {
+        box.append(playedLine(item.played));
         continue;
       }
       if (!item.request) {
@@ -457,7 +492,8 @@ const SWITCH_STYLE = `
 /**
  * The Activity switch, in the page's breadcrumb bar, for a page that runs a
  * mock of its own and sends to it itself: the playground and Scenarios.
- * Like a browser's developer tools, it's off until asked for, and each visit
+ * It opens the first time something happens, since what happens is what
+ * these pages show, and stays as the person leaves it after that. Each visit
  * starts with an empty log, since the page's mock starts over too.
  *
  * @param {{ contracts: object, version: string, scope: string, log: string }} given - As
@@ -471,10 +507,13 @@ export function activitySwitch(given) {
   toggle.setAttribute('aria-controls', 'mock-panel');
   toggle.append('Activity', el('span', '', 'knob'));
   const show = (on) => { document.documentElement.dataset.tryIt = on ? 'on' : 'off'; toggle.setAttribute('aria-checked', String(on)); };
-  toggle.onclick = () => { const on = toggle.getAttribute('aria-checked') !== 'true'; show(on); setTryIt(on, given); };
-  addEventListener('try-it', (event) => show(event.detail.on));
+  toggle.onclick = () => { openOnActivity = null; const on = toggle.getAttribute('aria-checked') !== 'true'; show(on); setTryIt(on, given); };
+  addEventListener('try-it', (event) => { openOnActivity = null; show(event.detail.on); });
   document.querySelector('.page-controls')?.append(toggle);
   show(false);
+  // Open the first time something happens, since what happens is what these
+  // pages show; the person can close it, and it stays as they leave it.
+  openOnActivity = () => { openOnActivity = null; show(true); setTryIt(true, given); };
 }
 
 /**

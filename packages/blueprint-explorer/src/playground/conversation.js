@@ -19,15 +19,12 @@
  * asks for fires when it's due (timerService).
  */
 
-import { extract } from '@codeforamerica/blueprint-core/browser';
 import { answerMicrophone } from './as-microphone.js';
-import { loggedFetch, logError, causeText } from '../try-it/activity.js';
-import { mockChanged } from '../try-it/control-panel.js';
+import { ORIGIN } from '../try-it/start-mock.js';
+import { provideClients } from '../try-it/own-mock.js';
 import { waitingTimers } from '../try-it/event-trail.js';
 import { POINTER, unlinkHiddenIn } from '../lib/hidden-sections.js';
 
-const ORIGIN = 'http://mock.invalid';
-const CALLER = 'playground-staff';
 /** The client a transcript says produced it: this page. */
 const CLIENT = 'blueprint-playground/1.0.0';
 
@@ -154,30 +151,10 @@ export function mountConversation(root, { mock, where, components, contracts, sp
     sampled = await (await fetch(globalThis.BlueprintPlaygroundSample)).blob();
   };
 
-  // The components' requests go to the page's mock, logged for Activity, but
-  // not their reading what happened, as an app does over and over.
-  const logged = loggedFetch((request) => mock().fetch(request), where, {
-    logs: (request) => request.method !== 'GET',
-    logged: () => mockChanged(),
-  });
-  // Where the page's mock serves each context's API: its server's path in the
-  // environment's contracts, as the mock mounts it (start-mock.js).
-  const docs = extract(contracts, 'docs');
-  const baseOf = (context) => {
-    const api = docs.find((doc) => doc.type === 'openapi' && doc.domain === context && !doc.adapter);
-    return `${ORIGIN}${api?.model?.servers?.[0]?.base ?? ''}`;
-  };
   const conversation = el('div', '', 'pg-conversation');
   const notices = el('aside', '', 'pg-notices');
   root.append(conversation, notices);
-  const clients = components.provide(conversation, { baseOf, fetch: logged, headers: { 'X-Caller-Id': CALLER } }).value;
-  // What went wrong when a component's call fails goes to Activity; the
-  // component says only a few words.
-  conversation.addEventListener(components.errorEvent, ({ detail }) => {
-    logError(where, { time: new Date().toISOString(), message: detail.message, cause: causeText(detail.cause) });
-    mockChanged();
-  });
-  const { platform } = clients;
+  const { clients: { platform }, fetch: logged } = provideClients(conversation, { components, contracts, mock, where });
 
   /**
    * The timer service, for the timers this page's mock asks for: each one

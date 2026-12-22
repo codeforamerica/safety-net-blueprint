@@ -23,6 +23,8 @@ import { addTryIt } from './lib/operation-page.js';
 import { buildMock } from './try-it/build-mock.js';
 import { build as buildScenarios } from './try-it/build.js';
 import { build as buildPlayground } from './playground/build.js';
+import { build as buildComponents } from './web-components/build.js';
+import { packagesWithComponents, writeComponents } from './lib/web-components.js';
 import { build as buildHub } from './hub.js';
 import { unlinkHiddenSections } from './site.js';
 import { addSiteTabs } from './lib/site-tabs.js';
@@ -103,6 +105,12 @@ export async function buildPortal({ build, releases, out, clients }) {
   buildMock({ contentDir: out });
   addTryIt(out);
   if (!hide.includes('scenarios')) buildScenarios({ contentDir: out, docs, config });
+  // The packages' web components, for the playground and each context's
+  // Components tab; they run where the set's clients are given.
+  const packages = packagesWithComponents(docs);
+  const live = Boolean(clients) && packages.length > 0;
+  if (live) writeComponents(out, packages, clients);
+  if (!hide.includes('web-components')) await buildComponents({ contentDir: out, docs, config, packages, live });
   if (!hide.includes('playground')) buildPlayground({ contentDir: out, docs, config, configDir: out, clients });
   // The home page again, with cards for what's been added, and the control
   // panel now that there's a mock.

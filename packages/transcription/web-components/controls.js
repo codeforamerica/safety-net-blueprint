@@ -182,13 +182,13 @@ class Conversation {
  */
 export class TranscriptionControls extends BlueprintElement {
   static properties = {
-    /** The profile the conversation runs under. */
+    /** The id of the profile a new conversation runs under. */
     profileId: { type: String, attribute: 'profile-id' },
-    /** What the conversation is about: `chat` or `interview`. */
+    /** What kind of record the conversation is about, one of the set's transcript subjects. */
     subjectType: { type: String, attribute: 'subject-type' },
-    /** The id of what it's about. */
+    /** The id of the record it's about. */
     subjectId: { type: String, attribute: 'subject-id' },
-    /** The app the transcript says produced it, such as `intake-app/1.2.0`. */
+    /** The app the transcript says produced it, by name and version, such as `notes-app/1.2.0`. */
     client: { type: String },
     /** The transcription service's model, needed when the profile names a service, such as `whisper-tiny.en`. */
     model: { type: String },

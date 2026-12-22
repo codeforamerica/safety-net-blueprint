@@ -26,9 +26,9 @@ const LOAD = 'Couldn\'t load the transcript.';
  */
 export class TranscriptionTranscript extends BlueprintElement {
   static properties = {
-    /** The transcript to show, when it isn't the conversation of the area it's in. */
+    /** The id of the transcript to show, when it isn't the conversation of the area it's in. */
     transcriptId: { type: String, attribute: 'transcript-id' },
-    /** The session transcribing it, if one is, for the line still being heard. */
+    /** The id of the session transcribing it, if one is, for the line still being heard. */
     sessionId: { type: String, attribute: 'session-id' },
   };
 

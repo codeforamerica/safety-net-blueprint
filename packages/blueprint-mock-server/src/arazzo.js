@@ -484,13 +484,15 @@ function formOf(payload, files) {
  *
  * @param {{ relativePath: string, content: object }} scenario - The document as core loaded it
  * @param {Object} options - As for runScenario
- * @returns {{ results: object[], next: Function, runUntil: Function, preview: Function, finished: Function }}
+ * @returns {{ results: object[], next: Function, runUntil: Function, preview: Function, resolve: Function, finished: Function }}
  *   `next()` runs the next step and returns its result, or null when there is
  *   none; `runUntil(until)` runs on to a step, or to the end; `preview(step)`
  *   says what a step would send, from what the steps before it produced;
+ *   `resolve(workflowId, value)` is a value with its runtime expressions, such
+ *   as `$steps.start.outputs.id`, worked out the same way;
  *   `results` are each workflow's run so far.
  */
-export function startScenario(scenario, { fetch, operations, inputs = {}, origin = 'http://localhost', onStep, documents = [], workflows: chosen } = {}) {
+export function startScenario(scenario, { fetch, operations, inputs = {}, origin = 'http://localhost', onStep, documents = [], workflows: chosen, actors = {} } = {}) {
   // The scenario as core loaded it, which knows where it is: its sources'
   // relative URLs resolve against that, as Arazzo says.
   if (!scenario || typeof scenario !== 'object' || !('content' in scenario)) {
@@ -601,6 +603,17 @@ export function startScenario(scenario, { fetch, operations, inputs = {}, origin
   async function execute(section, step, scope) {
     if (step.workflowId !== undefined) return workflowStep(section, step, scope);
     if (isMessageStep(step)) return messageStep(step, scope);
+    // A call another part plays makes, such as a component a person uses:
+    // the run waits for that call, and checks what it got back.
+    const played = actors[step['x-actors']?.[0]];
+    if (played) {
+      const operation = operationOf(step, scope.document.sources, operations);
+      if (!operation) throw new Error(`Step ${step.stepId} names operation ${step.operationId}, which no API in the set declares`);
+      const { request, response } = await played(step, operation);
+      const stepScope = { ...scope, response };
+      const checks = (step.successCriteria ?? []).map((criterion) => ({ condition: criterion.condition, passed: meets(criterion, stepScope, step) }));
+      return { request, stepScope, checks, passed: checks.every((c) => c.passed) };
+    }
     const request = requestOf(step, scope);
     const retry = retryOf(step);
 
@@ -876,7 +889,12 @@ export function startScenario(scenario, { fetch, operations, inputs = {}, origin
     }
   }
 
-  return { results, next, runUntil, preview, finished: () => position >= queue.length,
+  /** A value with its runtime expressions resolved from what a workflow's steps have produced so far: one not produced yet is undefined. */
+  function resolveIn(workflowId, value) {
+    return resolve(value, scopes.get(workflowId) ?? { inputs: inputs[workflowId] ?? {}, steps: {}, workflows: workflowOutputs, document: own });
+  }
+
+  return { results, next, runUntil, preview, resolve: resolveIn, finished: () => position >= queue.length,
     close: () => events.close(),
   };
 }
@@ -914,6 +932,12 @@ function retryOf(step) {
  * @param {Array<{ relativePath: string, content: object }>} [options.documents] - Other
  *   Arazzo documents, whose workflows a step runs by
  *   `$sourceDescriptions.<name>.<workflowId>`; the one a source's `url` names
+ * @param {Object<string, Function>} [options.actors] - The parts someone
+ *   else plays, by the actor id a step lists first in `x-actors`: for a call
+ *   one of them makes, `(step, operation) => Promise<{ request, response }>`,
+ *   which waits for that call and gives what was sent ({ method, url,
+ *   headers, body }) and what came back ({ status, statusText, body,
+ *   headers }); the run checks that, in place of making the call itself
  * @param {string[]} [options.workflows] - The workflows to run, by workflowId,
  *   with every one they depend on, in the document's order; by default, every
  *   workflow no step runs. A workflow a step runs can be named too, to run on

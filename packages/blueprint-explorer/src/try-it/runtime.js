@@ -23,3 +23,6 @@ export { loggedFetch } from './activity.js';
 export { inEnvironment, chooseEnvironment, environments } from './environments.js';
 export { signInFromHeader, canSignIn } from './sign-in.js';
 export { mountConversation } from '../playground/conversation.js';
+export { runOwnMock, provideClients } from './own-mock.js';
+export { showStories } from './stories.js';
+export { mountTour, stepFetch, startOverButton, scenarioPicker, scenarios, TOUR_STYLE } from './tour.js';
