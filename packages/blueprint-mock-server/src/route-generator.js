@@ -268,6 +268,13 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
     const expressPath = convertPathFormat(endpoint.path);
     const method = endpoint.method.toLowerCase();
     const relativePath = endpoint.path.slice(apiMetadata.serverBasePath?.length ?? 0);
+    // A method this has no handler for, unless something registered before
+    // already serves the route, as a composition's routes serve a state
+    // record's PUT; addRoute keeps the first.
+    const unsupported = (on) => {
+      if (routes.has(routeKey(method, templateOf(expressPath)))) return;
+      console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on ${on}${endpoint.path}`);
+    };
     // What the path is and the resource it serves, from core's model of the
     // document (spec-loader.js markResources). A path the model has no
     // resource for — and metadata built without a document — is served by its
@@ -314,7 +321,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
     } else if (kind === 'me') {
       // GET /resource/me — the caller's own record, in the resource's collection
       if (method !== 'get') {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on ${endpoint.path}`);
+        unsupported('');
         continue;
       }
       handler = createCurrentUserHandler(apiMetadata, endpointWithCollection, deps);
@@ -330,7 +337,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         handler = createSingletonUpdateHandler(apiMetadata, endpointWithCollection, parentParam, parentField, deps);
         description = 'Update singleton sub-resource';
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on singleton ${endpoint.path}`);
+        unsupported('singleton ');
         continue;
       }
     } else if (!kind && method === 'post' && /\}\/[^/{}]+$/.test(endpoint.path) && !endpoint.external) {
@@ -381,7 +388,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         };
         description = 'Create resource';
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on collection ${endpoint.path}`);
+        unsupported('collection ');
         continue;
       }
     } else if (isCollection) {
@@ -477,7 +484,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         };
         description = 'Create sub-resource';
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on sub-collection ${endpoint.path}`);
+        unsupported('sub-collection ');
         continue;
       }
     } else if (isItem) {
@@ -511,7 +518,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
         handler = createDeleteHandler(apiMetadata, endpointWithCollection, deps);
         description = `Delete ${label}`;
       } else {
-        console.warn(`    Warning: Unsupported method ${method.toUpperCase()} on item ${endpoint.path}`);
+        unsupported('item ');
         continue;
       }
     } else {
