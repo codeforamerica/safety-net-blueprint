@@ -34,7 +34,7 @@ properties:
           type: string
         description: More query parameters for the provider's sign-in page, such as an audience.
   notice:
-    description: A strip across the top of every page while this environment is the one picked, saying what it's for, such as a sandbox's "Fictional data only", as GOV.UK's phase banner says a service is in alpha. Its colors are its type's, from the site's colors (explorer-settings.yaml, colors).
+    description: A strip across the top of every page while this environment is the one picked, saying what it's for, such as a sandbox's "Fictional data only", as GOV.UK's phase banner says a service is in alpha. Its colors are its type's, from the site's colors (colors, in the explorer's settingsSchema).
     type: object
     required:
       - text

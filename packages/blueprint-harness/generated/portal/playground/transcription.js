@@ -17,13 +17,13 @@ var BlueprintDemo = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // ../transcription/demos/index.js
+  // packages/transcription/demos/index.js
   var index_exports = {};
   __export(index_exports, {
     demos: () => demos
   });
 
-  // ../blueprint-core/src/ref-lookup.js
+  // packages/blueprint-core/src/ref-lookup.js
   function splitRef(ref) {
     const hashIdx = ref.indexOf("#");
     return hashIdx === -1 ? { file: ref, pointer: "" } : { file: ref.slice(0, hashIdx), pointer: ref.slice(hashIdx + 1) };
@@ -77,7 +77,7 @@ var BlueprintDemo = (() => {
     return [...up.length ? up : ["."], ...target.slice(shared)].join("/");
   }
 
-  // ../blueprint-core/src/contract-types.js
+  // packages/blueprint-core/src/contract-types.js
   var CONTRACT_TYPES = {
     openapi: { suffix: "-openapi.yaml", domain: "required", definesDomain: true },
     asyncapi: { suffix: "-asyncapi.yaml", domain: "required", definesDomain: true },
@@ -146,7 +146,7 @@ var BlueprintDemo = (() => {
     return [...new Set(declared)].sort();
   }
 
-  // ../blueprint-core/src/indexes.js
+  // packages/blueprint-core/src/indexes.js
   var ENDPOINT_METHODS = ["get", "post", "put", "patch", "delete"];
   var openapiDocs = (docs) => docs.filter((d) => d.type === "openapi");
   function schemaIndexOf(entries) {
@@ -178,7 +178,7 @@ var BlueprintDemo = (() => {
     return index;
   }
 
-  // ../blueprint-core/src/attachment.js
+  // packages/blueprint-core/src/attachment.js
   function apisOf(docs, domain) {
     return docs.filter((doc) => doc.type === "openapi" && (doc.domain ?? extractDomain(doc.content)) === domain && !isDeprecated(doc.content));
   }
@@ -217,7 +217,7 @@ var BlueprintDemo = (() => {
     return found[0] ?? null;
   }
 
-  // ../blueprint-core/src/openapi/utils.js
+  // packages/blueprint-core/src/openapi/utils.js
   function extractRefName(ref) {
     if (typeof ref !== "string") return null;
     const hash = ref.indexOf("#");
@@ -281,7 +281,7 @@ var BlueprintDemo = (() => {
     return Array.isArray(value.items) && ["total", "limit", "offset"].every((field) => field in value);
   }
 
-  // ../blueprint-core/src/rules.js
+  // packages/blueprint-core/src/rules.js
   function expandInputs(inputsMap, resolve = () => null) {
     const result = {};
     for (const [inputName, schema] of Object.entries(inputsMap || {})) {
@@ -533,7 +533,7 @@ var BlueprintDemo = (() => {
     return str.split("-").map((s, i) => i === 0 ? s : toPascalCase(s)).join("");
   }
 
-  // ../blueprint-core/src/event-names.js
+  // packages/blueprint-core/src/event-names.js
   function snakeCase(name) {
     return String(name).replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
   }
@@ -570,7 +570,7 @@ var BlueprintDemo = (() => {
     return changed ? out : machine;
   }
 
-  // ../blueprint-core/src/manifest.js
+  // packages/blueprint-core/src/manifest.js
   var FRAMEWORK = "@codeforamerica/blueprint-core";
   var PACKAGE_FILE = "blueprint.yaml";
   var PACKAGES_FOLDER = "packages";
@@ -630,7 +630,7 @@ var BlueprintDemo = (() => {
     return folder === "." ? relativePath : relativePath.slice(folder.length + 1);
   }
 
-  // ../blueprint-core/src/contract-readers.js
+  // packages/blueprint-core/src/contract-readers.js
   var CONFIG_METADATA_KEYS = /* @__PURE__ */ new Set(["$schema", "version", "domain"]);
   var ofType = (docs, type) => docs.filter((d) => d.type === type && d.content?.domain);
   function readSlaTypes(docs) {
@@ -784,7 +784,7 @@ var BlueprintDemo = (() => {
     return byDomain;
   }
 
-  // ../blueprint-core/src/examples.js
+  // packages/blueprint-core/src/examples.js
   function buildExamples(docs) {
     const byContext = {};
     for (const doc of docs.filter((d) => d.type === "openapi")) {
@@ -826,7 +826,7 @@ var BlueprintDemo = (() => {
     };
   }
 
-  // ../blueprint-core/src/openapi/model.js
+  // packages/blueprint-core/src/openapi/model.js
   function buildApiModel(content) {
     const nodes = /* @__PURE__ */ new Map();
     const resources = [];
@@ -934,7 +934,7 @@ var BlueprintDemo = (() => {
     }
   }
 
-  // ../blueprint-core/src/doc.js
+  // packages/blueprint-core/src/doc.js
   function toDoc({ path, relativePath = null, url = null, package: packageName = null, repository = null, domain = null, type, content }) {
     return Object.freeze({
       path: path ?? relativePath,
@@ -1099,7 +1099,7 @@ var BlueprintDemo = (() => {
     };
   }
 
-  // ../blueprint-core/src/artifact.js
+  // packages/blueprint-core/src/artifact.js
   var ARTIFACT_VERSION = 2;
   function docsFromArtifact(artifact) {
     if (!artifact || typeof artifact !== "object" || Array.isArray(artifact)) {
@@ -1116,7 +1116,7 @@ var BlueprintDemo = (() => {
     return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc), repository: repositoryFrom(artifact.manifest, doc) }));
   }
 
-  // ../blueprint-core/src/compositions.js
+  // packages/blueprint-core/src/compositions.js
   var JSON_PATCH_SCHEMA = "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/JsonPatch";
   var LIST_QUERY_PARAMS = [
     { $ref: "./components/parameters.yaml#/SearchQueryParam" },
@@ -1639,7 +1639,7 @@ var BlueprintDemo = (() => {
     return result;
   }
 
-  // ../blueprint-core/src/generate/refs.js
+  // packages/blueprint-core/src/generate/refs.js
   function detectComponentPrefix(spec) {
     return findPrefix(spec) ?? "./";
   }
@@ -1681,7 +1681,7 @@ var BlueprintDemo = (() => {
     return walk(overlay);
   }
 
-  // ../blueprint-core/src/steps.js
+  // packages/blueprint-core/src/steps.js
   function* everyStep(steps) {
     if (!Array.isArray(steps)) return;
     for (const step of steps) {
@@ -1698,7 +1698,7 @@ var BlueprintDemo = (() => {
     }
   }
 
-  // ../blueprint-core/src/generate/rpc.js
+  // packages/blueprint-core/src/generate/rpc.js
   function buildOperationId(trigger, objectName) {
     return `${trigger.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}${objectName}`;
   }
@@ -1893,7 +1893,7 @@ ${CALL_FAILURE}` : described,
     return overlays;
   }
 
-  // ../blueprint-core/src/generate/events.js
+  // packages/blueprint-core/src/generate/events.js
   var BASE_EVENTS = "https://contracts.codeforamerica.org/core/defs/events.yaml";
   var OPENAPI_SCHEMA_FORMAT = "application/vnd.oai.openapi;version=3.1.0";
   var asOpenApi = (schema) => ({ schemaFormat: OPENAPI_SCHEMA_FORMAT, schema });
@@ -2148,7 +2148,7 @@ ${CALL_FAILURE}` : described,
     return catalogs;
   }
 
-  // ../blueprint-core/src/generate.js
+  // packages/blueprint-core/src/generate.js
   function generatedOverlays(docs) {
     return buildOverlays(positionedOnly(docs));
   }
@@ -2279,7 +2279,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return out;
   }
 
-  // ../blueprint-core/src/operations.js
+  // packages/blueprint-core/src/operations.js
   var METHODS = ["get", "put", "post", "patch", "delete"];
   function readOperations(docs) {
     const positioned = docs.filter((d) => d.relativePath !== null);
@@ -2340,7 +2340,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return { all, repeated, byId };
   }
 
-  // ../blueprint-core/src/references.js
+  // packages/blueprint-core/src/references.js
   function readReferences(docs) {
     const byRelativePath = indexByRelativePath(docs);
     const pathByRelativePath = new Map(docs.filter((d) => d.relativePath).map((d) => [d.relativePath, d.path]));
@@ -2372,7 +2372,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return references;
   }
 
-  // ../blueprint-core/src/extract.js
+  // packages/blueprint-core/src/extract.js
   var READERS = {
     relationships: buildRelationshipIndex,
     "state-machines": readStateMachines,
@@ -2397,7 +2397,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return reader(docs, options);
   }
 
-  // ../transcription/demos/as-microphone.js
+  // packages/transcription/demos/as-microphone.js
   function answerMicrophone(picked) {
     const devices = navigator.mediaDevices;
     if (!devices?.getUserMedia) return;
@@ -2458,7 +2458,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return given.stream;
   }
 
-  // ../transcription/demos/from-contracts.js
+  // packages/transcription/demos/from-contracts.js
   var OPERATIONS = [
     "createSession",
     "getSession",
@@ -2572,7 +2572,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     };
   }
 
-  // ../transcription/demos/conversation.js
+  // packages/transcription/demos/conversation.js
   var CALLER = "transcription-demo";
   var CLIENT = "transcription-demo/1.0.0";
   var EVENT = "transcription.session.";
@@ -3055,7 +3055,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     };
   }
 
-  // ../transcription/demos/index.js
+  // packages/transcription/demos/index.js
   var demos = [
     {
       id: "conversation",

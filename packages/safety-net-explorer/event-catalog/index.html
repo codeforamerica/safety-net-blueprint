@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Safety Net Blueprint — Events</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 240px;
       min-width: 240px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -73,21 +73,21 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
-    a { color: #5650BE; text-decoration: none; }
+    a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
     table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
     #content { font-size: 14px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
-    <div style="background:#2B1A78;color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <div style="background:var(--color-primary);color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
     <span style="font-size:1.1rem;font-weight:800;">Events</span>
     <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every event, by the context that sends it. Each opens what it carries, who sends it and who receives it.</span>
   </div>
@@ -133,9 +133,9 @@
       </div>
     </nav>
     <main id="content">
-      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;overflow:hidden;"><table>
+      <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:8px;overflow:hidden;"><table>
       <thead><tr><th>Event</th><th>What it says</th></tr></thead>
-      <tbody><tr><th colspan="2" style="background:#E6EBF9;"><a href="case-management.html">Case Management</a></th></tr><tr>
+      <tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="case-management.html">Case Management</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="case-management.html#event-case-management.case.created"><code>case-management.case.created</code></a></td>
       <td>A Case was created. Carries the record as created.</td>
     </tr><tr>
@@ -144,7 +144,7 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="case-management.html#event-case-management.case.updated"><code>case-management.case.updated</code></a></td>
       <td>A Case was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="client-management.html">Client Management</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="client-management.html">Client Management</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="client-management.html#event-client-management.person.created"><code>client-management.person.created</code></a></td>
       <td>A Person was created. Carries the record as created.</td>
     </tr><tr>
@@ -156,10 +156,10 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="client-management.html#event-client-management.person.updated"><code>client-management.person.updated</code></a></td>
       <td>A Person was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="communication.html">Communication</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="communication.html">Communication</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="communication.html#event-communication.notice.sent"><code>communication.notice.sent</code></a></td>
       <td>Emitted when Communication sends a notice to a client.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="data-exchange.html">Data Exchange</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="data-exchange.html">Data Exchange</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.call.completed"><code>data-exchange.call.completed</code></a></td>
       <td>Emitted when an external service call returns a conclusive, inconclusive, or partial result.</td>
     </tr><tr>
@@ -177,7 +177,7 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.external_service_call.deleted"><code>data-exchange.external_service_call.deleted</code></a></td>
       <td>A ExternalServiceCall was deleted. The subject is the record's id.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="document-management.html">Document Management</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="document-management.html">Document Management</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document_link.created"><code>document-management.document_link.created</code></a></td>
       <td>A DocumentLink was created. Carries the record as created.</td>
     </tr><tr>
@@ -198,7 +198,7 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document.updated"><code>document-management.document.updated</code></a></td>
       <td>A Document was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="eligibility.html">Eligibility</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="eligibility.html">Eligibility</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.decision.completed"><code>eligibility.decision.completed</code></a></td>
       <td>Intake records the outcome per member; Determination checks if all Decisions are resolved.</td>
     </tr><tr>
@@ -216,7 +216,7 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.withdrawn"><code>eligibility.determination.withdrawn</code></a></td>
       <td>Emitted when a Determination is withdrawn; already-resolved Decisions are preserved as the audit record.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="identity-access.html">Identity Access</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="identity-access.html">Identity Access</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="identity-access.html#event-identity-access.user.created"><code>identity-access.user.created</code></a></td>
       <td>A User was created. Carries the record as created.</td>
     </tr><tr>
@@ -225,7 +225,7 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="identity-access.html#event-identity-access.user.updated"><code>identity-access.user.updated</code></a></td>
       <td>A User was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="intake.html">Intake</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="intake.html">Intake</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.created"><code>intake.application_member.created</code></a></td>
       <td>A ApplicationMember was created. Carries the record as created.</td>
     </tr><tr>
@@ -432,13 +432,13 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.waived"><code>intake.verification.waived</code></a></td>
       <td>Signals the obligation is resolved without evidence.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="platform.html">Platform</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="platform.html">Platform</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.cancelled"><code>platform.timer.cancelled</code></a></td>
       <td>Cancels a pending timer; a no-op if it has already fired.</td>
     </tr><tr>
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.requested"><code>platform.timer.requested</code></a></td>
       <td>Asks for a timer; the scheduler registers it and publishes the callback event when it fires.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="scheduling.html">Scheduling</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="scheduling.html">Scheduling</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="scheduling.html#event-scheduling.appointment.created"><code>scheduling.appointment.created</code></a></td>
       <td>A Appointment was created. Carries the record as created.</td>
     </tr><tr>
@@ -447,7 +447,7 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="scheduling.html#event-scheduling.appointment.updated"><code>scheduling.appointment.updated</code></a></td>
       <td>A Appointment was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="workflow.html">Workflow</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="workflow.html">Workflow</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.queue.created"><code>workflow.queue.created</code></a></td>
       <td>A Queue was created. Carries the record as created.</td>
     </tr><tr>
@@ -630,8 +630,8 @@
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

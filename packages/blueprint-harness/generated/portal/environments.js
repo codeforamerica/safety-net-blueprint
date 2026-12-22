@@ -3,12 +3,12 @@ globalThis.BlueprintExplorer ??= {};
 globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"type":"warning","label":"Sandbox","html":"Fictional data only. Calls go to a mock in your browser, not a real server."}},{"name":"dev-browser-hybrid","notice":{"type":"warning","label":"Sandbox","html":"Fictional data only. Calls go to a mock in your browser, and signing in uses a stand-in."},"signIn":true},{"name":"dev-localhost","notice":{"type":"info","label":"This machine","html":"Calls go to a server on this machine at localhost:1080, such as the mock server (npm run mock:start)."}}];
 // The top bar that shows them (try-it/top-bar.js).
 (() => {
-  // ../blueprint-explorer/src/try-it/environments.js
+  // packages/blueprint-explorer/src/try-it/environments.js
   var environmentScope = (scope2, name) => `${scope2}#${encodeURIComponent(name)}`;
   var CHOSEN = "blueprint-mock-environment:";
   var SWITCHING = "blueprint-mock-switching:";
 
-  // ../blueprint-explorer/src/try-it/signed-in.js
+  // packages/blueprint-explorer/src/try-it/signed-in.js
   var keyFor = (scope2) => `blueprint-mock-sign-in:${scope2}`;
   var SIGNED_IN_EVENT = "blueprint-sign-in";
   function signedIn({ scope: scope2 }) {
@@ -29,7 +29,7 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"ty
     dispatchEvent(new Event(SIGNED_IN_EVENT));
   }
 
-  // ../blueprint-explorer/src/try-it/top-bar.js
+  // packages/blueprint-explorer/src/try-it/top-bar.js
   var root;
   var scope;
   var el = (tag, text = "", attributes = {}) => Object.assign(document.createElement(tag), text ? { textContent: text } : {}, attributes);

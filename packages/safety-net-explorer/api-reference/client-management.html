@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Safety Net Blueprint — Person API</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 260px;
       min-width: 260px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -81,14 +81,14 @@
   .op-line { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 10px; }
   .op-meta { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 20px; }
   /* The path keeps its room and breaks only after a slash; the operationId shrinks first. */
-  .op-path { font: 600 13px monospace; color: #1a1a1a; min-width: 0; overflow-wrap: anywhere; }
+  .op-path { font: 600 13px monospace; color: var(--color-base); min-width: 0; overflow-wrap: anywhere; }
   .op-path > span { white-space: nowrap; }
   .op-name { font-size: 13px; color: #555; }
   .op-id { font-size: 11px; color: #999; flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .content-item.op-get    { border-color: #00AD93 !important; }    .op-get > details > summary    { background: #E2F9F666; }
-  .content-item.op-post   { border-color: #5650BE !important; }   .op-post > details > summary   { background: #E6EBF988; }
-  .content-item.op-patch, .content-item.op-put { border-color: #FFB446 !important; } .op-patch > details > summary, .op-put > details > summary { background: #FFF3E088; }
-  .content-item.op-delete { border-color: #AF121D !important; } .op-delete > details > summary { background: #F9C8CB88; }
+  .content-item.op-get    { border-color: var(--color-accent-cool) !important; }    .op-get > details > summary    { background: var(--color-success-lighter)66; }
+  .content-item.op-post   { border-color: var(--color-secondary) !important; }   .op-post > details > summary   { background: var(--color-secondary-lighter)88; }
+  .content-item.op-patch, .content-item.op-put { border-color: var(--color-warning) !important; } .op-patch > details > summary, .op-put > details > summary { background: var(--color-warning-lighter)88; }
+  .content-item.op-delete { border-color: var(--color-error) !important; } .op-delete > details > summary { background: var(--color-error-lighter)88; }
   .content-item > details[open] > summary { border-bottom: 1px solid rgba(0,0,0,0.06); }
   .op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; padding: 2px 18px 16px; font-size: 12.5px; line-height: 1.45; }
   /* The request and the responses beside the docs, where there's room. */
@@ -101,13 +101,13 @@
   .op-side { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
   .op-side > * { margin-top: 0 !important; flex-shrink: 0; }
   .op-section { margin-top: 12px; }
-  .op-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: #1a1a1a; padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid #ececec; }
+  .op-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--color-base); padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid #ececec; }
   .param, .field { padding: 5px 0; }
   .field-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-  .fname { font: 600 12.5px monospace; color: #1a1a1a; }
+  .fname { font: 600 12.5px monospace; color: var(--color-base); }
   .ftype { font: 11.5px monospace; color: #777; }
   .fpreview { font: 11.5px monospace; color: #999; }
-  .freq { font-size: 11.5px; color: #AF121D; }
+  .freq { font-size: 11.5px; color: var(--color-error); }
   .fdesc { display: block; color: #555; margin-top: 1px; }
   .fdesc p { margin: 0; }
   .values { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
@@ -116,28 +116,28 @@
   .nested { margin: 0 0 2px 5px; padding-left: 12px; border-left: 2px solid #eeeaf8; }
   .field-summary { list-style: none; cursor: pointer; display: block; padding: 0; background: none !important; }
   .field-summary .chevron { font-size: 9px; color: #aaa; }
-  details.more > summary { list-style: none; cursor: pointer; font-size: 12px; color: #5650BE; background: none !important; }
+  details.more > summary { list-style: none; cursor: pointer; font-size: 12px; color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
-  .schema-name { font: 600 12px monospace; color: #5650BE; }
+  .schema-name { font: 600 12px monospace; color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: 13px; color: #555; margin: 0 0 12px; }
   .pill { font: 400 11px sans-serif; color: #666; border: 1px solid #ddd; border-radius: 10px; padding: 0 8px; }
-  .pill-req { color: #AF121D; border-color: #f3c2c2; }
+  .pill-req { color: var(--color-error); border-color: #f3c2c2; }
   .resp-tabs { display: flex; gap: 2px; margin: 0 0 4px; border-bottom: 1px solid #ececec; }
   .resp-tab { font: 600 12px monospace; padding: 3px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: #888; cursor: pointer; margin-bottom: -1px; }
-  .resp-tab.on { color: #1a1a1a; border-bottom-color: #5650BE; }
-  .resp-tab.resp-ok.on { border-bottom-color: #006152; }
-  .resp-tab.resp-bad.on { border-bottom-color: #AF121D; }
+  .resp-tab.on { color: var(--color-base); border-bottom-color: var(--color-secondary); }
+  .resp-tab.resp-ok.on { border-bottom-color: var(--color-success); }
+  .resp-tab.resp-bad.on { border-bottom-color: var(--color-error); }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
   .try-code .tabs button { font: 600 11px sans-serif; padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
-  .try-code .tabs button.on { background: #2B1A78; color: #fff; }
+  .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
   .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
   .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
   .try-code .tabs.variants { background: #fff; }
-  .try-code .tabs.variants button.on { background: #e3e1f5; color: #2B1A78; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
   .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; max-height: 24rem; white-space: pre; }
   /* What Try it lets you edit in the code, and when it isn't JSON. */
   .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
@@ -156,7 +156,7 @@
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Client Management" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Client Management</span><a href="../context-map/domain_client_management.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/client-management.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../event-catalog/client-management.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/client-management.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->5 endpoints<!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Client Management" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Client Management</span><a href="../context-map/domain_client_management.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/client-management.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../event-catalog/client-management.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/client-management.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->5 endpoints<!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -192,15 +192,15 @@
     <main id="content">
       <section id="section-persons" style="margin-bottom:2.5rem;">
       <div style="margin-bottom:1rem;">
-        <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Persons</h2>
+        <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.25rem;">Persons</h2>
         <p style="font-size:12px;color:#666;">Manage persons.</p>
       </div>
-      <div id="op-get-persons" class="content-item op-get" data-try-op="listPersons" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+      <div id="op-get-persons" class="content-item op-get" data-try-op="listPersons" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-success-lighter);color:var(--color-success);border:1px solid var(--color-accent-cool);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span></code>
       </span>
       <span class="op-meta">
@@ -287,7 +287,7 @@ const response = await clientManagement.listPersons({
       <div class="fdesc">A paginated collection of persons. <span class="schema-name">PersonList</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">total</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">total</span>
         <span class="ftype">integer</span>
         <span class="freq">required</span>
         
@@ -296,7 +296,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">limit</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">limit</span>
         <span class="ftype">integer</span>
         <span class="freq">required</span>
         
@@ -305,7 +305,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">offset</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">offset</span>
         <span class="ftype">integer</span>
         <span class="freq">required</span>
         
@@ -314,7 +314,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">hasNext</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">hasNext</span>
         <span class="ftype">boolean</span>
         
         
@@ -326,7 +326,7 @@ const response = await clientManagement.listPersons({
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
-              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">items</span>
+              <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">items</span>
               <span class="ftype">array[Person]</span>
               <span class="fpreview">{ createdAt, id, updatedAt }</span>
               <span class="freq">required</span>
@@ -336,7 +336,7 @@ const response = await clientManagement.listPersons({
           </summary>
           <div class="nested"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -345,7 +345,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -354,7 +354,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -368,7 +368,7 @@ const response = await clientManagement.listPersons({
       <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -377,7 +377,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -386,7 +386,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -398,7 +398,7 @@ const response = await clientManagement.listPersons({
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -407,7 +407,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -416,7 +416,7 @@ const response = await clientManagement.listPersons({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -428,12 +428,12 @@ const response = await clientManagement.listPersons({
   </div></aside>
     </div>
   </details>
-</div><div id="op-post-persons" class="content-item op-post" data-try-op="createPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-post-persons" class="content-item op-post" data-try-op="createPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E6EBF9;color:#2B1A78;border:1px solid #5650BE;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-secondary-lighter);color:var(--color-primary);border:1px solid var(--color-secondary);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span></code>
       </span>
       <span class="op-meta">
@@ -460,7 +460,7 @@ const response = await clientManagement.listPersons({
     </h4>
     <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         
         
@@ -487,7 +487,7 @@ const response = await clientManagement.createPerson({
       <div class="fdesc">Person created successfully. <span class="schema-name">Person</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -496,7 +496,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -505,7 +505,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -517,7 +517,7 @@ const response = await clientManagement.createPerson({
       <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -526,7 +526,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -535,7 +535,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -547,7 +547,7 @@ const response = await clientManagement.createPerson({
       <div class="fdesc">A conflict occurred with the current state of the resource. <span class="schema-name">Conflict</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -556,7 +556,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -565,7 +565,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -577,7 +577,7 @@ const response = await clientManagement.createPerson({
       <div class="fdesc">The request was well-formed but contained semantic errors. <span class="schema-name">UnprocessableEntity</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -586,7 +586,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -595,7 +595,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -607,7 +607,7 @@ const response = await clientManagement.createPerson({
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -616,7 +616,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -625,7 +625,7 @@ const response = await clientManagement.createPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -637,12 +637,12 @@ const response = await clientManagement.createPerson({
   </div></aside>
     </div>
   </details>
-</div><div id="op-get-persons-personId" class="content-item op-get" data-try-op="getPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-get-persons-personId" class="content-item op-get" data-try-op="getPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-success-lighter);color:var(--color-success);border:1px solid var(--color-accent-cool);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span>/<wbr><span>{personId}</span></code>
       </span>
       <span class="op-meta">
@@ -692,7 +692,7 @@ const response = await clientManagement.getPerson({
       <div class="fdesc">Person retrieved successfully. <span class="schema-name">Person</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -701,7 +701,7 @@ const response = await clientManagement.getPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -710,7 +710,7 @@ const response = await clientManagement.getPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -722,7 +722,7 @@ const response = await clientManagement.getPerson({
       <div class="fdesc">The requested resource was not found. <span class="schema-name">NotFound</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -731,7 +731,7 @@ const response = await clientManagement.getPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -740,7 +740,7 @@ const response = await clientManagement.getPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -752,7 +752,7 @@ const response = await clientManagement.getPerson({
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -761,7 +761,7 @@ const response = await clientManagement.getPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -770,7 +770,7 @@ const response = await clientManagement.getPerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -782,12 +782,12 @@ const response = await clientManagement.getPerson({
   </div></aside>
     </div>
   </details>
-</div><div id="op-patch-persons-personId" class="content-item op-patch" data-try-op="updatePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-patch-persons-personId" class="content-item op-patch" data-try-op="updatePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#FFF3E0;color:#7A4800;border:1px solid #FFB446;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">PATCH</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-warning-lighter);color:#7A4800;border:1px solid var(--color-warning);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">PATCH</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span>/<wbr><span>{personId}</span></code>
       </span>
       <span class="op-meta">
@@ -825,7 +825,7 @@ const response = await clientManagement.getPerson({
       <span class="pill">application/json</span>
       <span class="pill pill-req">required</span>
     </h4>
-    <div class="body-fields"><div style="padding:8px 12px;"><span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;background:#F7EDE8;color:#6B3A2A;font-family:monospace;">object</span></div></div>
+    <div class="body-fields"><div style="padding:8px 12px;"><span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;background:var(--color-accent-warm-lighter);color:#6B3A2A;font-family:monospace;">object</span></div></div>
   </div>
       </div>
       <aside class="op-side"><div class="try-code code-samples">
@@ -848,7 +848,7 @@ const response = await clientManagement.updatePerson({
       <div class="fdesc">Person updated successfully. <span class="schema-name">Person</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -857,7 +857,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -866,7 +866,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -878,7 +878,7 @@ const response = await clientManagement.updatePerson({
       <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -887,7 +887,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -896,7 +896,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -908,7 +908,7 @@ const response = await clientManagement.updatePerson({
       <div class="fdesc">The requested resource was not found. <span class="schema-name">NotFound</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -917,7 +917,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -926,7 +926,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -938,7 +938,7 @@ const response = await clientManagement.updatePerson({
       <div class="fdesc">The request was well-formed but contained semantic errors. <span class="schema-name">UnprocessableEntity</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -947,7 +947,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -956,7 +956,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -968,7 +968,7 @@ const response = await clientManagement.updatePerson({
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -977,7 +977,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -986,7 +986,7 @@ const response = await clientManagement.updatePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -998,12 +998,12 @@ const response = await clientManagement.updatePerson({
   </div></aside>
     </div>
   </details>
-</div><div id="op-delete-persons-personId" class="content-item op-delete" data-try-op="deletePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-delete-persons-personId" class="content-item op-delete" data-try-op="deletePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#F9C8CB;color:#7B0A11;border:1px solid #AF121D;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">DELETE</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-error-lighter);color:#7B0A11;border:1px solid var(--color-error);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">DELETE</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span>/<wbr><span>{personId}</span></code>
       </span>
       <span class="op-meta">
@@ -1056,7 +1056,7 @@ const response = await clientManagement.deletePerson({
       <div class="fdesc">The requested resource was not found. <span class="schema-name">NotFound</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1065,7 +1065,7 @@ const response = await clientManagement.deletePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1074,7 +1074,7 @@ const response = await clientManagement.deletePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -1086,7 +1086,7 @@ const response = await clientManagement.deletePerson({
       <div class="fdesc">A conflict occurred with the current state of the resource. <span class="schema-name">Conflict</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1095,7 +1095,7 @@ const response = await clientManagement.deletePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1104,7 +1104,7 @@ const response = await clientManagement.deletePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -1116,7 +1116,7 @@ const response = await clientManagement.deletePerson({
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1125,7 +1125,7 @@ const response = await clientManagement.deletePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1134,7 +1134,7 @@ const response = await clientManagement.deletePerson({
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -1405,8 +1405,8 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;
@@ -1430,7 +1430,10 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
   #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
   #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
   #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
-  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: #2B1A78; }
+  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
+  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px system-ui, sans-serif; color: #fff; background: var(--color-secondary);
+    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  html[data-try-it="on"] .op-try { display: none; }
   html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }
   /* Narrow, the panel docks along the bottom instead, as developer tools do. */
   @media (max-width: 1200px) { html[data-try-it="on"] body { padding-right: 0; padding-bottom: var(--mock-panel-height, 40vh); } }
@@ -1453,19 +1456,34 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
     return load(new URL('mock/mock.js', root).href);
   };
 
-  const toggle = document.createElement('button');
-  toggle.id = 'try-it-switch';
-  toggle.type = 'button';
-  toggle.setAttribute('role', 'switch');
-  toggle.setAttribute('aria-controls', 'mock-panel');
-  toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
-  const controls = document.querySelector('.page-controls');
-  if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  // A page that sends to the mock has Try it on each operation, as Swagger UI
+  // and Redocly do, where its form is; any other, one switch in the top bar.
+  let toggle = null;
+  const tryButtons = [];
+  if (true) {
+    for (const side of document.querySelectorAll('[data-try-op] .op-side')) {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'op-try', textContent: 'Try it' });
+      button.title = 'Send this request to the mock running in this page';
+      button.setAttribute('aria-controls', 'mock-panel');
+      button.onclick = () => turn(true);
+      side.prepend(button);
+      tryButtons.push(button);
+    }
+  } else {
+    toggle = document.createElement('button');
+    toggle.id = 'try-it-switch';
+    toggle.type = 'button';
+    toggle.setAttribute('role', 'switch');
+    toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
+    const controls = document.querySelector('.page-controls');
+    if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  }
 
   const show = (on) => {
     document.documentElement.dataset.tryIt = on ? 'on' : 'off';
+    if (!toggle) return;
     toggle.setAttribute('aria-checked', String(on));
-    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to send requests to the mock running in this page';
+    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
   };
   const turn = (on) => {
     remember(on);
@@ -1473,15 +1491,15 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
     // In the environment the reader picked, as released (try-it/environments.js).
     return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site));
   };
-  toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
-  // The panel's own Close turns it off too.
+  if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
+  // The panel's own Close turns it off.
   addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
   show(stored());
   // Wait until every script on the page has run: environments.js, which lists
   // the environments, comes after this one. A site with none, the
-  // documentation alone, has nothing to try, so the switch goes.
+  // documentation alone, has nothing to try, so Try it goes.
   const settle = () => {
-    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle.remove(); return; }
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); for (const button of tryButtons) button.remove(); return; }
     if (stored()) turn(true);
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });
