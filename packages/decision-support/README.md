@@ -36,7 +36,7 @@ npm install @codeforamerica/contracts-decision-support
 - **Optional:** the build warns, and that part can't be used.
 - **Subjects, authors, evidence sources:** follow core's [`record-kinds-schema.yaml`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/base-contracts/schemas/record-kinds-schema.yaml). Each entry id is a value, in snake_case, naming a resource or `external: true`.
 - **Categories:** follow [`suggestion-categories-schema.yaml`](contracts/schemas/suggestion-categories-schema.yaml), or a schema that extends it.
-- **Example:** the harness's intake, the `decision-support-registry-*` files in [`packages/intake/contracts/`](../blueprint-harness/packages/intake/contracts/).
+- **Example:** the harness's intake, the `intake-registry-suggestion-*` files in [`packages/intake/contracts/`](../blueprint-harness/packages/intake/contracts/).
 
 ```yaml
 $schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
