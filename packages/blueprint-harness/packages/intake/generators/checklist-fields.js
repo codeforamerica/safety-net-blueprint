@@ -3,7 +3,7 @@
  * Puts each of the set's intake checklists in intake's API: a field listing
  * the checklist's items received so far, which accepts only the checklist's
  * item ids, on the schema the set's settings for intake name (receivedOn,
- * contracts/schemas/intake-settings.yaml), ApplicationWritable without one.
+ * settingsSchema in intake's blueprint.yaml), ApplicationWritable without one.
  * The build runs this in its build:load phase (blueprint.yaml, generators).
  *
  * For each checklist it returns two contracts, which join the set:

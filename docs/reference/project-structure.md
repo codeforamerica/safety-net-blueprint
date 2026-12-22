@@ -73,7 +73,7 @@ safety-net-blueprint/
 │   │
 │   ├── blueprint-explorer/         # Explorer: a contract package whose generator makes a site of a set's contracts
 │   │   ├── blueprint.yaml          # Its settings schema and its build:validate generator
-│   │   ├── contracts/schemas/      # explorer-settings.yaml, portal-settings.yaml
+│   │   ├── contracts/schemas/      # portal-settings.yaml
 │   │   ├── generators/site.js      # The site, in the build's dist
 │   │   ├── bin/portal.js           # blueprint-portal: the site with each environment's release
 │   │   ├── src/                    # One folder or file per page type: api-reference, state-machine-docs, try-it, …

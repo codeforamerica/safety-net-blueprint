@@ -74,7 +74,7 @@ Then every build has the site, in `dist/@codeforamerica/blueprint-explorer/`:
 blueprint-build --spec=blueprint.yaml --out=build
 ```
 
-Validation checks the settings against [`contracts/schemas/explorer-settings.yaml`](contracts/schemas/explorer-settings.yaml), which says what each one may be. All are optional.
+Validation checks the settings against the `settingsSchema` in the explorer's [`blueprint.yaml`](blueprint.yaml), which says what each one may be. All are optional.
 
 ### A site's own content
 

@@ -193,8 +193,8 @@ Commands a package or the set lists in its `blueprint.yaml`, each run in the pha
 - The harness's own page in place of intake's: the overlay names intake's `blueprint.yaml` with `extends` and removes its `build:validate` generator, and the harness's `blueprint.yaml` lists its own. Only the set's own overlays can change a package's `blueprint.yaml`, and they're applied as the build loads, before any generator runs
 - The page is for people, not a contract, so it's written under the harness's own folder in the build's `dist`, `dist/@codeforamerica/blueprint-harness/`
 
-**[`packages/intake/contracts/schemas/intake-settings.yaml`](packages/intake/contracts/schemas/intake-settings.yaml)**
-- Intake takes a setting: `receivedOn`, the schema each checklist's field goes on. Its `blueprint.yaml` names the schema as its `settingsSchema`, the harness gives the setting under `packages` in its own `blueprint.yaml`, and intake's generator reads it as `settings`
+**[`packages/intake/blueprint.yaml`](packages/intake/blueprint.yaml)**, its `settingsSchema`
+- Intake takes a setting: `receivedOn`, the schema each checklist's field goes on. Its `blueprint.yaml` says so in its `settingsSchema`, the harness gives the setting under `packages` in its own `blueprint.yaml`, and intake's generator reads it as `settings`
 
 **The explorer**
 - The harness lists `@codeforamerica/blueprint-explorer` in its `devDependencies` and gives its settings under `packages` in `blueprint.yaml`. Its generator makes the site in the build's `dist`, and `blueprint-portal` puts it together with the three releases in `generated/portal/`

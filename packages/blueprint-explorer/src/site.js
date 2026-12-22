@@ -48,7 +48,7 @@ export function unlinkHiddenSections(outDir, hidden) {
 /**
  * @param {object} options
  * @param {import('@codeforamerica/blueprint-core').Doc[]} options.docs - The build
- * @param {object} options.config - The site's settings (contracts/schemas/explorer-settings.yaml)
+ * @param {object} options.config - The site's settings (settingsSchema in the explorer's blueprint.yaml)
  * @param {string} options.configDir - The folder of the set's blueprint.yaml, which the files they name are relative to
  * @param {string} options.outDir - Where the site goes
  * @param {string} [options.authoredDir] - The authored pages; defaults to the package's own

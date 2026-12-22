@@ -1,10 +1,10 @@
 /**
  * The set's settings for the packages it uses: its blueprint.yaml's
  * `packages`, each section under a package's npm name, checked against the
- * JSON Schema the package names with `settingsSchema`, one of its own
- * contracts. A package with a `settingsSchema` the set gives no section is
- * checked as `{}`, so a schema that requires something fails a set that
- * leaves it out.
+ * JSON Schema the package writes in its own blueprint.yaml as
+ * `settingsSchema`. A package with a `settingsSchema` the set gives no
+ * section is checked as `{}`, so a schema that requires something fails a set
+ * that leaves it out.
  */
 
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -26,28 +26,36 @@ function refsIn(value, found = []) {
 }
 
 /**
- * A check of one settings schema: it, and the documents its $refs reach, by
- * URL or $id, registered by their URL.
+ * A check of one package's settings schema, with the documents its $refs
+ * reach, by URL or $id, registered by their URL.
  *
- * @param {import('../types.js').Doc} schemaDoc
+ * @param {import('../types.js').Doc} pkg - The package's blueprint.yaml
  * @param {Map<string, import('../types.js').Doc>} byUrl
  * @returns {Function}
  */
-function compile(schemaDoc, byUrl) {
+function compile(pkg, byUrl) {
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   addFormats(ajv);
   const added = new Set();
-  const add = (doc) => {
-    if (added.has(doc.url)) return;
-    added.add(doc.url);
-    ajv.addSchema({ ...doc.content, $id: doc.content.$id ?? doc.url });
-    for (const ref of refsIn(doc.content)) {
-      const target = byUrl.get(new URL(ref, doc.content.$id ?? doc.url).href.split('#')[0]);
-      if (target) add(target);
+  // The documents a schema's $refs reach, resolved against its $id, or
+  // left for Ajv to report when there's nothing to resolve them against.
+  const addReached = (schema, base) => {
+    for (const ref of refsIn(schema)) {
+      if (!base && !/^[a-z][a-z0-9+.-]*:/i.test(ref)) continue;
+      const target = byUrl.get(new URL(ref, base).href.split('#')[0]);
+      if (!target || added.has(target.url)) continue;
+      added.add(target.url);
+      ajv.addSchema({ ...target.content, $id: target.content.$id ?? target.url });
+      addReached(target.content, target.content.$id ?? target.url);
     }
   };
-  add(schemaDoc);
-  return ajv.getSchema(schemaDoc.content.$id ?? schemaDoc.url);
+  const { settingsSchema, url } = pkg.content;
+  // Written in blueprint.yaml, at the package's root, so a relative $ref
+  // resolves as one from a file there would.
+  const id = settingsSchema.$id ?? (url ? new URL('blueprint.yaml', url).href : undefined);
+  addReached(settingsSchema, id);
+  // Checked against JSON Schema's own meta-schema, which Ajv has, as it compiles.
+  return ajv.compile(id ? { ...settingsSchema, $id: id } : settingsSchema);
 }
 
 /**
@@ -81,22 +89,22 @@ export function packageSettings({ docs }) {
   }
 
   for (const [name, doc] of packages) {
-    const url = doc.content?.settingsSchema;
-    if (typeof url !== 'string') continue;
-    const schemaDoc = byUrl.get(url);
-    if (!schemaDoc) {
+    if (!doc.content?.settingsSchema) continue;
+    let check;
+    try {
+      check = compile(doc, byUrl);
+    } catch (error) {
       findings.push({
-        rule: 'settings-schema-not-found',
-        message: `${name}'s settingsSchema is ${url}, which is no document in the set. Name one of the package's own contracts by its URL.`,
+        rule: 'settings-schema-invalid',
+        message: `${name}'s settingsSchema isn't a JSON Schema that can be used: ${error.message}.`,
         path: at(doc, 'settingsSchema'),
       });
       continue;
     }
-    const check = compile(schemaDoc, byUrl);
     if (set && !check(sections[name] ?? {})) {
       findings.push({
         rule: 'package-settings-invalid',
-        message: `The settings for ${name} don't match its settings schema, ${url}: ${describeFailure(check.errors)}.`,
+        message: `The settings for ${name} don't match the settingsSchema in its blueprint.yaml: ${describeFailure(check.errors)}.`,
         path: sections[name] ? at(set, 'packages', name) : at(set),
       });
     }

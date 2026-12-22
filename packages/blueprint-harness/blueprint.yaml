@@ -24,7 +24,7 @@ generators:
     phase: build:validate
 
 # The set's settings for the packages it uses, each under its npm name and
-# checked against the schema the package names (settingsSchema).
+# checked against the schema in the package's blueprint.yaml (settingsSchema).
 packages:
   # The explorer: the build makes its site, the same for every environment,
   # and blueprint-portal adds the environments, each from its release, with

@@ -9,9 +9,21 @@ $schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources: [contracts]
 url: https://blueprint.codeforamerica.org/harness/intake/
 # What a set that uses intake can choose for it, under packages in its own
-# blueprint.yaml, which validation checks against this schema and intake's
+# blueprint.yaml, which validation checks against this and intake's
 # generators are given.
-settingsSchema: https://blueprint.codeforamerica.org/harness/intake/schemas/intake-settings.yaml
+settingsSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    receivedOn:
+      type: string
+      pattern: "^[A-Z][A-Za-z0-9]*$"
+      default: ApplicationWritable
+      description: >
+        The schema in intake's API that each checklist's field of items
+        received goes on, such as ApplicationWritable, which the build's
+        generator (generators/checklist-fields.js) adds the field to.
+
 validators:
   - command: [node, validators/checklists.js]
 

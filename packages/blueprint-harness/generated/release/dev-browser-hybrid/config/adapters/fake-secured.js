@@ -1,4 +1,4 @@
-// packages/blueprint-harness/adapters/fake-secured.js
+// adapters/fake-secured.js
 var LINES = [
   { speaker: "staff", text: "Can you tell me who lives with you?" },
   { speaker: "client", text: "My sister and her two kids." },

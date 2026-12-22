@@ -2,7 +2,7 @@
 /**
  * The explorer's site, as a build:validate generator (blueprint.yaml): its
  * pages, made from the build it's given and the set's settings for the
- * explorer (contracts/schemas/explorer-settings.yaml), the same for every
+ * explorer (the settingsSchema in blueprint.yaml), the same for every
  * environment: the documentation, and what runs the contracts in the page,
  * which blueprint-portal gives environments to from releases (bin/portal.js).
  * Files the settings name, such as pages, are relative to the set's

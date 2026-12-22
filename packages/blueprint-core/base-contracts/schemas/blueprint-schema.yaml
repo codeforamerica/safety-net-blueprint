@@ -71,18 +71,22 @@ properties:
       - "https://example.org/permits/"
 
   settingsSchema:
-    type: string
-    pattern: "^https?://[^/]+/.+"
+    type: object
     description: >
-      The URL of the JSON Schema a set's section for this package must match:
-      the set's settings for it, under `packages` in the set's
-      blueprint.yaml, which the package's generators are given as
-      `settings`. One of the package's own contracts, known by this URL.
-      Validation checks the set's section against it, or `{}` when the set
-      has none, so a schema that requires something fails a set that leaves
-      it out.
+      The JSON Schema of what a set that uses the package can choose for it,
+      written here, as a VS Code extension declares its settings in its
+      manifest (contributes.configuration). The set gives its values under
+      `packages` in its own blueprint.yaml, and the package's generators are
+      given them as `settings`. Validation checks the set's section against
+      this, or `{}` when the set has none, so a schema that requires
+      something fails a set that leaves it out. Validation checks this is a
+      JSON Schema (2020-12) too. A `$ref` to another file is resolved against
+      the package's `url`.
     examples:
-      - "https://example.org/explorer/schemas/explorer-settings.yaml"
+      - type: object
+        additionalProperties: false
+        properties:
+          title: { type: string, description: The site's title. }
 
   validators:
     type: array
@@ -273,9 +277,10 @@ properties:
     description: >
       The set's settings for the packages it uses, each under the package's
       npm name, as pyproject.toml holds each tool's under [tool.NAME]. A
-      package says what its section may hold with `settingsSchema`, and
-      validation checks the section against it. Each package's generators are
-      given its section as `settings`. A section for a package the set
-      doesn't use, or for one with no `settingsSchema`, fails validation.
+      package says what its section may hold with `settingsSchema` in its own
+      blueprint.yaml, and validation checks the section against it. Each
+      package's generators are given its section as `settings`. A section for
+      a package the set doesn't use, or for one with no `settingsSchema`,
+      fails validation.
     examples:
       - { "@x/explorer": { title: Permits } }

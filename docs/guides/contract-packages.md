@@ -62,12 +62,12 @@ packages:
     name: Permits
 ```
 
-Validation checks each section against the schema the package names (see [Taking settings](#taking-settings)), or `{}` when the set gives none, so a schema that requires something fails a set that leaves it out. It reports:
+Validation checks each section against the schema in the package's `blueprint.yaml` (see [Taking settings](#taking-settings)), or `{}` when the set gives none, so a schema that requires something fails a set that leaves it out. It reports:
 
 - `package-settings-invalid`: a section that doesn't match its package's schema.
 - `unknown-package-settings`: a section for a package the set doesn't use.
-- `package-takes-no-settings`: a section for a package that names no settings schema.
-- `settings-schema-not-found`: a package whose `settingsSchema` names no document in the set.
+- `package-takes-no-settings`: a section for a package that has no `settingsSchema`.
+- `settings-schema-invalid`: a package whose `settingsSchema` isn't a JSON Schema, or has a `$ref` that names nothing.
 
 ## Writing a package
 
@@ -95,7 +95,7 @@ url: https://example.org/documents/
 
 - **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs. A package with no contracts, one that only adds validators or generators, lists none: `sources: []`.
 - **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use, unless it has no contracts.
-- **`settingsSchema`**, optional, is the URL of one of the package's own contracts, a JSON Schema the set's settings for it must match. See [Taking settings](#taking-settings).
+- **`settingsSchema`**, optional, is a JSON Schema of the settings a set can give the package, written in the `blueprint.yaml`. See [Taking settings](#taking-settings).
 - **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
 - **`generators`**, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in `files` too. See [Adding to the build](#adding-to-the-build).
 - **No settings.** Leave settings to the sets that use the package.
@@ -147,16 +147,23 @@ generators:
 
 ### Taking settings
 
-A package that a set should be able to configure names a JSON Schema for its settings, one of its own contracts, by its URL:
+A package that a set should be able to configure writes a JSON Schema of its settings in its `blueprint.yaml`, as a VS Code extension declares its settings in its manifest:
 
 ```yaml
 # blueprint.yaml
 sources: [contracts]
 url: https://example.org/tools/
-settingsSchema: https://example.org/tools/schemas/tools-settings.yaml
+settingsSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    prefix:
+      type: string
+      default: tool_
+      description: What each tool's name starts with.
 ```
 
-A set then gives its settings for the package under `packages` in its own `blueprint.yaml` (see [Settings](#settings)), validation checks them against the schema, and each of the package's generators is given them as `settings`. Files a setting names are relative to the set's `blueprint.yaml`. The explorer works this way: `packages/blueprint-explorer/contracts/schemas/explorer-settings.yaml`.
+A set then gives its values for the package under `packages` in its own `blueprint.yaml` (see [Settings](#settings)), validation checks them against the schema, and each of the package's generators is given them as `settings`. Files a setting names are relative to the set's `blueprint.yaml`. A `$ref` in the schema to another file is resolved against the package's `url`, so `schemas/shared.yaml` is that file among the package's contracts. The explorer works this way: `packages/blueprint-explorer/blueprint.yaml`.
 
 ### A kind of contract of your own
 

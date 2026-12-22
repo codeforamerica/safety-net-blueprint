@@ -265,8 +265,17 @@ borrowed:
       A set's settings for the packages it uses go under `packages` in its
       blueprint.yaml, one section per package's npm name, as each tool's
       settings go under [tool.NAME] in pyproject.toml. A package says what its
-      section may hold with a JSON Schema of its own (`settingsSchema`),
-      which validation checks it against.
+      section may hold with a JSON Schema in its own blueprint.yaml
+      (`settingsSchema`), which validation checks it against.
+    details: docs/guides/contract-packages.md
+
+  - name: VS Code contribution points (contributes.configuration)
+    url: https://code.visualstudio.com/api/references/contribution-points#contributes.configuration
+    use: >
+      A package writes the JSON Schema of the settings a set can give it in
+      its own blueprint.yaml, under `settingsSchema`, as a VS Code extension
+      declares its settings as JSON Schema in its package.json, not in a
+      separate file.
     details: docs/guides/contract-packages.md
 
   - name: Separate output folders by purpose (Maven, Gradle)
