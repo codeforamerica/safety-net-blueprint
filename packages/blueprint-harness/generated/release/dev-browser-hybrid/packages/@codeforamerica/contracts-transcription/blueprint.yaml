@@ -2,3 +2,4 @@ $schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - contracts
 url: https://contracts.codeforamerica.org/transcription/
+settingsSchema: https://contracts.codeforamerica.org/transcription/schemas/transcription-settings.yaml

@@ -22,12 +22,11 @@
 import { signIn } from './sign-in.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
 import { extract } from '@codeforamerica/blueprint-core/browser';
-import { startMock } from './start-mock.js';
+import { startMock, ORIGIN } from './start-mock.js';
 import { trailFor, eventLines, followedFrom, HAPPENED_STYLE } from './event-trail.js';
 import { activityOf, clearActivity } from './activity.js';
 import { WHAT_RAN_STYLE } from './what-ran.js';
 
-const ORIGIN = 'http://mock.invalid';
 
 const el = (tag, text = '', className = '') => {
   const node = document.createElement(tag);

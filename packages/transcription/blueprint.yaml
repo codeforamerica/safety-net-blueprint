@@ -6,3 +6,7 @@ $schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # known by this URL prefix plus their path under contracts/.
 sources: [contracts]
 url: https://contracts.codeforamerica.org/transcription/
+# What a set that uses transcription can choose for it, under packages in its
+# own blueprint.yaml, which validation checks against this schema and its
+# demos are given.
+settingsSchema: https://contracts.codeforamerica.org/transcription/schemas/transcription-settings.yaml

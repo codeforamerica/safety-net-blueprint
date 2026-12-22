@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SECTIONS } from './lib/config.js';
 import { pagesUnder, setRepository } from './lib/paths.js';
+import { packagesWithSettings, settingFiles } from './lib/package-settings.js';
 import { HIDDEN_SECTIONS_ID, unlinkHidden } from './lib/hidden-sections.js';
 import { addSiteTabs } from './lib/site-tabs.js';
 import { addContextTabs } from './lib/context-tabs.js';
@@ -65,7 +66,7 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   if (only && !SECTIONS.includes(only)) throw new Error(`No section named ${only}. The sections: ${SECTIONS.join(', ')}.`);
   const { hide = [] } = config;
   if (only && hide.includes(only)) throw new Error(`${only} is hidden in the explorer's settings (hide), so it isn't built.`);
-  if (configDir !== outDir) copyNamed(config, configDir, outDir);
+  if (configDir !== outDir) copyNamed(config, docs, configDir, outDir);
 
   if (only && PORTAL_SECTIONS.includes(only)) throw new Error(`${only} is a portal's (blueprint-portal), not the documentation's.`);
   const wanted = (section) => !hide.includes(section) && (!only || only === section);
@@ -89,16 +90,22 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
 
 /**
  * Copy the files the settings name, relative to the set's blueprint.yaml, to
- * where the site goes, at the same paths: its own script, logo and pages, and
- * the playground's sample, which a portal's playground page offers.
+ * where the site goes, at the same paths: the explorer's own script, logo and
+ * pages, and the files the set's settings for its packages name, such as a
+ * demo's sample, which a portal's playground gives the demo
+ * (lib/package-settings.js).
  */
-function copyNamed(config, configDir, outDir) {
+function copyNamed(config, docs, configDir, outDir) {
   mkdirSync(outDir, { recursive: true });
-  const named = { script: config.script, logo: config.logo, pages: config.pages, 'playground sample': config.playground?.moments?.conversation?.sample };
-  for (const [key, path] of Object.entries(named)) {
+  const named = [
+    ...Object.entries({ script: config.script, logo: config.logo, pages: config.pages }).map(([key, path]) => [`The explorer's settings name ${key}`, path]),
+    ...packagesWithSettings(docs).flatMap((name) => settingFiles(docs, name)
+      .map(({ at, path }) => [`The set's settings for ${name} name ${at.join('.')}`, path])),
+  ];
+  for (const [said, path] of named) {
     if (typeof path !== 'string') continue;
     if (!existsSync(join(configDir, path))) {
-      throw new Error(`The explorer's settings name ${key}: ${path}, but ${join(configDir, path)} doesn't exist.`);
+      throw new Error(`${said}: ${path}, but ${join(configDir, path)} doesn't exist.`);
     }
     mkdirSync(dirname(join(outDir, path)), { recursive: true });
     cpSync(join(configDir, path), join(outDir, path), { recursive: true });

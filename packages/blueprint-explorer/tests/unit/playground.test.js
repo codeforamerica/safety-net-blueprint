@@ -1,114 +1,97 @@
 /**
- * The playground's conversation: what the transcript shows, from the
- * transcript's entries and the session's events.
+ * The playground: the page it writes for each package's demos, what it gives
+ * them, and the scheduler it runs beside the mock.
  */
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { transcriptRows, lineInProgress, durationMs, dueAt, stateName } from '../../src/playground/conversation.js';
-import { conversationOperations, conversationDomain } from '../../src/playground/build.js';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import yaml from 'js-yaml';
 import { discover, load } from '@codeforamerica/blueprint-core';
-import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { buildDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { durationMs, dueAt, callbackOf, runScheduler } from '../../src/try-it/scheduler.js';
+import { settingFiles } from '../../src/lib/package-settings.js';
+import { build, demoPackages } from '../../src/playground/build.js';
 
-const event = (type, key, text, time) => ({ type: `transcription.session.${type}`, time, data: { key, text } });
-
-describe("the conversation's transcript", () => {
-  it('shows entries in order, a pause and a gap as stretches, and the line still being heard last', () => {
-    const rows = transcriptRows([
-      { kind: 'line', startedAt: '2026-10-12T10:00:03Z', text: 'Second', speaker: 'client' },
-      { kind: 'pause', startedAt: '2026-10-12T10:00:02Z' },
-      { kind: 'line', startedAt: '2026-10-12T10:00:01Z', text: 'First', speaker: 'staff' },
-      { kind: 'gap', startedAt: '2026-10-12T10:00:00Z' },
-    ], { text: 'Third, so', speaker: 'staff' });
-    assert.deepEqual(rows.map((row) => row.kind), ['gap', 'line', 'pause', 'line', 'heard']);
-    assert.equal(rows[2].text, 'Off the record: nothing was heard or kept');
-    assert.equal(rows.at(-1).text, 'Third, so');
-  });
-
-  it("finds the line still being heard: the latest update whose line hasn't finished", () => {
-    const events = [
-      event('line_updated', 'l1', 'Who', '2026-10-12T10:00:01Z'),
-      event('line_finished', 'l1', 'Who lives with you?', '2026-10-12T10:00:02Z'),
-      event('line_updated', 'l2', 'My', '2026-10-12T10:00:03Z'),
-      event('line_updated', 'l2', 'My mother', '2026-10-12T10:00:04Z'),
-    ];
-    assert.deepEqual(lineInProgress(events), { text: 'My mother', speaker: undefined });
-    assert.equal(lineInProgress(events.slice(0, 2)), null);
-  });
-});
-
-describe('the timer service the page plays', () => {
+describe('the scheduler a page runs beside its mock', () => {
   it('reads a duration, and when a timer asked for after one is due', () => {
     assert.equal(durationMs('PT30S'), 30_000);
-    assert.equal(durationMs('PT1M'), 60_000);
     assert.equal(durationMs('P1DT1H'), 90_000_000);
     assert.equal(durationMs('PT'), null);
     assert.equal(dueAt({ time: '2026-10-12T10:00:00Z', data: { fireAfter: 'PT1M' } }), Date.parse('2026-10-12T10:01:00Z'));
     assert.equal(dueAt({ time: '2026-10-12T10:00:00Z', data: { fireAt: '2026-10-12T11:00:00Z' } }), Date.parse('2026-10-12T11:00:00Z'));
   });
 
-  it('names a state in words', () => {
-    assert.equal(stateName('connected'), 'Connected');
-    assert.equal(stateName('idle_check'), 'Idle check');
+  it('publishes the callback a timer names: about the same subject, caused by the request, with the timer in its data', () => {
+    const request = { id: 'e1', subject: 't1', traceparent: 'tp', data: { timerId: 'idle', callback: { event: 'transcription.transcript.idle_timeout', data: { reason: 'quiet' } } } };
+    assert.deepEqual(callbackOf(request), {
+      specversion: '1.0', type: 'transcription.transcript.idle_timeout', source: '/scheduler', subject: 't1', traceparent: 'tp',
+      causationid: 'e1', data: { reason: 'quiet', timerId: 'idle' },
+    });
+    assert.equal(callbackOf({ id: 'e2', data: { timerId: 'x' } }), null);
+  });
+
+  it('fires a timer when it is due, through publishEvent, and not one cancelled', async () => {
+    const now = new Date().toISOString();
+    const events = [
+      { id: 'a', type: 'platform.timer.requested', time: now, subject: 's', data: { timerId: 'soon', fireAfter: 'PT0S', callback: { event: 'x.fired' } } },
+      { id: 'b', type: 'platform.timer.requested', time: now, subject: 's', data: { timerId: 'gone', fireAfter: 'PT0S', callback: { event: 'x.gone' } } },
+      { id: 'c', type: 'platform.timer.cancelled', time: now, data: { timerId: 'gone' } },
+    ];
+    const published = [];
+    const fetch = async (request) => {
+      const { pathname } = new URL(request.url);
+      if (pathname === '/platform/events' && request.method === 'GET') return Response.json({ items: events });
+      if (pathname === '/platform/events' && request.method === 'POST') { published.push(await request.json()); return Response.json({}, { status: 201 }); }
+      // An event stream with nothing more to say.
+      return new Response('', { headers: { 'content-type': 'text/event-stream' } });
+    };
+    const operations = new Map([
+      ['listEvents', { method: 'GET', path: '/platform/events' }],
+      ['streamEvents', { method: 'GET', path: '/platform/events/stream' }],
+      ['publishEvent', { method: 'POST', path: '/platform/events' }],
+    ]);
+    const stop = runScheduler({ fetch, operations });
+    await new Promise((settle) => setTimeout(settle, 50));
+    stop();
+    assert.deepEqual(published.map((event) => event.type), ['x.fired']);
   });
 });
 
-describe('what the conversation takes from the contracts', () => {
-  const docs = () => discover(releaseDir).map(load);
+describe("the playground's page for a package's demos", () => {
+  const docs = () => discover(buildDir).map(load);
 
-  it('calls each operation where its API is served, with the server\'s base path', () => {
-    const operations = conversationOperations(docs());
-    assert.deepEqual(operations.startSession, { method: 'POST', path: '/transcription/sessions/{sessionId}/start', domain: 'transcription' });
-    assert.equal(operations.addTranscriptEntry.path, '/transcription/transcripts/{transcriptId}/entries');
-    assert.equal(operations.listEvents.path, '/platform/events');
+  it('finds the files a set\'s settings for a package name, where its settings schema says a value is a uri-reference', () => {
+    assert.deepEqual(settingFiles(docs(), '@codeforamerica/contracts-transcription'), [{ at: ['playground', 'sample'], path: 'explorer/samples/rosa.m4a' }]);
+    assert.deepEqual(settingFiles(docs(), '@codeforamerica/contracts-decision-support'), []);
   });
 
-  it('follows a set that serves the API somewhere else', () => {
-    // A Doc is made from its content, so the moved document is loaded again
-    // from a copy with its server changed, not changed in place.
-    const moved = docs();
-    const at = moved.findIndex((doc) => doc.content?.paths?.['/transcripts']);
-    const { path, content, ...rest } = moved[at];
-    const dir = mkdtempSync(join(tmpdir(), 'playground-'));
+  it("writes a page for each package that offers demos, its demos bundled, its settings' files as data: URLs", async () => {
+    const all = docs();
+    assert.deepEqual(demoPackages(all).map(({ name, domain }) => [name, domain]), [['@codeforamerica/contracts-transcription', 'transcription']]);
+    const contentDir = mkdtempSync(join(tmpdir(), 'playground-'));
     try {
-      const copy = join(dir, 'transcripts-openapi.yaml');
-      writeFileSync(copy, yaml.dump({ ...content, servers: [{ url: 'http://localhost:1080/talk' }] }));
-      moved[at] = load({ path: copy, relativePath: rest.relativePath, url: rest.url, package: rest.package, domain: rest.domain, type: rest.type });
-      assert.equal(conversationOperations(moved).createTranscript.path, '/talk/transcripts');
+      // What the site's build would have put there: the mock, and the files the settings name.
+      mkdirSync(join(contentDir, 'mock'), { recursive: true });
+      writeFileSync(join(contentDir, 'mock', 'mock.js'), '');
+      mkdirSync(join(contentDir, 'explorer', 'samples'), { recursive: true });
+      writeFileSync(join(contentDir, 'explorer', 'samples', 'rosa.m4a'), 'audio');
+      const quiet = console.error; console.error = () => {};
+      try { await build({ contentDir, docs: all }); } finally { console.error = quiet; }
+      const page = readFileSync(join(contentDir, 'playground', 'transcription.html'), 'utf8');
+      assert.ok(existsSync(join(contentDir, 'playground', 'transcription.js')), 'its demos, bundled');
+      assert.ok(existsSync(join(contentDir, 'playground', 'index.html')), "the section's own page");
+      assert.deepEqual([...page.matchAll(/data-demo="([^"]+)"/g)].map((match) => match[1]), ['conversation'], 'a place for each of its demos');
+      const settings = JSON.parse(page.match(/<script type="application\/json" id="demo-settings">([^<]*)<\/script>/)[1]);
+      assert.equal(settings.playground.sample, `data:audio/mp4;base64,${Buffer.from('audio').toString('base64')}`);
+      assert.equal(settings.playground.typed, '7a1e0c2d-0000-4000-8000-0000000000b3');
+      assert.match(page, /<h1>A conversation<\/h1>[\s\S]*See it step by step: <a href="\.\.\/scenarios\/index\.html#tour=/, 'the scenarios about its context, under its title');
+      const menu = page.slice(page.indexOf('id="sidebar'), page.indexOf('id="content"'));
+      assert.match(menu, /<a class="nav-link nav-active" href="transcription\.html">A conversation<\/a>/, 'its page in the side menu, marked');
+      assert.doesNotMatch(menu, /scenarios/, 'the side menu lists only the playground\'s pages');
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(contentDir, { recursive: true, force: true });
     }
-  });
-
-  it('fails the build, naming them, when the contracts lack an operation it calls', () => {
-    const without = docs().filter((doc) => !doc.content?.paths?.['/transcripts']);
-    assert.throws(() => conversationOperations(without), /the contracts have no createTranscript, .*which the conversation calls/);
-  });
-
-  it("starts each create from its request example in the contracts", () => {
-    const operations = conversationOperations(docs());
-    assert.deepEqual(operations.createSession.start, {
-      profileId: '7a1e0c2d-0000-4000-8000-0000000000b1', model: 'whisper-tiny.en', client: 'interview-assistant/0.1.0', startedAt: '2026-01-15T14:00:00Z', consentGiven: true,
-    });
-    // The typed example has no model, so the schema's own example is there,
-    // for a profile with a service; the page leaves it out under one without.
-    assert.deepEqual(operations.createTranscript.start, {
-      profileId: '7a1e0c2d-0000-4000-8000-0000000000b3', client: 'webchat/2.1.0', startedAt: '2026-01-15T14:00:00Z', consentGiven: true, model: 'scribe_v2',
-    });
-  });
-
-  it("takes the model from the schema's own example when a set's request example has none", () => {
-    const without = docs();
-    const sessions = without.find((doc) => doc.content?.paths?.['/sessions']);
-    delete sessions.content.paths['/sessions'].post.requestBody.content['application/json'].example;
-    assert.deepEqual(conversationOperations(without).createSession.start, { model: 'scribe_v2' });
-  });
-
-  it("is part of the context its transcripts' API declares", () => {
-    assert.equal(conversationDomain(docs()), 'transcription');
   });
 });

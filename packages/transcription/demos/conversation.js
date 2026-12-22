@@ -1,39 +1,39 @@
 /**
- * The playground's conversation moment: two people talk or type, and the
+ * Transcription's conversation demo: two people talk or type, and the
  * conversation is kept as a transcript.
  *
  * Spoken, it runs as an app would: it creates a transcription session under
- * the site's spoken profile and starts it, and the session's adapter, as the
- * site's routing has it (Whisper, in the harness), hears what the person
- * picked (as-microphone.js) and publishes the lines. Typed, there's no
- * session and no service: it creates a transcript under the typed profile
- * and adds each message itself, as a chat app does.
+ * a profile with a transcription service and starts it, and the session's
+ * adapter, as the environment's routing has it (Whisper, in a page), hears
+ * what the person picked (as-microphone.js) and publishes the lines. Typed,
+ * there's no session and no service: it creates a transcript under a profile
+ * with none and adds each message itself, as a chat app does.
  *
  * Pause and Resume, the contracts' own commands, take the conversation off
- * the record and back on it. What the page says about each state is the contracts' own
- * description of it.
+ * the record and back on it. What the demo says about each state is the
+ * contracts' own description of it, and what it calls things is the set's
+ * annotations (from-contracts.js).
  *
  * The profile the conversation runs under is shown, and its quiet-time
  * limit can be changed before starting, through the profiles API, as an
  * administrator would.
  *
- * The page reads what happened through the same API an app would, polling
- * the transcript's entries and the session's events, and every request it
- * sends is logged for the Activity pane (activity.js). It also plays the
- * timer service, which the mock leaves to someone else: a timer the
- * conversation asks for fires when it's due (timerService).
+ * It's an app like any other: given a fetch, where each context's API is,
+ * the set's contracts and its settings, it works against whatever serves
+ * them, a mock in a page or a real deployment. It reads what happened through
+ * the API, polling the transcript's entries and the session's events. A
+ * timer the transcript asks for, such as closing after a quiet stretch, is
+ * the deployment's scheduler's to fire.
  */
 
+import { extract } from '@codeforamerica/blueprint-core/browser';
 import { answerMicrophone } from './as-microphone.js';
-import { loggedFetch } from '../try-it/activity.js';
-import { mockChanged } from '../try-it/control-panel.js';
-import { waitingTimers } from '../try-it/event-trail.js';
-import { POINTER, unlinkHiddenIn } from '../lib/hidden-sections.js';
+import { fromContracts } from './from-contracts.js';
 
-const ORIGIN = 'http://mock.invalid';
-const CALLER = 'playground-staff';
-/** The client a transcript says produced it: this page. */
-const CLIENT = 'blueprint-playground/1.0.0';
+/** Who the demo calls as (X-Caller-Id). */
+const CALLER = 'transcription-demo';
+/** The client a transcript says produced it: this demo. */
+const CLIENT = 'transcription-demo/1.0.0';
 const EVENT = 'transcription.session.';
 
 /** The quiet-time limits a person can pick, as ISO 8601 durations. */
@@ -44,32 +44,6 @@ export const stateName = (id) => {
   const words = String(id).replace(/[_-]+/g, ' ').trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
-
-/**
- * An ISO 8601 duration in milliseconds: days, hours, minutes and seconds.
- *
- * @param {string} duration - e.g. PT30S, PT1M, P1D
- * @returns {number|null}
- */
-export function durationMs(duration) {
-  const match = /^P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(String(duration ?? ''));
-  if (!match || match[0] === 'P' || match[0] === 'PT') return null;
-  const [, d = 0, h = 0, m = 0, sec = 0] = match.map((part) => (part === undefined ? undefined : part));
-  return (((Number(d) * 24 + Number(h)) * 60 + Number(m)) * 60 + Number(sec)) * 1000;
-}
-
-/**
- * When a waiting timer is due: its fireAt, or its fireAfter from when it was asked for.
- *
- * @param {object} request - A platform.timer.requested event
- * @returns {number|null} Milliseconds since the epoch
- */
-export function dueAt(request) {
-  const { fireAt, fireAfter } = request.data ?? {};
-  if (fireAt) return Date.parse(fireAt);
-  const after = durationMs(fireAfter);
-  return after === null || !request.time ? null : Date.parse(request.time) + after;
-}
 
 /**
  * What a designer should notice, by mode, in the order they'd run into it:
@@ -154,6 +128,62 @@ export function lineInProgress(events) {
   return latest ? { text: latest.data?.text ?? '', speaker: latest.data?.speaker } : null;
 }
 
+/**
+ * The demo's look. Its colors are the page's theme colors where it has them
+ * (--color-primary and --color-secondary-lighter), else its own.
+ */
+const STYLE = `
+  .pg-demo { --ink: #1a1a1a; --muted: #555; --line: #e2e2e2; --card: #fff;
+    --accent: var(--color-primary, #2b6cb0); --soft: var(--color-secondary-lighter, #eef4fb); color: var(--ink); }
+  .pg-demo { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: 1.5rem; align-items: start; }
+  @media (max-width: 800px) { .pg-demo { grid-template-columns: 1fr; } }
+  .pg-conversation { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+  .pg-modes { display: flex; gap: 0; margin-bottom: .75rem; }
+  .pg-modes button { font: 600 13px system-ui, sans-serif; padding: 4px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-modes button:first-child { border-radius: 4px 0 0 4px; }
+  .pg-modes button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+  .pg-modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .pg-setup fieldset { border: 0; padding: 0; margin: 0 0 .75rem; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+  .pg-setup legend { font-weight: 600; float: left; margin-right: .5rem; }
+  .pg-audio { display: grid; grid-template-columns: max-content max-content 1fr; gap: .35rem .75rem; align-items: center; margin-bottom: .75rem; }
+  .pg-audio-legend { font-weight: 600; }
+  .pg-uses { color: var(--muted); font-size: 14px; display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+  .pg-uses a { color: var(--accent); }
+  .pg-option { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+  .pg-choose { font: 600 12px system-ui, sans-serif; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
+  .pg-chosen { font-size: 13px; color: var(--muted); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+  .pg-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .pg-controls button { font: 600 14px system-ui, sans-serif; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  .pg-controls button + button { background: #fff; color: var(--accent); }
+  .pg-controls button:disabled { opacity: .5; cursor: default; }
+  .pg-status { color: var(--muted); margin: .5rem 0; min-height: 1.5em; }
+  .pg-transcript { list-style: none; margin: 0; padding: .5rem; min-height: 12rem; max-height: 28rem; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .pg-row { display: flex; gap: .5rem; padding: 3px 0; align-items: baseline; flex-wrap: wrap; }
+  .pg-row time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .pg-who { font-weight: 600; font-size: 13px; min-width: 3.5rem; }
+  .pg-heard .pg-text { color: #999; }
+  .pg-note { color: #999; font-size: 12px; }
+  .pg-pause, .pg-gap { color: var(--muted); font-style: italic; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); margin: 2px 0; }
+  .pg-compose { display: grid; gap: .4rem; margin-top: .75rem; }
+  .pg-message { display: flex; gap: .5rem; align-items: center; }
+  .pg-message input { flex: 1; font: inherit; padding: 4px 8px; border: 1px solid #c7c4ea; border-radius: 4px; }
+  .pg-message button { font: 600 13px system-ui, sans-serif; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-profile { margin-bottom: .75rem; }
+  .pg-profile-box { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; background: var(--soft); font-size: 14px; }
+  .pg-profile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .pg-profile-rows { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .75rem; align-items: center; margin-top: .4rem; }
+  .pg-profile-label { color: var(--muted); }
+  .pg-profile-rows select { font: inherit; }
+  .pg-profile-note { margin: .4rem 0 0; font-size: 13px; color: #8a6d3b; }
+  .pg-refused { color: #b02b2b; font-size: 13px; margin: 0; min-height: 1.2em; }
+  .pg-notices { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; }
+  .pg-notices h2 { font-size: 1rem; margin: 0 0 .5rem; color: var(--accent); }
+  .pg-notice { border-top: 1px solid var(--line); padding: .4rem 0; }
+  .pg-notice summary { cursor: pointer; font-weight: 600; }
+  .pg-notice p { margin: .4rem 0 0; font-size: 14px; color: var(--muted); }
+  .pg-scenarios { font-size: 13px; margin: .75rem 0 0; }
+`;
+
 const el = (tag, text = '', className = '') => {
   const node = document.createElement(tag);
   if (text !== '') node.textContent = text;
@@ -162,24 +192,29 @@ const el = (tag, text = '', className = '') => {
 };
 
 /**
- * Mount the conversation moment.
+ * Draw the conversation demo in an element.
  *
  * @param {HTMLElement} root
- * @param {{ mock: () => object, where: { scope: string }, spoken?: string, typed?: string,
- *   operations: Record<string, { method: string, path: string }>, speakers: string[],
- *   states: { session: Record<string, string>, transcript: Record<string, string> },
- *   scenarios: { spoken?: { href: string, title: string }[], typed?: { href: string, title: string }[] } }} options -
- *   The page's mock; where Activity keeps what was sent; the profiles for
- *   spoken and typed conversations (either may be missing); where each
- *   operation it calls is served and who can say a line, from the contracts;
- *   each state's description from the contracts; and the scenarios that show
- *   each step by step
+ * @param {{ fetch: (request: Request) => Promise<Response>, apis: Record<string, string>, contracts: object,
+ *   settings?: { playground?: { spoken?: string, typed?: string, sample?: string } } }} given -
+ *   fetch: what it sends with; apis: where each context's API is, by context,
+ *   such as `{ transcription: 'https://…/transcription' }`; contracts: the
+ *   set's contracts, as core's artifact (extract); settings: the set's
+ *   settings for the transcription package (transcription-settings-schema.yaml),
+ *   a sample a `data:` URL
+ * @returns {() => void} Takes it down again
  */
-export function mountConversation(root, { mock, where, spoken, typed, operations, speakers = [], states, scenarios = {}, services = [], choices = { providers: [], languages: [] }, sample = null, reachable = [], labels = { session: {}, transcript: {}, speakers: {} } }) {
-  /** An operation's path, with its path parameters filled in, in order. */
-  const pathOf = (operationId, ...values) => {
+export function mountConversation(root, { fetch, apis, contracts, settings = {} }) {
+  root.classList.add('pg-demo');
+  const { operations, speakers, states, services, choices, profiles, labels } = fromContracts(extract(contracts, 'docs'));
+  const spoken = settings.playground?.spoken ?? profiles.spoken;
+  const typed = settings.playground?.typed ?? profiles.typed;
+  const sample = settings.playground?.sample ?? null;
+  /** An operation's address, with its path parameters filled in, in order. */
+  const urlOf = (operationId, ...values) => {
     let i = 0;
-    return operations[operationId].path.replace(/\{[^}]+\}/g, () => encodeURIComponent(values[i++]));
+    const { domain, path } = operations[operationId];
+    return `${apis[domain] ?? ''}${path.replace(/\{[^}]+\}/g, () => encodeURIComponent(values[i++]))}`;
   };
   const modes = [spoken && 'spoken', typed && 'typed'].filter(Boolean);
   let mode = modes[0];
@@ -195,32 +230,22 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   let polling = null;
   // Leaving the page ends the conversation, so while one is going the
   // browser asks first: Back, a link, a reload or closing the tab.
-  addEventListener('beforeunload', (event) => { if (polling) event.preventDefault(); });
+  const leaving = (event) => { if (polling) event.preventDefault(); };
+  addEventListener('beforeunload', leaving);
 
   answerMicrophone(() => (audio === 'microphone' ? { microphone: true }
     : audio === 'call' ? { call: true }
     : !ownFile ? (sampled ? { recording: sampled } : null)
       : file ? { recording: file } : null));
 
-  /** The sample conversation, loaded the first time it's picked (playground/build.js writes sample.js). */
+  /** The sample conversation, read the first time it's picked. */
   const loadSample = async () => {
-    if (sampled) return;
-    if (!globalThis.BlueprintPlaygroundSample) {
-      await new Promise((resolve, reject) => document.head.append(Object.assign(document.createElement('script'), { src: sample, onload: resolve, onerror: reject })));
-    }
-    sampled = await (await fetch(globalThis.BlueprintPlaygroundSample)).blob();
+    if (!sampled) sampled = await (await fetch(sample)).blob();
   };
 
-  // Requests to the page's mock, logged for Activity, but not the page
-  // reading what happened, as an app does over and over.
-  const logged = loggedFetch((request) => mock().fetch(request), where, {
-    logs: (request) => request.method !== 'GET',
-    logged: () => mockChanged(),
-  });
-
-  /** A request to the page's mock. */
-  const send = async (method, path, body, headers = {}) => {
-    const response = await logged(new Request(ORIGIN + path, {
+  /** A request to an API. */
+  const send = async (method, url, body, headers = {}) => {
+    const response = await fetch(new Request(url, {
       method,
       headers: { 'X-Caller-Id': CALLER, ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: body ? JSON.stringify(body) : undefined,
@@ -229,31 +254,6 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
     return { status: response.status, ok: response.ok, body: json };
-  };
-
-  /**
-   * The timer service, for the timers this page's mock asks for: each one
-   * fires when it's due, through the mock's own stub for it, as Activity's
-   * Fire does (control-panel.js).
-   */
-  const scheduled = new Map();
-  const timerService = async () => {
-    const events = (await send('GET', `${pathOf('listEvents')}?limit=1000`)).body?.items ?? [];
-    const waiting = waitingTimers([...events].sort((a, b) => String(a.time).localeCompare(String(b.time))));
-    const still = new Set(waiting.map((request) => request.data.timerId));
-    for (const [timerId, handle] of scheduled) {
-      if (!still.has(timerId)) { clearTimeout(handle); scheduled.delete(timerId); }
-    }
-    for (const request of waiting) {
-      const { timerId } = request.data;
-      const due = dueAt(request);
-      if (scheduled.has(timerId) || due === null) continue;
-      scheduled.set(timerId, setTimeout(async () => {
-        scheduled.delete(timerId);
-        await send('POST', '/mock/stubs/events', { on: request.type, match: { 'data.timerId': timerId } });
-        refresh();
-      }, Math.max(0, due - Date.now())));
-    }
   };
 
   const tabs = el('div', '', 'pg-modes');
@@ -266,7 +266,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   const notices = el('aside', '', 'pg-notices');
   const conversation = el('div', '', 'pg-conversation');
   conversation.append(tabs, profile, setup, controls, status, transcript, compose);
-  root.append(conversation, notices);
+  root.append(Object.assign(el('style'), { textContent: STYLE }), conversation, notices);
 
   // What each action is called, from the set's annotations, or its id in words.
   const actionLabel = (id) => (mode === 'spoken' ? labels.session : labels.transcript)[id] ?? stateName(id);
@@ -343,12 +343,12 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   const drawProfile = async () => {
     const id = mode === 'spoken' ? spoken : typed;
     profile.replaceChildren();
-    const found = await send('GET', pathOf('getTranscriptionProfile', id));
+    const found = await send('GET', urlOf('getTranscriptionProfile', id));
     if (!found.ok) return;
     const { provider, languages = [], idleTimeout } = found.body;
     providers[mode] = provider;
     const change = async (patch) => {
-      const changed = await send('PATCH', pathOf('updateTranscriptionProfile', id), patch);
+      const changed = await send('PATCH', urlOf('updateTranscriptionProfile', id), patch);
       if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.message ?? changed.status}`);
       drawProfile();
     };
@@ -383,13 +383,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     }
     row('Closes after', choose('Quiet-time limit', LIMITS, idleTimeout, (value) => change({ idleTimeout: value })), ' with nothing said');
 
-    const notes = [];
-    // What this page's environment reaches, from its routing (playground/build.js).
-    const reached = reachable.map(serviceName).join(' or ');
-    if (mode === 'spoken' && reachable.length && !reachable.includes(provider)) {
-      notes.push(`This page can only reach ${reached}, so a session under this service fails to connect.`);
-    }
-    box.append(head, rows, ...notes.map((note) => el('p', note, 'pg-profile-note')));
+    box.append(head, rows);
     profile.append(box);
   };
 
@@ -453,7 +447,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
         const text = input.value.trim();
         if (!text || !transcriptId) return;
         const at = new Date().toISOString();
-        const added = await send('POST', pathOf('addTranscriptEntry', transcriptId),
+        const added = await send('POST', urlOf('addTranscriptEntry', transcriptId),
           { kind: 'line', startedAt: at, endedAt: at, text, speaker }, { 'Idempotency-Key': crypto.randomUUID() });
         refused.textContent = added.ok ? '' : `Not kept: ${added.body?.message ?? `refused with ${added.status}`}`;
         if (added.ok) input.value = '';
@@ -476,19 +470,6 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       item.append(when, how);
       notices.append(item);
     }
-    const shown = scenarios[mode] ?? [];
-    if (shown.length) {
-      const more = el('p', '', 'pg-scenarios');
-      more.setAttribute(POINTER, '');
-      more.append('See it step by step: ');
-      shown.forEach(({ href, title }, i) => {
-        if (i) more.append(', ');
-        more.append(Object.assign(el('a', title), { href }));
-      });
-      notices.append(more);
-    }
-    // Links into a section the site hides are shown as plain text.
-    unlinkHiddenIn(notices, new URL('../', location.href).href);
   };
 
   const drawRows = (rows) => {
@@ -507,21 +488,18 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   const refresh = async () => {
     if (!transcriptId) return;
     const [entries, current, events] = await Promise.all([
-      send('GET', `${pathOf('listTranscriptEntries', transcriptId)}?limit=500`),
-      session ? send('GET', pathOf('getSession', session)) : send('GET', pathOf('getTranscript', transcriptId)),
-      session ? send('GET', `${pathOf('listEvents')}?subject=${session}&limit=500`) : Promise.resolve({ body: { items: [] } }),
+      send('GET', `${urlOf('listTranscriptEntries', transcriptId)}?limit=500`),
+      session ? send('GET', urlOf('getSession', session)) : send('GET', urlOf('getTranscript', transcriptId)),
+      session ? send('GET', `${urlOf('listEvents')}?subject=${session}&limit=500`) : Promise.resolve({ body: { items: [] } }),
     ]);
     drawRows(transcriptRows(entries.body?.items ?? [], lineInProgress(events.body?.items ?? [])));
     const state = current.body?.status;
     const said = (session ? states.session : states.transcript)[state];
     if (said) say(said, stateName(state));
-    timerService();
     if (state === 'closed' || state === 'failed') finish();
   };
 
   const finish = () => {
-    for (const handle of scheduled.values()) clearTimeout(handle);
-    scheduled.clear();
     clearInterval(polling);
     polling = null;
     offTheRecord = false;
@@ -540,15 +518,15 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       if (mode === 'spoken') {
         if (audio === 'recording' && ownFile && !file) { say('Choose an audio file first.'); return; }
         if (audio === 'recording' && !ownFile) await loadSample();
-        const created = await send('POST', pathOf('createSession'), bodyFor('createSession', spoken, now));
+        const created = await send('POST', urlOf('createSession'), bodyFor('createSession', spoken, now));
         if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
         session = created.body.id;
-        const started = await send('POST', pathOf('startSession', session), {});
+        const started = await send('POST', urlOf('startSession', session), {});
         if (!started.ok) { say(`Couldn't start: ${started.body?.message ?? started.status}`); return; }
-        transcriptId = started.body?.transcriptId ?? (await send('GET', pathOf('getSession', session))).body?.transcriptId;
+        transcriptId = started.body?.transcriptId ?? (await send('GET', urlOf('getSession', session))).body?.transcriptId;
       } else {
         session = null;
-        const created = await send('POST', pathOf('createTranscript'), bodyFor('createTranscript', typed, now));
+        const created = await send('POST', urlOf('createTranscript'), bodyFor('createTranscript', typed, now));
         if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
         transcriptId = created.body.id;
       }
@@ -563,8 +541,8 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   record.onclick = async () => {
     const action = offTheRecord ? 'resume' : 'pause';
     const path = session
-      ? pathOf(action === 'pause' ? 'pauseSession' : 'resumeSession', session)
-      : pathOf(action === 'pause' ? 'pauseTranscript' : 'resumeTranscript', transcriptId);
+      ? urlOf(action === 'pause' ? 'pauseSession' : 'resumeSession', session)
+      : urlOf(action === 'pause' ? 'pauseTranscript' : 'resumeTranscript', transcriptId);
     // Resuming states consent again; the visitor speaking is the one who gives it.
     const body = action === 'resume' ? { at: new Date().toISOString(), consentGiven: true } : { at: new Date().toISOString() };
     const done = await send('POST', path, body);
@@ -579,7 +557,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   stop.onclick = async () => {
     record.disabled = true;
     stop.disabled = true;
-    const path = session ? pathOf('stopSession', session) : pathOf('closeTranscript', transcriptId);
+    const path = session ? urlOf('stopSession', session) : urlOf('closeTranscript', transcriptId);
     await send('POST', path, { at: new Date().toISOString() });
     await refresh();
   };
@@ -596,4 +574,10 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       : 'Start, then type a message.');
   };
   draw();
+  return () => {
+    clearInterval(polling);
+    polling = null;
+    removeEventListener('beforeunload', leaving);
+    root.replaceChildren();
+  };
 }

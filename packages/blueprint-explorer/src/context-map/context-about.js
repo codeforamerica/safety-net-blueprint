@@ -15,7 +15,7 @@ import { loadRegistries, registryPage } from '../lib/registries.js';
 import { POINTER } from '../lib/hidden-sections.js';
 import { NEEDS_ENVIRONMENTS } from '../lib/environment-script.js';
 import { toursIn } from '../try-it/build.js';
-import { conversationDomain } from '../playground/build.js';
+import { demoPackages, demoPage } from '../playground/build.js';
 
 /** A path or URL's file name. */
 const fileOf = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
@@ -24,11 +24,10 @@ const fileOf = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
  * @param {object} opts
  * @param {string} [opts.contentDir] - The site, with its data dictionaries built, which the records link into
  * @param {import('@codeforamerica/blueprint-core').Doc[]} opts.docs - The build
- * @param {object} opts.config - The site's settings
  * @param {string} opts.domain - As the documents name it, such as `decision-support`
  * @returns {{ about: string, needs: string, sources: string }} HTML for the overview's sections; empty when it has none
  */
-export function contextAbout({ contentDir, docs, config, domain }) {
+export function contextAbout({ contentDir, docs, domain }) {
   const apis = docs.filter((doc) => doc.type === 'openapi' && (doc.content?.info?.['x-domain'] ?? doc.domain) === domain);
   const files = new Set(apis.map((doc) => fileOf(doc.relativePath)));
 
@@ -51,11 +50,10 @@ export function contextAbout({ contentDir, docs, config, domain }) {
   // but for one it marks x-internal, which it only uses along the way.
   const scenarios = toursIn(docs).filter((tour) => docs.find((d) => d.relativePath === tour.path)?.content?.sourceDescriptions
     ?.some((source) => source.type === 'openapi' && source['x-internal'] !== true && files.has(fileOf(source.url))));
-  // And the playground's conversation, for the APIs of the context it's
-  // part of (playground/build.js), to try it live.
-  const conversation = config.playground?.moments?.conversation ? conversationDomain(docs) : null;
-  const tryLive = conversation && apis.some((doc) => doc.domain === conversation && !doc.adapter)
-    ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/conversation.html">Try it live in the playground</a>`
+  // And the demos its package offers, to try it live in the playground
+  // (playground/build.js).
+  const tryLive = demoPackages(docs).some((pkg) => pkg.domain === domain)
+    ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/${demoPage(domain)}">Try it live in the playground</a>`
     : '';
   const seeIt = scenarios.length || tryLive
     ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`

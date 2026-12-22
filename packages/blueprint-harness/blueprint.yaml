@@ -31,18 +31,17 @@ packages:
     name: Blueprint Harness
     first_tour: scenarios/framework-features.arazzo.yaml
     pages: explorer/pages
-    # The playground (blueprint-explorer README), in the environment picked in
-    # the header. The conversation's spoken profile is whisper, which
-    # dev-browser's routing transcribes in the page; its typed one is typed,
-    # with no service.
+  # Transcription's conversation demo, which the explorer's playground shows
+  # in the environment picked in the header. Its spoken profile is whisper,
+  # which dev-browser's routing transcribes in the page; its typed one is
+  # typed, with no service.
+  '@codeforamerica/contracts-transcription':
     playground:
-      moments:
-        conversation:
-          spoken: 7a1e0c2d-0000-4000-8000-0000000000b1
-          typed: 7a1e0c2d-0000-4000-8000-0000000000b3
-          # A fictional interview, read aloud with text to speech, from the
-          # live transcription tools' demos (docs/demo/rosa-script.md there).
-          sample: explorer/samples/rosa.m4a
+      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1
+      typed: 7a1e0c2d-0000-4000-8000-0000000000b3
+      # A fictional interview, read aloud with text to speech, from the live
+      # transcription tools' demos (docs/demo/rosa-script.md there).
+      sample: explorer/samples/rosa.m4a
   # Intake puts each checklist's field of items received on this schema, its
   # default, written out as an example.
   '@codeforamerica/blueprint-harness-intake':

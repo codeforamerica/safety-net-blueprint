@@ -1,0 +1,35 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: Transcription settings
+description: >
+  A contract set's settings for transcription, under packages,
+  '@codeforamerica/contracts-transcription', in its blueprint.yaml.
+  Transcription's blueprint.yaml names this schema as its settingsSchema, so
+  validation checks the set's settings against it, and its demos are given
+  them.
+type: object
+additionalProperties: false
+properties:
+  playground:
+    type: object
+    additionalProperties: false
+    description: >
+      The conversation demo (demos/conversation.js), where two people talk or
+      type and the conversation is kept as a transcript.
+    properties:
+      spoken:
+        type: string
+        description: >
+          The id of the profile a spoken conversation runs under. Defaults to
+          the first profile with a transcription service.
+      typed:
+        type: string
+        description: >
+          The id of the profile a typed conversation runs under. Defaults to
+          the first profile with no service.
+      sample:
+        type: string
+        format: uri-reference
+        description: >
+          An audio file of a conversation, offered beside the microphone for a
+          spoken conversation and picked to start with. Relative to the set's
+          blueprint.yaml; a host gives it to the demo as a data: URL.

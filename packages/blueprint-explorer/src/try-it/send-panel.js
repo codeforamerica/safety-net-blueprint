@@ -19,7 +19,7 @@
 
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { loadResults, saveResults } from './records.js';
-import { startMock } from './start-mock.js';
+import { startMock, ORIGIN } from './start-mock.js';
 import { loggedFetch } from './activity.js';
 import { tryView } from './try-view.js';
 import { hostMock, mockChanged, showInActivity } from './control-panel.js';
@@ -32,7 +32,6 @@ import { followedInto } from './references.js';
 import { shellQuote } from '../lib/curl.js';
 import { fillSample } from '../lib/fill-sample.js';
 
-const ORIGIN = 'http://mock.invalid';
 const MANAGED = new Set(['id', 'createdAt', 'updatedAt', 'status', '_links']);
 
 const el = (tag, text = '', className = '') => {

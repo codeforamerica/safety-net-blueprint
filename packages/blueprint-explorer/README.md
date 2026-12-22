@@ -35,28 +35,18 @@ The Scenarios page runs a mock of its own, so running a scenario never touches w
 
 ### Playground
 
-The playground is where a designer tries what the contracts can do, as it's used in a moment of a service, live in the browser. A site turns on each moment in its settings, and the home page gets a Playground card. The first moment is a conversation: two people talk or type, and the conversation is kept as a transcript.
+The playground is where a designer tries what the contracts can do as they're used, live in the browser: the demos the set's packages offer. A package offers demos under its `./demos` export, apps that show what its contracts do, each with an id, a title, a sentence on what it is, and `mount(element, given)`, which draws it and returns how to take it down. The explorer knows nothing of what a demo does. Each package's demos get a page, `playground/CONTEXT.html`, and its context's overview links to it.
 
-```yaml
-playground:
-  moments:
-    conversation:
-      title: The interview          # optional; "A conversation" by default
-      description: A caseworker interviews someone applying for benefits.   # optional; none by default
-      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1   # a transcription profile the site's routing transcribes
-      typed: 7a1e0c2d-0000-4000-8000-0000000000b3    # a profile with no service
-      sample: samples/conversation.m4a               # optional audio, relative to blueprint.yaml
-```
+A demo is given what any app takes from where it's deployed, so it works the same against a real server:
 
-- **Spoken:** the person picks the site's sample conversation, when it has one; their microphone, in the room; their microphone and a call's tab, on a call, each on a channel of its own (Chrome and Edge share a tab's sound); or an audio file. Then they start, and watch lines arrive, with the line still being heard in grey. It runs the mock in the page, in the environment picked in the header, so the session's adapter is whatever that environment's routing names: the harness's Whisper adapter under dev-browser, or a real service's adapter in another.
-- **Typed:** a message box for each speaker the contracts' `Speaker` schema lists, each message added to the transcript as it's sent.
-- **Pause** and **Resume**, the contracts' own commands, take the conversation off the record and back on it, and the transcript marks the stretch. The status line names each state and says what it means, from its description in the contracts.
-- **The profile** the conversation runs under is shown, and its quiet-time limit can be changed before starting, through the profiles API. The page plays the timer service, so a quiet conversation closes itself when the limit runs out.
-- **Things to notice:** a list beside the conversation, each item opening to when you'd see it and how to try it, with links to the scenarios that show it step by step.
-- **The header** has the environment picker and Sign in, as the API reference pages do with Try it on. A call that needs the visitor signed in, such as a service's credentials request, asks first. Under the first environment, the mock, nothing asks.
-- **Activity** is behind a switch, closed until asked for: the same log as the API reference's.
+- **`fetch`:** what it sends with. In the playground, to the mock in the page, in the environment picked in the header, each call that changes something logged in Activity, and a call that needs the visitor signed in asking first, as on the API reference pages.
+- **`apis`:** where each context's API is, by context, such as `{ transcription: 'http://…/transcription' }`.
+- **`contracts`:** the set's contracts as released for that environment, as core's artifact, which `extract` reads.
+- **`settings`:** the set's settings for the package, under `packages` in its `blueprint.yaml`, checked against the package's `settingsSchema`. A setting the schema says is a `uri-reference`, with a relative path, is a file beside the set's `blueprint.yaml`: the site's build copies it, and the demo gets it as a `data:` URL, since a page opened from disk can't fetch a file beside it.
 
-Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts or an operation the conversation calls isn't. Where each operation is served, each object's actions and who can speak all come from the contracts. The reference pages of the APIs in the conversation's context (the one its transcripts' API declares, `transcription` from the transcription package) link to the moment.
+The page also runs the scheduler a deployment would have beside its server: it hears the platform's events on `streamEvents` and, when a timer the contracts asked for is due, publishes its callback event through `publishEvent`, so a quiet transcript closes itself, say. Beside each page are the scenarios about its context, to see it step by step. Activity is behind a switch, closed until asked for: the same log as the API reference's.
+
+Transcription's conversation demo is the first (the transcription package's README).
 
 ## Usage
 

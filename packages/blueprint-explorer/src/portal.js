@@ -101,7 +101,7 @@ export async function buildPortal({ build, releases, out }) {
   buildMock({ contentDir: out });
   addTryIt(out);
   if (!hide.includes('scenarios')) buildScenarios({ contentDir: out, docs, config });
-  if (!hide.includes('playground')) buildPlayground({ contentDir: out, docs, config, configDir: out });
+  if (!hide.includes('playground')) await buildPlayground({ contentDir: out, docs });
   // The home page again, with cards for what's been added, and the control
   // panel now that there's a mock.
   buildHub({ contentDir: out, docs, config });

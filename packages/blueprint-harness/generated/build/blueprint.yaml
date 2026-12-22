@@ -15,11 +15,10 @@ packages:
     name: Blueprint Harness
     first_tour: scenarios/framework-features.arazzo.yaml
     pages: explorer/pages
+  "@codeforamerica/contracts-transcription":
     playground:
-      moments:
-        conversation:
-          spoken: 7a1e0c2d-0000-4000-8000-0000000000b1
-          typed: 7a1e0c2d-0000-4000-8000-0000000000b3
-          sample: explorer/samples/rosa.m4a
+      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1
+      typed: 7a1e0c2d-0000-4000-8000-0000000000b3
+      sample: explorer/samples/rosa.m4a
   "@codeforamerica/blueprint-harness-intake":
     receivedOn: ApplicationWritable

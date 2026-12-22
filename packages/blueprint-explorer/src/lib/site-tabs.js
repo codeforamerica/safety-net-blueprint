@@ -29,7 +29,7 @@ const TABS = [
   { label: 'Events', page: 'event-catalog/index.html' },
   { label: 'Scenarios', page: 'scenarios/index.html' },
   { label: 'Registries', page: 'annotations-explorer/index.html' },
-  { label: 'Playground', page: 'playground/conversation.html' },
+  { label: 'Playground', page: 'playground/index.html' },
 ];
 
 /** Where a page's controls go, such as Try it and the environment, at the bar's end. */
