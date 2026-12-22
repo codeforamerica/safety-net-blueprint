@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Data Dictionary — Intake</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 240px;
       min-width: 240px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -74,17 +74,17 @@
     summary:hover .permalink { opacity: 0.4; }
     
 :root {
-  --blue-dark:   #2B1A78;
-  --blue-mid:    #5650BE;
-  --blue-light:  #C2C0E8;
-  --sand:        #E9CCBE;
+  --blue-dark:   var(--color-primary);
+  --blue-mid:    var(--color-secondary);
+  --blue-light:  var(--color-secondary-light);
+  --sand:        var(--color-accent-warm);
   --sand-light:  #F5F0ED;
-  --lb-light:    #E6EBF9;
-  --green-dark:  #006152;
-  --green-light: #E2F9F6;
-  --yellow-light:#FFF3E0;
-  --red-dark:    #AF121D;
-  --red-light:   #F9C8CB;
+  --lb-light:    var(--color-secondary-lighter);
+  --green-dark:  var(--color-success);
+  --green-light: var(--color-success-lighter);
+  --yellow-light:var(--color-warning-lighter);
+  --red-dark:    var(--color-error);
+  --red-light:   var(--color-error-lighter);
 }
 .csv-btn {
   font-size: 0.78rem; padding: 0.25rem 0.65rem;
@@ -134,11 +134,11 @@
   text-transform: uppercase; letter-spacing: 0.05em;
   border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
   vertical-align: middle; white-space: nowrap; flex-shrink: 0;
-  background: #F5F0ED; color: #6b4c3b; border: 1px solid #E9CCBE;
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid var(--color-accent-warm);
 }
 .ann-from { font-size: 0.65rem; color: #666; }
-.ann-chip { text-decoration: none; background: #E6EBF9; color: #5650BE; border: 1px solid #C2C0E8; }
-.ann-chip:hover { background: #C2C0E8; }
+.ann-chip { text-decoration: none; background: var(--color-secondary-lighter); color: var(--color-secondary); border: 1px solid var(--color-secondary-light); }
+.ann-chip:hover { background: var(--color-secondary-light); }
 .val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
 
 @keyframes field-highlight {
@@ -151,7 +151,7 @@
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Intake" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Intake</span><a href="../context-map/domain_intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/intake-interviewFlags.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/intake.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->178 fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Intake" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Intake</span><a href="../context-map/domain_intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/intake-interviewFlags.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/intake.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->178 fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button><!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -411,8 +411,8 @@ function exportCsv() {
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Events</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 240px;
       min-width: 240px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -73,21 +73,21 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
-    a { color: #5650BE; text-decoration: none; }
+    a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
     table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
     #content { font-size: 14px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
-    <div style="background:#2B1A78;color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <div style="background:var(--color-primary);color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
     <span style="font-size:1.1rem;font-weight:800;">Events</span>
     <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every event, by the context that sends it. Each opens what it carries, who sends it and who receives it.</span>
   </div>
@@ -97,9 +97,6 @@
       
       <div id="sidebar-nav">
         <div class="nav-section">
-      <a class="nav-link" href="communication.html" style="font-weight:700;color:white;">Communication</a>
-      <a class="nav-link" href="communication.html#event-communication.transcript.closed" style="padding-left:1.5rem;">transcript</a><a class="nav-link" href="communication.html#event-communication.transcript_entry.created" style="padding-left:1.5rem;">transcript entry</a><a class="nav-link" href="communication.html#event-communication.transcription_profile.created" style="padding-left:1.5rem;">transcription profile</a><a class="nav-link" href="communication.html#event-communication.transcription_session.closed" style="padding-left:1.5rem;">transcription session</a>
-    </div><div class="nav-section">
       <a class="nav-link" href="decision-support.html" style="font-weight:700;color:white;">Decision Support</a>
       <a class="nav-link" href="decision-support.html#event-decision-support.suggestion.accepted" style="padding-left:1.5rem;">suggestion</a>
     </div><div class="nav-section">
@@ -114,79 +111,16 @@
     </div><div class="nav-section">
       <a class="nav-link" href="platform.html" style="font-weight:700;color:white;">Platform</a>
       <a class="nav-link" href="platform.html#event-platform.timer.cancelled" style="padding-left:1.5rem;">timer</a>
+    </div><div class="nav-section">
+      <a class="nav-link" href="transcription.html" style="font-weight:700;color:white;">Transcription</a>
+      <a class="nav-link" href="transcription.html#event-transcription.session.closed" style="padding-left:1.5rem;">session</a><a class="nav-link" href="transcription.html#event-transcription.transcript.closed" style="padding-left:1.5rem;">transcript</a><a class="nav-link" href="transcription.html#event-transcription.transcript_entry.created" style="padding-left:1.5rem;">transcript entry</a><a class="nav-link" href="transcription.html#event-transcription.transcription_profile.created" style="padding-left:1.5rem;">transcription profile</a>
     </div>
       </div>
     </nav>
     <main id="content">
-      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;overflow:hidden;"><table>
+      <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:8px;overflow:hidden;"><table>
       <thead><tr><th>Event</th><th>What it says</th></tr></thead>
-      <tbody><tr><th colspan="2" style="background:#E6EBF9;"><a href="communication.html">Communication</a></th></tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript_entry.created"><code>communication.transcript_entry.created</code></a></td>
-      <td>A TranscriptEntry was created. Carries the record as created.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript_entry.updated"><code>communication.transcript_entry.updated</code></a></td>
-      <td>A TranscriptEntry was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.closed"><code>communication.transcript.closed</code></a></td>
-      <td>The transcript has ended.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.created"><code>communication.transcript.created</code></a></td>
-      <td>A Transcript was created. Carries the record as created.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.deleted"><code>communication.transcript.deleted</code></a></td>
-      <td>A Transcript was deleted. The subject is the record's id.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.idle_check"><code>communication.transcript.idle_check</code></a></td>
-      <td>Whether a recording transcript has gone quiet for its profile's idleTimeout. Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.paused"><code>communication.transcript.paused</code></a></td>
-      <td>The conversation went off the record. Anything said until it resumes is not stored.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.resumed"><code>communication.transcript.resumed</code></a></td>
-      <td>The conversation is back on the record.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcript.updated"><code>communication.transcript.updated</code></a></td>
-      <td>A Transcript was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_profile.created"><code>communication.transcription_profile.created</code></a></td>
-      <td>A TranscriptionProfile was created. Carries the record as created.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_profile.updated"><code>communication.transcription_profile.updated</code></a></td>
-      <td>A TranscriptionProfile was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.closed"><code>communication.transcription_session.closed</code></a></td>
-      <td>The session is done and the transcript closed, whoever closed it.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.connected"><code>communication.transcription_session.connected</code></a></td>
-      <td>The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.connecting"><code>communication.transcription_session.connecting</code></a></td>
-      <td>The session started or resumed; its adapter is getting a credential and opening the connection.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.created"><code>communication.transcription_session.created</code></a></td>
-      <td>A TranscriptionSession was created. Carries the record as created.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.disconnected"><code>communication.transcription_session.disconnected</code></a></td>
-      <td>The connection dropped; it's trying again.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.ended"><code>communication.transcription_session.ended</code></a></td>
-      <td>The session stopped the adapter, and it's done. The last line is published and the connection closed.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.failed"><code>communication.transcription_session.failed</code></a></td>
-      <td>It gave up connecting or reconnecting. The transcript is still open.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.line_finished"><code>communication.transcription_session.line_finished</code></a></td>
-      <td>A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.line_updated"><code>communication.transcription_session.line_updated</code></a></td>
-      <td>A line in progress, to show. Not kept.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.paused"><code>communication.transcription_session.paused</code></a></td>
-      <td>Off the record. The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.</td>
-    </tr><tr>
-      <td style="white-space:nowrap;"><a href="communication.html#event-communication.transcription_session.stopping"><code>communication.transcription_session.stopping</code></a></td>
-      <td>Stop was asked for. The adapter sends the end of the audio and publishes the last text, then ended.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="decision-support.html">Decision Support</a></th></tr><tr>
+      <tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="decision-support.html">Decision Support</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.accepted"><code>decision-support.suggestion.accepted</code></a></td>
       <td>A person said yes; for an operation suggestion, the call was made, and its own events name this one as their cause.</td>
     </tr><tr>
@@ -204,10 +138,10 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.suggestion_expiry"><code>decision-support.suggestion.suggestion_expiry</code></a></td>
       <td>Expires a suggestion nobody decided by its expiresAt. Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="document-management.html">Document Management</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="document-management.html">Document Management</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document.created"><code>document-management.document.created</code></a></td>
       <td>A Document was created. Carries the record as created.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="eligibility.html">Eligibility</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="eligibility.html">Eligibility</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.complete"><code>eligibility.determination.complete</code></a></td>
       <td>Published when a determination is complete, every program's result resolved. Eligibility's metrics count it.</td>
     </tr><tr>
@@ -216,7 +150,7 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.updated"><code>eligibility.determination.updated</code></a></td>
       <td>A Determination was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="intake.html">Intake</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="intake.html">Intake</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_income.created"><code>intake.application_income.created</code></a></td>
       <td>A ApplicationIncome was created. Carries the record as created.</td>
     </tr><tr>
@@ -268,12 +202,78 @@
     </tr><tr>
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.interview.started"><code>intake.interview.started</code></a></td>
       <td>The interview started.</td>
-    </tr><tr><th colspan="2" style="background:#E6EBF9;"><a href="platform.html">Platform</a></th></tr><tr>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="platform.html">Platform</a></th></tr><tr>
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.cancelled"><code>platform.timer.cancelled</code></a></td>
       <td>Cancels a pending timer; a no-op if it has already fired.</td>
     </tr><tr>
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.requested"><code>platform.timer.requested</code></a></td>
       <td>Asks for a timer; the scheduler registers it and publishes the callback event when it fires.</td>
+    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="transcription.html">Transcription</a></th></tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.closed"><code>transcription.session.closed</code></a></td>
+      <td>The session is done and the transcript closed, whoever closed it.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.connected"><code>transcription.session.connected</code></a></td>
+      <td>The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.connecting"><code>transcription.session.connecting</code></a></td>
+      <td>The session started or resumed; its adapter is getting a credential and opening the connection.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.created"><code>transcription.session.created</code></a></td>
+      <td>A Session was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.disconnected"><code>transcription.session.disconnected</code></a></td>
+      <td>The connection dropped; it's trying again.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.ended"><code>transcription.session.ended</code></a></td>
+      <td>The session stopped the adapter, and it's done. The last line is published and the connection closed.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.failed"><code>transcription.session.failed</code></a></td>
+      <td>It gave up connecting or reconnecting. The transcript is still open.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.line_finished"><code>transcription.session.line_finished</code></a></td>
+      <td>A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.line_updated"><code>transcription.session.line_updated</code></a></td>
+      <td>A line in progress, to show. Not kept.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.paused"><code>transcription.session.paused</code></a></td>
+      <td>Off the record. The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.stopping"><code>transcription.session.stopping</code></a></td>
+      <td>Stop was asked for. The adapter sends the end of the audio and publishes the last text, then ended.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript_entry.created"><code>transcription.transcript_entry.created</code></a></td>
+      <td>A TranscriptEntry was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript_entry.updated"><code>transcription.transcript_entry.updated</code></a></td>
+      <td>A TranscriptEntry was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.closed"><code>transcription.transcript.closed</code></a></td>
+      <td>The transcript has ended.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.created"><code>transcription.transcript.created</code></a></td>
+      <td>A Transcript was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.deleted"><code>transcription.transcript.deleted</code></a></td>
+      <td>A Transcript was deleted. The subject is the record's id.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.idle_check"><code>transcription.transcript.idle_check</code></a></td>
+      <td>Whether a recording transcript has gone quiet for its profile's idleTimeout. Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.paused"><code>transcription.transcript.paused</code></a></td>
+      <td>The conversation went off the record. Anything said until it resumes is not stored.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.resumed"><code>transcription.transcript.resumed</code></a></td>
+      <td>The conversation is back on the record.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.updated"><code>transcription.transcript.updated</code></a></td>
+      <td>A Transcript was changed. Carries each changed field, before and after.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcription_profile.created"><code>transcription.transcription_profile.created</code></a></td>
+      <td>A TranscriptionProfile was created. Carries the record as created.</td>
+    </tr><tr>
+      <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcription_profile.updated"><code>transcription.transcription_profile.updated</code></a></td>
+      <td>A TranscriptionProfile was changed. Carries each changed field, before and after.</td>
     </tr></tbody></table></div>
     </main>
   </div>
@@ -376,8 +376,8 @@
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

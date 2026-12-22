@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>eligibility annotations — Blueprint Harness</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 280px;
       min-width: 280px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -84,7 +84,7 @@
   .ann-example p { font-size: 13px; color: #555; margin: 0 0 6px; }
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
-  .try-code .tabs .tab { font: 600 11px sans-serif; padding: 3px 10px; border-radius: 3px; background: #2B1A78; color: #fff; }
+  .try-code .tabs .tab { font: 600 11px sans-serif; padding: 3px 10px; border-radius: 3px; background: var(--color-primary); color: #fff; }
   .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
   .try-code .tabs button.copy { margin-left: 8px; font: 600 11px sans-serif; padding: 3px 10px; border: 1px solid #c7c4ea; border-radius: 3px; background: #fff; color: #555; cursor: pointer; }
   .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; white-space: pre; }
@@ -100,18 +100,18 @@
   text-transform: uppercase; letter-spacing: 0.05em;
   border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
   vertical-align: middle; white-space: nowrap; flex-shrink: 0;
-  background: #F5F0ED; color: #6b4c3b; border: 1px solid #E9CCBE;
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid var(--color-accent-warm);
 }
 .ann-from { font-size: 0.65rem; color: #666; }
-.ann-chip { text-decoration: none; background: #E6EBF9; color: #5650BE; border: 1px solid #C2C0E8; }
-.ann-chip:hover { background: #C2C0E8; }
+.ann-chip { text-decoration: none; background: var(--color-secondary-lighter); color: var(--color-secondary); border: 1px solid var(--color-secondary-light); }
+.ann-chip:hover { background: var(--color-secondary-light); }
 .val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
 
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Eligibility" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Eligibility</span><a href="../context-map/domain_eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/eligibility-expeditedSnap.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/eligibility.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->15 annotated<!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Eligibility" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Eligibility</span><a href="../context-map/domain_eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/eligibility-expeditedSnap.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/eligibility.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->15 annotated<!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -159,179 +159,179 @@
 // Everything annotated on determination
 const annotations = eligibility.Annotations.schema['determination'];</pre></div>
     </div><section style="margin-bottom:2rem;">
-      <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.75rem;">Schema <span style="font-size:12px;font-weight:400;color:#666;">10</span></h2>
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">Schema <span style="font-size:12px;font-weight:400;color:#666;">10</span></h2>
       <div id="entry--schema-determination" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--polymorphic-base" class="ann-chip">polymorphic-base</a><a href="../annotations-explorer/platform-patterns.html#entry--paginated-list" class="ann-chip">paginated-list</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-id" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.id</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.id" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.id</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.id" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.id</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-applicationid" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.applicationId</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--cross-domain-fk" class="ann-chip">cross-domain-fk</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.applicationId" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.applicationId</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.applicationId" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.applicationId</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-expedited" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.expedited</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-expedited-processing" class="ann-chip">snap-expedited-processing</a><a href="../annotations-explorer/platform-policies.html#entry--snap-expedited-screening" class="ann-chip">snap-expedited-screening</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.expedited" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.expedited</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.expedited" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.expedited</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-status" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.status</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--allof-inline-required" class="ann-chip">allof-inline-required</a><a href="../annotations-explorer/platform-patterns.html#entry--x-enum-source" class="ann-chip">x-enum-source</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.status" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.status</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.status" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.status</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-createdat" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.createdAt</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.createdAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.createdAt</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.createdAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.createdAt</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-updatedat" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.updatedAt</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--read-only-field" class="ann-chip">read-only-field</a><a href="../annotations-explorer/platform-patterns.html#entry--string-format" class="ann-chip">string-format</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.updatedAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.updatedAt</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.updatedAt" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.updatedAt</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-decisions--" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.decisions[]</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--sub-resource" class="ann-chip">sub-resource</a><a href="../annotations-explorer/platform-patterns.html#entry--paginated-list" class="ann-chip">paginated-list</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.decisions%5B%5D" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.decisions[]</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.decisions%5B%5D" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.decisions[]</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-decisions---eligible" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.decisions[].eligible</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-notice-of-eligibility" class="ann-chip">snap-notice-of-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-notice-of-eligibility" class="ann-chip">medicaid-notice-of-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--snap-fair-hearing-rights" class="ann-chip">snap-fair-hearing-rights</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-determination-documentation" class="ann-chip">medicaid-determination-documentation</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.decisions%5B%5D.eligible" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.decisions[].eligible</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.decisions%5B%5D.eligible" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.decisions[].eligible</code></a></div>
           </div>
         </details>
       </div><div id="entry--schema-determination-decisions---benefitamount" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.decisions[].benefitAmount</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-benefit-calculation" class="ann-chip">snap-benefit-calculation</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-cost-sharing" class="ann-chip">medicaid-cost-sharing</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--nullable-conditional-field" class="ann-chip">nullable-conditional-field</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.decisions%5B%5D.benefitAmount" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.decisions[].benefitAmount</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/eligibility.html#field-determination.decisions%5B%5D.benefitAmount" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.decisions[].benefitAmount</code></a></div>
           </div>
         </details>
       </div>
     </section><section style="margin-bottom:2rem;">
-      <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.75rem;">Operations <span style="font-size:12px;font-weight:400;color:#666;">1</span></h2>
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">Operations <span style="font-size:12px;font-weight:400;color:#666;">1</span></h2>
       <div id="entry--operations-determination-complete" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">determination.complete</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--state-machine-guard" class="ann-chip">state-machine-guard</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/eligibility.html#action-determination-complete" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.complete</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/eligibility.html#action-determination-complete" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">determination.complete</code></a></div>
           </div>
         </details>
       </div>
     </section><section style="margin-bottom:2rem;">
-      <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.75rem;">Events <span style="font-size:12px;font-weight:400;color:#666;">2</span></h2>
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">Events <span style="font-size:12px;font-weight:400;color:#666;">2</span></h2>
       <div id="entry--events-intake-application-submitted" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">intake.application.submitted</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--state-machine-subscription" class="ann-chip">state-machine-subscription</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../event-catalog/intake.html#event-intake.application.submitted" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">intake.application.submitted</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../event-catalog/intake.html#event-intake.application.submitted" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">intake.application.submitted</code></a></div>
           </div>
         </details>
       </div><div id="entry--events-eligibility-determination-complete" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">eligibility.determination.complete</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-notice-of-eligibility" class="ann-chip">snap-notice-of-eligibility</a><a href="../annotations-explorer/platform-policies.html#entry--medicaid-notice-of-eligibility" class="ann-chip">medicaid-notice-of-eligibility</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--cross-domain-event" class="ann-chip">cross-domain-event</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../event-catalog/eligibility.html#event-eligibility.determination.complete" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">eligibility.determination.complete</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../event-catalog/eligibility.html#event-eligibility.determination.complete" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">events</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">eligibility.determination.complete</code></a></div>
           </div>
         </details>
       </div>
     </section><section style="margin-bottom:2rem;">
-      <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.75rem;">Facts <span style="font-size:12px;font-weight:400;color:#666;">2</span></h2>
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">Facts <span style="font-size:12px;font-weight:400;color:#666;">2</span></h2>
       <div id="entry--facts-expeditedsnap-isexpeditedeligible" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">expeditedSnap.isExpeditedEligible</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-expedited-processing" class="ann-chip">snap-expedited-processing</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-output-fact" class="ann-chip">ruleset-output-fact</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../rules-docs/eligibility-expeditedSnap.html#fact-isExpeditedEligible" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">expeditedSnap.isExpeditedEligible</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../rules-docs/eligibility-expeditedSnap.html#fact-isExpeditedEligible" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">expeditedSnap.isExpeditedEligible</code></a></div>
           </div>
         </details>
       </div><div id="entry--facts-expeditedsnap-islowincome" class="content-item">
-        <details class="ann-card" style="border:1px solid #E9CCBE;">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
           <summary class="ann-summary">
             <code style="font-size:12px;font-weight:700;">expeditedSnap.isLowIncome</code>
             <span style="margin-left:auto;font-size:11px;color:#666;">policies · patterns</span>
           </summary>
           <div class="ann-entry">
             <div class="card-ann"><div class="ann-row"><span class="ann-label">Policies</span><a class="ann-from" href="../annotations-explorer/platform-policies.html">from the policies registry in platform</a><a href="../annotations-explorer/platform-policies.html#entry--snap-expedited-screening" class="ann-chip">snap-expedited-screening</a></div><div class="ann-row"><span class="ann-label">Patterns</span><a class="ann-from" href="../annotations-explorer/platform-patterns.html">from the patterns registry in platform</a><a href="../annotations-explorer/platform-patterns.html#entry--ruleset-intermediate-fact" class="ann-chip">ruleset-intermediate-fact</a></div></div>
-            <div style="margin-top:0.5rem;"><a href="../rules-docs/eligibility-expeditedSnap.html#fact-isLowIncome" style="display:inline-flex;align-items:center;gap:0;border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='#5650BE'" onmouseout="this.style.borderColor='#E9CCBE'"><span style="padding:1px 5px;background:#e8ecf5;color:#5650BE;font-size:10px;font-weight:600;border-right:1px solid #E9CCBE;">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">expeditedSnap.isLowIncome</code></a></div>
+            <div style="margin-top:0.5rem;"><a href="../rules-docs/eligibility-expeditedSnap.html#fact-isLowIncome" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">facts</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">expeditedSnap.isLowIncome</code></a></div>
           </div>
         </details>
       </div>
@@ -554,8 +554,8 @@ const annotations = eligibility.Annotations.schema['determination'];</pre></div>
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

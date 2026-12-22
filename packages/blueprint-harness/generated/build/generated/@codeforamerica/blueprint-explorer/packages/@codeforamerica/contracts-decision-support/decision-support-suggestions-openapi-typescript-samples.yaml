@@ -1,0 +1,81 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/contracts-decision-support/decision-support-suggestions-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/decision-support/decision-support-suggestions-openapi.yaml
+actions:
+  - target: $.paths['/suggestions'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.listSuggestions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/suggestions'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.createSuggestion({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/suggestions/{suggestionId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.getSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });
+  - target: $.paths['/suggestions/{suggestionId}/accept'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.acceptSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/suggestions/{suggestionId}/dismiss'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.dismissSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/suggestions/{suggestionId}/expire'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.expireSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });

@@ -30,6 +30,10 @@ allOf:
         type: string
         description: |
           The domain that defines and owns this registry (e.g., platform, intake). Used by tooling to show the defining domain in the annotations explorer index.
+      description:
+        type: string
+        description: |
+          What the list is for, and what to add to it: guidance for whoever uses the package that declares it, shown with the list in tooling. A package that declares a list for others to fill says here what its entries do, and what goes without them.
       type:
         type: string
         pattern: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$

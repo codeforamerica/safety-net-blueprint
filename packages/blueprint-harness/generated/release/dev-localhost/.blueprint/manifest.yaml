@@ -1,5 +1,5 @@
 # Written by blueprint-release. Don't edit.
-build: sha256:bb4f02a55a1cb8c53e8a5a731a52b23a7baf10358708b7289977f1f14ded8795
+build: sha256:16f01b2b14c3571c04ef371c50d4ec9e3b9e586a52fc453526597444b069a3f0
 dist: dist
 packages:
   - name: '@codeforamerica/blueprint-harness'
@@ -14,25 +14,21 @@ packages:
       - domains/eligibility/eligibility-expeditedSnap-graph.yaml
       - domains/eligibility/eligibility-rules-openapi.yaml
   - name: '@codeforamerica/blueprint-explorer'
-    url: https://blueprint.codeforamerica.org/explorer/
+    url: https://contracts.codeforamerica.org/explorer/
     folder: generated/@codeforamerica/blueprint-explorer
   - name: '@codeforamerica/blueprint-harness-intake'
-    url: https://blueprint.codeforamerica.org/harness/intake/
+    url: https://contracts.codeforamerica.org/harness/intake/
     folder: generated/@codeforamerica/blueprint-harness-intake
   - name: '@codeforamerica/blueprint-core'
-    url: https://blueprint.codeforamerica.org/core/
+    url: https://contracts.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
     repository:
       url: https://github.com/codeforamerica/safety-net-blueprint
       directory: packages/blueprint-core
     sources:
       - base-contracts
-    generated:
-      - domains/communication/communication-events-asyncapi.yaml
-      - domains/communication/communication-transcription-sessions-events-asyncapi.yaml
-      - domains/decision-support/decision-support-events-asyncapi.yaml
   - name: '@codeforamerica/blueprint-explorer'
-    url: https://blueprint.codeforamerica.org/explorer/
+    url: https://contracts.codeforamerica.org/explorer/
     folder: packages/@codeforamerica/blueprint-explorer
     repository:
       url: https://github.com/codeforamerica/safety-net-blueprint
@@ -40,7 +36,7 @@ packages:
     sources:
       - contracts
   - name: '@codeforamerica/blueprint-harness-document-management'
-    url: https://blueprint.codeforamerica.org/harness/document-management/
+    url: https://contracts.codeforamerica.org/harness/document-management/
     folder: packages/@codeforamerica/blueprint-harness-document-management
     repository:
       url: https://github.com/codeforamerica/safety-net-blueprint
@@ -50,7 +46,7 @@ packages:
     generated:
       - document-management-events-asyncapi.yaml
   - name: '@codeforamerica/blueprint-harness-intake'
-    url: https://blueprint.codeforamerica.org/harness/intake/
+    url: https://contracts.codeforamerica.org/harness/intake/
     folder: packages/@codeforamerica/blueprint-harness-intake
     repository:
       url: https://github.com/codeforamerica/safety-net-blueprint
@@ -62,12 +58,33 @@ packages:
       - intake-interviewFlags-graph.yaml
       - intake-rules-openapi.yaml
   - name: '@codeforamerica/blueprint-harness-registries'
-    url: https://blueprint.codeforamerica.org/harness/registries/
+    url: https://contracts.codeforamerica.org/harness/registries/
     folder: packages/@codeforamerica/blueprint-harness-registries
     repository:
       url: https://github.com/codeforamerica/safety-net-blueprint
       directory: packages/blueprint-harness/packages/registries
     sources:
       - contracts
+  - name: '@codeforamerica/contracts-decision-support'
+    url: https://contracts.codeforamerica.org/decision-support/
+    folder: packages/@codeforamerica/contracts-decision-support
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/decision-support
+    sources:
+      - contracts
+    generated:
+      - decision-support-events-asyncapi.yaml
+  - name: '@codeforamerica/contracts-transcription'
+    url: https://contracts.codeforamerica.org/transcription/
+    folder: packages/@codeforamerica/contracts-transcription
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/transcription
+    sources:
+      - contracts
+    generated:
+      - transcription-events-asyncapi.yaml
+      - transcription-sessions-events-asyncapi.yaml
 environment: dev-localhost
 config: config

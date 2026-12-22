@@ -1,0 +1,219 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/contracts-transcription/transcription-transcripts-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/transcription/transcription-transcripts-openapi.yaml
+actions:
+  - target: $.paths['/transcripts'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listTranscripts({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/transcripts'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.createTranscript({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcripts/{transcriptId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+            });
+  - target: $.paths['/transcripts/{transcriptId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.updateTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcripts/{transcriptId}'].delete
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.deleteTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+            });
+  - target: $.paths['/transcripts/{transcriptId}/entries'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listTranscriptEntries({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+                kind: '{{$request.query.kind}}', // transcription.TranscriptEntryKind: 'line' | 'gap' | 'pause'
+              },
+            });
+  - target: $.paths['/transcripts/{transcriptId}/entries'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.addTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              headers: {
+                'Idempotency-Key': '{{$request.header.Idempotency-Key}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcripts/{transcriptId}/entries/{entryId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+            });
+  - target: $.paths['/transcripts/{transcriptId}/entries/{entryId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.updateTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/profiles'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listTranscriptionProfiles({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/profiles'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.createTranscriptionProfile({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/profiles/{profileId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getTranscriptionProfile({
+              path: {
+                profileId: '{{$request.path.profileId}}',
+              },
+            });
+  - target: $.paths['/profiles/{profileId}'].patch
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.updateTranscriptionProfile({
+              path: {
+                profileId: '{{$request.path.profileId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcripts/{transcriptId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.pauseTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcripts/{transcriptId}/resume'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.resumeTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/transcripts/{transcriptId}/close'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.closeTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });

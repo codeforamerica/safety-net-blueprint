@@ -1,4 +1,6 @@
 $schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
 domain: decision-support
 type: suggestion-authors
+description: |
+  What can propose a suggestion, such as an interview whose assistant suggested it. Add the kinds of your own records that propose suggestions, each naming its resource. With none, a suggestion doesn't say what proposed it.
 entries: {}

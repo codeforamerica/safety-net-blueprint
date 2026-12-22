@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness Explorer</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 220px;
       min-width: 220px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -77,8 +77,8 @@
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
-    <div style="background:#2B1A78;color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <div style="background:var(--color-primary);color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
     <span style="font-size:1.1rem;font-weight:800;">Blueprint Harness Explorer</span>
     <span style="font-size:13px;color:rgba(255,255,255,0.75);">Reference and tools for the Blueprint Harness contracts.</span>
     
@@ -89,64 +89,64 @@
       
       <div id="sidebar-nav">
         <div class="nav-section"><div class="nav-section-label">Contexts</div>
-      <a class="nav-link" href="context-map/domain_communication.html">Communication</a>
       <a class="nav-link" href="context-map/domain_decision_support.html">Decision Support</a>
       <a class="nav-link" href="context-map/domain_document_management.html">Document Management</a>
       <a class="nav-link" href="context-map/domain_eligibility.html">Eligibility</a>
       <a class="nav-link" href="context-map/domain_intake.html">Intake</a>
-      <a class="nav-link" href="context-map/domain_platform.html">Platform</a></div>
+      <a class="nav-link" href="context-map/domain_platform.html">Platform</a>
+      <a class="nav-link" href="context-map/domain_transcription.html">Transcription</a></div>
       </div>
     </nav>
     <main id="content">
-      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:12px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 495" width="100%" style="display:block;max-width:1400px;" role="img" aria-label="The contexts">
-<a href="context-map/domain_communication.html">
-<polygon points="321.6,180.0 235.0,230.0 148.4,180.0 148.4,80.0 235.0,30.0 321.6,80.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="235.0" y="102.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Communication</text>
-<text x="235.0" y="124.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">How a transcription</text>
-<text x="235.0" y="136.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">session reaches one</text>
-<text x="235.0" y="148.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">transcription service:</text>
-<text x="235.0" y="160.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">the session calls it</text>
-<text x="235.0" y="172.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">to start, pause and…</text>
-</a>
+      <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:8px;padding:12px;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 495" width="100%" style="display:block;max-width:1400px;" role="img" aria-label="The contexts">
 <a href="context-map/domain_decision_support.html">
-<polygon points="631.6,180.0 545.0,230.0 458.4,180.0 458.4,80.0 545.0,30.0 631.6,80.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="545.0" y="108.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Decision Support</text>
-<text x="545.0" y="130.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Suggestions put in</text>
-<text x="545.0" y="142.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">front of a person, and</text>
-<text x="545.0" y="154.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">their decisions on</text>
-<text x="545.0" y="166.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">them.</text>
+<polygon points="321.6,180.0 235.0,230.0 148.4,180.0 148.4,80.0 235.0,30.0 321.6,80.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="235.0" y="108.6" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Decision Support</text>
+<text x="235.0" y="130.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Suggestions put in</text>
+<text x="235.0" y="142.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">front of a person, and</text>
+<text x="235.0" y="154.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">their decisions on</text>
+<text x="235.0" y="166.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">them.</text>
 </a>
 <a href="context-map/domain_document_management.html">
-<polygon points="941.6,180.0 855.0,230.0 768.4,180.0 768.4,80.0 855.0,30.0 941.6,80.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="855.0" y="106.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Document</text>
-<text x="855.0" y="123.1" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Management</text>
-<text x="855.0" y="145.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Uploading documents</text>
-<text x="855.0" y="157.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and reading back what</text>
-<text x="855.0" y="169.1" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">was stored about them.</text>
+<polygon points="631.6,180.0 545.0,230.0 458.4,180.0 458.4,80.0 545.0,30.0 631.6,80.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="545.0" y="106.1" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Document</text>
+<text x="545.0" y="123.1" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Management</text>
+<text x="545.0" y="145.1" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Uploading documents</text>
+<text x="545.0" y="157.1" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and reading back what</text>
+<text x="545.0" y="169.1" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">was stored about them.</text>
 </a>
 <a href="context-map/domain_eligibility.html">
-<polygon points="1251.6,180.0 1165.0,230.0 1078.4,180.0 1078.4,80.0 1165.0,30.0 1251.6,80.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="1165.0" y="114.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
-<text x="1165.0" y="136.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
-<text x="1165.0" y="148.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">determination and</text>
-<text x="1165.0" y="160.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">benefit calculation.</text>
+<polygon points="941.6,180.0 855.0,230.0 768.4,180.0 768.4,80.0 855.0,30.0 941.6,80.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="855.0" y="114.6" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
+<text x="855.0" y="136.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
+<text x="855.0" y="148.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">determination and</text>
+<text x="855.0" y="160.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">benefit calculation.</text>
 </a>
 <a href="context-map/domain_intake.html">
-<polygon points="321.6,415.0 235.0,465.0 148.4,415.0 148.4,315.0 235.0,265.0 321.6,315.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="235.0" y="355.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
-<text x="235.0" y="377.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application intake and</text>
-<text x="235.0" y="389.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">eligibility screening.</text>
+<polygon points="1251.6,180.0 1165.0,230.0 1078.4,180.0 1078.4,80.0 1165.0,30.0 1251.6,80.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="1165.0" y="120.6" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
+<text x="1165.0" y="142.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application intake and</text>
+<text x="1165.0" y="154.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">eligibility screening.</text>
 </a>
 <a href="context-map/domain_platform.html">
-<polygon points="631.6,415.0 545.0,465.0 458.4,415.0 458.4,315.0 545.0,265.0 631.6,315.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="545.0" y="337.6" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Platform</text>
-<text x="545.0" y="359.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">The centralized log of</text>
-<text x="545.0" y="371.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">domain events across</text>
-<text x="545.0" y="383.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">every domain, as</text>
-<text x="545.0" y="395.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">CloudEvents 1.0</text>
-<text x="545.0" y="407.6" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">envelopes.</text>
+<polygon points="321.6,415.0 235.0,465.0 148.4,415.0 148.4,315.0 235.0,265.0 321.6,315.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="235.0" y="337.6" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Platform</text>
+<text x="235.0" y="359.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">The centralized log of</text>
+<text x="235.0" y="371.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">domain events across</text>
+<text x="235.0" y="383.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">every domain, as</text>
+<text x="235.0" y="395.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">CloudEvents 1.0</text>
+<text x="235.0" y="407.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">envelopes.</text>
 </a>
-</svg></div><p style="margin-top:2rem;font-size:12px;color:#666;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#5650BE;">Blueprint Harness</a> · <a href="https://codeforamerica.org" style="color:#5650BE;">Code for America</a></p>
+<a href="context-map/domain_transcription.html">
+<polygon points="631.6,415.0 545.0,465.0 458.4,415.0 458.4,315.0 545.0,265.0 631.6,315.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="545.0" y="337.6" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Transcription</text>
+<text x="545.0" y="359.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">How a transcription</text>
+<text x="545.0" y="371.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">session reaches one</text>
+<text x="545.0" y="383.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">transcription service:</text>
+<text x="545.0" y="395.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">the session calls it</text>
+<text x="545.0" y="407.6" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">to start, pause and…</text>
+</a>
+</svg></div><p style="margin-top:2rem;font-size:12px;color:var(--color-base-light);"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary);">Blueprint Harness</a> · <a href="https://codeforamerica.org" style="color:var(--color-secondary);">Code for America</a></p>
     </main>
   </div>
   <script>

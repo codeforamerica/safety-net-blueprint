@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Expedited snap — Rules Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 260px;
       min-width: 260px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -73,23 +73,23 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
-    a { color: #5650BE; text-decoration: none; }
+    a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
     table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
     
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
   .try-code .tabs button { font: 600 11px sans-serif; padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
-  .try-code .tabs button.on { background: #2B1A78; color: #fff; }
+  .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
   .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
   .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
   .try-code .tabs.variants { background: #fff; }
-  .try-code .tabs.variants button.on { background: #e3e1f5; color: #2B1A78; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
   .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; max-height: 24rem; white-space: pre; }
   /* What Try it lets you edit in the code, and when it isn't JSON. */
   .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
@@ -97,12 +97,12 @@
 
     #content { font-size: 14px; line-height: 1.6; }
     #sidebar a.rules-view { word-break: break-word; }
-    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
+    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Eligibility" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Eligibility</span><a href="../context-map/domain_eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/eligibility-expeditedSnap.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->5 facts · 1 outputs · 6 inputs <a href="../api-reference/eligibility.html#op-post-determinations-evaluate-expedited-snap" style="color:rgba(255,255,255,0.8);text-decoration:none;">API endpoint →</a><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Eligibility" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Eligibility</span><a href="../context-map/domain_eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/eligibility-expeditedSnap.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->5 facts · 1 outputs · 6 inputs <a href="../api-reference/eligibility.html#op-post-determinations-evaluate-expedited-snap" style="color:rgba(255,255,255,0.8);text-decoration:none;">API endpoint →</a><!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -126,11 +126,11 @@
 
 <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
   <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#E2F9F6;border:1.5px solid #00AD93;"></span>Input
+      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--color-success-lighter);border:1.5px solid var(--color-accent-cool);"></span>Input
     </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
       <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#FFF8E1;border:1.5px solid #E65100;"></span>Intermediate fact
     </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:rgba(43,26,120,0.08);border:1.5px solid #2B1A78;"></span>Output
+      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:color-mix(in srgb, var(--color-primary) 8%, transparent);border:1.5px solid var(--color-primary);"></span>Output
     </span>
   <span style="font-size:11px;color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
 </div>
@@ -152,19 +152,19 @@
 <path class="sg-edge" data-from="hasLowResources" data-to="isExpeditedEligible" d="M390,162 C468,162 468,132 546,132" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-expeditedSnap)"/>
 <path class="sg-edge" data-from="isCombinedUnderShelter" data-to="isExpeditedEligible" d="M437,42 C491.5,42 491.5,132 546,132" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-expeditedSnap)"/>
 <path class="sg-edge" data-from="isMigrantWithLowResources" data-to="isExpeditedEligible" d="M458,222 C502,222 502,132 546,132" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-expeditedSnap)"/>
-<g class="sg-node" data-node="household" data-x="20" data-y="87.5" title="household" style="cursor:pointer"><rect x="20" y="87.5" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="household" data-x="20" data-y="87.5" title="household" style="cursor:pointer"><rect x="20" y="87.5" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="111.5" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">household</text></g>
-<g class="sg-node" data-node="policy" data-x="20" data-y="147.5" title="policy" style="cursor:pointer"><rect x="20" y="147.5" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="policy" data-x="20" data-y="147.5" title="policy" style="cursor:pointer"><rect x="20" y="147.5" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="171.5" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">policy</text></g>
-<g class="sg-node" data-node="isLowIncome" data-x="250" data-y="80" title="isLowIncome" style="cursor:pointer"><rect x="250" y="80" width="140" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="isLowIncome" data-x="250" data-y="80" title="isLowIncome" style="cursor:pointer"><rect x="250" y="80" width="140" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="262" y="104" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">isLowIncome</text></g>
-<g class="sg-node" data-node="hasLowResources" data-x="250" data-y="140" title="hasLowResources" style="cursor:pointer"><rect x="250" y="140" width="140" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="hasLowResources" data-x="250" data-y="140" title="hasLowResources" style="cursor:pointer"><rect x="250" y="140" width="140" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="262" y="164" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">hasLowResources</text></g>
-<g class="sg-node" data-node="isCombinedUnderShelter" data-x="250" data-y="20" title="isCombinedUnderShelter" style="cursor:pointer"><rect x="250" y="20" width="187" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="isCombinedUnderShelter" data-x="250" data-y="20" title="isCombinedUnderShelter" style="cursor:pointer"><rect x="250" y="20" width="187" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="262" y="44" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">isCombinedUnderShelter</text></g>
-<g class="sg-node" data-node="isMigrantWithLowResources" data-x="250" data-y="200" title="isMigrantWithLowResources" style="cursor:pointer"><rect x="250" y="200" width="208" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="isMigrantWithLowResources" data-x="250" data-y="200" title="isMigrantWithLowResources" style="cursor:pointer"><rect x="250" y="200" width="208" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="262" y="224" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">isMigrantWithLowResources</text></g>
-<g class="sg-node" data-node="isExpeditedEligible" data-x="548" data-y="110" title="isExpeditedEligible" style="cursor:pointer"><rect x="548" y="110" width="165" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="isExpeditedEligible" data-x="548" data-y="110" title="isExpeditedEligible" style="cursor:pointer"><rect x="548" y="110" width="165" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="560" y="134" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">isExpeditedEligible</text></g>
 </svg>
   <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;">
@@ -466,7 +466,7 @@ document.addEventListener('click', function (e) {
         ring.setAttribute('height', parseFloat(rect.getAttribute('height')) + 6);
         ring.setAttribute('rx', parseFloat(rect.getAttribute('rx') || 0) + 2);
         ring.setAttribute('fill', 'none');
-        ring.setAttribute('stroke', '#2B1A78');
+        ring.setAttribute('stroke', 'var(--color-primary)');
         ring.setAttribute('stroke-width', '2.5');
         ring.setAttribute('stroke-dasharray', '4 2');
         ring.classList.add('sg-selected-ring');
@@ -477,7 +477,7 @@ document.addEventListener('click', function (e) {
   allEdges.forEach(l => {
     const hit = connected.has(l.dataset.from) && connected.has(l.dataset.to);
     l.style.opacity = hit ? '1' : '0.1';
-    l.setAttribute('stroke', hit ? '#2B1A78' : '#6b7280');
+    l.setAttribute('stroke', hit ? 'var(--color-primary)' : '#6b7280');
     l.setAttribute('stroke-width', hit ? '2.5' : '1.5');
   });
   showDetail(node);
@@ -551,7 +551,7 @@ function showDetail(nodeName) {
   const isOutput = outputSet.has(nodeName);
   const isIntermediate = !isInput && !isOutput;
   const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
-  const roleColor = isInput ? '#00AD93' : isOutput ? '#2B1A78' : '#E65100';
+  const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
   let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:ui-monospace,monospace">' + escHtml(nodeName) + '</div>';
   html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
@@ -1108,8 +1108,8 @@ window.addEventListener('hashchange', activateFactFromHash);
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;
@@ -1133,7 +1133,10 @@ window.addEventListener('hashchange', activateFactFromHash);
   #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
   #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
   #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
-  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: #2B1A78; }
+  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
+  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px system-ui, sans-serif; color: #fff; background: var(--color-secondary);
+    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  html[data-try-it="on"] .op-try { display: none; }
 
 </style>
 <script>
@@ -1154,17 +1157,32 @@ window.addEventListener('hashchange', activateFactFromHash);
     return load(new URL('mock/mock.js', root).href);
   };
 
-  const toggle = document.createElement('button');
-  toggle.id = 'try-it-switch';
-  toggle.type = 'button';
-  toggle.setAttribute('role', 'switch');
-  
-  toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
-  const controls = document.querySelector('.page-controls');
-  if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  // A page that sends to the mock has Try it on each operation, as Swagger UI
+  // and Redocly do, where its form is; any other, one switch in the top bar.
+  let toggle = null;
+  const tryButtons = [];
+  if (false) {
+    for (const side of document.querySelectorAll('[data-try-op] .op-side')) {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'op-try', textContent: 'Try it' });
+      button.title = 'Send this request to the mock running in this page';
+      button.setAttribute('aria-controls', 'mock-panel');
+      button.onclick = () => turn(true);
+      side.prepend(button);
+      tryButtons.push(button);
+    }
+  } else {
+    toggle = document.createElement('button');
+    toggle.id = 'try-it-switch';
+    toggle.type = 'button';
+    toggle.setAttribute('role', 'switch');
+    toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
+    const controls = document.querySelector('.page-controls');
+    if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  }
 
   const show = (on) => {
     document.documentElement.dataset.tryIt = on ? 'on' : 'off';
+    if (!toggle) return;
     toggle.setAttribute('aria-checked', String(on));
     toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
   };
@@ -1174,15 +1192,15 @@ window.addEventListener('hashchange', activateFactFromHash);
     // In the environment the reader picked, as released (try-it/environments.js).
     // No mock here: the page follows data-try-it itself.
   };
-  toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
-  // The panel's own Close turns it off too.
+  if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
+  // The panel's own Close turns it off.
   addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
   show(stored());
   // Wait until every script on the page has run: environments.js, which lists
   // the environments, comes after this one. A site with none, the
-  // documentation alone, has nothing to try, so the switch goes.
+  // documentation alone, has nothing to try, so Try it goes.
   const settle = () => {
-    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle.remove(); return; }
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); for (const button of tryButtons) button.remove(); return; }
     if (stored()) turn(true);
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });

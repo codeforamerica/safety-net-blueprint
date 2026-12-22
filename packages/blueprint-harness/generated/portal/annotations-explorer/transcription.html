@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>transcription annotations — Blueprint Harness</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--color-primary);
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { transition: border-color 0.1s; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
+    details summary { transition: background 0.1s; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+  .ann-card { border-radius: 6px; margin-bottom: 0.4rem; background: #fff; }
+  .ann-summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1rem; cursor: pointer; list-style: none; }
+  .ann-summary::-webkit-details-marker { display: none; }
+  .ann-summary::before { content: '\25B8'; font-size: 10px; color: #888; }
+  details[open] > .ann-summary::before { content: '\25BE'; }
+  details[open] > .ann-summary { border-bottom: 1px solid #eee; }
+  .ann-entry { padding: 0.75rem 1rem 0.9rem; }
+  .ann-example { margin-bottom: 1.5rem; max-width: 52rem; }
+  .ann-example p { font-size: 13px; color: #555; margin: 0 0 6px; }
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
+  .try-code .tabs .tab { font: 600 11px sans-serif; padding: 3px 10px; border-radius: 3px; background: var(--color-primary); color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
+  .try-code .tabs button.copy { margin-left: 8px; font: 600 11px sans-serif; padding: 3px 10px; border: 1px solid #c7c4ea; border-radius: 3px; background: #fff; color: #555; cursor: pointer; }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; white-space: pre; }
+
+
+.card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
+.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
+.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; }
+.ann-row--col { align-items: flex-start; }
+.ann-list { margin: 0; padding-left: 1.2rem; }
+.ann-label {
+  display: inline-block; font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
+  vertical-align: middle; white-space: nowrap; flex-shrink: 0;
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid var(--color-accent-warm);
+}
+.ann-from { font-size: 0.65rem; color: #666; }
+.ann-chip { text-decoration: none; background: var(--color-secondary-lighter); color: var(--color-secondary); border: 1px solid var(--color-secondary-light); }
+.ann-chip:hover { background: var(--color-secondary-light); }
+.val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+
+  </style>
+</head>
+<body>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Transcription" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Transcription</span><a href="../context-map/domain_transcription.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/transcription.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/transcription.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/transcription.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/transcription.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/transcription.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->41 annotated<!-- /end --></span></nav><!-- /context tabs -->
+    
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">Schema</div>
+    <div class="nav-section"><div class="nav-section-label">transcriptEntry</div>
+      <a class="nav-link" href="#entry--schema-transcriptentry-speaker"><code>speaker</code></a></div>
+    <div class="nav-section"><div class="nav-section-label">transcriptEntry.speaker</div>
+      <a class="nav-link" href="#entry--schema-transcriptentry-speaker-staff"><code>staff</code></a>
+      <a class="nav-link" href="#entry--schema-transcriptentry-speaker-client"><code>client</code></a>
+      <a class="nav-link" href="#entry--schema-transcriptentry-speaker-unknown"><code>unknown</code></a></div>
+    <div class="nav-section"><div class="nav-section-label">transcriptEntry.kind</div>
+      <a class="nav-link" href="#entry--schema-transcriptentry-kind-gap"><code>gap</code></a>
+      <a class="nav-link" href="#entry--schema-transcriptentry-kind-pause"><code>pause</code></a></div>
+    <div class="nav-section"><div class="nav-section-label">transcriptionProfile</div>
+      <a class="nav-link" href="#entry--schema-transcriptionprofile-provider"><code>provider</code></a>
+      <a class="nav-link" href="#entry--schema-transcriptionprofile-languages"><code>languages</code></a>
+      <a class="nav-link" href="#entry--schema-transcriptionprofile-idletimeout"><code>idleTimeout</code></a></div></div>
+<div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">Operations</div>
+    <div class="nav-section"><div class="nav-section-label">session</div>
+      <a class="nav-link" href="#entry--operations-session-start"><code>start</code></a>
+      <a class="nav-link" href="#entry--operations-session-pause"><code>pause</code></a>
+      <a class="nav-link" href="#entry--operations-session-resume"><code>resume</code></a>
+      <a class="nav-link" href="#entry--operations-session-stop"><code>stop</code></a></div>
+    <div class="nav-section"><div class="nav-section-label">transcript</div>
+      <a class="nav-link" href="#entry--operations-transcript-pause"><code>pause</code></a>
+      <a class="nav-link" href="#entry--operations-transcript-resume"><code>resume</code></a>
+      <a class="nav-link" href="#entry--operations-transcript-close"><code>close</code></a></div></div>
+<div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">States</div>
+    <div class="nav-section"><div class="nav-section-label">transcript</div>
+      <a class="nav-link" href="#entry--state-machine-transcript-recording"><code>recording</code></a>
+      <a class="nav-link" href="#entry--state-machine-transcript-paused"><code>paused</code></a>
+      <a class="nav-link" href="#entry--state-machine-transcript-closed"><code>closed</code></a></div>
+    <div class="nav-section"><div class="nav-section-label">session</div>
+      <a class="nav-link" href="#entry--state-machine-session-created"><code>created</code></a>
+      <a class="nav-link" href="#entry--state-machine-session-connecting"><code>connecting</code></a>
+      <a class="nav-link" href="#entry--state-machine-session-connected"><code>connected</code></a>
+      <a class="nav-link" href="#entry--state-machine-session-disconnected"><code>disconnected</code></a>
+      <a class="nav-link" href="#entry--state-machine-session-paused"><code>paused</code></a>
+      <a class="nav-link" href="#entry--state-machine-session-stopping"><code>stopping</code></a>
+      <a class="nav-link" href="#entry--state-machine-session-closed"><code>closed</code></a>
+      <a class="nav-link" href="#entry--state-machine-session-failed"><code>failed</code></a></div></div>
+<div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">Registry entries</div>
+    <div class="nav-section"><div class="nav-section-label">transcription-services</div>
+      <a class="nav-link" href="#entry--registry-transcription-services-fake-secured"><code>fake-secured</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-aws-transcribe"><code>aws-transcribe</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-assemblyai"><code>assemblyai</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-azure-speech"><code>azure-speech</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-deepgram"><code>deepgram</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-elevenlabs-scribe"><code>elevenlabs-scribe</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-gladia"><code>gladia</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-google-cloud-speech"><code>google-cloud-speech</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-google-gemini-live"><code>google-gemini-live</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-openai-realtime"><code>openai-realtime</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-soniox"><code>soniox</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-speechmatics"><code>speechmatics</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-whisper"><code>whisper</code></a>
+      <a class="nav-link" href="#entry--registry-transcription-services-none"><code>none</code></a></div></div>
+      </div>
+    </nav>
+    <main id="content">
+      <div style="padding:0.5rem 0.5rem 2rem;"><div class="ann-example">
+      <p>The generated TypeScript client has these annotations, so your code can read them. For example, reading what's annotated on transcriptEntry.speaker:</p>
+      <div class="try-code"><div class="tabs"><span class="tab">TypeScript</span><span class="target">runs in your code</span><button type="button" class="copy">Copy</button></div><pre>import { transcription } from './generated'; // where you generated the client
+
+// Everything annotated on transcriptEntry.speaker
+const annotations = transcription.Annotations.schema['transcriptEntry.speaker'];</pre></div>
+    </div><section style="margin-bottom:2rem;">
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">Schema <span style="font-size:12px;font-weight:400;color:#666;">9</span></h2>
+      <div id="entry--schema-transcriptentry-speaker" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptEntry.speaker</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Speaker</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptEntry.speaker" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptEntry.speaker</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptentry-speaker-staff" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptEntry.speaker.staff</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Staff</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptEntry.speaker.staff" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptEntry.speaker.staff</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptentry-speaker-client" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptEntry.speaker.client</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Person</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptEntry.speaker.client" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptEntry.speaker.client</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptentry-speaker-unknown" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptEntry.speaker.unknown</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Unknown</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptEntry.speaker.unknown" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptEntry.speaker.unknown</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptentry-kind-gap" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptEntry.kind.gap</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label · description</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Not captured</p><p class="ann-reason"><span class="ann-label">Description</span>The connection wasn't open, so nothing was captured.</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptEntry.kind.gap" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptEntry.kind.gap</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptentry-kind-pause" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptEntry.kind.pause</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label · description</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Off the record</p><p class="ann-reason"><span class="ann-label">Description</span>Nothing was heard or kept.</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptEntry.kind.pause" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptEntry.kind.pause</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptionprofile-provider" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptionProfile.provider</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Transcription service</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptionProfile.provider" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptionProfile.provider</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptionprofile-languages" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptionProfile.languages</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Language</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptionProfile.languages" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptionProfile.languages</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--schema-transcriptionprofile-idletimeout" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcriptionProfile.idleTimeout</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Closes after</p></div>
+            <div style="margin-top:0.5rem;"><a href="../data-dictionaries/transcription.html#field-transcriptionProfile.idleTimeout" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">schema</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcriptionProfile.idleTimeout</code></a></div>
+          </div>
+        </details>
+      </div>
+    </section><section style="margin-bottom:2rem;">
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">Operations <span style="font-size:12px;font-weight:400;color:#666;">7</span></h2>
+      <div id="entry--operations-session-start" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.start</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Start</p></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/transcription.html#action-session-start" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">session.start</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--operations-session-pause" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.pause</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Pause</p></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/transcription.html#action-session-pause" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">session.pause</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--operations-session-resume" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.resume</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Resume</p></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/transcription.html#action-session-resume" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">session.resume</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--operations-session-stop" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.stop</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Stop</p></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/transcription.html#action-session-stop" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">session.stop</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--operations-transcript-pause" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcript.pause</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Pause</p></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/transcription.html#action-transcript-pause" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcript.pause</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--operations-transcript-resume" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcript.resume</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Resume</p></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/transcription.html#action-transcript-resume" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcript.resume</code></a></div>
+          </div>
+        </details>
+      </div><div id="entry--operations-transcript-close" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcript.close</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Stop</p></div>
+            <div style="margin-top:0.5rem;"><a href="../state-machine-docs/transcription.html#action-transcript-close" style="display:inline-flex;align-items:center;gap:0;border:1px solid var(--color-accent-warm);border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;" onmouseover="this.style.borderColor='var(--color-secondary)'" onmouseout="this.style.borderColor='var(--color-accent-warm)'"><span style="padding:1px 5px;background:#e8ecf5;color:var(--color-secondary);font-size:10px;font-weight:600;border-right:1px solid var(--color-accent-warm);">operations</span><code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">transcript.close</code></a></div>
+          </div>
+        </details>
+      </div>
+    </section><section style="margin-bottom:2rem;">
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">States <span style="font-size:12px;font-weight:400;color:#666;">11</span></h2>
+      <div id="entry--state-machine-transcript-recording" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcript.recording</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Recording</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-transcript-paused" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcript.paused</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Paused</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-transcript-closed" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcript.closed</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Ended</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-created" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.created</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Not started</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-connecting" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.connecting</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Connecting</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-connected" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.connected</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Connected</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-disconnected" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.disconnected</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Reconnecting</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-paused" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.paused</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Paused</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-stopping" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.stopping</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Stopping</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-closed" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.closed</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Ended</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--state-machine-session-failed" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">session.failed</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Failed</p></div>
+            
+          </div>
+        </details>
+      </div>
+    </section><section style="margin-bottom:2rem;">
+      <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.75rem;">Registry entries <span style="font-size:12px;font-weight:400;color:#666;">14</span></h2>
+      <div id="entry--registry-transcription-services-fake-secured" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.fake-secured</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Fake service with sign-in</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-aws-transcribe" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.aws-transcribe</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Amazon Transcribe</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-assemblyai" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.assemblyai</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>AssemblyAI</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-azure-speech" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.azure-speech</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Azure AI Speech</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-deepgram" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.deepgram</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Deepgram</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-elevenlabs-scribe" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.elevenlabs-scribe</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>ElevenLabs Scribe</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-gladia" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.gladia</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Gladia</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-google-cloud-speech" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.google-cloud-speech</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Google Cloud Speech-to-Text</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-google-gemini-live" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.google-gemini-live</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Gemini Live</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-openai-realtime" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.openai-realtime</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>OpenAI Realtime</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-soniox" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.soniox</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Soniox</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-speechmatics" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.speechmatics</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Speechmatics</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-whisper" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.whisper</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Whisper</p></div>
+            
+          </div>
+        </details>
+      </div><div id="entry--registry-transcription-services-none" class="content-item">
+        <details class="ann-card" style="border:1px solid var(--color-accent-warm);">
+          <summary class="ann-summary">
+            <code style="font-size:12px;font-weight:700;">transcription-services.none</code>
+            <span style="margin-left:auto;font-size:11px;color:#666;">label</span>
+          </summary>
+          <div class="ann-entry">
+            <div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>None</p></div>
+            
+          </div>
+        </details>
+      </div>
+    </section></div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // Only highlight text in visible nodes (skip closed <details> bodies)
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // A section of items, when the nav links to the items themselves,
+        // hides with the last of them.
+        document.querySelectorAll('#content section').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        if (q) {
+          // Highlight within visible content items; fall back to top-level id'd sections without content items
+          document.querySelectorAll('#content .content-item:not([style*="display: none"])').forEach(el => highlightInElement(el, q));
+          document.querySelectorAll('#content > *[id]:not([style*="display: none"])').forEach(el => {
+            if (!el.querySelector('.content-item')) highlightInElement(el, q);
+          });
+        }
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    (function () {
+      function scrollToHash() {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+(() => {
+  const openTarget = () => {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const details = target && target.querySelector(':scope > details');
+    if (details && !details.open) details.open = true;
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('#sidebar a.nav-link[href^="#"]');
+    const target = link && document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+    const details = target && target.querySelector(':scope > details');
+    if (!details) return;
+    event.preventDefault();
+    details.open = true;
+    target.scrollIntoView({ block: 'start' });
+  });
+  for (const copy of document.querySelectorAll('.try-code .copy')) {
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(copy.closest('.try-code').querySelector('pre').textContent); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select and copy'; }
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+    };
+  }
+})();
+
+  </script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+</body>
+</html>

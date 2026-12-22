@@ -2,7 +2,7 @@ overlay: 1.0.0
 info:
   title: curl samples for packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml
   version: 1.0.0
-extends: https://blueprint.codeforamerica.org/harness/intake/intake-openapi.yaml
+extends: https://contracts.codeforamerica.org/harness/intake/intake-openapi.yaml
 actions:
   - target: $.paths['/applications'].get
     update:

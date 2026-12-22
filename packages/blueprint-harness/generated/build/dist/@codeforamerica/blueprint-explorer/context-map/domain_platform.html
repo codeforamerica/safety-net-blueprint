@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Platform</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 200px;
       min-width: 200px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -74,16 +74,20 @@
     summary:hover .permalink { opacity: 0.4; }
     
   .ctx-panel p { font-size:14px; line-height:1.6; }
-  .ctx-panel { background:#FFFFFF; border:1px solid #E9CCBE; border-radius:8px; padding:16px 20px; margin-bottom:16px; }
+  .ctx-panel { background:#FFFFFF; border:1px solid var(--color-accent-warm); border-radius:8px; padding:16px 20px; margin-bottom:16px; }
   .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
-  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:#666; margin-bottom:8px; }
-  .ctx-none { font-size:13px; color:#666; }
+  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:var(--color-base-light); margin-bottom:8px; }
+  .ctx-none { font-size:13px; color:var(--color-base-light); }
+  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; }
+  .ctx-relationships th { text-align:left; font-weight:700; color:var(--color-base-light); padding:4px 16px 4px 0; }
+  .ctx-relationships td { padding:4px 16px 4px 0; border-top:1px solid var(--color-accent-warm); }
+  .ctx-note { font-size:12px !important; color:var(--color-base-light); margin:8px 0 0; }
 
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Platform" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Platform</span><a href="../context-map/domain_platform.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/platform.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../event-catalog/platform.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/platform.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Platform" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Platform</span><a href="../context-map/domain_platform.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/platform.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../event-catalog/platform.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/platform.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -94,21 +98,22 @@
     <!-- context links --><div class="nav-section"><div class="nav-section-label">Platform</div><a class="nav-link nav-active" href="../context-map/domain_platform.html">Overview</a><a class="nav-link" href="../api-reference/platform.html">Reference</a><a class="nav-link" href="../event-catalog/platform.html">Events</a><a class="nav-link" href="../data-dictionaries/platform.html">Data dictionary</a></div><!-- /context links -->
     <div class="nav-section">
       <div class="nav-section-label">Other contexts</div>
-      <a class="nav-link" href="domain_communication.html">Communication</a>
       <a class="nav-link" href="domain_decision_support.html">Decision Support</a>
       <a class="nav-link" href="domain_document_management.html">Document Management</a>
       <a class="nav-link" href="domain_eligibility.html">Eligibility</a>
       <a class="nav-link" href="domain_intake.html">Intake</a>
+      <a class="nav-link" href="domain_transcription.html">Transcription</a>
     </div>
       </div>
     </nav>
     <main id="content">
       
-    <section id="about" class="ctx-panel"><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Events</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">The centralized log of domain events across every domain, as CloudEvents 1.0 envelopes. Supports REST polling and a live stream, and keeps a permanent audit history whether or not a message broker is in use.</p><p style="margin:0 0 6px;">Publishing records an event a domain producer emits. It is for systems recording what happened, not for requests made on a person's behalf.</p></div></div><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Metrics</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Operational measures the contracts declare in metrics files, such as how many tasks are waiting or how long a task waits to be claimed, computed from each domain's records. A metric is read by the domain that declares it and its id. It can be filtered and grouped by the fields it lists as its dimensions.</p></div></div><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Registries</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Named, citable entries the contracts declare in registry files — regulatory policies, sources, design patterns — readable by the domain that owns each registry and its type. Entries carry a description and whatever fields their type defines.</p></div></div></section>
+    <section id="about" class="ctx-panel"><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:var(--color-primary);margin-bottom:0.25rem;">Events</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">The centralized log of domain events across every domain, as CloudEvents 1.0 envelopes. Supports REST polling and a live stream, and keeps a permanent audit history whether or not a message broker is in use.</p><p style="margin:0 0 6px;">Publishing records an event a domain producer emits. It is for systems recording what happened, not for requests made on a person's behalf.</p></div></div><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:var(--color-primary);margin-bottom:0.25rem;">Metrics</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Operational measures the contracts declare in metrics files, such as how many tasks are waiting or how long a task waits to be claimed, computed from each domain's records. A metric is read by the domain that declares it and its id. It can be filtered and grouped by the fields it lists as its dimensions.</p></div></div><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:var(--color-primary);margin-bottom:0.25rem;">Registries</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Named, citable entries the contracts declare in registry files — regulatory policies, sources, design patterns — readable by the domain that owns each registry and its type. Entries carry a description and whatever fields their type defines.</p></div></div><p style="margin:.5rem 0 0;font-size:14px;">Records: <a href="../data-dictionaries/platform.html#sec-Event">Event</a>.</p></section>
     <section id="relationships" class="ctx-panel">
       <h2>Relationships</h2>
-      <p class="ctx-none">Platform exchanges no calls or events with another context.</p>
+      <p class="ctx-none">Platform exchanges no calls, events or references with another context, and shares no kernel.</p>
     </section>
+    
     <section id="sources" class="ctx-panel"><h2>Made from</h2><ul style="list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9;"><li>State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-state-machine.yaml"><code>platform-state-machine.yaml</code></a></li><li>Events Openapi: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-events-openapi.yaml"><code>platform-events-openapi.yaml</code></a></li><li>Metrics Openapi: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-metrics-openapi.yaml"><code>platform-metrics-openapi.yaml</code></a></li><li>Registries Openapi: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-registries-openapi.yaml"><code>platform-registries-openapi.yaml</code></a></li><li>Registry Patterns: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/registries/contracts/platform-registry-patterns.yaml"><code>platform-registry-patterns.yaml</code></a></li><li>Registry Policies: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/registries/contracts/platform-registry-policies.yaml"><code>platform-registry-policies.yaml</code></a></li><li>Timers Asyncapi: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-timers-asyncapi.yaml"><code>platform-timers-asyncapi.yaml</code></a></li></ul></section>
     
     </main>

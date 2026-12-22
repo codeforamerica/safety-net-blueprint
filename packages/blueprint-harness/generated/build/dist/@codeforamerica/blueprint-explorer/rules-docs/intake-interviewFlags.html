@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Interview flags — Rules Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 260px;
       min-width: 260px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -73,23 +73,23 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
-    a { color: #5650BE; text-decoration: none; }
+    a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
     table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
     
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
   .try-code .tabs button { font: 600 11px sans-serif; padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
-  .try-code .tabs button.on { background: #2B1A78; color: #fff; }
+  .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
   .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
   .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
   .try-code .tabs.variants { background: #fff; }
-  .try-code .tabs.variants button.on { background: #e3e1f5; color: #2B1A78; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
   .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; max-height: 24rem; white-space: pre; }
   /* What Try it lets you edit in the code, and when it isn't JSON. */
   .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
@@ -97,12 +97,12 @@
 
     #content { font-size: 14px; line-height: 1.6; }
     #sidebar a.rules-view { word-break: break-word; }
-    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
+    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Intake" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Intake</span><a href="../context-map/domain_intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/intake-interviewFlags.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/intake.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->21 facts · 18 outputs · 59 inputs <a href="../api-reference/intake.html#op-post-applications-evaluate-interview-flags" style="color:rgba(255,255,255,0.8);text-decoration:none;">API endpoint →</a><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Intake" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Intake</span><a href="../context-map/domain_intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/intake-interviewFlags.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->21 facts · 18 outputs · 59 inputs <a href="../api-reference/intake.html#op-post-applications-evaluate-interview-flags" style="color:rgba(255,255,255,0.8);text-decoration:none;">API endpoint →</a><!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -145,11 +145,11 @@
 
 <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
   <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#E2F9F6;border:1.5px solid #00AD93;"></span>Input
+      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--color-success-lighter);border:1.5px solid var(--color-accent-cool);"></span>Input
     </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
       <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#FFF8E1;border:1.5px solid #E65100;"></span>Intermediate fact
     </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:rgba(43,26,120,0.08);border:1.5px solid #2B1A78;"></span>Output
+      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:color-mix(in srgb, var(--color-primary) 8%, transparent);border:1.5px solid var(--color-primary);"></span>Output
     </span>
   <span style="font-size:11px;color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
 </div>
@@ -193,57 +193,57 @@
 <path class="sg-edge" data-from="current" data-to="flagged.incomeDiffersFromPayStub" d="M160,460.125 C448.5,460.125 448.5,438.75 737,438.75" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-interviewFlags)"/>
 <path class="sg-edge" data-from="verified[]" data-to="flagged.incomeDiffersFromPayStub" d="M160,580.125 C448.5,580.125 448.5,438.75 737,438.75" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-interviewFlags)"/>
 <path class="sg-edge" data-from="monthlyFactor" data-to="flagged.incomeDiffersFromPayStub" d="M422,42 C579.5,42 579.5,438.75 737,438.75" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-interviewFlags)"/>
-<g class="sg-node" data-node="current" data-x="20" data-y="438.125" title="current" style="cursor:pointer"><rect x="20" y="438.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="current" data-x="20" data-y="438.125" title="current" style="cursor:pointer"><rect x="20" y="438.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="462.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">current</text></g>
-<g class="sg-node" data-node="previous" data-x="20" data-y="498.125" title="previous" style="cursor:pointer"><rect x="20" y="498.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="previous" data-x="20" data-y="498.125" title="previous" style="cursor:pointer"><rect x="20" y="498.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="522.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">previous</text></g>
-<g class="sg-node" data-node="verified[]" data-x="20" data-y="558.125" title="verified[]" style="cursor:pointer"><rect x="20" y="558.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="verified[]" data-x="20" data-y="558.125" title="verified[]" style="cursor:pointer"><rect x="20" y="558.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="582.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">verified[]</text></g>
-<g class="sg-node" data-node="asOf" data-x="20" data-y="618.125" title="asOf" style="cursor:pointer"><rect x="20" y="618.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="asOf" data-x="20" data-y="618.125" title="asOf" style="cursor:pointer"><rect x="20" y="618.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="642.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">asOf</text></g>
-<g class="sg-node" data-node="programsAppliedFor[]" data-x="20" data-y="678.125" title="programsAppliedFor[]" style="cursor:pointer"><rect x="20" y="678.125" width="172" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="programsAppliedFor[]" data-x="20" data-y="678.125" title="programsAppliedFor[]" style="cursor:pointer"><rect x="20" y="678.125" width="172" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="702.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">programsAppliedFor[]</text></g>
-<g class="sg-node" data-node="monthlyFactor" data-x="282" data-y="20" title="monthlyFactor" style="cursor:pointer"><rect x="282" y="20" width="140" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="monthlyFactor" data-x="282" data-y="20" title="monthlyFactor" style="cursor:pointer"><rect x="282" y="20" width="140" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="294" y="44" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">monthlyFactor</text></g>
-<g class="sg-node" data-node="hasElderlyOrDisabledMember" data-x="282" data-y="800" title="hasElderlyOrDisabledMember" style="cursor:pointer"><rect x="282" y="800" width="216" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="hasElderlyOrDisabledMember" data-x="282" data-y="800" title="hasElderlyOrDisabledMember" style="cursor:pointer"><rect x="282" y="800" width="216" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="294" y="824" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">hasElderlyOrDisabledMember</text></g>
-<g class="sg-node" data-node="hasChild" data-x="282" data-y="860" title="hasChild" style="cursor:pointer"><rect x="282" y="860" width="140" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="hasChild" data-x="282" data-y="860" title="hasChild" style="cursor:pointer"><rect x="282" y="860" width="140" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="294" y="884" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">hasChild</text></g>
-<g class="sg-node" data-node="risks.earnedIncomeVaries" data-x="282" data-y="80" title="risks.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="80" width="201" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.earnedIncomeVaries" data-x="282" data-y="80" title="risks.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="80" width="201" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="104" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.earnedIncomeVaries</text></g>
-<g class="sg-node" data-node="risks.cashOrSelfEmploymentIncome" data-x="282" data-y="140" title="risks.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="140" width="259" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.cashOrSelfEmploymentIncome" data-x="282" data-y="140" title="risks.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="140" width="259" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="164" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.cashOrSelfEmploymentIncome</text></g>
-<g class="sg-node" data-node="risks.incomeChangedSincePrevious" data-x="282" data-y="620" title="risks.incomeChangedSincePrevious" style="cursor:pointer"><rect x="282" y="620" width="259" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.incomeChangedSincePrevious" data-x="282" data-y="620" title="risks.incomeChangedSincePrevious" style="cursor:pointer"><rect x="282" y="620" width="259" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="644" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.incomeChangedSincePrevious</text></g>
-<g class="sg-node" data-node="risks.householdChangedSincePrevious" data-x="282" data-y="680" title="risks.householdChangedSincePrevious" style="cursor:pointer"><rect x="282" y="680" width="280" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.householdChangedSincePrevious" data-x="282" data-y="680" title="risks.householdChangedSincePrevious" style="cursor:pointer"><rect x="282" y="680" width="280" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="704" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.householdChangedSincePrevious</text></g>
-<g class="sg-node" data-node="risks.shelterCostsCarriedOver" data-x="282" data-y="740" title="risks.shelterCostsCarriedOver" style="cursor:pointer"><rect x="282" y="740" width="237" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.shelterCostsCarriedOver" data-x="282" data-y="740" title="risks.shelterCostsCarriedOver" style="cursor:pointer"><rect x="282" y="740" width="237" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="764" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.shelterCostsCarriedOver</text></g>
-<g class="sg-node" data-node="risks.elderlyOrDisabledWithoutMedicalCosts" data-x="739" data-y="577.0625" title="risks.elderlyOrDisabledWithoutMedicalCosts" style="cursor:pointer"><rect x="739" y="577.0625" width="331" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.elderlyOrDisabledWithoutMedicalCosts" data-x="739" data-y="577.0625" title="risks.elderlyOrDisabledWithoutMedicalCosts" style="cursor:pointer"><rect x="739" y="577.0625" width="331" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="601.0625" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.elderlyOrDisabledWithoutMedicalCosts</text></g>
-<g class="sg-node" data-node="risks.childrenAndEarnersWithoutDependentCare" data-x="739" data-y="637.0625" title="risks.childrenAndEarnersWithoutDependentCare" style="cursor:pointer"><rect x="739" y="637.0625" width="345" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.childrenAndEarnersWithoutDependentCare" data-x="739" data-y="637.0625" title="risks.childrenAndEarnersWithoutDependentCare" style="cursor:pointer"><rect x="739" y="637.0625" width="345" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="661.0625" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.childrenAndEarnersWithoutDependentCare</text></g>
-<g class="sg-node" data-node="risks.multipleProgramsApplied" data-x="282" data-y="920" title="risks.multipleProgramsApplied" style="cursor:pointer"><rect x="282" y="920" width="237" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.multipleProgramsApplied" data-x="282" data-y="920" title="risks.multipleProgramsApplied" style="cursor:pointer"><rect x="282" y="920" width="237" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="944" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.multipleProgramsApplied</text></g>
-<g class="sg-node" data-node="inconsistencies.incomeBelowExpenses" data-x="282" data-y="200" title="inconsistencies.incomeBelowExpenses" style="cursor:pointer"><rect x="282" y="200" width="280" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.incomeBelowExpenses" data-x="282" data-y="200" title="inconsistencies.incomeBelowExpenses" style="cursor:pointer"><rect x="282" y="200" width="280" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="224" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.incomeBelowExpenses</text></g>
-<g class="sg-node" data-node="inconsistencies.wagesDifferFromWageRecords" data-x="739" data-y="296.75" title="inconsistencies.wagesDifferFromWageRecords" style="cursor:pointer"><rect x="739" y="296.75" width="331" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.wagesDifferFromWageRecords" data-x="739" data-y="296.75" title="inconsistencies.wagesDifferFromWageRecords" style="cursor:pointer"><rect x="739" y="296.75" width="331" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="320.75" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.wagesDifferFromWageRecords</text></g>
-<g class="sg-node" data-node="inconsistencies.incomeDiffersFromPayStub" data-x="739" data-y="356.75" title="inconsistencies.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="356.75" width="316" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.incomeDiffersFromPayStub" data-x="739" data-y="356.75" title="inconsistencies.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="356.75" width="316" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="380.75" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.incomeDiffersFromPayStub</text></g>
-<g class="sg-node" data-node="inconsistencies.householdSizeDiffersFromMembers" data-x="282" data-y="260" title="inconsistencies.householdSizeDiffersFromMembers" style="cursor:pointer"><rect x="282" y="260" width="367" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.householdSizeDiffersFromMembers" data-x="282" data-y="260" title="inconsistencies.householdSizeDiffersFromMembers" style="cursor:pointer"><rect x="282" y="260" width="367" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="284" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.householdSizeDiffersFromMembers</text></g>
-<g class="sg-node" data-node="inconsistencies.jobWithoutEarnedIncome" data-x="282" data-y="320" title="inconsistencies.jobWithoutEarnedIncome" style="cursor:pointer"><rect x="282" y="320" width="302" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.jobWithoutEarnedIncome" data-x="282" data-y="320" title="inconsistencies.jobWithoutEarnedIncome" style="cursor:pointer"><rect x="282" y="320" width="302" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="344" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.jobWithoutEarnedIncome</text></g>
-<g class="sg-node" data-node="inconsistencies.earnedIncomeWithoutJob" data-x="282" data-y="380" title="inconsistencies.earnedIncomeWithoutJob" style="cursor:pointer"><rect x="282" y="380" width="302" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.earnedIncomeWithoutJob" data-x="282" data-y="380" title="inconsistencies.earnedIncomeWithoutJob" style="cursor:pointer"><rect x="282" y="380" width="302" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="404" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.earnedIncomeWithoutJob</text></g>
-<g class="sg-node" data-node="inconsistencies.utilitiesIncludedButBilled" data-x="282" data-y="440" title="inconsistencies.utilitiesIncludedButBilled" style="cursor:pointer"><rect x="282" y="440" width="331" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.utilitiesIncludedButBilled" data-x="282" data-y="440" title="inconsistencies.utilitiesIncludedButBilled" style="cursor:pointer"><rect x="282" y="440" width="331" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="464" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.utilitiesIncludedButBilled</text></g>
-<g class="sg-node" data-node="flagged.earnedIncomeVaries" data-x="282" data-y="500" title="flagged.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="500" width="216" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="flagged.earnedIncomeVaries" data-x="282" data-y="500" title="flagged.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="500" width="216" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="524" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">flagged.earnedIncomeVaries</text></g>
-<g class="sg-node" data-node="flagged.cashOrSelfEmploymentIncome" data-x="282" data-y="560" title="flagged.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="560" width="273" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="flagged.cashOrSelfEmploymentIncome" data-x="282" data-y="560" title="flagged.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="560" width="273" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="584" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">flagged.cashOrSelfEmploymentIncome</text></g>
-<g class="sg-node" data-node="flagged.incomeDiffersFromPayStub" data-x="739" data-y="416.75" title="flagged.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="416.75" width="259" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="flagged.incomeDiffersFromPayStub" data-x="739" data-y="416.75" title="flagged.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="416.75" width="259" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="440.75" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">flagged.incomeDiffersFromPayStub</text></g>
 </svg>
   <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;">
@@ -817,7 +817,7 @@ document.addEventListener('click', function (e) {
         ring.setAttribute('height', parseFloat(rect.getAttribute('height')) + 6);
         ring.setAttribute('rx', parseFloat(rect.getAttribute('rx') || 0) + 2);
         ring.setAttribute('fill', 'none');
-        ring.setAttribute('stroke', '#2B1A78');
+        ring.setAttribute('stroke', 'var(--color-primary)');
         ring.setAttribute('stroke-width', '2.5');
         ring.setAttribute('stroke-dasharray', '4 2');
         ring.classList.add('sg-selected-ring');
@@ -828,7 +828,7 @@ document.addEventListener('click', function (e) {
   allEdges.forEach(l => {
     const hit = connected.has(l.dataset.from) && connected.has(l.dataset.to);
     l.style.opacity = hit ? '1' : '0.1';
-    l.setAttribute('stroke', hit ? '#2B1A78' : '#6b7280');
+    l.setAttribute('stroke', hit ? 'var(--color-primary)' : '#6b7280');
     l.setAttribute('stroke-width', hit ? '2.5' : '1.5');
   });
   showDetail(node);
@@ -902,7 +902,7 @@ function showDetail(nodeName) {
   const isOutput = outputSet.has(nodeName);
   const isIntermediate = !isInput && !isOutput;
   const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
-  const roleColor = isInput ? '#00AD93' : isOutput ? '#2B1A78' : '#E65100';
+  const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
   let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:ui-monospace,monospace">' + escHtml(nodeName) + '</div>';
   html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';

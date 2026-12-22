@@ -508,16 +508,16 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -G '${COMMUNICATION_URL}/transcripts' \
+            curl -G '${TRANSCRIPTION_URL}/transcripts' \
               --data-urlencode 'q={{$request.query.q}}' \
               --data-urlencode 'limit={{$request.query.limit}}' \
               --data-urlencode 'offset={{$request.query.offset}}' \
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.listTranscripts({
+            const response = await transcription.listTranscripts({
               query: {
                 q: '{{$request.query.q}}',
                 limit: {{$request.query.limit}},
@@ -941,14 +941,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X POST '${COMMUNICATION_URL}/transcripts' \
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.createTranscript({
+            const response = await transcription.createTranscript({
               body: {{$request.body}},
             });
   /transcripts/{transcriptId}:
@@ -1248,12 +1248,12 @@ paths:
                       additionalProperties: true
       x-codeSamples:
         - lang: curl
-          source: curl '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}'
+          source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.getTranscript({
+            const response = await transcription.getTranscript({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },
@@ -1626,14 +1626,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X PATCH '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}' \
+            curl -X PATCH '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.updateTranscript({
+            const response = await transcription.updateTranscript({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },
@@ -1721,12 +1721,12 @@ paths:
                       additionalProperties: true
       x-codeSamples:
         - lang: curl
-          source: curl -X DELETE '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}'
+          source: curl -X DELETE '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.deleteTranscript({
+            const response = await transcription.deleteTranscript({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },
@@ -2165,7 +2165,7 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -G '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
+            curl -G '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
               --data-urlencode 'q={{$request.query.q}}' \
               --data-urlencode 'limit={{$request.query.limit}}' \
               --data-urlencode 'offset={{$request.query.offset}}' \
@@ -2173,9 +2173,9 @@ paths:
               --data-urlencode 'kind={{$request.query.kind}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.listTranscriptEntries({
+            const response = await transcription.listTranscriptEntries({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },
@@ -2184,7 +2184,7 @@ paths:
                 limit: {{$request.query.limit}},
                 offset: {{$request.query.offset}},
                 sort: '{{$request.query.sort}}',
-                kind: '{{$request.query.kind}}', // communication.TranscriptEntryKind: 'line' | 'gap' | 'pause'
+                kind: '{{$request.query.kind}}', // transcription.TranscriptEntryKind: 'line' | 'gap' | 'pause'
               },
             });
     post:
@@ -2578,15 +2578,15 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X POST '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
               -H 'Idempotency-Key: {{$request.header.Idempotency-Key}}' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.addTranscriptEntry({
+            const response = await transcription.addTranscriptEntry({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },
@@ -2768,12 +2768,12 @@ paths:
                       additionalProperties: true
       x-codeSamples:
         - lang: curl
-          source: curl '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}'
+          source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.getTranscriptEntry({
+            const response = await transcription.getTranscriptEntry({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
                 entryId: '{{$request.path.entryId}}',
@@ -2998,14 +2998,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X PATCH '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}' \
+            curl -X PATCH '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.updateTranscriptEntry({
+            const response = await transcription.updateTranscriptEntry({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
                 entryId: '{{$request.path.entryId}}',
@@ -3396,16 +3396,16 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -G '${COMMUNICATION_URL}/profiles' \
+            curl -G '${TRANSCRIPTION_URL}/profiles' \
               --data-urlencode 'q={{$request.query.q}}' \
               --data-urlencode 'limit={{$request.query.limit}}' \
               --data-urlencode 'offset={{$request.query.offset}}' \
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.listTranscriptionProfiles({
+            const response = await transcription.listTranscriptionProfiles({
               query: {
                 q: '{{$request.query.q}}',
                 limit: {{$request.query.limit}},
@@ -3709,14 +3709,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X POST '${COMMUNICATION_URL}/profiles' \
+            curl -X POST '${TRANSCRIPTION_URL}/profiles' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.createTranscriptionProfile({
+            const response = await transcription.createTranscriptionProfile({
               body: {{$request.body}},
             });
   /profiles/{profileId}:
@@ -3901,12 +3901,12 @@ paths:
                       additionalProperties: true
       x-codeSamples:
         - lang: curl
-          source: curl '${COMMUNICATION_URL}/profiles/{{$request.path.profileId}}'
+          source: curl '${TRANSCRIPTION_URL}/profiles/{{$request.path.profileId}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.getTranscriptionProfile({
+            const response = await transcription.getTranscriptionProfile({
               path: {
                 profileId: '{{$request.path.profileId}}',
               },
@@ -4193,14 +4193,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X PATCH '${COMMUNICATION_URL}/profiles/{{$request.path.profileId}}' \
+            curl -X PATCH '${TRANSCRIPTION_URL}/profiles/{{$request.path.profileId}}' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.updateTranscriptionProfile({
+            const response = await transcription.updateTranscriptionProfile({
               path: {
                 profileId: '{{$request.path.profileId}}',
               },
@@ -4595,14 +4595,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X POST '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}/pause' \
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/pause' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.pauseTranscript({
+            const response = await transcription.pauseTranscript({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },
@@ -5004,14 +5004,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X POST '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}/resume' \
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/resume' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.resumeTranscript({
+            const response = await transcription.resumeTranscript({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },
@@ -5406,14 +5406,14 @@ paths:
       x-codeSamples:
         - lang: curl
           source: |-
-            curl -X POST '${COMMUNICATION_URL}/transcripts/{{$request.path.transcriptId}}/close' \
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/close' \
               -H 'Content-Type: application/json' \
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { communication } from './generated'; // where you generated the client
+            import { transcription } from './generated'; // where you generated the client
 
-            const response = await communication.closeTranscript({
+            const response = await transcription.closeTranscript({
               path: {
                 transcriptId: '{{$request.path.transcriptId}}',
               },

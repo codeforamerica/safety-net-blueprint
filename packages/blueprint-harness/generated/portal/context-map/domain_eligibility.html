@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Eligibility</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 200px;
       min-width: 200px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -74,16 +74,20 @@
     summary:hover .permalink { opacity: 0.4; }
     
   .ctx-panel p { font-size:14px; line-height:1.6; }
-  .ctx-panel { background:#FFFFFF; border:1px solid #E9CCBE; border-radius:8px; padding:16px 20px; margin-bottom:16px; }
+  .ctx-panel { background:#FFFFFF; border:1px solid var(--color-accent-warm); border-radius:8px; padding:16px 20px; margin-bottom:16px; }
   .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
-  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:#666; margin-bottom:8px; }
-  .ctx-none { font-size:13px; color:#666; }
+  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:var(--color-base-light); margin-bottom:8px; }
+  .ctx-none { font-size:13px; color:var(--color-base-light); }
+  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; }
+  .ctx-relationships th { text-align:left; font-weight:700; color:var(--color-base-light); padding:4px 16px 4px 0; }
+  .ctx-relationships td { padding:4px 16px 4px 0; border-top:1px solid var(--color-accent-warm); }
+  .ctx-note { font-size:12px !important; color:var(--color-base-light); margin:8px 0 0; }
 
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Eligibility" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Eligibility</span><a href="../context-map/domain_eligibility.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/eligibility-expeditedSnap.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/eligibility.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Eligibility" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Eligibility</span><a href="../context-map/domain_eligibility.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/eligibility-expeditedSnap.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -94,39 +98,40 @@
     <!-- context links --><div class="nav-section"><div class="nav-section-label">Eligibility</div><a class="nav-link nav-active" href="../context-map/domain_eligibility.html">Overview</a><a class="nav-link" href="../api-reference/eligibility.html">Reference</a><a class="nav-link" href="../state-machine-docs/eligibility.html">State machines</a><a class="nav-link" href="../event-catalog/eligibility.html">Events</a><a class="nav-link" href="../rules-docs/eligibility-expeditedSnap.html">Rules</a><a class="nav-link" href="../data-dictionaries/eligibility.html">Data dictionary</a><a class="nav-link" href="../annotations-explorer/eligibility.html">Annotations</a></div><!-- /context links -->
     <div class="nav-section">
       <div class="nav-section-label">Other contexts</div>
-      <a class="nav-link" href="domain_communication.html">Communication</a>
       <a class="nav-link" href="domain_decision_support.html">Decision Support</a>
       <a class="nav-link" href="domain_document_management.html">Document Management</a>
       <a class="nav-link" href="domain_intake.html">Intake</a>
       <a class="nav-link" href="domain_platform.html">Platform</a>
+      <a class="nav-link" href="domain_transcription.html">Transcription</a>
     </div>
       </div>
     </nav>
     <main id="content">
       
-    <section id="about" class="ctx-panel"><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Eligibility API</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Eligibility determination and benefit calculation.</p></div></div><div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Eligibility rules</h3><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Evaluation endpoints for the eligibility rulesets, generated from their rules document.</p></div></div></section>
+    <section id="about" class="ctx-panel"><div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Eligibility determination and benefit calculation.</p></div></div><p style="margin:.5rem 0 0;font-size:14px;">Records: <a href="../data-dictionaries/eligibility.html#sec-Determination">Determination</a>, <a href="../data-dictionaries/eligibility.html#sec-Decision">Decision</a>.</p></section>
     <section id="relationships" class="ctx-panel">
       <h2>Relationships</h2>
-      <div class="ctx-legend"><span style="color:#00AD93">⚡ Event</span><span style="color:#2B1A78"><i>⇄ API call</i></span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836 208" width="100%" style="display:block;max-width:836px;margin:0 auto;" role="img" aria-label="Eligibility and the domains it exchanges calls or events with">
-<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E9CCBE"/></marker></defs>
-<line x1="491.3" y1="104.0" x2="688.6" y2="104.0" stroke="#E9CCBE" stroke-width="2" marker-start="url(#nb-arrow)"/>
-<text x="589.9" y="120.0" font-size="9" text-anchor="middle" font-weight="700" fill="#94a3b8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake → Eligibility</text>
-<text x="589.9" y="133.0" font-size="10.5" text-anchor="middle" fill="#00AD93" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">⚡ intake.application.submitted</text>
+      <div class="ctx-legend"><span>→ depends on</span><span style="color:var(--color-accent-cool)">⚡ listens to its events</span><span style="color:var(--color-primary)">⇄ calls its API</span><span style="color:#64748b">↗ uses its records or schemas</span><span>SK shares definitions</span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="-104 -104 402 208" width="100%" style="display:block;max-width:402px;margin:0 auto;" role="img" aria-label="Eligibility and the domains it exchanges calls, events or references with, or shares a kernel with">
+<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--color-accent-warm)"/></marker></defs>
+<line x1="73.3" y1="0.0" x2="150.6" y2="0.0" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-end="url(#nb-arrow)"/>
+<text x="111.9" y="-10.0" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:var(--color-accent-cool)">⚡</tspan> <tspan style="fill:#64748b">↗</tspan> <tspan style="fill:#64748b">SK</tspan></text>
 <a href="domain_intake.html">
-<polygon points="803.4,136.0 748.0,168.0 692.6,136.0 692.6,72.0 748.0,40.0 803.4,72.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="748.0" y="88.3" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
-<text x="748.0" y="109.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application</text>
-<text x="748.0" y="121.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">intake and</text>
-<text x="748.0" y="133.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">eligibility…</text>
+<polygon points="265.4,32.0 210.0,64.0 154.6,32.0 154.6,-32.0 210.0,-64.0 265.4,-32.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="210.0" y="-15.7" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
+<text x="210.0" y="5.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application</text>
+<text x="210.0" y="17.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">intake and</text>
+<text x="210.0" y="29.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">eligibility…</text>
 </a>
-<polygon points="487.3,144.0 418.0,184.0 348.7,144.0 348.7,64.0 418.0,24.0 487.3,64.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="3"/>
-<text x="418.0" y="83.2" font-size="16" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
-<text x="418.0" y="107.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
-<text x="418.0" y="119.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">determination and</text>
-<text x="418.0" y="131.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">benefit</text>
-<text x="418.0" y="143.2" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">calculation.</text>
-</svg>
+<polygon points="69.3,40.0 0.0,80.0 -69.3,40.0 -69.3,-40.0 -0.0,-80.0 69.3,-40.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="3"/>
+<text x="0.0" y="-20.8" font-size="16" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
+<text x="0.0" y="3.2" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
+<text x="0.0" y="15.2" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">determination and</text>
+<text x="0.0" y="27.2" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">benefit</text>
+<text x="0.0" y="39.2" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">calculation.</text>
+</svg><table class="ctx-relationships"><thead><tr><th>Context</th><th>Kind</th><th>How</th></tr></thead><tbody><tr><td><a href="domain_intake.html">Intake</a></td><td>Conformist</td><td>Eligibility depends on Intake: listens to intake.application.submitted; uses Application</td></tr><tr><td><a href="domain_intake.html">Intake</a></td><td>Shared kernel</td><td>Eligibility and Intake share definitions from blueprint-harness-registries</td></tr></tbody></table>
+      <p class="ctx-note">Conformist: uses the other context's contract as it's published. Shared kernel: both use the definitions of one package.</p>
     </section>
+    
     <section id="sources" class="ctx-panel"><h2>Made from</h2><ul style="list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9;"><li>API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-openapi.yaml"><code>eligibility-openapi.yaml</code></a></li><li>State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-state-machine.yaml"><code>eligibility-state-machine.yaml</code></a></li><li>Annotations: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-annotations.yaml"><code>eligibility-annotations.yaml</code></a></li><li>Metrics: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-metrics.yaml"><code>eligibility-metrics.yaml</code></a></li><li>Mock Data: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-mock-data.yaml"><code>eligibility-mock-data.yaml</code></a></li><li>Rules: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-rules.yaml"><code>eligibility-rules.yaml</code></a></li><li>Rules Examples: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-rules-examples.yaml"><code>eligibility-rules-examples.yaml</code></a></li><li>Sla Types: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-sla-types.yaml"><code>eligibility-sla-types.yaml</code></a></li></ul></section>
     
     </main>
@@ -230,8 +235,8 @@
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

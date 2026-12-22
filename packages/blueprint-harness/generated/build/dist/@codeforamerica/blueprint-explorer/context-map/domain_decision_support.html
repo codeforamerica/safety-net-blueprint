@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Decision Support</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 200px;
       min-width: 200px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -74,16 +74,20 @@
     summary:hover .permalink { opacity: 0.4; }
     
   .ctx-panel p { font-size:14px; line-height:1.6; }
-  .ctx-panel { background:#FFFFFF; border:1px solid #E9CCBE; border-radius:8px; padding:16px 20px; margin-bottom:16px; }
+  .ctx-panel { background:#FFFFFF; border:1px solid var(--color-accent-warm); border-radius:8px; padding:16px 20px; margin-bottom:16px; }
   .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
-  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:#666; margin-bottom:8px; }
-  .ctx-none { font-size:13px; color:#666; }
+  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:var(--color-base-light); margin-bottom:8px; }
+  .ctx-none { font-size:13px; color:var(--color-base-light); }
+  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; }
+  .ctx-relationships th { text-align:left; font-weight:700; color:var(--color-base-light); padding:4px 16px 4px 0; }
+  .ctx-relationships td { padding:4px 16px 4px 0; border-top:1px solid var(--color-accent-warm); }
+  .ctx-note { font-size:12px !important; color:var(--color-base-light); margin:8px 0 0; }
 
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Decision Support" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Decision Support</span><a href="../context-map/domain_decision_support.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/decision-support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/decision-support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/decision-support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/decision-support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Decision Support" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Decision Support</span><a href="../context-map/domain_decision_support.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/decision-support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/decision-support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/decision-support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/decision-support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -94,42 +98,53 @@
     <!-- context links --><div class="nav-section"><div class="nav-section-label">Decision Support</div><a class="nav-link nav-active" href="../context-map/domain_decision_support.html">Overview</a><a class="nav-link" href="../api-reference/decision-support.html">Reference</a><a class="nav-link" href="../state-machine-docs/decision-support.html">State machines</a><a class="nav-link" href="../event-catalog/decision-support.html">Events</a><a class="nav-link" href="../data-dictionaries/decision-support.html">Data dictionary</a></div><!-- /context links -->
     <div class="nav-section">
       <div class="nav-section-label">Other contexts</div>
-      <a class="nav-link" href="domain_communication.html">Communication</a>
       <a class="nav-link" href="domain_document_management.html">Document Management</a>
       <a class="nav-link" href="domain_eligibility.html">Eligibility</a>
       <a class="nav-link" href="domain_intake.html">Intake</a>
       <a class="nav-link" href="domain_platform.html">Platform</a>
+      <a class="nav-link" href="domain_transcription.html">Transcription</a>
     </div>
       </div>
     </nav>
     <main id="content">
       
-    <section id="about" class="ctx-panel"><div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Suggestions put in front of a person, and their decisions on them. A suggestion can come from an assistant, a rule or another person.</p></div></div><p style="margin:.5rem 0 0;font-size:14px;"><span data-pointer data-needs-environments>See it work: <a href="../scenarios/index.html#tour=scenarios%2Fsuggestion-lifecycle.arazzo.yaml">A suggestion, from proposal to decision</a>.</span></p></section>
+    <section id="about" class="ctx-panel"><div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Suggestions put in front of a person, and their decisions on them. A suggestion can come from an assistant, a rule or another person.</p></div></div><p style="margin:.5rem 0 0;font-size:14px;">Records: Suggestion.</p><p style="margin:.5rem 0 0;font-size:14px;"><span data-pointer data-needs-environments>See it work: <a href="../scenarios/index.html#tour=scenarios%2Fsuggestion-lifecycle.arazzo.yaml">A suggestion, from proposal to decision</a>.</span></p></section>
     <section id="relationships" class="ctx-panel">
       <h2>Relationships</h2>
-      <div class="ctx-legend"><span style="color:#00AD93">⚡ Event</span><span style="color:#2B1A78"><i>⇄ API call</i></span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836 208" width="100%" style="display:block;max-width:836px;margin:0 auto;" role="img" aria-label="Decision Support and the domains it exchanges calls or events with">
-<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#E9CCBE"/></marker></defs>
-<line x1="491.3" y1="104.0" x2="688.6" y2="104.0" stroke="#E9CCBE" stroke-width="2" marker-start="url(#nb-arrow)"/>
-<text x="589.9" y="120.0" font-size="9" text-anchor="middle" font-weight="700" fill="#94a3b8" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake → Decision Support</text>
-<text x="589.9" y="133.0" font-size="10.5" text-anchor="middle" font-style="italic" fill="#2B1A78" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">⇄ createSuggestion</text>
-<text x="589.9" y="146.0" font-size="10.5" text-anchor="middle" font-style="italic" fill="#2B1A78" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">⇄ expireSuggestion</text>
+      <div class="ctx-legend"><span>→ depends on</span><span style="color:var(--color-accent-cool)">⚡ listens to its events</span><span style="color:var(--color-primary)">⇄ calls its API</span><span style="color:#64748b">↗ uses its records or schemas</span><span>SK shares definitions</span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="-298 -104 596 208" width="100%" style="display:block;max-width:596px;margin:0 auto;" role="img" aria-label="Decision Support and the domains it exchanges calls, events or references with, or shares a kernel with">
+<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--color-accent-warm)"/></marker></defs>
+<line x1="73.3" y1="7.0" x2="150.6" y2="7.0" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-end="url(#nb-arrow)"/>
+<text x="111.9" y="25.0" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
+<line x1="73.3" y1="-7.0" x2="150.6" y2="-7.0" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-start="url(#nb-arrow)"/>
+<text x="111.9" y="-17.0" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:var(--color-primary)">⇄</tspan></text>
+<line x1="-73.3" y1="0.0" x2="-150.6" y2="0.0" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-end="url(#nb-arrow)"/>
+<text x="-111.9" y="18.0" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
 <a href="domain_intake.html">
-<polygon points="803.4,136.0 748.0,168.0 692.6,136.0 692.6,72.0 748.0,40.0 803.4,72.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="2"/>
-<text x="748.0" y="88.3" font-size="13" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
-<text x="748.0" y="109.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application</text>
-<text x="748.0" y="121.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">intake and</text>
-<text x="748.0" y="133.3" font-size="9" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">eligibility…</text>
+<polygon points="265.4,32.0 210.0,64.0 154.6,32.0 154.6,-32.0 210.0,-64.0 265.4,-32.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="210.0" y="-15.7" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
+<text x="210.0" y="5.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application</text>
+<text x="210.0" y="17.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">intake and</text>
+<text x="210.0" y="29.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">eligibility…</text>
 </a>
-<polygon points="487.3,144.0 418.0,184.0 348.7,144.0 348.7,64.0 418.0,24.0 487.3,64.0" fill="#E6EBF9" stroke="#5650BE" stroke-width="3"/>
-<text x="418.0" y="73.7" font-size="16" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Decision</text>
-<text x="418.0" y="92.7" font-size="16" text-anchor="middle" font-weight="700" fill="#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Support</text>
-<text x="418.0" y="116.7" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Suggestions put in</text>
-<text x="418.0" y="128.7" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">front of a person,</text>
-<text x="418.0" y="140.7" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and their</text>
-<text x="418.0" y="152.7" font-size="9.5" text-anchor="middle" fill="#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">decisions on them.</text>
-</svg>
+<a href="domain_transcription.html">
+<polygon points="-154.6,32.0 -210.0,64.0 -265.4,32.0 -265.4,-32.0 -210.0,-64.0 -154.6,-32.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="-210.0" y="-15.7" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Transcription</text>
+<text x="-210.0" y="5.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">How a</text>
+<text x="-210.0" y="17.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">transcription</text>
+<text x="-210.0" y="29.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">session reaches…</text>
+</a>
+<polygon points="69.3,40.0 0.0,80.0 -69.3,40.0 -69.3,-40.0 -0.0,-80.0 69.3,-40.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="3"/>
+<text x="0.0" y="-30.3" font-size="16" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Decision</text>
+<text x="0.0" y="-11.3" font-size="16" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Support</text>
+<text x="0.0" y="12.7" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Suggestions put in</text>
+<text x="0.0" y="24.7" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">front of a person,</text>
+<text x="0.0" y="36.7" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and their</text>
+<text x="0.0" y="48.7" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">decisions on them.</text>
+</svg><table class="ctx-relationships"><thead><tr><th>Context</th><th>Kind</th><th>How</th></tr></thead><tbody><tr><td><a href="domain_intake.html">Intake</a></td><td>Conformist</td><td>Decision Support depends on Intake: uses Interview, ApplicationMember, ApplicationIncome</td></tr><tr><td><a href="domain_intake.html">Intake</a></td><td>Conformist</td><td>Intake depends on Decision Support: calls createSuggestion, expireSuggestion</td></tr><tr><td><a href="domain_transcription.html">Transcription</a></td><td>Conformist</td><td>Decision Support depends on Transcription: uses TranscriptEntry</td></tr></tbody></table>
+      <p class="ctx-note">Conformist: uses the other context's contract as it's published. Shared kernel: both use the definitions of one package.</p>
     </section>
-    <section id="sources" class="ctx-panel"><h2>Made from</h2><ul style="list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9;"><li>Registry Suggestion Categories: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/decision-support/decision-support-registry-suggestion-categories.yaml"><code>decision-support-registry-suggestion-categories.yaml</code></a></li><li>Suggestions Openapi: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/decision-support/decision-support-suggestions-openapi.yaml"><code>decision-support-suggestions-openapi.yaml</code></a></li><li>Suggestions State Machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/decision-support/decision-support-suggestions-state-machine.yaml"><code>decision-support-suggestions-state-machine.yaml</code></a></li></ul></section>
+    <section id="needs" class="ctx-panel"><h2>What it needs</h2><p style="margin:0;font-size:14px;">Lists it leaves for the packages and the set that use it to fill, with what they've added:</p><ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:14px;line-height:1.7;"><li><a href="../annotations-explorer/decision-support-suggestion-authors.html">suggestion-authors</a>: What can propose a suggestion, such as an interview whose assistant suggested it. Add the kinds of your own records that propose suggestions, each naming its resource. With none, a suggestion doesn't say what proposed it.<br>Added: <code>assistant_session</code> from this set, <code>interview</code> from @codeforamerica/blueprint-harness-intake</li><li><a href="../annotations-explorer/decision-support-suggestion-categories.html">suggestion-categories</a>: The kinds of thing a suggestion points out or proposes, such as a name that doesn't match a document. Add the categories your program reviews, so suggestions can be grouped, counted and handled alike. With none, a suggestion that points something out says it in words of its own, with no category.<br>Added: <code>name-mismatch</code> from this set, <code>missing-income</code> from this set, <code>earned-income-varies</code> from @codeforamerica/blueprint-harness-intake, <code>cash-or-self-employment-income</code> from @codeforamerica/blueprint-harness-intake</li><li><a href="../annotations-explorer/decision-support-suggestion-evidence-sources.html">suggestion-evidence-sources</a>: What a suggestion can cite as its evidence, such as a line of a transcript or a document. Add the kinds of your own records a suggestion's reasons come from, each naming its resource. With none, a suggestion gives no evidence.<br>Added: <code>transcript_entry</code> from this set</li><li><a href="../annotations-explorer/decision-support-suggestion-subjects.html">suggestion-subjects</a>: What a suggestion can be about, such as an application member or an interview. Add the kinds of your own records that people act on, each naming its resource. With none, a suggestion can't point anything out, only propose a call, and the build fails.<br>Added: <code>application_member</code> from @codeforamerica/blueprint-harness-intake, <code>application_income</code> from @codeforamerica/blueprint-harness-intake</li></ul></section>
+    <section id="sources" class="ctx-panel"><h2>Made from</h2><ul style="list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9;"><li>Registry Suggestion Authors: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/decision-support/decision-support-registry-suggestion-authors.yaml"><code>decision-support-registry-suggestion-authors.yaml</code></a></li><li>Registry Suggestion Categories: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/decision-support/decision-support-registry-suggestion-categories.yaml"><code>decision-support-registry-suggestion-categories.yaml</code></a></li><li>Registry Suggestion Evidence Sources: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/decision-support/decision-support-registry-suggestion-evidence-sources.yaml"><code>decision-support-registry-suggestion-evidence-sources.yaml</code></a></li><li>Registry Suggestion Subjects: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-registry-suggestion-subjects.yaml"><code>decision-support-registry-suggestion-subjects.yaml</code></a></li><li>Suggestions Openapi: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-suggestions-openapi.yaml"><code>decision-support-suggestions-openapi.yaml</code></a></li><li>Suggestions State Machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-suggestions-state-machine.yaml"><code>decision-support-suggestions-state-machine.yaml</code></a></li></ul></section>
     
     </main>
   </div>

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Registries — Blueprint Harness</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 220px;
       min-width: 220px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -73,21 +73,21 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
-    a { color: #5650BE; text-decoration: none; }
+    a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
     table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
     #content { font-size: 14px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
-    <div style="background:#2B1A78;color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <div style="background:var(--color-primary);color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
     <span style="font-size:1.1rem;font-weight:800;">Registries</span>
     <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Named entries the contracts define, such as policies and patterns. Each opens its entries and where annotations cite them.</span>
   </div>
@@ -97,30 +97,39 @@
       
       <div id="sidebar-nav">
         <div class="nav-section"><div class="nav-section-label">Registries</div>
-      <a class="nav-link" href="communication-terms.html">terms</a>
-      <a class="nav-link" href="communication-transcription-services.html">transcription-services</a>
+      <a class="nav-link" href="decision-support-suggestion-authors.html">suggestion-authors</a>
       <a class="nav-link" href="decision-support-suggestion-categories.html">suggestion-categories</a>
+      <a class="nav-link" href="decision-support-suggestion-evidence-sources.html">suggestion-evidence-sources</a>
+      <a class="nav-link" href="decision-support-suggestion-subjects.html">suggestion-subjects</a>
       <a class="nav-link" href="platform-patterns.html">patterns</a>
-      <a class="nav-link" href="platform-policies.html">policies</a></div>
+      <a class="nav-link" href="platform-policies.html">policies</a>
+      <a class="nav-link" href="transcription-terms.html">terms</a>
+      <a class="nav-link" href="transcription-transcript-subjects.html">transcript-subjects</a>
+      <a class="nav-link" href="transcription-transcription-services.html">transcription-services</a></div>
       </div>
     </nav>
     <main id="content">
-      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;overflow:hidden;"><table>
+      <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:8px;overflow:hidden;"><table>
       <thead><tr><th>Registry</th><th>Defined in</th><th>Entries</th><th>Used</th></tr></thead>
       <tbody><tr>
-      <td><a href="communication-terms.html"><code>terms</code></a></td>
-      <td>communication</td>
-      <td>5 entries</td>
-      <td>not cited</td>
-    </tr><tr>
-      <td><a href="communication-transcription-services.html"><code>transcription-services</code></a></td>
-      <td>communication</td>
-      <td>15 entries</td>
+      <td><a href="decision-support-suggestion-authors.html"><code>suggestion-authors</code></a></td>
+      <td>decision-support</td>
+      <td>2 entries</td>
       <td>not cited</td>
     </tr><tr>
       <td><a href="decision-support-suggestion-categories.html"><code>suggestion-categories</code></a></td>
       <td>decision-support</td>
       <td>4 entries</td>
+      <td>not cited</td>
+    </tr><tr>
+      <td><a href="decision-support-suggestion-evidence-sources.html"><code>suggestion-evidence-sources</code></a></td>
+      <td>decision-support</td>
+      <td>1 entry</td>
+      <td>not cited</td>
+    </tr><tr>
+      <td><a href="decision-support-suggestion-subjects.html"><code>suggestion-subjects</code></a></td>
+      <td>decision-support</td>
+      <td>2 entries</td>
       <td>not cited</td>
     </tr><tr>
       <td><a href="platform-patterns.html"><code>patterns</code></a></td>
@@ -132,6 +141,21 @@
       <td>platform</td>
       <td>29 entries</td>
       <td>53 usages</td>
+    </tr><tr>
+      <td><a href="transcription-terms.html"><code>terms</code></a></td>
+      <td>transcription</td>
+      <td>5 entries</td>
+      <td>not cited</td>
+    </tr><tr>
+      <td><a href="transcription-transcript-subjects.html"><code>transcript-subjects</code></a></td>
+      <td>transcription</td>
+      <td>2 entries</td>
+      <td>not cited</td>
+    </tr><tr>
+      <td><a href="transcription-transcription-services.html"><code>transcription-services</code></a></td>
+      <td>transcription</td>
+      <td>15 entries</td>
+      <td>not cited</td>
     </tr></tbody></table></div>
     </main>
   </div>

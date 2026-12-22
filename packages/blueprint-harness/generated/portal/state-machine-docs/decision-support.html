@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Decision Support — State Machine Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +16,7 @@
     #sidebar {
       width: 220px;
       min-width: 220px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -53,10 +53,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -73,20 +73,20 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
-    a { color: #5650BE; text-decoration: none; }
+    a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
     table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
     #content { font-size: 14px; line-height: 1.6; }
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:#2B1A78;border-bottom:3px solid #5650BE;padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:#C2C0E8;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:#C2C0E8;text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Decision Support" style="background:#2B1A78;padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Decision Support</span><a href="../context-map/domain_decision_support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/decision-support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/decision-support.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/decision-support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/decision-support.html" style="color:#C2C0E8;border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->1 state machine<!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/conversation.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Decision Support" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Decision Support</span><a href="../context-map/domain_decision_support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/decision-support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/decision-support.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/decision-support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/decision-support.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->1 state machine<!-- /end --></span></nav><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -103,62 +103,62 @@
     </nav>
     <main id="content">
       <div style="max-width:960px;"><section id="machine-suggestion" style="margin-bottom:2.5rem;">
-      <h2 style="font-size:1.125rem;font-weight:800;color:#2B1A78;padding-bottom:0.5rem;border-bottom:2px solid #E6EBF9;margin-bottom:1rem;">Suggestion</h2>
-      <h4 id="machine-suggestion-states" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin-bottom:0.625rem;">States</h4>
-      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
+      <h2 style="font-size:1.125rem;font-weight:800;color:var(--color-primary);padding-bottom:0.5rem;border-bottom:2px solid var(--color-secondary-lighter);margin-bottom:1rem;">Suggestion</h2>
+      <h4 id="machine-suggestion-states" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin-bottom:0.625rem;">States</h4>
+      <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
         <table>
           <thead><tr>
             <th>State</th><th>Description</th><th style="text-align:center;">SLA clock</th>
           </tr></thead>
           <tbody><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;white-space:nowrap;">proposed</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Waiting for a person to decide.</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">stopped</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);white-space:nowrap;">proposed</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Waiting for a person to decide.</td>
+        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:var(--color-base-light);">stopped</span></td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;white-space:nowrap;">accepted</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">A person said yes, and for an operation suggestion, the call was made. Terminal.</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">stopped</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);white-space:nowrap;">accepted</span></td>
+        <td style="font-size:12px;color:var(--color-base);">A person said yes, and for an operation suggestion, the call was made. Terminal.</td>
+        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:var(--color-base-light);">stopped</span></td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;white-space:nowrap;">refused</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">A person said yes, and the call could not be made. It can be accepted again until it expires.</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">stopped</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);white-space:nowrap;">refused</span></td>
+        <td style="font-size:12px;color:var(--color-base);">A person said yes, and the call could not be made. It can be accepted again until it expires.</td>
+        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:var(--color-base-light);">stopped</span></td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;white-space:nowrap;">dismissed</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">A person said no, with a reason. Terminal.</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">stopped</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);white-space:nowrap;">dismissed</span></td>
+        <td style="font-size:12px;color:var(--color-base);">A person said no, with a reason. Terminal.</td>
+        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:var(--color-base-light);">stopped</span></td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;white-space:nowrap;">expired</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">It stopped applying before anyone decided. Terminal.</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">stopped</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);white-space:nowrap;">expired</span></td>
+        <td style="font-size:12px;color:var(--color-base);">It stopped applying before anyone decided. Terminal.</td>
+        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:var(--color-base-light);">stopped</span></td>
       </tr></tbody>
         </table>
       </div>
-      <h4 id="machine-suggestion-actions" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Actions</h4>
-        <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
+      <h4 id="machine-suggestion-actions" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin:1.5rem 0 0.625rem;">Actions</h4>
+        <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;">
           <table>
             <thead><tr>
               <th>Action</th><th>Actors</th><th>Transition</th><th>Steps</th>
             </tr></thead>
             <tbody><tr id="action-suggestion-accept">
-          <td><strong style="color:#2B1A78;">accept</strong> <a data-pointer href="../api-reference/decision-support.html#op-post-suggestions-suggestionId-accept" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Say yes. For an operation suggestion, make its call — or the corrected one sent — as the person accepting.</span></td>
+          <td><strong style="color:var(--color-primary);">accept</strong> <a data-pointer href="../api-reference/decision-support.html#op-post-suggestions-suggestionId-accept" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Say yes. For an operation suggestion, make its call — or the corrected one sent — as the person accepting.</span></td>
           <td style="white-space:nowrap;"></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">proposed</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">refused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">accepted</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>object.kind is "operation" and has(request.call)</code>:<ul style="margin:2px 0 0 14px;"><li></li><li><code>sets performed</code></li></ul></li><li>If <code>object.kind is "operation" and !has(request.call)</code>:<ul style="margin:2px 0 0 14px;"><li></li></ul></li><li>Cancel the expiry timer of a suggestion that was decided or expired by hand.</li><li>Emit <a href="../event-catalog/decision-support.html#event-decision-support.suggestion.accepted" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>accepted</a></li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">proposed</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">refused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">accepted</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>object.kind is "operation" and has(request.call)</code>:<ul style="margin:2px 0 0 14px;"><li></li><li><code>sets performed</code></li></ul></li><li>If <code>object.kind is "operation" and !has(request.call)</code>:<ul style="margin:2px 0 0 14px;"><li></li></ul></li><li>Cancel the expiry timer of a suggestion that was decided or expired by hand.</li><li>Emit <a href="../event-catalog/decision-support.html#event-decision-support.suggestion.accepted" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>accepted</a></li></ul></td>
         </tr><tr id="action-suggestion-dismiss">
-          <td><strong style="color:#2B1A78;">dismiss</strong> <a data-pointer href="../api-reference/decision-support.html#op-post-suggestions-suggestionId-dismiss" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Say no, with a reason.</span></td>
+          <td><strong style="color:var(--color-primary);">dismiss</strong> <a data-pointer href="../api-reference/decision-support.html#op-post-suggestions-suggestionId-dismiss" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Say no, with a reason.</span></td>
           <td style="white-space:nowrap;"></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">proposed</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">refused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">dismissed</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li><code>sets reason</code></li><li>Cancel the expiry timer of a suggestion that was decided or expired by hand.</li><li>Emit <a href="../event-catalog/decision-support.html#event-decision-support.suggestion.dismissed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>dismissed</a></li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">proposed</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">refused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">dismissed</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li><code>sets reason</code></li><li>Cancel the expiry timer of a suggestion that was decided or expired by hand.</li><li>Emit <a href="../event-catalog/decision-support.html#event-decision-support.suggestion.dismissed" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>dismissed</a></li></ul></td>
         </tr><tr id="action-suggestion-expire">
-          <td><strong style="color:#2B1A78;">expire</strong> <a data-pointer href="../api-reference/decision-support.html#op-post-suggestions-suggestionId-expire" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Close a suggestion that no longer applies, before anyone decided.</span></td>
+          <td><strong style="color:var(--color-primary);">expire</strong> <a data-pointer href="../api-reference/decision-support.html#op-post-suggestions-suggestionId-expire" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Close a suggestion that no longer applies, before anyone decided.</span></td>
           <td style="white-space:nowrap;"></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">proposed</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">refused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #C2C0E8;background:#E6EBF9;color:#5650BE;">expired</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Cancel the expiry timer of a suggestion that was decided or expired by hand.</li><li>Emit <a href="../event-catalog/decision-support.html#event-decision-support.suggestion.expired" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>expired</a></li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">proposed</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">refused</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">expired</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Cancel the expiry timer of a suggestion that was decided or expired by hand.</li><li>Emit <a href="../event-catalog/decision-support.html#event-decision-support.suggestion.expired" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>expired</a></li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 id="machine-suggestion-received" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Events received</h4>
-        <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
+      <h4 id="machine-suggestion-received" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin:1.5rem 0 0.625rem;">Events received</h4>
+        <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup>
               <col style="width:30%">
@@ -169,38 +169,38 @@
               <th>Event</th><th>Sent by</th><th>Handler steps</th>
             </tr></thead>
             <tbody><tr id="on-suggestion-decision-support.suggestion.created">
-          <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>created</a></td>
-          <td><span style="font-size:11px;color:#666;">Endpoint:</span><br><a href="../api-reference/decision-support.html#op-post-suggestions">Decision Support › POST /suggestions</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>!has(object.expiresAt)</code>:<ul style="margin:2px 0 0 14px;"><li><code>sets expiresAt</code></li></ul></li><li>Emit <a href="../event-catalog/platform.html#event-platform.timer.requested" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">platform.<wbr>timer.<wbr>requested</a></li></ul></td>
+          <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.created" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>created</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">Endpoint:</span><br><a href="../api-reference/decision-support.html#op-post-suggestions">Decision Support › POST /suggestions</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>!has(object.expiresAt)</code>:<ul style="margin:2px 0 0 14px;"><li><code>sets expiresAt</code></li></ul></li><li>Emit <a href="../event-catalog/platform.html#event-platform.timer.requested" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">platform.<wbr>timer.<wbr>requested</a></li></ul></td>
         </tr><tr id="on-suggestion-decision-support.suggestion.suggestion_expiry">
-          <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.suggestion_expiry" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>suggestion_expiry</a></td>
+          <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.suggestion_expiry" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>suggestion_expiry</a></td>
           <td><span style="font-size:12px;">The timer service, when the timer fires</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <code>POST decision-support/suggestions/$object.id/expire</code></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Call <code>POST decision-support/suggestions/$object.id/expire</code></li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 id="machine-suggestion-sent" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Events sent</h4>
-        <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
+      <h4 id="machine-suggestion-sent" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin:1.5rem 0 0.625rem;">Events sent</h4>
+        <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
             <thead><tr><th>Event</th><th>Sent by</th></tr></thead>
             <tbody><tr>
-              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.accepted" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>accepted</a></td>
+              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.accepted" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>accepted</a></td>
               <td style="font-size:12px;"><a href="#action-suggestion-accept">accept</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.dismissed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>dismissed</a></td>
+              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.dismissed" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>dismissed</a></td>
               <td style="font-size:12px;"><a href="#action-suggestion-dismiss">dismiss</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.expired" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>expired</a></td>
+              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.expired" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>expired</a></td>
               <td style="font-size:12px;"><a href="#action-suggestion-expire">expire</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.refused" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">decision-support.<wbr>suggestion.<wbr>refused</a></td>
+              <td><a href="../event-catalog/decision-support.html#event-decision-support.suggestion.refused" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">decision-support.<wbr>suggestion.<wbr>refused</a></td>
               <td style="font-size:12px;"><a href="#action-suggestion-accept">accept</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/platform.html#event-platform.timer.cancelled" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">platform.<wbr>timer.<wbr>cancelled</a></td>
+              <td><a href="../event-catalog/platform.html#event-platform.timer.cancelled" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">platform.<wbr>timer.<wbr>cancelled</a></td>
               <td style="font-size:12px;"><a href="#action-suggestion-accept">accept</a><br><a href="#action-suggestion-dismiss">dismiss</a><br><a href="#action-suggestion-expire">expire</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/platform.html#event-platform.timer.requested" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">platform.<wbr>timer.<wbr>requested</a></td>
+              <td><a href="../event-catalog/platform.html#event-platform.timer.requested" style="font-family:monospace;font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">platform.<wbr>timer.<wbr>requested</a></td>
               <td style="font-size:12px;"><a href="#on-suggestion-decision-support.suggestion.created">on <code>decision-support.suggestion.created</code></a></td>
             </tr></tbody>
           </table>
@@ -399,8 +399,8 @@
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

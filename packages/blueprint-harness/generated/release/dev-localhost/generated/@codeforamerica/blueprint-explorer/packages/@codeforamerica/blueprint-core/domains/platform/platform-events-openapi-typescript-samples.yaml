@@ -2,7 +2,7 @@ overlay: 1.0.0
 info:
   title: TypeScript samples for packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml
   version: 1.0.0
-extends: https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
+extends: https://contracts.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
 actions:
   - target: $.paths['/events'].get
     update:

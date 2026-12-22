@@ -2,7 +2,7 @@ overlay: 1.0.0
 info:
   title: curl samples for packages/@codeforamerica/blueprint-harness-document-management/document-management-openapi.yaml
   version: 1.0.0
-extends: https://blueprint.codeforamerica.org/harness/document-management/document-management-openapi.yaml
+extends: https://contracts.codeforamerica.org/harness/document-management/document-management-openapi.yaml
 actions:
   - target: $.paths['/documents'].get
     update:
