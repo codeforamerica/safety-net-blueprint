@@ -33,7 +33,7 @@ properties:
   settingsSchema:
     type: object
     description: |
-      The JSON Schema of what a set that uses the package can choose for it, written here, as a VS Code extension declares its settings in its manifest (contributes.configuration). The set gives its values under `packages` in its own blueprint.yaml, and the package's generators are given them as `settings`. Validation checks the set's section against this, or `{}` when the set has none, so a schema that requires something fails a set that leaves it out. Validation checks this is a JSON Schema (2020-12) too. A `$ref` to another file is resolved against the package's `url`.
+      The JSON Schema of what a set that uses the package can choose for it, written here, as a VS Code extension declares its settings in its manifest (contributes.configuration). The set gives its values under `packages` in its own blueprint.yaml, and the package's generators are given them as `settings`. Validation checks the set's section against this, or `{}` when the set has none, so a schema that requires something fails a set that leaves it out. Validation checks this is a JSON Schema (2020-12) too. It shares the blueprint.yaml's base, as a schema inside a document does: its own definitions are `#/settingsSchema/$defs/NAME`, and a `$ref` to another file is resolved against the package's `url`.
     examples:
       - type: object
         additionalProperties: false
