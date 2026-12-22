@@ -40,6 +40,15 @@ test('a section that matches its schema, through a $ref to another of its docume
   assert.deepEqual(found([setWith({ '@x/explorer': { title: 'Permits' } }), explorer(), text]), []);
 });
 
+test("a settingsSchema's own definitions are reached from blueprint.yaml's root, as a schema inside a document's are", () => {
+  const pkg = explorer({
+    type: 'object', properties: { color: { $ref: '#/settingsSchema/$defs/color' } },
+    $defs: { color: { type: 'string', pattern: '^#[0-9a-f]{6}$' } },
+  });
+  assert.deepEqual(found([setWith({ '@x/explorer': { color: '#1d4f91' } }), pkg]), []);
+  assert.deepEqual(found([setWith({ '@x/explorer': { color: 'blue' } }), pkg]).map(({ rule }) => rule), ['package-settings-invalid']);
+});
+
 test("a section that doesn't match is reported where it's written", () => {
   const set = setWith({ '@x/explorer': { title: '', color: 'red' } });
   const findings = packageSettings({ docs: [set, explorer(), text] });

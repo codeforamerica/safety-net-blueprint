@@ -49,13 +49,19 @@ function compile(pkg, byUrl) {
       addReached(target.content, target.content.$id ?? target.url);
     }
   };
-  const { settingsSchema, url } = pkg.content;
-  // Written in blueprint.yaml, at the package's root, so a relative $ref
-  // resolves as one from a file there would.
-  const id = settingsSchema.$id ?? (url ? new URL('blueprint.yaml', url).href : undefined);
-  addReached(settingsSchema, id);
-  // Checked against JSON Schema's own meta-schema, which Ajv has, as it compiles.
-  return ajv.compile(id ? { ...settingsSchema, $id: id } : settingsSchema);
+  const { $schema, ...content } = pkg.content;
+  const { settingsSchema, url } = content;
+  // JSON Schema's own meta-schema, which Ajv has, says whether it's a schema at all.
+  if (!ajv.validateSchema(settingsSchema)) throw new Error(ajv.errorsText(ajv.errors, { dataVar: 'settingsSchema' }));
+  // A schema inside a document shares the document's base, so the
+  // blueprint.yaml is registered whole, at the package's root, and the schema
+  // checked in place: `#/settingsSchema/$defs/...` reaches its own
+  // definitions, and a relative $ref resolves as one from a file at the root
+  // would.
+  const id = url ? new URL('blueprint.yaml', url).href : `urn:blueprint-package:${encodeURIComponent(pkg.package)}`;
+  addReached(settingsSchema, url ? id : undefined);
+  ajv.addSchema({ ...content, $id: id }, undefined, undefined, false);
+  return ajv.getSchema(`${id}#/settingsSchema`);
 }
 
 /**

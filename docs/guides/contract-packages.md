@@ -163,7 +163,7 @@ settingsSchema:
       description: What each tool's name starts with.
 ```
 
-A set then gives its values for the package under `packages` in its own `blueprint.yaml` (see [Settings](#settings)), validation checks them against the schema, and each of the package's generators is given them as `settings`. Files a setting names are relative to the set's `blueprint.yaml`. A `$ref` in the schema to another file is resolved against the package's `url`, so `schemas/shared.yaml` is that file among the package's contracts. The explorer works this way: `packages/blueprint-explorer/blueprint.yaml`.
+A set then gives its values for the package under `packages` in its own `blueprint.yaml` (see [Settings](#settings)), validation checks them against the schema, and each of the package's generators is given them as `settings`. Files a setting names are relative to the set's `blueprint.yaml`. A `$ref` in the schema to another file is resolved against the package's `url`, so `schemas/shared.yaml` is that file among the package's contracts. Its own definitions are reached from the top of the `blueprint.yaml`, as `#/settingsSchema/$defs/NAME`. The explorer works this way: `packages/blueprint-explorer/blueprint.yaml`.
 
 ### A kind of contract of your own
 
