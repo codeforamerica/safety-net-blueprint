@@ -2,7 +2,16 @@ $schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - contracts
 url: https://contracts.codeforamerica.org/harness/intake/
-settingsSchema: https://contracts.codeforamerica.org/harness/intake/schemas/intake-settings.yaml
+settingsSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    receivedOn:
+      type: string
+      pattern: ^[A-Z][A-Za-z0-9]*$
+      default: ApplicationWritable
+      description: |
+        The schema in intake's API that each checklist's field of items received goes on, such as ApplicationWritable, which the build's generator (generators/checklist-fields.js) adds the field to.
 validators:
   - command:
       - node
