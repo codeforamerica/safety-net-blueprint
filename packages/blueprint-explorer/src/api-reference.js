@@ -593,6 +593,21 @@ const PARAM_GROUPS = [['path', 'Path parameters'], ['query', 'Query parameters']
  * beneath. A long description shows its first paragraph, with the rest a
  * click away. A note for a parameter, by its name, follows its description.
  */
+/**
+ * A description's first paragraph, and the rest behind More, so a long one
+ * doesn't push what follows out of sight: `{ first, more }`, each HTML, either
+ * empty.
+ *
+ * @param {string|undefined} description - Markdown
+ */
+function firstThenMore(description) {
+  const [first, ...rest] = (description ?? '').trim().split(/\n\s*\n/);
+  return {
+    first: first ? renderMarkdown(first) : '',
+    more: rest.length ? `<details class="more"><summary>More</summary>${renderMarkdown(rest.join('\n\n'))}</details>` : '',
+  };
+}
+
 function renderParams(params, paramNameByKey = new Map(), rawParams = [], notes = {}) {
   if (!params?.length) return '';
 
@@ -603,15 +618,14 @@ function renderParams(params, paramNameByKey = new Map(), rawParams = [], notes 
     const schema  = p.schema ?? {};
     // A named schema by its name; the page has no section to link it to.
     const type    = refName ? `<span class="schema-name">${esc(refName)}</span>` : fieldType(typeStr(schema), schema.format);
-    const [first, ...rest] = (p.description ?? '').trim().split(/\n\s*\n/);
-    const more    = rest.length ? `<details class="more"><summary>More</summary>${renderMarkdown(rest.join('\n\n'))}</details>` : '';
+    const { first, more } = firstThenMore(p.description);
     return `<div class="param" data-param="${esc(p.name ?? '')}" data-in="${esc(p.in ?? '')}"${p.required ? ' data-required' : ''}>
       <div class="field-head">
         <code class="fname">${esc(p.name ?? '')}</code>
         ${type}
         ${p.required ? REQUIRED : ''}
       </div>
-      ${first ? `<div class="fdesc">${renderMarkdown(first)}</div>` : ''}
+      ${first ? `<div class="fdesc">${first}</div>` : ''}
       ${notes[p.name] ?? ''}
       ${more}
       ${renderEnumValues(schema.enum)}
@@ -752,8 +766,10 @@ function endpointId(method, path) {
 function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map(), rawSchemas = null, fileMap = null, dataDictHref = null, validPaths = null, domainSlug = '', prefixOf = () => null, tryFile = null) {
   const id       = endpointId(method, path);
   const params   = op.parameters ?? [];
+  // Its first paragraph, the rest behind More, as a parameter's is.
+  const desc     = firstThenMore(op.description);
   const descHtml = op.description
-    ? `<div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;">${renderMarkdown(op.description)}</div>`
+    ? `<div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;">${desc.first}${desc.more}</div>`
     : '';
 
   // What a success answers with: beside the body's name when there's a
