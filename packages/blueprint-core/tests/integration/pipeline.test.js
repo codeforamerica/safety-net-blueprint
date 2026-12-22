@@ -79,7 +79,7 @@ const CONTRACTS = {
   },
 
   'domains/intake/intake-state-machine.yaml': {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
     version: '1.0',
     domain: 'intake',
     apiSpec: 'intake-openapi.yaml',
@@ -108,14 +108,14 @@ const CONTRACTS = {
   },
 
   'domains/intake/intake-sla-types.yaml': {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/sla-types-schema.yaml',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/sla-types-schema.yaml',
     version: '1.0',
     domain: 'intake',
     slaTypes: [{ id: 'snap_standard', name: 'SNAP', duration: { amount: 30, unit: 'days' } }],
   },
 
   'domains/intake/intake-rules.yaml': {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
     domain: 'intake',
     rulesets: {
       expedited: {

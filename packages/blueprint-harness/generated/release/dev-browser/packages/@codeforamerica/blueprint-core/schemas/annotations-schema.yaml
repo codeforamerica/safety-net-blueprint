@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml
+$id: https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml
 title: Domain Annotations
 description: |
   Schema for domain annotation files ({domain}-annotations.yaml). Annotation files attach machine-readable metadata to specific elements in contract artifacts. Sections correspond to contract artifact types:
@@ -27,10 +27,6 @@ properties:
       No longer read, and refused by validation (version-removed): $schema names the schema the document follows, by its URL.
   domain:
     $ref: ../defs/enums.yaml#/$defs/Domain
-  capability:
-    type: string
-    description: |
-      The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in its blueprint.yaml's capabilities.
   registryDomains:
     type: object
     description: |

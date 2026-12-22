@@ -1,0 +1,15 @@
+# The kinds of thing intake's interview points out to the worker, one per
+# interview flag (intake-rules.yaml, flagged.*): intake's additions to the
+# suggestion categories, which the decision-support package declares with no
+# entries. Keep the ids stable: a dismissal is matched by its category.
+$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
+domain: decision-support
+type: suggestion-categories
+
+entries:
+  earned-income-varies:
+    description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+    subjectType: application_income
+  cash-or-self-employment-income:
+    description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+    subjectType: application_income

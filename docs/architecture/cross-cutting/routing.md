@@ -33,8 +33,8 @@ service mesh — and the rules carry over. The same routes, for a gateway:
 
 | Routing file | Gateway |
 |---|---|
-| `domain: communication`, `to: https://api.example.gov/communication` | Send communication's paths to its service |
-| `domain: '*'`, `except: [{ domain: communication, api: transcription-sessions }]` | Everything to the state's services, but the sessions API declared within communication, which the page answers |
+| `domain: transcription`, `to: https://api.example.gov/transcription` | Send transcription's paths to its service |
+| `domain: '*'`, `except: [{ domain: transcription, api: sessions }]` | Everything to the state's services, but the sessions API declared within transcription, which the page answers |
 | `operation: [startStream, …]`, `match: { provider: aws-transcribe }`, `to: https://…` | A rule on the request body, or a small service in front that reads `provider` and forwards |
 
 ## Code that answers
@@ -67,7 +67,7 @@ first entry whose match the request meets answers it. `startStream` carries
 A later request about the same resource may not carry the field: `stopStream`
 names only the session. It goes to the entry that answered the earlier request
 naming the same resource, by a path parameter with the name and value of a
-field of that request — `transcriptionSessionId`. Without that, every site with
+field of that request — `sessionId`. Without that, every site with
 two vendors would write the same bookkeeping, and get it wrong in the same
 place.
 

@@ -157,7 +157,7 @@ A guard names who may run an action in `actors:`, and every role it names must b
 # overlays/roles.yaml
 overlay: 1.0.0
 info: {title: Permit roles, version: 1.0.0}
-extends: https://blueprint.codeforamerica.org/core/defs/enums.yaml
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
 actions:
   - target: $.$defs.RoleType.enum
     description: Add the roles the permit state machine names.
@@ -198,7 +198,7 @@ See [Rules Contracts](../architecture/rules-contracts.md) for the full model, wh
 
 ## Settings (optional)
 
-Settings apply across all your domains — relationship styles, the URL your events are from, the framework's capabilities you include. They go in a `blueprint.yaml` beside your `src/` directory, which names `src/` as where your contracts are:
+Settings apply across all your domains — relationship styles, the URL your events are from. They go in a `blueprint.yaml` beside your `src/` directory, which names `src/` as where your contracts are:
 
 ```yaml
 # blueprint.yaml

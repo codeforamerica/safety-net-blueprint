@@ -11,8 +11,8 @@ import { extractExpandFields, applyExpand, extractLinksFields, applyLinks, extra
 import { assertFetchShaped, readJsonBody } from '../http/request.js';
 import { missingReferences, parentsOf } from '../references.js';
 import { callsIn, callProblems } from '../operation-calls.js';
-import { makesSuggestions, fingerprintOf, repeated } from '../suggestion-fingerprints.js';
-import { checkProposedPatch } from '../suggestion-patches.js';
+import { checkCarriedPatch } from '../carried-patches.js';
+import { repeatedRecord, idsInStore } from '../unique-keys.js';
 
 
 /**
@@ -115,27 +115,33 @@ export function createCreateHandler(apiMetadata, endpoint, baseUrl, stateMachine
 
       // A call it carries — a suggestion's proposed change — must be one the
       // operation it names would accept.
-      const wrongCalls = callsIn(requestBody, endpoint.requestSchema, apiMetadata.resolve?.schema)
-        .flatMap((found) => callProblems(found, operations ?? new Map(), instance.schemas));
+      const carried = callsIn(requestBody, endpoint.requestSchema, apiMetadata.resolve?.schema);
+      const wrongCalls = carried.flatMap((found) => callProblems(found, operations ?? new Map(), instance.schemas));
       if (wrongCalls.length > 0) {
         return Response.json(createErrorResponse(wrongCalls, 422), { status: 422 });
       }
-
-      // A suggestion repeating one still open, or dismissed, is refused.
-      let fingerprint;
-      if (makesSuggestions(apiMetadata, endpoint)) {
-        // A patch it carries is tried against the composition as it is now.
-        const { refused, created } = await checkProposedPatch(requestBody, operations ?? new Map(), instance);
+      // And one that's a JSON Patch must apply to its composition as it is now.
+      for (const found of carried) {
+        const { refused } = await checkCarriedPatch(found, operations ?? new Map(), instance);
         if (refused) return Response.json(refused.body, { status: refused.status });
-        fingerprint = await fingerprintOf(requestBody, { created });
-        const existing = repeated(store, endpoint.collectionName, fingerprint);
-        if (existing) {
-          return Response.json({
-            code: 'CONFLICT',
-            message: `This repeats suggestion ${existing.id}, which is ${existing.status}.`,
-            details: [{ id: existing.id, status: existing.status }],
-          }, { status: 409 });
-        }
+      }
+
+      // One repeating an existing record by a key its schema declares
+      // (x-unique-keys) is refused, as a unique index refuses it. It's
+      // compared as it would be stored, in the machine's initial state.
+      const initial = machine?.initialState ?? stateMachine?.initialState;
+      const repeat = repeatedRecord(
+        { ...requestBody, ...(enrichmentData ?? {}), ...(initial && requestBody.status === undefined ? { status: initial } : {}) },
+        store.findAll(endpoint.collectionName, {}, { limit: null }).items,
+        endpoint.responseSchema, apiMetadata.resolve?.schema, idsInStore(store),
+      );
+      if (repeat) {
+        const { repeats, key } = repeat;
+        return Response.json({
+          code: 'CONFLICT',
+          message: `This repeats ${endpoint.resource?.name ?? 'record'} ${repeats.id}${repeats.status ? `, which is ${repeats.status}` : ''}, in ${key.fields.join(', ')}.`,
+          details: [{ id: repeats.id, ...(repeats.status ? { status: repeats.status } : {}), fields: key.fields }],
+        }, { status: 409 });
       }
 
       // Merge enrichment data (catalog-derived fields, path params for sub-resources).
@@ -145,7 +151,6 @@ export function createCreateHandler(apiMetadata, endpoint, baseUrl, stateMachine
       const mergedBody = {
         ...kept,
         ...(enrichmentData ?? {}),
-        ...(fingerprint ? { fingerprint } : {}),
       };
 
       // Optional non-nullable fields not provided in the request body are intentionally

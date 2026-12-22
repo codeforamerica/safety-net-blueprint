@@ -3,7 +3,7 @@
 # (e.g., states matching OpenAPI enums) are validated by the validation script.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml"
+$id: "https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml"
 title: State Machine
 description: >
   Schema for behavioral contract state machine YAML files.
@@ -67,12 +67,6 @@ properties:
       declaring machines; omitted by the framework's library, which every
       domain inherits.
 
-  capability:
-    type: string
-    description: >
-      The framework capability this document belongs to. Only the framework's
-      own files declare one; a contract set includes them by listing the
-      capability in its blueprint.yaml's capabilities.
 
   apiSpec:
     type: string
@@ -188,7 +182,7 @@ $defs:
         description: >
           The events this machine's resource sends, beside the created, updated
           and deleted events every resource sends. Each is named here once, and
-          its full name is `{domain}.{resource}.{id}` — `communication.transcript.paused`.
+          its full name is `{domain}.{resource}.{id}` — `transcription.transcript.paused`.
           A step sends one by its id: `emit: paused`.
         items:
           $ref: "#/$defs/EmittedEvent"
@@ -299,7 +293,7 @@ $defs:
                       may have none: moving the record is the reaction, as a
                       session following what its adapter publishes.
     allOf:
-      - $ref: 'https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/EventRef'
+      - $ref: 'https://contracts.codeforamerica.org/core/defs/events.yaml#/$defs/EventRef'
       - type: object
         anyOf:
           - required: [steps]
@@ -491,7 +485,7 @@ $defs:
       actors:
         type: array
         items:
-          $ref: 'https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/RoleType'
+          $ref: 'https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/RoleType'
         description: >
           Roles authorized to trigger this handler. Checked before conditions.
           Omit to allow any authenticated caller (conditions still apply).
@@ -779,7 +773,7 @@ $defs:
         additionalProperties: false
         properties:
           field: {type: string, description: Field name on the governed object.}
-          value: {description: Value expression ($now, $caller.field, $object.field, $request.field, or a literal).}
+          value: {description: "Value expression ($now, $caller.field, $object.field, $request.field, or a literal)."}
           description: {type: string}
 
   # An emit names an event of its own machine by id — `emit: paused`, or
@@ -864,7 +858,7 @@ $defs:
             description: >
               A value expression holding a call to an operation, in the
               OperationCall shape — `$request.call`.
-          - $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
+          - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
             description: >
               A call to an operation by its operationId, as an Arazzo step
               names one. Parameter values and the payload are value
@@ -897,7 +891,7 @@ $defs:
                 type: string
                 description: The path to DELETE.
               requestBody:
-                $ref: "https://blueprint.codeforamerica.org/core/defs/operations.yaml#/$defs/RequestBody"
+                $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/RequestBody"
                 description: The request body; the payload's field values are value expressions resolved when the step runs.
               body:
                 deprecated: true
@@ -1304,7 +1298,7 @@ $defs:
   #
   #       context:
   #         - openPause:
-  #             from: communication/transcripts/entries
+  #             from: transcription/transcripts/entries
   #             where: item.kind == "pause" && item.transcriptId == object.id && item.endedAt == null
   #         - member:
   #             from: intake/application-members

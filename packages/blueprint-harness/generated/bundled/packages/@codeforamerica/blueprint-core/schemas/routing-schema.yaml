@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml
+$id: https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml
 title: Routing
 description: "Where each domain, API declared within a domain, and operation is answered in one deployment, when something other than the blueprint's own runtime answers it: a service at a URL, or code. Per-environment configuration, read when the runtime starts; never part of a contract set. See docs/conventions/patterns/routing.yaml."
 type: object
@@ -43,7 +43,7 @@ properties:
           type: string
           pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
           examples:
-            - transcription-sessions
+            - sessions
         operation:
           description: "An operation, or several, by id, which is unique in the contract set: an OpenAPI operationId, or an AsyncAPI receive operation's, which the build names for its domain and event (workflowReceivesIntakeApplicationSubmitted). Overrides a domain or API entry for those operations."
           oneOf:
@@ -159,7 +159,7 @@ $defs:
         type: string
         pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
         examples:
-          - transcription-sessions
+          - sessions
       operation:
         description: "An operation, or several, by id, which is unique in the contract set: an OpenAPI operationId, or an AsyncAPI receive operation's, which the build names for its domain and event (workflowReceivesIntakeApplicationSubmitted). Overrides a domain or API entry for those operations."
         oneOf:

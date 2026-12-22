@@ -65,7 +65,7 @@ test('an action\'s request is checked against a schema in another file', async (
 });
 
 const credentials = (audio) => send('POST', '/credentials', {
-  metadata: { transcriptionSessionId: 'a' }, provider: 'aws-transcribe', languages: ['en-US'], audio, protocols: ['websocket'],
+  metadata: { sessionId: 'a' }, provider: 'aws-transcribe', languages: ['en-US'], audio, protocols: ['websocket'],
 });
 
 test('a routed handler\'s answer is checked against a response schema with refs into other files', async () => {

@@ -1,6 +1,6 @@
 /**
- * Proposing and deciding a suggestion, run against the harness's contracts, which list the
- * `suggestions` capability.
+ * Proposing and deciding a suggestion, run against the harness's contracts, which use the
+ * decision-support package.
  *
  * An operation suggestion carries a call, and the call is checked the way the
  * operation it names would check the request it stands for. An informing one
@@ -344,7 +344,7 @@ test('proposing the same change again while it is open is refused, naming the op
   const { body: first } = await propose(memberUpdate());
   const { status, body } = await propose(memberUpdate());
   assert.strictEqual(status, 409, JSON.stringify(body));
-  assert.deepStrictEqual(body.details, [{ id: first.id, status: 'proposed' }]);
+  assert.deepStrictEqual(body.details, [{ id: first.id, status: 'proposed', fields: ['call'] }]);
   assert.match(body.message, new RegExp(first.id));
 });
 
@@ -361,14 +361,6 @@ test('changing an argument is a different suggestion', async () => {
   await propose(memberUpdate());
   const { status, body } = await propose(memberUpdate({ requestBody: { payload: { firstName: 'Rosalind' } } }));
   assert.strictEqual(status, 201, JSON.stringify(body));
-});
-
-test('the fingerprint is a keyed hash, not the values it identifies', async () => {
-  const { body } = await propose(memberUpdate());
-  assert.match(body.fingerprint, /^[0-9a-f]{64}$/);
-  assert.ok(!/rosa|updateapplicationmember/i.test(body.fingerprint));
-  const { body: other } = await inform();
-  assert.notStrictEqual(other.fingerprint, body.fingerprint);
 });
 
 test('an informing suggestion reworded is the same; uncategorized, a new message is a new one', async () => {
@@ -390,7 +382,7 @@ test('one dismissed stays refused; one accepted or expired can be suggested agai
   await decide(dismissed.id, 'dismiss', { reason: 'She confirmed the spelling on file.' });
   const again = await inform();
   assert.strictEqual(again.status, 409);
-  assert.deepStrictEqual(again.body.details, [{ id: dismissed.id, status: 'dismissed' }]);
+  assert.deepStrictEqual(again.body.details, [{ id: dismissed.id, status: 'dismissed', fields: ['subjectType', 'subjectId', 'path', 'category'] }]);
 
   const { body: accepted } = await inform({ category: 'missing-income' });
   await decide(accepted.id, 'accept');

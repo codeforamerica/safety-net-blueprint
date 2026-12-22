@@ -11,14 +11,14 @@
 
 import { esc as h, titleCase, apiEndpointSlug, actionAnchor, objectSlug } from './html.js';
 
-/** What sends an event, said as a path from its domain: Communication › Transcript › close. */
+/** What sends an event, said as a path from its domain: Transcription › Transcript › close. */
 export const pathLabel = (...parts) => parts.map(h).join(' › ');
 
 /**
  * The endpoint whose write sends each resource's created, updated and deleted
  * event: the collection's POST, the item's PATCH and DELETE. Keyed by the
  * event's domain, resource and verb with the resource as objectSlug has it, so
- * `communication.transcript_entry.created` finds TranscriptEntry.
+ * `transcription.transcript_entry.created` finds TranscriptEntry.
  */
 function writeEndpoints(apiDocs) {
   const endpoints = new Map();

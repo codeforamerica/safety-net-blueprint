@@ -182,9 +182,9 @@ An API that sends events has `Events` beside its SDK functions, generated from t
 Follow a session's events, with `data` typed once the type is checked:
 
 ```typescript
-import { communicationTranscriptionSessions as sessions } from './generated';
+import { transcriptionSessions as sessions } from './generated';
 
-if (sessions.Events.is(event, 'communication.transcription_session.line_finished')) {
+if (sessions.Events.is(event, 'transcription.session.line_finished')) {
   showLine(event.data.key, event.data.text);   // data is the finished line's shape
 }
 ```
@@ -192,7 +192,7 @@ if (sessions.Events.is(event, 'communication.transcription_session.line_finished
 Publish one, as a session's adapter does, with its data checked against the event's schema:
 
 ```typescript
-await sessions.Events.publish('communication.transcription_session.line_finished', {
+await sessions.Events.publish('transcription.session.line_finished', {
   transcriptId, key: 'c1.l3', text: 'My sister and her two kids.', speaker: 'unknown',
   startedAt, endedAt,
 }, { subject: sessionId });

@@ -81,7 +81,7 @@ The overlay resolver (`packages/blueprint-core/src/overlay/overlay-resolver.js`)
 
 The overlay path is specified via the `--overlay` flag to `blueprint-build`. It can be a single file or a directory. When given a directory, the resolver walks it recursively and discovers all `.yaml` files with `overlay: 1.0.0` at the top level, applying them in alphabetical order. `--overlay` can be given more than once, and the paths are applied in the order given. They come after the overlays of the contract packages the set uses, which the build applies itself, without being given: the overlay files in each package's sources, each package's after those of the packages it uses. This is how Kustomize applies a base's own patches before those of the overlay that uses it.
 
-Settings that apply to the whole set, such as `relationships.style`, `events.source` and `capabilities`, which chooses the framework's capabilities to include, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/contract-sets.md#settings) for the full reference. An overlay that still has the `config:` block they were once in stops the build, with the lines to move. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out. A value the schema allows but nothing implements yet, such as `casing: snake_case`, stops the build, naming the value that works.
+Settings that apply to the whole set, such as `relationships.style` and `events.source`, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/contract-sets.md#settings) for the full reference. An overlay that still has the `config:` block they were once in stops the build, with the lines to move. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out. A value the schema allows but nothing implements yet, such as `casing: snake_case`, stops the build, naming the value that works.
 
 **File type identification:** Throughout the pipeline, asset types are identified from spec content rather than filename patterns. Each spec type declares its type explicitly:
 
@@ -103,10 +103,10 @@ Filename patterns are only used in two places where no parsed spec is available:
 A contract set's files aren't only its own. The build starts with `discover`, which finds:
 
 - **The set's own files.** A set that uses contract packages is given as its `blueprint.yaml` (`--spec=path/to/blueprint.yaml`), and its files are those in the folders it lists as `sources` (the whole folder when it has none). A set given as a folder is that folder's files, and uses no packages, even when the folder is inside one.
-- **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). Shared schemas, components and the platform domain are always kept. Every other framework file declares the capability it belongs to, and is kept only when the set's `blueprint.yaml` lists that capability in `capabilities`. A name no framework file declares stops the build, listing the ones they do. A reference into a capability the set hasn't listed — a scenario calling one of its operations, a file in a domain only it defines — fails validation, naming that capability.
+- **The framework's contracts**, from the `blueprint-core` the build runs with (`blueprint-core/base-contracts/`). They're shared schemas, components and the platform domain, always kept. A context with business meaning, such as transcription, is a package of its own, which comes along when the set depends on it.
 - **Each contract package the set uses,** when it's given as its `blueprint.yaml`. A contract package is an npm package with a `blueprint.yaml` at its root. The set uses one by listing it as a dependency in the `package.json` beside its `blueprint.yaml`, and a package that depends on another brings that one too.
 
-Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://blueprint.codeforamerica.org/core/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
+Each file is known by a URL, as [Naming files by URL](../guides/contract-packages.md#naming-files-by-url) explains; the framework's prefix is `https://contracts.codeforamerica.org/core/`. A `$ref` to a URL that no file in the set or its packages has, and that no schema declares as its `$id`, is a validation error: the package isn't installed, or the set was given as a folder instead of its `blueprint.yaml`.
 
 The build stops, naming what's wrong, when:
 
@@ -121,8 +121,8 @@ Validation also reports two files with the same URL, such as two schemas declari
 ```yaml
 # In source spec (intake-openapi.yaml)
 parameters:
-  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
-  - $ref: "https://blueprint.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
+  - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+  - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
 ```
 
 The build writes each package's files under `packages/`, in a folder named for the package (`packages/@codeforamerica/blueprint-core/` for the framework), and rewrites every `$ref`, and every scenario source's `url`, that names a file by its URL into a relative path:
@@ -146,10 +146,10 @@ events:
 dist: dist                      # what generators made for people, never contracts
 packages:
   - name: '@codeforamerica/blueprint-safety-net-contracts'
-    url: https://blueprint.codeforamerica.org/safety-net/
+    url: https://contracts.codeforamerica.org/safety-net/
     folder: .
   - name: '@codeforamerica/blueprint-core'
-    url: https://blueprint.codeforamerica.org/core/
+    url: https://contracts.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
 ```
 
@@ -181,7 +181,7 @@ YAML files that declare a `$schema` field against their referenced schemas.
   safety-net file that uses an extended value. Running here, the in-memory specs
   already contain the overlay-extended enums.
 - **Before URL rewriting** — cross-schema `$ref`s still name files by their
-  `https://blueprint.codeforamerica.org/...` URLs at this point. AJV resolves
+  `https://contracts.codeforamerica.org/...` URLs at this point. AJV resolves
   these by URI lookup in its internal registry. After URL rewriting, refs
   become relative file paths that AJV cannot resolve via the registry.
 
@@ -326,7 +326,7 @@ overlay: 1.0.0
 info:
   title: Production
   version: 1.0.0
-extends: https://blueprint.codeforamerica.org/core/components/security-schemes.yaml
+extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
 actions:
   - target: $
     update:

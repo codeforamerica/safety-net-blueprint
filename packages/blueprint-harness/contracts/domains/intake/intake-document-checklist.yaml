@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml
+$schema: https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml
 domain: intake
 name: Application documents
 items:

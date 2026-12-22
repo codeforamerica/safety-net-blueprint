@@ -92,10 +92,10 @@ npx blueprint-build \
 
 Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md), and [Contract Sets](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/contract-sets.md) for what goes in `blueprint.yaml`.
 
-To write only part of the set, name it with `--domain` or `--capability` (a document's `x-capability`). A domain comes with its own API and any it declares within it. Each is repeatable, and they add together:
+To write only part of the set, name it with `--domain`. A domain comes with its own API and any it declares within it. It's repeatable:
 
 ```bash
-npx blueprint-build --spec=./src --overlay=./overlays --capability=transcripts --out=./build
+npx blueprint-build --spec=./blueprint.yaml --domain=intake --out=./build
 ```
 
 Everything built from the folder afterward — its releases, the explorer, the bundle, the mock server, clients — then covers only that part, with no flags of its own. The build chooses after applying overlays and generating endpoints, and the part stands on its own:

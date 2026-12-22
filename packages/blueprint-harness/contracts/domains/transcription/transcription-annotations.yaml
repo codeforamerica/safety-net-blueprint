@@ -1,0 +1,20 @@
+$schema: https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml
+domain: transcription
+
+# What people call things here, where the contracts' ids aren't words: the
+# label of an action, where a person presses it, and the labels of a field's
+# values. The explorer's playground shows them; a site's own annotations, or
+# an overlay, say them its own way.
+
+operations:
+  session.start:  { label: Start }
+  session.pause:  { label: Pause }
+  session.resume: { label: Resume }
+  session.stop:   { label: Stop }
+  transcript.pause:  { label: Pause }
+  transcript.resume: { label: Resume }
+  transcript.close:  { label: Stop }
+
+schema:
+  transcriptEntry.speaker:
+    labels: { staff: Staff, client: Person, unknown: Unknown }

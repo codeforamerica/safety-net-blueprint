@@ -56,7 +56,7 @@ rules:
     otherwise the consumer defines it.
   - >-
     Put the contract beside the API it serves, named for it with -adapter, as
-    eligibility-adapter-openapi.yaml, communication-transcription-sessions-adapter-openapi.yaml.
+    eligibility-adapter-openapi.yaml, transcription-sessions-adapter-openapi.yaml.
   - >-
     Call it from a state machine step by operationId.
   - >-

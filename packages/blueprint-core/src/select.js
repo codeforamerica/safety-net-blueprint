@@ -1,5 +1,5 @@
 /**
- * Part of a contract set, chosen by domain or capability, that stands on its
+ * Part of a contract set, chosen by domain, that stands on its
  * own: what `blueprint-build` writes when it's told to keep only some of a
  * set, so that everything built from the folder after it — the explorer, the
  * bundle, the mock, clients — covers only that part.
@@ -261,39 +261,35 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
 }
 
 /**
- * The names a choice can use, from the set: each domain and capability a
- * document declares.
+ * The names a choice can use, from the set: each domain a document declares.
  */
 export function choosable(docs) {
   return {
     domains: [...new Set(docs.map((doc) => doc.domain).filter(Boolean))].sort(),
-    capabilities: [...new Set(docs.map((doc) => doc.capability).filter(Boolean))].sort(),
   };
 }
 
 /**
- * Keep the documents of some domains and capabilities, and what they need to
- * stand on their own.
+ * Keep the documents of some domains, and what they need to stand on their
+ * own.
  *
  * @param {import('../types.js').Doc[]} docs - The whole set, after overlays
- * @param {{ domains?: string[], capabilities?: string[], schemaRefs?: (schema: string) => string[] }} choice -
- *   Each adds to the other. A document is chosen when it declares one of the
- *   domains or capabilities. `schemaRefs` gives the refs a blueprint schema
+ * @param {{ domains?: string[], schemaRefs?: (schema: string) => string[] }} choice -
+ *   A document is chosen when it declares one of the domains. `schemaRefs`
+ *   gives the refs a blueprint schema
  *   makes, by its file name (build.js reads them from core's schemas)
  * @returns {import('../types.js').Doc[]} The part, in the set's order, with
  *   left-out types mapped to External
  * @throws {Error} When a name is none the set declares, listing the ones it does
  */
-export function selectDocs(docs, { domains = [], capabilities = [], schemaRefs = () => [] } = {}) {
+export function selectDocs(docs, { domains = [], schemaRefs = () => [] } = {}) {
   const known = choosable(docs);
-  for (const [kind, names, flag] of [['domain', domains, 'domains'], ['capability', capabilities, 'capabilities']]) {
-    const unknown = names.filter((name) => !known[flag].includes(name));
-    if (unknown.length) {
-      throw new Error(`No document declares the ${kind} ${unknown.join(', ')}. The set's ${flag}: ${known[flag].join(', ') || 'none'}`);
-    }
+  const unknown = domains.filter((name) => !known.domains.includes(name));
+  if (unknown.length) {
+    throw new Error(`No document declares the domain ${unknown.join(', ')}. The set's domains: ${known.domains.join(', ') || 'none'}`);
   }
 
-  const whole = (doc) => domains.includes(doc.domain) || capabilities.includes(doc.capability);
+  const whole = (doc) => domains.includes(doc.domain);
 
   const positioned = new Map(docs.filter((doc) => doc.relativePath).map((doc) => [doc.relativePath, doc]));
   const byRelativePath = indexByRelativePath(docs);

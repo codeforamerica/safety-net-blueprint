@@ -18,8 +18,9 @@ const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'
 /**
  * Report any blueprint extension written where it will not be read.
  *
- * Checks the four contexts a misplacement can be positively identified in —
- * the document root, info, an operation, and a schema property. Anywhere the
+ * Checks the five contexts a misplacement can be positively identified in —
+ * the document root, info, an operation, a component schema, and a schema
+ * property. Anywhere the
  * context cannot be determined is left alone rather than guessed at, so a
  * deeply nested composition never produces a false positive.
  *
@@ -77,6 +78,7 @@ export function validateExtensionPlacement(spec, errors) {
   };
 
   for (const [name, schema] of Object.entries(spec.components?.schemas ?? {})) {
+    check(schema, 'schema', `components/schemas/${name}`);
     checkSchema(schema, `components/schemas/${name}`);
   }
 }

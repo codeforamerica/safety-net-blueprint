@@ -72,9 +72,9 @@ test("contracts alone, with no routing script before them, run the mock and sign
 });
 
 test('routing the release refuses fails the portal, naming each problem', async () => {
-  const routing = routingFile('routing:\n  - domain: communication\n    api: transcriptz\n    to: https://x.example\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./missing.js\n');
+  const routing = routingFile('routing:\n  - domain: transcription\n    api: transcriptz\n    to: https://x.example\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./missing.js\n');
   await assert.rejects(routingScript({ name: 'dev-browser', docs: built, routing, settings: {} }),
-    (error) => /communication declares no API "transcriptz"/.test(error.message) && /handler \.\/missing\.js, which doesn't exist/.test(error.message));
+    (error) => /transcription declares no API "transcriptz"/.test(error.message) && /handler \.\/missing\.js, which doesn't exist/.test(error.message));
 });
 
 test('the list every page loads names the environments, the first the default', () => {

@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - base-contracts
-url: https://blueprint.codeforamerica.org/core/
+url: https://contracts.codeforamerica.org/core/

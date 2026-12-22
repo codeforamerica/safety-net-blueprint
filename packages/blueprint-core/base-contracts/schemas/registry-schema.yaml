@@ -6,7 +6,7 @@
 # (e.g., policies: [snap-processing-clock], patterns: [external-ref-defs-oneOf]).
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml"
+$id: "https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml"
 title: Registry
 description: >
   Generic schema for named registry files (*-registry-{type}.yaml).
@@ -43,12 +43,6 @@ properties:
       The domain that defines and owns this registry (e.g., platform, intake).
       Used by tooling to show the defining domain in the annotations explorer index.
 
-  capability:
-    type: string
-    description: >
-      The framework capability this document belongs to. Only the framework's
-      own files declare one; a contract set includes them by listing the
-      capability in its blueprint.yaml's capabilities.
 
   type:
     type: string
@@ -61,13 +55,15 @@ properties:
     type: object
     description: >
       Map of stable entry IDs to entry definitions.
-      IDs must be unique within this file. IDs should be kebab-case and may be
+      IDs must be unique within this file. IDs should be snake_case and may be
       prefixed for clarity (e.g., external-ref-defs-oneOf, nullable-field).
       Renaming an entry ID is a breaking change — deprecate old IDs rather than
-      renaming them.
-    minProperties: 1
+      renaming them. A package may declare a registry with no entries, for the
+      set that uses it to fill: files of the same type and domain combine.
     propertyNames:
-      pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      # snake_case, as every value is; kebab-case is allowed until existing
+      # entries are renamed.
+      pattern: "^[a-z][a-z0-9]*((_[a-z0-9]+)*|(-[a-z0-9]+)*)$"
     additionalProperties:
       $ref: "#/$defs/Entry"
 

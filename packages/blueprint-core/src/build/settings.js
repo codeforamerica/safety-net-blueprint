@@ -3,7 +3,6 @@
  * whole set, the packages it uses included, as Kustomize's
  * `kustomization.yaml` holds `namePrefix` beside the patches it applies.
  *
- *   capabilities: [transcripts]
  *   events: { source: https://dss.ca.gov/ }
  *   relationships: { style: links-only }
  *   casing: camelCase
@@ -50,13 +49,13 @@ export function refuseNotYet(settings) {
 
 /** `config:` keys that are no setting now, and what to do instead. */
 const GONE = {
+  'x-capabilities': 'a set chooses what it includes by the contract packages it depends on, such as @codeforamerica/contracts-transcription.',
   'x-event-type-prefix': 'event types are no longer prefixed. To say which deployment sent an event, give events.source, ' +
     'the URL its events are from, such as https://dss.ca.gov/.',
 };
 
 /** Each `config:` key an overlay used, and where it goes in `blueprint.yaml`. */
 const MOVED = {
-  'x-capabilities': (value) => ({ capabilities: value }),
   'x-relationship': (value) => ({ relationships: value }),
   'x-casing': (value) => ({ casing: value }),
   'x-pagination': (value) => ({ pagination: value }),

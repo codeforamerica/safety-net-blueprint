@@ -63,7 +63,7 @@ export function normalizeRefPath(file, fromPath = null) {
 /**
  * Whether a ref's file part names something outside the file tree.
  *
- * Canonical `https://blueprint.codeforamerica.org/...` refs resolve through
+ * Canonical `https://contracts.codeforamerica.org/...` refs resolve through
  * the schema registry against the directories core ships, not by matching a
  * path within the set — so a check that a ref names a document in the set
  * must skip them or every one would look broken.

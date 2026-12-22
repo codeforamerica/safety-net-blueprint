@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/common/schemas/enums.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/common/schemas/enums.yaml"
 title: CommonEnums
 description: >
   Safety Net specific enumerations. Domain, Frequency, Language, and RoleType
@@ -8,13 +8,13 @@ description: >
 
 $defs:
   Domain:
-    $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Domain"
+    $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Domain"
 
   Language:
-    $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
+    $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
 
   RoleType:
-    $ref: "https://blueprint.codeforamerica.org/core/defs/enums.yaml#/$defs/RoleType"
+    $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/RoleType"
 
   Program:
     type: string

@@ -14,9 +14,9 @@ people it serves:
   domain can cause one; Communication reacts to that domain's events and
   handles delivery, so the domain that caused it doesn't depend on how it's
   sent.
-- **The record of conversations with them** — a transcript of who said what,
-  and when, from a call, a meeting, a chat or an interview. See
-  [Communication: Transcripts](communication-transcripts.md).
+- **Not the record of conversations with them:** a transcript of who said
+  what, and when, is a context of its own,
+  [Transcription](../../../packages/transcription/docs/transcription.md).
 
 ## Notices
 
@@ -92,6 +92,6 @@ In the safety net contract set, `safety-net-contracts/src/domains/communication/
 ## References
 
 - [Domain Design](domain-design.md) — Communication section in the domain overview
-- [Communication: Transcripts](communication-transcripts.md) — the transcripts capability
+- [Transcription](../../../packages/transcription/docs/transcription.md) — transcripts of conversations, a context of its own
 - [Inter-Domain Communication](../inter-domain-communication.md) — command vs. event pattern decision rule
 - [Contract-Driven Architecture](../contract-driven-architecture.md) — contract artifacts and the adapter pattern

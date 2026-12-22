@@ -1,0 +1,70 @@
+# What the transcription session adapter sends: the
+# session's events it publishes to report what it did, once the session has
+# started it (transcription-sessions-adapter-openapi.yaml,
+# startStream). The events are the session's, declared in its state machine
+# and generated beside its API; each channel here refers to that one, so
+# nothing is described twice. Written from the adapter's side: what it sends.
+#
+# See docs/architecture/cross-cutting/adapters.md, "A running adapter".
+asyncapi: 3.0.0
+# Answered outside the contracts: the adapter is a state's or a site's code.
+x-relationship:
+  type: external
+info:
+  title: Transcription session adapter
+  version: 0.1.0
+  x-domain: transcription
+  # An API of its own in transcription: the session runs where the
+  # microphone is, in the page, apart from the transcripts it fills.
+  x-api: sessions
+  x-status: alpha
+  description: |
+    The session's events the adapter publishes with `publishEvent`, each with
+    the session's id as its subject and partition key, so one session's
+    events stay in order. The session follows `connected`, `disconnected`,
+    `failed` and `ended`; the transcript follows `line_finished`, and the gap
+    on `connected`; the app shows `line_updated`.
+channels:
+  connected:
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.connected"
+  disconnected:
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.disconnected"
+  failed:
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.failed"
+  line_updated:
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.line_updated"
+  line_finished:
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.line_finished"
+  ended:
+    $ref: "./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.ended"
+operations:
+  sendConnected:
+    action: send
+    summary: The connection to the service is open, with the stretch nothing was captured in before it as its gap.
+    channel:
+      $ref: "#/channels/connected"
+  sendDisconnected:
+    action: send
+    summary: The connection dropped; the adapter reconnects with a fresh credential and sends connected again.
+    channel:
+      $ref: "#/channels/disconnected"
+  sendFailed:
+    action: send
+    summary: The adapter gave up connecting or reconnecting.
+    channel:
+      $ref: "#/channels/failed"
+  sendLineUpdated:
+    action: send
+    summary: A line in progress, to show.
+    channel:
+      $ref: "#/channels/line_updated"
+  sendLineFinished:
+    action: send
+    summary: A finished line, once for its key; sent again with the same key after a network error.
+    channel:
+      $ref: "#/channels/line_finished"
+  sendEnded:
+    action: send
+    summary: After stopStream, the last line is sent and the connection closed.
+    channel:
+      $ref: "#/channels/ended"

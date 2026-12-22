@@ -3,13 +3,13 @@ info:
   title: Harness transcription profiles
   version: 1.0.0
 
-# The profile the harness adds to the framework's catalog, seeded as a state
+# The profile the harness adds to the transcription package's catalog, seeded as a state
 # seeds its own: one naming the fake service behind sign-in, which the
 # explorer signs in to. The scenarios and the explorer otherwise use the
-# framework's own profiles: `whisper` for a spoken conversation, which the
+# package's own profiles: `whisper` for a spoken conversation, which the
 # explorer runs in the page, and `typed` for a chat.
 
-x-domain: communication
+x-domain: transcription
 
 actions:
   - target: "$.profiles.entries"

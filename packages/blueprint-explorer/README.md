@@ -55,7 +55,7 @@ playground:
 - **The header** has the environment picker and Sign in, as the API reference pages do with Try it on. A call that needs the visitor signed in, such as a service's credentials request, asks first. Under the first environment, the mock, nothing asks.
 - **Activity** is behind a switch, closed until asked for: the same log as the API reference's.
 
-Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts or an operation the conversation calls isn't. Where each operation is served, each object's actions and who can speak all come from the contracts. The reference pages of the APIs in the conversation's capability (their `x-capability`, `transcripts` in the framework) link to the moment.
+Either profile can be left out, and the moment offers only the other. The build fails, saying why, when a profile isn't in the contracts or an operation the conversation calls isn't. Where each operation is served, each object's actions and who can speak all come from the contracts. The reference pages of the APIs in the conversation's context (the one its transcripts' API declares, `transcription` from the transcription package) link to the moment.
 
 ## Usage
 
@@ -195,7 +195,7 @@ The mock server guide's [routing section](https://github.com/codeforamerica/safe
 
 On the API reference, against the mock (the site's first environment), every adapter answers with its contract's example response, so each operation is one request and one response: a session's start returns with the session connecting, and nothing goes further. The Scenarios page shows the rest of the flow. In another environment, its routing answers the adapter, by the profile a session names.
 
-An adapter is a module of routing handlers, named in an environment's routing file ([Environments](#environments)). The blueprint's harness has one, [`packages/blueprint-harness/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/adapters/whisper.js), which transcribes in the page with Whisper, with no service or account: the whole adapter, to copy into a site and to write one for another service from. The framework offers it with the `whisper` profile in `communication-transcripts-config.yaml`, which a contract set has when its `blueprint.yaml` lists the `transcripts` capability, and a site routes to it:
+An adapter is a module of routing handlers, named in an environment's routing file ([Environments](#environments)). The blueprint's harness has one, [`packages/blueprint-harness/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/adapters/whisper.js), which transcribes in the page with Whisper, with no service or account: the whole adapter, to copy into a site and to write one for another service from. The transcription package offers it with the `whisper` profile in `transcription-transcripts-config.yaml`, which a contract set has when it depends on that package, and a site routes to it:
 
 ```yaml
 # environments/dev-browser/routing.yaml

@@ -1,24 +1,30 @@
 # Written by blueprint-build. Don't edit.
-build: sha256:1db5ad58a9e6974cc0b70df62330b34be297d5f6e9b88984223b1bf735f3dbd3
+build: sha256:b40922f0aaea426a9c369a1ccb61bdc43bad5b52d983ee378c42a2826ace4556
 dist: dist
 packages:
   - name: '@codeforamerica/blueprint-harness'
     folder: .
   - name: '@codeforamerica/blueprint-harness-intake'
-    url: https://blueprint.codeforamerica.org/harness/intake/
+    url: https://contracts.codeforamerica.org/harness/intake/
     folder: generated/@codeforamerica/blueprint-harness-intake
   - name: '@codeforamerica/blueprint-core'
-    url: https://blueprint.codeforamerica.org/core/
+    url: https://contracts.codeforamerica.org/core/
     folder: packages/@codeforamerica/blueprint-core
   - name: '@codeforamerica/blueprint-explorer'
-    url: https://blueprint.codeforamerica.org/explorer/
+    url: https://contracts.codeforamerica.org/explorer/
     folder: packages/@codeforamerica/blueprint-explorer
   - name: '@codeforamerica/blueprint-harness-document-management'
-    url: https://blueprint.codeforamerica.org/harness/document-management/
+    url: https://contracts.codeforamerica.org/harness/document-management/
     folder: packages/@codeforamerica/blueprint-harness-document-management
   - name: '@codeforamerica/blueprint-harness-intake'
-    url: https://blueprint.codeforamerica.org/harness/intake/
+    url: https://contracts.codeforamerica.org/harness/intake/
     folder: packages/@codeforamerica/blueprint-harness-intake
   - name: '@codeforamerica/blueprint-harness-registries'
-    url: https://blueprint.codeforamerica.org/harness/registries/
+    url: https://contracts.codeforamerica.org/harness/registries/
     folder: packages/@codeforamerica/blueprint-harness-registries
+  - name: '@codeforamerica/contracts-decision-support'
+    url: https://contracts.codeforamerica.org/decision-support/
+    folder: packages/@codeforamerica/contracts-decision-support
+  - name: '@codeforamerica/contracts-transcription'
+    url: https://contracts.codeforamerica.org/transcription/
+    folder: packages/@codeforamerica/contracts-transcription

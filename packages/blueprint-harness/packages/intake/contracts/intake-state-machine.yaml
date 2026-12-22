@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml
 # `requestTimer`, which `submit` calls below, is the framework's: every state
 # machine has its procedures.
 domain: intake
@@ -119,7 +119,7 @@ machines:
               description: Notify supervisors that this application needs immediate attention.
 
   # An interview puts its flags to the worker as suggestions, pared down to
-  # show the pattern (docs/architecture/domains/decision-support.md, "From
+  # show the pattern (packages/decision-support/docs/decision-support.md, "From
   # flags to suggestions"): it evaluates interviewFlags when it starts and
   # again as the household's incomes change, proposes a suggestion for each
   # flagged record, expires one whose flag cleared, and expires what's left

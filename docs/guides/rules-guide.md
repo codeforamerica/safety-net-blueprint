@@ -30,7 +30,7 @@ not decide what happens next, and it has no notion of elapsed time.
 ## Anatomy
 
 ```yaml
-$schema: "https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml"
+$schema: "https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml"
 domain: intake
 
 rulesets:
@@ -412,14 +412,14 @@ category, so renaming one brings back everything dismissed under the old name.
 A flag can be renamed freely.
 
 How a state machine evaluates the ruleset and turns each flagged record into a
-suggestion is in [Decision Support](../architecture/domains/decision-support.md#from-flags-to-suggestions).
+suggestion is in [Decision Support](../../packages/decision-support/docs/decision-support.md#from-flags-to-suggestions).
 
 ## Examples
 
 A sibling `{domain}-rules-examples.yaml` provides worked input sets:
 
 ```yaml
-$schema: "https://blueprint.codeforamerica.org/core/schemas/rules-examples-schema.yaml"
+$schema: "https://contracts.codeforamerica.org/core/schemas/rules-examples-schema.yaml"
 domain: intake
 
 rulesets:

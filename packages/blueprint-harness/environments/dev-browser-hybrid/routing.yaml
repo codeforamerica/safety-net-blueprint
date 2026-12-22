@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml
 # dev-browser-hybrid's routing, as the harness stands in for a deployment
 # that requires signing in: sessions under whisper transcribe in the page, and
 # under fake-secured go to a fake service whose credentials need the caller

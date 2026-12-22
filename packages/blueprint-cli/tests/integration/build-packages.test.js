@@ -51,7 +51,7 @@ describe('blueprint-build with contract packages', () => {
                 content: { 'application/json': { schema: { $ref: 'https://example.org/documents/schemas/document.yaml#/Document' } } },
               },
               // The framework's, beside the packages'.
-              404: { $ref: 'https://blueprint.codeforamerica.org/core/components/responses.yaml#/NotFound' },
+              404: { $ref: 'https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound' },
             },
           },
         },
@@ -123,11 +123,11 @@ describe('blueprint-build with contract packages', () => {
     assert.deepEqual(urlsLeft(out), []);
   });
 
-  test('given its folder instead, the set uses no packages, and its $ref to one fails, naming the URL', () => {
-    for (const spec of [join(set, 'contracts'), set]) {
-      const { status, stdout } = buildFrom(spec, join(dir, 'out-folder'));
-      assert.equal(status, 1, spec);
-      assert.match(stdout, /\$ref "https:\/\/example\.org\/documents\/schemas\/document\.yaml#\/Document" names no file in the contract set or the packages it uses\./);
-    }
+  // The set's own folder, which has its blueprint.yaml, is refused
+  // (build-settings.test.js).
+  test('given its contracts folder instead, the set uses no packages, and its $ref to one fails, naming the URL', () => {
+    const { status, stdout } = buildFrom(join(set, 'contracts'), join(dir, 'out-folder'));
+    assert.equal(status, 1);
+    assert.match(stdout, /\$ref "https:\/\/example\.org\/documents\/schemas\/document\.yaml#\/Document" names no file in the contract set or the packages it uses\./);
   });
 });

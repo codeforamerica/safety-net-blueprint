@@ -20,7 +20,7 @@ test('generateRulesResults — compiles scalar inputs to JSONPath field paths', 
   const rulesFiles = [{
     relativePath: 'eligibility-rules.yaml',
     doc: {
-      $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+      $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
       domain: 'eligibility',
       rulesets: {
         expeditedSnap: {
@@ -92,7 +92,7 @@ test('generateRulesResults — compiles array inputs to JSONPath with [] notatio
   const rulesFiles = [{
     relativePath: 'intake-rules.yaml',
     doc: {
-      $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+      $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
       domain: 'intake',
       rulesets: {
         snapProbes: {
@@ -172,7 +172,7 @@ test('generateRulesResults — the endpoints are documented in an API document b
   const rulesFiles = [{
     relativePath: 'domains/eligibility/eligibility-rules.yaml',
     doc: {
-      $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+      $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
       domain: 'eligibility',
       rulesets: {
         expeditedSnap: {
@@ -211,7 +211,7 @@ test('generateRulesResults — the endpoints are documented in an API document b
 
   assert.ok(api.components.schemas['ExpeditedSnapRequest'], 'request schema added');
   const responseSchema = api.components.schemas['ExpeditedSnapResponse'];
-  assert.strictEqual(responseSchema.allOf[0].$ref, 'https://blueprint.codeforamerica.org/core/defs/rules-evaluation.yaml#/$defs/EvaluationResult');
+  assert.strictEqual(responseSchema.allOf[0].$ref, 'https://contracts.codeforamerica.org/core/defs/rules-evaluation.yaml#/$defs/EvaluationResult');
 });
 
 test('generateRulesResults — a path parameter is written inline, since the rules API defines no parameters', () => {
@@ -257,7 +257,7 @@ describe('generateRulesResults — $ref in inputs', () => {
   };
 
   const rulesDoc = (items) => ({
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
     domain: 'intake',
     rulesets: {
       screening: {

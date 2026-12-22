@@ -1,5 +1,5 @@
 $schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "https://blueprint.codeforamerica.org/safety-net/domains/workflow/workflow-schema.yaml"
+$id: "https://contracts.codeforamerica.org/safety-net/domains/workflow/workflow-schema.yaml"
 title: Workflow
 domain: workflow
 description: >

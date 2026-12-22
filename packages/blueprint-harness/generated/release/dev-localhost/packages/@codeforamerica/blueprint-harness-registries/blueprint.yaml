@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 sources:
   - contracts
-url: https://blueprint.codeforamerica.org/harness/registries/
+url: https://contracts.codeforamerica.org/harness/registries/

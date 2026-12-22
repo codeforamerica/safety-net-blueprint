@@ -32,10 +32,11 @@
 import { applyOverlays } from './build/overlays.js';
 import { changesPackage } from './build/targets.js';
 import { injectEnumSources } from './build/enum-sources.js';
+import { resolvePolymorphicTypes } from './build/polymorphic-types.js';
 import { expandEmitTypes } from './build/emits.js';
 import { addServers } from './build/servers.js';
 import { resolveRelationshipAnnotations } from './build/relationships.js';
-import { buildManifest, manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder, distFolder } from './manifest.js';
+import { buildManifest, manifestOf, urlFrom, folderIn, generatedFolder, generatorsFolder, distFolder, setSettings } from './manifest.js';
 import { toDoc } from './doc.js';
 import { refuseOverlayConfig } from './build/settings.js';
 import { checkSettings } from './read-package.js';
@@ -56,18 +57,19 @@ import { validate } from './validate.js';
  * is that caller; it knows nothing about phases or generators.
  *
  * @param {import('../types.js').Doc[]} docs
- * @param {object} [options] - As `assemble` takes them
+ * @param {object} [options] - As `assemble` takes them; `settings` defaults to
+ *   the ones the set's own blueprint.yaml among the documents makes
  * @returns {import('../types.js').BuildResult}
  * @throws {Error} As `assemble` does, and when a generator fails (generators.js)
  */
-export function build(docs, options = {}) {
-  const assembled = assemble(docs, options);
+export function build(docs, { settings = setSettings(docs), ...options } = {}) {
+  const assembled = assemble(docs, { ...options, settings });
   // The assembled set, checked; then what generators of the build:validate
   // phase add, only when the check passes, since they read what it checked
   // and would otherwise make files from contracts known to be wrong.
   const validation = validate(assembled.docs);
   const passed = validation.results.every((result) => result.errors.length === 0);
-  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', options.settings) : [])];
+  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', settings) : [])];
   return { ...assembled, validation, files };
 }
 
@@ -84,17 +86,16 @@ export function build(docs, options = {}) {
  *   after the overlays of the contract packages it uses. Not the generated
  *   ones: the build generates those from the overlaid contracts.
  * @param {string[]} [options.domains] - Keep only these domains, with what they
- *   need to stand on their own (select.js). Adds to `capabilities`.
- * @param {string[]} [options.capabilities] - Keep only these capabilities, likewise
+ *   need to stand on their own (select.js).
  * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[], manifest: object, files: object[] }}
- * @throws {Error} When a domain or capability is none the set declares
+ * @throws {Error} When a domain is none the set declares
  * @throws {Error} When an `x-enum-source` names no values, listing every one that doesn't
  * @throws {Error} When a setting isn't one, or its value isn't allowed or implemented,
  *   or an overlay still carries a `config:` block
  */
-export function assemble(docs, { settings = {}, overlays = [], domains = [], capabilities = [], ...rest } = {}) {
-  // What's built is chosen by domain or capability.
-  if ('apis' in rest) throw new Error('build no longer takes apis. Choose with domains or capabilities.');
+export function assemble(docs, { settings = {}, overlays = [], domains = [], ...rest } = {}) {
+  // What's built is chosen by domain, or by the packages the set depends on.
+  if ('apis' in rest) throw new Error('build no longer takes apis. Choose with domains.');
   checkSettings(settings);
   // Loading ends with the set's changes to its packages' blueprint.yaml, the
   // overlays that extend one, so every generator and validator reads each
@@ -139,9 +140,10 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], cap
     (set) => addGenerated(set, outputs),
     (set) => addServers(set),
     (set) => injectEnumSources(set),
+    (set) => resolvePolymorphicTypes(set),
     (set) => expandEmitTypes(set),
     (set) => resolveRelationshipAnnotations(set, settings.relationships?.style ?? null),
-    (set) => choose(set, { domains, capabilities }),
+    (set) => choose(set, { domains }),
     (set) => addGraphs(set, outputs),
     (set) => addFromGenerators(set, 'build:core', settings),
   ];
@@ -270,17 +272,17 @@ function refuseFilesInGeneratorsFolder(docs, outputs) {
 }
 
 /**
- * Keep only the chosen domains and capabilities, and what they need to stand
- * on their own (select.js); the whole set when nothing is chosen.
+ * Keep only the chosen domains, and what they need to stand on their own
+ * (select.js); the whole set when nothing is chosen.
  *
  * @param {import('../types.js').Doc[]} docs
- * @param {{ domains: string[], capabilities: string[] }} choice
+ * @param {{ domains: string[] }} choice
  * @returns {{ docs: import('../types.js').Doc[], warnings: string[], applied: string[] }}
  */
-function choose(docs, { domains, capabilities }) {
-  if (!domains.length && !capabilities.length) return { docs, warnings: [], applied: [] };
-  const kept = selectDocs(docs, { domains, capabilities, schemaRefs: blueprintSchemaRefs });
-  const named = [...domains.map((d) => `domain ${d}`), ...capabilities.map((c) => `capability ${c}`)].join(', ');
+function choose(docs, { domains }) {
+  if (!domains.length) return { docs, warnings: [], applied: [] };
+  const kept = selectDocs(docs, { domains, schemaRefs: blueprintSchemaRefs });
+  const named = domains.map((d) => `domain ${d}`).join(', ');
   return { docs: kept, warnings: [], applied: [`Kept ${kept.length} of ${docs.length} documents: ${named}, with what they need`] };
 }
 

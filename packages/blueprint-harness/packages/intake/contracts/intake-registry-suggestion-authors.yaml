@@ -1,0 +1,12 @@
+# What proposes intake's suggestions: the interview, which puts its flags to
+# the worker. Intake's addition to the kinds the decision-support package
+# leaves for whoever uses it.
+$schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
+domain: decision-support
+type: suggestion-authors
+
+entries:
+  interview:
+    description: An interview, whose state machine proposes a suggestion for each flag.
+    resource: Interview
+    domain: intake

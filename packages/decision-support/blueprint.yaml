@@ -1,0 +1,8 @@
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
+
+# Decision support, as a contract package a set uses by depending on it:
+# suggestions put in front of a person acting on a record, and their decision
+# on each. Its files are known by this URL prefix plus their path under
+# contracts/.
+sources: [contracts]
+url: https://contracts.codeforamerica.org/decision-support/

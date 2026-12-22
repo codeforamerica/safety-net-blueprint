@@ -13,7 +13,7 @@ import { doc } from '../../helpers/docs.js';
 
 // Built: the framework's default sign-in, and no API requiring it yet.
 const SCHEMES = 'packages/@codeforamerica/blueprint-core/components/security-schemes.yaml';
-const schemes = doc({ callerId: { type: 'apiKey', in: 'header', name: 'X-Caller-Id' } }, { relativePath: SCHEMES, url: 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml', package: '@codeforamerica/blueprint-core', type: 'unknown' });
+const schemes = doc({ callerId: { type: 'apiKey', in: 'header', name: 'X-Caller-Id' } }, { relativePath: SCHEMES, url: 'https://contracts.codeforamerica.org/core/components/security-schemes.yaml', package: '@codeforamerica/blueprint-core', type: 'unknown' });
 const api = doc({ openapi: '3.1.0', info: { title: 'Intake', version: '1', 'x-domain': 'intake' }, paths: {} }, { relativePath: 'domains/intake/intake-openapi.yaml' });
 const signIn = (scheme) => ({ overlay: '1.0.0', extends: SCHEMES, actions: [
   { target: '$', update: scheme },
@@ -41,7 +41,7 @@ describe('release', () => {
 
   test('refuses an overlay action that doesn\'t apply, naming it', () => {
     // A typo in its file would otherwise leave the build's sign-in in place.
-    const typo = { overlays: [{ overlay: '1.0.0', extends: 'https://blueprint.codeforamerica.org/core/components/security-scheme.yaml', actions: [
+    const typo = { overlays: [{ overlay: '1.0.0', extends: 'https://contracts.codeforamerica.org/core/components/security-scheme.yaml', actions: [
       { target: '$', update: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
     ] }] };
     assert.throws(() => release([schemes, api], typo), /An overlay can't be applied:[\s\S]*security-scheme\.yaml/);

@@ -1,5 +1,5 @@
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml
+$id: https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml
 title: Domain Rules
 description: |
   Schema for domain rules files ({domain}-rules.yaml). A rules file contains one or more named rulesets. Each ruleset is a dependency graph of named facts. Facts are either inputs (values the caller supplies) or derived facts (values computed from other facts via a CEL expression). The evaluator walks the graph in topological order, resolving each derived fact from its dependencies, and supports partial evaluation against incomplete data.
@@ -16,10 +16,6 @@ properties:
   domain:
     type: string
     description: Domain namespace (e.g., intake, eligibility).
-  capability:
-    type: string
-    description: |
-      The framework capability this document belongs to. Only the framework's own files declare one; a contract set includes them by listing the capability in its blueprint.yaml's capabilities.
   rulesets:
     type: object
     description: |
@@ -156,6 +152,6 @@ $defs:
       $ref: "#/$defs/SchemaOrRef"
   SchemaOrRef:
     description: |
-      A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://blueprint.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
+      A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
       A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
     type: object

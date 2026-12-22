@@ -34,7 +34,7 @@ const ORIGIN = 'http://mock.invalid';
 const CALLER = 'playground-staff';
 /** The client a transcript says produced it: this page. */
 const CLIENT = 'blueprint-playground/1.0.0';
-const EVENT = 'communication.transcription_session.';
+const EVENT = 'transcription.session.';
 
 /** The quiet-time limits a person can pick, as ISO 8601 durations. */
 const LIMITS = [['PT30S', '30 seconds'], ['PT1M', '1 minute'], ['PT5M', '5 minutes'], ['PT30M', '30 minutes']];
@@ -508,7 +508,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
     if (!transcriptId) return;
     const [entries, current, events] = await Promise.all([
       send('GET', `${pathOf('listTranscriptEntries', transcriptId)}?limit=500`),
-      session ? send('GET', pathOf('getTranscriptionSession', session)) : send('GET', pathOf('getTranscript', transcriptId)),
+      session ? send('GET', pathOf('getSession', session)) : send('GET', pathOf('getTranscript', transcriptId)),
       session ? send('GET', `${pathOf('listEvents')}?subject=${session}&limit=500`) : Promise.resolve({ body: { items: [] } }),
     ]);
     drawRows(transcriptRows(entries.body?.items ?? [], lineInProgress(events.body?.items ?? [])));
@@ -540,12 +540,12 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
       if (mode === 'spoken') {
         if (audio === 'recording' && ownFile && !file) { say('Choose an audio file first.'); return; }
         if (audio === 'recording' && !ownFile) await loadSample();
-        const created = await send('POST', pathOf('createTranscriptionSession'), bodyFor('createTranscriptionSession', spoken, now));
+        const created = await send('POST', pathOf('createSession'), bodyFor('createSession', spoken, now));
         if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
         session = created.body.id;
-        const started = await send('POST', pathOf('startTranscriptionSession', session), {});
+        const started = await send('POST', pathOf('startSession', session), {});
         if (!started.ok) { say(`Couldn't start: ${started.body?.message ?? started.status}`); return; }
-        transcriptId = started.body?.transcriptId ?? (await send('GET', pathOf('getTranscriptionSession', session))).body?.transcriptId;
+        transcriptId = started.body?.transcriptId ?? (await send('GET', pathOf('getSession', session))).body?.transcriptId;
       } else {
         session = null;
         const created = await send('POST', pathOf('createTranscript'), bodyFor('createTranscript', typed, now));
@@ -563,7 +563,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   record.onclick = async () => {
     const action = offTheRecord ? 'resume' : 'pause';
     const path = session
-      ? pathOf(action === 'pause' ? 'pauseTranscriptionSession' : 'resumeTranscriptionSession', session)
+      ? pathOf(action === 'pause' ? 'pauseSession' : 'resumeSession', session)
       : pathOf(action === 'pause' ? 'pauseTranscript' : 'resumeTranscript', transcriptId);
     // Resuming states consent again; the visitor speaking is the one who gives it.
     const body = action === 'resume' ? { at: new Date().toISOString(), consentGiven: true } : { at: new Date().toISOString() };
@@ -579,7 +579,7 @@ export function mountConversation(root, { mock, where, spoken, typed, operations
   stop.onclick = async () => {
     record.disabled = true;
     stop.disabled = true;
-    const path = session ? pathOf('stopTranscriptionSession', session) : pathOf('closeTranscript', transcriptId);
+    const path = session ? pathOf('stopSession', session) : pathOf('closeTranscript', transcriptId);
     await send('POST', path, { at: new Date().toISOString() });
     await refresh();
   };

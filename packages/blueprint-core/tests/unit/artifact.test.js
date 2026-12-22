@@ -45,7 +45,7 @@ const TREE = {
     components: { schemas: { Application: { type: 'object', properties: { id: { type: 'string' } } } } },
   },
   'domains/intake/intake-state-machine.yaml': {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
     version: '1.0',
     domain: 'intake',
     apiSpec: 'intake-openapi.yaml',
@@ -64,7 +64,7 @@ const TREE = {
     }],
   },
   'domains/intake/intake-metrics.yaml': {
-    $schema: 'https://blueprint.codeforamerica.org/core/schemas/metrics-schema.yaml',
+    $schema: 'https://contracts.codeforamerica.org/core/schemas/metrics-schema.yaml',
     domain: 'intake',
     metrics: { applicationsReceived: { title: 'Applications received', unit: 'count' } },
   },
@@ -266,12 +266,12 @@ describe('generate(docs, \'artifact\', { domains })', () => {
       components: { schemas: { Invoice: { type: 'object' } } },
     },
     'domains/intake/intake-state-machine.yaml': {
-      $schema: 'https://blueprint.codeforamerica.org/core/schemas/state-machine-schema.yaml',
+      $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
       domain: 'intake',
       machines: [],
     },
     'domains/platform/platform-registry-policies.yaml': {
-      $schema: 'https://blueprint.codeforamerica.org/core/schemas/registry-schema.yaml',
+      $schema: 'https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml',
       domain: 'platform',
       type: 'policies',
       entries: { 'a-policy': { title: 'A policy' } },

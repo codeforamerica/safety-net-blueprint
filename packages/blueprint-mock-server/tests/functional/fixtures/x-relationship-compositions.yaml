@@ -9,7 +9,7 @@
 # x-relationship annotations. x-relationship expand and links-only are NOT
 # applied inside the composition assembler — only CRUD endpoints get that.
 
-$schema: https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/compositions-schema.yaml
 domain: x-relationship
 
 compositions:

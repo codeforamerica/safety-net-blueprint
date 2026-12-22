@@ -1,0 +1,22 @@
+overlay: '1.0.0'
+info:
+  title: Intake enum extensions
+  version: 1.0.0
+
+# What intake adds to the framework's base enums, which no context owns, so a
+# set that uses intake accepts its roles and its metrics' collection. Each is
+# appended, so the base values and other packages' additions stay; a set may
+# still replace either enum with its own.
+
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
+
+actions:
+  # The roles intake's state machine guards name.
+  - target: "$.$defs.RoleType.enum"
+    description: Add intake's roles to RoleType
+    append: [applicant, case_worker]
+
+  # The collection intake's metrics count, besides the base audit events.
+  - target: "$.$defs.MetricCollection.enum"
+    description: Add applications to MetricCollection
+    append: [applications]

@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
 # The platform registries the harness's contexts cite, the program policies and
 # the contract patterns their contracts exercise: a shared kernel, a small model
@@ -6,4 +6,4 @@ $schema: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # one of them. Its files are known by this URL prefix plus their path under
 # contracts/.
 sources: [contracts]
-url: https://blueprint.codeforamerica.org/harness/registries/
+url: https://contracts.codeforamerica.org/harness/registries/

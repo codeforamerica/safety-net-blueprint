@@ -1,5 +1,5 @@
 # dev-browser-hybrid's routing, written by blueprint-release from routing.yaml. Don't edit.
-$schema: https://blueprint.codeforamerica.org/core/schemas/routing-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml
 routing:
   - operation:
       - startStream

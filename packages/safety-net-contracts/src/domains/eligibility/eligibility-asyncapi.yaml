@@ -26,7 +26,7 @@ components:
   schemas:
     DeterminationCreatedEvent:
       allOf:
-        - $ref: https://blueprint.codeforamerica.org/core/defs/events.yaml#/$defs/Event
+        - $ref: https://contracts.codeforamerica.org/core/defs/events.yaml#/$defs/Event
         - type: object
           properties:
             type:

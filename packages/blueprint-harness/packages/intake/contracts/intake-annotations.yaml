@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/core/schemas/annotations-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml
 domain: intake
 registryDomains:
   platform: [policies, patterns]
@@ -45,9 +45,6 @@ schema:
 
   applicationSummary:
     patterns: [singleton-sub-resource, composition]
-
-  applicationWritable.countyCode:
-    patterns: [overlay]
 
   # spec-relative: navigates from the root Application resource
   application.members[]:

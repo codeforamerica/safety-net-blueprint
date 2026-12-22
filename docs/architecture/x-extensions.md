@@ -7,9 +7,9 @@ Extensions fall into two categories:
 - **Spec extensions** — appear inside `*-openapi.yaml` files, on schemas, operations, or info nodes
 - **Overlay extensions** — appear on an overlay, beside the OpenAPI Overlay Specification's own fields: `x-domain`, naming the context the overlay changes
 
-Settings for a whole contract set — `capabilities`, `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
+Settings for a whole contract set — `events.source`, `relationships.style`, `casing`, `pagination.style` and `search.style` — aren't extensions. They're fields of the set's `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
 
-What each extension may hold is defined in JSON Schema, one definition per extension named for it, in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml), known by `https://blueprint.codeforamerica.org/core/defs/extensions.yaml`. Validation checks every `x-` field a contract has against the definition of that name, and reports one that doesn't match (`extension-shape`). An `x-` field the file doesn't define, a package's own, isn't checked. Where an extension may go, and what it must agree with in other contracts, a definition can't say; those are checked as each section below describes.
+What each extension may hold is defined in JSON Schema, one definition per extension named for it, in the framework's [`defs/extensions.yaml`](../../packages/blueprint-core/base-contracts/defs/extensions.yaml), known by `https://contracts.codeforamerica.org/core/defs/extensions.yaml`. Validation checks every `x-` field a contract has against the definition of that name, and reports one that doesn't match (`extension-shape`). An `x-` field the file doesn't define, a package's own, isn't checked. Where an extension may go, and what it must agree with in other contracts, a definition can't say; those are checked as each section below describes.
 
 The machine-readable catalog is in [`docs/conventions/`](../conventions/) under `x_extensions`.
 
@@ -27,6 +27,7 @@ The machine-readable catalog is in [`docs/conventions/`](../conventions/) under 
 | `x-relationship` | Spec | `*-openapi.yaml` | Schema property (FK fields) or operation level (generated endpoints); the set's default style is `relationships.style` in its `blueprint.yaml` |
 | `x-sortable` | Spec | `*-openapi.yaml` | List operation level |
 | `x-status` | Spec | `*-openapi.yaml` | `info` level or operation level |
+| `x-unique-keys` | Spec | `*-openapi.yaml` | A component schema's top level (a resource's schema) |
 
 ---
 
@@ -110,15 +111,16 @@ A domain's documents are its own API, whatever their files are named: intake's O
 **On an overlay,** at its top level, `x-domain` names the context the overlay changes: each action applies to the one document of that context where its path exists. See [Naming what an overlay changes](../guides/overlay-guide.md#naming-what-an-overlay-changes) for when to use it.
 
 ```yaml
-# overlays/subject-types-communication.yaml
+# overlays/state-overlay.yaml
 overlay: 1.0.0
 info:
-  title: Subject types for communication
+  title: A state's county field
   version: 1.0.0
-x-domain: communication
+x-domain: intake
 actions:
-  - target: $.components.schemas.TranscriptWritable.properties.subjectType
-    update: { enum: [interview, chat] }
+  - target: $.components.schemas.ApplicationWritable.properties
+    update:
+      countyCode: { type: string, maxLength: 10 }
 ```
 
 ---
@@ -127,17 +129,17 @@ actions:
 
 **File type:** `*-openapi.yaml` and `*-asyncapi.yaml` — `info` level. Optional.
 
-An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: communication's transcription sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: transcription-sessions`.
+An API of its own within the document's domain, for a part of the domain deployed apart from the rest. Without it, a document belongs to its domain's own API, as nearly every document does. Use it when a part of a domain runs somewhere else: transcription's sessions run in the page, where the microphone is, apart from the transcripts they fill, so the sessions' documents, and their adapter's, declare `x-api: sessions`.
 
 ```yaml
-# communication-transcription-sessions-openapi.yaml
+# transcription-sessions-openapi.yaml
 info:
   title: Transcription sessions
-  x-domain: communication
-  x-api: transcription-sessions
+  x-domain: transcription
+  x-api: sessions
 ```
 
-An API declared within a domain gets its own events document (`communication-transcription-sessions-events-asyncapi.yaml`) and receive operations (`communicationTranscriptionSessionsReceives…`), and routing names it with its domain: `domain: communication`, `api: transcription-sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${COMMUNICATION_TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
+An API declared within a domain gets its own events document (`transcription-sessions-events-asyncapi.yaml`) and receive operations (`transcriptionSessionsReceives…`), and routing names it with its domain: `domain: transcription`, `api: sessions`. Its operations are still in its domain's client and on its domain's API reference page. Its adapter's address is named for both: `${TRANSCRIPTION_SESSIONS_ADAPTER_URL}`.
 
 The name is lower case with dashes, unique within its domain; validation refuses any other (`invalid-api-name`).
 
@@ -177,7 +179,7 @@ slaInfo:
   type: array
   items:
     allOf:
-      - $ref: "https://blueprint.codeforamerica.org/core/components/sla.yaml#/SlaInfo"
+      - $ref: "https://contracts.codeforamerica.org/core/components/sla.yaml#/SlaInfo"
       - properties:
           slaTypeCode:
             x-enum-source: slaTypes[].id
@@ -206,7 +208,7 @@ status:
 **Registry form** — the entry ids of the field's own domain's registry of a type, from every file of it, sorted, so a list several files contribute to, such as a package's and the set's, is written nowhere as one:
 
 ```yaml
-# communication-transcripts-openapi.yaml
+# transcription-transcripts-openapi.yaml
 provider:
   type: string
   x-enum-source:
@@ -406,6 +408,30 @@ info:
 ```
 
 Valid values: `planned`, `alpha`, `beta`, `stable`, `deprecated`.
+
+---
+
+## x-unique-keys
+
+**File type:** `*-openapi.yaml` — a resource's component schema, at its top level.
+
+The fields that identify a resource's records, as a partial unique index does in a database. A record whose values in a key's `fields` equal an existing record's, when both match the key's `where`, is refused with `409`, naming the record it repeats. Each key is checked on its own. `where` is CEL, with the record as `item`, as a context binding's `where` is; with none, every record counts. A new record is checked as it would be stored, in its state machine's initial state.
+
+```yaml
+# suggestions-openapi.yaml
+components:
+  schemas:
+    Suggestion:
+      x-unique-keys:
+        - fields: [call]
+          where: item.kind == "operation" && item.status in ["proposed", "refused", "dismissed"]
+        - fields: [subjectType, subjectId, path, category]
+          where: item.kind == "informing" && has(item.category) && item.status in ["proposed", "refused", "dismissed"]
+```
+
+Values compare as written, except that text is trimmed, runs of spaces made one and case ignored; a date-time is the instant it names; and an object's keys may come in any order. A field holding an operation call (`OperationCall`) compares by what the call does: its operation, its path and query parameters in any order, and its body, but not headers or cookies. In a JSON Patch, the id of each record an `add` puts in compares by its order of appearance, so the same new record proposed again under a fresh id matches.
+
+The name follows LinkML's `unique_keys`; `where` follows PostgreSQL's partial unique indexes.
 
 ---
 

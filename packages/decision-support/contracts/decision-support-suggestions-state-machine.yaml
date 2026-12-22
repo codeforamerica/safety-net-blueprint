@@ -1,0 +1,209 @@
+# The lifecycle of a suggestion. A suggestion starts in `proposed`; a person
+# accepts or dismisses it, and one nobody decides expires. Accepting an
+# operation suggestion makes its call, and a call that fails leaves it
+# `refused`, to be accepted again until it expires. Proposing is creating it,
+# so its `created` event is the proposal's. A suggestion expires at its
+# `expiresAt`, a day after it was proposed unless it says otherwise; an overlay
+# changes the default by replacing `$now+P1D`. See
+# docs/decision-support.md in this package.
+$schema: https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml
+domain: decision-support
+machines:
+  - object: Suggestion
+    states:
+      - id: proposed
+        slaClock: stopped
+        description: Waiting for a person to decide.
+      - id: accepted
+        slaClock: stopped
+        description: A person said yes, and for an operation suggestion, the call was made. Terminal.
+      - id: refused
+        slaClock: stopped
+        description: A person said yes, and the call could not be made. It can be accepted again until it expires.
+      - id: dismissed
+        slaClock: stopped
+        description: A person said no, with a reason. Terminal.
+      - id: expired
+        slaClock: stopped
+        description: It stopped applying before anyone decided. Terminal.
+    initialState: proposed
+    timers:
+      - id: suggestion_expiry
+        description: Expires a suggestion nobody decided by its expiresAt.
+    emits:
+      - id: accepted
+        description: A person said yes; for an operation suggestion, the call was made, and its own events name this one as their cause.
+      - id: refused
+        description: A person said yes, and the call could not be made. Carries the call and the error.
+        schema:
+          type: object
+          required: [call, error]
+          properties:
+            call:
+              $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
+              description: The call that was tried, the corrected one sent or else the one proposed.
+            error:
+              $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/CallError"
+      - id: dismissed
+        description: A person said no, with a reason.
+      - id: expired
+        description: It stopped applying before anyone decided.
+    guards:
+      - id: callOnlyForAnOperation
+        description: a corrected call is sent only for an operation suggestion
+        condition: '!has(request.call) || object.kind == "operation"'
+      - id: sameOperation
+        description: a corrected call names the suggestion's own operation
+        condition: '!has(request.call) || object.kind != "operation" || request.call.operationId == object.call.operationId'
+      # A JSON Patch is corrected by changing values, not by rewriting it: the
+      # same parameters, and the same changes to the same paths in the same
+      # order. A test's value stays as proposed, since it records what was read.
+      - id: samePatchExceptValues
+        description: a corrected patch changes only the values of the suggestion's own patch
+        condition: >-
+          !has(request.call) || object.kind != "operation"
+          || !has(object.call.requestBody) || !has(object.call.requestBody.contentType)
+          || object.call.requestBody.contentType != "application/json-patch+json"
+          || (request.call.parameters == object.call.parameters
+              && request.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path])
+                 == object.call.requestBody.payload.map(c, c.op == "test" ? [c.op, c.path, c.value] : [c.op, c.path]))
+      - id: subjectMatchesCategory
+        description: a suggestion with a subject and a category is about the kind of record its category is
+        condition: '!has(request.subjectType) || !has(request.category) || category.subjectType == request.subjectType'
+      # Evidence backs up one change of a patch by its path, so a path is only
+      # for a suggestion whose call is a JSON Patch, and only one of its changes.
+      - id: evidenceNamesAChange
+        description: each evidence path is the path of one of the patch's changes
+        condition: >-
+          !has(request.evidence) || request.evidence.all(e, !has(e.path)
+            || (request.kind == "operation" && has(request.call.requestBody) && has(request.call.requestBody.contentType)
+                && request.call.requestBody.contentType == "application/json-patch+json"
+                && request.call.requestBody.payload.exists(c, c.op != "test" && c.path == e.path)))
+    # A suggestion in a category is about the kind of record the category's
+    # registry entry says, read from the registry the platform serves.
+    resources:
+      Suggestion:
+        create:
+          context:
+            - category:
+                from: platform/registry/decision-support/suggestion-categories
+                where: item.id == request.category
+          guards:
+            - conditions: [subjectMatchesCategory, evidenceNamesAChange]
+    # No actor guards: who may decide is the set's to say, by overlay.
+    actions:
+      # Accepting an operation suggestion makes its call as the person
+      # accepting, under the operation's own permissions and checks — or the
+      # call they send, when they correct it first, which is then kept as
+      # `performed`. A call that fails leaves the suggestion refused, and its
+      # refused event carries the call and the error; accepting again tries
+      # again. Accepting an informing suggestion means the person took it up.
+      # A call to an operation that requires an `Idempotency-Key` is made with
+      # the suggestion's id as the key; only a call that succeeds is kept
+      # under it, so accepting again after a refusal is carried out.
+      - id: accept
+        description: Say yes. For an operation suggestion, make its call — or the corrected one sent — as the person accepting.
+        transition:
+          from: [proposed, refused]
+          to: accepted
+        schema:
+          request:
+            $ref: "#/$defs/AcceptRequest"
+        guards:
+          - conditions: [callOnlyForAnOperation, sameOperation, samePatchExceptValues]
+        steps:
+          - if: object.kind == "operation" && has(request.call)
+            then:
+              - call: $request.call
+                runAs: caller
+                catch:
+                  to: refused
+                  do:
+                    - emit:
+                        event: refused
+                        data: {call: $request.call, error: $error}
+              - set:
+                  field: performed
+                  value: $request.call
+          - if: object.kind == "operation" && !has(request.call)
+            then:
+              - call: $object.call
+                runAs: caller
+                catch:
+                  to: refused
+                  do:
+                    - emit:
+                        event: refused
+                        data: {call: $object.call, error: $error}
+          - call: cancelExpiry
+          - emit: accepted
+      - id: dismiss
+        description: Say no, with a reason.
+        transition:
+          from: [proposed, refused]
+          to: dismissed
+        schema:
+          request:
+            $ref: "#/$defs/DismissRequest"
+        steps:
+          - set:
+              field: reason
+              value: $request.reason
+          - call: cancelExpiry
+          - emit: dismissed
+      - id: expire
+        description: Close a suggestion that no longer applies, before anyone decided.
+        transition:
+          from: [proposed, refused]
+          to: expired
+        steps:
+          - call: cancelExpiry
+          - emit: expired
+    on:
+      - type: decision-support.suggestion.created
+        description: Default expiresAt to a day out when not given, and ask for the timer that expires it then.
+        transition: {}
+        steps:
+          - if: '!has(object.expiresAt)'
+            then:
+              - set:
+                  field: expiresAt
+                  value: $now+P1D
+          - emit:
+              type: platform.timer.requested
+              data:
+                timerId: "decision-support.suggestion_expiry.{$object.id}"
+                fireAt: $object.expiresAt
+                callback: {event: decision-support.suggestion.suggestion_expiry, data: {}}
+      # A timer that fires after the suggestion was decided finds it in no open
+      # state, so it does nothing.
+      - type: decision-support.suggestion.suggestion_expiry
+        description: Expire a suggestion nobody decided by its expiresAt.
+        transition: {from: [proposed, refused]}
+        steps:
+          - call: {POST: decision-support/suggestions/$object.id/expire}
+    procedures:
+      - id: cancelExpiry
+        description: Cancel the expiry timer of a suggestion that was decided or expired by hand.
+        emit:
+          type: platform.timer.cancelled
+          data:
+            timerId: "decision-support.suggestion_expiry.{$object.id}"
+
+$defs:
+  AcceptRequest:
+    type: object
+    additionalProperties: false
+    properties:
+      call:
+        $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/OperationCall"
+        description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
+  DismissRequest:
+    type: object
+    additionalProperties: false
+    required: [reason]
+    properties:
+      reason:
+        type: string
+        minLength: 1
+        description: Why the person said no.

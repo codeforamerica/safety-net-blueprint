@@ -8,7 +8,6 @@ info:
   title: A suggestion, from proposal to decision
   version: 1.0.0
   x-domain: intake
-  x-capability: suggestions
   description: |
     A suggestion is a record that proposes something to a person: something to look into, or a change to make. It waits as `proposed` until the person accepts or dismisses it, and expires if nobody does. Here a caseworker interviews Rosa about her household's income. During the interview, the server proposes suggestions about things to ask, and the assistant proposes changes to her application. The caseworker accepts or dismisses each one.
   # Who acts in the scenario. A step where someone acts lists them in
@@ -30,18 +29,18 @@ info:
 sourceDescriptions:
   # The framework's documents, by their URL.
   - name: intake
-    url: https://blueprint.codeforamerica.org/harness/intake/intake-openapi.yaml
+    url: https://contracts.codeforamerica.org/harness/intake/intake-openapi.yaml
     type: openapi
     x-internal: true
   - name: suggestions
-    url: https://blueprint.codeforamerica.org/core/domains/decision-support/decision-support-suggestions-openapi.yaml
+    url: https://contracts.codeforamerica.org/decision-support/decision-support-suggestions-openapi.yaml
     type: openapi
   - name: events
-    url: https://blueprint.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
+    url: https://contracts.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
     type: openapi
     x-internal: true
   - name: transcripts
-    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-openapi.yaml
+    url: https://contracts.codeforamerica.org/transcription/transcription-transcripts-openapi.yaml
     type: openapi
     x-internal: true
 components:
@@ -241,7 +240,7 @@ workflows:
 
           - A `call` is a request written down to be made later: an operation's `operationId`, with the `parameters` and `requestBody` it would send. Here it's a change to one record: `createApplicationIncome`, adding unearned income of 250 a month.
           - `evidence` cites Rosa's line: `sourceType: transcript_entry` and the entry's id as `sourceId`. The server adds `links.source`, where the line is read. Evidence doesn't quote the line, so whoever reads it goes through the transcripts API and its access rules.
-          - `201`, with `status: proposed`. `fingerprint` is a hash of the change, used to detect duplicates.
+          - `201`, with `status: proposed`.
         operationId: $sourceDescriptions.suggestions.createSuggestion
         parameters:
           - reference: $components.parameters.assistant
@@ -332,7 +331,7 @@ workflows:
           Suggest Maria again, under different ids and with no evidence
 
           - `409`: it repeats the open suggestion, which `details` names.
-          - The fingerprint covers the change, but not the ids made up for new records, and not the evidence. So this has the same fingerprint as the first.
+          - A suggestion is identified by its change, not by the ids made up for new records, and not by its evidence. So this is the same suggestion as the first.
         operationId: $sourceDescriptions.suggestions.createSuggestion
         parameters:
           - reference: $components.parameters.assistant

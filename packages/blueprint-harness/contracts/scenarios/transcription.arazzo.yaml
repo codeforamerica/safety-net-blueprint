@@ -2,8 +2,7 @@ arazzo: 1.1.0
 info:
   title: Transcribing a spoken conversation
   version: 1.0.0
-  x-domain: communication
-  x-capability: transcripts
+  x-domain: transcription
   description: |
     A staff member transcribes a conversation as it's spoken. The staff member starts, pauses and stops the session. The session's adapter, in their browser, sends the audio straight to a transcription service and publishes what happens as the session's events; the session follows them, and the transcript keeps the lines on the server. The credential service gives the credential the adapter connects with.
 
@@ -36,26 +35,26 @@ info:
 sourceDescriptions:
   # The framework's documents, by their URL.
   - name: sessions
-    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcription-sessions-openapi.yaml
+    url: https://contracts.codeforamerica.org/transcription/transcription-sessions-openapi.yaml
     type: openapi
   - name: sessionEvents
-    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcription-sessions-events-asyncapi.yaml
+    url: https://contracts.codeforamerica.org/transcription/transcription-sessions-events-asyncapi.yaml
     type: asyncapi
   # The session's adapter: the calls the session makes to it, and its server
   # part's credentials.
   - name: adapter
-    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcription-sessions-adapter-openapi.yaml
+    url: https://contracts.codeforamerica.org/transcription/transcription-sessions-adapter-openapi.yaml
     type: openapi
   - name: transcripts
-    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-transcripts-openapi.yaml
+    url: https://contracts.codeforamerica.org/transcription/transcription-transcripts-openapi.yaml
     type: openapi
   - name: transcriptEvents
-    url: https://blueprint.codeforamerica.org/core/domains/communication/communication-events-asyncapi.yaml
+    url: https://contracts.codeforamerica.org/transcription/transcription-events-asyncapi.yaml
     type: asyncapi
   # The mock's own routes, to stand in for the adapter's parts and the
   # scheduler. This makes the scenario one to run against the mock.
   - name: mock
-    url: https://blueprint.codeforamerica.org/mock/mock-openapi.yaml
+    url: https://contracts.codeforamerica.org/mock/mock-openapi.yaml
     type: openapi
     x-internal: true
 components:
@@ -80,7 +79,7 @@ workflows:
           - The profile, `whisper`, is the framework's: Whisper, which a state runs itself. A transcript under it closes after 30 minutes with nothing added; here nothing waits that long.
           - The session begins in `created`.
           - The staff member is already signed in. Signing in is outside this scenario.
-        operationId: $sourceDescriptions.sessions.createTranscriptionSession
+        operationId: $sourceDescriptions.sessions.createSession
         parameters:
           - reference: $components.parameters.caller
         requestBody:
@@ -118,10 +117,10 @@ workflows:
 
           - The session has no transcript yet, so it starts one, under the profile it was created with, then reads the profile for the service and languages, and calls its adapter to start streaming.
           - The session is `connecting`.
-        operationId: $sourceDescriptions.sessions.startTranscriptionSession
+        operationId: $sourceDescriptions.sessions.startSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.create.outputs.id
         requestBody:
@@ -138,7 +137,7 @@ workflows:
           Status: connecting
 
           - The page follows the session's events, so whatever changes the session, the staff member sees.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionConnecting
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionConnecting
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.create.outputs.id
@@ -177,7 +176,7 @@ workflows:
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
           payload:
-            metadata: {transcriptionSessionId: $steps.create.outputs.id}
+            metadata: {sessionId: $steps.create.outputs.id}
             provider: whisper
             model: whisper-tiny.en
             languages: [en-US]
@@ -196,7 +195,7 @@ workflows:
           - The adapter opened the connection to the service itself, so only it knows it worked. It publishes that as the session's event, with the session's id as the subject and the partition key, so the session's events stay in order.
           - The session follows it to `connected`.
           - The adapter runs in the staff member's browser, so it publishes as them. The session and the transcript ignore an event published by anyone other than the caller who started the session.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionConnected
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionConnected
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -212,10 +211,10 @@ workflows:
           Get the session: connected
 
           - It names the transcript it started.
-        operationId: $sourceDescriptions.sessions.getTranscriptionSession
+        operationId: $sourceDescriptions.sessions.getSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.create.outputs.id
         successCriteria:
@@ -237,7 +236,7 @@ workflows:
           Publish the line in progress
 
           - The service's text so far, which it may still change. The adapter gives the line a key; a later line with the same key replaces it. The page shows it. Nothing is kept.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionLineUpdated
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionLineUpdated
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -259,7 +258,7 @@ workflows:
 
           - Once the service's text for the line is final, with the same key. Its times are by the browser's clock.
           - The transcript keeps it, once for the session and the key, so if it's published again after a network error, it's still kept once. The page swaps the line in progress for it.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionLineFinished
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionLineFinished
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -284,7 +283,7 @@ workflows:
 
           - The transcript's own event, for the line it kept. The line is now part of the record.
           - It names the `line_finished` the adapter published as its cause, in `causationid`, which is how anything that saw the line finds the entry it became.
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptEntryCreated
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptEntryCreated
         action: receive
         successCriteria:
           - condition: $message.payload#/data/transcriptId == $workflows.startAndConnect.outputs.transcriptId && $message.payload#/data/kind == 'line'
@@ -313,10 +312,10 @@ workflows:
           Stop
 
           - The session calls its adapter to stop, and is `stopping`. The adapter sends the end of the audio and waits for the last text.
-        operationId: $sourceDescriptions.sessions.stopTranscriptionSession
+        operationId: $sourceDescriptions.sessions.stopSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $workflows.startAndConnect.outputs.sessionId
         requestBody:
@@ -331,7 +330,7 @@ workflows:
           Publish the last line
 
           - The last text the service sends after the end of the audio. Still kept: the transcript is still recording, and the line began before it closes.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionLineFinished
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionLineFinished
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -348,7 +347,7 @@ workflows:
 
           - The last line is published and the connection closed. The session closes the transcript, at the time the adapter says the last text came in.
           - It's published after the last line with the same partition key, so the transcript keeps the line before it closes.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionEnded
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionEnded
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -361,7 +360,7 @@ workflows:
       - stepId: sessionClosed
         x-actors: [session, staff]
         description: 'Status: closed'
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionClosed
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionClosed
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $workflows.startAndConnect.outputs.sessionId
@@ -372,7 +371,7 @@ workflows:
           Status: closed
 
           - This event is the transcript's, and anyone following the transcript gets it.
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptClosed
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptClosed
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $workflows.startAndConnect.outputs.transcriptId
@@ -408,7 +407,7 @@ workflows:
           Create a session without a model
 
           - The session doesn't check the model. The transcript does, when the session starts it.
-        operationId: $sourceDescriptions.sessions.createTranscriptionSession
+        operationId: $sourceDescriptions.sessions.createSession
         parameters:
           - reference: $components.parameters.caller
         requestBody:
@@ -429,10 +428,10 @@ workflows:
 
           - Starting starts the transcript, and the transcript rejects it: under a profile that uses a transcription service, a transcript has to say which model turns speech into text.
           - The transcript's `409` comes back as the session's answer, the adapter is never called, and the session stays in `created`.
-        operationId: $sourceDescriptions.sessions.startTranscriptionSession
+        operationId: $sourceDescriptions.sessions.startSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.createWithoutAModel.outputs.id
         requestBody:
@@ -443,7 +442,7 @@ workflows:
       - stepId: create
         x-actors: [staff, session]
         description: Create a session
-        operationId: $sourceDescriptions.sessions.createTranscriptionSession
+        operationId: $sourceDescriptions.sessions.createSession
         parameters:
           - reference: $components.parameters.caller
         requestBody:
@@ -464,10 +463,10 @@ workflows:
           Try to pause before connecting: rejected (409)
 
           - A session pauses only while connected, when there's audio to take off the record.
-        operationId: $sourceDescriptions.sessions.pauseTranscriptionSession
+        operationId: $sourceDescriptions.sessions.pauseSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.create.outputs.id
         requestBody:
@@ -508,10 +507,10 @@ workflows:
           Pause
 
           - The session calls its adapter to pause first, so no audio leaves the browser once it's off the record, then pauses the transcript, at the time the staff member says.
-        operationId: $sourceDescriptions.sessions.pauseTranscriptionSession
+        operationId: $sourceDescriptions.sessions.pauseSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.connected.outputs.sessionId
         requestBody:
@@ -523,7 +522,7 @@ workflows:
       - stepId: paused
         x-actors: [session, staff]
         description: 'Status: paused'
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionPaused
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionPaused
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.connected.outputs.sessionId
@@ -535,7 +534,7 @@ workflows:
 
           - On pause, the adapter stops sending audio and asks the service for the text it still has, then closes the connection, so a line said just before the pause still reaches the transcript.
           - The transcript keeps it, though it's paused, because the line started before the pause.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionLineFinished
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionLineFinished
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -548,7 +547,7 @@ workflows:
       - stepId: lineKept
         x-actors: [transcript, staff]
         description: Entry added
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptEntryCreated
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptEntryCreated
         action: receive
         successCriteria:
           - condition: $message.payload#/data/transcriptId == $steps.connected.outputs.transcriptId && $message.payload#/data/kind == 'line'
@@ -556,10 +555,10 @@ workflows:
       - stepId: stillPaused
         x-actors: [staff, session]
         description: 'Get the session: paused, no connection'
-        operationId: $sourceDescriptions.sessions.getTranscriptionSession
+        operationId: $sourceDescriptions.sessions.getSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.connected.outputs.sessionId
         successCriteria:
@@ -583,10 +582,10 @@ workflows:
           Resume
 
           - The session resumes the transcript and calls its adapter to start streaming again. It's `connecting`.
-        operationId: $sourceDescriptions.sessions.resumeTranscriptionSession
+        operationId: $sourceDescriptions.sessions.resumeSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.connected.outputs.sessionId
         requestBody:
@@ -646,7 +645,7 @@ workflows:
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
           payload:
-            metadata: {transcriptionSessionId: $steps.connected.outputs.sessionId}
+            metadata: {sessionId: $steps.connected.outputs.sessionId}
             provider: whisper
             model: whisper-tiny.en
             languages: [en-US]
@@ -662,10 +661,10 @@ workflows:
           Get the session: still connected
 
           - The connection isn't closed, and nothing is published.
-        operationId: $sourceDescriptions.sessions.getTranscriptionSession
+        operationId: $sourceDescriptions.sessions.getSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.connected.outputs.sessionId
         successCriteria:
@@ -725,7 +724,7 @@ workflows:
           Status: paused
 
           - The session listens for the transcript's events, and finds itself by the transcript's id.
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptPaused
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptPaused
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.connected.outputs.transcriptId
@@ -736,7 +735,7 @@ workflows:
           Status: paused
 
           - The session follows and calls its adapter to pause, as when the staff member pauses.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionPaused
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionPaused
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.connected.outputs.sessionId
@@ -758,10 +757,10 @@ workflows:
           Resume
 
           - The session resumes the transcript and calls its adapter to start streaming again. It's `connecting`.
-        operationId: $sourceDescriptions.sessions.resumeTranscriptionSession
+        operationId: $sourceDescriptions.sessions.resumeSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.connected.outputs.sessionId
         requestBody:
@@ -802,7 +801,7 @@ workflows:
           Publish the finished line
 
           - What the service sent before the connection dropped is kept.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionLineFinished
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionLineFinished
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -815,7 +814,7 @@ workflows:
       - stepId: lineKept
         x-actors: [transcript, staff]
         description: Entry added
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptEntryCreated
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptEntryCreated
         action: receive
         successCriteria:
           - condition: $message.payload#/data/transcriptId == $steps.connected.outputs.transcriptId && $message.payload#/data/kind == 'line'
@@ -826,7 +825,7 @@ workflows:
           Publish disconnected
 
           - The adapter saw the connection close. The session follows it to `disconnected`, and the adapter tries again.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionDisconnected
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionDisconnected
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -839,10 +838,10 @@ workflows:
       - stepId: disconnected
         x-actors: [staff, session]
         description: 'Get the session: disconnected'
-        operationId: $sourceDescriptions.sessions.getTranscriptionSession
+        operationId: $sourceDescriptions.sessions.getSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.connected.outputs.sessionId
         successCriteria:
@@ -868,7 +867,7 @@ workflows:
         x-actors: [transcript, staff]
         description: |
           Entry added: the gap
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptEntryCreated
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptEntryCreated
         action: receive
         successCriteria:
           - condition: $message.payload#/data/transcriptId == $steps.connected.outputs.transcriptId && $message.payload#/data/kind == 'gap'
@@ -895,7 +894,7 @@ workflows:
           Publish disconnected
 
           - The connection to the service drops.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionDisconnected
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionDisconnected
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -924,7 +923,7 @@ workflows:
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
           payload:
-            metadata: {transcriptionSessionId: $steps.connected.outputs.sessionId}
+            metadata: {sessionId: $steps.connected.outputs.sessionId}
             provider: whisper
             model: whisper-tiny.en
             languages: [en-US]
@@ -939,7 +938,7 @@ workflows:
           Publish failed
 
           - The adapter connects again with the new credential, and the service refuses. After as many tries as it allows, the adapter gives up. The session follows it to `failed`.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionFailed
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionFailed
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -952,10 +951,10 @@ workflows:
       - stepId: failed
         x-actors: [staff, session]
         description: 'Get the session: failed'
-        operationId: $sourceDescriptions.sessions.getTranscriptionSession
+        operationId: $sourceDescriptions.sessions.getSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.connected.outputs.sessionId
         successCriteria:
@@ -992,7 +991,7 @@ workflows:
           Create a session for the same transcript
 
           - Given the transcript's id instead of a profile: the page kept it, or found it by who the conversation is about.
-        operationId: $sourceDescriptions.sessions.createTranscriptionSession
+        operationId: $sourceDescriptions.sessions.createSession
         parameters:
           - reference: $components.parameters.caller
         requestBody:
@@ -1020,10 +1019,10 @@ workflows:
           Start
 
           - The session already names a transcript, so no new one is started. It calls its adapter with when the transcript last heard from anyone.
-        operationId: $sourceDescriptions.sessions.startTranscriptionSession
+        operationId: $sourceDescriptions.sessions.startSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $steps.create.outputs.id
         requestBody:
@@ -1035,7 +1034,7 @@ workflows:
       - stepId: connecting
         x-actors: [session, staff]
         description: 'Status: connecting'
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionConnecting
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionConnecting
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.create.outputs.id
@@ -1061,7 +1060,7 @@ workflows:
           Entry added: the gap
 
           - On the same transcript the failed session started.
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptEntryCreated
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptEntryCreated
         action: receive
         successCriteria:
           - condition: $message.payload#/data/transcriptId == $workflows.connectingFails.outputs.transcriptId && $message.payload#/data/kind == 'gap'
@@ -1106,7 +1105,7 @@ workflows:
           payload:
             'on': platform.timer.requested
             match:
-              data.timerId: 'communication.idle_check.{$steps.start.outputs.transcriptId}'
+              data.timerId: 'transcription.idle_check.{$steps.start.outputs.transcriptId}'
         successCriteria:
           - condition: $statusCode == 201
 
@@ -1117,7 +1116,7 @@ workflows:
 
           - When it started, the transcript asked the scheduler for this reminder, due after its profile's time limit. The stub sent it back.
           - The reminder says when it was asked for. Nothing was added since, so the transcript closes.
-        operationId: $sourceDescriptions.transcriptEvents.communicationReceivesCommunicationTranscriptIdleCheck
+        operationId: $sourceDescriptions.transcriptEvents.transcriptionReceivesTranscriptionTranscriptIdleCheck
         action: receive
 
       - stepId: closed
@@ -1126,7 +1125,7 @@ workflows:
           Status: closed
 
           - Nobody asked for it to close, so the event is from the system.
-        operationId: $sourceDescriptions.transcriptEvents.sendCommunicationTranscriptClosed
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptClosed
         action: receive
         successCriteria:
           - condition: $message.payload#/subject == $steps.start.outputs.transcriptId
@@ -1180,7 +1179,7 @@ workflows:
         operationId: $sourceDescriptions.adapter.requestCredentials
         requestBody:
           payload:
-            metadata: {transcriptionSessionId: $inputs.sessionId}
+            metadata: {sessionId: $inputs.sessionId}
             provider: whisper
             model: whisper-tiny.en
             languages: [en-US]
@@ -1195,7 +1194,7 @@ workflows:
           Publish connected
 
           - With a gap, if one is given: how long nothing was captured, which the transcript keeps.
-        operationId: $sourceDescriptions.sessionEvents.sendCommunicationTranscriptionSessionConnected
+        operationId: $sourceDescriptions.sessionEvents.sendTranscriptionSessionConnected
         action: send
         parameters:
           - reference: $components.parameters.caller
@@ -1208,10 +1207,10 @@ workflows:
       - stepId: connected
         x-actors: [staff, session]
         description: 'Get the session: connected'
-        operationId: $sourceDescriptions.sessions.getTranscriptionSession
+        operationId: $sourceDescriptions.sessions.getSession
         parameters:
           - reference: $components.parameters.caller
-          - name: transcriptionSessionId
+          - name: sessionId
             in: path
             value: $inputs.sessionId
         successCriteria:

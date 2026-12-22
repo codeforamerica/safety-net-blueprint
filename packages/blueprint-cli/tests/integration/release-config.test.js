@@ -19,7 +19,7 @@ import { buildDir, environmentsDir } from '@codeforamerica/blueprint-harness/pat
 const RELEASE = join(dirname(fileURLToPath(import.meta.url)), '../../scripts/release.js');
 const release = (...args) => spawnSync(process.execPath, [RELEASE, ...args], { encoding: 'utf8' });
 
-const OVERLAY = { overlay: '1.0.0', info: { title: 'Sign in', version: '1.0.0' }, extends: 'https://blueprint.codeforamerica.org/core/components/security-schemes.yaml', actions: [] };
+const OVERLAY = { overlay: '1.0.0', info: { title: 'Sign in', version: '1.0.0' }, extends: 'https://contracts.codeforamerica.org/core/components/security-schemes.yaml', actions: [] };
 
 let root;
 let folder;
@@ -63,11 +63,11 @@ test('routing the release refuses stops the release, which writes nothing', () =
   const broken = join(root, 'environments/broken');
   mkdirSync(broken, { recursive: true });
   copyFileSync(join(folder, '.env'), join(broken, '.env'));
-  writeFileSync(join(broken, 'routing.yaml'), yaml.dump({ routing: [{ domain: 'communication', api: 'transcriptz', to: 'https://x.example' }] }));
+  writeFileSync(join(broken, 'routing.yaml'), yaml.dump({ routing: [{ domain: 'transcription', api: 'transcriptz', to: 'https://x.example' }] }));
   const out = join(root, 'release-broken');
   const { status, stderr } = release(`--spec=${buildDir}`, `--out=${out}`, `--environment=${broken}`);
   assert.equal(status, 1);
-  assert.match(stderr, /communication declares no API "transcriptz"/);
+  assert.match(stderr, /transcription declares no API "transcriptz"/);
   assert.equal(existsSync(join(out, 'broken')), false);
 });
 

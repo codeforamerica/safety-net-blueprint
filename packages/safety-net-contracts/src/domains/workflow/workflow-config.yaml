@@ -1,4 +1,4 @@
-$schema: https://blueprint.codeforamerica.org/safety-net/domains/workflow/workflow-config-schema.yaml
+$schema: https://contracts.codeforamerica.org/safety-net/domains/workflow/workflow-config-schema.yaml
 domain: workflow
 
 # Queue catalog — all entries are config-managed and cannot be deleted via API.

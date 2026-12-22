@@ -309,9 +309,9 @@ routing:
   - operation: evaluateInterviewFlags
     to: http://localhost:4000
     timeoutMs: 5000
-  - domain: communication
-    except: [{ domain: communication, api: transcription-sessions }]
-    to: https://communication.state.example.gov
+  - domain: transcription
+    except: [{ domain: transcription, api: sessions }]
+    to: https://transcription.state.example.gov
 ```
 
 An environment's routing belongs in its folder, beside its `.env`, and `blueprint-release` carries it into the release's `config/routing.yaml`, with each module a handler names bundled in `config/adapters/` (see [Release](../architecture/build-and-release.md#7-release)). Started on that release, the mock uses it:
@@ -331,7 +331,7 @@ In a page, pass the same entries to `createMockServer({ contracts, routing })`, 
 | Field | |
 |---|---|
 | `domain` | Every route the domain's API declares, state machine actions included, and every event its state machines receive, including any API declared within it. Named by its directory under `domains/`, or `*` for every domain, which also answers any request the mock has no route for. |
-| `api` | An API declared within the `domain` beside it, by the name its documents give it in `info.x-api` — `transcription-sessions` — with its routes and received events. A domain's documents are its API, so its own API is routed by naming the domain, and a part of it with no API of its own, such as an adapter, by naming its operations. |
+| `api` | An API declared within the `domain` beside it, by the name its documents give it in `info.x-api` — `sessions` — with its routes and received events. A domain's documents are its API, so its own API is routed by naming the domain, and a part of it with no API of its own, such as an adapter, by naming its operations. |
 | `operation` | An operation by its id, or a list of them; an id is unique in the contract set: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's, which the build names for the receiving API and the event (`workflowReceivesIntakeApplicationSubmitted`). |
 | `match` | Only the requests whose JSON body has these values: dot paths into the body, each with the value it must equal, as a [stub's match](#http-stubs) is written. For several implementations of the same operations: [Several implementations](#several-implementations). Only on an `operation` entry. |
 | `except` | What stays in the mock, inside the entry: `{ domain, api }` or `{ operation }` on a domain, `{ domain }` too on `*`, `{ operation }` on an API. Not on an operation entry. |
@@ -346,7 +346,7 @@ Each entry names a domain, an API by its `domain` and `api`, or operations, and 
 
 ### Handlers
 
-A handler gets the request and a context: `params`, the request's path parameters; `call(operationId, { params, query, body })`, which makes another call, through routing, and answers `{ status, body }`, with the `method`, `path` and body `sent`; and `publish(event, data, { subject })`, which sends an event the contracts declare, named by its type or the end of it — `transcription_session.connected` — through `publishEvent`, so it goes wherever routing sends publishing. Both send the `Authorization`, `X-Caller-Id` and `X-Caller-Roles` headers of the request the handler is answering, so they're made as the same caller, as an adapter running in that caller's browser would make them; a header the handler passes itself takes precedence. A module can leave operations out: one it doesn't export is answered as if it weren't routed. A module that answers none of what its entry routes stops the server.
+A handler gets the request and a context: `params`, the request's path parameters; `call(operationId, { params, query, body })`, which makes another call, through routing, and answers `{ status, body }`, with the `method`, `path` and body `sent`; and `publish(event, data, { subject })`, which sends an event the contracts declare, named by its type or the end of it — `session.connected` — through `publishEvent`, so it goes wherever routing sends publishing. Both send the `Authorization`, `X-Caller-Id` and `X-Caller-Roles` headers of the request the handler is answering, so they're made as the same caller, as an adapter running in that caller's browser would make them; a header the handler passes itself takes precedence. A module can leave operations out: one it doesn't export is answered as if it weren't routed. A module that answers none of what its entry routes stops the server.
 
 ```yaml
 routing:
@@ -360,7 +360,7 @@ export async function startStream(request, { publish, call }) {
   const stream = await request.json();
   const { body: credentials } = await call('requestCredentials', { body: { /* … */ } });
   // … connect to the service, then report:
-  await publish('transcription_session.connected', { transcriptId: stream.transcriptId }, { subject: stream.transcriptionSessionId });
+  await publish('session.connected', { transcriptId: stream.transcriptId }, { subject: stream.sessionId });
   return Response.json({ metadata: stream.metadata ?? {} }, { status: 202 });
 }
 ```
@@ -489,7 +489,7 @@ The same file runs as a test, is one of the scenarios on the explorer's Scenario
 - more than one source, with each step's operation qualified as `$sourceDescriptions.<name>.<operationId>`, as Arazzo requires. An API in a contract package the set uses is a source by its URL, such as `https://example.org/documents/document-management-openapi.yaml`, so one scenario can test a system built from several packages
 - steps that send or receive a message (Arazzo 1.1), naming an AsyncAPI operation with `action: send` or `receive`. On an events document, receiving waits for the event on the mock's event stream, read as `$message.payload#/<pointer>`, and sending publishes one, with the step's `header` parameters, such as `X-Caller-Id`, as the request's headers. A step on a document with `servers` of its own, reached over a connection rather than the event bus, is refused. A receive step takes the first message of its kind, not taken by an earlier step, that meets its `successCriteria`, so it can pick its own record's event out of several by `subject`. It waits up to its `timeout`, in milliseconds, or 2 seconds when it gives none. A step's `dependsOn` may name earlier steps
 
-A scenario can call the mock's own routes too — registering a stub that stands in for a scheduler, say. Name `https://blueprint.codeforamerica.org/mock/mock-openapi.yaml` as a source and call its operations by the operationIds in `contracts/mock-openapi.yaml`; `controlOperations(mock)` gives them to the runner. Such a scenario runs against the mock only. It's the one source that names no document in the set, and `validate` leaves its operations to the runner, which checks them where they are served.
+A scenario can call the mock's own routes too — registering a stub that stands in for a scheduler, say. Name `https://contracts.codeforamerica.org/mock/mock-openapi.yaml` as a source and call its operations by the operationIds in `contracts/mock-openapi.yaml`; `controlOperations(mock)` gives them to the runner. Such a scenario runs against the mock only. It's the one source that names no document in the set, and `validate` leaves its operations to the runner, which checks them where they are served.
 
 ```js
 import { createMockServer, runScenario, operationIndex, controlOperations } from '@codeforamerica/blueprint-mock-server/server';

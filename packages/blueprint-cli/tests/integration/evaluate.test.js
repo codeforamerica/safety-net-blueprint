@@ -129,7 +129,7 @@ describe('blueprint-evaluate CLI — a fact that errors', () => {
     dir = mkdtempSync(join(tmpdir(), 'evaluate-errors-'));
     const rulesPath = join(dir, 'demo-rules.yaml');
     writeFileSync(rulesPath, yaml.dump({
-      $schema: 'https://blueprint.codeforamerica.org/core/schemas/rules-schema.yaml',
+      $schema: 'https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml',
       domain: 'demo',
       rulesets: {
         broken: {

@@ -12,7 +12,7 @@ import {
 
 // Fixture: a minimal compositions file for the widgets domain
 const FIXTURE_COMPOSITIONS = {
-  $schema: 'https://blueprint.codeforamerica.org/core/schemas/compositions-schema.yaml',
+  $schema: 'https://contracts.codeforamerica.org/core/schemas/compositions-schema.yaml',
   version: '1.0',
   domain: 'widgets',
   compositions: {

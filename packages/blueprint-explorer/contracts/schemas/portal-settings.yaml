@@ -2,7 +2,7 @@
 # portal.yaml in its folder, carried into its release's config/.
 
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: https://blueprint.codeforamerica.org/explorer/schemas/portal-settings.yaml
+$id: https://contracts.codeforamerica.org/explorer/schemas/portal-settings.yaml
 title: Portal settings
 description: >-
   An environment's settings for the explorer's portal: portal.yaml in its folder, which
