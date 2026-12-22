@@ -200,7 +200,7 @@ const el = (tag, text = '', className = '') => {
  *   fetch: what it sends with; apis: where each context's API is, by context,
  *   such as `{ transcription: 'https://…/transcription' }`; contracts: the
  *   set's contracts, as core's artifact (extract); settings: the set's
- *   settings for the transcription package (transcription-settings-schema.yaml),
+ *   settings for the transcription package (settingsSchema in its blueprint.yaml),
  *   a sample a `data:` URL
  * @returns {() => void} Takes it down again
  */

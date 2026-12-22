@@ -87,8 +87,7 @@ function needs(docs, domain, owners) {
   const who = (name) => (name && name === set?.package ? 'this set' : esc(name ?? 'this set'));
 
   const settings = [...owners].flatMap((name) => {
-    const url = docs.find((doc) => doc.type === 'package' && doc.package === name && doc !== set)?.content?.settingsSchema;
-    const schema = url && docs.find((doc) => doc.url === url || doc.content?.$id === url)?.content;
+    const schema = docs.find((doc) => doc.type === 'package' && doc.package === name && doc !== set)?.content?.settingsSchema;
     const given = set?.content?.packages?.[name] ?? {};
     return Object.entries(schema?.properties ?? {}).map(([key, property]) =>
       `<li><code>${esc(key)}</code>${property?.description ? `: ${esc(property.description)}` : ''}${key in given ? ` This set gives <code>${esc(JSON.stringify(given[key]))}</code>.` : ''}</li>`);

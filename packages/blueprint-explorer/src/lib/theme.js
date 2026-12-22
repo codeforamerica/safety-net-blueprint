@@ -6,8 +6,8 @@
  * brand colors, primary, secondary, accent-cool and accent-warm, base for
  * text, and state colors, info, success, warning, error and emergency, some
  * with lighter versions under the same names (secondary-lighter). The defaults are
- * Code for America's; a set's settings change any (explorer-settings.yaml,
- * colors), and a version it doesn't set is worked out from the color it does,
+ * Code for America's; a set's settings change any (colors, in the
+ * explorer's settingsSchema), and a version it doesn't set is worked out from the color it does,
  * with CSS's color-mix(). Every page defines them (site-colors.js), so pages
  * use the properties, never the values.
  */

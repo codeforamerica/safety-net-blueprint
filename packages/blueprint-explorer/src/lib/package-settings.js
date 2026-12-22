@@ -30,9 +30,8 @@ const isRelative = (value) => typeof value === 'string' && value !== '' && !/^[a
  * @returns {Array<{ at: string[], path: string }>} at: the keys down to the setting; path: relative to the set's blueprint.yaml
  */
 export function settingFiles(docs, name) {
-  // The schema the package's blueprint.yaml names, one of its own contracts, known by its URL.
-  const declared = docs.find((doc) => doc.type === 'package' && doc.package === name && doc.content?.settingsSchema)?.content.settingsSchema;
-  const schema = declared && docs.find((doc) => doc.url === declared)?.content;
+  // The schema in the package's blueprint.yaml.
+  const schema = docs.find((doc) => doc.type === 'package' && doc.package === name && doc.content?.settingsSchema)?.content.settingsSchema;
   if (!schema) return [];
   const found = [];
   const walk = (node, value, at) => {

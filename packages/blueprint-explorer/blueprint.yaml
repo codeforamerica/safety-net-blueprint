@@ -49,45 +49,45 @@ settingsSchema:
       additionalProperties: false
       properties:
         primary:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         secondary:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         secondary-light:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         secondary-lighter:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         accent-cool:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         accent-warm:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         accent-warm-lighter:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         base:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         base-light:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         base-lightest:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         info:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         info-lighter:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         success:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         success-lighter:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         warning:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         warning-lighter:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         error:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         error-lighter:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         emergency:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
         emergency-lighter:
-          $ref: '#/$defs/color'
+          $ref: '#/settingsSchema/$defs/color'
     organization:
       description: Who publishes the site, named in the footer. Defaults to Code for America.
       type: object
