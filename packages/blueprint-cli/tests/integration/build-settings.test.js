@@ -52,8 +52,7 @@ describe('blueprint-build and a set\'s settings', () => {
     mkdirSync(join(pkg, 'contracts'), { recursive: true });
     writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: '@x/pkg', files: ['blueprint.yaml', 'contracts/', 'check.mjs'] }));
     writeFileSync(join(pkg, 'check.mjs'), "process.stdout.write('[]');\n");
-    writeFileSync(join(pkg, 'contracts/pkg-settings.yaml'), '$schema: https://json-schema.org/draft/2020-12/schema\n$id: https://example.org/pkg/pkg-settings.yaml\ntype: object\n');
-    writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\nsettingsSchema: https://example.org/pkg/pkg-settings.yaml\nvalidators:\n  - command: [node, check.mjs]\n');
+    writeFileSync(join(pkg, 'blueprint.yaml'), 'sources: [contracts]\nurl: https://example.org/pkg/\nsettingsSchema:\n  type: object\nvalidators:\n  - command: [node, check.mjs]\n');
     const { status, stderr } = build(`--spec=${join(pkg, 'blueprint.yaml')}`, `--out=${join(pkg, 'build')}`);
     assert.equal(status, 0, stderr);
   });
