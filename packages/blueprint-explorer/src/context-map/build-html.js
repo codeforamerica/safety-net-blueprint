@@ -13,7 +13,6 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync } from 'fs';
 import { resolve, dirname, basename, extname, relative, join } from 'path';
 import { fileURLToPath } from 'url';
-import { loadConfig } from '../lib/config.js';
 import { COLORS, FONT } from '../lib/theme.js';
 import { breadcrumb } from '../lib/html.js';
 
@@ -23,12 +22,13 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // outDir: where to write per-page HTML files
 const args       = process.argv.slice(2);
 const contentArg = args.find(a => a.startsWith('--content='));
+const nameArg    = args.find(a => a.startsWith('--name='));
 const positional = args.filter(a => !a.startsWith('--'));
 const srcDir     = positional[0] ? resolve(positional[0]) : resolve(__dirname, '../dist');
 const outDir     = positional[1] ? resolve(positional[1]) : resolve(__dirname, '..');
 const contentDir = contentArg ? resolve(contentArg.slice('--content='.length)) : null;
 const hubHref    = contentDir ? relative(outDir, join(contentDir, 'index.html')) : '../../index.html';
-const { name: projectName } = contentDir ? loadConfig(contentDir) : { name: 'Blueprint' };
+const projectName = nameArg ? nameArg.slice('--name='.length) : 'Blueprint';
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
 
@@ -177,5 +177,5 @@ for (const fragmentFile of fragmentFiles) {
   const outPath      = resolve(outDir, fragmentFile);
 
   writeFileSync(outPath, pageHtml, 'utf8');
-  console.log(`Written: ${outPath}`);
+  console.error(`Written: ${outPath}`);
 }

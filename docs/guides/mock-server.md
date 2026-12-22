@@ -301,7 +301,7 @@ curl -X DELETE http://localhost:1080/mock/stubs/http                            
 Routing hands a domain, an API declared within one, or operations to something other than the mock — a real service at a URL, or code — while everything else stays mocked. Routing is configuration, not part of the contracts; why, and how the same rules carry over to a state's own gateway, is in [routing](../architecture/cross-cutting/routing.md). It is how a state connects its backend one domain at a time without leaving the mock environment, and how a page with no backend answers an operation itself.
 
 ```yaml
-# routing.yaml — per environment; keep it out of the contracts directory
+# environments/staging/routing.yaml — per environment; keep it out of the contracts directory
 routing:
   - domain: intake
     to: https://intake.state.example.gov
@@ -313,6 +313,14 @@ routing:
     except: [{ domain: communication, api: transcription-sessions }]
     to: https://communication.state.example.gov
 ```
+
+An environment's routing belongs in its folder, beside its `.env`, and `blueprint-release` carries it into the release's `config/routing.yaml`, with each module a handler names bundled in `config/adapters/` (see [Release](../architecture/build-and-release.md#7-release)). Started on that release, the mock uses it:
+
+```bash
+blueprint-mock --spec=./release/staging
+```
+
+`--routing` gives a file in its place:
 
 ```bash
 npm run mock:start -- --routing=routing.yaml
@@ -407,7 +415,7 @@ handler: async (request) => {
 },
 ```
 
-A built explorer takes its routing from each environment's `routing: { type, file }` in its `config.yaml`, or from a script of the site's own: see the explorer README's [Environments](../../packages/blueprint-explorer/README.md#environments).
+The explorer's portal takes each environment's routing from its release, the same file, or from a script of the site's own: see the explorer README's [Environments](../../packages/blueprint-explorer/README.md#environments).
 
 What a handler answers is checked against the operation's response schema. One the schema doesn't allow is answered `502`, naming what is wrong, and logged, so a broken handler shows at once.
 

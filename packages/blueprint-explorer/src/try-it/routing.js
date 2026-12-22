@@ -3,8 +3,8 @@
  * or with `type: env`, every API to its address.
  *
  * The site's routing is what BlueprintExplorer.routing holds, in the mock
- * server's routing format: the routing file config.yaml names, bundled with
- * its handler modules (lib/site-routing.js), and whatever the site's script
+ * server's routing format: the routing file the explorer's settings name, bundled with
+ * its handler modules (lib/environment-script.js), and whatever the site's script
  * adds (lib/site-script.js). With none, every call is answered in the page.
  * Where an API has several implementations, such as a transcription session
  * adapter for each service, each entry's match picks one per request: a
@@ -36,7 +36,7 @@ export const matchText = (entry) => Object.entries(entry.match ?? {})
 
 /**
  * The file a site's routing names as an entry's handler, which the build
- * keeps beside the bundled module (lib/site-routing.js), so the control
+ * keeps beside the bundled module (lib/environment-script.js), so the control
  * panel can say what answers each entry.
  */
 export const HANDLER_FILE = Symbol.for('blueprint-explorer.handler-file');

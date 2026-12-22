@@ -5,11 +5,11 @@
  * Copies blueprint-explorer/authored/ into <contentDir>/authored/: the
  * Blueprint's own pages for state leadership (adoption model, executive
  * summary, architecture principles). Only for a site that asks for them, with
- * `blueprint_pages: true` in config.yaml, or names a folder of its own with
+ * `blueprint_pages: true` in the explorer's settings, or names a folder of its own with
  * --authored: a developer portal built from the explorer has pages of its
  * own (lib/site-pages.js), and none of these.
  *
- * Performs token substitution on HTML files using values from config.yaml:
+ * Performs token substitution on HTML files using values from the explorer's settings:
  *   {{project_name}}  → config.name
  *   {{repo_url}}      → config.repo.url (or empty string)
  *   {{repo_branch}}   → config.repo.branch (or "main")
@@ -21,19 +21,18 @@
 import { readdirSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { loadConfig } from './lib/config.js';
-import { scriptFlags } from './lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * @param {{ contentDir: string, authoredDir?: string }} opts
+ * @param {{ contentDir: string, authoredDir?: string, config?: object }} opts -
+ *   config: the site's settings
  */
-export function build({ contentDir, authoredDir }) {
+export function build({ contentDir, authoredDir, config }) {
   // Default authored source is the package's own authored/ directory.
   const srcDir = authoredDir ?? resolve(__dirname, '..', 'authored');
 
-  const { name: projectName, repo, blueprint_pages: blueprintPages } = loadConfig(contentDir);
+  const { name: projectName, repo, blueprint_pages: blueprintPages } = config;
   const repoUrl    = repo?.url    ?? '';
   const repoBranch = repo?.branch ?? 'main';
 
@@ -55,17 +54,5 @@ export function build({ contentDir, authoredDir }) {
       writeFileSync(dst, readFileSync(src));
     }
   }
-  console.log('  wrote authored/');
-}
-
-// CLI entry point
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node authored.js --content=<path> [--authored=<source-dir>]', {
-    options: { authored: { type: 'string' } },
-    required: ['content'],
-  });
-  build({
-    contentDir: flags.content,
-    authoredDir: flags.authored ? resolve(process.cwd(), flags.authored) : undefined,
-  });
+  console.error('  wrote authored/');
 }

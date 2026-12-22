@@ -34,7 +34,7 @@ describe('build({ settings })', () => {
   });
 
   test("a field that isn't a setting is refused, listing what are", () => {
-    assert.throws(() => build([api], { settings: { url: 'https://example.org/' } }), /build: url is no setting\. Settings are capabilities, events, relationships, casing, pagination, search\./);
+    assert.throws(() => build([api], { settings: { url: 'https://example.org/' } }), /build: url is no setting\. Settings are capabilities, events, relationships, casing, pagination, search, outputs, packages\./);
   });
 });
 

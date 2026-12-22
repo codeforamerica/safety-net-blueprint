@@ -2,7 +2,7 @@
  * Shared filesystem paths for all explorer build scripts.
  */
 
-import { readdirSync, existsSync } from 'fs';
+import { readdirSync } from 'fs';
 import { dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
 import { warnDeprecated } from './flags.js';
@@ -35,7 +35,7 @@ const PRIORITY = ['openapi', 'state-machine'];
  * Build a source file link from repo config and a path relative to the resolved dir.
  * Returns null if repo.url is not configured.
  *
- * @param {object|null} repo  - The repo object from config.yaml
+ * @param {object|null} repo  - The repo object from the explorer's settings
  * @param {string} relPath    - Path relative to the built contracts dir (mirrors source structure)
  * @returns {string|null}
  */
@@ -58,18 +58,15 @@ export function buildSpecLink(repo, relPath) {
  * annotations-docs is merged into annotations.
  *
  * @param {string} slug          - domain slug, e.g. 'intake'
- * @param {string|null} specDir - absolute path to built contracts directory
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - the contract set
  * @param {{ include?: string[], exclude?: string[] }} [opts]
  *   include — only show these suffixes (e.g. ['openapi', 'state-machine']); if omitted, show all
  *   exclude — suffixes to omit (ignored when include is set)
- * @param {object|null} [repo] - repo config from config.yaml; if provided, pairs include a link href
+ * @param {object|null} [repo] - repo from the explorer's settings; if provided, pairs include a link href
  */
-export function specSourcePairs(slug, specDir, { include, exclude = [] } = {}, repo = null) {
-  if (!specDir || !existsSync(specDir)) return [];
-
-  // Collect all matching relative paths — search recursively since resolved
-  // files now live under domains/ subdirectories.
-  const allRelPaths = readdirSync(specDir, { recursive: true })
+export function specSourcePairs(slug, docs, { include, exclude = [] } = {}, repo = null) {
+  // Every document of the domain, wherever it is in the set.
+  const allRelPaths = docs.map((doc) => doc.relativePath)
     .filter(f => typeof f === 'string' && basename(f).startsWith(`${slug}-`) && f.endsWith('.yaml'));
 
   // Build suffix → relPath map (normalized forward-slash paths for URL use).

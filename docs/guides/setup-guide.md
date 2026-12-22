@@ -42,11 +42,13 @@ npm install @codeforamerica/blueprint-safety-net-contracts @codeforamerica/bluep
   blueprint.yaml      # Where your own contracts are, and your settings
   src/                # Your own contracts, if any
   overlays/           # Your overlays, for every environment (organized however you like)
-  environments/       # Each environment's release settings
-    production.yaml   # How its callers sign in, where that differs from the build
-    production.env    # Its values for the ${VAR}s, as NAME=value lines
+  environments/       # A folder for each environment
+    production/
+      .env            # Its values for the ${VAR}s, as NAME=value lines
+      sign-in.yaml    # How its callers sign in, where that differs from the build
+      routing.yaml    # Where its calls go, if something other than the mock answers some
   build/              # The build (gitignored)
-  released/           # Each environment's release (gitignored)
+  release/            # Each environment's release, in a folder of its name (gitignored)
   package.json
 ```
 
@@ -57,11 +59,11 @@ npm install @codeforamerica/blueprint-safety-net-contracts @codeforamerica/bluep
 sources: [src]
 ```
 
-Add `build/` and `released/` to `.gitignore`:
+Add `build/` and `release/` to `.gitignore`:
 
 ```
 build/
-released/
+release/
 ```
 
 ### 4. Add npm scripts
@@ -70,11 +72,11 @@ released/
 {
   "scripts": {
     "build": "blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build",
-    "release:local": "blueprint-release --spec=./build --env-variables=./environments/dev-localhost.env --out=./released/dev-localhost",
-    "release:prod": "blueprint-release --spec=./build --env-overlay=./environments/production.yaml --env-variables=./environments/production.env --out=./released/production",
-    "validate": "blueprint-validate --spec=./released/dev-localhost",
-    "mock:start": "blueprint-mock --spec=./released/dev-localhost",
-    "explorer": "blueprint-build-explorer --spec=./build --out=./explorer",
+    "release:local": "blueprint-release --spec=./build --environment=./environments/dev-localhost --out=./release",
+    "release:prod": "blueprint-release --spec=./build --environment=./environments/production --out=./release",
+    "validate": "blueprint-validate --spec=./release/dev-localhost",
+    "mock:start": "blueprint-mock --spec=./release/dev-localhost",
+    "portal": "blueprint-portal --build=./build --release=./release/dev-localhost --out=./portal",
     "verify": "npm run build && npm run release:local && npm run validate"
   }
 }
@@ -131,7 +133,7 @@ jobs:
       - name: Build, release locally and validate
         run: npm run verify
       # Fails if production's overlay changes more than how callers sign in,
-      # or a ${VAR} has no value. A deploy step takes released/production.
+      # or a ${VAR} has no value. A deploy step takes release/production.
       - name: Release for production
         run: npm run release:prod
 
@@ -143,28 +145,24 @@ jobs:
           npm test
 ```
 
-The mock runs the local release, for `dev-localhost`, whose env file gives the mock server's addresses on your machine; production's release takes its overlay and its env file. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
+The mock runs the local release, for `dev-localhost`, whose env file gives the mock server's addresses on your machine; production's release takes its overlay, its env file and its routing. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
 
-## Building the Explorer
+## The Explorer
 
-The Explorer generates visual and reference documentation from your build — state machine docs, event catalog, API reference, data dictionaries, and more. Run it after building:
-
-```bash
-npx blueprint-build-explorer --spec=./build --out=./explorer
-```
-
-- `--spec` — path to your build (output of `npm run build`).
-- `--out` — the folder the site is written to.
-
-Build one section with `--only`:
+The explorer makes visual and reference documentation of your contracts: state machine docs, event catalog, API reference, data dictionaries, and more. It's a contract package: list it in your `devDependencies`, and every build has its site:
 
 ```bash
-npx blueprint-build-explorer --only=api-reference --spec=./build --out=./explorer
-npx blueprint-build-explorer --only=state-machine-docs --spec=./build --out=./explorer
-npx blueprint-build-explorer --only=event-catalog --spec=./build --out=./explorer
+npm install --save-dev @codeforamerica/blueprint-explorer
+npm run build    # the site is in build/dist/@codeforamerica/blueprint-explorer/
 ```
 
-The output is a set of static HTML files that can be published as a documentation site alongside your contracts.
+Give it settings, such as the site's name, under `packages` in your `blueprint.yaml`. To try the contracts in the browser too, put the site together with your releases:
+
+```bash
+npm run release:local && npm run portal
+```
+
+Either is a set of static HTML files that can be published alongside your contracts. See the explorer's README for its settings and environments.
 
 ## Updating base specs
 
@@ -182,7 +180,7 @@ Pinning to exact versions (not ranges) gives you control over when to adopt chan
 ## Security considerations
 
 - **Never put a secret in a contract** — not in an overlay, and not in an env file. Everything released is published: the explorer shows it, and clients are generated from it. A secret belongs to the running service's own configuration.
-- **Keep `build/` and `released/` out of version control** — they're generated output
+- **Keep `build/` and `release/` out of version control** — they're generated output
 - **Set deployment-specific values in CI** (an API's address, an identity provider's address) with CI variables, which override the env file's values for the names it declares
 - **Review overlay changes** — overlays can modify auth schemas, security schemes, and server URLs. Treat overlay changes with the same scrutiny as code changes.
 

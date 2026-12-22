@@ -1,15 +1,15 @@
 {
   "name": "@codeforamerica/blueprint-explorer",
   "version": "0.3.1",
-  "description": "Static documentation generator for Blueprint framework projects \u2014 contract reference, state machine diagrams, event catalog, and data dictionaries",
+  "description": "Documentation and a developer portal for Blueprint contract sets, as a contract package: its generators make a site of the contracts in a set's build and releases",
   "type": "module",
-  "exports": {
-    ".": "./src/index.js"
-  },
   "files": [
+    "bin/",
+    "blueprint.yaml",
+    "contracts/",
+    "generators/",
     "src/",
     "dist/",
-    "build.js",
     "schemas/",
     "authored/"
   ],
@@ -45,5 +45,8 @@
   "devDependencies": {
     "@codeforamerica/blueprint-harness": "*",
     "@codeforamerica/blueprint-mock-server": "^0.5.0"
+  },
+  "bin": {
+    "blueprint-portal": "./bin/portal.js"
   }
 }

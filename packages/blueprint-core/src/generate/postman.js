@@ -259,9 +259,7 @@ function assembleCollection(apiSpecs, { baseUrl, collectionId }) {
   const resourceFolders = new Map();
   const variables = new Map();
 
-  console.log('\nGenerating requests...');
   for (const api of apiSpecs) {
-    console.log(`  Processing ${api.title}...`);
     const { folders, callerId } = generateApiRequests(api);
 
     if (!contextFolders.has(api.context)) {
@@ -272,7 +270,6 @@ function assembleCollection(apiSpecs, { baseUrl, collectionId }) {
 
     for (const { resourceName, items: requests } of folders) {
       const folderName = capitalize(resourceName);
-      console.log(`    Generated ${requests.length} requests → ${api.context} / ${folderName}`);
 
       const key = `${api.context}/${resourceName}`;
       if (!resourceFolders.has(key)) {

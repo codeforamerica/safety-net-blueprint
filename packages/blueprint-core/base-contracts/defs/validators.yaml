@@ -14,7 +14,7 @@ $defs:
   Input:
     description: What a validator is given.
     type: object
-    required: [docs, facts]
+    required: [docs, extracts]
     additionalProperties: false
     properties:
       docs:
@@ -22,8 +22,8 @@ $defs:
         description: Every document in the contract set, the packages' included.
         items:
           $ref: "#/$defs/Document"
-      facts:
-        $ref: "#/$defs/Facts"
+      extracts:
+        $ref: "#/$defs/Extracts"
 
   Document:
     description: >
@@ -72,7 +72,7 @@ $defs:
         type: array
         description: >
           Every $ref in the document, each once, in the order written. One
-          into another document is resolved in `facts.references`.
+          into another document is resolved in `extracts.references`.
         items:
           $ref: "#/$defs/Ref"
       model:
@@ -107,11 +107,11 @@ $defs:
         type: [boolean, "null"]
         description: >
           Whether it resolves within the document; null for one into another
-          document, which `facts.references` resolves.
+          document, which `extracts.references` resolves.
       target:
         description: What it points at within the document, or null.
 
-  Facts:
+  Extracts:
     description: >
       What core's extract() reads out of the whole set, one entry for each of
       its types but `docs`, as types.d.ts describes them; each is null when

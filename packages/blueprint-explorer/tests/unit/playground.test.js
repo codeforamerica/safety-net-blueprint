@@ -6,14 +6,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { transcriptRows, lineInProgress, durationMs, dueAt, stateName } from '../../src/playground/conversation.js';
-import { reachableByEnvironment, conversationOperations, conversationCapability } from '../../src/playground/build.js';
-import { readEnvironments } from '../../src/lib/environments.js';
+import { conversationOperations, conversationCapability } from '../../src/playground/build.js';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import yaml from 'js-yaml';
 import { discover, load } from '@codeforamerica/blueprint-core';
-import { explorerConfigDir, releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
+import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const event = (type, key, text, time) => ({ type: `communication.transcription_session.${type}`, time, data: { key, text } });
 
@@ -55,19 +54,6 @@ describe('the timer service the page plays', () => {
   it('names a state in words', () => {
     assert.equal(stateName('connected'), 'Connected');
     assert.equal(stateName('idle_check'), 'Idle check');
-  });
-});
-
-describe('the services the page can reach', () => {
-  it("are worked out for every environment, for the page to read for the one picked", () => {
-    // The harness's dev-browser transcribes in the page with Whisper;
-    // dev-browser-hybrid adds the fake service that needs the visitor signed
-    // in; dev-localhost mocks nothing in the page.
-    assert.deepEqual(reachableByEnvironment(explorerConfigDir, readEnvironments(explorerConfigDir)), {
-      'dev-browser': ['whisper'],
-      'dev-browser-hybrid': ['whisper', 'fake-secured'],
-      'dev-localhost': [],
-    });
   });
 });
 

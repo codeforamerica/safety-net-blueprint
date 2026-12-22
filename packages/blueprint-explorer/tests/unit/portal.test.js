@@ -1,0 +1,59 @@
+/**
+ * A portal (src/portal.js): the build's site, with each release's
+ * environment and the list of them, in the order given; refusing a release
+ * of another build, or portal settings that don't fit.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import vm from 'node:vm';
+import yaml from 'js-yaml';
+import { buildPortal } from '../../src/portal.js';
+import { buildDir, releasesDir } from '@codeforamerica/blueprint-harness/paths.js';
+
+const release = (name) => join(releasesDir, name);
+const quiet = async (fn) => {
+  const log = console.error; console.error = () => {};
+  try { return await fn(); } finally { console.error = log; }
+};
+
+test("the build's site, with each release's environment, in the order given, the first the default", async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
+  const names = await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-localhost'), release('dev-browser')], out }));
+  assert.deepEqual(names, ['dev-localhost', 'dev-browser']);
+  assert.ok(existsSync(join(out, 'index.html')), 'the site');
+  const page = { Response: class {} };
+  page.globalThis = page;
+  vm.runInNewContext(readFileSync(join(out, 'environments.js'), 'utf8'), page);
+  assert.deepEqual(JSON.parse(JSON.stringify(page.BlueprintExplorer.environments)), [{ name: 'dev-localhost' }, { name: 'dev-browser' }]);
+  vm.runInNewContext(readFileSync(join(out, 'environments/dev-localhost.js'), 'utf8'), page);
+  assert.equal(page.BlueprintExplorer.loaded['dev-localhost'].routing.type, 'env', 'mock: false, from its portal settings');
+  assert.equal(existsSync(join(out, 'sign-in-return.html')), false, 'no environment signs in');
+});
+
+test('an environment whose portal settings name an OAuth client brings the page the popup returns to', async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
+  await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-browser-hybrid')], out }));
+  assert.ok(existsSync(join(out, 'sign-in-return.html')));
+});
+
+test("a release of another build is refused, since its contracts aren't the site's", async () => {
+  const other = join(mkdtempSync(join(tmpdir(), 'portal-')), 'dev-localhost');
+  cpSync(release('dev-localhost'), other, { recursive: true });
+  const manifest = join(other, '.blueprint/manifest.yaml');
+  writeFileSync(manifest, yaml.dump({ ...yaml.load(readFileSync(manifest, 'utf8')), build: 'sha256:0' }));
+  await assert.rejects(buildPortal({ build: buildDir, releases: [other], out: join(tmpdir(), 'never') }), /released from another build/);
+});
+
+test("portal settings that don't match portal-settings.yaml are refused, naming the file", async () => {
+  const other = join(mkdtempSync(join(tmpdir(), 'portal-')), 'dev-localhost');
+  cpSync(release('dev-localhost'), other, { recursive: true });
+  writeFileSync(join(other, 'config/portal.yaml'), 'mock: sometimes\n');
+  await assert.rejects(buildPortal({ build: buildDir, releases: [other], out: join(tmpdir(), 'never') }), /portal\.yaml doesn't match portal-settings\.yaml/);
+});
+
+test('a build without the explorer has no site to put together', async () => {
+  await assert.rejects(buildPortal({ build: release('dev-localhost'), releases: [release('dev-localhost')], out: join(tmpdir(), 'never') }), /has no explorer site/);
+});

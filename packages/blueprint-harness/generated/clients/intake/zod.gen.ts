@@ -34,6 +34,11 @@ export const zApplicationWritable = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -75,6 +80,11 @@ export const zApplication = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -343,6 +353,11 @@ export const zApplicationCreate = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -383,6 +398,11 @@ export const zApplicationUpdate = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -694,6 +714,11 @@ export const zApplicationList = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10)),
         links: z.optional(z.object({
             proofOfIncomeDocument: z.optional(z.string())
@@ -1494,6 +1519,11 @@ export const zApplicationDetailsResponse = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10)),
         links: z.optional(z.object({
             proofOfIncomeDocument: z.optional(z.string())
@@ -2490,6 +2520,11 @@ export const zApplicationWritableWritable = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10))
 });
 
@@ -2528,6 +2563,11 @@ export const zApplicationWritable2 = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10))
 }).and(z.object({
     proofOfIncomeDocumentId: z.optional(z.uuid()),
@@ -2652,6 +2692,11 @@ export const zApplicationCreateWritable = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10))
 }).and(z.object({
     id: z.optional(z.uuid())
@@ -2689,6 +2734,11 @@ export const zApplicationUpdateWritable = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10))
 });
 
@@ -2880,6 +2930,11 @@ export const zApplicationListWritable = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10))
     }).and(z.object({
         proofOfIncomeDocumentId: z.optional(z.uuid()),
@@ -3208,6 +3263,11 @@ export const zApplicationDetailsResponseWritable = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10))
     }).and(z.object({
         proofOfIncomeDocumentId: z.optional(z.uuid()),
@@ -3455,6 +3515,11 @@ export const zListApplicationsResponse = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10)),
         links: z.optional(z.object({
             proofOfIncomeDocument: z.optional(z.string())
@@ -3729,6 +3794,11 @@ export const zCreateApplicationData = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10)),
         links: z.optional(z.object({
             proofOfIncomeDocument: z.optional(z.string())
@@ -3775,6 +3845,11 @@ export const zCreateApplicationResponse = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -4067,6 +4142,11 @@ export const zGetApplicationResponse = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -4336,6 +4416,11 @@ export const zUpdateApplicationData = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10)),
         links: z.optional(z.object({
             proofOfIncomeDocument: z.optional(z.string())
@@ -4382,6 +4467,11 @@ export const zUpdateApplicationResponse = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -5687,6 +5777,11 @@ export const zSubmitApplicationResponse = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -5966,6 +6061,11 @@ export const zOpenApplicationResponse = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -6248,6 +6348,11 @@ export const zCloseApplicationResponse = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -6527,6 +6632,11 @@ export const zWithdrawApplicationResponse = z.object({
     type: z.optional(z.enum(['new', 'renewal'])),
     interviewDate: z.optional(z.iso.date()),
     labels: z.optional(z.record(z.string(), z.string())),
+    applicationDocumentsReceived: z.optional(z.array(z.enum([
+        'identity',
+        'income',
+        'rent'
+    ]))),
     countyCode: z.optional(z.string().max(10)),
     links: z.optional(z.object({
         proofOfIncomeDocument: z.optional(z.string())
@@ -7200,6 +7310,11 @@ export const zGetApplicationDetailsResponse = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10)),
         links: z.optional(z.object({
             proofOfIncomeDocument: z.optional(z.string())
@@ -7617,6 +7732,11 @@ export const zUpdateApplicationDetailsResponse = z.object({
         type: z.optional(z.enum(['new', 'renewal'])),
         interviewDate: z.optional(z.iso.date()),
         labels: z.optional(z.record(z.string(), z.string())),
+        applicationDocumentsReceived: z.optional(z.array(z.enum([
+            'identity',
+            'income',
+            'rent'
+        ]))),
         countyCode: z.optional(z.string().max(10)),
         links: z.optional(z.object({
             proofOfIncomeDocument: z.optional(z.string())

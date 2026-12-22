@@ -55,11 +55,15 @@ function hexFacePt(cx, cy, r, angleDeg, ext = 0) {
   return [cx + dist * hcos(angleDeg), cy + dist * hsin(angleDeg)];
 }
 
-/** Wrap text into lines fitting maxPx at fontSize (character-count approximation). */
-function wrapLines(str, maxPx, fontSize) {
+/**
+ * Wrap text into lines fitting maxPx at fontSize (character-count
+ * approximation), at most maxLines of them, the last ending in an ellipsis
+ * when the text runs past it, so it stays inside its hexagon.
+ */
+function wrapLines(str, maxPx, fontSize, maxLines = Infinity) {
   const charW = fontSize * 0.62;
   const max   = Math.floor(maxPx / charW);
-  const words = (str || '').split(' ');
+  const words = (str || '').split(/\s+/).filter(Boolean);
   const lines = [];
   let cur = '';
   for (const w of words) {
@@ -68,7 +72,10 @@ function wrapLines(str, maxPx, fontSize) {
     else cur = test;
   }
   if (cur) lines.push(cur);
-  return lines;
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines);
+  kept[maxLines - 1] = `${kept[maxLines - 1].replace(/[\s,.;:]*$/, '')}…`;
+  return kept;
 }
 
 // ── SVG primitive helpers ──────────────────────────────────────────────────
@@ -184,8 +191,7 @@ function groupIntoFlows(cfg) {
   }
 
   for (const a of cfg.apis || []) {
-    const callers = Array.isArray(a.callers) ? a.callers : (a.callers ? [a.callers] : []);
-    for (const caller of callers) {
+    for (const caller of a.callers) {
       const key = `${caller}\u2192${a.domain}:api`;
       if (!flowMap.has(key)) {
         flowMap.set(key, { from: caller, to: a.domain, type: 'api', names: [], statuses: [] });
@@ -237,14 +243,6 @@ function renderOverview() {
     `<g class="slide-nav">${svgText('Click a domain to explore', 12, 27, { anchor: 'start', size: 9, fill: '#9ca3af', italic: true })}</g>`,
   ];
 
-  // Cross-cutting banner
-  const cc = (config.cross_cutting || []).join(' \u00b7 ');
-  parts.push(
-    `<rect x="40" y="55" width="${W - 80}" height="46" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1"/>`,
-    svgText('CROSS-CUTTING CONCERNS', 700, 73, { anchor: 'middle', size: 9, weight: 700, fill: '#006152' }),
-    svgText(cc, 700, 90, { anchor: 'middle', size: 12, fill: '#00AD93' }),
-  );
-
   // Domain hexagons
   const inrOv   = R_OV * hcos(30);
   const LABEL_W = inrOv * 1.5;   // labels are short — generous budget
@@ -258,7 +256,7 @@ function renderOverview() {
     parts.push(hexPoly(cx, cy, R_OV, d.status));
 
     const labelLines = wrapLines(d.label, LABEL_W, 13);
-    const descLines  = wrapLines(d.description || '', DESC_W, 9);
+    const descLines  = wrapLines(d.description || '', DESC_W, 9, 5);
 
     const LLH = 17, DLH = 12, GAP = 5;
     const totalH = labelLines.length*LLH + GAP + descLines.length*DLH;
@@ -356,7 +354,7 @@ function renderDetail(domainId) {
 
     // Label, description, entities inside hex
     const labelLines = wrapLines(partner.label, MAX_W, 12);
-    const descLines  = wrapLines(partner.description || '', MAX_W, 8.5);
+    const descLines  = wrapLines(partner.description || '', MAX_W, 8.5, 4);
     const entArr     = partner.entities || [];
     const entStr     = entArr.slice(0, 3).join(', ') + (entArr.length > 3 ? '\u2026' : '');
     const entLines   = wrapLines(entStr, MAX_W, 7.5);
@@ -428,7 +426,7 @@ function renderDetail(domainId) {
 
   const C_MAX_W   = CR * hcos(30) * 1.6;
   const cLabelLns = wrapLines(center.label, C_MAX_W, 17);
-  const cDescLns  = wrapLines(center.description || '', C_MAX_W, 9.5);
+  const cDescLns  = wrapLines(center.description || '', C_MAX_W, 9.5, 6);
   const cEntStr   = (center.entities || []).join(' \u00b7 ');
   const cEntLns   = wrapLines(cEntStr, C_MAX_W, 8.5);
 
@@ -449,14 +447,13 @@ function renderDetail(domainId) {
 
 /**
  * @param {Object} pkgConfig  enriched explorer config (from resolveConfig())
- * @param {Object} mapConfig  context-map layout config (context-map/config/config.yaml)
+ * @param {Object} mapConfig  the diagram's title
  * @param {string} outDir     directory to write HTML fragment files into
  */
 export function renderContextMap(pkgConfig, mapConfig, outDir) {
   config = {
     title:         mapConfig.title,
     subtitle:      mapConfig.subtitle,
-    cross_cutting: pkgConfig.cross_cutting,
     events:        pkgConfig.events,
     apis:          pkgConfig.apis,
     domains:       pkgConfig.domains || [],
@@ -466,13 +463,13 @@ export function renderContextMap(pkgConfig, mapConfig, outDir) {
 
   const overviewHtml = renderOverview();
   writeFileSync(resolve(outDir, 'domains.html'), overviewHtml, 'utf8');
-  console.log('Written: domains.html');
+  console.error('Written: domains.html');
 
   for (const d of config.domains) {
     if (d.status === 'not-started') continue;
     const html = renderDetail(d.id);
     writeFileSync(resolve(outDir, `domain_${d.id}.html`), html, 'utf8');
-    console.log(`Written: domain_${d.id}.html`);
+    console.error(`Written: domain_${d.id}.html`);
   }
 
 }

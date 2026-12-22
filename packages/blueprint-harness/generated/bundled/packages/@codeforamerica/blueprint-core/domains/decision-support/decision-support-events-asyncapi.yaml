@@ -931,8 +931,9 @@ channels:
                         - error
                       properties:
                         call:
-                          description: The call that was tried, the corrected one sent or else the one proposed.
                           type: object
+                          description: |
+                            An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
                           additionalProperties: false
                           required:
                             - operationId
@@ -3171,8 +3172,9 @@ operations:
                           - error
                         properties:
                           call:
-                            description: The call that was tried, the corrected one sent or else the one proposed.
                             type: object
+                            description: |
+                              An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
                             additionalProperties: false
                             required:
                               - operationId
@@ -3394,8 +3396,9 @@ operations:
                         - error
                       properties:
                         call:
-                          description: The call that was tried, the corrected one sent or else the one proposed.
                           type: object
+                          description: |
+                            An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
                           additionalProperties: false
                           required:
                             - operationId
@@ -6574,8 +6577,9 @@ components:
                       - error
                     properties:
                       call:
-                        description: The call that was tried, the corrected one sent or else the one proposed.
                         type: object
+                        description: |
+                          An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
                         additionalProperties: false
                         required:
                           - operationId
@@ -7938,8 +7942,9 @@ components:
                   - error
                 properties:
                   call:
-                    description: The call that was tried, the corrected one sent or else the one proposed.
                     type: object
+                    description: |
+                      An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
                     additionalProperties: false
                     required:
                       - operationId

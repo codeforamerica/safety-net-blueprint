@@ -32,7 +32,9 @@ let comboCount = 0;
  * @param {{ choices?: { value: string, detail?: string }[], none?: string, matchDetail?: boolean }} [options] -
  *   The choices to start with; what the list says when there are none; and
  *   whether typing matches a choice's detail as well as its value
- * @returns {{ setChoices: (choices: { value: string, detail?: string }[]) => void }}
+ * @returns {{ setChoices: (choices: { value: string, detail?: string }[], none?: string) => void }}
+ *   setChoices: the choices now, and what the list says while there are none,
+ *   when it isn't what `none` says
  */
 export function combobox(box, { choices: initial = [], none = 'none', matchDetail = true } = {}) {
   const id = `combo-${++comboCount}`;
@@ -49,6 +51,7 @@ export function combobox(box, { choices: initial = [], none = 'none', matchDetai
   wrap.append(box, list);
 
   let choices = initial;
+  let empty = none;
   let shown = [];
   let active = -1;
   let typed = false; // narrowed only by what's typed, not by a value already in the box
@@ -64,7 +67,7 @@ export function combobox(box, { choices: initial = [], none = 'none', matchDetai
       if (choice.detail) option.append(el('span', choice.detail, 'combo-detail'));
       option.addEventListener('mousedown', (event) => { event.preventDefault(); choose(choice.value); });
       return option;
-    }) : [el('li', choices.length ? 'nothing matches' : none, 'combo-none')]));
+    }) : [el('li', choices.length ? 'nothing matches' : empty, 'combo-none')]));
     if (active >= 0) box.setAttribute('aria-activedescendant', `${id}-${active}`);
     else box.removeAttribute('aria-activedescendant');
     // The highlighted option in view, scrolling the list and nothing else.
@@ -120,8 +123,9 @@ export function combobox(box, { choices: initial = [], none = 'none', matchDetai
     }
   });
   return {
-    setChoices: (next) => {
+    setChoices: (next, saying = none) => {
       choices = next;
+      empty = saying;
       if (!list.hidden) render();
     },
   };

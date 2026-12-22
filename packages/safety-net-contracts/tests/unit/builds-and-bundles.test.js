@@ -26,6 +26,7 @@ const SRC = resolve(__dirname, '..', '..', 'src');
 // The set, with its URL and settings, as the root build reads it.
 const BLUEPRINT = resolve(__dirname, '..', '..', 'blueprint.yaml');
 const BUILD = fileURLToPath(import.meta.resolve('@codeforamerica/blueprint-cli/scripts/build.js'));
+const DEREFERENCE = fileURLToPath(import.meta.resolve('@codeforamerica/blueprint-cli/scripts/dereference.js'));
 const OWN_URL = 'https://blueprint.codeforamerica.org/safety-net/';
 const PACKAGE_DIR = resolve(__dirname, '..', '..');
 const PACKAGE_NAME = JSON.parse(readFileSync(join(PACKAGE_DIR, 'package.json'), 'utf8')).name;
@@ -36,19 +37,23 @@ function yamlFiles(dir) {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-for (const bundle of [false, true]) {
-  test(`the contracts build${bundle ? ' and bundle' : ''}, with no $ref left to the set's own URL`, () => {
-    const out = mkdtempSync(join(tmpdir(), 'safety-net-build-'));
+for (const dereference of [false, true]) {
+  test(`the contracts build${dereference ? ' and dereference' : ''}, with no $ref left to the set's own URL`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'safety-net-build-'));
+    const built = join(dir, 'build');
+    const out = dereference ? join(dir, 'dereferenced') : built;
     try {
-      const args = [BUILD, `--spec=${BLUEPRINT}`, `--overlay=${join(SRC, 'overlays')}`, `--out=${out}`];
-      if (bundle) args.push('--bundle');
-      const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
+      const run = spawnSync(process.execPath, [BUILD, `--spec=${BLUEPRINT}`, `--overlay=${join(SRC, 'overlays')}`, `--out=${built}`], { encoding: 'utf8' });
       assert.strictEqual(run.status, 0, run.stderr || run.stdout);
+      if (dereference) {
+        const copied = spawnSync(process.execPath, [DEREFERENCE, `--spec=${built}`, `--out=${out}`], { encoding: 'utf8' });
+        assert.strictEqual(copied.status, 0, copied.stderr || copied.stdout);
+      }
 
       const left = yamlFiles(out).filter((file) => readFileSync(file, 'utf8').match(/\$ref: "?https:\/\/blueprint\.codeforamerica\.org\/safety-net\//));
       assert.deepStrictEqual(left, [], `$refs to ${OWN_URL} left in the build`);
     } finally {
-      rmSync(out, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 }

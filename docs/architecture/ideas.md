@@ -6,12 +6,12 @@ Possibilities for the blueprint that nobody is working on. They're kept here so 
 
 ### Try it
 
-- **Save and load records.** Download what the mock holds as a file, and load one back, including a mock-data YAML file. Useful for demos: set up a state once and start from it later. The event log would come along as history, without the events happening again; event stubs wouldn't. With it, a `--seed=<dir>` option on `blueprint-build-explorer` could build a set of records into the site, as the mock server's `--seed` does.
+- **Save and load records.** Download what the mock holds as a file, and load one back, including a mock-data YAML file. Useful for demos: set up a state once and start from it later. The event log would come along as history, without the events happening again; event stubs wouldn't. With it, a `--seed=<dir>` option on `blueprint-portal` could build a set of records into the site, as the mock server's `--seed` does.
 - **A minimal body for creates,** with only the required fields. Today the Example list offers each sample record, trimmed to what the request accepts.
 
 ### Playground
 
-The playground shows capabilities as a designer meets them, in a **moment**: a part of a service a designer designs for. A conversation is the first. A moment is built from framework capabilities, shows the ones the site's contracts have, and its code never names a domain; a site names and describes its moments in its own terms in `config.yaml`. None of what follows is decided.
+The playground shows capabilities as a designer meets them, in a **moment**: a part of a service a designer designs for. A conversation is the first. A moment is built from framework capabilities, shows the ones the site's contracts have, and its code never names a domain; a site names and describes its moments in its own terms in its explorer settings in `blueprint.yaml`. None of what follows is decided.
 
 - **More moments,** such as a form (structured data and suggestions), a decision (rules: change the inputs, watch the outcome and its reasons change), a queue of work (workflow, deadlines and timers, with time passing), and proof (documents and data exchange). A capability can appear in more than one moment, as suggestions would in a conversation and a form.
 - **Tailoring a moment to a domain.** Names come from the site's config, and behavior from the domain's contracts and overlays. What may be missing: a `subject`, the sample record the moment is about, such as an application, so a transcript and its suggestions attach to it; and a `sample`, an audio file or script the site provides, offered beside the microphone.
@@ -29,6 +29,10 @@ The playground shows capabilities as a designer meets them, in a **moment**: a p
 - **Annotations with a value beside them.** Click a field and see the citation it carries and a value a transition just wrote.
 - **Edit and reboot.** Change a transition's `from` state or an income threshold, rebuild the mock in the page, and watch the documented behavior change. A rebuild takes about 12 to 22 ms. For a policy analyst, that turns the documentation into a sandbox.
 - **An embedded prototype.** A working intake flow running against the documented contracts, for adoption conversations. Code that runs unmodified, making ordinary `fetch` calls, would need the calls intercepted, with MSW. A Service Worker can't register on `file://`, so this needs a served explorer.
+
+### How the site is built
+
+- **Pages built in memory.** Each page builder would return its files instead of writing them, and be given the other pages' files it needs. Today the site is built in a folder and its pages read each other's output there: the hub finds the pages by scanning folders, and the API reference checks on disk whether a data dictionary exists. In memory, which page depends on which is written in the code rather than kept right by the order of building, no page clears out an earlier build's files first, and tests check returned files without folders. The explorer's generator could then return what the pages return, rather than building into a temporary folder of its own and returning what's in it (`packages/blueprint-explorer/generators/site.js`).
 
 ## Where the mock server could run
 

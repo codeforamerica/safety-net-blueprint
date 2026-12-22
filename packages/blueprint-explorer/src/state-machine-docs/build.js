@@ -4,38 +4,36 @@ import { fileURLToPath } from 'url';
 import { generate, generateOverview, generateEventsPage } from './generate.js';
 import { buildEventIndex } from '../contract-nav.js';
 import { eventSenders, callTargets } from '../lib/event-senders.js';
-import { discover, extract, load } from '@codeforamerica/blueprint-core';
+import { extract } from '@codeforamerica/blueprint-core';
 import { stateMachineView } from './walk.js';
 import { generateHtml, generateOverviewHtml, generateEventsHtml } from './generate-html.js';
-import { specDirOption } from '../lib/paths.js';
-import { scriptFlags } from '../lib/flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * @param {{ contentDir: string, specDir: string }} opts
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[] }} opts -
+ *   docs: the build
  */
-export function build({ contentDir, specDir, resolvedDir }) {
-  specDir = specDirOption(specDir, resolvedDir);
+export function build({ contentDir, docs }) {
 const outputDir = join(contentDir, 'state-machine-docs');
 const hubHref = relative(outputDir, join(contentDir, 'index.html'));
 mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(join(outputDir, f)));
 
-const stateMachines = discover(specDir, 'state-machine').map(load);
+const stateMachines = docs.filter((doc) => doc.type === 'state-machine');
 
 // Returning, not exiting: this is one call inside build.js, and a contract
 // set with no state machines is a reason to write nothing here rather than
 // to end everybody else's build. See rules-docs for what that cost.
 if (!stateMachines.length) {
-  console.log(`No state machine contracts found in ${specDir} — skipping state-machine-docs`);
+  console.error('No state machine contracts found — skipping state-machine-docs');
   return { skipped: 'no state machines in the contract set' };
 }
 
 // A base state machine declares shared procedures and no machines of its
 // own; there is nothing to document for it.
 // What each machine attaches to comes from core, which needs the whole set.
-const set = discover(specDir).map(load);
+const set = docs;
 const entries = extract(set, 'state-machines');
 // A domain's page shows every machine its documents declare: communication
 // has one document for transcripts and one for transcription sessions.
@@ -55,7 +53,7 @@ const domains = [...byDomain.values()];
 
 const eventIndex = buildEventIndex(stateMachines);
 
-const apiDocs = discover(specDir, 'openapi').map(load);
+const apiDocs = docs.filter((doc) => doc.type === 'openapi');
 const endpointIndex = extract(apiDocs, 'relationships');
 const senderOf = eventSenders(eventIndex, apiDocs);
 
@@ -106,7 +104,7 @@ const stepEmits = (steps, domain, object) => [
   })(steps),
 ];
 
-console.log(`Generating state machine docs for ${domains.length} domain(s)...`);
+console.error(`Generating state machine docs for ${domains.length} domain(s)...`);
 
 for (const sm of domains) {
   generate(sm, outputDir, eventIndex, domains);
@@ -117,11 +115,5 @@ generateOverview(domains, outputDir);
 generateOverviewHtml(domains, outputDir, eventIndex, hubHref);
 generateEventsPage(eventIndex, domains, outputDir);
 generateEventsHtml(eventIndex, domains, outputDir, hubHref);
-console.log('Done.');
+console.error('Done.');
 } // end build()
-
-// CLI entry point
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flags = scriptFlags('Usage: node build.js --content=<path> [--spec=<path>]', { required: ['content'] });
-  build({ contentDir: flags.content, specDir: flags.spec });
-}

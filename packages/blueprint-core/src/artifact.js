@@ -8,7 +8,7 @@
  * It exists because `discover` is a directory walk and a page has no directory.
  * Everything expensive or Node-bound happens before this — the tree is walked,
  * the YAML parsed, the overlays applied and the OpenAPI `$ref`s dereferenced by
- * `blueprint-build --bundle`. What is left is data, and data crosses into a
+ * `blueprint-dereference`, when wanted. What is left is data, and data crosses into a
  * browser.
  *
  * What is deliberately *not* here:
@@ -28,7 +28,7 @@
 import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { frameworkLibraryOf } from './contract-readers.js';
-import { manifestOf, urlFrom, packageFrom } from './manifest.js';
+import { buildManifest, setSettings, urlFrom, packageFrom } from './manifest.js';
 
 /**
  * Bumped when the layout below changes in a way a reader must notice. 2 adds
@@ -160,8 +160,8 @@ function contractDocs(docs) {
  * @param {string[]} [options.domains] - Keep only these domains, plus
  *   `platform`, plus whatever they reference. Omit for the whole set.
  * @param {object} [options.manifest] - The manifest of the build the
- *   documents come from, carried as it is. Omit for one made from the
- *   documents' URLs, which has only their packages.
+ *   documents come from, carried as it is. Omit for the one the build makes
+ *   from them, its settings read from the set's blueprint.yaml.
  * @returns {{ artifactVersion: number, manifest: object, docs: object[] }}
  */
 export function buildArtifact(docs, { domains = null, manifest = null } = {}) {
@@ -169,7 +169,7 @@ export function buildArtifact(docs, { domains = null, manifest = null } = {}) {
   const selected = domains?.length ? domainClosure(contracts, domains) : contracts;
   return {
     artifactVersion: ARTIFACT_VERSION,
-    manifest: manifest ?? manifestOf(selected),
+    manifest: manifest ?? buildManifest(selected, setSettings(contracts)),
     docs: selected.map(plainDoc),
   };
 }

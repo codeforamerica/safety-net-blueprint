@@ -68,12 +68,16 @@ function build(specDir) {
   return out;
 }
 
-/** The build released for an environment: by default one that gives only the demo API's address. */
+/**
+ * The build released for an environment: by default one that gives only the
+ * demo API's address. Its env file is production.env, so the release is in
+ * the production folder of --out.
+ */
 function release(buildDir, { overlay = null, envFile = envFileWith(DEMO_URL), env = {} } = {}) {
-  const out = join(mkdtempSync(join(tmpdir(), 'release-out-')), 'released');
-  const args = [`--spec=${buildDir}`, `--out=${out}`, `--env-variables=${envFile}`];
+  const releases = join(mkdtempSync(join(tmpdir(), 'release-out-')), 'released');
+  const args = [`--spec=${buildDir}`, `--out=${releases}`, `--env-variables=${envFile}`];
   if (overlay) args.push(`--env-overlay=${overlay}`);
-  return { ...run(RELEASE, args, env), out };
+  return { ...run(RELEASE, args, env), out: join(releases, 'production') };
 }
 
 const read = (dir, path = DEMO) => yaml.load(readFileSync(join(dir, path), 'utf8'));
@@ -120,10 +124,10 @@ describe('blueprint-release', () => {
 
   test('refuses to write over the build', () => {
     const built = build(contractsWith());
-    const result = run(RELEASE, [`--spec=${built}`, `--out=${built}`]);
+    const result = run(RELEASE, [`--spec=${built}`, `--out=${built}`, `--env-variables=${envFileWith(DEMO_URL)}`]);
 
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /other than the build/);
+    assert.match(result.stderr, /apart from the build/);
   });
 
   test('blueprint-resolve, blueprint-build\'s deprecated former name, builds the same and says so', () => {

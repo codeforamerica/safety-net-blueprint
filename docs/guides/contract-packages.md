@@ -10,8 +10,8 @@ The harness has one: its document management is a package, in `packages/blueprin
 
 A contract set that uses packages has two files at its root, beside its contracts:
 
-- **`package.json`** lists the packages it uses, as any npm project does. npm installs them, and `package-lock.json` pins their versions.
-- **`blueprint.yaml`** says where the set's own contracts are, its [`sources`](contract-sets.md#sources), and holds its [settings](contract-sets.md#settings).
+- **`package.json`** lists the packages it uses, as any npm project does. npm installs them, and `package-lock.json` pins their versions. A set's `devDependencies` count as well as its `dependencies`. A package's `devDependencies` don't, since npm never installs them where the package is used. So a set that's itself published, such as a context's own contracts, lists a tool it alone uses, such as the explorer, in its `devDependencies`, and nobody who uses it gets that tool.
+- **`blueprint.yaml`** says where the set's own contracts are, its [`sources`](contract-sets.md#sources), and holds its [settings](contract-sets.md#settings). A set with no contracts of its own, only the packages it uses and its settings for them, lists none: `sources: []`.
 
 Build from the `blueprint.yaml`:
 
@@ -53,6 +53,22 @@ A registry is a context's list of named entries, such as transcription services.
 
 A set's settings apply to the packages it uses too. See [Settings](contract-sets.md#settings).
 
+A package can also take settings of its own, which the set gives under `packages` in its `blueprint.yaml`, each section under the package's npm name, as `pyproject.toml` holds each tool's under `[tool.NAME]`:
+
+```yaml
+# the set's blueprint.yaml
+packages:
+  '@codeforamerica/blueprint-explorer':
+    name: Permits
+```
+
+Validation checks each section against the schema in the package's `blueprint.yaml` (see [Taking settings](#taking-settings)), or `{}` when the set gives none, so a schema that requires something fails a set that leaves it out. It reports:
+
+- `package-settings-invalid`: a section that doesn't match its package's schema.
+- `unknown-package-settings`: a section for a package the set doesn't use.
+- `package-takes-no-settings`: a section for a package that has no `settingsSchema`.
+- `settings-schema-invalid`: a package whose `settingsSchema` isn't a JSON Schema, or has a `$ref` that names nothing.
+
 ## Writing a package
 
 A package is an npm package with a `blueprint.yaml` at its root, beside its `package.json`. Start one with:
@@ -77,9 +93,11 @@ url: https://example.org/documents/
 }
 ```
 
-- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs.
-- **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use.
+- **`sources`** lists the folders that hold the package's contracts. List them, and the `blueprint.yaml`, in `package.json`'s `files`, so npm publishes them. Validation fails (`unpublished-file`) when `files` leaves out the `blueprint.yaml`, a source, or a file a validator runs. A package with no contracts, one that only adds validators or generators, lists none: `sources: []`.
+- **`url`** is the URL prefix the package's files are known by. It's required for a package other sets use, unless it has no contracts.
+- **`settingsSchema`**, optional, is a JSON Schema of the settings a set can give the package, written in the `blueprint.yaml`. See [Taking settings](#taking-settings).
 - **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
+- **`generators`**, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in `files` too. See [Adding to the build](#adding-to-the-build).
 - **No settings.** Leave settings to the sets that use the package.
 - **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../architecture/build-and-release.md#1-apply-overlays) for the order.
 
@@ -97,6 +115,55 @@ The URL is a name, as JSON Schema's `$id` is: nothing is fetched from it, and th
 A file that declares its own `$id` must use its URL. Pick a prefix no other package uses, and not one inside another package's. See [Build and Release](../architecture/build-and-release.md#2-the-framework-and-contract-packages) for what the build and validation check.
 
 A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://blueprint.codeforamerica.org/core/`.
+
+### Adding to the build
+
+A generator is a command in your package, in any language, that adds files to the build of every set that uses the package, as a protoc plugin adds files to a Protocol Buffers build. It reads JSON on stdin: the contract set, as a validator reads it, and the set's settings for your package as `settings`, `{}` when it gives none. It writes the files it adds as JSON on stdout, and nothing else there, as `https://blueprint.codeforamerica.org/core/defs/generators.yaml` defines. Anything for people, such as progress, goes to stderr, which shows in the terminal as it's written:
+
+```yaml
+# blueprint.yaml
+generators:
+  - command: [node, generators/tools.js]
+    phase: build:validate
+```
+
+```json
+[{ "path": "tools/interview.json", "content": "{ … }" }]
+```
+
+- **`phase`** says when it runs, named after the step of the build or release it follows:
+  - `build:load`: once every contract is in one set, before any overlay.
+  - `build:overlay`: right after overlays, before core's steps, such as adding endpoints and filling in enum values. Use it to add contracts based on the set as overlays change it; core's steps then finish them.
+  - `build:core`: after core's steps, the last of which compiles each ruleset's graph, before validation.
+  - `build:validate`: once the set passes validation. The build doesn't run these on a set with validation errors, so nothing is made from contracts known to be wrong.
+  - `release`: once an environment's release is made and passes validation, with the environment's addresses and sign-in. `blueprint-release` writes the files in that release.
+- **In `build:load`, `build:overlay` and `build:core`, what a generator returns joins the set.** Each `.yaml` file is a contract, and the steps after the phase apply to it, validation included. It has your package's URL prefix followed by its path, as your own files do, or the `$id` it declares; a URL another file already has fails the build. Any other file is only written.
+- **In `build:validate` and `release`, every file is for people and tools,** such as a site or clients, and never a contract, since nothing checks it. To make contracts, use a phase before validation.
+- **A set that doesn't want one of your generators** can replace it with its own, with an overlay on your `blueprint.yaml`; see [Changing a package's blueprint.yaml](overlay-guide.md#changing-a-packages-blueprintyaml). A generator in another language needs that language wherever the build runs, on developer machines and in CI, never where the application runs; say so in your README.
+- **To change a document already in the set, return an overlay,** never a new copy of the document. An overlay from `build:load` is applied with your package's own overlays; one from a later phase right away. It can change any contract in the set, including ones generators added, but not another overlay. Its `replace` or `add` can `$ref` a file your generator also returns, relative to the overlay, as your package's own overlays name a file beside them.
+- **Each package's files go in its own folder:** `generated/PACKAGE-NAME/` in the phases whose contracts join the set, and `dist/PACKAGE-NAME/` in `build:validate` and `release`. The build's manifest names `dist`, so nothing reads it as contracts and a release doesn't carry the build's. A set can choose other folders with the settings `outputs.generators` and `outputs.dist` in its `blueprint.yaml`; it must, if any of its own files would be in one, and the build says so. A `path` can't start with `/` or climb out with `..`, and one package can't return two files at one path; any of these fails the build, naming the package and the command.
+- **A generator returns its files; it never writes them.** The build checks every path before writing anything. A program can write to disk on its own, and nothing can stop it, so don't: a file written that way skips those checks.
+- **A file is text,** or, for a binary file such as an image, its bytes in base64 with `"encoding": "base64"`, which the build decodes before writing it.
+
+### Taking settings
+
+A package that a set should be able to configure writes a JSON Schema of its settings in its `blueprint.yaml`, as a VS Code extension declares its settings in its manifest:
+
+```yaml
+# blueprint.yaml
+sources: [contracts]
+url: https://example.org/tools/
+settingsSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    prefix:
+      type: string
+      default: tool_
+      description: What each tool's name starts with.
+```
+
+A set then gives its values for the package under `packages` in its own `blueprint.yaml` (see [Settings](#settings)), validation checks them against the schema, and each of the package's generators is given them as `settings`. Files a setting names are relative to the set's `blueprint.yaml`. A `$ref` in the schema to another file is resolved against the package's `url`, so `schemas/shared.yaml` is that file among the package's contracts. Its own definitions are reached from the top of the `blueprint.yaml`, as `#/settingsSchema/$defs/NAME`. The explorer works this way: `packages/blueprint-explorer/blueprint.yaml`.
 
 ### A kind of contract of your own
 

@@ -1,0 +1,201 @@
+# intake field inventory
+# Do not edit — regenerate with: node generate-field-inventory.mjs --domain=intake
+
+# ── Application ─────────────────────────────────────────────────────────────────
+
+application.proofOfIncomeDocumentId: { type: uuid, relationship: Document }
+application.id: { type: uuid }
+application.programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf] }
+application.channel: { type: enum, values: [online, phone, in_person, mail] }
+application.address: { type: object }
+application.address.street: { type: string }
+application.address.city: { type: string }
+application.address.state: { type: string }
+application.address.zip: { type: string }
+application.contactInfo: { type: object }
+application.contactInfo.phone: { type: string }
+application.contactInfo.email: { type: email }
+application.contactInfo.preferredContact: { type: enum, values: [phone, email, mail] }
+application.type: { type: enum, values: [new, renewal] }
+application.interviewDate: { type: date }
+application.labels: { type: object }
+application.applicationDocumentsReceived[]: { type: enum, values: [identity, income, rent] }
+application.countyCode: { type: string }
+application.links: { type: object }
+application.links.proofOfIncomeDocument: { type: string }
+application.previousHousehold: { type: object }
+application.previousHousehold.size: { type: integer }
+application.previousHousehold.utilitiesIncludedInRent: { type: boolean }
+application.previousHousehold.monthlyIncome: { type: number }
+application.previousHousehold.monthlyExpenses: { type: number }
+application.previousHousehold.members[]: { type: list }
+application.previousHousehold.members[].id: { type: string }
+application.previousHousehold.members[].dateOfBirth: { type: date }
+application.previousHousehold.members[].isDisabled: { type: boolean }
+application.previousHousehold.jobs[]: { type: list }
+application.previousHousehold.jobs[].id: { type: string }
+application.previousHousehold.jobs[].memberId: { type: string }
+application.previousHousehold.jobs[].employer: { type: string }
+application.previousHousehold.incomes[]: { type: list }
+application.previousHousehold.incomes[].id: { type: string }
+application.previousHousehold.incomes[].memberId: { type: string }
+application.previousHousehold.incomes[].jobId: { type: string }
+application.previousHousehold.incomes[].source: { type: enum, values: [earned, self_employment, unearned] }
+application.previousHousehold.incomes[].amount: { type: number }
+application.previousHousehold.incomes[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly, irregular] }
+application.previousHousehold.incomes[].paidInCash: { type: boolean }
+application.previousHousehold.incomes[].amountVaries: { type: boolean }
+application.previousHousehold.expenses[]: { type: list }
+application.previousHousehold.expenses[].type: { type: enum, values: [rent, mortgage, utilities, dependent_care, medical, child_support] }
+application.previousHousehold.expenses[].amount: { type: number }
+application.previousHousehold.expenses[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly] }
+application.programCount: { type: integer }
+application.confirmationNumber: { type: string }
+application.status: { type: enum, values: [draft, submitted, under_review, withdrawn, closed, scheduled, in_progress, completed] }
+application.submittedAt: { type: datetime }
+application.openedAt: { type: datetime }
+application.slaTypeCode: { type: enum, values: [snap_standard, medicaid_standard] }
+application.slaInfo[]: { type: list }
+application.slaInfo[].slaTypeCode: { type: enum, values: [snap_standard, medicaid_standard] }
+application.slaInfo[].status: { type: enum, values: [active, warning, paused, breached, completed] }
+application.slaInfo[].clockStartedAt: { type: datetime }
+application.slaInfo[].deadline: { type: datetime }
+application.proofOfIncomeDocument: { type: string, relationship: Document }
+
+# ── IncomeVerification ──────────────────────────────────────────────────────────
+
+application.incomeVerifications[]: { type: list(IncomeVerification) }
+application.incomeVerifications[].id: { type: uuid }
+application.incomeVerifications[].applicationId: { type: uuid, relationship: Application }
+application.incomeVerifications[].kind: { type: enum, values: [wage_record, pay_stub] }
+application.incomeVerifications[].memberId: { type: string }
+application.incomeVerifications[].incomeId: { type: string }
+application.incomeVerifications[].period: { type: string }
+application.incomeVerifications[].amount: { type: number }
+application.incomeVerifications[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly] }
+application.incomeVerifications[].links: { type: object }
+application.incomeVerifications[].links.application: { type: string }
+
+# ── ApplicationIncome ───────────────────────────────────────────────────────────
+
+application.incomes[]: { type: list(ApplicationIncome) }
+application.incomes[].memberId: { type: uuid, relationship: ApplicationMember }
+application.incomes[].id: { type: uuid }
+application.incomes[].applicationId: { type: uuid, relationship: Application }
+application.incomes[].source: { type: enum, values: [earned, self_employment, unearned] }
+application.incomes[].amount: { type: number }
+application.incomes[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly, irregular] }
+application.incomes[].paidInCash: { type: boolean }
+application.incomes[].amountVaries: { type: boolean }
+application.incomes[].links: { type: object }
+application.incomes[].links.application: { type: string }
+
+# ── Interview ───────────────────────────────────────────────────────────────────
+
+application.interviews[]: { type: list(Interview) }
+application.interviews[].id: { type: uuid }
+application.interviews[].applicationId: { type: uuid, relationship: Application }
+application.interviews[].scheduledFor: { type: date }
+application.interviews[].status: { type: enum, values: [scheduled, in_progress, completed] }
+application.interviews[].startedAt: { type: datetime }
+application.interviews[].completedAt: { type: datetime }
+application.interviews[].links: { type: object }
+application.interviews[].links.application: { type: string }
+
+# ── ApplicationMember ───────────────────────────────────────────────────────────
+
+application.members[]: { type: list(ApplicationMember) }
+application.members[].id: { type: uuid }
+application.members[].applicationId: { type: uuid, relationship: Application }
+application.members[].firstName: { type: string }
+application.members[].lastName: { type: string }
+application.members[].dateOfBirth: { type: date }
+application.members[].relationship: { type: enum, values: [self, spouse, child, parent, sibling, other] }
+application.members[].verificationEvidence: { type: string }
+application.members[].application: { type: object, relationship: Application }
+
+# ── ReviewProgressListResponse ──────────────────────────────────────────────────
+
+application.reviewProgress[]: { type: list(ReviewProgressListResponse) }
+application.reviewProgress[].items[]: { type: list(ReviewProgress) }
+application.reviewProgress[].items[].id: { type: uuid }
+application.reviewProgress[].items[].itemId: { type: uuid, relationship: Polymorphic }
+application.reviewProgress[].items[].status: { type: enum, values: [not_started, in_progress, complete, flagged] }
+application.reviewProgress[].items[].section: { type: enum, values: [demographics, contact] }
+application.reviewProgress[].total: { type: integer }
+application.reviewProgress[].limit: { type: integer }
+application.reviewProgress[].offset: { type: integer }
+application.reviewProgress[].hasNext: { type: boolean }
+
+# ── ApplicationDetailsResponse ──────────────────────────────────────────────────
+
+application.details.application: { type: Application }
+application.details.application.proofOfIncomeDocumentId: { type: uuid, relationship: Document }
+application.details.application.id: { type: uuid }
+application.details.application.programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf] }
+application.details.application.channel: { type: enum, values: [online, phone, in_person, mail] }
+application.details.application.address: { type: object }
+application.details.application.address.street: { type: string }
+application.details.application.address.city: { type: string }
+application.details.application.address.state: { type: string }
+application.details.application.address.zip: { type: string }
+application.details.application.contactInfo: { type: object }
+application.details.application.contactInfo.phone: { type: string }
+application.details.application.contactInfo.email: { type: email }
+application.details.application.contactInfo.preferredContact: { type: enum, values: [phone, email, mail] }
+application.details.application.type: { type: enum, values: [new, renewal] }
+application.details.application.interviewDate: { type: date }
+application.details.application.labels: { type: object }
+application.details.application.applicationDocumentsReceived[]: { type: enum, values: [identity, income, rent] }
+application.details.application.countyCode: { type: string }
+application.details.application.links: { type: object }
+application.details.application.links.proofOfIncomeDocument: { type: string }
+application.details.application.previousHousehold: { type: object }
+application.details.application.previousHousehold.size: { type: integer }
+application.details.application.previousHousehold.utilitiesIncludedInRent: { type: boolean }
+application.details.application.previousHousehold.monthlyIncome: { type: number }
+application.details.application.previousHousehold.monthlyExpenses: { type: number }
+application.details.application.previousHousehold.members[]: { type: list }
+application.details.application.previousHousehold.members[].id: { type: string }
+application.details.application.previousHousehold.members[].dateOfBirth: { type: date }
+application.details.application.previousHousehold.members[].isDisabled: { type: boolean }
+application.details.application.previousHousehold.jobs[]: { type: list }
+application.details.application.previousHousehold.jobs[].id: { type: string }
+application.details.application.previousHousehold.jobs[].memberId: { type: string }
+application.details.application.previousHousehold.jobs[].employer: { type: string }
+application.details.application.previousHousehold.incomes[]: { type: list }
+application.details.application.previousHousehold.incomes[].id: { type: string }
+application.details.application.previousHousehold.incomes[].memberId: { type: string }
+application.details.application.previousHousehold.incomes[].jobId: { type: string }
+application.details.application.previousHousehold.incomes[].source: { type: enum, values: [earned, self_employment, unearned] }
+application.details.application.previousHousehold.incomes[].amount: { type: number }
+application.details.application.previousHousehold.incomes[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly, irregular] }
+application.details.application.previousHousehold.incomes[].paidInCash: { type: boolean }
+application.details.application.previousHousehold.incomes[].amountVaries: { type: boolean }
+application.details.application.previousHousehold.expenses[]: { type: list }
+application.details.application.previousHousehold.expenses[].type: { type: enum, values: [rent, mortgage, utilities, dependent_care, medical, child_support] }
+application.details.application.previousHousehold.expenses[].amount: { type: number }
+application.details.application.previousHousehold.expenses[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly] }
+application.details.application.programCount: { type: integer }
+application.details.application.confirmationNumber: { type: string }
+application.details.application.status: { type: enum, values: [draft, submitted, under_review, withdrawn, closed, scheduled, in_progress, completed] }
+application.details.application.submittedAt: { type: datetime }
+application.details.application.openedAt: { type: datetime }
+application.details.application.slaTypeCode: { type: enum, values: [snap_standard, medicaid_standard] }
+application.details.application.slaInfo[]: { type: list }
+application.details.application.slaInfo[].slaTypeCode: { type: enum, values: [snap_standard, medicaid_standard] }
+application.details.application.slaInfo[].status: { type: enum, values: [active, warning, paused, breached, completed] }
+application.details.application.slaInfo[].clockStartedAt: { type: datetime }
+application.details.application.slaInfo[].deadline: { type: datetime }
+application.details.application.members[]: { type: list(ApplicationMember) }
+application.details.application.members[].id: { type: uuid }
+application.details.application.members[].applicationId: { type: uuid, relationship: Application }
+application.details.application.members[].firstName: { type: string }
+application.details.application.members[].lastName: { type: string }
+application.details.application.members[].dateOfBirth: { type: date }
+application.details.application.members[].relationship: { type: enum, values: [self, spouse, child, parent, sibling, other] }
+application.details.application.members[].verificationEvidence: { type: string }
+application.details.application.members[].application: { type: object, relationship: Application }
+application.details.application.proofOfIncomeDocument: { type: string, relationship: Document }
+application.details.members: { type: object }
+application.details.incomes: { type: object }

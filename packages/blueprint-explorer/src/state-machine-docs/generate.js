@@ -128,7 +128,7 @@ export function generateEventsPage(eventIndex, allStateMachines, outputDir) {
 
   const outPath = path.join(outputDir, 'events.md');
   writeFileSync(outPath, lines.join('\n'));
-  console.log(`  wrote events.md`);
+  console.error(`  wrote events.md`);
 }
 
 // ── Overview ──────────────────────────────────────────────────────────────────
@@ -161,7 +161,7 @@ export function generateOverview(stateMachines, outputDir) {
 
   const outPath = path.join(outputDir, 'index.md');
   writeFileSync(outPath, lines.join('\n'));
-  console.log(`  wrote index.md`);
+  console.error(`  wrote index.md`);
 }
 
 // ── Transition rendering ──────────────────────────────────────────────────────
@@ -390,5 +390,5 @@ export function generate(sm, outputDir, eventIndex, allStateMachines) {
 
   const outPath = path.join(outputDir, `${sm.domain}.md`);
   writeFileSync(outPath, lines.join('\n'));
-  console.log(`  wrote ${path.basename(outPath)}`);
+  console.error(`  wrote ${path.basename(outPath)}`);
 }

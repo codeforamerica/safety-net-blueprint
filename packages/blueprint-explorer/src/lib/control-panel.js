@@ -15,7 +15,6 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
-import { loadConfig } from './config.js';
 import { pagesUnder } from './paths.js';
 
 const MARK = '<!-- the mock: control panel -->';
@@ -88,11 +87,11 @@ const launcher = (root) => `
     Object.assign(document.createElement('script'), { src, onload: resolve, onerror: reject })));
   // A page that runs the mock has it loading already; any other loads it now.
   const ready = () => {
-    if (globalThis.BlueprintMock && globalThis.BlueprintContracts) return Promise.resolve();
+    if (globalThis.BlueprintMock) return Promise.resolve();
     if (document.querySelector('script[src$="mock/mock.js"]')) {
       return new Promise((resolve) => (document.readyState === 'complete' ? resolve() : addEventListener('load', resolve)));
     }
-    return load(new URL('mock/mock.js', root).href).then(() => load(new URL('mock/contracts.js', root).href));
+    return load(new URL('mock/mock.js', root).href);
   };
 
   const toggle = document.createElement('button');
@@ -112,21 +111,22 @@ const launcher = (root) => `
   const turn = (on) => {
     remember(on);
     show(on);
-    // In the environment the reader picked (try-it/environments.js).
-    return ready().then(() => BlueprintMock.setTryIt(on,
-      BlueprintMock.inEnvironment({ contracts: BlueprintContracts, version: BlueprintContractsVersion, scope })));
+    // In the environment the reader picked, as released (try-it/environments.js).
+    return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site));
   };
   toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
   // The panel's own Close turns it off too.
   addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
   show(stored());
-  // Wait until every script on the page has run: site-routing.js, which lists
-  // the environments, comes after this one, so the panel would otherwise read
-  // and write the records of no environment.
-  if (stored()) {
-    if (document.readyState === 'loading') addEventListener('DOMContentLoaded', () => turn(true), { once: true });
-    else turn(true);
-  }
+  // Wait until every script on the page has run: environments.js, which lists
+  // the environments, comes after this one. A site with none, the
+  // documentation alone, has nothing to try, so the switch goes.
+  const settle = () => {
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle.remove(); return; }
+    if (stored()) turn(true);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });
+  else settle();
 })();
 </script>`;
 
@@ -153,15 +153,12 @@ window.close();
 /**
  * Put the Try it switch on the pages of a built explorer, and
  * starting over on a reload on every page, where they haven't them yet.
- * When an environment has sign_in in config.yaml, the site gets the page the
- * sign-in popup returns to. Nothing to do when the explorer was built without
- * the mock.
+ * Nothing to do when the explorer was built without the mock.
  *
  * @param {string} contentDir - The built explorer
  */
 export function addControlPanel(contentDir) {
   if (!existsSync(join(contentDir, 'mock', 'mock.js'))) return;
-  const { environments = [] } = loadConfig(contentDir);
   for (const page of pagesUnder(contentDir)) {
     const html = readFileSync(page, 'utf8');
     if (html.includes(MARK) || !html.includes('</body>') || OPT_OUT.test(html)) continue;
@@ -171,5 +168,14 @@ export function addControlPanel(contentDir) {
     const at = html.lastIndexOf('</body>');
     writeFileSync(page, `${html.slice(0, at)}${added}\n${html.slice(at)}`);
   }
-  if (environments.some((environment) => environment.sign_in)) writeFileSync(join(contentDir, SIGN_IN_RETURN), signInReturn);
+}
+
+/**
+ * The page the sign-in popup returns to, for a portal with an environment
+ * whose portal settings name a sign-in client (portal.js).
+ *
+ * @param {string} contentDir - The portal
+ */
+export function addSignInReturn(contentDir) {
+  writeFileSync(join(contentDir, SIGN_IN_RETURN), signInReturn);
 }

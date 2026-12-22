@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blueprint Harness — Event Catalog</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; font-size: 14px; line-height: 1.6; }
+    a { color: #5650BE; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
+    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F7EDE8; }
+    .content-item { transition: border-color 0.1s; }
+    .content-item:hover { border-color: #5650BE; }
+    .content-item > details > summary:hover { background: #E6EBF9; }
+    details summary { transition: background 0.1s; }
+    details summary:hover { background: #F7EDE8; }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+  </style>
+</head>
+<body>
+  <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Event Catalog</a></div>
+  
+  <div style="background:#2B1A78;color:#FFFFFF;padding:1.25rem 1.5rem 1.125rem;">
+    <h2 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.2rem;">Event Catalog</h2>
+    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.55);">The events each domain publishes, read from the AsyncAPI documents and the state machines. Open a domain to see what each event carries, who publishes it and who subscribes to it.</p>
+  </div>
+  <div style="max-width:1100px;margin:2rem auto;padding:0 1.5rem 4rem;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
+      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
+      <div style="margin-bottom:0.25rem;"><a href="communication.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Communication</a></div>
+      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">22 events</p>
+      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="communication.html#event-communication.transcript.closed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">transcript</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">7 events</span>
+      </a><a href="communication.html#event-communication.transcript_entry.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">transcript entry</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
+      </a><a href="communication.html#event-communication.transcription_profile.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">transcription profile</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
+      </a><a href="communication.html#event-communication.transcription_session.closed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">transcription session</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">11 events</span>
+      </a></div>
+    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
+      <div style="margin-bottom:0.25rem;"><a href="decision-support.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Decision Support</a></div>
+      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">6 events</p>
+      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="decision-support.html#event-decision-support.suggestion.accepted" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">suggestion</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">6 events</span>
+      </a></div>
+    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
+      <div style="margin-bottom:0.25rem;"><a href="document-management.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Document Management</a></div>
+      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">1 event</p>
+      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="document-management.html#event-document-management.document.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">document</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">1 event</span>
+      </a></div>
+    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
+      <div style="margin-bottom:0.25rem;"><a href="eligibility.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Eligibility</a></div>
+      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">3 events</p>
+      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="eligibility.html#event-eligibility.determination.complete" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">determination</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">3 events</span>
+      </a></div>
+    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
+      <div style="margin-bottom:0.25rem;"><a href="intake.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Intake</a></div>
+      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">17 events</p>
+      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="intake.html#event-intake.application.closed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">application</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">8 events</span>
+      </a><a href="intake.html#event-intake.application_income.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">application income</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
+      </a><a href="intake.html#event-intake.application_member.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">application member</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">3 events</span>
+      </a><a href="intake.html#event-intake.income_verification.created" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">income verification</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">1 event</span>
+      </a><a href="intake.html#event-intake.interview.completed" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">interview</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">3 events</span>
+      </a></div>
+    </div><div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:8px;padding:1.25rem 1.25rem 1rem;">
+      <div style="margin-bottom:0.25rem;"><a href="platform.html" style="font-size:1rem;font-weight:800;color:#2B1A78;text-decoration:none;">Platform</a></div>
+      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">2 events</p>
+      <div style="border:1px solid #E9CCBE;border-radius:4px;overflow:hidden;"><a href="platform.html#event-platform.timer.cancelled" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:#1a1a1a;" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
+        <span style="font-size:12px;font-weight:600;color:#5650BE;flex:1;">timer</span>
+        <span style="font-size:10px;color:#aaa;flex-shrink:0;">2 events</span>
+      </a></div>
+    </div>
+    </div>
+    
+  </div>
+  <script>
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    
+  </script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+</body>
+</html>

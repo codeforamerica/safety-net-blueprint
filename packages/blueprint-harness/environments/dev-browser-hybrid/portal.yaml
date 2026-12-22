@@ -1,0 +1,6 @@
+$schema: https://blueprint.codeforamerica.org/explorer/schemas/portal-settings.yaml
+# dev-browser-hybrid in the explorer's portal: the page runs the mock, but the
+# contracts require signing in (sign-in.yaml), through the stand-in sign-in
+# page in explorer/pages/, as this client.
+oauth:
+  client_id: blueprint-harness

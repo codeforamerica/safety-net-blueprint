@@ -145,7 +145,7 @@ if (process.argv[1] === __filename) {
 
   if (outArg) {
     writeFileSync(resolve(outArg), out, 'utf8');
-    console.log(`Wrote ${resolve(outArg)}`);
+    console.error(`Wrote ${resolve(outArg)}`);
   } else {
     process.stdout.write(out);
   }

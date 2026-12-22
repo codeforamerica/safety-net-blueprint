@@ -29,12 +29,10 @@ const INPUTS = releaseDir;
 const GOLDEN = join(postmanDir, 'postman-collection.json');
 const projectRoot = join(__dirname, '../../..');
 
-// Strip _postman_id before comparing — it's a random UUID that changes every run
-// when no existing collection is present to preserve it.
+// Compared whole, _postman_id included: it comes from the set's name, so it's
+// the same every run.
 function normalize(json) {
-  const obj = JSON.parse(json);
-  if (obj.info) delete obj.info._postman_id;
-  return JSON.stringify(obj, null, 2);
+  return JSON.stringify(JSON.parse(json), null, 2);
 }
 
 describe('generate-postman-collection golden', () => {

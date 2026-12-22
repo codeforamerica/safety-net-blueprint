@@ -13,8 +13,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
-import { discover, load, generate, extract, build, resolve, validate } from '../../src/index.js';
-import { release } from '../../src/browser.js';
+import { discover, load, generate, extract, build, resolve, validate, release } from '../../src/index.js';
 import { ownFiles } from '../helpers/own-files.js';
 
 /**

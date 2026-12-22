@@ -11,8 +11,11 @@
     "paths.js",
     "blueprint.yaml",
     "contracts/",
+    "generators/",
     "generated/",
-    "explorer/"
+    "explorer/",
+    "adapters/",
+    "environments/"
   ],
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
@@ -26,6 +29,7 @@
     "@codeforamerica/blueprint-harness-registries": "0.1.0"
   },
   "devDependencies": {
+    "@codeforamerica/blueprint-explorer": "^0.3.1",
     "esbuild": "^0.28.2"
   }
 }

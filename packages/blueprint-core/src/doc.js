@@ -158,7 +158,7 @@ function indexRefs(content) {
  * @param {string} pointer - Fragment, e.g. '/components/schemas/Application'
  * @returns {*} The referenced value, or undefined if the path does not exist
  */
-function resolvePointer(root, pointer) {
+export function resolvePointer(root, pointer) {
   if (!pointer) return root;
 
   let node = root;

@@ -38,6 +38,13 @@ test('without --url, writes a set of its own, with no URL and a comment saying w
   assert.match(text, /For a package other projects use, add the URL prefix/);
 });
 
+test("shows the outputs.generators setting, commented out, since a package can't make it", () => {
+  scaffoldProject({ name: '@x/benefits', out });
+  const text = readFileSync(join(out, 'blueprint.yaml'), 'utf8');
+  assert.equal(yaml.load(text).outputs, undefined);
+  assert.match(text, /^# outputs:\n#   generators: generated$/m);
+});
+
 test("refuses to overwrite a package.json that's there", () => {
   writeFileSync(join(out, 'package.json'), '{}');
   assert.throws(() => scaffoldProject({ name: '@x/permits', out }), /already there/);

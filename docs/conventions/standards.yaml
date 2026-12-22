@@ -215,10 +215,13 @@ borrowed:
     url: https://12factor.net/build-release-run
     use: >
       Resolving the contracts and the set's overlays is the build, once, the
-      same for every environment. blueprint-release releases it for one
-      environment without building again, and only a release is run, by the
-      mock, the explorer or an implementation. Keep anything that differs by
-      environment out of the build.
+      same for every environment. blueprint-release releases it for an
+      environment without building again: the build and that environment's
+      config, its values, sign-in and routing, in a folder of its own that
+      needs nothing outside it. Whatever runs the contracts takes a release:
+      an implementation, or the blueprint's reference implementation, the
+      mock, in Node or in the explorer's portal. Keep anything that differs
+      by environment out of the build.
     exception: >
       Borrow only this factor. Its config factor puts config in environment
       variables and advises against named environments, but how callers sign
@@ -235,9 +238,129 @@ borrowed:
       values, as Flux's postBuild substitution does
       (https://fluxcd.io/flux/components/kustomize/kustomizations/#post-build-variable-substitution).
       Keep the set's own overlays, which apply to every environment, in its
-      overlays/ folder, passed to blueprint-build with --overlay. Keep each
-      environment's in environments/, named for it: an overlay that changes
-      only how callers sign in (production.yaml, --env-overlay) and an env
-      file of its values (production.env, --env-variables). An environment
-      that signs in as the build does has no overlay.
+      overlays/ folder, passed to blueprint-build with --overlay. Keep
+      everything about an environment in a folder of its own, named for it, as
+      Kustomize keeps an overlay folder per environment: its values (.env), an
+      overlay that changes only how callers sign in, its routing
+      (routing.yaml) and any tool's settings for it, such as the explorer
+      portal's (portal.yaml). blueprint-release takes the folder
+      (--environment), or the files one by one (--env-variables,
+      --env-overlay, --routing, --config). An environment that signs in as
+      the build does has no overlay.
     details: docs/guides/overlay-guide.md, docs/architecture/build-and-release.md
+
+  - name: Protocol Buffers compiler plugins
+    url: https://protobuf.dev/reference/cpp/api-docs/google.protobuf.compiler.plugin.pb
+    use: >
+      A package's validators and generators are commands in any language that
+      read the contract set on stdin and write what they found, or the files
+      they make, on stdout, as protoc runs a plugin with a request on stdin
+      and reads its response on stdout. Keep stdout for that JSON alone;
+      anything for people goes to stderr.
+    details: docs/guides/contract-packages.md, docs/guides/contract-types.md
+
+  - name: pyproject.toml tool tables
+    url: https://packaging.python.org/en/latest/specifications/pyproject-toml/
+    use: >
+      A set's settings for the packages it uses go under `packages` in its
+      blueprint.yaml, one section per package's npm name, as each tool's
+      settings go under [tool.NAME] in pyproject.toml. A package says what its
+      section may hold with a JSON Schema in its own blueprint.yaml
+      (`settingsSchema`), which validation checks it against.
+    details: docs/guides/contract-packages.md
+
+  - name: VS Code contribution points (contributes.configuration)
+    url: https://code.visualstudio.com/api/references/contribution-points#contributes.configuration
+    use: >
+      A package writes the JSON Schema of the settings a set can give it in
+      its own blueprint.yaml, under `settingsSchema`, as a VS Code extension
+      declares its settings as JSON Schema in its package.json, not in a
+      separate file.
+    details: docs/guides/contract-packages.md
+
+  - name: Separate output folders by purpose (Maven, Gradle)
+    url: https://maven.apache.org/guides/introduction/introduction-to-the-standard-directory-layout.html
+    use: >
+      What a build makes for people and tools, such as a site, goes in dist,
+      apart from the contracts, as Maven keeps target/site apart from
+      target/classes and Gradle build/docs apart from build/classes; and like
+      a jar that leaves the site out, a release doesn't carry it. The build's
+      manifest names the folder, so nothing reads it as contracts.
+    details: docs/architecture/build-and-release.md
+
+  - name: Dereferenced bundles (Redocly, json-schema-ref-parser)
+    url: https://redocly.com/docs/cli/commands/bundle
+    use: >
+      For a tool that can't follow a $ref into another file,
+      blueprint-dereference writes a build or release with every $ref
+      replaced by what it points to, as `redocly bundle --dereferenced` and
+      json-schema-ref-parser's dereference do, from what's already built
+      rather than building again.
+    details: docs/architecture/build-and-release.md
+
+  - name: Vite env files by mode
+    url: https://vite.dev/guide/env-and-mode
+    use: >
+      An env file names its environment: .env.production is production, as
+      Vite loads .env.[mode] for a mode; production.env is too; a plain .env
+      takes its folder's name.
+    details: docs/architecture/build-and-release.md
+
+  - name: Bundled function handlers (AWS CDK NodejsFunction, SST)
+    url: https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_lambda_nodejs-readme.html
+    use: >
+      Each module an environment's routing names as a handler is bundled with
+      what it imports into the release's config/, as serverless tools bundle
+      each function's handler with esbuild, so a release holds its adapters
+      however the source is laid out. A package it imports by name stays an
+      import: blueprint-portal bundles it for the browser, and for the mock
+      server it's installed where the server runs, as those tools leave
+      external modules to the runtime.
+    details: docs/architecture/build-and-release.md
+
+  - name: Content digests (OCI image digests)
+    url: https://github.com/opencontainers/image-spec/blob/main/descriptor.md
+    use: >
+      A build's manifest names it by a SHA-256 of its contracts, as an image
+      is named by its digest, and each release keeps the digest of the build
+      it came from, so a tool given several releases, such as blueprint-portal,
+      can tell they're of one build. The same contracts give the same digest.
+    details: docs/architecture/build-and-release.md
+
+  - name: Runtime configuration for single-page apps
+    url: https://12factor.net/config
+    use: >
+      The explorer's site, the documentation, is built once, and
+      blueprint-portal adds what runs the contracts and gives it its
+      environments, in environments.js and a script per environment, as a
+      single-page app built once is given each deployment's configuration in
+      a file it loads, rather than being built again per environment.
+    details: packages/blueprint-explorer/README.md
+
+  - name: Stoplight Elements' mock server option
+    url: https://github.com/stoplightio/elements
+    use: >
+      An environment's portal.yaml says mock: true or false, whether the page
+      runs the mock, as Elements' mockUrl adds a Mock Server beside the API's
+      own servers in Try It.
+    details: packages/blueprint-explorer/README.md
+
+  - name: Swagger UI's initOAuth
+    url: https://swagger.io/docs/open-source-tools/swagger-ui/usage/oauth2/
+    use: >
+      An environment's portal.yaml names the OAuth 2.0 client the page signs
+      in as, under oauth: client_id, scopes and more query parameters, as
+      Swagger UI's initOAuth takes clientId, scopes and
+      additionalQueryStringParams. The provider and the flow come from the
+      contracts' security scheme, as in Swagger UI.
+    details: packages/blueprint-explorer/README.md
+
+  - name: npm dependency kinds
+    url: https://docs.npmjs.com/cli/v10/configuring-npm/package-json#devdependencies
+    use: >
+      A set's devDependencies are packages it uses, since npm installs them
+      where the set is built; a package's aren't followed, since npm never
+      installs a dependency's devDependencies. So a tool a set uses for itself,
+      such as the explorer, is a devDependency, and the packages that use the
+      set don't get it.
+    details: docs/guides/contract-packages.md

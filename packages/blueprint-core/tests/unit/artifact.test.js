@@ -193,6 +193,16 @@ describe('generate(docs, \'artifact\') and extract(artifact, \'docs\')', () => {
     assert.deepEqual(generate(fromDisk, 'artifact', { manifest }).manifest, manifest);
   });
 
+  test("without one, carries the manifest the build makes, where events are from read from the set's blueprint.yaml", () => {
+    const { fromDisk } = bothWays(TREE);
+    const set = load({ path: '/set/blueprint.yaml', relativePath: 'blueprint.yaml', package: '@x/set', content: { events: { source: 'https://dss.example.gov/' } } });
+    assert.deepEqual(generate([set, ...fromDisk], 'artifact').manifest, {
+      events: { source: 'https://dss.example.gov/' },
+      dist: 'dist',
+      packages: [{ name: '@x/set', folder: '.' }],
+    });
+  });
+
   test('a document read back has a path, which is its place in the set', () => {
     // Readers take the last segment of `path` for a filename, so it cannot be
     // undefined just because the artifact does not store one.

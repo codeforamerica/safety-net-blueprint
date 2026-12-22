@@ -65,13 +65,13 @@ REACT_APP_API_URL=http://localhost:1080 npm start
 
 ### Exploring the API
 
-Browse all endpoints — REST and RPC — and their schemas in the explorer's API reference. Build it from your built specs:
+Browse all endpoints — REST and RPC — and their schemas in the explorer's API reference. With `@codeforamerica/blueprint-explorer` in your `devDependencies`, every build has its site; put it together with a release to try the API:
 
 ```bash
-npx blueprint-build-explorer --spec=./build --out=./explorer
+npx blueprint-portal --build=./build --release=./release/dev-localhost --out=./portal
 ```
 
-Open `explorer/index.html`, and turn on Try it at the top of an API page: each operation then sends its request to a mock running in the page, so it works with no server. To call the mock server on port 1080 instead, copy the request from the curl tab.
+Open `portal/index.html`, and turn on Try it at the top of an API page: each operation then sends its request to a mock running in the page, so it works with no server. To call the mock server on port 1080 instead, copy the request from the curl tab.
 
 ### Generated TypeScript Clients
 

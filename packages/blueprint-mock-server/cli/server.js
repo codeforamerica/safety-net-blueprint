@@ -6,9 +6,9 @@
 
 import http from 'http';
 import { execSync, spawn } from 'child_process';
-import { realpathSync, openSync, statSync, readFileSync } from 'fs';
+import { realpathSync, openSync, statSync, readFileSync, existsSync } from 'fs';
 import { load as loadYaml } from 'js-yaml';
-import { resolve, dirname } from 'path';
+import { resolve, dirname, join } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { performSetup } from '../src/setup.js';
 import { createMemoryStore } from '../src/stores/memory-store.js';
@@ -23,6 +23,22 @@ import { createInstance } from '../src/instance.js';
 
 const HOST = process.env.MOCK_SERVER_HOST || 'localhost';
 const PORT = parseInt(process.env.MOCK_SERVER_PORT || '1080', 10);
+
+/**
+ * The routing a release carries, when the server runs one release: its
+ * config/routing.yaml, in the folder its manifest names (blueprint-release).
+ *
+ * @param {string[]} specDirs
+ * @returns {string|null}
+ */
+function releaseRouting(specDirs) {
+  if (specDirs.length !== 1) return null;
+  const manifestPath = join(specDirs[0], '.blueprint/manifest.yaml');
+  if (!existsSync(manifestPath)) return null;
+  const { config } = loadYaml(readFileSync(manifestPath, 'utf8')) ?? {};
+  const file = config ? join(specDirs[0], config, 'routing.yaml') : null;
+  return file && existsSync(file) ? file : null;
+}
 
 function showHelp() {
   console.log(`
@@ -49,7 +65,9 @@ Options:
   --routing=<file>  YAML or JSON listing domains, APIs and operations a real
                     service, or a module of handlers, answers instead of
                     the mock, and the events its state machines receive. See
-                    blueprint-core's schemas/routing-schema.yaml
+                    blueprint-core's schemas/routing-schema.yaml. Without it,
+                    a release's own routing, which blueprint-release puts in
+                    its config/routing.yaml, when it has one
   --detach          Start server in the background (logs to mock-server.log)
   --log=<path>      Log file or directory for --detach output (default: spec dir)
   --stop            Stop the running mock server
@@ -107,18 +125,20 @@ function parseSpecDirs() {
 
 
   // Routing is per-environment, so it is read from outside the contract set
-  // rather than declared in it (#283). The file is loaded here; the server
+  // rather than declared in it (#283): the file given, or else the one a
+  // release carries in its config, as the Twelve-Factor App's release is the
+  // build and its environment's config. The file is loaded here; the server
   // itself takes data, because it also runs in a browser.
   const routingArg = args.find(a => a.startsWith('--routing='));
+  const routingPath = routingArg ? resolve(routingArg.split('=')[1]) : releaseRouting(specDirs);
   let routing = [];
-  if (routingArg) {
-    const routingPath = resolve(routingArg.split('=')[1]);
+  if (routingPath) {
     let parsed;
     try {
       const text = readFileSync(routingPath, 'utf8');
       parsed = routingPath.endsWith('.json') ? JSON.parse(text) : loadYaml(text);
     } catch (err) {
-      console.error(`Error: could not read --routing=${routingPath}: ${err.message}`);
+      console.error(`Error: could not read the routing ${routingPath}: ${err.message}`);
       process.exit(1);
     }
     try {
@@ -127,7 +147,7 @@ function parseSpecDirs() {
         ? { ...entry, handler: resolve(dirname(routingPath), entry.handler) }
         : entry));
     } catch (err) {
-      console.error(`Error: --routing=${routingPath} is not valid:\n${err.message}`);
+      console.error(`Error: the routing ${routingPath} is not valid:\n${err.message}`);
       process.exit(1);
     }
   }
@@ -462,7 +482,7 @@ async function isServerRunning(host = HOST, port = PORT) {
 }
 
 // Export for programmatic use
-export { startMockServer, stopServer, isServerRunning };
+export { startMockServer, stopServer, isServerRunning, releaseRouting };
 
 // Only auto-start if run directly (not imported)
 const entryUrl = process.argv[1] ? String(new URL(`file://${realpathSync(process.argv[1])}`)) : '';

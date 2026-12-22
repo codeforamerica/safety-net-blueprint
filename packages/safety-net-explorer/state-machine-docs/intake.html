@@ -165,7 +165,7 @@
         </tr><tr id="on-application-eligibility.determination.created">
           <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>determination.<wbr>created</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>For each:<ul style="margin:2px 0 0 14px;"><li>For each <code>$member.programsAppliedFor</code>:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-decisions"><code style="color:#5650BE;">POST /eligibility/determinations/{determinationId}/decisions</code></a> with determinationId, applicationId, memberId, program, status</li></ul></li></ul></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>For each:<ul style="margin:2px 0 0 14px;"><li>For each <code>$member.programsAppliedFor</code>:<ul style="margin:2px 0 0 14px;"><li>Call <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-decisions"><code style="color:#5650BE;">POST /determinations/{determinationId}/decisions</code></a> with determinationId, applicationId, memberId, program, status</li></ul></li></ul></li></ul></td>
         </tr><tr id="on-application-eligibility.decision.completed">
           <td><a href="../event-catalog/eligibility.html#event-eligibility.decision.completed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>decision.<wbr>completed</a></td>
           <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/eligibility.html#action-decision-approve">Eligibility › Decision › approve</a></td>
@@ -173,11 +173,11 @@
         </tr><tr id="on-application-eligibility.determination.completed">
           <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.completed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>determination.<wbr>completed</a></td>
           <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/eligibility.html#action-determination-complete">Eligibility › Determination › complete</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>application is not null and application.status is "under_review"</code>:<ul style="margin:2px 0 0 14px;"><li>If <code>false</code>:<ul style="margin:2px 0 0 14px;"><li>Route to supervisor approval when state-configured thresholds are met; states replace this condition with their CEL threshold expression via rules overlay <a href="../api-reference/intake.html#op-post-applications-applicationId-submit-for-approval"><code style="color:#5650BE;">POST /intake/applications/{applicationId}/submit-for-approval</code></a></li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Close the application when all determinations are in and no supervisor approval is required <a href="../api-reference/intake.html#op-post-applications-applicationId-close"><code style="color:#5650BE;">POST /intake/applications/{applicationId}/close</code></a></li></ul></li></ul></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>application is not null and application.status is "under_review"</code>:<ul style="margin:2px 0 0 14px;"><li>If <code>false</code>:<ul style="margin:2px 0 0 14px;"><li>Route to supervisor approval when state-configured thresholds are met; states replace this condition with their CEL threshold expression via rules overlay <code>POST intake/applications/$this.subject/submit-for-approval</code></li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Close the application when all determinations are in and no supervisor approval is required <code>POST intake/applications/$this.subject/close</code></li></ul></li></ul></li></ul></td>
         </tr><tr id="on-application-eligibility.determination.expedited">
           <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.expedited" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>determination.<wbr>expedited</a></td>
           <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/eligibility.html#action-determination-flag-expedited">Eligibility › Determination › flag-expedited</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Set isExpedited on the application when eligibility screening confirms expedited criteria are met <a href="../api-reference/intake.html#op-patch-applications-applicationId"><code style="color:#5650BE;">PATCH /intake/applications/{applicationId}</code></a></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Set isExpedited on the application when eligibility screening confirms expedited criteria are met <code>PATCH intake/applications/$this.subject</code></li></ul></td>
         </tr><tr id="on-application-client-management.person.match_resolved">
           <td><a href="../event-catalog/client-management.html#event-client-management.person.match_resolved" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">client-management.<wbr>person.<wbr>match_resolved</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
@@ -193,7 +193,7 @@
         </tr><tr id="on-application-communication.notice.sent">
           <td><a href="../event-catalog/communication.html#event-communication.notice.sent" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">communication.<wbr>notice.<wbr>sent</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <a href="../api-reference/intake.html#op-patch-applications-applicationId-verifications-verificationId"><code style="color:#5650BE;">PATCH /intake/applications/{applicationId}/verifications/{verificationId}</code></a> with documentRequests</li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Call <code>PATCH intake/applications/$verification.applicationId/verifications/$verification.id</code> with documentRequests</li></ul></td>
         </tr></tbody>
           </table>
         </div>
@@ -204,13 +204,13 @@
             <thead><tr><th>Event</th><th>Published by</th></tr></thead>
             <tbody><tr>
               <td><a href="../event-catalog/eligibility.html#event-eligibility.decision.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>decision.<wbr>created</a></td>
-              <td style="font-size:12px;"><a href="#on-application-eligibility.determination.created">on <code>eligibility.determination.created</code></a>, through <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-decisions"><code style="color:#5650BE;">POST /eligibility/determinations/{determinationId}/decisions</code></a></td>
+              <td style="font-size:12px;"><a href="#on-application-eligibility.determination.created">on <code>eligibility.determination.created</code></a>, through <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-decisions"><code style="color:#5650BE;">POST /determinations/{determinationId}/decisions</code></a></td>
             </tr><tr>
               <td><a href="../event-catalog/intake.html#event-intake.application.approval_needed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>approval_needed</a></td>
-              <td style="font-size:12px;"><a href="#action-application-submit-for-approval">submit-for-approval</a><br><a href="#on-application-eligibility.determination.completed">on <code>eligibility.determination.completed</code></a>, through <a href="../api-reference/intake.html#op-post-applications-applicationId-submit-for-approval"><code style="color:#5650BE;">POST /intake/applications/{applicationId}/submit-for-approval</code></a></td>
+              <td style="font-size:12px;"><a href="#action-application-submit-for-approval">submit-for-approval</a></td>
             </tr><tr>
               <td><a href="../event-catalog/intake.html#event-intake.application.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>closed</a></td>
-              <td style="font-size:12px;"><a href="#action-application-approve-determination">approve-determination</a><br><a href="#action-application-close">close</a><br><a href="#on-application-eligibility.determination.completed">on <code>eligibility.determination.completed</code></a>, through <a href="../api-reference/intake.html#op-post-applications-applicationId-close"><code style="color:#5650BE;">POST /intake/applications/{applicationId}/close</code></a></td>
+              <td style="font-size:12px;"><a href="#action-application-approve-determination">approve-determination</a><br><a href="#action-application-close">close</a></td>
             </tr><tr>
               <td><a href="../event-catalog/intake.html#event-intake.application.determination_rejected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>determination_rejected</a></td>
               <td style="font-size:12px;"><a href="#action-application-reject-determination">reject-determination</a></td>
@@ -224,14 +224,8 @@
               <td><a href="../event-catalog/intake.html#event-intake.application.submitted" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>submitted</a></td>
               <td style="font-size:12px;"><a href="#action-application-submit">submit</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/intake.html#event-intake.application.updated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>updated</a></td>
-              <td style="font-size:12px;"><a href="#on-application-eligibility.determination.expedited">on <code>eligibility.determination.expedited</code></a>, through <a href="../api-reference/intake.html#op-patch-applications-applicationId"><code style="color:#5650BE;">PATCH /intake/applications/{applicationId}</code></a></td>
-            </tr><tr>
               <td><a href="../event-catalog/intake.html#event-intake.application.withdrawn" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>withdrawn</a></td>
               <td style="font-size:12px;"><a href="#action-application-withdraw">withdraw</a></td>
-            </tr><tr>
-              <td><a href="../event-catalog/intake.html#event-intake.verification.updated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>verification.<wbr>updated</a></td>
-              <td style="font-size:12px;"><a href="#on-application-communication.notice.sent">on <code>communication.notice.sent</code></a>, through <a href="../api-reference/intake.html#op-patch-applications-applicationId-verifications-verificationId"><code style="color:#5650BE;">PATCH /intake/applications/{applicationId}/verifications/{verificationId}</code></a></td>
             </tr></tbody>
           </table>
         </div>
@@ -355,6 +349,10 @@
     });
     
   </script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 <!-- the mock: control panel -->
 <script>
 (() => {
@@ -380,7 +378,5 @@
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's routing -->
-<script src="../site-routing.js"></script>
 </body>
 </html>

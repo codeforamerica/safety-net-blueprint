@@ -1,7 +1,7 @@
 /**
  * A site's own pages, such as a developer portal's getting-started guide.
  *
- * `pages` in config.yaml names a folder, relative to config.yaml, that the
+ * `pages` in the explorer's settings names a folder, relative to the set's blueprint.yaml, that the
  * build copies into the site. Each Markdown page in it is rendered in the
  * explorer's layout as an HTML page of the same name beside it, titled by its
  * first heading, so a page is written as Markdown rather than built by hand;
@@ -11,7 +11,6 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative, sep } from 'path';
-import { loadConfig } from './config.js';
 import { marked } from 'marked';
 import { singleColumnPage } from './layout.js';
 import { COLORS } from './theme.js';
@@ -48,18 +47,19 @@ function titleOf(markdown, file) {
 }
 
 /**
- * Render the Markdown pages in the folder config.yaml names. Nothing to do
+ * Render the Markdown pages in the folder the settings name. Nothing to do
  * when it names none.
  *
- * @param {string} contentDir - The built site, where config.yaml and the folder are
- * @throws {Error} When config.yaml names a folder that isn't there
+ * @param {string} contentDir - The built site, where the folder is
+ * @param {object} config - The site's settings
+ * @throws {Error} When the settings name a folder that isn't there
  */
-export function buildSitePages(contentDir) {
-  const { pages, name: projectName } = loadConfig(contentDir);
+export function buildSitePages(contentDir, config) {
+  const { pages, name: projectName } = config;
   if (!pages) return;
   const folder = join(contentDir, pages);
   if (!existsSync(folder)) {
-    throw new Error(`config.yaml names pages: ${pages}, but ${folder} doesn't exist.`);
+    throw new Error(`The explorer's settings name pages: ${pages}, but ${folder} doesn't exist.`);
   }
   for (const file of filesUnder(folder).filter((path) => path.endsWith('.md'))) {
     const markdown = readFileSync(file, 'utf8');

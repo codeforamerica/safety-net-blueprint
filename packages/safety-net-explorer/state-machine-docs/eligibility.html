@@ -116,11 +116,11 @@
         </tr><tr id="on-determination-eligibility.decision.completed">
           <td><a href="../event-catalog/eligibility.html#event-eligibility.decision.completed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>decision.<wbr>completed</a></td>
           <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/eligibility.html#action-decision-approve">Eligibility › Decision › approve</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>pendingDecision is null</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the Determination when all program Decisions are resolved <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-complete"><code style="color:#5650BE;">POST /eligibility/determinations/{determinationId}/complete</code></a></li></ul></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>pendingDecision is null</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the Determination when all program Decisions are resolved <code>POST eligibility/determinations/$this.data.determinationId/complete</code></li></ul></li></ul></td>
         </tr><tr id="on-determination-intake.application.withdrawn">
           <td><a href="../event-catalog/intake.html#event-intake.application.withdrawn" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>withdrawn</a></td>
           <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-withdraw">Intake › Application › withdraw</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>determination is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Withdraw the Determination; already-resolved Decisions are preserved as the audit record <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-withdraw"><code style="color:#5650BE;">POST /eligibility/determinations/{determinationId}/withdraw</code></a></li></ul></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>determination is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Withdraw the Determination; already-resolved Decisions are preserved as the audit record <code>POST eligibility/determinations/$determination.id/withdraw</code></li></ul></li></ul></td>
         </tr></tbody>
           </table>
         </div>
@@ -131,13 +131,13 @@
             <thead><tr><th>Event</th><th>Published by</th></tr></thead>
             <tbody><tr>
               <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.completed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>determination.<wbr>completed</a></td>
-              <td style="font-size:12px;"><a href="#action-determination-complete">complete</a><br><a href="#on-determination-eligibility.decision.completed">on <code>eligibility.decision.completed</code></a>, through <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-complete"><code style="color:#5650BE;">POST /eligibility/determinations/{determinationId}/complete</code></a></td>
+              <td style="font-size:12px;"><a href="#action-determination-complete">complete</a></td>
             </tr><tr>
               <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.expedited" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>determination.<wbr>expedited</a></td>
               <td style="font-size:12px;"><a href="#action-determination-flag-expedited">flag-expedited</a></td>
             </tr><tr>
               <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.withdrawn" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>determination.<wbr>withdrawn</a></td>
-              <td style="font-size:12px;"><a href="#action-determination-withdraw">withdraw</a><br><a href="#on-determination-intake.application.withdrawn">on <code>intake.application.withdrawn</code></a>, through <a href="../api-reference/eligibility.html#op-post-determinations-determinationId-withdraw"><code style="color:#5650BE;">POST /eligibility/determinations/{determinationId}/withdraw</code></a></td>
+              <td style="font-size:12px;"><a href="#action-determination-withdraw">withdraw</a></td>
             </tr></tbody>
           </table>
         </div>
@@ -239,6 +239,10 @@
     });
     
   </script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 <!-- the mock: control panel -->
 <script>
 (() => {
@@ -264,7 +268,5 @@
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's routing -->
-<script src="../site-routing.js"></script>
 </body>
 </html>

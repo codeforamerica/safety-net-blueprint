@@ -20,8 +20,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
-import { discover, load, generate, extract, build, validate } from '../../src/index.js';
-import { release } from '../../src/browser.js';
+import { discover, load, generate, extract, build, validate, release } from '../../src/index.js';
 import { ownFiles } from '../helpers/own-files.js';
 
 const CONTRACTS = {
@@ -270,6 +269,21 @@ describe('resolve', () => {
 
   test('the build gives an API its address as a placeholder, and release fills it in', () => {
     assert.deepEqual(spec().servers, [{ url: 'https://api.example.com/intake' }]);
+  });
+
+  test("each ruleset's graph is in the build, beside its rules file, and validated", () => {
+    const built = build(docs, { settings: SETTINGS, overlays: [OVERLAY] });
+    const graph = built.docs.find((d) => d.type === 'graph');
+    assert.equal(graph.relativePath, 'domains/intake/intake-expedited-graph.yaml');
+    assert.deepEqual(graph.content, generate(built.docs.filter((d) => d !== graph), 'graph')[0].graph);
+    assert.deepEqual(built.validation.results.find((r) => r.path === graph.path)?.errors, []);
+  });
+
+  test('a graph follows an overlay on its rules', () => {
+    const raised = { overlay: '1.0.0', info: { title: 'Raise the limit', version: '1.0.0' }, 'x-domain': 'intake',
+      actions: [{ target: '$.rulesets.expedited.facts[0]', update: { expression: 'household.income < 200' } }] };
+    const graph = build(docs, { overlays: [raised] }).docs.find((d) => d.type === 'graph').content;
+    assert.ok(JSON.stringify(graph).includes('household.income < 200'));
   });
 
   test('records what each pass did', () => {

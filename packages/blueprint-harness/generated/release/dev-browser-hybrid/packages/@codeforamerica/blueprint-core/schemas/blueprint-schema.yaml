@@ -1,0 +1,191 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://blueprint.codeforamerica.org/core/schemas/blueprint-schema.yaml
+title: Blueprint package
+description: |
+  Marks a package as holding contracts, or a contract set as using contract packages. discover finds a set's contract packages by looking for this file at the root of each of its dependencies. A set that uses packages is built from this file (`--spec=path/to/blueprint.yaml`); given its folder instead, it's read as a set using no packages, with no settings. A set that uses no packages but has settings is built from its blueprint.yaml too. A package that uses another lists it in its package.json's peerDependencies, so the set installs one copy that every package shares.
+type: object
+additionalProperties: false
+properties:
+  $schema:
+    type: string
+    description: Reference to the validating JSON Schema.
+  sources:
+    type: array
+    items:
+      type: string
+      minLength: 1
+    default:
+      - .
+    description: |
+      The folders that hold the package's contracts, relative to the package and inside it, as Smithy's `sources` lists its model folders. Defaults to the package's own folder, leaving out this file. A file's URL leaves out its source folder's name (see `url`). So with `sources: [contracts, overlays]`, `contracts/schemas/a.yaml` and `overlays/schemas/a.yaml` would have the same URL; that's an error naming both, and the fix is to rename or move one. Files with the same name at different paths, such as `schemas/a.yaml` and `events/a.yaml`, are fine. Overlay files in a package's sources are applied by the build wherever the package is used, before the set's own overlays. A set with no contracts of its own, only the packages it uses and its settings for them, lists none: `sources: []`. So does a package with none, one that only adds validators or generators, and it then needs no `url`.
+    examples:
+      - - contracts
+      - - contracts
+        - overlays
+      - []
+  url:
+    type: string
+    pattern: ^https?://[^/]+/(.*/)?$
+    description: |
+      The URL prefix the package's files are known by. A file's URL is this prefix followed by its path within its source folder: with `url: https://example.org/permits/` and `sources: [contracts]`, `contracts/schemas/shared.yaml` is `https://example.org/permits/schemas/shared.yaml`. Other packages use these URLs in a $ref. A URL is an identifier, not an address: nothing is fetched from it, and the file is read from the installed package. A file that declares its own $id is known by that instead, wherever it sits. Use a domain the package's owner controls, and end the prefix with "/". Required for a package other sets use; a set nobody refers to can leave it out, and its files have no URL. No two packages in a contract set may share a prefix, or have one inside another's (`.../x/` and `.../x/y/`), since a URL could then mean a file in either.
+    examples:
+      - https://example.org/permits/
+  settingsSchema:
+    type: object
+    description: |
+      The JSON Schema of what a set that uses the package can choose for it, written here, as a VS Code extension declares its settings in its manifest (contributes.configuration). The set gives its values under `packages` in its own blueprint.yaml, and the package's generators are given them as `settings`. Validation checks the set's section against this, or `{}` when the set has none, so a schema that requires something fails a set that leaves it out. Validation checks this is a JSON Schema (2020-12) too. It shares the blueprint.yaml's base, as a schema inside a document does: its own definitions are `#/settingsSchema/$defs/NAME`, and a `$ref` to another file is resolved against the package's `url`.
+    examples:
+      - type: object
+        additionalProperties: false
+        properties:
+          title:
+            type: string
+            description: The site's title.
+  validators:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required:
+        - command
+      additionalProperties: false
+      properties:
+        command:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+          description: |
+            The program and its arguments, run with the package's folder as its working directory, such as [python3, validators/forms.py].
+    description: |
+      Checks across contracts for the package's own contract types, which a schema can't state, such as "the operation this names exists". Each is a command, in any language, that reads the contract set as JSON on stdin and writes what it found as JSON on stdout, as https://blueprint.codeforamerica.org/core/defs/validators.yaml describes. Validation runs every installed package's validators, and reports each finding under the package's name. A validator reports only on contracts whose $schema is one of its own package's schemas. List the files a command runs in package.json's `files`, so they're published with the package.
+    examples:
+      - - command:
+            - node
+            - validators/checklists.js
+  generators:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required:
+        - command
+        - phase
+      additionalProperties: false
+      properties:
+        command:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+          description: |
+            The program and its arguments, run with the package's folder as its working directory, such as [node, generators/tools.js].
+        phase:
+          enum:
+            - build:load
+            - build:overlay
+            - build:core
+            - build:validate
+            - release
+          description: |
+            When it runs, named after the step of the build or release it follows. build:load: once every contract is in one set, before any overlay. build:overlay: right after overlays, before core's steps. build:core: after core's steps, such as adding endpoints and filling in enum values, before validation. build:validate: once the build passes validation. release: once an environment's release is made. What a generator adds in build:load, build:overlay and build:core joins the set; what it adds in build:validate and release is files for people and other tools.
+    description: |
+      What the package adds to the build, such as tool definitions generated from a set's contracts. Each is a command, in any language, that reads the contract set as JSON on stdin and writes the files it adds as JSON on stdout, as https://blueprint.codeforamerica.org/core/defs/generators.yaml describes. The build runs every installed package's generators in their phase, and writes each package's files under generated/PACKAGE-NAME/ in build:load, build:overlay and build:core, where they're contracts, and under dist/PACKAGE-NAME/ in build:validate and release, where they're for people and tools; outputs.generators and outputs.dist can name other folders. To change a document already in the set, a generator returns an overlay, never a new copy of it. List the files a command runs in package.json's `files`, so they're published with the package.
+    examples:
+      - - command:
+            - node
+            - generators/tools.js
+          phase: build:validate
+  capabilities:
+    type: array
+    items:
+      type: string
+      minLength: 1
+    description: |
+      The framework's optional capabilities the set includes, such as `transcripts`. Each framework file outside the shared schemas, components and platform declares the capability it belongs to, and is in the build only when the set lists it here.
+    examples:
+      - - transcripts
+        - suggestions
+  events:
+    type: object
+    additionalProperties: false
+    properties:
+      source:
+        type: string
+        pattern: ^https?://[^/]+/(.*/)?$
+        description: |
+          The URL every event this set's system sends is from: each event's CloudEvents `source` is this followed by its context's name (`https://dss.ca.gov/intake`), as CloudEvents uses `source` for "the context in which an event happened". It says which deployment sent an event on a bus several share; event types aren't changed, since a type's name belongs to whoever defines it. End it with "/". Without it, an event's source is its context's name alone (`/intake`).
+        examples:
+          - https://dss.ca.gov/
+  relationships:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum:
+          - links-only
+          - expand
+          - include
+          - embed
+        description: |
+          How every x-relationship without a style of its own is written in the built contracts: `links-only` adds a `links` object beside the id; `expand` adds the related record. `include` and `embed` aren't implemented yet. A relationship's own `style` overrides this.
+  casing:
+    enum:
+      - camelCase
+      - snake_case
+    description: |
+      The casing of property, parameter and query field names. Only `camelCase`, the casing the contracts are written in, works so far.
+  pagination:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum:
+          - offset
+          - cursor
+          - page
+          - links
+        description: |
+          How list endpoints page. Only `offset` works so far.
+  search:
+    type: object
+    additionalProperties: false
+    properties:
+      style:
+        enum:
+          - simple
+          - filtered
+          - post-search
+        description: |
+          How list endpoints take search criteria. Only `simple` works so far.
+  outputs:
+    type: object
+    additionalProperties: false
+    properties:
+      generators:
+        type: string
+        pattern: ^(?![./])(?!.*(^|/)\.\.?(/|$))(?!.*/$).+$
+        description: |
+          The folder in the build's output that holds the contracts packages' generators add, in build:load, build:overlay and build:core, each package's under its own folder in it, such as generated/@x/tools/. Relative to the build's output, with no "." or ".." in it. Without it, `generated`. The set's own files can't be in it: the build fails if any would be, and says to choose another.
+        examples:
+          - generated
+      dist:
+        type: string
+        pattern: ^(?![./])(?!.*(^|/)\.\.?(/|$))(?!.*/$).+$
+        description: |
+          The folder in the build's or release's output that holds what generators make for people and tools in build:validate and release, such as a site or clients, each package's under its own folder in it, such as dist/@x/tools/. Never contracts: the build's manifest names the folder, so nothing reads it as contracts, and a release doesn't carry the build's. Relative to the output, with no "." or ".." in it. Without it, `dist`. The set's own files can't be in it.
+        examples:
+          - dist
+  packages:
+    type: object
+    propertyNames:
+      minLength: 1
+    additionalProperties:
+      type: object
+    description: |
+      The set's settings for the packages it uses, each under the package's npm name, as pyproject.toml holds each tool's under [tool.NAME]. A package says what its section may hold with `settingsSchema` in its own blueprint.yaml, and validation checks the section against it. Each package's generators are given its section as `settings`. A section for a package the set doesn't use, or for one with no `settingsSchema`, fails validation.
+    examples:
+      - "@x/explorer":
+          title: Permits

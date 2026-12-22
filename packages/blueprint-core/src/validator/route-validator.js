@@ -36,10 +36,10 @@ const keyOf = (method, path) => `${method.toUpperCase()} ${path.replace(/\{[^}]+
 /**
  * Routes two contracts, or two places in one, both claim.
  *
- * @param {{ docs: import('../types.js').Doc[], facts: object }} input - The contract set and its facts, as a validator reads them (defs/validators.yaml, Input)
+ * @param {{ docs: import('../types.js').Doc[], extracts: object }} input - The contract set and its extracts, as a validator reads them (defs/validators.yaml, Input)
  * @returns {{ rule: string, message: string, path: string }[]} What it found, as a validator returns it (defs/validators.yaml, Output)
  */
-export function duplicateRoutes({ docs, facts }) {
+export function duplicateRoutes({ docs, extracts }) {
   const routes = new Map();
   const add = (method, path, source, docPath) => {
     const key = keyOf(method, path);
@@ -59,11 +59,11 @@ export function duplicateRoutes({ docs, facts }) {
     }
   }
 
-  // The facts name documents by path.
+  // The extracts name documents by path.
   const byPath = new Map(docs.map((doc) => [doc.path, doc]));
 
   // Null when the set can't produce them, which is reported where attachment is decided.
-  for (const { apiPath, resource, machine, domain, relativePath, stateMachine } of facts.stateMachines ?? []) {
+  for (const { apiPath, resource, machine, domain, relativePath, stateMachine } of extracts.stateMachines ?? []) {
     const api = byPath.get(apiPath);
     if (!api || !resource) continue;
     const docPath = docs.find((d) => d.relativePath === relativePath)?.path ?? relativePath;
@@ -73,7 +73,7 @@ export function duplicateRoutes({ docs, facts }) {
     }
   }
 
-  for (const { domain, apiPath, relativePath, filePath } of facts.compositions ?? []) {
+  for (const { domain, apiPath, relativePath, filePath } of extracts.compositions ?? []) {
     const api = byPath.get(apiPath);
     const base = api ? baseOf(api) : `/${domain}`;
     for (const [name, composition] of Object.entries(byPath.get(filePath)?.content?.compositions ?? {})) {
@@ -85,7 +85,7 @@ export function duplicateRoutes({ docs, facts }) {
     }
   }
 
-  for (const { domain, rulesets, relativePath, filePath } of facts.rules ?? []) {
+  for (const { domain, rulesets, relativePath, filePath } of extracts.rules ?? []) {
     for (const { name, path } of rulesets) {
       add('post', path, `the ${domain} ruleset "${name}" (${relativePath ?? filePath})`, filePath);
     }

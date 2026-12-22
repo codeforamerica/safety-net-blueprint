@@ -228,6 +228,16 @@ channels:
                                 type: string
                               description: |
                                 Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
+                            applicationDocumentsReceived:
+                              type: array
+                              uniqueItems: true
+                              items:
+                                type: string
+                                enum:
+                                  - identity
+                                  - income
+                                  - rent
+                              description: "The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt."
                             countyCode:
                               type: string
                               maxLength: 10
@@ -3986,6 +3996,16 @@ operations:
                                   type: string
                                 description: |
                                   Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
+                              applicationDocumentsReceived:
+                                type: array
+                                uniqueItems: true
+                                items:
+                                  type: string
+                                  enum:
+                                    - identity
+                                    - income
+                                    - rent
+                                description: "The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt."
                               countyCode:
                                 type: string
                                 maxLength: 10
@@ -4899,6 +4919,16 @@ operations:
                                 type: string
                               description: |
                                 Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
+                            applicationDocumentsReceived:
+                              type: array
+                              uniqueItems: true
+                              items:
+                                type: string
+                                enum:
+                                  - identity
+                                  - income
+                                  - rent
+                              description: "The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt."
                             countyCode:
                               type: string
                               maxLength: 10
@@ -12274,6 +12304,16 @@ components:
                               type: string
                             description: |
                               Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
+                          applicationDocumentsReceived:
+                            type: array
+                            uniqueItems: true
+                            items:
+                              type: string
+                              enum:
+                                - identity
+                                - income
+                                - rent
+                            description: "The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt."
                           countyCode:
                             type: string
                             maxLength: 10
@@ -15974,6 +16014,16 @@ components:
                           type: string
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
+                      applicationDocumentsReceived:
+                        type: array
+                        uniqueItems: true
+                        items:
+                          type: string
+                          enum:
+                            - identity
+                            - income
+                            - rent
+                        description: "The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt."
                       countyCode:
                         type: string
                         maxLength: 10
