@@ -6,131 +6,83 @@ description: "Known problems in the generated clients, and how to work around th
 
 ## Zod schemas drop extra properties on `additionalProperties: true` objects
 
-**Affects:** Any OpenAPI schema that combines named properties with `additionalProperties: true`
+**Affects:** A schema that has named properties and also `additionalProperties: true`, when you call its Zod schema yourself.
 
-**Generator:** `@hey-api/openapi-ts` (Zod plugin)
+**Generator:** `@hey-api/openapi-ts` (Zod plugin), which [API Clients](api-clients.md) describes.
 
 ### The problem
 
-When an OpenAPI schema defines both explicit properties *and* `additionalProperties: true`, the generated Zod schema silently strips unrecognized properties during parsing. This happens because `@hey-api/openapi-ts` generates `z.object({...})` without `.passthrough()`.
+An object with named properties and `additionalProperties: true` takes any other fields too. The generated Zod schema is a plain `z.object({...})`, which drops every field it doesn't name when it parses.
 
-In Zod, `z.object()` strips unknown keys by default. To preserve them, the schema needs `.passthrough()`. The generator does not add this.
-
-### Example: `UiPermissions`
-
-The OpenAPI spec declares `UiPermissions` as an extensible object — states add custom UI permission fields via overlays:
+For example, a ticket's `details` names `priority` and allows others, so a deployment can add its own:
 
 ```yaml
-# users-openapi.yaml
-UiPermissions:
+TicketWritable:
   type: object
-  additionalProperties: true
   properties:
-    availableModules:
-      type: array
-      items:
-        type: string
-        enum: [cases, tasks, reports, documents, scheduling, admin, state_integration]
-    canApproveApplications:
-      type: boolean
+    details:
+      type: object
+      additionalProperties: true
+      properties:
+        priority:
+          type: string
 ```
 
-A state overlay might add a custom field:
-
-```yaml
-# overlays/example/modifications.yaml
-actions:
-  - target: $.components.schemas.UiPermissions.properties
-    update:
-      canExportData:
-        type: boolean
-        description: Whether the user can export data.
-```
-
-The generated Zod schema does **not** preserve the extra field:
+The generated Zod schema names only `priority`:
 
 ```typescript
 // zod.gen.ts (generated)
-export const zUiPermissions = z.object({
-    availableModules: z.optional(z.array(z.enum([...]))),
-    canApproveApplications: z.optional(z.boolean())
-}).readonly();
-// Missing: .passthrough() to allow extra properties
+export const zTicketWritable = z.object({
+    // …
+    details: z.optional(z.object({
+        priority: z.optional(z.string())
+    }))
+});
 ```
 
-### What breaks
+So parsing drops the other fields:
 
 ```typescript
-import { zUiPermissions } from '@codeforamerica/safety-net-example/users/zod.gen';
+import { zTicketWritable } from './api/tickets/zod.gen';
 
-const permissions = {
-  availableModules: ['cases', 'tasks'],
-  canApproveApplications: false,
-  canExportData: true,         // added by state overlay
-  canViewSensitivePII: false,  // added by state overlay
-};
-
-const parsed = zUiPermissions.parse(permissions);
-// parsed = { availableModules: ['cases', 'tasks'], canApproveApplications: false }
-// canExportData and canViewSensitivePII are silently dropped!
+zTicketWritable.parse({ name: 'Printer jam', details: { priority: 'high', site: 'Floor 3' } });
+// → { name: 'Printer jam', details: { priority: 'high' } }   site is gone
 ```
 
-### What works fine
+### What works
 
-The **TypeScript types** and **JSON Schema** outputs handle this correctly:
+- **The SDK functions.** They check requests and responses against the Zod schemas, but send and return the data as it was, so extra fields stay.
+- **The TypeScript types.** The generated type has an index signature, so extra fields type-check:
 
-```typescript
-// types.gen.ts — index signature preserves extra properties
-export type UiPermissions = {
-    availableModules?: Array<'cases' | 'tasks' | ...>;
-    canApproveApplications?: boolean;
-    [key: string]: unknown;  // additionalProperties: true
-};
-```
+  ```typescript
+  // types.gen.ts (generated)
+  details?: {
+      priority?: string;
+      [key: string]: unknown | string | undefined;
+  };
+  ```
 
-```json
-// UiPermissions.json — additionalProperties preserved
-{
-  "type": "object",
-  "additionalProperties": true,
-  "properties": {
-    "availableModules": { ... },
-    "canApproveApplications": { ... }
-  }
-}
-```
-
-### Schemas without named properties are fine
-
-When a schema has `additionalProperties: true` but no named properties (like `UserPreferences`), the generator correctly uses `z.record()`:
-
-```typescript
-// This is correct — z.record() naturally handles arbitrary keys
-export const zUserPreferences = z.record(z.string(), z.unknown());
-```
-
-The issue is specifically with schemas that have **both** named properties and `additionalProperties: true`.
+- **JSON Schema.** `blueprint-export-schemas` keeps `additionalProperties: true`.
+- **An object with no named properties.** It's generated as `z.record(...)`, which keeps every key.
 
 ### Workaround
 
-If you need Zod validation for these schemas, add `.passthrough()` after importing:
+When you parse with one of these schemas yourself, replace the object with a `.loose()` copy, which keeps fields it doesn't name:
 
 ```typescript
-import { zUiPermissions } from '@codeforamerica/safety-net-example/users/zod.gen';
+import { z } from 'zod';
+import { zTicketWritable } from './api/tickets/zod.gen';
 
-const zUiPermissionsPassthrough = zUiPermissions.passthrough();
-const parsed = zUiPermissionsPassthrough.parse(permissions);
-// Now extra properties are preserved
+const zTicketWritableLoose = zTicketWritable.extend({
+  details: z.optional(zTicketWritable.shape.details.unwrap().loose()),
+});
+
+zTicketWritableLoose.parse({ name: 'Printer jam', details: { priority: 'high', site: 'Floor 3' } });
+// → { name: 'Printer jam', details: { priority: 'high', site: 'Floor 3' } }
 ```
 
-### Affected schemas
-
-Currently, only `UiPermissions` in the users domain combines named properties with `additionalProperties: true`. If future schemas follow this pattern, they will have the same limitation.
+For a schema of its own in `components.schemas`, such as `zDetails`, it's `zDetails.loose()`.
 
 ### Upstream
 
-This is a `@hey-api/openapi-ts` code generator limitation, not a bug in our build scripts. The fix is straightforward: when generating `z.object({...})` for a schema with `additionalProperties: true`, the Zod plugin should append `.passthrough()`. The TypeScript plugin already detects this case correctly (it emits the `[key: string]: unknown` index signature), so the detection logic exists — the Zod plugin just doesn't use it.
-
-The issue is tracked upstream as an unchecked item ("object with unknown additional properties") in [hey-api/openapi-ts#1320 (Zod plugin tasks)](https://github.com/hey-api/openapi-ts/issues/1320). This needs a PR to the `@hey-api/openapi-ts` Zod plugin to resolve properly.
-
-See the [API Clients guide](api-clients.md) for generator context.
+The Zod plugin would need to generate `.loose()` for these objects, as the TypeScript plugin already adds the index signature. It's listed as "object with unknown additional properties" in [hey-api/openapi-ts#1320](https://github.com/hey-api/openapi-ts/issues/1320).

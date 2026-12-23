@@ -66,15 +66,19 @@ async function generatePostmanCollection() {
     console.log(`
 Postman Collection Generator
 
-Generates a Postman collection from built OpenAPI specifications.
+Generates a Postman collection from a build or release.
 
 Usage:
-  node scripts/generate-postman.js [--spec=<dir>] [--out=<file>]
+  blueprint-generate-postman-collection --spec=<dir> --out=<file>
 
 Flags:
-  --spec=<dir>   Directory containing built OpenAPI specs (default: resolved/)
-  --out=<path>   Output file or directory (default: generated/postman-collection.json)
+  --spec=<dir>   A release or build folder (required)
+  --out=<path>   The file to write, or a folder that already exists, which gets
+                 postman-collection.json (required)
   -h, --help     Show this help message
+
+The collection's baseUrl variable is http://localhost:1080, or POSTMAN_BASE_URL
+when it's set.
 `);
     process.exit(0);
   }

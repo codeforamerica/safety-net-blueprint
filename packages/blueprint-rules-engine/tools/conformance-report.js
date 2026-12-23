@@ -68,15 +68,15 @@ const engines = [
     name: pkg.name,
     version: pkg.version,
     description:
-      'The reference implementation in this repository: a CEL evaluator over the compiled graph, running in Node and the browser.',
+      'The reference implementation in this repository: a CEL evaluator over the compiled graph, running in Node and in a browser.',
     evaluate: (graph, inputs) => evaluate(graph, inputs),
     unsupported: () => new Map(),
   },
   {
-    name: 'IRS Direct File FactGraph',
+    name: 'IRS Direct File engine, FactGraph',
     version: factGraphBuild(),
     description:
-      'A Scala engine compiled to JavaScript, and the only widely known prior art for partial evaluation over a dependency graph. Included because an independent implementation is the only way to tell whether the contract is sound or merely self-consistent. It is a comparison, not an authority.\n\n' +
+      'The IRS Direct File engine: a Scala engine compiled to JavaScript, and the best-known prior art for partial evaluation over a dependency graph. Included because an independent implementation is the best way to tell whether the contract is sound or merely self-consistent. It is a comparison, not an authority.\n\n' +
       'The bundle is a Scala.js build artifact rather than an upstream file — Direct File consumes it as the workspace package `@irs/js-factgraph-scala@0.0.1`, which is not published to npm, so the commit above names the source it is built from, not a downloadable file. That source has a single commit: `IRS-Public/direct-file` was published as one drop on 2025-05-29 and `fact-graph-scala` has not changed since, so there is exactly one public version of it. Our copy is vendored at `packages/blueprint-rules-engine/vendor/fg.js` and pinned by SHA-256.',
     evaluate: (graph, inputs) => evaluateWithFactGraph(graph, inputs),
     unsupported: (graph) => {
@@ -86,7 +86,7 @@ const engines = [
     },
     notes: [
       '**A wrong-type input throws rather than reporting.** The type-error case below reads as *agrees*, but only because the bridge in `tools/fact-graph.js` type-checks inputs before seeding and marks the dependent facts itself. Seeded directly, FactGraph raises `ClassCastException` and the whole evaluation is lost, including the facts that would have resolved. Reporting it as a node instead is a deliberate difference, and the reason the bridge exists.',
-      '**A list item missing a field is counted as not matching, and the answer marked placeholder.** FactGraph has no node for "any item of a collection", so `exists` is translated as the size of a `Filter`. FactGraph\'s `Filter` treats an item whose condition is `Incomplete` as `false` — the item is left out — and marks the result a placeholder. So a person with no age is counted as not an adult, provisionally, where the corpus requires `missing`, naming the age to ask for, unless another item already settles the answer. Neither the bridge nor the translation fills the gap: the item is seeded without the field, and the field is declared with no default. This is FactGraph\'s design, and a deliberate difference for the same reason as the conditional: its answer can turn out wrong once the field is known.',
+      '**A list item missing a field is counted as not matching, and the answer marked placeholder.** FactGraph has no node for "any item of a collection", so `exists` is translated as the size of a `Filter`. FactGraph\'s `Filter` treats an item whose condition is `Incomplete` as `false` — the item is left out — and marks the result a placeholder. So a person with no age is counted as not an adult, provisionally, where the corpus requires `missing`, naming the age to ask for, unless another item already settles the answer. Neither the bridge nor the translation fills the gap: the item is seeded without the field, and the field is declared with no default. This is FactGraph\'s design, and the corpus differs on purpose: FactGraph\'s answer can turn out wrong once the field is known.',
       '**Graphs are translated, not authored.** FactGraph reads its own XML dictionary, so each graph is converted by `toFactGraph`. A `cannot express` result means the translation has no equivalent for a construct, which is a limit of FactGraph\'s node vocabulary rather than of the corpus.',
       '**This is a development build, not a live instance.** The bundle is Scala.js `fastOptJS` output (7.1 MB), vendored into this repository rather than obtained from a running Direct File deployment. Declared versions upstream are `gov.irs.factgraph:fact-graph:0.1.0-SNAPSHOT` on Scala 3.3.3, exposed to Direct File\'s client as `@irs/js-factgraph-scala@0.0.1` — neither is a release, and both are constant across the repository\'s single code commit, so the commit and hash above are the only real identifiers. Running against a real instance would be the stronger comparison.',
     ],
@@ -225,8 +225,6 @@ p();
 p('The conformance corpus states what *any* engine evaluating a Blueprint graph must produce. It names no particular engine. This report is the result of running engines against it.');
 p();
 p('The blueprint does not mandate an evaluation engine — the reference implementation is replaceable by any engine that satisfies the contract. That claim is only meaningful if there is something concrete to satisfy, and something that reports whether an engine does. This is that report.');
-p();
-p('**The design of conformance as a contract artifact is still a work in progress.** The corpus currently lives as JSON inside the reference implementation\'s tests rather than as a first-class contract artifact with a schema, a naming convention, and validation alongside the other contract types. Treat its location and format as provisional; the behaviours it pins are not.');
 p();
 p('## Method');
 p();

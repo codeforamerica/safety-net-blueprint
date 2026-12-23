@@ -17,20 +17,24 @@ npm install @codeforamerica/blueprint-rules-engine
 
 ## What it does
 
-Evaluates a **compiled rule graph** — declarative CEL expressions that derive facts from
-inputs such as household circumstances and policy parameters. It runs in Node.js and in
-the browser, with no network call and no contract tooling installed.
+Evaluates a **compiled rule graph** — declarative [CEL](https://cel.dev/) expressions that
+derive facts from inputs, such as a shipping quote from an order's weight, subtotal and
+destination. It runs in Node.js and in a browser, with no network call. See
+[Rules Contracts](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/concepts/rules-contracts.md)
+for what a ruleset is.
 
 Compiling a `*-rules.yaml` contract into a graph is a build step, and it belongs to
 [`blueprint-core`](https://www.npmjs.com/package/@codeforamerica/blueprint-core). This
 package is the runtime. Keeping the two apart is what lets the evaluator ship to a
-browser: it depends on a CEL interpreter and nothing else.
+browser: it imports only the CEL interpreter `@bufbuild/cel`, `@bufbuild/protobuf` for
+CEL's value types, and core's CEL functions (`@codeforamerica/blueprint-core/cel`), which
+load none of core's file or build code.
 
 ## Which to use
 
 A ruleset defined in a blueprint contract set is reachable through its API:
-every ruleset declares an endpoint, `POST /{domain}{path}`, which the mock
-server serves and a real implementation provides. An application should call
+every ruleset has a POST endpoint at the path it declares, under its domain's
+address, which the mock server serves and a real implementation provides. An application should call
 that endpoint — through the typed client `blueprint-generate-ts-clients` emits,
 or any HTTP client — so the same call works against the mock, in a page or in
 Node, and against a real service.
@@ -43,21 +47,24 @@ else from the blueprint. To run a ruleset from the command line, use
 
 ## Usage
 
+The examples use the `shippingQuote` ruleset from the
+[Rules Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/rules-guide.md):
+shipping is free on a domestic order over 50, and otherwise costs 1.5 a kilogram.
+
 ```js
 import { evaluate } from '@codeforamerica/blueprint-rules-engine';
 
 const nodes = evaluate(graph, {
-  household: { members: [{ name: 'Alice', age: 22, employed: true }] },
-  policy:    { minAge: 18, maxAge: 65 },
+  order: { subtotal: 30, weightKg: 2, destinationCountry: 'US' },
 });
 
-nodes.adultsFilter;
-// { type: 'output', state: 'complete', value: [ { name: 'Alice', … } ] }
+nodes['quote.shipping'];
+// { type: 'output', state: 'complete', value: 3 }
 ```
 
 The return is a flat map of every fact in the graph, keyed by fact name. Inputs are keyed
-by the graph's top-level namespaces — `{ household: … }` for paths beginning
-`$.household`.
+by the graph's top-level namespaces — `{ order: … }` for paths beginning
+`$.order`.
 
 To produce the graph, compile the contract once at build time:
 
@@ -85,31 +92,33 @@ Inputs may be incomplete. Nothing throws — each fact reports what it could do:
 Each node also carries `type`, either `output` (a fact the ruleset declares as an answer)
 or `intermediate` (a step on the way to one).
 
-Omit an input that has a declared default and the fact resolves, flagged:
+Omit an input and the facts that need it say exactly what they need:
 
 ```js
-evaluate(graph, { household: { members } });   // no policy supplied
+evaluate(graph, { order: { subtotal: 30, destinationCountry: 'US' } });   // no weight
 
-// adultsFilter → { type: 'output', state: 'placeholder', value: [ … ] }
-// allEmployed  → { type: 'output', state: 'complete',    value: false }
-```
-
-Defaults are read from the graph's `inputs`, which declares them per field path, so
-supplying part of a namespace still defaults the rest of it.
-
-Omit one with no default and its dependents say exactly what they need:
-
-```js
-evaluate(graph, { policy: { minAge: 18, maxAge: 65 } });   // no household supplied
-
-// adultsFilter → {
+// quote.shipping → {
 //   type: 'output', state: 'missing', value: null,
-//   missing: ['$.household.members[]']
+//   missing: ['$.order.weightKg']
 // }
 ```
 
-That list is what drives progressive disclosure: ask for the inputs the pending outputs
-actually need, and nothing else.
+A fact needs only what its answer depends on. Over the free-shipping line, the weight
+doesn't matter, so the quote is complete without it:
+
+```js
+evaluate(graph, { order: { subtotal: 80, destinationCountry: 'US' } });
+
+// quote.shipping → { type: 'output', state: 'complete', value: 0 }
+```
+
+So a form can ask only for the inputs still needed, and nothing else.
+
+The ruleset's rates are `constants`, fixed values the graph carries, so a result that
+rests on them is complete. An input with a declared default is different: omit it and the
+fact resolves as a `placeholder`, the default assumed. Defaults are read from the graph's
+`inputs`, which declares them per field path, so supplying part of a namespace still
+defaults the rest of it.
 
 ## TypeScript
 
@@ -120,8 +129,9 @@ import { evaluate, type Graph, type FactNode } from '@codeforamerica/blueprint-r
 
 const nodes: Record<string, FactNode<unknown>> = evaluate(graph, inputs);
 
-if (nodes.adultsFilter.state === 'missing') {
-  nodes.adultsFilter.missing;   // string[] — narrowed by the discriminated union
+const quote = nodes['quote.shipping'];
+if (quote.state === 'missing') {
+  quote.missing;   // string[] — narrowed by the discriminated union
 }
 ```
 
@@ -141,7 +151,7 @@ package export. Loaded from a script tag it sets `window.RulesEngine`:
 <script src="https://unpkg.com/@codeforamerica/blueprint-rules-engine/dist/browser.js"></script>
 <script>
   const nodes = window.RulesEngine.evaluate(graph, {
-    household: { members: [{ name: 'Alice', age: 22, employed: true }] },
+    order: { subtotal: 30, weightKg: 2, destinationCountry: 'US' },
   });
 </script>
 ```
@@ -150,12 +160,6 @@ The bundle is an IIFE and exports nothing importable, so the global is the only 
 reach it. With a bundler, import `evaluate` from the package root instead — the global is
 typed via `declare global` for the script-tag case.
 
-The bundle is regenerated from source by `npm run build:browser`. `dist/` is not
-committed — `prepare` builds it on every install and before publish, and `files`
-ships it to npm, so the copy a consumer gets is always built from the `src/` beside
-it. A minified bundle is not byte-identical across platforms, so committing one and
-checking it had not drifted was a check that could not hold.
-
 ## Known limitation: decimal precision
 
 CEL has no exact decimal type, so `type: number` is evaluated in binary
@@ -163,7 +167,7 @@ floating point — `0.1 + 0.2` is `0.30000000000000004`. This only changes an
 answer on exact-equality comparisons and long accumulation chains, not on
 ordinary threshold tests.
 
-For exactness today, declare money as `type: integer` in cents.
+For exactness, declare money as `type: integer` in cents.
 
 ## Conformance
 

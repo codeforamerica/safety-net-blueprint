@@ -1,6 +1,6 @@
 {
   "description": "The evaluation contract every Blueprint rules engine must satisfy. These are not tests of one implementation: they state what any engine evaluating a Blueprint graph has to produce, and blueprint-rules-engine happens to be the first. packages/blueprint-core/docs/concepts/rules-contracts.md says the reference implementation is replaceable; a replacement can only demonstrate that against something executable, and this is it.",
-  "whyData": "A second engine will not be written in JavaScript and cannot run this package's test suite. The corpus is the artifact; tests/conformance.test.js is one runner over it, thin on purpose. An engine in another language writes its own runner against this same file.",
+  "whyData": "A second engine may not be written in JavaScript, and couldn't run this package's test suite. The corpus is the artifact; tests/conformance.test.js is one runner over it, thin on purpose. An engine in another language writes its own runner against this same file.",
   "scope": "Kept separate from this package's other tests, which cover its own implementation choices and may change freely. These may not, without it being a contract change.",
   "howToRead": {
     "case": "Each case names a graph from `graphs`, the inputs to evaluate it against, and the nodes the engine must produce, keyed by fact name.",
@@ -686,7 +686,7 @@
           ]
         }
       },
-      "note": "Absent means not-yet-asked and must remain a question: a progressive interview has nothing to ask for if an uncollected list silently reads as empty."
+      "note": "Absent means not-yet-asked and must remain a question: a form that asks a step at a time has nothing to ask for if an uncollected list silently reads as empty."
     },
     {
       "name": "a null collection is an answer: empty, and placeholder",
@@ -887,7 +887,7 @@
           ]
         }
       },
-      "note": "Same rule as the eligibility case: absent is a question, not an empty answer."
+      "note": "Same rule as for the first graph: absent is a question, not an empty answer."
     },
     {
       "name": "modulo",
@@ -978,7 +978,7 @@
     {
       "name": "a timestamp-valued fact is an RFC 3339 string",
       "graph": "temporal",
-      "note": "Timestamp and duration are protobuf well-known types, not primitives. Their specified JSON form is part of the output contract: an engine returning its own representation produces results no other engine can read, and values that may not survive serialisation at all.",
+      "note": "Timestamp and duration are protobuf well-known types, not primitives. Their specified JSON form is part of the output contract: an engine returning its own representation produces results no other engine can read, and values that may not survive serialization at all.",
       "inputs": {
         "application": {
           "submittedAt": "2025-02-26T00:00:00Z",
@@ -1213,7 +1213,7 @@
     {
       "name": "and: a defaulted false and an unanswered side — missing",
       "graph": "shortCircuit",
-      "note": "student defaults to false, which would settle the and; pregnant is unanswered. The default does not outweigh the unanswered input.",
+      "note": "`p.student` defaults to false, which would settle the and; `p.pregnant` is unanswered. The default does not outweigh the unanswered input.",
       "inputs": {
         "p": {}
       },
@@ -1429,7 +1429,7 @@
     {
       "name": "per-item facts are computed only for the items the list fact keeps",
       "graph": "perItemFacts",
-      "note": "At application only the month just before counts; a per-item fact has nothing to say about the months the list fact left out.",
+      "note": "Only the month just before counts; a per-item fact has nothing to say about the months the list fact left out.",
       "inputs": {
         "h": {
           "kind": "application",
@@ -1675,7 +1675,7 @@
     {
       "name": "a filtered list names a missing answer at the item's position in the input",
       "graph": "perItemFacts",
-      "note": "The list fact keeps only the month just before, which the person entered third. Its result is the only entry in the value, and the missing path points at the month they entered.",
+      "note": "The list fact keeps only the month just before, which was entered third. Its result is the only entry in the value, and the missing path points at that month in the input.",
       "inputs": {
         "h": {
           "kind": "application",

@@ -1,18 +1,23 @@
 ---
-description: "Validate contracts in CI and test a backend against them."
+description: "Check a contract set in CI, and test an API built to it against its contracts."
 ---
 
 # CI/CD for Backend
 
-This guide covers validating API specifications in CI and contract testing your backend implementation against the spec.
+Two jobs to run in CI for a [contract set](../../blueprint-core/docs/guides/contract-sets.md):
 
-## Validating Specifications
+- **Check the contracts** on every change, so a broken contract never merges.
+- **Test an API against the contracts**: a backend built to them, run against a [Postman](https://www.postman.com/) collection generated from them, with [Newman](https://github.com/postmanlabs/newman), Postman's command-line runner.
 
-### GitHub Actions
+The examples assume a project like the one in [Getting Started: Building a New Domain](../../blueprint-core/docs/getting-started/new-domain-builders.md): a `blueprint.yaml`, an `environments/` folder, and `@codeforamerica/blueprint-cli` in its `devDependencies`.
+
+## Checking the contracts
+
+The build validates the set and exits 1 when there's an error, and the release validates each environment's release and writes nothing when there's one. Building and releasing every environment checks everything:
 
 ```yaml
-# .github/workflows/validate.yml
-name: Validate API Specs
+# .github/workflows/contracts.yml
+name: Contracts
 
 on: [push, pull_request]
 
@@ -21,40 +26,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Validate base specs
-        run: npm run validate
-
-      - name: Validate all state specs
-        run: npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+      - run: npm ci
+      - run: npx blueprint-build --spec=./blueprint.yaml --out=./build
+      - run: npx blueprint-release --spec=./build --environment=./environments/staging --environment=./environments/production --out=./release
 ```
 
-### GitLab CI
+On GitLab CI:
 
 ```yaml
 # .gitlab-ci.yml
 validate:
   image: node:22
   script:
-    - npm install
-    - npm run validate
-    - npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>
+    - npm ci
+    - npx blueprint-build --spec=./blueprint.yaml --out=./build
+    - npx blueprint-release --spec=./build --environment=./environments/staging --environment=./environments/production --out=./release
 ```
 
-## Contract Testing Your Backend
+To check a build or release made somewhere else, run `npx blueprint-validate --spec=DIR`. See [Validation](validation.md).
 
-Once you've built a backend that implements the Safety Net API spec, use the generated Postman collection to verify your implementation conforms to the specification.
+## Testing an API against the contracts
 
-### Option 1: Generate Collection in CI
+`blueprint-generate-postman-collection` writes a collection with requests for each API's operations, each with tests of what the contracts say comes back: the status code, a JSON body, and a list's `items`, `total`, `limit` and `offset`. Newman runs it against the API.
 
-Clone the toolkit and generate the collection as part of your CI pipeline:
+Generate it from a release for the environment the tests run in, here `environments/ci`, whose `.env` gives each API's address:
 
 ```yaml
 # .github/workflows/contract-tests.yml
@@ -65,48 +63,27 @@ on: [push, pull_request]
 jobs:
   contract-tests:
     runs-on: ubuntu-latest
-
-    services:
-      # If your backend needs a database
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_PASSWORD: postgres
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
-      - name: Checkout backend
-        uses: actions/checkout@v4
-
-      - name: Start backend
-        run: |
-          # Start your backend server
-          docker-compose up -d
-          # Or: npm start &
-
-          # Wait for it to be ready
-          sleep 10
-          curl --retry 10 --retry-delay 2 http://localhost:8080/health
-
-      - name: Checkout Safety Net Blueprint
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          repository: codeforamerica/safety-net-blueprint
-          path: openapi-toolkit
+          node-version: '22'
+      - run: npm ci
 
-      - name: Generate Postman collection
-        working-directory: openapi-toolkit
+      - name: Start the API
         run: |
-          npm install
-          STATE=<your-state> npm run postman:generate
+          docker compose up -d   # or however your API starts
+          curl --retry 10 --retry-delay 2 --retry-connrefused http://localhost:8080/health
 
-      - name: Run contract tests
+      - name: Generate the collection
         run: |
-          npx newman run openapi-toolkit/packages/generated/postman \
+          npx blueprint-build --spec=./blueprint.yaml --out=./build
+          npx blueprint-release --spec=./build --environment=./environments/ci --out=./release
+          npx blueprint-generate-postman-collection --spec=./release/ci --out=./postman-collection.json
+
+      - name: Run the contract tests
+        run: |
+          npx newman run postman-collection.json \
             --env-var "baseUrl=http://localhost:8080" \
             --reporters cli,junit \
             --reporter-junit-export results.xml
@@ -117,88 +94,42 @@ jobs:
         with:
           name: contract-test-results
           path: results.xml
-
-      - name: Publish test results
-        uses: dorny/test-reporter@v1
-        if: always()
-        with:
-          name: Contract Tests
-          path: results.xml
-          reporter: java-junit
 ```
 
-### Option 2: Pre-generate Collection
-
-If you prefer not to clone the toolkit in CI, generate the collection locally and commit it to your backend repository:
-
-```bash
-# In the safety-net-blueprint toolkit
-STATE=<your-state> npm run postman:generate
-
-# Copy to your backend repo
-cp packages/generated/postman ../your-backend/tests/contract/
-```
-
-Then your CI simplifies to:
+If the API's repository doesn't hold the contracts, generate the collection where the contracts are, commit it to the API's repository, and generate it again when the contracts change. The job then needs only Newman:
 
 ```yaml
-- name: Run contract tests
-  run: |
-    npx newman run tests/contract/postman-collection.json \
-      --env-var "baseUrl=http://localhost:8080"
+- name: Run the contract tests
+  run: npx newman run tests/contract/postman-collection.json --env-var "baseUrl=http://localhost:8080"
 ```
 
-**Trade-offs:**
+### What the API needs
 
-| Approach | Pros | Cons |
-|----------|------|------|
-| Generate in CI | Always uses latest spec | Slower CI, requires toolkit clone |
-| Pre-generate | Faster CI | Must manually update when spec changes |
+- **The seed records.** The collection's requests that get, update or delete a record, or take an action on one, use the first [seed record](../../blueprint-mock-server/docs/mock-server.md#seed-data)'s ID from the contracts' `*-mock-data.yaml` files. Without seed records for a resource, the collection has only its list requests and a request for a record that doesn't exist. The API under test needs the same records.
+- **The paths.** Each request is `baseUrl` followed by its API's path, which starts with the path in the release's address for it: for `http://localhost:1080/tickets`, `/tickets`. Set `baseUrl` to the API's host.
+- **Who's asking.** Requests that take an action send `X-Caller-Id`, from the `DOMAIN.callerId` variable.
 
-### Option 3: Hybrid Approach
+## Collection variables
 
-Check for spec changes and regenerate only when needed:
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `baseUrl` | `http://localhost:1080`, or `POSTMAN_BASE_URL` when the collection was generated | Where the requests go |
+| `DOMAIN.callerId`, such as `tickets.callerId` | `postman-test-user` | The `X-Caller-Id` an action's request sends |
+| `DOMAIN.PARAMETER`, such as `platform.type` | empty | A path parameter no seed record fills |
 
-```yaml
-- name: Check if spec changed
-  id: spec-check
-  run: |
-    # Compare spec version or hash
-    CURRENT_HASH=$(cat tests/contract/.spec-hash 2>/dev/null || echo "none")
-    git clone --depth 1 https://github.com/codeforamerica/safety-net-blueprint.git
-    NEW_HASH=$(cd safety-net-blueprint && git rev-parse HEAD)
-    echo "current=$CURRENT_HASH" >> $GITHUB_OUTPUT
-    echo "new=$NEW_HASH" >> $GITHUB_OUTPUT
-
-- name: Regenerate collection
-  if: steps.spec-check.outputs.current != steps.spec-check.outputs.new
-  run: |
-    cd safety-net-blueprint
-    npm install
-    STATE=<your-state> npm run postman:generate
-    cp packages/generated/postman ../tests/contract/
-    echo "${{ steps.spec-check.outputs.new }}" > ../tests/contract/.spec-hash
-```
-
-## Newman Configuration
-
-### Basic Usage
+Override any of them with `--env-var`:
 
 ```bash
-npx newman run collection.json --env-var "baseUrl=http://localhost:8080"
-```
-
-### With Authentication
-
-If your API requires authentication:
-
-```bash
-npx newman run collection.json \
+npx newman run postman-collection.json \
   --env-var "baseUrl=http://localhost:8080" \
-  --env-var "authToken=$API_TOKEN"
+  --env-var "tickets.callerId=ci-tester"
 ```
 
-In your Postman collection pre-request script:
+## Newman options
+
+### Authentication
+
+The collection sends no credentials. If the API needs a token, add a collection-level pre-request script to the generated file, after generating it, and pass the token with `--env-var "authToken=$API_TOKEN"`:
 
 ```javascript
 pm.request.headers.add({
@@ -207,137 +138,79 @@ pm.request.headers.add({
 });
 ```
 
-### Reporter Options
+### Reporters
 
 ```bash
-# CLI output only
-npx newman run collection.json
-
-# JUnit for CI integration
-npx newman run collection.json \
+# JUnit, for CI
+npx newman run postman-collection.json \
   --reporters cli,junit \
   --reporter-junit-export results.xml
 
-# HTML report
-npx newman run collection.json \
+# HTML, after npm install --save-dev newman-reporter-html
+npx newman run postman-collection.json \
   --reporters cli,html \
   --reporter-html-export report.html
-
-# All reporters
-npx newman run collection.json \
-  --reporters cli,junit,html \
-  --reporter-junit-export results.xml \
-  --reporter-html-export report.html
 ```
 
-### Running Specific Tests
+### Running some of the tests
+
+The collection has a folder for each domain, with a folder for each resource in it. `--folder` runs one, by name, and can be repeated:
 
 ```bash
-# Run only the Persons folder
-npx newman run collection.json --folder "Persons"
-
-# Run multiple folders
-npx newman run collection.json --folder "Persons" --folder "Households"
+npx newman run postman-collection.json --folder tickets
 ```
 
-### Fail Fast
-
-Stop on first failure:
+### Stopping early and timeouts
 
 ```bash
-npx newman run collection.json --bail
+# Stop at the first failure
+npx newman run postman-collection.json --bail
+
+# Request and script timeouts, in milliseconds
+npx newman run postman-collection.json --timeout-request 10000 --timeout-script 5000
 ```
 
-### Timeouts
+## Debugging failures
+
+`--verbose` shows each request and response in full:
 
 ```bash
-# Request timeout (ms)
-npx newman run collection.json --timeout-request 10000
-
-# Script timeout (ms)
-npx newman run collection.json --timeout-script 5000
+npx newman run postman-collection.json --verbose
 ```
-
-## Environment Variables
-
-The generated collection uses these variables:
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `baseUrl` | `http://localhost:1080` | API base URL |
-| `personId` | From examples | ID for single-resource operations |
-| `householdId` | From examples | ID for household operations |
-| `applicationId` | From examples | ID for application operations |
-
-Override in CI:
-
-```bash
-npx newman run collection.json \
-  --env-var "baseUrl=http://localhost:8080" \
-  --env-var "personId=test-person-123"
-```
-
-## Debugging Failures
-
-### View Request/Response Details
-
-```bash
-npx newman run collection.json --verbose
-```
-
-### Export Failed Requests
-
-```bash
-npx newman run collection.json \
-  --reporter-cli-show-timestamps \
-  --reporter-cli-no-assertions
-```
-
-### Common Issues
 
 **Connection refused:**
-- Backend not running or not ready
+- The API isn't running or isn't ready yet
 - Wrong port in `baseUrl`
-- Backend not listening on expected interface
 
 **404 errors:**
-- Paths don't match spec (check casing, pluralization)
-- Resource IDs in collection don't exist in your database
+- The API's paths don't match the contracts (check casing and plurals)
+- The seed records' IDs aren't in the API's database
 
-**Schema validation errors:**
-- Response shape doesn't match spec
-- Missing required fields
-- Wrong data types
+**Wrong response shape:**
+- A required field is missing, or a field has the wrong type
 
 **Authentication errors:**
 - Token not set or expired
-- Auth header format incorrect
+- Wrong `Authorization` header format
 
-## Integrating with Backend Test Suite
+## Running from a test suite
 
-You can also run Newman programmatically in your test suite:
+Newman also runs from code, such as a `node:test` suite:
 
 ```javascript
 // tests/contract.test.js
 import newman from 'newman';
-import { describe, it } from 'node:test';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
 
-describe('Contract Tests', () => {
-  it('should pass all contract tests', (done) => {
+test('the API matches its contracts', async () => {
+  const summary = await new Promise((resolve, reject) => {
     newman.run({
-      collection: require('./postman-collection.json'),
-      envVar: [
-        { key: 'baseUrl', value: process.env.API_URL || 'http://localhost:8080' }
-      ],
-      reporters: ['cli']
-    }, (err, summary) => {
-      if (err) return done(err);
-      if (summary.run.failures.length > 0) {
-        done(new Error(`${summary.run.failures.length} contract tests failed`));
-      } else {
-        done();
-      }
-    });
+      collection: './postman-collection.json',
+      envVar: [{ key: 'baseUrl', value: process.env.API_URL ?? 'http://localhost:8080' }],
+      reporters: ['cli'],
+    }, (error, summary) => (error ? reject(error) : resolve(summary)));
   });
+  assert.equal(summary.run.failures.length, 0, `${summary.run.failures.length} contract tests failed`);
 });
 ```

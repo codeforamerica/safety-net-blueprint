@@ -2,352 +2,289 @@
 description: "Generate typed TypeScript clients and Zod schemas from a release, and call the APIs with them."
 ---
 
-# API Client Packages
+# API Clients
 
-Generated TypeScript SDK functions and Zod schemas for type-safe API consumption.
-
-Clients are generated from built OpenAPI specs using `@hey-api/openapi-ts`. States generate clients from their built specs (base + overlays applied) and consume them locally or publish under their own package name.
+`blueprint-generate-ts-clients` writes TypeScript code for calling a contract
+set's APIs: a typed function for each operation, a type for each schema, and
+[Zod](https://zod.dev/) schemas that check data at runtime. The examples here
+use the `tickets` domain from
+[Getting Started: Building a New Domain](../../blueprint-core/docs/getting-started/new-domain-builders.md).
 
 ## Tooling
 
-Client generation uses [`@hey-api/openapi-ts`](https://github.com/hey-api/openapi-ts) with a plugin architecture:
+Client generation uses [`@hey-api/openapi-ts`](https://github.com/hey-api/openapi-ts) with these plugins:
 
-- `@hey-api/typescript` — TypeScript interfaces (compile-time only, no runtime cost)
-- `@hey-api/zod` — Zod schemas for runtime request/response validation
-- `@hey-api/sdk` — typed SDK functions with built-in validation
-- `@hey-api/client-axios` — Axios HTTP adapter
+- `@hey-api/typescript` — TypeScript types (compile-time only, no runtime cost)
+- `@hey-api/zod` — Zod schemas for checking requests and responses at runtime
+- `@hey-api/sdk` — a typed function for each operation, which checks what it sends and receives against the Zod schemas
+- `@hey-api/client-axios`, or `@hey-api/client-fetch` with `--http-client=fetch` — what sends the requests
 
-This separates static types from runtime validation: type-only imports carry no Zod overhead; the SDK validates automatically when used.
-
-`openapi-zod-client` (Zodios) was the previous generator. It was replaced because Zodios is unmaintained (no releases since early 2024) and has unresolved TypeScript issues with complex schemas.
+Static types and runtime checks are separate: a type-only import carries no Zod code, and the SDK functions check data without you calling Zod.
 
 ## Generating Clients
 
-### Within this repository
+Generate from a [release](../../blueprint-core/docs/concepts/build-and-release.md#7-release), so each API's address is the environment's:
 
 ```bash
-npm run clients:typescript
+npx blueprint-build --spec=./blueprint.yaml --out=./build
+npx blueprint-release --spec=./build --environment=./environments/local --out=./release
+npx blueprint-generate-ts-clients --spec=./release/local --out=./src/api
 ```
 
-This generates TypeScript clients from the local release (`npm run release:local`) into `packages/generated/clients/`.
+Generating from a build works too, but a build leaves each address as a `${VAR}`, so set the address yourself, as in [Configure the client](#configure-the-client).
 
-### In a state repository
+The SDK sends requests with [axios](https://axios-http.com/) by default; install `axios` and `zod` in the project that uses the clients. With `--http-client=fetch`, it uses `fetch` and needs only `zod`. Run `npx blueprint-generate-ts-clients --help` for every flag.
 
-States run the build pipeline against their overlay, then generate clients from a release of it. See the [Setup Guide](../../../docs/guides/setup-guide.md) for the full setup.
+Generate again whenever the contracts change, and run the TypeScript compiler to find code that used a renamed or removed field.
 
 ## Package Structure
 
-The generated package exports domain modules:
+The output has a folder for each domain, an `index.ts` that exports each as a namespace, and a `tsconfig.json` for compiling the output on its own:
 
 ```typescript
-import { workflow, intake, persons } from './generated';
+import { tickets, platform } from './api';
 ```
 
 Each domain module provides:
 
 | Export | Description |
 |--------|-------------|
-| SDK functions | `getTask`, `listTasks`, `createApplication`, etc. |
-| Types | `Task`, `Application`, `ApplicationMember`, etc. |
-| Client utilities | `createClient`, `createConfig` |
+| SDK functions | `listTickets`, `getTicket`, `createTicket`, `resolveTicket`, etc. |
+| Types | `Ticket`, `TicketCreate`, `TicketList`, etc. |
 | `Events` | The API's events, typed, when it sends any: [Typed events](#typed-events) |
+| `Annotations` | The domain's annotations, when it has any: [Annotations](#annotations) |
+| `Rules`, `{Ruleset}Inputs`, `{Ruleset}Result` | The domain's rulesets, when it has any: [Rulesets](#rulesets) |
 
-The root export also provides search utilities:
+The root export also provides search helpers:
 
 | Export | Description |
 |--------|-------------|
-| `q()` | Combines multiple search conditions into a query string |
-| `search` | Object with methods like `eq()`, `contains()`, `gte()`, etc. |
+| `q()` | Combines search conditions into one query string |
+| `search` | Methods like `eq()`, `contains()` and `gte()` that each write one condition |
 
 ### Import Paths
 
 ```typescript
-// Root - namespaced access to all domains + search helpers
-import { workflow, intake, q, search } from './generated';
+// Root: each domain as a namespace, and the search helpers
+import { tickets, q, search } from './api';
 
-// Domain-specific - direct imports
-import { getTask, listTasks, type Task } from './generated/workflow';
+// One domain's functions and types
+import { getTicket, listTickets, type Ticket } from './api/tickets';
 
 // Client configuration
-import { createClient, createConfig } from './generated/workflow/client';
+import { createClient, createConfig } from './api/tickets/client';
 
-// Zod schemas for custom validation
-import { zTask, zTaskList } from './generated/workflow/zod.gen';
-
-// Search helpers (alternative import path)
-import { q, search } from './generated/search-helpers';
+// Zod schemas
+import { zTicket } from './api/tickets/zod.gen';
 ```
 
 ## Basic Usage
 
-### Configure the Client
+### Configure the client
+
+Each domain has a default client, set to the address its release gave it. To use another address, create a client and pass it to each call:
 
 ```typescript
-// src/api/client.ts
-import { workflow, intake } from './generated';
-import { createClient, createConfig } from './generated/workflow/client';
+// src/api-client.ts
+import { createClient, createConfig } from './api/tickets/client';
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:1080';
-
-// Create a configured client
 export const client = createClient(createConfig({
-  baseURL: BASE_URL,
+  baseURL: process.env.TICKETS_URL ?? 'http://localhost:1080/tickets',
 }));
-
-// Bind SDK functions to your client
-export const listTasks = (options?: Parameters<typeof workflow.listTasks>[0]) =>
-  workflow.listTasks({ ...options, client });
-
-export const getTask = (options: Parameters<typeof workflow.getTask>[0]) =>
-  workflow.getTask({ ...options, client });
-
-export const listApplications = (options?: Parameters<typeof intake.listApplications>[0]) =>
-  intake.listApplications({ ...options, client });
-
-// Re-export types
-export type { Task, TaskList } from './generated/workflow';
-export type { Application } from './generated/intake';
 ```
 
-### Using SDK Functions
+With `--http-client=fetch`, the option is `baseUrl`, and a `fetch` option takes a `fetch` function of your own.
+
+### Calling the API
 
 ```typescript
-import { getTask, listTasks, listApplications } from './api/client';
+import { getTicket, listTickets, resolveTicket } from './api/tickets';
+import { client } from './api-client';
 
-// List tasks with pagination and search
-const response = await listTasks({
-  query: { limit: 10, offset: 0, q: 'status:pending' }
-});
+// List open tickets, ten at a time
+const list = await listTickets({ client, query: { limit: 10, q: 'status:open' } });
+if (list.data) console.log(list.data.items);
 
-if ('data' in response && response.data) {
-  console.log('Tasks:', response.data.items);
+// Get one ticket
+const one = await getTicket({ client, path: { ticketId } });
+if (one.data) {
+  console.log(one.data.name, one.data.status);
+} else {
+  console.error(one.error);
 }
 
-// Get a task by ID
-const taskResponse = await getTask({
-  path: { taskId: '123e4567-e89b-12d3-a456-426614174000' }
-});
-
-// List applications filtered by status
-const appsResponse = await listApplications({
-  query: { limit: 25, q: 'status:submitted' }
-});
+// Take an action. The mock server needs to know who's asking.
+await resolveTicket({ client, path: { ticketId }, headers: { 'X-Caller-Id': 'someone' } });
 ```
 
-### Response Handling
-
-The SDK returns responses with automatic Zod validation. Handle responses like this:
-
-```typescript
-const response = await getTask({ path: { taskId: id } });
-
-if ('data' in response && response.data) {
-  // Success - data is validated
-  return response.data;
-} else if ('error' in response) {
-  // Error response from API
-  console.error('API error:', response.error);
-}
-```
+A call returns `data` on success and `error` when the API answers with an error. Pass `throwOnError: true` to have it throw instead.
 
 ## Using Types
 
-### Type-Only Imports (No Runtime Cost)
+### Type-only imports
 
 ```typescript
-import type { Task, Application } from './generated/workflow';
+import type { Ticket } from './api/tickets';
 
-function displayTask(task: Task) {
-  console.log(`${task.title} — ${task.status}`);
+function describeTicket(ticket: Ticket) {
+  return `${ticket.name} — ${ticket.status}`;
 }
 ```
 
-### Zod Schemas for Custom Validation
+### Zod schemas
 
 ```typescript
-import { zTask } from './generated/workflow/zod.gen';
+import { zTicket } from './api/tickets/zod.gen';
 
-// Validate data manually
-const result = zTask.safeParse(unknownData);
+const result = zTicket.safeParse(unknownData);
 if (result.success) {
-  console.log('Valid task:', result.data);
+  console.log('Valid ticket:', result.data);
 } else {
-  console.error('Validation errors:', result.error.issues);
+  console.error(result.error.issues);
 }
 
-// Strict parse (throws on failure)
-const task = zTask.parse(apiResponse);
+// Throws when the data doesn't match
+const ticket = zTicket.parse(apiResponse);
 ```
+
+A Zod schema drops fields it doesn't name, even where the contract allows more: see [Known Limitations](known-limitations.md).
 
 ## Typed events
 
 An API that sends events has `Events` beside its SDK functions, generated from the events document the build writes beside it (`*-events-asyncapi.yaml`): a type for each event with its exact `data`, `Events.is` to narrow an event by its type, and `Events.publish` to send one through the platform's `publishEvent`, when the contract set has the platform's events API.
 
-Follow a session's events, with `data` typed once the type is checked:
+Check an event's type, and its `data` is typed:
 
 ```typescript
-import { transcriptionSessions as sessions } from './generated';
+import { tickets } from './api';
 
-if (sessions.Events.is(event, 'transcription.session.line_finished')) {
-  showLine(event.data.key, event.data.text);   // data is the finished line's shape
+if (tickets.Events.is(event, 'tickets.ticket.resolved')) {
+  console.log(event.subject, event.data);   // data is the resolved event's shape
 }
 ```
 
-Publish one, as a session's adapter does, with its data checked against the event's schema:
+Publish one, as an [adapter](../../blueprint-core/docs/concepts/adapters.md) does, with its data checked against the event's schema:
 
 ```typescript
-await sessions.Events.publish('transcription.session.line_finished', {
-  transcriptId, key: 'c1.l3', text: 'My sister and her two kids.', speaker: 'unknown',
-  startedAt, endedAt,
-}, { subject: sessionId });
+await tickets.Events.publish('tickets.ticket.resolved', ticket, { subject: ticket.id });
 ```
 
 The subject is the record the event is about, and the partition key, which keeps one subject's events in order, defaults to it. Data missing a required field, or a type the API doesn't send, doesn't compile. Extra fields in `data` are allowed, so a newer publisher can add some without breaking an older reader.
 
-## Search Query Syntax
+## Rulesets
 
-All list endpoints support a `q` parameter for filtering using `field:value` syntax. Every form it takes is in the [search syntax conventions](../../blueprint-core/docs/conventions/resources.md) (`search_syntax`).
+A domain with a [rules contract](../../blueprint-core/docs/concepts/rules-contracts.md) gets, for each ruleset:
 
-### Search Helpers
+- **The endpoint function**, such as `quoteShipping`, which calls the ruleset's POST endpoint like any other operation.
+- **`{Ruleset}Inputs` and `{Ruleset}Result`**, such as `ShippingQuoteInputs` and `ShippingQuoteResult`: the ruleset's inputs, and its outputs by name.
+- **`Rules`**, with an `evaluate` for each ruleset that runs its compiled graph in the page or in Node, with no request, through [`@codeforamerica/blueprint-rules-engine`](../../blueprint-rules-engine/README.md), which the project then needs installed.
 
-The generated package exports `q()` and `search` utilities for type-safe query building:
+With the `shippingQuote` ruleset of the [Rules Guide](../../blueprint-core/docs/guides/rules-guide.md), in an `orders` domain:
 
 ```typescript
-import { q, search } from './generated';
-// Or from dedicated path
-import { q, search } from './generated/search-helpers';
+import { orders } from './api';
+import { quoteShipping, type ShippingQuoteInputs } from './api/orders';
+
+const inputs: ShippingQuoteInputs = { order: { subtotal: 30, weightKg: 2, destinationCountry: 'US' } };
+
+// Through the API
+const response = await quoteShipping({ body: inputs, headers: { 'X-Caller-Id': 'someone' } });
+if (response.data) console.log(response.data['quote.shipping'].value);   // 3
+
+// In the page, with no request
+const result = orders.Rules.shippingQuote.evaluate(inputs);
+console.log(result['quote.shipping'].state);   // 'complete'
 ```
 
-**Available search methods:**
+## Search Query Syntax
+
+List endpoints take a `q` parameter of conditions in `field:value` form. Every form it takes is in [Search syntax](../../blueprint-core/docs/conventions/resources.md#search-syntax).
+
+### Search helpers
+
+The root export has `q()` and `search` for building a query:
 
 | Method | Description | Example Output |
 |--------|-------------|----------------|
-| `search.eq(field, value)` | Exact match | `status:active` |
-| `search.contains(field, value)` | Contains (case-insensitive) | `name:*john*` |
-| `search.gt(field, value)` | Greater than | `income:>1000` |
-| `search.gte(field, value)` | Greater than or equal | `income:>=1000` |
-| `search.lt(field, value)` | Less than | `income:<5000` |
-| `search.lte(field, value)` | Less than or equal | `income:<=5000` |
-| `search.exists(field)` | Field is not null | `email:*` |
-| `search.notExists(field)` | Field is null | `-email:*` |
-| `search.in(field, values)` | Match any value | `status:active,pending` |
-| `search.not(field, value)` | Exclude value | `-status:denied` |
+| `search.eq(field, value)` | Exact match | `status:open` |
+| `search.contains(field, value)` | Contains (case-insensitive) | `name:*printer*` |
+| `search.gt(field, value)` | Greater than | `priority:>2` |
+| `search.gte(field, value)` | Greater than or equal | `priority:>=2` |
+| `search.lt(field, value)` | Less than | `createdAt:<2026-01-01` |
+| `search.lte(field, value)` | Less than or equal | `createdAt:<=2026-01-01` |
+| `search.exists(field)` | Field has a value | `assigneeId:*` |
+| `search.notExists(field)` | Field has no value | `-assigneeId:*` |
+| `search.in(field, values)` | Any of the values | `status:open,resolved` |
+| `search.not(field, value)` | Not this value | `-status:resolved` |
 
-**Combining conditions with `q()`:**
+`q()` joins conditions with spaces, and every condition must match:
 
 ```typescript
-import { q, search } from './generated';
-import { listTasks } from './api/client';
+import { q, search } from './api';
+import { listTickets } from './api/tickets';
+import { client } from './api-client';
 
-// Build a type-safe query
 const query = q(
-  search.eq('status', 'pending'),
-  search.eq('queueId', 'snap-intake'),
-  search.exists('assignedToId')
+  search.eq('status', 'open'),
+  search.contains('name', 'printer'),
+  search.notExists('assigneeId')
 );
-// Result: "status:pending queueId:snap-intake assignedToId:*"
+// "status:open name:*printer* -assigneeId:*"
 
-const response = await listTasks({
-  query: { q: query, limit: 25 }
-});
+const response = await listTickets({ client, query: { q: query, limit: 25 } });
 ```
 
-### Building Queries Manually
-
-You can also build query strings directly:
-
-```typescript
-// Multiple conditions are ANDed together
-const query = 'status:pending queueId:snap-intake';
-
-const response = await listTasks({
-  query: { q: query, limit: 25 }
-});
-```
-
-### Real-World Examples
-
-```typescript
-import { q, search } from './generated';
-
-// Find pending tasks in a specific queue
-const queueTasks = q(
-  search.eq('status', 'pending'),
-  search.eq('queueId', 'snap-intake'),
-  search.notExists('assignedToId')
-);
-
-// Find applications submitted this year, excluding denied
-const recentApplications = q(
-  search.gte('submittedAt', '2024-01-01'),
-  search.not('status', 'denied')
-);
-
-// Find tasks assigned to a specific worker
-const myTasks = q(
-  search.eq('assignedToId', workerId),
-  search.in('status', ['in_progress', 'pending'])
-);
-```
+A query string written by hand works the same: `'status:open name:*printer*'`.
 
 ## With React Query
 
-For better caching and state management:
-
 ```typescript
-// src/hooks/useTasks.ts
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { listTasks, getTask } from '../api/client';
-import type { Task } from '../api/client';
+// src/hooks/useTickets.ts
+import { useQuery } from '@tanstack/react-query';
+import { getTicket, listTickets } from '../api/tickets';
+import { client } from '../api-client';
 
-export function useTasks(options?: { limit?: number; offset?: number; q?: string }) {
+export function useTickets(query?: { limit?: number; offset?: number; q?: string }) {
   return useQuery({
-    queryKey: ['tasks', options],
+    queryKey: ['tickets', query],
     queryFn: async () => {
-      const response = await listTasks({ query: options });
-      if ('data' in response && response.data) {
-        return response.data;
-      }
-      throw new Error('Failed to fetch tasks');
+      const response = await listTickets({ client, query });
+      if (response.data) return response.data;
+      throw new Error('Failed to fetch tickets');
     },
   });
 }
 
-export function useTask(taskId: string) {
+export function useTicket(ticketId: string) {
   return useQuery({
-    queryKey: ['tasks', taskId],
+    queryKey: ['tickets', ticketId],
     queryFn: async () => {
-      const response = await getTask({ path: { taskId } });
-      if ('data' in response && response.data) {
-        return response.data;
-      }
-      throw new Error('Failed to fetch task');
+      const response = await getTicket({ client, path: { ticketId } });
+      if (response.data) return response.data;
+      throw new Error('Failed to fetch ticket');
     },
-    enabled: !!taskId,
+    enabled: !!ticketId,
   });
 }
 ```
 
-Usage in components:
+Usage in a component:
 
 ```typescript
-// src/components/TaskList.tsx
-import { useTasks } from '../hooks/useTasks';
+// src/components/TicketList.tsx
+import { useTickets } from '../hooks/useTickets';
 
-export function TaskList() {
-  const { data, isLoading, error } = useTasks({
-    limit: 25,
-    q: 'status:pending queueId:snap-intake'
-  });
+export function TicketList() {
+  const { data, isLoading, error } = useTickets({ limit: 25, q: 'status:open' });
 
   if (isLoading) return <div>Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
 
   return (
     <ul>
-      {data?.items.map((task) => (
-        <li key={task.id}>
-          {task.title} — {task.status}
+      {data?.items.map((ticket) => (
+        <li key={ticket.id}>
+          {ticket.name} — {ticket.status}
         </li>
       ))}
     </ul>
@@ -358,86 +295,52 @@ export function TaskList() {
 ## With Redux Toolkit
 
 ```typescript
-// src/store/slices/taskSlice.ts
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { getTask, type Task } from '../../api/client';
+// src/store/slices/ticketSlice.ts
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import { getTicket } from '../../api/tickets';
+import { client } from '../../api-client';
 
-export const fetchTask = createAsyncThunk(
-  'tasks/fetchById',
-  async (id: string, { rejectWithValue }) => {
-    try {
-      const response = await getTask({ path: { taskId: id } });
-      if ('data' in response && response.data) {
-        return response.data;
-      }
-      return rejectWithValue('Failed to fetch task');
-    } catch (err) {
-      return rejectWithValue(err instanceof Error ? err.message : 'Unknown error');
-    }
+export const fetchTicket = createAsyncThunk(
+  'tickets/fetchById',
+  async (ticketId: string, { rejectWithValue }) => {
+    const response = await getTicket({ client, path: { ticketId } });
+    if (response.data) return response.data;
+    return rejectWithValue('Failed to fetch ticket');
   }
 );
 ```
 
-## State-Specific Fields
+## Fields added by overlays
 
-Each generated package includes state-specific schema fields defined by that state's overlay. These may include:
-
-- State-specific county enums and codes
-- State benefit program identifiers
-- Eligibility flags for state programs
-- State-specific income source types
-
-Check your state's overlay files to see what customizations are applied. In this repo, overlays are under `packages/safety-net-contracts/src/overlays/`. In a state repo, they live wherever the `--overlay` argument points. See [Overlay Guide](../../blueprint-core/docs/guides/overlay-guide.md) for overlay syntax.
+The clients are generated from the contracts as built, with the set's [overlays](../../blueprint-core/docs/guides/overlay-guide.md) applied, so a field an overlay adds, or a value it allows, is in the types and Zod schemas like any other.
 
 ## Annotations
 
-Domain annotations — regulatory policies, programs, and data classification — are compiled from
-`*-annotations*.yaml` files at client generation time and accessible directly on the domain namespace:
+A domain's [annotations](../../blueprint-core/docs/concepts/contract-metadata.md), the information attached to its fields, actions and events in `*-annotations*.yaml` files, are on its namespace as `Annotations`:
 
 ```typescript
-import { intake } from './generated';
+import { tickets } from './api';
 
-// Look up which policies govern a field
-const ssn = intake.Annotations.schema['application.members[].personalInformation.ssn'];
-// ssn.policies → ['snap-ssn-requirement']
-// ssn.dataClassification → ['pii']
+// What's attached to one field
+tickets.Annotations.schema['ticket.description'];
+// → { dataClassification: ['pii'] }
 
-// Find all PII fields in the intake domain
-const piiFields = Object.entries(intake.Annotations.schema)
-  .filter(([, v]) => v.dataClassification?.includes('pii'))
-  .map(([k]) => k);
-
-// Find all fields that apply to SNAP
-const snapFields = Object.entries(intake.Annotations.schema)
-  .filter(([, v]) => v.programs?.includes('snap'))
-  .map(([k]) => k);
+// Every field classified as personal information
+const piiFields = Object.entries(tickets.Annotations.schema)
+  .filter(([, annotation]) => annotation.dataClassification?.includes('pii'))
+  .map(([path]) => path);
 ```
 
-`Annotations` has three sub-objects: `schema` (keyed by JSON path), `operations` (keyed by state
-machine action or operation ID), and `events` (keyed by AsyncAPI event type).
+`Annotations` has a section for each part of an annotations file: `schema` (keyed by field path), `operations` (keyed by action or operation), `state-machine` (keyed by state), `registry` (keyed by registry entry), `events` (keyed by event type) and `facts` (keyed by ruleset fact).
 
-Not all domains have annotations — only domains with `*-annotations*.yaml` files in the contracts
-package will have an `Annotations` export. Domains without annotations do not expose the property.
-
-## Updating Clients
-
-When the base specs (`@codeforamerica/blueprint-safety-net-contracts`) are updated:
-
-1. Update the dependency: `npm install @codeforamerica/blueprint-safety-net-contracts@<new-version>`
-2. Build again: `npm run build`
-3. Regenerate clients from the updated built specs
-4. Check the changelog for breaking changes to schema fields or API endpoints
-
-See [Setup Guide — Updating base specs](../../../docs/guides/setup-guide.md#updating-base-specs) for the full update workflow.
+A domain without annotation files has no `Annotations` export.
 
 ## Troubleshooting
 
-**Type errors after update:**
-- Schema fields may have changed
-- Check for renamed or removed fields
-- Run TypeScript compilation to find issues
+**Type errors after generating again:**
+- A field was renamed or removed in the contracts
+- Run the TypeScript compiler to find each use
 
 **Runtime validation errors:**
-- The SDK validates responses automatically via Zod
-- Ensure your API returns data matching the expected schema
-- Check for missing required fields or incorrect types
+- The SDK checks each response against its Zod schema
+- The API returned data that doesn't match the contract: a missing required field or a wrong type

@@ -72,16 +72,17 @@ function showHelp() {
   console.log(`
 Generate TypeScript Clients
 
-Generates TypeScript SDK with Zod schemas from built OpenAPI specs.
+Generates a TypeScript SDK, with Zod schemas, for each domain of a build or
+release. Generate from a release, so each API's address is the environment's.
 
 Usage:
-  safety-net-generate-clients --spec=<file-or-dir> --out=<dir>
-  node scripts/generate-clients-typescript.js --spec=<file-or-dir> --out=<dir>
+  blueprint-generate-ts-clients --spec=<file-or-dir> --out=<dir>
 
 Flags:
-  --spec=<file-or-dir>       Path to built spec file or directory (required)
+  --spec=<file-or-dir>       A release or build folder, or one OpenAPI document (required)
   --out=<dir>                Output directory for generated clients (required)
-  --preserve-x-extensions    Keep x-* vendor extensions (e.g. x-relationship) in generated output
+  --preserve-x-extensions    Keep x-relationship in the schemas the generator reads,
+                             instead of removing it first
   --http-client=<axios|fetch>
                              The HTTP client the SDK sends requests with (default axios). fetch
                              needs no dependency and takes a fetch of your own, such as the
@@ -89,24 +90,23 @@ Flags:
   -h, --help                 Show this help message
 
 Example:
-  # From state application repo
-  safety-net-generate-clients --spec=./build --out=./src/api
+  blueprint-generate-ts-clients --spec=./release/local --out=./src/api
 
 Output structure:
   {out}/
-    index.ts                  # Re-exports all domains and search helpers
+    index.ts                  # Each domain as a namespace, and the search helpers
     search-helpers.ts         # Query string builder utilities
-    persons/
-      index.ts                # SDK functions + types + Annotations re-export (if annotation files found)
-      sdk.gen.ts              # getPerson, createPerson, etc.
-      types.gen.ts            # TypeScript interfaces
+    tsconfig.json
+    tickets/
+      index.ts                # SDK functions, types, and Events, Annotations and Rules when there are any
+      sdk.gen.ts              # listTickets, getTicket, createTicket, etc.
+      types.gen.ts            # TypeScript types
       zod.gen.ts              # Zod schemas for validation
-      annotations.ts          # Domain annotations as Annotations const (if annotation files found)
+      events.ts               # Typed events (if the API sends any)
+      annotations.ts          # The domain's annotations (if annotation files found)
+      rules.ts                # Each ruleset's evaluate (if the domain has rulesets)
       client/                 # HTTP client utilities
-    applications/
-    households/
-    incomes/
-    users/
+    platform/
 `);
 }
 

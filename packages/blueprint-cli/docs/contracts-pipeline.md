@@ -1,116 +1,95 @@
 ---
-description: "How contracts go from source files to a validated release and the artifacts made from it."
+description: "How contracts go from source files to a validated release and the artifacts made from it, with blueprint-cli's commands."
 ---
 
 # Contracts Build and Validation Pipeline
 
-This document describes the pipeline that transforms source contract files in `packages/safety-net-contracts/src/` into validated deployment artifacts. It covers the build that applies state-specific overlays, the release that runs, the validation layers run against it, and the toolchain choices for each stage.
-
-## Overview
-
-The pipeline applies state-specific overlays to the source contracts to produce the build, releases the build, validates the release, and generates downstream artifacts from it.
+This page follows a [contract set](../../blueprint-core/docs/guides/contract-sets.md) from the files you write to what's made from them, with `@codeforamerica/blueprint-cli`'s commands: the build, the release, validation, and the artifacts generated from a release. What the build and release do inside is in [Build and Release](../../blueprint-core/docs/concepts/build-and-release.md).
 
 ## Pipeline
 
 ```
-packages/safety-net-contracts/src/
-  domains/*/
-    *-openapi.yaml  *-asyncapi.yaml
-    *-state-machine.yaml
-  common/  overlays/
+blueprint.yaml, contracts/, overlays/
         │
         ▼
-┌─────────────────────────────┐
-│  1. Build and release        │  build.js, release.js
-│     npm run build            │  state overlay merge → relationship resolution
-│     npm run release:local    │  sign-in requirements, ${VAR} values
-└─────────────┬───────────────┘
-              │
-┌─────────────▼───────────────┐
-│  2. Validate the release     │  AJV, blueprint-core validators
-│     npm run validate         │  syntax, lint, patterns, schemas, events
-└─────────────┬───────────────┘
-              │
-┌─────────────▼───────────────┐
-│  3. Artifact generation      │  @hey-api/openapi-ts,
-│     npm run clients:typescript  generate-postman-collection.js
-│     npm run postman:generate │  TypeScript clients, Postman collection
-└─────────────────────────────┘
+┌──────────────────────────────┐
+│  1. Build                     │  blueprint-build
+│     overlays applied, what    │  validates the set
+│     the contracts imply added │
+└─────────────┬────────────────┘
+              │  build/
+┌─────────────▼────────────────┐
+│  2. Release                   │  blueprint-release
+│     one per environment:      │  validates each release
+│     sign-in, ${VAR} values    │
+└─────────────┬────────────────┘
+              │  release/ENVIRONMENT/
+┌─────────────▼────────────────┐
+│  3. Artifacts                 │  blueprint-generate-ts-clients
+│     clients, Postman,         │  blueprint-generate-postman-collection
+│     JSON Schema, bundle,      │  blueprint-export-schemas
+│     dereferenced copy         │  blueprint-bundle-contracts
+│                               │  blueprint-dereference
+└──────────────────────────────┘
 ```
 
-Validation runs against the release rather than the source, because that is what a deployment serves: an overlay can remove a required response code or add a list endpoint without pagination parameters, and only the merged result shows it. `npm run preflight` runs every stage end to end before a pull request.
+```bash
+npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
+npx blueprint-release --spec=./build --environment=./environments/local --out=./release
+npx blueprint-generate-ts-clients --spec=./release/local --out=./src/api
+npx blueprint-generate-postman-collection --spec=./release/local --out=./postman-collection.json
+```
+
+Validation runs on what the build and release write rather than on the files you wrote, because that's what's used: an overlay can remove a required response or add a list endpoint without paging, and only the result shows it.
 
 ## Pipeline stages
 
-### Stage 1: Build and release
+### Stage 1: Build
 
-Applies state-specific customizations to the base specs and writes fully-merged output artifacts to the directory specified by `--out` (conventionally `packages/generated/build/` in this repository; states pass their own path). `npm run release:local` then releases that build for `dev-localhost`, the mock server on this machine, into `packages/generated/release/dev-localhost/`, which is what the later stages and the mock server read. An overlay action whose target path doesn't exist in the base specs stops the build. See [Build and Release](../../blueprint-core/docs/concepts/build-and-release.md) for a full description of the overlay merge stages.
+`blueprint-build` puts the set together: your contracts, the framework's, and those of the [contract packages](../../blueprint-core/docs/guides/contract-packages.md) it uses, with the [overlays](../../blueprint-core/docs/guides/overlay-guide.md) applied, and the documents the contracts imply generated, such as a request for each state machine action and each domain's events. It's the same for every environment. An overlay action whose target matches nothing stops the build, listing every such action. A contract that doesn't match its schema stops it before anything is written; any other error is reported with the build written, and the command exits 1. See [Build and Release](../../blueprint-core/docs/concepts/build-and-release.md).
 
-### Stage 2: Validate the release
+### Stage 2: Release
 
-`npm run validate` runs every check over the release at once, because several of them read across documents — a state machine's event types have to resolve against the AsyncAPI channels that declare them, and neither file can answer that alone:
+`blueprint-release` releases the build for each environment: that environment's sign-in, and the values of every `${VAR}`, such as each API's address. It validates each release, and writes nothing for an environment whose release has an error. The mock server and the other tools take a release. See [Release](../../blueprint-core/docs/concepts/build-and-release.md#7-release).
 
-- **Syntax** — validates OpenAPI 3.1 structure, follows `$ref` references through the loaded set, and checks that inline examples match the schemas they annotate. Uses AJV.
-- **Lint** — enforces design conventions: POST returns 201, DELETE returns 204, GET single-resource handles 404, path segments are kebab-case, operation IDs are camelCase, schemas are PascalCase, request/response content types are `application/json`. See [Decision 1](decisions/contracts-pipeline-0001-openapi-linter.md) for where these rules came from. RPC transition endpoints generated by the build are exempt from the POST-returns-201 rule, since a state transition returns 200.
-- **Patterns** — enforces blueprint-specific invariants that require cross-file analysis: list endpoint pagination shapes, shared error `$ref` usage, state machine event type references resolving to declared AsyncAPI channels. See [Decision 2](decisions/contracts-pipeline-0002-three-validation-layers.md) for the rationale.
-- **Events** — validates AsyncAPI 3.0 event contract files and checks cross-references between state machines, OpenAPI specs, and AsyncAPI files.
-- **Cross-artifact** — validates that field references in state machine transitions resolve to properties declared in the OpenAPI schemas, that annotation paths point to valid schema fields, and that SLA metric definitions are internally consistent. These checks require reading across multiple contract files and are not expressible as single-file lint rules.
+### Validation
 
-`npm run validate:mock-data` is separate, and checks the mock server's seed records against the same released schemas.
+The build and the release each validate, and `blueprint-validate` checks a build or release on its own. All three run one pass of `blueprint-core`'s validator over the whole set, because several checks read across documents: a state machine's events have to match the event documents that declare them, and neither file can answer that alone. See [Decision 3](decisions/contracts-pipeline-0003-one-validation-pass.md), and [Validation](validation.md) for the main checks.
 
-### Stage 3: Artifact generation
+### Stage 3: Artifacts
 
-Produces downstream artifacts from the release:
+Made from a release:
 
-- **TypeScript clients** (`@hey-api/openapi-ts`) — generated from the release. The client generator bundles each spec (inlines all `$ref`s) before passing it to `@hey-api/openapi-ts`. This is an internal implementation step — the release on disk remains unbundled. Bundling is required because `@hey-api/openapi-ts` loses discriminator mapping key associations when it resolves external `$ref`s itself, producing incorrect zod union literals.
-- **Postman collection** — generated from the release for integration tests and manual exploration
+- **TypeScript clients**, with `blueprint-generate-ts-clients`: see [API Clients](api-clients.md). The generator inlines each document's `$ref`s before passing it to `@hey-api/openapi-ts`, which otherwise generates the wrong Zod types for some schemas; the release on disk keeps its `$ref`s.
+- **A Postman collection**, with `blueprint-generate-postman-collection`, for testing an API against the contracts: see [CI/CD for Backend](ci-cd-backend.md).
+- **JSON Schema files**, with `blueprint-export-schemas`, for tools that need JSON Schema rather than OpenAPI.
+- **One JSON file of the whole set**, with `blueprint-bundle-contracts`, for the mock server to boot from in a browser.
+- **A copy with every `$ref` inlined**, with `blueprint-dereference`, for a tool that can't follow a `$ref` into another file.
 
 ## Toolchain
 
 | Tool | Package | Stage | Purpose |
 |---|---|---|---|
-| Build | `build.js` (local) | 1 | Merges state overlay files and resolves relationships |
-| Release | `release.js` (local) | 1 | Adds each API's sign-in requirement and fills in `${VAR}`s |
-| JSON Schema validator | `ajv` + `ajv-formats` | 2 | Validates spec syntax and example data against schemas |
-| Contract validator | `packages/blueprint-core/src/validator/` | 2 | Enforces design conventions and blueprint-specific patterns, across files |
-| $ref resolver | `@apidevtools/json-schema-ref-parser` | 3 | Inlines `$ref` chains when bundling a spec for client generation |
+| Build | `blueprint-core` | 1 | Applies overlays, generates what the contracts imply, and resolves relationships |
+| Release | `blueprint-core` | 2 | Adds each API's sign-in requirement and fills in `${VAR}`s |
+| Contract validator | `blueprint-core` | 1, 2 | Checks every contract, across files, in one pass |
+| JSON Schema validator | `ajv` + `ajv-formats` | 1, 2 | Checks contracts and examples against their schemas |
+| $ref resolver | `@apidevtools/json-schema-ref-parser` | 3 | Inlines `$ref`s when bundling a document for client generation |
 | TypeScript client generator | `@hey-api/openapi-ts` | 3 | Generates typed API clients from the release |
-| Postman generator | `generate-postman-collection.js` (local) | 3 | Generates Postman collection from the release |
 
-Validation resolves `$ref`s against the loaded contract set rather than dereferencing specs up front, so a reference naming a document the set does not contain is reported instead of being looked for on disk. Dereferencing survives only in Stage 3, where the client generator needs a bundled spec.
+Validation resolves `$ref`s against the loaded set rather than reading files on disk, so a reference to a document the set doesn't contain is reported rather than looked for.
 
 ## Key design decisions
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [OpenAPI linter](decisions/contracts-pipeline-0001-openapi-linter.md) | Redocly CLI over Spectral — Spectral has an unresolved Linux crash bug and is no longer actively maintained. |
-| 2 | [Three validation layers](decisions/contracts-pipeline-0002-three-validation-layers.md) | Syntax, lint, and pattern checks use separate tools because each requires different resolution context and analysis scope. |
-
----
-
-## CI integration
-
-The blueprint's CI pipeline runs `npm run preflight` on every pull request to `main`. Preflight runs all stages in order and exits non-zero on the first failure category:
-
-```
-npm run preflight
-├── build, release + generate artifacts  # Stage 1 and Stage 3, from a clean slate
-├── check artifacts are committed  # the generated output must match its source
-├── npm test                       # Unit tests
-├── npm run validate               # Stage 2 (syntax, lint, patterns, schemas, events)
-├── npm run validate:mock-data     # Mock server seed data consistency
-├── npm run postman:generate       # Stage 3
-└── mock server and contract tests # Integration tests
-```
-
-The build and release come first because there is nothing to validate until they have run: `packages/generated/release/dev-localhost/` is generated output and is not committed, so `npm run validate` on a fresh checkout reports no contract documents found.
-
-For adopting state CI, run `npm run build` with your overlay path, release it, then `npm run validate` against the release. See [CI/CD for Backend](ci-cd-backend.md) for full GitHub Actions and GitLab CI examples.
+| 1 | [OpenAPI linter](decisions/contracts-pipeline-0001-openapi-linter.md) | Redocly CLI over Spectral. Replaced by Decision 3. |
+| 2 | [Three validation layers](decisions/contracts-pipeline-0002-three-validation-layers.md) | Syntax, lint, and pattern checks use separate tools. Replaced by Decision 3. |
+| 3 | [One validation pass](decisions/contracts-pipeline-0003-one-validation-pass.md) | Every check runs in one pass over the loaded set, in blueprint-core's validate(); the lint rules are pattern checks. |
 
 ## References
 
-- [Build and Release](../../blueprint-core/docs/concepts/build-and-release.md) — detailed description of the overlay merge stages
-- [Validation Guide](validation.md) — quick reference for running validation locally
-- [CI/CD for Backend](ci-cd-backend.md) — CI configuration examples for adopting states
-- [Redocly CLI documentation](https://redocly.com/docs/cli/) — linter rule reference and configurable rules syntax
+- [Build and Release](../../blueprint-core/docs/concepts/build-and-release.md) — what the build and release do
+- [Validation Guide](validation.md) — every check, and how to fix what it reports
+- [CI/CD for Backend](ci-cd-backend.md) — running the pipeline in CI
 - [AJV documentation](https://ajv.js.org/) — JSON Schema validator

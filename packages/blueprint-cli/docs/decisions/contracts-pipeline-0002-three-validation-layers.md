@@ -1,6 +1,6 @@
 ---
 description: "Syntax, lint, and pattern checks use separate tools because each requires different resolution context and analysis scope."
-status: accepted
+status: superseded by contracts-pipeline-0003
 ---
 
 # Three validation layers
@@ -17,12 +17,12 @@ Whether to consolidate all contract checks into a single linting tool (with cust
 
 ## Considered Options
 
-- **(A)** ✓ Three layers — syntax (AJV), lint (Redocly), patterns (custom scripts). Each tool covers what it does best; no single tool is responsible for everything.
+- **(A) ✓** Three layers — syntax (AJV), lint (Redocly), patterns (custom scripts). Each tool covers what it does best; no single tool is responsible for everything.
 - **(B)** Single tool — one linter with all checks as plugins. Simpler command surface but mixes concerns and couples all checks to the linter's plugin model.
 
 ## Decision Outcome
 
-Chosen option: A — superseded in practice. The three kinds of check remain, and the reasoning below still describes why they are distinct, but they run together in one pass over the loaded set rather than as three tools..
+Chosen option: A. Replaced by [Decision 3](contracts-pipeline-0003-one-validation-pass.md): the kinds of check remain distinct, but run together in one pass over the loaded set.
 
 ## More Information
 
