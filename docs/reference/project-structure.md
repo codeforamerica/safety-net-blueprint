@@ -4,12 +4,20 @@ Overview of the repository layout and file conventions.
 
 ## Directory Layout
 
-This project uses npm workspaces with eight packages:
+The tree shows the main folders and files, not all of them.
+
+This project uses npm workspaces, thirteen packages in all: the ten folders in `packages/` other than `generated/`, and the harness's three contract packages in `packages/blueprint-harness/packages/`.
 
 ```
 safety-net-blueprint/
 ├── package.json                    # Root workspace config, command aliases, and generated folders (config)
+├── index.html                      # Redirects GitHub Pages' root to the Safety Net Explorer
+├── SECURITY.md                     # How to report a security problem
+├── .github/workflows/              # ci.yml runs preflight; release.yml versions and publishes packages
+├── .husky/pre-push                 # The git hook npm install sets up: checks committed generated files
+├── .changeset/                     # Pending changesets
 ├── scripts/                        # Repo scripts: preflight.sh, generate-artifacts.sh, changeset checks
+├── tests/                          # Repository checks: doc links, test discovery, package contents, changesets
 │
 ├── packages/
 │   │
@@ -19,7 +27,7 @@ safety-net-blueprint/
 │   │   ├── base-contracts/         # The framework's contracts, known by https://contracts.codeforamerica.org/core/ URLs
 │   │   │   ├── components/         # parameters.yaml, responses.yaml, pagination.yaml, security-schemes.yaml, …
 │   │   │   ├── defs/               # Reusable definitions: events.yaml, enums.yaml, operations.yaml, extensions.yaml (each x- extension), …
-│   │   │   ├── domains/            # communication, decision-support, platform
+│   │   │   ├── domains/            # platform: events, timers, registries and metrics
 │   │   │   └── schemas/            # A schema for each kind of contract (state machine, rules, registry, config, blueprint.yaml, …)
 │   │   ├── types.d.ts              # Public types
 │   │   └── src/
@@ -39,7 +47,7 @@ safety-net-blueprint/
 │   │   │   ├── build.js            # blueprint-build: overlays, the framework and contract packages, URL rewriting
 │   │   │   ├── release.js          # blueprint-release: releases a build for each environment, with its config
 │   │   │   ├── dereference.js      # blueprint-dereference: a build or release with every $ref inlined
-│   │   │   ├── resolve.js          # build.js's deprecated former name
+│   │   │   ├── resolve.js          # blueprint-resolve, an alias of build.js
 │   │   │   ├── validate.js         # Validator (all layers)
 │   │   │   ├── bundle-contracts.js # A contract set as one file (contracts.json)
 │   │   │   ├── scaffold.js         # blueprint-scaffold, its subcommands in scaffold/
@@ -90,10 +98,23 @@ safety-net-blueprint/
 │   │   │   └── registries/         # The platform policies and patterns intake and eligibility both cite
 │   │   └── generated/              # Its build, releases, portal, clients and the rest (committed)
 │   │
+│   ├── transcription/              # @codeforamerica/contracts-transcription: transcripts and live transcription sessions, a context as a contract package
+│   │   ├── blueprint.yaml
+│   │   ├── contracts/
+│   │   ├── demos/                  # Its conversation demo, which the Explorer hosts
+│   │   ├── docs/
+│   │   └── tests/
+│   │
+│   ├── decision-support/           # @codeforamerica/contracts-decision-support: suggestions and the decisions on them, a context as a contract package
+│   │   ├── blueprint.yaml
+│   │   ├── contracts/
+│   │   └── docs/
+│   │
 │   ├── safety-net-contracts/       # Safety-net domain contracts
 │   │   ├── package.json
 │   │   ├── blueprint.yaml          # Its contracts' folder (src) and URL prefix
 │   │   ├── environments/           # Each environment's env file (dev-browser.env, dev-localhost.env)
+│   │   ├── docs/                   # Each domain's architecture doc, concepts, guides and decision records
 │   │   └── src/
 │   │       ├── common/             # Cross-domain shared components and schemas
 │   │       ├── domains/            # One subdirectory per domain
@@ -118,7 +139,7 @@ safety-net-blueprint/
 │   │   ├── api-reference/
 │   │   ├── data-dictionaries/
 │   │   ├── state-machine-docs/
-│   │   └── …                       # annotations-explorer, context-map, event-catalog, rules-docs, mock
+│   │   └── …                       # annotations-explorer, authored, context-map, event-catalog, mock
 │   │
 │   └── generated/                  # Not a package: generated output (gitignored)
 │       ├── build/                  # npm run build
@@ -128,12 +149,11 @@ safety-net-blueprint/
 │       ├── postman/                # npm run postman:generate
 │       └── mock-data/              # npm run mock:seed
 │
-└── docs/                           # Documentation
-    ├── architecture/               # Architecture docs
-    ├── conventions/                # API design pattern rules
-    ├── getting-started/            # Persona-based onboarding
-    ├── guides/                     # How-to guides
-    └── reference/                  # Reference docs
+└── docs/                           # Working in this repository; each package's own docs are in its docs/
+    ├── architecture/               # The target architecture, ideas, and the cross-cutting AI services design
+    ├── conventions/                # architecture-docs.md and diagrams.md: how to write a domain's doc and its diagrams
+    ├── guides/                     # testing.md
+    └── reference/                  # commands.md and project-structure.md
 ```
 
 ## Domain Artifact Layout
@@ -155,13 +175,12 @@ Not every domain has every artifact — only the ones relevant to the domain. A 
 
 The build adds `intake-events-asyncapi.yaml` to the build: every event the domain's resources and state machines send, generated from the API and each machine's `emits:`.
 
-**Pattern:** `{domain}-{artifact-type}[-{version}][-examples].{ext}`
+**Pattern:** `{domain}-{artifact-type}[-examples].{ext}`
 
 | Artifact type | Suffix | Source |
 |---|---|---|
 | OpenAPI spec | `-openapi` | Hand-authored or scaffolded |
-| OpenAPI examples | `-openapi-examples` | Hand-authored |
-| State machine | `-state-machine` | Authored table (CSV) or hand-authored |
+| State machine | `-state-machine` | Hand-authored or scaffolded |
 | Compositions | `-compositions` | Hand-authored |
 | Annotations | `-annotations` | Hand-authored |
 | Async events | `-asyncapi` | Hand-authored, for events not yet backed by a resource |
@@ -181,13 +200,18 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 | `blueprint-mock-server` | `@codeforamerica/blueprint-mock-server` | Mock API server | `blueprint-core`, `blueprint-rules-engine`, `better-sqlite3` (only the SQLite store loads it) |
 | `blueprint-rules-engine` | `@codeforamerica/blueprint-rules-engine` | CEL evaluator + browser bundle | `blueprint-core`, `@bufbuild/cel` |
 | `blueprint-explorer` | `@codeforamerica/blueprint-explorer` | Explorer site builder | `blueprint-core`, `blueprint-rules-engine`, `esbuild`, `marked` |
-| `blueprint-harness` | `@codeforamerica/blueprint-harness` | Sample contracts for the tooling's tests (private) | none |
-| `safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Domain contracts | `blueprint-mock-server`, `blueprint-cli` (devDep) |
+| `blueprint-harness` | `@codeforamerica/blueprint-harness` | Sample contracts for the tooling's tests (private) | its three contract packages, `contracts-transcription`, `contracts-decision-support` |
+| `blueprint-harness/packages/*` | `@codeforamerica/blueprint-harness-intake`, `-document-management`, `-registries` | The harness's contexts as contract packages (private) | intake: `blueprint-core`, the other two and `contracts-decision-support` (peerDeps) |
+| `transcription` | `@codeforamerica/contracts-transcription` | The transcription context | `blueprint-core` (peerDep) |
+| `decision-support` | `@codeforamerica/contracts-decision-support` | The decision support context | `blueprint-core` (peerDep) |
+| `safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Domain contracts | `blueprint-mock-server`; `blueprint-cli` (devDep) |
 | `safety-net-explorer` | `@codeforamerica/blueprint-safety-net-explorer` | The safety net's Explorer site (private) | `blueprint-explorer`, `blueprint-safety-net-contracts` (devDeps) |
 
 ### Framework vs. Domain Separation
 
 `blueprint-core`, `blueprint-cli`, `blueprint-mock-server`, `blueprint-rules-engine` and `blueprint-explorer` are domain-agnostic. They have no knowledge of safety-net schemas or domain structure. Any contract-driven project can depend on them.
+
+`transcription` and `decision-support` are contexts any contract set can use, each a contract package of its own. The framework depends on neither.
 
 `safety-net-contracts` contains everything specific to the safety net benefits domain — OpenAPI specs, state machines, overlays, annotations, and seed data. It uses `blueprint-cli` (as a dev dependency) to run the build pipeline and validation.
 
@@ -225,7 +249,7 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 | `package.json` | Root workspace config and command aliases |
 | `packages/*/package.json` | Package-specific dependencies and scripts |
 | `packages/safety-net-contracts/blueprint.yaml` | Where its contracts are, and their URL prefix |
-| `docs/conventions/` | API design pattern rules |
+| `packages/blueprint-core/docs/conventions/` | Rules for writing contracts |
 
 ### Source of Truth
 
@@ -252,9 +276,9 @@ The root `package.json` names these folders once, in its `config`, and its scrip
 
 Scaffold a domain or a resource with [`blueprint-scaffold`](../../packages/blueprint-cli/README.md#blueprint-scaffold). It writes into the contracts folder a project's `blueprint.yaml` names; safety-net-contracts keeps each domain in a folder of its own under `src/domains/`, so move the files there.
 
-## Adding State Overlays
+## Adopting the Safety Net Contracts
 
-State-specific overlays live in the state adopter's repository, not this repo. See [Overlay Guide](../../packages/blueprint-core/docs/guides/overlay-guide.md).
+State-specific overlays live in the state's own repository, not this one. See [Adopting the Safety Net Contracts](../../packages/safety-net-contracts/docs/guides/adopting.md) and the [Overlay Guide](../../packages/blueprint-core/docs/guides/overlay-guide.md).
 
 A state's own set makes its settings in its own `blueprint.yaml`; see [Settings](../../packages/blueprint-core/docs/guides/contract-sets.md#settings).
 
@@ -264,12 +288,14 @@ A state's own set makes its settings in its own `blueprint.yaml`; see [Settings]
 |-----------|---------|
 | `packages/blueprint-mock-server/tests/unit/` | Fast, isolated unit tests |
 | `packages/blueprint-mock-server/tests/integration/` | End-to-end API tests against live mock server |
-| `packages/blueprint-mock-server/tests/functional/` | Full pipeline tests (build → bundle → start → request) |
+| `packages/blueprint-mock-server/tests/functional/` | Functional tests: build and release fixture contract sets, generate clients, start a mock, and call it |
 | `packages/blueprint-cli/tests/` | CLI script tests (build, release, validate) |
 | `packages/blueprint-core/tests/` | Core library tests |
 | `packages/blueprint-explorer/tests/` | Explorer build tests |
 | `packages/blueprint-rules-engine/tests/` | Rules engine tests |
 | `packages/safety-net-contracts/tests/` | Tests of the safety-net contracts, and of clients and the mock built from them |
+| `packages/transcription/tests/` | Transcription package tests |
+| `tests/` | Repository checks: doc links, test discovery, package contents, changeset config, the published site |
 
 ```bash
 npm test                  # Every workspace's tests, then the integration tests

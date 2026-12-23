@@ -2,122 +2,91 @@
 
 ## Overview
 
-The blueprint has three levels of testing:
+| Command | What it runs |
+|---------|---------------|
+| `npm test` | Everything below except preflight: the repository's own tests in `tests/`, every package's tests (the mock server's include its functional tests), then the integration tests |
+| `npm run test:unit` | The mock server's unit tests only |
+| `npm run test:functional` | The mock server's functional tests: its behavior against small fixture contract sets, through generated clients |
+| `npm run test:integration` | The mock server and the safety-net contracts, run together over HTTP, with Postman collections run by Newman |
+| `npm run preflight` | Run before a PR: regenerates the committed artifacts and checks them, then runs the tests, validation and package checks ([Preflight checks](#preflight-checks)) |
 
-| Level | Command | What it tests |
-|-------|---------|---------------|
-| Unit | `npm test` | Individual modules (route generator, seeder, rules engine, etc.) |
-| Functional | `npm run test:functional` | Specific server behaviors against fixture specs + generated clients |
-| Integration | `npm run test:integration` | Full mock server + HTTP + Postman/Newman against built contracts |
-| Preflight | `npm run preflight` | All of the above plus artifact generation, a check that committed generated artifacts are current, validation, Postman generation, and package and changeset checks |
-
-## Unit Tests
-
-Unit tests live in `packages/blueprint-mock-server/tests/unit/` and `packages/blueprint-cli/tests/`. They use a lightweight custom test runner (no external framework) and run in isolation without a running server.
+On a fresh clone, generate the TypeScript clients the integration tests read before running `npm test` or `npm run test:integration`:
 
 ```bash
-npm test            # Run all unit tests across all packages
-npm run test:unit   # Run mock-server unit tests only
-```
-
-Unit tests cover:
-- Route generation logic
-- Database seeding from examples
-- Search/query parsing
-- State machine transitions and guard evaluation
-- Rule evaluation
-- Relationship resolution (expand, links-only)
-- Overlay resolution
-
-## Integration Tests
-
-Integration tests (`packages/blueprint-mock-server/tests/integration/integration.test.js`) start the mock server, make HTTP requests, and assert on responses.
-
-```bash
-npm run test:integration
-```
-
-### How integration tests work
-
-The integration test suite runs the mock server against `packages/generated/release/dev-localhost` (the build, with overlays applied, released for `dev-localhost`, the mock server's addresses on this machine):
-
-1. The mock server is started against `packages/generated/release/dev-localhost` with seed data from the release itself — the `*-mock-data.yaml` documents in it
-2. Tests make HTTP requests and assert on responses — CRUD, state machine RPC, domain events, rule evaluation
-3. A Postman collection is run via Newman for additional coverage
-4. Server is stopped after all tests complete
-
-### Why fixture data?
-
-Documentation examples (in `packages/contracts/*-openapi-examples.yaml`) serve as API documentation and realistic data for the mock. They may evolve as documentation improves.
-
-Fixture data is owned by the test suite and only changes when test requirements change. This makes tests stable and independent from documentation changes. It also enables clean, verifiable cross-references — FK fields in fixture records point to records that actually exist in the same fixture set.
-
-### Fixture ID namespacing
-
-Fixture IDs use a domain-namespaced UUID format to avoid collisions:
-
-| Resource | ID prefix |
-|----------|-----------|
-| Persons | `00000001-0000-4000-8000-...` |
-| Users | `00000002-0000-4000-8000-...` |
-| Households | `00000003-0000-4000-8000-...` |
-| Applications | `00000004-0000-4000-8000-...` |
-| Cases | `00000005-0000-4000-8000-...` |
-| Incomes | `00000006-0000-4000-8000-...` |
-| Appointments | `00000007-0000-4000-8000-...` |
-| Queues | `00000008-0000-4000-8000-...` |
-| Tasks | `00000009-0000-4000-8000-...` |
-| Events | `0000000a-0000-4000-8000-...` |
-
-### Fixture cross-references
-
-Fixture FK fields reference other fixture records that actually exist:
-
-- Cases reference PersonExample1/2/3 via `primaryApplicantId`
-- Cases reference UserExample1 via `assignedToId`
-- Tasks reference QueueExample1/2 via `queueId`
-- Tasks reference UserExample1/2 via `assignedToId`
-- Tasks reference subject entities via `subjectId` (type identified by `subjectType`)
-- Appointments reference PersonExample1/2/3 via `personId`
-- Appointments reference UserExample1/2 via `assignedToId`
-- Incomes reference PersonExample1/2/3 via `personId`
-
-### Required fixture data for behavioral tests
-
-Rule evaluation tests require queues with specific names to be seeded:
-- `snap-intake` (ID: `00000008-0000-4000-8000-000000000001`)
-- `general-intake` (ID: `00000008-0000-4000-8000-000000000002`)
-
-Postman RPC tests require a task with `status: pending` (the state machine's `initialState`) so the test can run the full `claim → complete → release` sequence. `TaskExample3` serves this purpose.
-
-### Fixture files
-
-Seed data lives with the contracts, as `*-mock-data.yaml` beside each domain spec, and is built into `packages/generated/build` and released into `packages/generated/release/dev-localhost`. It is validated against the schema each collection holds, so a record naming a schema that does not exist is an error rather than a silent skip. The key names in each file match the key names in the corresponding docs example file — this ensures that `$ref` pointers in the spec files (e.g., `"$ref": "./persons-openapi-examples.yaml#/PersonExample1"`) remain valid during fixture dir validation.
-
-## Postman/Newman Tests
-
-The integration test automatically generates a Postman collection from the fixture directory and runs it with Newman. The collection is written to a temp file and discarded after the run.
-
-This ensures the collection always matches the specs and examples that the mock is serving — eliminating the alignment mismatch that occurs when the collection is generated from overlay-built specs but the mock serves base specs.
-
-To manually run Postman tests against a running mock:
-
-```bash
-# Start the mock with fixture data:
-npm run test:integration
-# (or manually start mock and generate collection)
-
-# Generate the collection from the local release:
 npm run build
 npm run release:local
-npm run postman:generate
+npm run clients:typescript
 ```
+
+## Unit tests
+
+Each package keeps its tests in its own `tests/` folder, and `npm test` in a package runs them. Most run with Node's built-in test runner (`node --test`); the mock server and the safety-net contracts have a `tests/run-tests.js` that finds every `*.test.js` file in `tests/unit/` and runs each. None needs a running server.
+
+```bash
+npm test            # Every package's tests, then the integration tests
+npm run test:unit   # The mock server's unit tests only
+```
+
+## Functional tests
+
+The mock server's functional tests (`packages/blueprint-mock-server/tests/functional/`) build the fixture contract sets in `tests/functional/fixtures/`, release them, generate TypeScript clients from the release, start a mock server on it, and call it through the clients.
+
+```bash
+npm run test:functional
+```
+
+## Integration tests
+
+```bash
+npm run test:integration
+```
+
+This runs two suites, each starting a mock server and stopping it when done:
+
+1. **`test:mock-server`** builds the safety-net contracts with their overlays, releases the build for `dev-localhost` (the mock server's addresses on this machine) into `packages/generated/release/dev-localhost`, and starts the mock on that release. It runs the tests in `packages/blueprint-mock-server/tests/integration/`, then each Postman collection in `packages/blueprint-mock-server/tests/integration/postman/` with Newman.
+2. **`test:contracts`** starts the mock on the same release and runs the tests in `packages/safety-net-contracts/tests/integration/`: create, read, update and delete for every API it finds, state machine transitions, rule evaluation, each domain's regression tests, and a check of the generated TypeScript clients, which it reads from `packages/generated/clients/`. It doesn't generate them: run `npm run clients:typescript` first.
+
+### Seed data
+
+The mock is seeded from the release itself: the `*-mock-data.yaml` file beside each domain's contracts in `packages/safety-net-contracts/src/domains/`, which the build and release carry along. Each record is validated against its schema, so a record naming a schema that doesn't exist is an error, not a silent skip. `npm run validate:mock-data` runs the same check on its own.
+
+The tests rely on these records:
+
+- Foreign keys point to seeded records: cases and appointments name the people in `client-management-mock-data.yaml`, tasks name the queues in `workflow-mock-data.yaml`, and an application member names its application in `intake-mock-data.yaml`.
+- The rule evaluation tests need queues named `snap-intake` and `general-intake` (`workflow-mock-data.yaml`). They look the queues up by name.
+
+The state machine tests create their own task, so they don't depend on a seeded one.
+
+## Testing against the mock server
+
+For exploratory or manual testing, build, release and start the mock server:
+
+```bash
+npm run build
+npm run release:local
+npm run mock:start
+```
+
+It runs at `http://localhost:1080`, seeded from the release. `npm run mock:reset` puts the seed data back. See the [Mock Server Guide](../../packages/blueprint-mock-server/docs/mock-server.md) for its endpoints, search and filtering, and state machine operations.
+
+### Postman collection
+
+To generate a Postman collection from the local release and run it with Newman against a running mock:
+
+```bash
+npm run postman:generate
+npx newman run packages/generated/postman --env-var baseUrl=http://localhost:1080
+```
+
+`postman:generate` writes the collection to `packages/generated/postman`, which is a file unless a folder of that name already exists; then it writes `postman-collection.json` inside it, and that's the path to give Newman.
+
+The collection covers every API's create, read, update and delete operations and its state machine operations. You can also import it into Postman.
 
 ## Scenarios
 
-A scenario is an Arazzo file (`*.arazzo.yaml`) in the harness's contract set. When to write one is in [contract-files.md](../../packages/blueprint-core/docs/conventions/contract-files.md) (`scenarios`). `harness-scenarios.test.js` runs every harness scenario against a fresh mock, so CI fails when a step does. What the mock's runner supports, and how to write steps, is in the [mock server guide](../../packages/blueprint-mock-server/docs/mock-server.md#scenarios).
+A scenario is an [Arazzo](https://spec.openapis.org/arazzo/latest.html) file (`*.arazzo.yaml`), a sequence of API calls that shows parts of the system working together. The ones tested here are in the test harness, `packages/blueprint-harness`: a sample contract set the tooling's tests use. When to write one is in [contract-files.md](../../packages/blueprint-core/docs/conventions/contract-files.md#scenarios). `harness-scenarios.test.js`, among the mock server's unit tests, runs every harness scenario against a fresh mock, so CI fails when a step does. What the mock's runner supports, and how to write steps, is in the [mock server guide](../../packages/blueprint-mock-server/docs/mock-server.md#scenarios).
 
-## Preflight Checks
+## Preflight checks
 
 Before creating a PR, always run:
 
@@ -125,22 +94,24 @@ Before creating a PR, always run:
 npm run preflight
 ```
 
-This runs, in sequence: artifact generation (the build, clients, browser bundle, Explorer and harness), a check that the committed generated artifacts are current, vendored dependency and test discovery checks, the package tests, validation of the contracts and their mock data, Postman generation, the mock server and contracts tests, and package contents and changeset checks. All checks must pass.
+This runs, in sequence ([`scripts/preflight.sh`](../../scripts/preflight.sh)): artifact generation (the build, release, clients, browser bundles, Explorer and harness), a check that the committed generated artifacts are current, vendored dependency and test discovery checks, the tests of core, the CLI, the rules engine and the Explorer, validation of the contracts and their mock data, Postman generation, the mock server's tests and integration tests, the safety-net contracts' tests and integration tests, and package contents and changeset checks. All checks must pass.
 
-## Adding New Tests
+## Adding new tests
 
 A test writes only to a temporary folder of its own, such as one from `mkdtempSync(join(tmpdir(), ...))`, never into the committed generated folders (the harness's `generated/` and `packages/safety-net-explorer/`) or a package's `dist/`: other test suites read those at the same time, and a file appearing or disappearing under them makes those tests fail at random.
 
+Every test file must be reachable from a test script: preflight's test discovery check fails on one that no script runs.
+
 ### New unit test
 
-Create a file in `packages/blueprint-mock-server/tests/unit/` or `packages/blueprint-cli/tests/`. The custom runner auto-discovers `*.test.js` files.
+Add a `*.test.js` file to the package's `tests/` folder; for the mock server or the safety-net contracts, to `tests/unit/`. The runners find it by name.
 
-### New integration test case
+### New integration test
 
-Add to the appropriate section in `packages/blueprint-mock-server/tests/integration/integration.test.js`.
+Add a `*.test.js` file, or a case in an existing one, to `packages/safety-net-contracts/tests/integration/` for a test of the safety-net contracts, or to `packages/blueprint-mock-server/tests/integration/` for one of the mock server itself.
 
-If the test requires new seed data, add records to the domain's `*-mock-data.yaml` under `packages/safety-net-contracts/src`. Use the established ID namespace for the resource type.
+If the test needs new seed data, add records to the domain's `*-mock-data.yaml` under `packages/safety-net-contracts/src/domains/`.
 
-### New API (integration test coverage)
+### New API
 
-CRUD tests are auto-discovered from `loadAllSpecs`, so adding a new API spec automatically adds CRUD tests. Ensure the new API has at least one fixture example with a valid `id`, `createdAt`, and `updatedAt`.
+The create, read, update and delete tests find every API in the release, so a new API gets them without new code. Give it at least one seed record with a valid `id`, `createdAt` and `updatedAt`.

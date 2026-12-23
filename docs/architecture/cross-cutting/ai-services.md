@@ -59,7 +59,8 @@ The work splits by layer, not by feature:
 
 | Layer | What goes there |
 |---|---|
-| **The framework** — `blueprint-core` and `blueprint-mock-server` | The general mechanisms, which know nothing about benefits: the Transcript (the `transcription` context, a package of its own), Suggestion (the `decision-support` context, a package of its own, which every domain contributes categories to), analysis beside what it reads (transcript analysis in `transcription`, document analysis in `document-management`, each with its adapter), request and response templates and their schema, the toolsets contract type, the extension saying whether a model may use an operation, and the mock acting as the Data Exchange adapter. A contract set includes each context package it depends on. |
+| **The framework** — `blueprint-core` and `blueprint-mock-server` | The general mechanisms, which know nothing about benefits: request and response templates and their schema, the toolsets contract type, the extension saying whether a model may use an operation, and the mock acting as the Data Exchange adapter. |
+| **Context packages** — `@codeforamerica/contracts-transcription` and `@codeforamerica/contracts-decision-support` | Domains any contract set can use, apart from the framework: the Transcript, in `transcription`, with transcript analysis beside it and its adapter; and Suggestion, in `decision-support`, which every domain contributes categories to. A contract set includes each package it depends on. Document analysis sits likewise beside what it reads, in the `document-management` domain, with its adapter; that domain is in `safety-net-contracts` and the test harness today, not a package of its own. |
 | **`safety-net-contracts`** | The interview assistant, the first use of those mechanisms: the interview's conduct and its transcript, the SNAP interview requirements, the risk ruleset, the eligibility ruleset the guidance evaluates, and the interview's use of transcript analysis. This is program policy, and belongs with the real domain contracts. |
 | **The application** | What speaks a provider's protocol — the transcription client — and the page code that captures audio. Neither is a contract, and neither belongs in the framework, which stays vendor-neutral. |
 | **The harness** | Fictional fixtures that test the framework mechanisms in isolation, as it already exercises routing and stubs. Not policy. |
@@ -904,8 +905,13 @@ reviewed once and enforced everywhere, rather than trusted to each service.
 
 ## Likely first steps
 
-None of this is decided. Each is something to try as soon as it exists, since
-the mock serves a contract the moment it is declared.
+The contracts for the first two are in their packages: in
+`contracts-transcription`, the transcript's states, its lines, lost stretches
+and pauses, the rules a client is held to, and its settings; in
+`contracts-decision-support`, the Suggestion's two kinds, its lifecycle and its
+events, which can be proposed, accepted and dismissed against the mock. The
+rest are candidates. Each is something to try as soon as it exists, since the
+mock serves a contract the moment it is declared.
 
 1. **The transcript**, in the `transcription` context, a package of its own: its
    states, lines and gaps, the rules a client is held to, its settings, and a
@@ -914,7 +920,7 @@ the mock serves a contract the moment it is declared.
    a page with no backend reaches an AI service securely and the blueprint
    follows the conversation.
 2. **The suggestion resource**, in `decision-support`: its two kinds, its lifecycle and
-   its events (#469). Usable at once — propose, accept and dismiss suggestions
+   its events. Usable at once — propose, accept and dismiss suggestions
    against the mock — with no model and no AWS.
 3. **The interview's conduct and its requirements**, in
    `safety-net-contracts`: start, its transcript, the
