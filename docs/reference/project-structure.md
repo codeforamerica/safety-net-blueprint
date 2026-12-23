@@ -42,8 +42,7 @@ safety-net-blueprint/
 │   │   │   ├── resolve.js          # build.js's deprecated former name
 │   │   │   ├── validate.js         # Validator (all layers)
 │   │   │   ├── bundle-contracts.js # A contract set as one file (contracts.json)
-│   │   │   ├── scaffold-api.js     # New API scaffolding
-│   │   │   ├── add-api-resource.js # Add resource to existing API
+│   │   │   ├── scaffold.js         # blueprint-scaffold, its subcommands in scaffold/
 │   │   │   ├── generate-ts-clients.js          # TypeScript client generation
 │   │   │   └── generate-postman-collection.js  # Postman collection generation
 │   │   └── tests/
@@ -251,13 +250,7 @@ The root `package.json` names these folders once, in its `config`, and its scrip
 
 ## Adding New Resources
 
-Use the generator:
-
-```bash
-npm run api:new -- --name "benefits" --resource "Benefit"
-```
-
-This scaffolds a new domain spec in `packages/safety-net-contracts/src/domains/`.
+Scaffold a domain or a resource with [`blueprint-scaffold`](../../packages/blueprint-cli/README.md#blueprint-scaffold). It writes into the contracts folder a project's `blueprint.yaml` names; safety-net-contracts keeps each domain in a folder of its own under `src/domains/`, so move the files there.
 
 ## Adding State Overlays
 

@@ -57,12 +57,12 @@ npm run build -- --help
 
 ## Generation Commands
 
-### `npm run api:new`
+### `npx blueprint-scaffold`
 
-Scaffolds a new API spec in `packages/safety-net-contracts/src/domains/`.
+Starts a project, a domain, a resource or a state machine. See [`blueprint-scaffold`](../../packages/blueprint-cli/README.md#blueprint-scaffold).
 
 ```bash
-npm run api:new -- --name "benefits" --resource "Benefit"
+npx blueprint-scaffold domain tickets --resource Ticket
 ```
 
 ### `npm run clients:typescript`

@@ -78,10 +78,10 @@ Validation checks each section against the schema in the package's `blueprint.ya
 A package is an npm package with a `blueprint.yaml` at its root, beside its `package.json`. Start one with:
 
 ```bash
-npx -p @codeforamerica/blueprint-cli blueprint-scaffold-project --name @example/documents --url https://example.org/documents/ --out documents
+npx -p @codeforamerica/blueprint-cli blueprint-scaffold project --name @example/documents --url https://example.org/documents/ --out documents
 ```
 
-which writes both files, and a `contracts/` folder:
+which writes both files, and `contracts/` and `docs/` folders:
 
 ```yaml
 # blueprint.yaml

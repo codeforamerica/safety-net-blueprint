@@ -26,7 +26,7 @@ description: "How to shape REST resources: list endpoints, search, CRUD operatio
 
 ### Note
 
-The api:new generator scaffolds all required fields automatically.
+`blueprint-scaffold domain` writes all required fields.
 Run npm run validate to catch missing fields.
 
 ## List endpoints

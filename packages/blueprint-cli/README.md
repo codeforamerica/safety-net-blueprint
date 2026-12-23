@@ -17,18 +17,17 @@ npm install --save-dev @codeforamerica/blueprint-cli
 
 ### Building a new domain
 
-1. [Scaffold](#blueprint-scaffold-api) a new spec with CRUD paths and schema variants
-2. [Add resources](#blueprint-add-api-resource) to the domain as needed
-3. [Build](#blueprint-build) base specs with overlays and generate RPC endpoints from state machines
-4. [Release](#blueprint-release) the build for each environment
-5. [Validate](#blueprint-validate) a release
-6. [Generate TypeScript clients](#blueprint-generate-ts-clients) and/or a [Postman collection](#blueprint-generate-postman-collection) from it
+1. [Scaffold](#blueprint-scaffold) a project, then a domain with its first resource, more resources and state machines as needed
+2. [Build](#blueprint-build) base specs with overlays and generate RPC endpoints from state machines
+3. [Release](#blueprint-release) the build for each environment
+4. [Validate](#blueprint-validate) a release
+5. [Generate TypeScript clients](#blueprint-generate-ts-clients) and/or a [Postman collection](#blueprint-generate-postman-collection) from it
 
-For the full domain authoring workflow — including state machines, annotations, overlays, and compositions — see the [New Domain Builder Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/getting-started/new-domain-builders.md).
+For the full domain authoring workflow — including state machines, annotations, overlays, and compositions — see the [New Domain Builder Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/getting-started/new-domain-builders.md).
 
 ### Adopting the Safety Net Contracts
 
-1. Author an overlay file to customize the base contracts for your context — see the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md)
+1. Author an overlay file to customize the base contracts for your context — see the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/overlay-guide.md)
 2. [Build](#blueprint-build) the base contracts with your overlay
 3. [Release](#blueprint-release) the build for each environment
 4. [Validate](#blueprint-validate) a release
@@ -38,44 +37,29 @@ For the full domain authoring workflow — including state machines, annotations
 
 All commands are available as bin scripts. Run them via npm scripts in your `package.json` or directly with `npx`.
 
-### `blueprint-scaffold-api`
+### `blueprint-scaffold`
 
-Scaffolds a new OpenAPI spec with CRUD paths, standard schema variants (create/update/list response), and shared component `$ref`s pre-wired. Generates the full file structure for a new domain.
-
-```bash
-npx blueprint-scaffold-api \
-  --name "permits" \
-  --domain "permits" \
-  --resource "Permit" \
-  --out ./src/domains/permits
-```
-
-`--name` is the spec file name; `--domain` sets the `x-domain` field in the spec and defaults to `--name` if omitted.
-
-### `blueprint-scaffold-project`
-
-Starts a blueprint project, a contract set of your own or a package other projects use: its `blueprint.yaml`, a `package.json` whose `files` publishes it, and a `contracts/` folder. Refuses to overwrite a `blueprint.yaml` or `package.json` that's already there.
+Starts the parts of a blueprint project that follow from a name, so you write what's particular to yours. One subcommand for each part; `blueprint-scaffold SUBCOMMAND --help` explains each.
 
 ```bash
-npx -p @codeforamerica/blueprint-cli blueprint-scaffold-project \
-  --name @your-org/permits \
-  --url https://your-org.example/permits/ \
-  --out ./permits
+# A project: blueprint.yaml, package.json, and contracts/ and docs/ folders
+npx -p @codeforamerica/blueprint-cli blueprint-scaffold project --name @your-org/tickets --out ./tickets
+
+# A domain: its API with its first resource, its doc, and a scenario that
+# creates a record and reads it back. --states gives the resource a state machine.
+npx blueprint-scaffold domain tickets --resource Ticket --states open,resolved
+
+# Another resource in a domain
+npx blueprint-scaffold resource Comment --domain tickets
+
+# A state machine for a resource, with the states you name
+npx blueprint-scaffold state-machine Comment --domain tickets --states draft,posted
 ```
 
-- `--name`: the npm package name, which other projects install it by and validation names your checks' findings by. Use a scope your organization owns on npm.
-- `--url`: only for a package other projects use. The URL prefix its files are known by, ending in `/`: another project's `$ref` names a file by this prefix plus its path under `contracts/`. It's an identifier, not an address, so it needn't be a live site, but use a domain your organization controls. Leave it out for a set no one else refers to.
-- `--out`: where to write; the current folder by default.
-
-`--help` explains each. See [Contract Packages](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/contract-packages.md#writing-a-package).
-
-### `blueprint-add-api-resource`
-
-Adds a new resource to an existing domain spec — generates the paths, schema variants, and operation IDs following Blueprint conventions.
-
-```bash
-npx blueprint-add-api-resource --name "permits" --resource "Inspection" --out ./src/domains/permits
-```
+- `project --name` is the npm package name other projects install it by. Use a scope your organization owns on npm. `--url` is only for a package other projects use: the URL prefix its files are known by, ending in `/`. It's an identifier, not an address, so it needn't be a live site, but use a domain your organization controls. See [Contract Packages](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/contract-packages.md#writing-a-package).
+- A resource has no `status` field until it has a state machine, which gives it one whose values are the machine's states, so the two can't disagree. Write the actions that move a record between states yourself: the scaffold can't know them.
+- `resource` and `state-machine` add to files you've already written and keep the rest of each file as it was, comments included.
+- Each subcommand refuses to overwrite a file or a resource that's already there.
 
 ### `blueprint-build`
 
@@ -90,7 +74,7 @@ npx blueprint-build \
 
 `--spec` is the set's `blueprint.yaml`, which names where its contracts are and holds its settings, such as the URL its events are from; the build brings in the contract packages its `package.json` lists. A set with neither packages nor settings can be given as its folder instead (`--spec=./src`).
 
-Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md), and [Contract Sets](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/contract-sets.md) for what goes in `blueprint.yaml`.
+Overlays let you customize base contracts without forking them — add fields, change descriptions, restrict visibility. See the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/overlay-guide.md), and [Contract Sets](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/contract-sets.md) for what goes in `blueprint.yaml`.
 
 To write only part of the set, name it with `--domain`. A domain comes with its own API and any it declares within it. It's repeatable:
 
@@ -118,7 +102,7 @@ npx blueprint-release --spec=./build --out=./release --environment=./environment
 
 An environment is a folder: its values in `.env`, each OpenAPI Overlay document in it an overlay, its `routing.yaml`, and any other file as config to carry, such as a tool's settings for it. It's named after the folder. `--environment` is repeatable. Or give one environment's files: `--env-variables`, with `--env-overlay`, `--routing` and `--config` for each; it's then named after its env file (`production.env` or `.env.production`; a plain `.env` takes its folder's name).
 
-Each release goes in `--out`, in a folder of its environment's name, with the environment's config in `config/`: its routing, checked against the release, with each adapter it names bundled with what it imports, and its other config files. Whatever runs a release, such as the mock server, needs nothing outside it. See [Build and Release](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/architecture/build-and-release.md#7-release).
+Each release goes in `--out`, in a folder of its environment's name, with the environment's config in `config/`: its routing, checked against the release, with each adapter it names bundled with what it imports, and its other config files. Whatever runs a release, such as the mock server, needs nothing outside it. See [Build and Release](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/concepts/build-and-release.md#7-release).
 
 ### `blueprint-dereference`
 

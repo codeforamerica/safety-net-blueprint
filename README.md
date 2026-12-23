@@ -92,7 +92,6 @@ If your change affects a published package, include a changeset before opening a
 | `npm run release:local` | Release the build for dev-localhost, the mock server on this machine |
 | `npm run explorer:build` | Build the Safety Net Explorer: its documentation and its portal |
 | `npx blueprint-portal --build=<build> --release=<release> --out=<dir>` | Put a portal together from a build and its releases |
-| `npm run api:new` | Scaffold a new API spec |
 | `npm run mock:reset` | Reset database to example data |
 | `npm test` | Run unit tests |
 | `npm run test:integration` | Run integration tests (includes Postman/newman) |

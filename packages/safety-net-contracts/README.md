@@ -67,7 +67,7 @@ npx blueprint-validate --spec=./build
 npx blueprint-mock --spec=./build
 ```
 
-See the [Setup Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/setup-guide.md) for the full walkthrough and the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/overlay-guide.md) for overlay authoring.
+See the [Setup Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/setup-guide.md) for the full walkthrough and the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/overlay-guide.md) for overlay authoring.
 
 ## Changelog
 

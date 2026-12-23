@@ -106,7 +106,7 @@ blueprint-portal --build=build --release=release/dev-browser --release=release/p
 
 The releases are in the order the header's menu shows them. The first is the default, which the pages use until someone picks another and Scenarios always use, so give the one that runs entirely in the browser first. `blueprint-portal` refuses a release of another build, by the build's digest in its manifest.
 
-Everything about an environment comes from its release, so from its folder (see [Build and Release](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/architecture/build-and-release.md#7-release)):
+Everything about an environment comes from its release, so from its folder (see [Build and Release](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/concepts/build-and-release.md#7-release)):
 
 ```
 environments/production/
@@ -141,7 +141,7 @@ routing:
     handler: ../../adapters/transcribe.js
 ```
 
-A `handler` is a JavaScript module that exports a handler for each operation it answers, by operationId, as the mock server guide's [handlers](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md#handlers) describes. The release checks the routing against its contracts and bundles each module it names, with what it imports, into its `config/adapters/`. `blueprint-portal` checks it again and bundles it into the environment's script, since a page opened from disk can't import a module. An environment's routing and adapters are for the runtime that environment runs in: an adapter written for a page belongs to an environment that runs in one. The npm packages an adapter imports stay imports in the release: `blueprint-portal` bundles them for the browser, and for the mock server they're installed where it runs.
+A `handler` is a JavaScript module that exports a handler for each operation it answers, by operationId, as the mock server guide's [handlers](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/docs/mock-server.md#handlers) describes. The release checks the routing against its contracts and bundles each module it names, with what it imports, into its `config/adapters/`. `blueprint-portal` checks it again and bundles it into the environment's script, since a page opened from disk can't import a module. An environment's routing and adapters are for the runtime that environment runs in: an adapter written for a page belongs to an environment that runs in one. The npm packages an adapter imports stay imports in the release: `blueprint-portal` bundles them for the browser, and for the mock server they're installed where it runs.
 
 The portal holds `environments.js`, the list of environments, and `environments/NAME.js` for each: its contracts as released, its routing and its settings. Every page loads the list, as a single-page app loads its configuration for the deployment it's in, and the page loads the picked environment's script. With more than one, turning on Try it puts an environment menu in the page's header, beside sign-in; picking one reloads the page in it. Each environment keeps its own records and sign-in for the browser tab. Scenarios always run against the first; the playground runs in the one picked.
 
@@ -180,7 +180,7 @@ BlueprintExplorer.routing = [{
 
 On the API reference, an operation whose call leaves the page has a "Real service" tag beside Send.
 
-The mock server guide's [routing section](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md#answering-in-a-page) shows a handler that forwards a call. A real service has to accept requests from the site's address (CORS).
+The mock server guide's [routing section](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/docs/mock-server.md#answering-in-a-page) shows a handler that forwards a call. A real service has to accept requests from the site's address (CORS).
 
 #### Transcription session adapters
 

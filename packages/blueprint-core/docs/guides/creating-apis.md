@@ -13,26 +13,20 @@ Each domain has one OpenAPI spec (e.g., `intake-openapi.yaml`). Most work involv
 ### Add a resource to an existing domain spec
 
 ```bash
-npm run api:update -- --name "intake" --resource "Household"
+npx blueprint-scaffold resource Comment --domain tickets
 ```
 
-This merges new paths, schemas, parameters, a tag, and an example into the existing spec.
+This adds the resource's paths, schemas, parameters, a tag and an example to the domain's spec, and keeps the rest of the file as you wrote it.
 
 ### Create a spec for a new domain
 
-Use `api:new` only when the domain doesn't have a spec yet:
+When the domain doesn't have a spec yet:
 
 ```bash
-npm run api:new -- --name "intake" --resource "Application"
+npx blueprint-scaffold domain tickets --resource Ticket
 ```
 
-If the spec name differs from its domain (uncommon), pass `--domain` explicitly:
-
-```bash
-npm run api:new -- --name "households" --domain "intake" --resource "Household"
-```
-
-This generates `{name}-openapi.yaml` with full CRUD paths, schemas, an inline example, and all required `info` fields (`x-domain`, `x-status`).
+This writes `tickets-openapi.yaml` with the resource's create, read, update, delete and list requests, schemas, an example, and the required `info` fields (`x-domain`, `x-status`). It also writes the domain's doc and a scenario that creates a record and reads it back. Add `--states open,resolved` to give the resource a state machine. See [`blueprint-scaffold`](../../../blueprint-cli/README.md#blueprint-scaffold).
 
 A new domain doesn't need an event log or registry endpoints of its own: the [platform domain](../concepts/platform.md) comes with the framework, and every contract set gets it. Its events are documented for it — the build generates an events AsyncAPI document beside each API — and the [contract files conventions](../conventions/contract-files.md) cover how its files sit beside the framework's.
 
@@ -58,7 +52,7 @@ Specs can live anywhere — the tooling takes a `--spec` argument pointing to an
 
 ### Step 2: Create the API Specification
 
-Create `{domain}-openapi.yaml` in your spec directory. Use the output of `api:new` as your starting point, then customize the schemas.
+Create `{domain}-openapi.yaml` in your spec directory. Use what `blueprint-scaffold domain` writes as your starting point, then customize the schemas.
 
 > **x- extensions:** The `info` block requires `x-domain` and `x-status`. `x-relationship` annotates FK fields. See the [extensions conventions](../conventions/extensions.md) for the full catalog.
 

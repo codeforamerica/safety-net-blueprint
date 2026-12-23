@@ -30,8 +30,7 @@ const SCRIPTS_REQUIRING_ARGS = [
   'export-schemas.js',
   'generate-ts-clients.js',
   'generate-postman-collection.js',
-  'scaffold-api.js',
-  'add-api-resource.js',
+  'scaffold.js',
 ];
 
 const ALL_SCRIPTS = [

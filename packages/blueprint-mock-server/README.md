@@ -31,7 +31,7 @@ A mock API server that reads built OpenAPI specs and state machine definitions a
 - **Metrics endpoints** — computes and serves metrics from live database records
 - **Search and filtering** — full-text search, filtering, sorting, and pagination on all list endpoints
 
-See the [Mock Server guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md) for full usage.
+See the [Mock Server guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/docs/mock-server.md) for full usage.
 
 ## Commands
 
@@ -329,7 +329,7 @@ See [CHANGELOG.md](https://github.com/codeforamerica/safety-net-blueprint/blob/m
 
 ## Documentation
 
-See the [Mock Server guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/guides/mock-server.md) for full usage.
+See the [Mock Server guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/docs/mock-server.md) for full usage.
 
 ## License
 

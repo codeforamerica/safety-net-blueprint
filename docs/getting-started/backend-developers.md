@@ -160,7 +160,7 @@ Commands within this repository:
 | `npm run build -- --overlay=...`, then `npm run release:local` | After editing overlays |
 | `npm run mock:reset` | After editing example data |
 | `npm start` | To test contracts against a running mock server |
-| `npm run api:new` | To scaffold a new API |
+| `npx blueprint-scaffold domain` | To scaffold a new domain's API |
 
 See the [Setup Guide](../guides/setup-guide.md) for equivalent commands in a state repository.
 

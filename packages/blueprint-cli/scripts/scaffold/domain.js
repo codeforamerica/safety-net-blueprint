@@ -1,120 +1,28 @@
-#!/usr/bin/env node
 /**
- * API Template Generator
+ * blueprint-scaffold domain: a new domain in a project, with
+ * in the project's contracts folder, the first its blueprint.yaml lists in
+ * sources, and its docs/:
+ *   DOMAIN-openapi.yaml                 its API, with its first resource's create,
+ *                                        read, update, delete and list requests,
+ *                                        schemas and one example, following the
+ *                                        conventions
+ *   docs/DOMAIN-architecture.md          its doc, its sections to fill in
+ *   scenarios/DOMAIN.arazzo.yaml        a scenario that creates a record and
+ *                                        reads it back, a test from the start
  *
- * Generates a new OpenAPI spec with all established patterns pre-applied.
- *
- * Usage:
- *   npm run api:new -- --name "benefits" --resource "Benefit"
- *   npm run api:new -- --name "case-workers" --resource "CaseWorker"
- *
- * Generates:
- *   - {name}-openapi.yaml - Main API spec with schemas and one inline example
+ * The resource has no status field: one whose records go through steps gets it
+ * from its state machine (state-machine.js), so the two can't disagree. Its
+ * list request has no sort parameter, since nothing is declared sortable yet.
  */
 
-import { writeFile } from 'fs/promises';
-import { existsSync, mkdirSync, realpathSync } from 'fs';
-import { join, relative, resolve } from 'path';
-import { fileURLToPath } from 'url';
-import pluralizeWord from 'pluralize';
-import { parseFlags } from './lib/flags.js';
-import { frameworkComponents } from './lib/framework.js';
+import { existsSync, mkdirSync, writeFileSync } from 'fs';
+import { dirname, join, relative } from 'path';
+import { frameworkComponents } from '../lib/framework.js';
+import { contractsFolder } from '../lib/contracts-folder.js';
+import { toCamelCase, toKebabCase, toPascalCase, pluralize } from '../lib/names.js';
 
-// NOTE: Do NOT add a --bundle flag to this generator. Source specs must use
-// $ref so that overlays propagate changes to Create/Update/List schemas.
-// Bundling (inlining $refs) is only for output — use blueprint-dereference on a build.
-
-
-// =============================================================================
-// Argument Parsing
-// =============================================================================
-
-function parseArgs() {
-  const flags = parseFlags({
-    name: { type: 'string', short: 'n' },
-    resource: { type: 'string', short: 'r' },
-    domain: { type: 'string', short: 'd' },
-    out: { type: 'string', short: 'o' },
-    ref: { type: 'string' },
-    help: { type: 'boolean', short: 'h', default: false },
-  }, { positionals: true });
-
-  // Fall back to positional args: api:new -- pizza-shop Pizza
-  const [name = null, resource = null] = flags._;
-  return {
-    name: flags.name ?? name,
-    resource: flags.resource ?? resource,
-    domain: flags.domain ?? null,
-    out: flags.out ?? null,
-    ref: flags.ref ?? null,
-    help: flags.help,
-  };
-}
-
-function showHelp() {
-  console.log(`
-API Template Generator
-
-Generates a new OpenAPI spec with all established patterns pre-applied.
-
-Usage:
-  npm run api:new -- --name <api-name> --resource <ResourceName>
-  npm run api:new -- <api-name> <ResourceName>
-
-Options:
-  -n, --name <name>        API name in kebab-case (e.g., "benefits", "case-workers")
-  -r, --resource <name>    Resource name in PascalCase (e.g., "Benefit", "CaseWorker")
-  -d, --domain <domain>    Business domain for x-domain (default: same as --name)
-  -o, --out <dir>          Output directory (default: packages/contracts/)
-      --ref <dir>          Path to the contracts package root (for correct $ref paths
-                           when --out is outside the contracts package)
-  -h, --help               Show this help message
-
-Examples:
-  npm run api:new -- --name benefits --resource Benefit
-  npm run api:new -- benefits Benefit
-  npm run api:new -- --name households --domain intake --resource Household
-
-Generated files:
-  - {name}-openapi.yaml              Main API specification (schemas + inline example)
-`);
-}
-
-// =============================================================================
-// Name Utilities
-// =============================================================================
-
-function toKebabCase(str) {
-  return str
-    .replace(/([a-z])([A-Z])/g, '$1-$2')
-    .replace(/[\s_]+/g, '-')
-    .toLowerCase();
-}
-
-function toCamelCase(str) {
-  const pascal = toPascalCase(str);
-  return pascal.charAt(0).toLowerCase() + pascal.slice(1);
-}
-
-function toPascalCase(str) {
-  return str
-    .split(/[-_\s]+/)
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join('');
-}
-
-function pluralize(str) {
-  // English rules plus irregulars (Child -> Children, Person -> People) via the
-  // `pluralize` package. Case is preserved (CaseWorker -> CaseWorkers).
-  return pluralizeWord(str);
-}
-
-// =============================================================================
-// Template Generators
-// =============================================================================
-
-function generateApiSpec(name, resource, componentsPrefix, domain = null) {
-  const kebabName = toKebabCase(name);
+/** The domain's API, its first resource's requests and schemas, as YAML. */
+export function apiSpec(domain, resource, componentsPrefix) {
   const resourcePlural = pluralize(resource);
   // Paths are kebab-case (naming.md): MenuItem is served at /menu-items.
   const resourcePath = toKebabCase(resourcePlural);
@@ -123,7 +31,7 @@ function generateApiSpec(name, resource, componentsPrefix, domain = null) {
 
   const resourceLower = toKebabCase(resource).replace(/-/g, ' ');
   const resourceKebab = toKebabCase(resource);
-  const xDomain = domain ? toKebabCase(domain) : toKebabCase(name);
+  const xDomain = toKebabCase(domain);
 
   return `openapi: 3.1.0
 info:
@@ -152,7 +60,6 @@ paths:
       - "$ref": "${componentsPrefix}/parameters.yaml#/SearchQueryParam"
       - "$ref": "${componentsPrefix}/parameters.yaml#/LimitParam"
       - "$ref": "${componentsPrefix}/parameters.yaml#/OffsetParam"
-      - "$ref": "${componentsPrefix}/parameters.yaml#/SortParam"
       responses:
         '200':
           description: A paginated collection of ${resourcePluralLower}.
@@ -287,13 +194,6 @@ components:
           type: string
           maxLength: 1000
           description: Optional description.
-        status:
-          type: string
-          enum:
-            - active
-            - inactive
-            - pending
-          description: Current status.
     ${resource}:
       description: A ${resourceLower} record, including server-managed fields.
       unevaluatedProperties: false
@@ -377,88 +277,135 @@ components:
         id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
         name: "Example ${resource} 1"
         description: "This is an example ${resourceLower}."
-        status: "active"
         createdAt: "2024-01-15T10:30:00Z"
         updatedAt: "2024-01-15T10:30:00Z"
 `;
 }
 
-// =============================================================================
-// Main
-// =============================================================================
+/**
+ * The domain's own doc, its sections as the doc convention lists them
+ * (docs/conventions/architecture-docs.md), each with a note on what goes in
+ * it. The notes are HTML comments, so they show only to whoever edits it.
+ */
+export function domainDoc(domain, resource) {
+  const name = toPascalCase(domain).replace(/([a-z])([A-Z])/g, '$1 $2');
+  const note = (text) => `<!-- ${text} -->`;
+  return `---
+description: "${name}: TODO, one sentence saying what this domain does."
+---
 
-async function main() {
-  const options = parseArgs();
+# ${name}
 
-  if (options.help) {
-    showHelp();
-    process.exit(0);
-  }
+## Overview
 
-  if (!options.name || !options.resource) {
-    console.error('Error: Both --name and --resource are required.\n');
-    showHelp();
-    process.exit(1);
-  }
+${note('What the domain owns, what it produces, where its boundary sits, and the primary record and the steps it goes through. One paragraph.')}
 
-  const name = toKebabCase(options.name);
-  const resource = toPascalCase(options.resource);
-  const domain = options.domain ? toKebabCase(options.domain) : name;
+## What happens during ${domain.replace(/-/g, ' ')}
 
-  console.log(`\n🚀 Generating API: ${name}`);
-  console.log(`   Resource: ${resource}`);
-  console.log(`   Domain:   ${domain}`);
-  console.log('');
+${note('The steps of the work, numbered, in plain language.')}
 
-  // Output to --out dir, or packages/contracts/ by default
-  const contractsDir = resolve(import.meta.dirname, '..');
-  const outDir = options.out || contractsDir;
-  const specFile = `${name}-openapi.yaml`;
-  const specPath = join(outDir, specFile);
+## Entity model
 
-  if (existsSync(specPath)) {
-    console.error(`Error: ${specPath} already exists.`);
-    process.exit(1);
-  }
+### ${resource}
 
-  // Compute components prefix for $ref paths: the framework's shared parameters
-  // and responses, by their URL. --ref points to the contracts package root
-  // instead; components live in {ref}/components.
-  mkdirSync(outDir, { recursive: true });
-  let componentsPrefix = frameworkComponents(outDir);
-  if (options.ref) {
-    const absComponents = resolve(options.ref, 'components');
-    let rel = relative(outDir, absComponents);
-    if (!rel.startsWith('.')) rel = './' + rel;
-    componentsPrefix = rel;
-  }
+${note('What a ' + resource + ' is, and its key fields.')}
 
-  // Generate files
-  console.log('📝 Generating files...\n');
+## Domain events
 
-  await writeFile(specPath, generateApiSpec(name, resource, componentsPrefix, domain));
-  console.log(`   ✅ ${specPath}`);
+${note('A table of the events the domain sends: event, why it\'s needed, what sends it, who listens.')}
 
-  console.log(`
-✨ API generated successfully!
+## Contract artifacts
 
-Next steps:
-  1. Edit ${specFile} to customize your resource schema and inline example
-  2. Run validation: npm run validate
-  3. Generate clients: npm run clients:generate
-  4. Run mock:seed to generate seed data: npm run mock:seed
-  5. Start mock server: npm run mock:start
-`);
+${note('A table of the domain\'s contract files and what each holds.')}
+
+## Key design decisions
+
+${note('A table of the domain\'s decision records (decisions/), each linked: number, title, one-line summary.')}
+
+## Out of scope
+
+${note('What a reader might expect this domain to own that lives elsewhere, and where.')}
+`;
 }
 
-// Export for testing
-export { parseArgs, toKebabCase, toCamelCase, toPascalCase, pluralize, generateApiSpec };
+/**
+ * A scenario that creates a record and reads it back, so the domain has a
+ * test from the start that runs against the mock server.
+ */
+export function starterScenario(domain, resource, specPath) {
+  const idParam = `${toCamelCase(resource)}Id`;
+  const source = toCamelCase(domain);
+  return `arazzo: 1.1.0
+info:
+  title: Creating and reading a ${toKebabCase(resource).replace(/-/g, ' ')}
+  version: 1.0.0
+  x-domain: ${domain}
+  description: |
+    Creates a ${toKebabCase(resource).replace(/-/g, ' ')} and reads it back. A starting point: add the steps that show what the domain does.
+sourceDescriptions:
+  - name: ${source}
+    url: ${specPath}
+    type: openapi
+components:
+  parameters:
+    caller:
+      name: X-Caller-Id
+      in: header
+      value: someone
+workflows:
+  - workflowId: creatingAndReading
+    summary: Creating and reading
+    description: Create a ${toKebabCase(resource).replace(/-/g, ' ')}, then read it back.
+    x-branch: main
+    steps:
+      - stepId: create
+        description: Create a ${toKebabCase(resource).replace(/-/g, ' ')}
+        operationId: $sourceDescriptions.${source}.create${resource}
+        parameters:
+          - reference: $components.parameters.caller
+        requestBody:
+          payload:
+            name: Example ${toKebabCase(resource).replace(/-/g, ' ')}
+        successCriteria:
+          - condition: $statusCode == 201
+        outputs:
+          id: $response.body#/id
+      - stepId: read
+        description: Read it back
+        operationId: $sourceDescriptions.${source}.get${resource}
+        parameters:
+          - reference: $components.parameters.caller
+          - name: ${idParam}
+            in: path
+            value: $steps.create.outputs.id
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/name == 'Example ${toKebabCase(resource).replace(/-/g, ' ')}'
+`;
+}
 
-// Run main when executed directly
-const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(resolve(process.argv[1]));
-if (isDirectRun) {
-  main().catch(error => {
-    console.error('Error:', error.message);
-    process.exit(1);
-  });
+/**
+ * Write a new domain into a project: its API, its doc and its starter scenario.
+ *
+ * @param {{ root: string, domain: string, resource: string }} options - The project's folder, the domain's name and its first resource's
+ * @returns {string[]} The files it wrote
+ * @throws {Error} When a file it would write is already there
+ */
+export function scaffoldDomain({ root, domain, resource }) {
+  const name = toKebabCase(domain);
+  const type = toPascalCase(resource);
+  const contracts = contractsFolder(root);
+  const files = {
+    api: join(contracts, `${name}-openapi.yaml`),
+    doc: join(root, 'docs', `${name}-architecture.md`),
+    scenario: join(contracts, 'scenarios', `${name}.arazzo.yaml`),
+  };
+  for (const path of Object.values(files)) {
+    if (existsSync(path)) throw new Error(`${path} is already there; not overwriting it.`);
+  }
+  for (const path of Object.values(files)) mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(files.api, apiSpec(name, type, frameworkComponents(root)));
+  writeFileSync(files.doc, domainDoc(name, type));
+  writeFileSync(files.scenario, starterScenario(name, type, relative(dirname(files.scenario), files.api)));
+  return Object.values(files);
 }
