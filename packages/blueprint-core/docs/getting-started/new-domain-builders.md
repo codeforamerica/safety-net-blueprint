@@ -64,7 +64,7 @@ first. This writes:
   delete and list tickets, and what a ticket looks like. A ticket starts with
   a `name` and a `description`; add the fields your tickets need to
   `TicketWritable`, the fields a client can set. See
-  [Creating APIs](../guides/creating-apis.md#resource-schema-variant-pattern).
+  [Creating APIs](../guides/creating-apis.md#add-fields).
 - `contracts/tickets-state-machine.yaml`, the ticket's
   [state machine](../concepts/behavioral-contract-dsl.md): its states, and
   later the actions that move it between them. A ticket's `status` field

@@ -1,10 +1,10 @@
 ---
-description: "Declare a kind of contract file of your own, or narrow a registry or config."
+description: "Declare a kind of contract file of your own, or extend a registry or config."
 ---
 
 # Contract Types
 
-A contract type is a kind of contract file, such as an OpenAPI document, a state machine, or a registry. The framework defines most of them. A package can also declare a type of its own, or narrow one of two framework types, a registry or a config, for its own entries. This guide covers both.
+A contract type is a kind of contract file, such as an OpenAPI document, a state machine, or a registry. The framework defines most of them. A package can also declare a type of its own, or extend one of two framework types, a [registry](../getting-started/glossary.md#registry) or a config, for its own entries. This guide covers both.
 
 ## Before declaring a type
 
@@ -21,12 +21,12 @@ For example, an API's records belong in OpenAPI, and a list of named entries oth
 A type is one JSON Schema file in your package, in its `schemas/` folder beside the rest of its contracts. Give it a `title`, the name people see, and a `description` that says when to write one.
 
 ```yaml
-# intake's package: contracts/schemas/checklist-schema.yaml
+# the tickets package: contracts/schemas/checklist-schema.yaml
 $schema: "https://json-schema.org/draft/2020-12/schema"
 title: Checklist
 description: >
   The items someone works through for one task in a domain, such as the
-  documents to collect for an application.
+  steps to try before a ticket is sent on.
 type: object
 required: [domain, name, items]
 properties:
@@ -35,18 +35,18 @@ properties:
   items: { type: array, items: { ... } }
 ```
 
-The schema's URL is your package's `url` from `blueprint.yaml` followed by the file's path, here `https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml`, or the `$id` the schema declares. See [Contract Packages](contract-packages.md#naming-files-by-url).
+The schema's URL is your package's `url` from `blueprint.yaml` followed by the file's path, here `https://example.org/tickets/schemas/checklist-schema.yaml`, or the `$id` the schema declares. See [Contract Packages](contract-packages.md#naming-files-by-url).
 
 A contract of the type names that URL in full in `$schema`, and says which domain it belongs to:
 
 ```yaml
-# a set's contracts: domains/intake/intake-document-checklist.yaml
-$schema: https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml
-domain: intake
-name: Application documents
+# a set's contracts: contracts/tickets-printer-checklist.yaml
+$schema: https://example.org/tickets/schemas/checklist-schema.yaml
+domain: tickets
+name: Printer problems
 items:
-  - id: identity
-    label: Proof of identity for the person applying
+  - id: restart
+    label: Turn the printer off and on again
 ```
 
 The framework gives such a contract the type `custom`. It:
@@ -64,16 +64,16 @@ A JSON Schema checks one file. A check that needs more, such as "each item's id 
 List its command in your package's `blueprint.yaml`, run with your package's folder as its working directory, and the files it runs in `package.json`'s `files`, so they're published:
 
 ```yaml
-# intake's package: blueprint.yaml
+# the tickets package: blueprint.yaml
 sources: [contracts]
-url: https://contracts.codeforamerica.org/harness/intake/
+url: https://example.org/tickets/
 validators:
-  - command: [node, validators/checklists.js]
+  - command: [node, validators/checklists.mjs]
 ```
 
 ```js
-// intake's package: validators/checklists.js
-const CHECKLIST = 'https://contracts.codeforamerica.org/harness/intake/schemas/checklist-schema.yaml';
+// the tickets package: validators/checklists.mjs
+const CHECKLIST = 'https://example.org/tickets/schemas/checklist-schema.yaml';
 
 let text = '';
 for await (const chunk of process.stdin) text += chunk;
@@ -96,12 +96,12 @@ for (const doc of docs.filter((d) => d.content?.$schema === CHECKLIST)) {
 process.stdout.write(JSON.stringify(findings));
 ```
 
-In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`. Write nothing else to stdout. Anything for people, such as progress or an error, goes to stderr, which shows in the terminal as it's written.
+The file ends in `.mjs` so Node runs it as a module, which the `for await` at its top level needs; or name it `.js` and add `"type": "module"` to `package.json`. In another language it's the same: read the JSON from stdin, write the findings to stdout, and list the command, such as `[python3, validators/checklists.py]`. Write nothing else to stdout. Anything for people, such as progress or an error, goes to stderr, which shows in the terminal as it's written.
 
 What it's given and returns is defined in JSON Schema, in `https://contracts.codeforamerica.org/core/defs/validators.yaml`:
 
 - **`Input`:** `{ docs, extracts }`, every document in the set, the packages' included, and what core reads out of the whole set.
-- **`Document`:** each of `docs`, a `Doc` exactly as core's own code has it, since a `Doc` is plain data: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `repository` (where it is in its package's repository, from the package.json, or null), `type`, `domain`, `api`, `protocols`, `adapter`, `content`, the parsed file, `refs`, every `$ref` in it, and `model`, a state machine's or an OpenAPI document's normalized view, its resources naming their parent and children by collection path.
+- **`Document`:** each of `docs`, a `Doc` exactly as core's own code has it, since a `Doc` is plain data: `path`, `relativePath`, `url`, `package` (the npm name of the package it comes from), `repository` (where it is in its package's repository, from the package.json, or null), `type`, `domain`, `api`, `protocols`, `adapter`, `content`, the parsed file, `refs`, every `$ref` in it, and `model`, for a state machine or an OpenAPI document, a summary of its resources, each naming its parent and children by their collection path, such as `/tickets/{ticketId}/comments`.
 - **`extracts`:** what `extract` reads out of the whole set, one entry for each of its types: `relationships`, `stateMachines`, `compositions`, `rules`, `slaTypes`, `metrics`, `config`, `registries`, `examples`, `operations` (with `byId`, every operation each id names, the ones the build generates included) and `references` (every `$ref` into another document, with the document it points into and what it points at there). An entry names a document by its `path` rather than carrying it, to look up in `docs`: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for a compositions or rules document itself. So a validator in any language has everything a JavaScript one could ask core for, and core's own checks read the same input.
 - **`Output`:** a list of findings, empty when there's nothing wrong.
 - **`Finding`:**
@@ -112,7 +112,7 @@ What it's given and returns is defined in JSON Schema, in `https://contracts.cod
 
 Core's own checks across the set, such as two files with one URL, are a validator of the same kind, a command run the same way. Validation runs every installed package's validators too, with nothing to turn on. It:
 
-- shows each finding with your package's name before its rule, `@codeforamerica/blueprint-harness-intake/duplicate-item-id`, so two packages can each have a rule of one name
+- shows each finding with your package's name before its rule, `@example/tickets/duplicate-item-id`, so two packages can each have a rule of one name
 - refuses a finding on a contract whose `$schema` isn't one of your package's schemas, so one package can't fail another's contracts
 - fails, on your package's `blueprint.yaml`, when a command can't be run, exits with an error (what it wrote to stderr is in the terminal, above the report), or writes something that isn't a list of findings
 - finds your validators in your package where it's installed, so a build, which holds only contracts, is checked by the validators of the packages installed where it's validated; a package that isn't installed there fails, by name
@@ -121,21 +121,21 @@ Whatever a command runs has to be installed where validation runs, such as `pyth
 
 ## Extending a registry or a config
 
-Two framework types leave room for a package to shape: a registry's entries, and a config's catalogs. A package can write a schema that extends the framework's schema for one of them, with `allOf`, and its contracts are then that type, which the framework serves and checks as it does any registry or config.
+Two framework types leave room for a package to extend: a registry, a named list of entries other contracts cite, and a config, a file of records every deployment starts with. A config holds catalogs, one for each resource it fills in, and the framework seeds each, adding its records to the resource's collection when they aren't there yet ([Config-managed resources](../conventions/resources.md#config-managed-resources)). A package can write a schema that extends the framework's schema for either, with `allOf`, saying what a registry's entries or a config's catalogs must hold. Its contracts are then that type, which the framework serves and checks as it does any registry or config.
 
 ```yaml
-# safety-net's workflow-config-schema.yaml
+# the transcription package: contracts/transcription-transcripts-config-schema.yaml
 $schema: "https://json-schema.org/draft/2020-12/schema"
-title: Workflow Config
+$id: "https://contracts.codeforamerica.org/transcription/transcription-transcripts-config-schema.yaml"
+title: Transcription Config
 allOf:
   - $ref: "https://contracts.codeforamerica.org/core/schemas/config-schema.yaml"
-required: [queues]
 properties:
-  queues: { ... }      # the queue catalog, with what each queue must have
+  profiles: { ... }    # the profile catalog, with what each profile must have
 unevaluatedProperties: false
 ```
 
-`workflow-config.yaml` names this schema in `$schema`, and is a config: the framework seeds its queues as it does any config's catalogs.
+[`transcription-transcripts-config.yaml`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/contracts/transcription-transcripts-config.yaml) names this schema in `$schema`, and is a config: the framework seeds its profiles as it does any config's catalogs. The decision-support package's [`suggestion-categories-schema.yaml`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/contracts/schemas/suggestion-categories-schema.yaml) extends a registry the same way, requiring a field on each entry.
 
 The framework reads the type from what the schema extends, through its `allOf` entries and a top-level `$ref`, followed through schemas that extend others. That's the framework's rule, not JSON Schema's: JSON Schema has no notion of a document's type.
 

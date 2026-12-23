@@ -4,11 +4,11 @@ description: "Use another team's contracts as an npm package, and publish your o
 
 # Contract Packages
 
-A contract package is an npm package that holds contracts: one or more contexts' OpenAPI documents, state machines, rules and the rest. A contract set uses a package the way code uses a library: it lists the package as a dependency, npm installs it at the version the lock file pins, and the build reads the package's contracts alongside the set's own. Nobody copies another team's files into their repository, and upgrading a package is a deliberate version change.
+A contract package is an npm package that holds contracts: one or more domains' OpenAPI documents, state machines, rules and the rest. A contract set uses a package the way code uses a library: it lists the package as a dependency, npm installs it at the version the lock file pins, and the build reads the package's contracts alongside the set's own. Nobody copies another team's files into their repository, and upgrading a package is a deliberate version change.
 
-A context is a bounded context in Domain-Driven Design's sense: a part of a system with its own model and its own words, such as intake or document management. A contract set declares a context with `info.x-domain` on its OpenAPI, AsyncAPI and Arazzo documents, and `domain` on its other files.
+A context is a bounded context in Domain-Driven Design's sense: a part of a system with its own model and its own words, such as tickets or document management. A contract set declares a context with `info.x-domain` on its OpenAPI, AsyncAPI and Arazzo documents, and `domain` on its other files.
 
-The harness has one: its document management is a package, in `packages/blueprint-harness/packages/document-management/`, which the harness's contract set depends on.
+This repository's test contract set, blueprint-harness, uses one: its document management is a package, in [`packages/blueprint-harness/packages/document-management/`](https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-harness/packages/document-management).
 
 ## Using packages in a contract set
 
@@ -20,10 +20,12 @@ A contract set that uses packages has two files at its root, beside its contract
 Build from the `blueprint.yaml`:
 
 ```bash
-npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
+npx blueprint-build --spec=./blueprint.yaml --out=./build
 ```
 
-See [Build and Release](../concepts/build-and-release.md#2-the-framework-and-contract-packages) for how the build finds the packages and what it writes.
+Once you have [overlays](overlay-guide.md), add `--overlay=./overlays`.
+
+See [Build and Release](../concepts/build-and-release.md#1-the-framework-and-contract-packages) for how the build finds the packages and what it writes.
 
 ### Teams that don't use Node
 
@@ -51,7 +53,7 @@ When an overlay narrows a field the package's examples use, such as the subject 
 
 ### Adding to a package's lists
 
-A registry is a context's list of named entries, such as transcription services. A set adds entries to a package's registry with a registry file of its own that declares the package's domain and the registry's type. The two files' entries combine into one list, so give each entry an id the package's registry doesn't use. The harness adds a fake service to the framework's `transcription-services` this way.
+A registry is a context's list of named entries, such as transcription services. A set adds entries to a package's registry with a registry file of its own that declares the package's domain and the registry's type. The two files' entries combine into one list, so give each entry an id the package's registry doesn't use. For example, blueprint-harness adds a fake service to the transcription package's `transcription-services` registry ([`packages/transcription/contracts/`](https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/transcription/contracts)) this way.
 
 ### Settings
 
@@ -92,8 +94,11 @@ url: https://example.org/documents/
 ```json
 {
   "name": "@example/documents",
-  "version": "1.0.0",
-  "files": ["blueprint.yaml", "contracts/", "docs/"]
+  "version": "0.1.0",
+  "files": ["blueprint.yaml", "contracts/", "docs/"],
+  "peerDependencies": {
+    "@codeforamerica/blueprint-core": ">=0.5.0"
+  }
 }
 ```
 
@@ -102,8 +107,9 @@ url: https://example.org/documents/
 - **`settingsSchema`**, optional, is a JSON Schema of the settings a set can give the package, written in the `blueprint.yaml`. See [Taking settings](#taking-settings).
 - **`validators`**, optional, lists commands, in any language, that check contracts of the package's own types in ways their schemas can't, such as one contract against another. List the files they run in `files` too. See [Checks across contracts](contract-types.md#checks-across-contracts).
 - **`generators`**, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in `files` too. See [Adding to the build](#adding-to-the-build).
+- **`peerDependencies`** in `package.json` names the versions of `@codeforamerica/blueprint-core`, and of any other package it uses, that the package works with. See [Depending on other packages](#depending-on-other-packages).
 - **No settings.** Leave settings to the sets that use the package.
-- **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../concepts/build-and-release.md#1-apply-overlays) for the order.
+- **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../concepts/build-and-release.md#2-apply-overlays) for the order.
 
 The `url` is an identifier, not an address, so it doesn't need to be a live site, but use a domain your organization controls.
 
@@ -128,7 +134,7 @@ documentId:
 
 The URL is a name, as JSON Schema's `$id` is: nothing is fetched from it, and the file is read from wherever npm installed the package. So a `$ref` works however the package is installed, and whichever version is pinned. Use a domain you control, and end the prefix with `/`.
 
-A file that declares its own `$id` must use its URL. Pick a prefix no other package uses, and not one inside another package's. See [Build and Release](../concepts/build-and-release.md#2-the-framework-and-contract-packages) for what the build and validation check.
+A file that declares its own `$id` must use its URL. Pick a prefix no other package uses, and not one inside another package's. See [Build and Release](../concepts/build-and-release.md#1-the-framework-and-contract-packages) for what the build and validation check.
 
 A package refers to the framework's shared schemas, such as pagination and error responses, the same way, by their URLs under `https://contracts.codeforamerica.org/core/`.
 
@@ -144,7 +150,7 @@ generators:
 ```
 
 ```json
-[{ "path": "tools/interview.json", "content": "{ … }" }]
+[{ "path": "tools/tickets.json", "content": "{ … }" }]
 ```
 
 - **`phase`** says when it runs, named after the step of the build or release it follows:
@@ -163,28 +169,28 @@ generators:
 
 ### Adding code samples in a language
 
-To show how each operation is called in a language, add a `build:core` generator that returns, for each OpenAPI document, an overlay adding one sample to each operation's `x-codeSamples`, the OpenAPI extension for code samples. `update:` adds to the list, so your sample goes beside the others. The Explorer's own generators do this for curl and TypeScript (`packages/blueprint-explorer/generators/`), and its API reference shows every sample, with Try it filling them in.
+To show how each operation is called in a language, add a `build:core` generator that returns, for each OpenAPI document, an overlay adding one sample to each operation's `x-codeSamples`, the OpenAPI extension for code samples. `update:` adds to the list, so your sample goes beside the others. The Explorer's own generators do this for curl and TypeScript ([`packages/blueprint-explorer/generators/`](https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-explorer/generators)), and its API reference shows every sample, with Try it filling them in.
 
 ```yaml
-# what the generator returns, for intake-openapi.yaml
+# what the generator returns, for tickets-openapi.yaml
 overlay: 1.0.0
 info: { title: Python samples, version: 1.0.0 }
-extends: https://example.org/intake/intake-openapi.yaml
+extends: https://example.org/tickets/tickets-openapi.yaml
 actions:
-  - target: $.paths['/applications/{applicationId}/submit'].post
+  - target: $.paths['/tickets/{ticketId}/resolve'].post
     update:
       x-codeSamples:
         - lang: Python
           source: |
-            # Submits a draft application, starting its processing clock
-            response = client.submit_application(application_id="{{$request.path.applicationId}}")
+            # Marks the ticket resolved
+            response = client.resolve_ticket(ticket_id="{{$request.path.ticketId}}")
 ```
 
 - **`lang`** is the language, such as `Python` or `curl`. Add a **`label`** only to tell apart two samples in one language, and keep it short, such as `Async`; put anything longer in a comment at the top of `source`.
 - **Write each value a caller fills in as an OpenAPI runtime expression in double braces:** `{{$request.path.NAME}}`, `{{$request.query.NAME}}`, `{{$request.header.NAME}}` and `{{$request.body}}`. Write every parameter, optional ones too, each optional one on a line of its own: Try it leaves out the line of one its form leaves empty.
 - **Try it escapes a value for where it goes in curl and TypeScript only.** In another language it puts the value in as it is, so place each spot where a plain value works, such as inside a string's quotes.
 - **Leave out credentials.** How callers sign in differs by environment, and the Explorer adds the chosen one's headers when it shows a sample.
-- **Write the address as the document's server,** such as `${INTAKE_URL}`, which each release fills in.
+- **Write the address as the document's server,** such as `${TICKETS_URL}`, which each release fills in.
 - **Samples are in the order generators run:** each package's after those of the packages it uses, and the set's own last ([Packages' generators](../concepts/build-and-release.md#packages-generators)). The API reference has a tab for each language and, for one with more than one sample, a second row, naming each by its label, or by the language and its place, such as `curl 2`.
 
 ### Taking settings
@@ -205,7 +211,7 @@ settingsSchema:
       description: What each tool's name starts with.
 ```
 
-A set then gives its values for the package under `packages` in its own `blueprint.yaml` (see [Settings](#settings)), validation checks them against the schema, and each of the package's generators is given them as `settings`. Files a setting names are relative to the set's `blueprint.yaml`. A `$ref` in the schema to another file is resolved against the package's `url`, so `schemas/shared.yaml` is that file among the package's contracts. Its own definitions are reached from the top of the `blueprint.yaml`, as `#/settingsSchema/$defs/NAME`. The Explorer works this way: `packages/blueprint-explorer/blueprint.yaml`.
+A set then gives its values for the package under `packages` in its own `blueprint.yaml` (see [Settings](#settings)), validation checks them against the schema, and each of the package's generators is given them as `settings`. Files a setting names are relative to the set's `blueprint.yaml`. A `$ref` in the schema to another file is resolved against the package's `url`, so `schemas/shared.yaml` is that file among the package's contracts. Its own definitions are reached from the top of the `blueprint.yaml`, as `#/settingsSchema/$defs/NAME`. The Explorer works this way: see its [`blueprint.yaml`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-explorer/blueprint.yaml).
 
 ### A kind of contract of your own
 
@@ -213,7 +219,7 @@ A package can declare a type of contract the framework doesn't have, or shape it
 
 ### Depending on other packages
 
-A package that uses another lists it in `peerDependencies`, not `dependencies`, so the set installs one copy that every package shares, as TypeSpec (Microsoft's language for describing APIs) requires of its libraries. The harness's intake package is an example: it lists document management, the shared registries and `@codeforamerica/blueprint-core` (`packages/blueprint-harness/packages/intake/package.json`).
+A package that uses another lists it in `peerDependencies`, not `dependencies`, so the set installs one copy that every package shares, as TypeSpec (Microsoft's language for describing APIs) requires of its libraries. For an example, see the `peerDependencies` of blueprint-harness's intake package, in [`packages/blueprint-harness/packages/intake/package.json`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/packages/intake/package.json).
 
 ### One context in several packages
 
@@ -225,9 +231,9 @@ Put a context's own doc at the top of the package's `docs/` folder, named for th
 
 ## Sharing schemas between contexts
 
-Two contexts in separate packages sometimes need the same schema, such as a household that intake and eligibility both describe. There are two ways to share it, both named in Domain-Driven Design's context mapping:
+Two contexts in separate packages sometimes need the same schema, such as a customer that orders and billing both describe. There are two ways to share it, both named in Domain-Driven Design's context mapping:
 
 - **A shared kernel: a third package both depend on.** Put the shared schemas in their own package, list it in each context's `peerDependencies`, and refer to its schemas by URL. Keep it small: every change to it needs both teams, since both depend on it. The framework's shared schemas work this way for every package.
-- **Customer and supplier: one context owns the schema.** When eligibility only reads intake's household, intake publishes the schema and eligibility lists intake's package in `peerDependencies` and refers to intake's schema by URL.
+- **Customer and supplier: one context owns the schema.** When billing only reads the orders context's customer, orders publishes the schema, and billing lists the orders package in `peerDependencies` and refers to its schema by URL.
 
 Before sharing, check whether the schema really belongs to one context. Many "common" schemas are one context's, which the others refer to by id. And when a word means different things in two contexts, each gets a schema of its own: sharing one would tie two models together that should change separately.

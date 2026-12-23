@@ -179,8 +179,8 @@ it conforms, and the choices behind it are in
 ## Validation
 
 Validation checks a rules contract against its schema, and checks `$ref`
-resolution, cycles, facts nothing uses, CEL syntax, and that `$.path`
-references in expressions match fields of the input schemas they refer to.
+resolution, cycles, facts nothing uses, and CEL syntax. It doesn't check that
+an expression's field names exist in the input schemas.
 See [what validation checks](../guides/rules-guide.md#what-validation-checks).
 
 ## Annotations
