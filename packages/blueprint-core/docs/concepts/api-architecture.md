@@ -1,95 +1,123 @@
 ---
-description: "How a blueprint API is organized and operated: its API types, observability, configuration, security and reliability."
+description: "How a domain's API is organized, and where the conventions cover errors, security, observability, configuration and reliability."
 ---
 
 # API Architecture
 
-How a blueprint API is organized and operated.
+How a domain's API is organized, and where to find the rules for running it.
 
 ## API Organization
 
-APIs are organized by [domain](../../../safety-net-contracts/docs/concepts/domain-design.md), with two API types:
+Each [domain](domains.md) has its own API, with two kinds of request:
 
-- **REST** — CRUD operations on resources (`GET /workflow/tasks`, `POST /workflow/tasks`, `GET /workflow/tasks/:id`)
-- **RPC** — Behavioral operations generated from state machine triggers (`POST /workflow/tasks/:id/claim`, `POST /workflow/tasks/:id/complete`)
+- **REST:** create, read, update, delete and list a resource
+  (`GET /tickets`, `POST /tickets`, `GET /tickets/{ticketId}`).
+- **RPC:** an action from the domain's [state machine](behavioral-contract-dsl.md),
+  which the build adds to the API as a request of its own
+  (`POST /tickets/{ticketId}/resolve`). See the [RPC conventions](../conventions/rpc.md).
 
-Which API types a domain exposes depends on its contract artifacts. Data-shaped domains expose only REST APIs. Behavior-shaped domains expose both REST and RPC APIs. See [Contract-Driven Architecture](contract-driven-architecture.md) for how contract artifacts define the API surface.
+The build also adds requests for a domain's [rulesets](rules-contracts.md) and
+[compositions](resource-composition.md). Which requests a domain has depends
+on its contracts: a domain with no state machine has only REST requests, and
+one with a state machine has actions too. See
+[Contract-Driven Architecture](contract-driven-architecture.md#contract-artifacts).
 
-Standard API patterns — error handling, pagination, versioning, authentication, idempotency, ETags, rate limiting, and standard endpoints (health, readiness, metrics) — are defined in the [API conventions](../conventions/).
+The conventions define the patterns every API follows:
+
+- [HTTP](../conventions/http.md): errors, idempotency, sorting, streaming
+  responses, tracing a request, and which API changes keep clients working.
+- [Resources](../conventions/resources.md): CRUD, list endpoints and
+  pagination, search, and schema patterns.
+- [Security](../conventions/security.md): signing in, authorization, and
+  sensitive fields.
+
+Version numbers in paths, batch operations, long-running operations, ETags,
+rate limiting, security headers and audit logging of API access aren't built;
+see the "Not built yet" lists in the [HTTP](../conventions/http.md#not-built-yet)
+and [security](../conventions/security.md#not-built-yet) conventions.
 
 ---
 
 ## Vendor Independence
 
-Contract artifacts define what the system must do. States build adapters that translate between the contracts and their vendor systems. Switching vendors means rewriting the adapter, not the business logic or frontend. See [Contract-Driven Architecture](contract-driven-architecture.md) for the adapter pattern and guidance for states.
+Contracts define what the system must do. Whoever builds a domain's service
+can use any product behind it, and reaches outside services through
+[adapters](adapters.md) that translate between the contracts and the
+service's own API. Switching vendors means rewriting the adapter, not the
+business logic or the user interface. See
+[Contract-Driven Architecture](contract-driven-architecture.md#from-contracts-to-implementation).
 
 ---
 
 ## Operational Concerns
 
-Each domain has different operational and performance requirements. Caching policies, query complexity limits, and domain-specific metrics are documented in the domain's own architecture doc (e.g., [Workflow metrics](../../../safety-net-contracts/docs/workflow-architecture.md#metrics)). This section covers cross-cutting operational concerns that apply across all domains.
-
 ### Observability
 
-| Capability | Purpose | Details |
-|------------|---------|---------|
-| Health & readiness | Is the system up and ready? | Standard endpoints in [API conventions](../conventions/http.md) |
-| Metrics | Request rates, latencies, error rates | Prometheus format |
-| Structured logging | Searchable, consistent format | JSON with correlation IDs, PII masked |
-| Distributed tracing | Follow requests across APIs | OpenTelemetry |
-| Audit logs | Who did what when | Cross-cutting audit domain, built from every domain's own immutable mutation events — see [Domain Design](../../../safety-net-contracts/docs/concepts/domain-design.md#1-domain-organization) |
-
-**API-level SLI metrics:**
-
-| Metric | Description | Target |
-|--------|-------------|--------|
-| `api_latency_seconds` | Response time (p50, p95, p99) | p95 < 500ms |
-| `error_rate` | Error rate by endpoint (4xx, 5xx) | < 1% |
-| `availability` | Service uptime | 99.9% |
+| Capability | Where it's defined |
+|------------|--------------------|
+| Tracing a request and everything it causes, with W3C `traceparent` | [HTTP conventions](../conventions/http.md#tracing-a-request), [Events](inter-domain-communication.md#distributed-tracing) |
+| One record's events across domains | [Events](inter-domain-communication.md#cross-domain-correlation) |
+| Audit trail built from events | [Audit trail pattern](../patterns/audit-trail.md) |
+| A domain's metrics, such as how many items are waiting | Declared in its metrics contract and served by the platform ([Metric](platform.md#metric)) |
 
 ### Configuration Management
 
-**Principle:** If a policy analyst needs to change it, it's configuration. If a developer needs to change it, it's code.
+If the people who run the system need to change something, it's
+configuration; if only a developer would, it's code.
 
-Business-configurable settings — workflow rules, eligibility thresholds, SLA timelines, notice templates, feature flags, business calendars — must be changeable without code deployments. Configuration changes must be audited, versioned, and validated.
+Settings that change without new code are contract data: a domain's config
+catalogs ([config-managed resources](../conventions/resources.md#config-managed-resources)),
+[SLA types](behavioral-contract-dsl.md#sla-types),
+[rulesets](rules-contracts.md) and [registries](contract-metadata.md). Change
+them with an [overlay](../guides/overlay-guide.md) at build, or as a `${NAME}`
+placeholder that each environment's env file fills in at
+[release](build-and-release.md#7-release). Either way the change is a file
+under version control, validated with the rest of the contracts.
 
-How configuration is exposed (dedicated admin APIs, per-domain config endpoints, or an external config store) is a design decision that has not yet been made.
+Config catalogs can also change at runtime: a deploy seeds their entries,
+marked `source: system`, and from then on they're changed through the API
+like any other record, beside records created there (`source: user`).
 
 ### Security
 
-**Data classification** — A field holding regulated data declares which regimes govern it with `x-data-classification`: `pii`, `fti` or `phi`, as the [extensions conventions](../conventions/extensions.md) define them.
+**Data classification:** a field holding sensitive data says what kind with
+`dataClassification` in its domain's [annotation file](contract-metadata.md#annotation-properties),
+where validation checks the values and the Explorer and generated clients
+read them. How those fields are protected, such as encryption and masking in
+logs, is up to the deployment.
 
-PII is encrypted at rest, masked in logs, and access is audited. Authentication, authorization, and security headers are defined in the [API conventions](../conventions/security.md).
+Signing in and authorization are in the
+[security conventions](../conventions/security.md). How each API declares the
+sign-in it requires is in
+[API security declarations](identity-access.md#api-security-declarations).
 
 ### Reliability
 
-Idempotency, circuit breakers, error handling, and long-running operation patterns are defined in the [API conventions](../conventions/http.md). Circuit breaker locations include external verification sources, vendor system adapters, and notice delivery services.
+Errors and idempotency are in the [HTTP conventions](../conventions/http.md).
+How an action and the calls it makes succeed or fail together is in
+[Function model](behavioral-contract-dsl.md#function-model).
 
 ---
 
 ## Quality Attributes Index
 
-| Quality Attribute | Location |
+| Quality attribute | Location |
 |-------------------|----------|
 | **Reliability** | |
-| Idempotency, circuit breakers, error handling | [API conventions](../conventions/http.md) |
-| Long-running operations | [API conventions](../conventions/http.md) |
+| Errors, idempotency | [HTTP conventions](../conventions/http.md) |
 | **Security** | |
-| Authentication, authorization, security headers | [API conventions](../conventions/security.md) |
-| Data classification, audit logging | [api-architecture.md](#security) (this file) |
+| Signing in, authorization | [Security conventions](../conventions/security.md) |
+| Data classification | [Contract Metadata](contract-metadata.md#annotation-properties) |
 | **Performance** | |
-| Pagination, rate limiting | [API conventions](../conventions/resources.md) |
-| Domain-specific caching and query limits | Individual domain docs |
+| Pagination | [Resources conventions](../conventions/resources.md#list-endpoints) |
 | **Observability** | |
-| Health endpoints, correlation IDs | [API conventions](../conventions/http.md) |
-| API-level metrics, logging, tracing | [api-architecture.md](#observability) (this file) |
-| Domain-specific metrics | Individual domain docs (e.g., [Workflow](../../../safety-net-contracts/docs/workflow-architecture.md#metrics)) |
+| Tracing, metrics | [Observability](#observability) (this page) |
 | **Compliance** | |
-| Data retention, deletion, regulatory refs | A contract set's own docs, such as [Safety net compliance](../../../safety-net-contracts/docs/concepts/compliance.md) |
+| Where a field's or rule's requirement comes from | [Contract Metadata](contract-metadata.md) |
 | **Interoperability** | |
-| API versioning, ETags/concurrency | [API conventions](../conventions/http.md) |
+| Changes that keep clients working | [HTTP conventions](../conventions/http.md#changing-an-api) |
 | Vendor independence | [Contract-Driven Architecture](contract-driven-architecture.md) |
 | **Maintainability** | |
-| Configuration management | [api-architecture.md](#configuration-management) (this file) |
-| Schema patterns | [API conventions](../conventions/resources.md) |
-| OpenAPI extensions (x- extensions) | [extensions.md](../conventions/extensions.md) |
+| Configuration management | [Configuration Management](#configuration-management) (this page) |
+| Schema patterns | [Resources conventions](../conventions/resources.md#schema-patterns) |
+| OpenAPI extensions (`x-` extensions) | [Extensions conventions](../conventions/extensions.md) |

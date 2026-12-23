@@ -1,27 +1,57 @@
 ---
-description: "How a state machine asks for an event later, such as a deadline, and what the state's timer service does."
+description: "How a state machine asks for an event later, such as a deadline, and what the timer service that sends it does."
 ---
 
 # Timers
 
-This document is the architecture reference for the timer service — a blueprint-defined contract boundary that delivers time-based event callbacks. Platforms compared: AWS EventBridge Scheduler, Google Cloud Tasks, Azure Durable Functions, Quartz/Spring, Temporal.
+A timer lets a [state machine](behavioral-contract-dsl.md) ask for an
+[event](inter-domain-communication.md) to be sent at a later time, such as a
+deadline or a reminder, and react to it like any other event. The rules for
+using timers are in the [timers pattern](../patterns/timers.md); this doc
+describes the events and what the timer service does with them.
 
 ## Overview
 
-The timer service accepts timer requests and fires callback events when timers expire. The events it answers are the platform domain's, and every contract set gets them from the framework; the service that answers them is not — each state implements it using their infrastructure of choice. A domain state machine emits a timer request with a deterministic ID, a fire time, and the callback event to deliver; the service fires that event when the time comes. The timer service is a dumb relay: it passes the caller-specified callback event through unchanged and adds only the original timer ID to the payload.
+The timer service takes timer requests and sends a callback event when each
+timer is due. The events it answers belong to the
+[platform](platform.md), and every contract set gets them from the framework.
+The service that answers them doesn't: you build it on whatever scheduling
+infrastructure you use. A state machine sends a timer request with an id it
+can work out again, a time to fire, and the callback event to send; the
+service sends that event when the time comes. The service doesn't interpret
+the callback: it sends the event the request named, with the data the request
+gave, adding only the timer's id.
 
 ## What the timer service does
 
-1. A domain object reaches a state or transition that requires a time-based follow-up — for example, a task created but not completed within the regulatory processing deadline.
-2. The state machine emits a timer request specifying a deterministic ID, when to fire, and what event to deliver when the timer expires.
-3. The timer service registers the timer using the ID as the cancellation key. A duplicate request with the same ID is treated as a no-op — the existing timer is not replaced.
-4. When the timer expires, the timer service emits the callback event exactly as specified in the original request. It passes the caller-provided data through unchanged and adds the original timer ID to the payload.
-5. The domain state machine receives the callback event by name, exactly as it receives any other domain event, and runs the associated steps.
-6. If the object is resolved before the timer fires — the task is completed, the application is withdrawn — the state machine emits a cancellation event referencing the same timer ID. The timer service cancels the pending timer; if the timer has already fired, the cancellation is a no-op.
+1. A record reaches a point that needs a follow-up later, such as a support
+   ticket that must get a first response within a set time.
+2. The state machine sends a timer request giving the timer's id, when to
+   fire, and what event to send when it does.
+3. The timer service registers the timer, keyed by its id. A second request
+   with the same id does nothing: the existing timer is not replaced.
+4. When the timer is due, the timer service sends the callback event named in
+   the request, with the request's data unchanged and the timer's id added.
+5. The state machine receives the callback event by name, as it receives any
+   other event, and runs the steps for it.
+6. If the record is dealt with before the timer fires, such as the ticket
+   being resolved, the state machine sends a cancellation with the same timer
+   id. The timer service cancels the timer; if it has already fired, the
+   cancellation does nothing.
+
+On the [mock server](../../../blueprint-mock-server/docs/mock-server.md),
+timers don't fire on their own: a test or scenario fires one with a
+[timer stub](../../../blueprint-mock-server/docs/mock-server.md#timer-stubs),
+so a deadline days away can be tested in a second.
 
 ## Event contract
 
-The two events are the platform domain's, and the framework provides them to every contract set, so a state machine can ask for a timer whatever domains its set includes.
+The two events belong to the platform domain, and the framework provides them
+to every contract set, so a state machine can ask for a timer whatever domains
+its set includes. Their payloads are `TimerRequestedEvent`,
+`TimerCancelledEvent` and `TimerCallbackEvent` in the framework's
+`base-contracts/defs/events.yaml`, and their channels are in
+`base-contracts/domains/platform/platform-timers-asyncapi.yaml`.
 
 ### Request a timer
 
@@ -31,13 +61,15 @@ Event: platform.timer.requested
 
 | Field | Type | Description |
 |---|---|---|
-| `timerId` | string | Deterministic identifier for this timer. See [Decision 2](../decisions/timers-0002-predictable-timer-ids.md). |
-| `fireAfter` | ISO 8601 duration | How long to wait before firing the callback (e.g., `PT72H`, `P30D`). Mutually exclusive with `fireAt`. |
-| `fireAt` | ISO 8601 timestamp | Absolute time to fire the callback. Use when the fire time is a known deadline stored on the object. Mutually exclusive with `fireAfter`. |
-| `fireOffset` | ISO 8601 duration (negative) | Adjustment applied to `fireAt`. Used to fire before the target time — e.g., `-PT48H` fires 48 hours before the `fireAt` timestamp. Only valid when `fireAt` is set. |
-| `calendarType` | string | Optional. `business` counts only business days when evaluating `fireAfter`. When omitted, calendar days are used. |
-| `callback.event` | string | CloudEvents type of the event to fire when the timer expires. See [Decision 3](../decisions/timers-0003-timer-types-as-named-domain-events.md). |
-| `callback.data` | object | Data payload to include in the callback event. Passed through unchanged; `timerId` is added by the timer service. |
+| `timerId` | string | Required. An id the caller can work out again, `{domain}.{timerType}.{objectId}`. See [predictable timer IDs](../decisions/timers-0002-predictable-timer-ids.md). |
+| `fireAfter` | ISO 8601 duration | How long to wait before firing (e.g., `PT72H`, `P30D`). Use either this or `fireAt`. |
+| `fireAt` | ISO 8601 timestamp | When to fire. Use when the deadline is stored on the record. Use either this or `fireAfter`. |
+| `fireOffset` | ISO 8601 duration, may be negative | Adjusts `fireAt`, to fire before it: `-PT48H` fires 48 hours before `fireAt`. Only with `fireAt`. |
+| `calendarType` | `calendar` or `business` | Optional. `business` counts only business days. Defaults to `calendar`. |
+| `callback.event` | string | Required. The CloudEvents type of the event to send when the timer fires. See [timer types as named domain events](../decisions/timers-0003-timer-types-as-named-domain-events.md). |
+| `callback.data` | object | Required. Data for the callback event, sent unchanged; the timer service adds `timerId`. |
+
+The request's subject is the record the timer is for.
 
 ### Cancel a timer
 
@@ -47,89 +79,95 @@ Event: platform.timer.cancelled
 
 | Field | Type | Description |
 |---|---|---|
-| `timerId` | string | The timer to cancel. If the timer has already fired or does not exist, this is a no-op. |
+| `timerId` | string | The timer to cancel. If it has already fired or doesn't exist, nothing happens. |
 
 ### Callback delivery
 
-The timer service emits the caller-specified callback event when the timer expires. It passes `callback.data` through unchanged and adds `timerId` to the payload. No other fields are added or derived. The receiving machine subscribes to the callback event by name, exactly as it subscribes to any other domain event.
+When the timer fires, the timer service sends the event named in
+`callback.event`, with `callback.data` unchanged and `timerId` added. Nothing
+else is added. The callback carries the request's subject, the record the
+timer is for, and its `causationid` is the id of the timer request event. The
+state machine reacts to the callback event by name, as to any other event.
 
-The callback payload schema is `TimerCallbackEvent` in `schemas/events-schema.yaml`. The only guaranteed field is `timerId`; any additional fields come from `callback.data` in the original request.
+The callback's payload is `TimerCallbackEvent`. The only field it always has
+is `timerId`; any others come from `callback.data` in the request.
 
 ## Declaring timers in state machines
 
-Domain state machine files declare their timer types in a `timers:` section at the machine level. Each entry has a short identifier — the full event name is `{domain}.{resource}.{id}`, like every other event the resource sends. This makes each timer type a named domain event declared alongside the state machine that uses it.
+A machine declares its timer types in a `timers:` section. Each entry has a
+short id, and its event is `{domain}.{resource}.{id}`, named like every other
+event the resource sends. Each timer type is then a named event, declared
+beside the state machine that uses it:
 
 ```yaml
 timers:
-  - id: snap_deadline
-    description: 30-calendar-day SNAP processing deadline
-  - id: interview_reminder
-    description: Interview reminder sent 48 hours before the scheduled interview
+  - id: first_response_deadline
+    description: Deadline for a first response on a newly opened ticket
 ```
 
-The state machine subscribes to each timer event by its full name:
+The machine reacts to the timer's event by its full name in `on:`. In a
+reaction, `$this` is the event being reacted to, so `$this.subject` is the
+record the timer is for:
 
 ```yaml
 on:
-  - type: intake.application.snap_deadline
+  - type: tickets.ticket.first_response_deadline
     steps:
-      - call: {POST: intake/applications/$this.subject/auto-deny, requestBody: {payload: {reason: snap_deadline_exceeded}}}
+      - call: {POST: tickets/tickets/$this.subject/escalate}
 ```
 
-A step schedules a timer by emitting `platform.timer.requested`, and cancels one by emitting `platform.timer.cancelled` with the same ID. The framework provides both events to every contract set, so this works in any project:
+A step asks for a timer by calling the framework's `requestTimer` procedure,
+and cancels one with `cancelTimer` and the same id:
 
 ```yaml
-- emit:
-    type: platform.timer.requested
-    data:
-      timerId: "intake.snap_deadline.{$object.id}"
-      fireAfter: P30D
-      calendarType: calendar
-      callback: {event: intake.application.snap_deadline, data: {}}
-- emit:
-    type: platform.timer.cancelled
-    data: {timerId: "intake.snap_deadline.{$object.id}"}
+- call: requestTimer
+  with:
+    timerId: "tickets.first_response_deadline.{$object.id}"
+    fireAfter: P2D
+    calendarType: business
+    callback: {event: tickets.ticket.first_response_deadline, data: {}}
+- call: cancelTimer
+  with: {timerId: "tickets.first_response_deadline.{$object.id}"}
 ```
 
-The safety-net contracts also offer `requestTimer` and `cancelTimer` procedures that emit these events — see [Shared procedures](#shared-procedures).
+## Shared procedures
+
+The framework ships two procedures in its
+`base-contracts/domains/platform/platform-state-machine.yaml`, which every
+state machine has without naming that file:
+
+- `requestTimer` sends `platform.timer.requested`, with the record as its
+  subject. Its parameters are the request's fields: `timerId`, `callback`,
+  `fireAfter`, `fireAt`, `fireOffset`, `calendarType`.
+- `cancelTimer` sends `platform.timer.cancelled`. Its parameter is `timerId`.
+
+A procedure with the same id in a domain or a machine overrides the
+framework's.
 
 ## Key design decisions
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [Event-based contract boundary](../decisions/timers-0001-event-based-contract-boundary.md) | Timer requests and cancellations are domain events, keeping the timer service decoupled from the runtime and consistent with the fully event-driven model. |
-| 2 | [Predictable timer IDs](../decisions/timers-0002-predictable-timer-ids.md) | Timer IDs are deterministic in `domain.timerType.objectId` format, making cancellation idempotent and timer behavior testable without inspecting event logs. |
-| 3 | [Timer types as named domain events](../decisions/timers-0003-timer-types-as-named-domain-events.md) | Each timer type is a named domain event. The timer service is a pure relay — it passes the caller-specified callback event through unchanged and does not derive or infer timer types. |
-
----
+| 1 | [Event-based contract boundary](../decisions/timers-0001-event-based-contract-boundary.md) | Timer requests and cancellations are events, so the timer service doesn't depend on the runtime, as with the rest of the event-driven model. |
+| 2 | [Predictable timer IDs](../decisions/timers-0002-predictable-timer-ids.md) | Timer ids take the form `domain.timerType.objectId`, so canceling needs no lookup, asking twice keeps one timer, and timers can be tested without reading event logs. |
+| 3 | [Timer types as named domain events](../decisions/timers-0003-timer-types-as-named-domain-events.md) | Each timer type is a named event. The timer service sends the callback event the caller named, unchanged; it doesn't work out timer types itself. |
 
 ## Implementation guidance
 
-States implement the timer service using their infrastructure of choice:
+You build the timer service on your own infrastructure. Some ways to do it:
 
 | Infrastructure | Approach |
 |---|---|
 | AWS EventBridge Scheduler | Create a one-time schedule with `timerId` as the schedule name. Target an EventBridge bus with the callback event type and payload. Cancel by deleting the schedule by name. |
-| Quartz / Spring | Schedule a one-time job with `timerId` as the job key. Store the callback event type and payload in the JobDataMap. Fire the callback event from the job. Cancel by unscheduling the job key. |
-| Azure Durable Functions | Use durable timers. Store the callback specification in orchestration state. Cancel using the instance ID derived from `timerId`. |
-| Cron / database | Store pending timers with fire time, callback event type, and callback payload. A polling job queries for due timers, fires the callback events, and marks them as fired. Cancellation deletes the row. |
+| Quartz / Spring | Schedule a one-time job with `timerId` as the job key. Store the callback event type and payload in the JobDataMap. Send the callback event from the job. Cancel by unscheduling the job key. |
+| Azure Durable Functions | Use durable timers. Store the callback in orchestration state. Cancel using the instance id derived from `timerId`. |
+| Cron / database | Store pending timers with fire time, callback event type, and callback payload. A polling job finds due timers, sends the callback events, and marks them fired. Canceling deletes the row. |
 
-The timer service must be idempotent for timer requests with the same `timerId` — a duplicate request must not create a second timer.
-
-## Shared procedures
-
-The framework ships two procedures in its `domains/platform/platform-state-machine.yaml`, which every state machine has without naming that file:
-
-- `requestTimer` — emits `platform.timer.requested` with the full timer structure
-- `cancelTimer` — emits `platform.timer.cancelled`
-
-Domain and machine-level procedures with the same id override the framework's.
+Whatever you use, a second request with the same `timerId` must not create a
+second timer.
 
 ## References
 
-- [Behavioral Contract DSL — Timer design](behavioral-contract-dsl.md#timer-design)
+- [Behavioral Contract DSL: Timer design](behavioral-contract-dsl.md#timer-design)
 - [ISO 8601 Duration format](https://en.wikipedia.org/wiki/ISO_8601#Durations)
 - [CloudEvents specification](https://cloudevents.io/)
-- The framework's `domains/platform/platform-timers-asyncapi.yaml` — the `platform.timer.requested` and `platform.timer.cancelled` channels, which every contract set gets from the framework
-- The framework's `defs/events.yaml` — `TimerRequestedEvent`, `TimerCancelledEvent`, `TimerCallbackEvent`
-- `platform-state-machine.yaml` in the safety-net contracts — `requestTimer`, `cancelTimer` shared procedures

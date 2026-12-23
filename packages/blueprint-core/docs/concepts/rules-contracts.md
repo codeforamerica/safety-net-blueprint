@@ -4,121 +4,214 @@ description: "Business logic as contracts: rules in YAML that can be evaluated w
 
 # Rules Contracts
 
-Rules contracts are the feature that makes the Blueprint complete.
+A rules contract says how a [domain](domains.md) makes a decision, such as a
+shipping quote, a support ticket's priority, or whether an order gets a
+discount. It's a YAML file that people can read, review in a diff, test, and
+change with an [overlay](../guides/overlay-guide.md), rather than logic
+written into adapter code or a vendor's configuration.
 
-The blueprint already has two contract types: OpenAPI specs describe data — what resources exist, what operations are available, what fields they carry. State machine contracts describe lifecycle — what states an object moves through and what triggers drive those transitions. State machines support some business logic — guards can check whether a field is present, whether a status flag is set, whether a condition holds before a transition fires — but they aren't designed to express the complex reasoning that drives benefits decisions. Income calculations, categorical eligibility criteria, work requirement checks, and multi-fact household evaluations don't belong in a guard condition. Before rules contracts, that logic had nowhere to live in the contract layer — it was buried in adapter code or locked inside vendor systems, invisible and hard to change.
+The blueprint's other contracts leave a gap that rules fill. An
+[OpenAPI](contracts.md) document describes data: the resources a domain has,
+the operations on them, and their fields. A
+[state machine](behavioral-contract-dsl.md) describes a lifecycle: the states
+a record moves through and what moves it. A state machine's guards can check
+a condition before an action runs, such as whether a field is set, but they
+aren't meant for logic that combines many values, such as a price worked out
+from weight, distance and a customer's plan. That logic belongs in a rules
+contract.
 
-Rules contracts are the business logic layer. A state can now express the entire logic of a benefits determination — not as code in an adapter, not as configuration only a vendor can modify, but as a readable, diffable, testable, overlayable YAML file that any engineer can audit and any state can customize.
+Rules contracts can also be evaluated with incomplete data: the evaluator
+runs against whatever is known, returns what it can work out, and names the
+inputs still needed for everything it can't. That makes rules useful while
+data is still being collected, as well as once it's all in.
 
-On top of that, rules contracts have a particularly powerful property: **partial evaluation**. The evaluator doesn't require complete data — it runs against whatever is known, returns what it can resolve, and traces exactly which inputs are still missing for everything it can't. That's what enables progressive intake interviews, real-time eligibility screening, and adaptive data collection. But partial evaluation is a feature of the rules layer; the reason the rules layer exists is to give program logic a home in the contract.
+Rules and state machines work together: a state machine's `evaluate:` step
+runs a ruleset during an action and uses the result in later steps and
+guards. The same ruleset can also be evaluated at its own endpoint, on the
+[mock server](../../../blueprint-mock-server/docs/mock-server.md), and in the
+browser.
 
-The two contract types work together: a state machine `evaluate:` step can invoke a ruleset mid-transition, using the result to drive subsequent guards and actions. The same ruleset also runs in the browser during intake, in the mock server during development, and as a standalone endpoint for direct integration. One contract, every context.
+## The model: partial evaluation
 
-## The Model: Partial Evaluation
+A ruleset is a directed acyclic graph of named facts. Each fact is either an
+**input** (a value the caller supplies) or a **derived fact** (computed from
+other facts by a [CEL](https://cel.dev/) expression). The evaluator walks the
+graph in dependency order and works out each fact from the facts it depends
+on.
 
-A ruleset is a directed acyclic graph of named facts. Each fact is either an **input** (a value the caller supplies) or a **derived fact** (computed from other facts via a CEL expression). The evaluator walks the graph in topological order and resolves each fact from its dependencies.
+The evaluator runs against incomplete data by design. In many processes, data
+arrives a piece at a time: a customer fills in a form over several steps, or
+a value depends on a check that hasn't come back yet.
 
-The key property is **partial evaluation**: the evaluator runs against incomplete data. This isn't a limitation — it's the design. Most real-world intake and determination flows involve incomplete information. An applicant doesn't arrive with all their documents. A caseworker doesn't have all the verification results. A recertification interview surfaces new circumstances mid-call. Partial evaluation is what makes rules useful in these situations.
+Each fact resolves to one of four states:
 
-Each fact resolves to one of four states: **complete** (a value is available), **placeholder** (computed from a policy default rather than real data), **missing** (one or more inputs are absent), or **error** (the expression failed).
+- **complete**: it has a value, and every input it read was supplied.
+- **placeholder**: it has a value, but one that depends on a stand-in: an
+  input that fell back to its declared default, a `null` list read as empty,
+  or another fact that is itself a placeholder.
+- **missing**: one or more inputs it needs are absent.
+- **error**: its expression failed.
 
-For missing facts, the evaluator doesn't just say "something is missing." It traces back through the dependency graph and returns the **specific input paths needed to resolve each pending output**. This is what enables progressive data collection: a UI calls the evaluator with whatever is known so far, and the response tells it exactly which facts to collect next to unlock the pending determinations — not "please fill out the whole form" but "to determine eligibility, we still need household income and housing expenses."
+For a missing fact, the evaluator traces back through the graph and returns
+the **input paths needed to resolve it**. A user interface can call the
+evaluator with what it knows so far, and the response says which inputs to
+ask for next: not "fill in the whole form", but "to work out the shipping
+quote, we still need the package's weight and the delivery address."
 
-That only works if "we haven't asked yet" is distinguishable from "we asked, and there is nothing." So the contract treats the two differently:
+That only works if "not asked yet" can be told apart from "asked, and there
+is nothing." For a list input, the contract treats them differently:
 
-| input | meaning | result |
+| list input | meaning | result |
 |---|---|---|
 | absent | not yet asked | `missing`, naming the path |
-| `null` | asked; none | resolves — an empty collection, `placeholder` |
-| `[]` | asked; none | resolves — `complete` |
-| a field one list item doesn't have | not yet asked, for that item | `missing`, naming the item at its position (`$.household.members[1].age`) — unless the answer is settled without it: `exists` with another item true, `all` with another item false, or a predicate decided by its other operands |
+| `null` | asked; none | resolves as an empty list, `placeholder` |
+| `[]` | asked; none | resolves, `complete` |
+| a field one list item doesn't have | not yet asked, for that item | `missing`, naming the item at its position (`$.order.items[1].weight`), unless the answer is settled without it: `exists` with another item true, `all` with another item false, or a condition decided by its other operands |
 
-The distinction is deliberate, and it is the one an engine is most likely to collapse. Reading an uncollected list as empty makes `exists(m, m.age >= 18)` answer `false` for a household whose members were never asked about — a confident wrong answer, and one that leaves a progressive interview with nothing to ask for. Absent is a question; null is an answer. The same holds inside a list: a member added before their age is known leaves "is anyone an adult" unanswered, not "no", until another member settles it.
+An engine is most likely to get this wrong by treating an absent list as
+empty. Then `exists(i, i.weight > 30)` answers `false` for an order whose
+items were never asked about: a confident wrong answer, and one that leaves
+the form with nothing to ask for. For a list, absent is a question and
+`null` is an answer. Any other input that is `null` counts as absent, and the
+facts that need it are `missing`. The same holds inside a list: an item added before its weight is known
+leaves "is any item heavy" unanswered, not "no", until another item settles
+it.
 
-An engine that does not draw this distinction will produce different determinations from the same inputs, so it is part of the evaluation contract rather than an implementation detail. The executable form lives in `packages/blueprint-rules-engine/tests/conformance/cases.json` — a graph, inputs, and the nodes any engine must produce — which is what a replacement engine checks itself against (see [Decision 4](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md), and [Conformance](../../../blueprint-rules-engine/docs/rules-engine.md#conformance)).
+An engine that doesn't draw this line gives different answers from the same
+inputs, so the line is part of the evaluation contract, not an implementation
+detail. The executable form is
+`packages/blueprint-rules-engine/tests/conformance/cases.json`: graphs,
+inputs, and the results any engine must produce, which a replacement engine
+checks itself against (see
+[reference implementation, not a mandated engine](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md),
+and [Conformance](../../../blueprint-rules-engine/docs/rules-engine.md#conformance)).
 
-Few rules models support this. DMN returns a result or fails. Traditional rules engines require full input before evaluation. FactGraph (IRS) is the only widely known prior art — it is also a dependency graph model built around incompleteness — but it is heavyweight, authored in XML and implemented in Scala. The blueprint's evaluator takes the same model in a lighter form that runs on the server and in the browser.
+The model follows the IRS's FactGraph, also a dependency graph of facts built
+to work with incomplete data. The evaluator's complete, placeholder and missing
+states match FactGraph's three; error is the blueprint's own. The rules
+engine's tests run the same graphs through both and compare the
+results. FactGraph is authored in XML and implemented in Scala; the
+blueprint's evaluator is a lighter JavaScript implementation that runs on a
+server and in the browser. How other rules engines handle missing inputs is
+compared in
+[partial evaluation as the core model](../decisions/rules-contracts-0002-partial-evaluation-as-the-core-model.md).
 
----
+## What it's for
 
-## What This Enables
+- **Early answers.** Run a ruleset against the little that's known at the
+  start of a process to see which outcomes are already possible or ruled out,
+  and what to ask for first.
+- **Forms that ask only what's needed.** Instead of a fixed form, a user
+  interface asks only for the inputs that would resolve the facts still
+  pending. Simple cases get short forms; complex ones get follow-up
+  questions.
+- **Checking a record before a review.** Run the evaluator against a record as
+  it stands to find facts that have changed or don't agree, so a reviewer sees
+  only what needs attention.
+- **Answers while someone types.** Run the evaluator in the browser, with no
+  request to a server, and show which answers are settled, which are pending,
+  and what's needed to settle them.
+- **Anything that narrows down step by step.** Wherever "what do we need to
+  know next?" depends on what's known already: questionnaires, triage,
+  document checklists, pre-qualification, risk scoring.
 
-**Eligibility screening** — Run a ruleset against partial applicant data at the start of intake to identify which programs the household might qualify for, which eligibility probes to surface in the interview, and which verifications to request upfront.
+## Contract artifacts
 
-**Progressive intake forms** — Instead of a fixed form, the UI asks only for the inputs needed to resolve the next batch of pending facts. Simple households get short flows. Complex ones get targeted follow-up. The rules drive the interview, not a static form definition.
+For how to write one, see the [Rules Guide](../guides/rules-guide.md).
 
-**Recertification interview tools** — Before an interview, run the evaluator against the household's current record to identify which facts have changed or are inconsistent with what's on file. Surface only the probes that are actually triggered. A caseworker walks into a focused interview, not a generic checklist.
+Rules contracts produce two files:
 
-**Advisory evaluation during data entry** — Run the evaluator browser-side during intake without any server round-trip. As an applicant fills in fields, the UI can immediately show which determinations are already resolved, which are still pending, and what's needed to complete them.
+**`*-rules.yaml`** is the contract you write. It declares rulesets with
+inputs, outputs, and facts as CEL expressions. Inputs and outputs can refer to
+shared schemas, so OpenAPI documents and rules files use the same types. It
+depends on the blueprint's tools, for `$ref` resolution, overlays and schema
+validation, and doesn't include the resolved graph's nodes and edges, so it
+isn't portable on its own.
 
-**Any progressive narrowing problem** — The model isn't eligibility-specific. Any domain where the answer to "what do we need to know next?" depends on what's already known is a candidate: screening questionnaires, triage flows, document collection checklists, automated pre-qualification, risk scoring.
+**`*-graph.yaml`** is what the build compiles from it: the resolved
+dependency graph, with all nodes, edges and expressions, and nothing that
+depends on the blueprint's types or tools. This is what the evaluator runs.
+Any rules engine that implements the graph schema can evaluate it, which is
+what makes the reference evaluator replaceable. You write the rules file and
+deploy the graph.
 
----
+Every ruleset has its own HTTP endpoint under its domain, at the path it
+declares. The endpoint is required, so a ruleset is always reachable through
+its domain's API. The build documents a rules file's endpoints in an OpenAPI
+document generated beside it, so they can be called from any HTTP client and
+are served by the mock server with no further setup. Otherwise, rules and
+OpenAPI documents are independent: an OpenAPI document never refers to a
+rules file, and a rules file needs no OpenAPI document. They share schemas,
+not references to each other.
 
-## Contract Artifacts
+## Invocation modes
 
-For how to author one, see the [Rules Guide](../guides/rules-guide.md).
+Three ways to run a ruleset, with one evaluation contract:
 
-Rules contracts produce two artifacts:
+1. **A state machine's `evaluate:` step.** The step names a ruleset of the
+   machine's own domain, maps data to its inputs, and binds the result for
+   later steps and guards. A ruleset's name belongs to its domain, so two
+   domains can each have one of the same name; a step naming one its domain
+   doesn't have fails validation, which names the domain that has it.
 
-**`*-rules.yaml`** — The authored contract. Declares rulesets with inputs, outputs, and facts as CEL expressions. Inputs and outputs can reference shared schemas, giving OpenAPI specs and rules files a common type baseline. Unlike the graph file, the rules file depends on blueprint tooling — `$ref` resolution, overlay conventions, schema validation — and does not include the resolved dependency graph nodes and edges. It is not universally portable.
+2. **Its own endpoint.** Every ruleset is evaluated at a POST endpoint under
+   its domain, documented in the OpenAPI document the build generates from its
+   rules file. See the [rules guide](../guides/rules-guide.md#endpoints) for
+   the path and how to set it. Useful for calling from a user interface or an
+   [adapter](adapters.md), or for testing with curl.
 
-**`*-graph.yaml`** — The compiled artifact produced by the build pipeline. Contains the fully resolved dependency graph — all nodes, edges, and expressions — with no references to blueprint-specific types or tooling. This is what the evaluator runs against. Any rules engine that implements the graph schema can evaluate it, which is what makes the reference evaluator replaceable. States deploy the graph; they author the rules file.
+3. **In the browser.** The `blueprint-rules-engine` package's evaluator runs
+   the same compiled graph in the browser, with no server, through the same
+   API as on the server.
 
-Every ruleset has a standalone HTTP endpoint under its domain, at the path it declares; the endpoint is required, so a ruleset defined in the blueprint is always reachable through its API. The resolver documents a rules file's endpoints in an OpenAPI document generated beside it, so they are callable from any HTTP client and served by the mock server with no additional wiring. Rules contracts are otherwise orthogonal to OpenAPI specs: an OpenAPI spec never references a rules file, and a rules file needs no OpenAPI document to exist. Rules inputs and outputs reference the same shared schemas as OpenAPI specs, giving both a common type baseline without coupling the contract types to each other.
+## Package split
 
----
+**`blueprint-core`** owns the rules schema, validation, and the build step
+that compiles graphs, as it does for OpenAPI documents and state machines.
 
-## Invocation Modes
-
-Three invocation modes, one evaluation contract:
-
-1. **State machine `evaluate:` step** — Evaluation embedded in a workflow. The step references a ruleset of the machine's own domain by name, maps context data to input paths, and binds the result for use in subsequent steps and guards. A ruleset's name is a name in its domain, so two domains can each have one of a name; a step naming one its domain doesn't have fails validation, naming the domain that has it.
-
-2. **Standalone endpoint** — Every ruleset is evaluated at a POST endpoint under its domain, documented in the OpenAPI document the build generates from its rules file. See the [rules guide](../guides/rules-guide.md#endpoints) for where it is and how to move or remove it. Useful for direct integration from a frontend or adapter, or for testing with curl.
-
-3. **Browser client** — The `blueprint-rules-engine` package includes a browser-compatible evaluator that runs the same compiled graph client-side with no server required. The same API works identically on the server and in the browser.
-
----
-
-## Package Split
-
-**`blueprint-core`** owns the rules schema, validation, and build pipeline integration — the same package that owns OpenAPI validation and state machine contracts.
-
-**`blueprint-rules-engine`** is the evaluator, a **reference implementation** — the blueprint does not mandate a production evaluation engine. The graph schema and evaluation contract are the stable interfaces; the evaluator is one implementation of them. How it's built, how an engine shows it conforms, and the choices behind it are in [Rules Engine](../../../blueprint-rules-engine/docs/rules-engine.md).
-
----
+**`blueprint-rules-engine`** is the evaluator, a **reference
+implementation**: the blueprint doesn't require you to use it in production.
+The graph schema and the evaluation contract are the stable interfaces; the
+evaluator is one implementation of them. How it's built, how an engine shows
+it conforms, and the choices behind it are in
+[Rules Engine](../../../blueprint-rules-engine/docs/rules-engine.md).
 
 ## Validation
 
-The validator checks rules contracts for schema correctness, `$ref` resolution, cycle detection, unreachable node detection, CEL expression syntax, and cross-artifact field consistency — `$.path` references in expressions must match field names on the referenced input schemas.
+Validation checks a rules contract against its schema, and checks `$ref`
+resolution, cycles, facts nothing uses, CEL syntax, and that `$.path`
+references in expressions match fields of the input schemas they refer to.
+See [what validation checks](../guides/rules-guide.md#what-validation-checks).
 
----
+## Annotations
 
-## Annotations and Policy Traceability
+Rules contracts take [annotations](contract-metadata.md) in the same format as
+other contracts. An annotation file attaches information to a fact, such as a
+citation for the business rule it implements, an explanation, or help text to show
+beside it. The Explorer shows annotations beside the dependency graph, so
+people who don't read code can review a ruleset.
 
-Rules contracts support annotations via the same format used across all contract types. Annotation files attach metadata to computed facts — regulatory citations, policy context, guidance text, or any other information a consumer needs to understand or display the fact. The Explorer renders annotations inline with the dependency graph, making the ruleset navigable and reviewable by non-engineers.
+## In the Explorer
 
----
+The [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md) makes a
+page for each ruleset from its compiled graph and annotation files: the
+dependency graph, where clicking a fact shows what it depends on and what
+depends on it, and a panel with each fact's expression and annotations. When
+the Explorer
+[runs the contracts in the page](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page),
+the page can also evaluate the ruleset in the browser: you change the inputs
+and see each fact worked out.
 
-## Explorer Integration
-
-The Explorer generates per-ruleset documentation pages from the compiled graph and annotation files. Each page includes an interactive dependency graph (click any node to trace its full upstream and downstream subgraph), a detail panel showing each fact's expression and policy annotations, and a live evaluation panel where example inputs can be navigated and modified. The browser-side evaluator runs directly in the page — no mock server required.
-
-The Explorer makes rules reviewable by non-engineers. A policy analyst can load a ruleset, walk through a scenario, and verify that the probe logic matches the regulatory requirement — without a developer intermediary.
-
----
+This lets someone who knows the rules but not the code check a ruleset: load
+it, try some inputs, and confirm the logic does what the rules say.
 
 ## Key design decisions
 
 | # | Decision | Summary |
 |---|---|---|
 | 1 | [Expression language](../decisions/rules-contracts-0001-expression-language.md) | CEL over DMN/FEEL, JSON Logic, and proprietary rule languages |
-| 2 | [Partial evaluation as the core model](../decisions/rules-contracts-0002-partial-evaluation-as-the-core-model.md) | Evaluator runs against incomplete data and traces missing inputs — not a failure mode, a design goal |
-| 3 | [Two-artifact split: authored vs. compiled](../decisions/rules-contracts-0003-two-artifact-split-authored-vs-compiled.md) | Authors work in `*-rules.yaml`; evaluator runs against compiled `*-graph.yaml` |
-| 4 | [Reference implementation, not a mandated engine](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md) | Blueprint provides `blueprint-rules-engine` as a reference; states can replace it |
-| 5 | [Three invocation modes, one evaluation contract](../decisions/rules-contracts-0005-three-invocation-modes-one-evaluation-contract.md) | State machine step, standalone endpoint, and browser client all use the same contract |
+| 2 | [Partial evaluation as the core model](../decisions/rules-contracts-0002-partial-evaluation-as-the-core-model.md) | The evaluator runs against incomplete data and names missing inputs, by design |
+| 3 | [Two-artifact split: authored vs. compiled](../decisions/rules-contracts-0003-two-artifact-split-authored-vs-compiled.md) | You write `*-rules.yaml`; the evaluator runs the compiled `*-graph.yaml` |
+| 4 | [Reference implementation, not a mandated engine](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md) | The blueprint provides `blueprint-rules-engine` as a reference; you can replace it |
+| 5 | [Three invocation modes, one evaluation contract](../decisions/rules-contracts-0005-three-invocation-modes-one-evaluation-contract.md) | A state machine step, an endpoint, and the browser all use the same contract |
 | 6 | [How the graph format grows](../decisions/rules-contracts-0006-how-the-graph-format-grows.md) | A graph declares its format edition as `major.minor`; the format grows by adding, and an engine refuses an edition it doesn't know |
-
----
-

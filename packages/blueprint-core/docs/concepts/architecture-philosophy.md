@@ -4,82 +4,214 @@ description: "The few ideas behind every design choice in the blueprint, and why
 
 # Architecture Philosophy
 
-For anyone evaluating or adopting this blueprint who wants to understand why it's built the way it is.
+For anyone evaluating or adopting the blueprint who wants to understand why
+it's built the way it is.
 
 ## Why this document exists
 
-Individual domain docs and decision logs explain *what* was decided, in the technical detail engineers need to build against them. This document explains the handful of design philosophies that recur across all of them — what each one means in practice, and why this blueprint relies on it.
+Concept docs and [decision records](../getting-started/glossary.md#decision-record)
+explain *what* was decided, in the detail engineers need to build against
+them. This document explains the handful of ideas that recur across all of
+them: what each means in practice, and why the blueprint relies on it.
 
-A concern that runs through many of these philosophies is the set of qualities a benefits system needs to remain operable over the long haul: that new consumers and integrations can be added without unpicking what already works, that vendors can be replaced without rewriting the business logic that depended on them, that the system stays comprehensible as the people responsible for it change, that contracts can be tested before any real implementation exists, and that a complete record of every change is always recoverable. Several of the philosophies below are direct responses to that pressure, each from a different angle.
+Most of these ideas answer one pressure: a system has to stay workable for
+years. New consumers and integrations have to be added without undoing what
+already works; vendors have to be replaceable without rewriting the logic that
+depended on them; the system has to stay understandable as the people
+responsible for it change; contracts have to be testable before any real
+implementation exists; and a complete record of every change has to be
+recoverable. Each idea below answers part of that from a different angle.
 
 ## Design philosophies
 
 ### 1. Contract-first / spec-first design
 
-**Why:** A contract in this blueprint says exactly what an implementation needs to do — not roughly, but completely: what a resource looks like, how a workflow moves through its lifecycle, what the business logic is supposed to produce. That completeness means work doesn't have to happen one step at a time, waiting on a real system to exist first. A vendor can build directly from the contract, without back-and-forth to clarify what's actually required. A mock server can be generated from that same contract, so developers and testers get started right away, against realistic behavior, without waiting for a real backend. And a coding agent can generate an implementation straight from the contract, because the contract already specifies everything the code needs to do. That same completeness is also what lets the requirement outlast whoever's building against it: eligibility rules and workflows change whenever the legislature acts, and the people and vendors responsible for the system change too — staff leave, contracts end, vendors get replaced. Whoever picks up the work next builds from that same precise, complete answer, not a guess reverse-engineered from someone else's code.
+**Why:** A [contract](contracts.md) says what an implementation needs to do,
+completely: what a resource looks like, how it moves through its lifecycle,
+and what a decision is supposed to produce. That completeness means work
+doesn't have to wait on a real system. A vendor can build from the contract
+without back-and-forth over what's required. A [mock server](../../../blueprint-mock-server/docs/mock-server.md)
+answers from the same contracts, so developers and testers start right away,
+against realistic behavior. A coding agent can write an implementation from
+the contract, because the contract already says what the code needs to do.
+The same completeness lets the requirement outlast whoever is building
+against it: rules and processes change as the organization's policies do,
+and staff, contracts and vendors change too. Whoever picks up the work next
+builds from the same complete answer, not a guess worked out from someone
+else's code.
 
-**In practice:** A resource's shape, how something moves through its lifecycle — the fixed set of states it can be in, and the specific conditions that allow it to move from one to the next — what decision logic produces an outcome like an eligibility determination or a routing decision, how a multi-step process is sequenced from start to finish, and how data pulled from more than one place gets assembled into a single view for one particular need. All of it is written down and agreed on before anyone builds it, not written afterward to describe whatever the code happened to do.
+**In practice:** A resource's shape; its lifecycle, the fixed set of states it
+can be in and what allows it to move from one to the next; the logic that
+makes a decision, such as whether a payment needs review; how a multi-step
+process runs; and how data from more than one resource is brought together
+for one need. All of it is written down and agreed before anyone builds it,
+not written afterward to describe what the code happened to do.
 
 *Reference:* [OpenAPI-first / design-first API development](https://swagger.io/resources/articles/adopting-an-api-first-approach/).
 
 ### 2. Domain-Driven Design
 
-**Why:** A benefits program isn't one undifferentiated thing — intake, eligibility, workflow, and client records are different areas of work, each with its own staff, its own rules, and its own vocabulary. Organizing the system around those same real-world groupings, using the terms the people who run each area already use, makes the system something program staff can recognize and reason about, not just developers. It also keeps the system itself coherent as it grows: each area of work stays a self-contained piece with a clear job, instead of every new feature getting piled into one tangled whole where nobody can change one thing without touching everything else.
+**Why:** A system isn't one undifferentiated thing. Taking orders, collecting
+payments and sending notifications are different areas of work, each with
+its own people, rules and vocabulary. Organizing the system around those
+areas, in the words the people who run each one already use, makes it
+something they can recognize and reason about, not only developers. It also
+keeps the system coherent as it grows: each area stays a self-contained piece
+with a clear job, instead of every new feature going into one tangled whole
+where nothing can change without touching everything else.
 
-**In practice:** The blueprint is organized into domains that mirror how the business itself is organized — Intake, Eligibility, Workflow, Client Management, and so on — each owning its own data and its own rules, so a change in one area doesn't unpredictably ripple into another. One side effect of drawing those boundaries carefully: the same word can mean two different things in two different domains, on purpose. This blueprint has an `Income` entity in both Client Management and Intake, same name, different meaning, and that's safe because each domain is its own self-contained area. Nothing in the blueprint's contracts lets one domain reach into another's storage directly — every cross-domain access goes through the owning domain's own published interface, and that interface has to be one other domains can actually build against, not just technically walled off.
+**In practice:** A system is divided into [domains](domains.md) that follow how
+the work is organized, each owning its own data and rules, so a change in one
+doesn't ripple unpredictably into another. Drawing the boundaries carefully
+means the same word can mean two things in two domains, on purpose:
+"account" can be a login in one domain and a bank account in another, and
+that's safe because each domain is self-contained. Nothing in the contracts
+lets one domain reach into another's storage. Every access goes through the
+owning domain's published API, and that API has to be one other domains can
+build against, not only a wall.
 
 *Reference:* [Evans, *Domain-Driven Design*](https://www.domainlanguage.com/ddd/); [Fowler, "Bounded Context"](https://martinfowler.com/bliki/BoundedContext.html).
 
 ### 3. Adapters (Ports & Adapters / Hexagonal Architecture)
 
-**Why:** A state picks a workflow engine, case management platform, or database once, at a single point in time — but lives with that choice for years, long after the conditions that made it the right choice can change: pricing, the vendor's product roadmap, support quality, even whether the vendor is still in business. If business logic calls that vendor directly, leaving gets harder every year that coupling accumulates, until one of those changes leaves the state with no real ability to act. The goal is: swap the vendor, not the logic that depends on it.
+**Why:** An organization picks a workflow product, a platform or a database at
+one point in time, then lives with that choice for years, while what made it
+the right choice can change: pricing, the vendor's plans, support quality,
+even whether the vendor is still in business. If business logic calls the
+vendor directly, leaving gets harder every year, until a change leaves the
+organization no real way to act. The goal: swap the vendor, not the logic
+that depends on it.
 
-**In practice:** The core logic never talks to a vendor directly — a separate, replaceable layer does that translation, so a vendor's own quirks and terminology stay on the vendor's side of the line instead of leaking into the rest of the system. That layer has to genuinely translate the vendor's concepts into the system's own model, not just relay them under a different name — otherwise the vendor's quirks get adopted wholesale, and everything downstream inherits them even after that vendor is gone. And where several parts of the system need to talk to the same category of outside service, they go through one shared door instead of each building their own.
+**In practice:** The core logic never talks to a vendor directly. A separate,
+replaceable [adapter](adapters.md) does the translation, so the vendor's
+quirks and terms stay on the vendor's side of the line. The adapter has to
+translate the vendor's concepts into the system's own model, not relay them
+under another name; otherwise the vendor's quirks are adopted wholesale, and
+everything downstream keeps them even after the vendor is gone.
 
-*Reference:* [Cockburn, "Hexagonal Architecture"](https://alistair.cockburn.us/hexagonal-architecture/); [Evans, *Domain-Driven Design*](https://www.domainlanguage.com/ddd/) (anti-corruption layer); [Gang of Four, "Facade"](https://en.wikipedia.org/wiki/Facade_pattern).
+*Reference:* [Cockburn, "Hexagonal Architecture"](https://alistair.cockburn.us/hexagonal-architecture/); [Evans, *Domain-Driven Design*](https://www.domainlanguage.com/ddd/) (anti-corruption layer).
 
 ### 4. Event-Driven Architecture
 
-**Why:** New consumers of information a domain produces show up throughout the life of a benefits system — a new report, a new downstream process, a new integration nobody anticipated when the domain was first built. One that matters more than most: a benefits decision has to be reviewable after the fact — who changed what, and when — for audits, appeals, and oversight, on a timeline nobody can predict when the domain producing that decision was first built. If adding a consumer like that means going back and modifying the domain that produces the information, the amount of code that has to change grows with every consumer anyone ever adds, and "what happened" ends up tangled together with "what to do about it" in the same place.
+**Why:** New consumers of what a domain produces show up throughout a
+system's life: a new report, a new downstream process, an integration nobody
+anticipated. One matters more than most: decisions have to be reviewable after
+the fact, who changed what and when, for audits and reviews, on a timeline
+nobody can predict when the domain is first built. If adding a consumer means
+changing the domain that produces the information, the code that has to
+change grows with every consumer, and "what happened" gets tangled with "what
+to do about it".
 
-**In practice:** A part of the system announces that something happened, with no particular consumer in mind; anything else that cares subscribes and decides independently how to react, with no central coordinator sequencing that reaction across the system. A record of every change across the system — who did what, and when — can be built entirely this way, just by listening to what every domain already announces, rather than asking each domain to separately report to an audit system. That's the same mechanism that lets any other new kind of consumer — a new reporting need, a new downstream process — get added later without the part of the system that announced the event ever needing to change, or even know that consumer exists.
+**In practice:** A domain announces that something happened, as an
+[event](inter-domain-communication.md), with no particular consumer in mind;
+anything that cares subscribes and decides how to react, with no central
+coordinator. A record of every change across the system can be built this
+way, by listening to what every domain already announces, rather than asking
+each domain to report to an audit system. The same mechanism lets any new
+consumer be added later without the domain that sent the event changing, or
+even knowing the consumer exists.
 
 *Reference:* [Fowler, "What do you mean by Event-Driven?"](https://martinfowler.com/articles/201701-event-driven.html)
 
 ### 5. Overlay-based customization
 
-**Why:** A state adopting this blueprint starts with a base that already has the common shape of a benefits system built into it — eligibility rules, workflows, and resource shapes it doesn't have to invent or build from scratch. States still need to customize that base to their own programs, rules, and constraints, and the base keeps evolving after they do. If a state customizes by editing the base directly, every future update has to be manually re-applied on top of every change the state already made, by hand, forever, with the two versions drifting further apart every time.
+**Why:** A team that uses a [package](../guides/contract-packages.md) starts
+with domains someone else has already written, with resources, state machines
+and rules it doesn't have to invent. It still needs to fit them to its own
+needs, and the package keeps changing after it does. If the team customizes by
+editing the package's files, every update has to be re-applied by hand on top
+of every change the team made, and the two versions drift further apart each
+time.
 
-**In practice:** A state's customization is a separate, targeted patch layered on top of an untouched base, combined by a build step into the final result — so upgrading the base later means re-applying that same layered patch, not manually redoing every edit by hand. The combined result gets checked exactly the same way the base is, so a customization can't quietly produce something broken that nobody notices until the system is live.
+**In practice:** A team's changes are an [overlay](../guides/overlay-guide.md):
+a separate file of targeted changes, applied on top of the unchanged package
+by the [build](build-and-release.md). Upgrading the package means applying the
+same overlay again, not redoing every edit. The result is checked the same way
+the package itself is, so a change can't quietly produce something broken
+that nobody notices until the system is live.
 
-*Reference:* [JSON Merge Patch, RFC 7396](https://www.rfc-editor.org/rfc/rfc7396); [Kubernetes Kustomize overlays](https://kubectl.docs.kubernetes.io/references/kustomize/) (same technique, different domain).
+*Reference:* [OpenAPI Overlay Specification](https://spec.openapis.org/overlay/v1.0.0.html); [Kubernetes Kustomize overlays](https://kubectl.docs.kubernetes.io/references/kustomize/) (same technique, different subject).
 
 ### 6. Prefer established over novel
 
-**Why:** Every custom solution carries costs that an established one doesn't: no existing tooling, no developers who already know it, no external validation that it works at scale, and no guarantee it'll be maintained beyond the team that built it. The same lock-in risk this blueprint protects states from with their runtime vendors applies one layer up — to the formats, patterns, and approaches the blueprint itself is built from. An established standard or widely-adopted pattern already has an ecosystem: tooling, documentation, prior art, and people who've encountered its failure modes before. A novel approach has none of that until someone builds it, and the cost of that gap falls on whoever adopts the blueprint.
+**Why:** Every custom solution carries costs an established one doesn't: no
+existing tooling, no developers who already know it, no outside evidence that
+it works at scale, and no promise it will be maintained beyond the team that
+built it. The lock-in risk the blueprint protects teams from with their
+vendors applies one layer up, to the formats, patterns and approaches the
+blueprint itself is built from. An established standard or widely adopted
+pattern already has tooling, documentation, prior art, and people who have
+met its failure modes. A novel approach has none of that until someone builds
+it, and the cost of that gap falls on whoever adopts the blueprint.
 
-This applies across the full stack of decisions — not just file formats, but architectural patterns, integration approaches, security protocols, and tooling choices. The question to ask before designing something custom isn't "could I build this?" but "does something that solves this problem already exist and have traction?"
+This applies to every kind of decision: file formats, architectural patterns,
+integration approaches, security protocols and tooling. The question to ask
+before designing something custom isn't "could I build this?" but "does
+something that solves this already exist and have traction?"
 
-**In practice:** Contract formats use open standards with established tooling ecosystems rather than bespoke alternatives — OpenAPI for APIs, CloudEvents and AsyncAPI for events, JSON Schema for validation, JSON Merge Patch for overlays. Where no established standard covers a need exactly, the blueprint reaches for the most widely adopted general-purpose option rather than inventing from scratch — CEL for expressions rather than a custom DSL, for example. The same principle applies to architectural patterns: the blueprint's use of hexagonal architecture, domain-driven design, event-driven choreography, and statecharts reflects a preference for recognized patterns with documented trade-offs over novel approaches whose failure modes aren't yet known.
+**In practice:** Contract formats use open standards with established tooling:
+OpenAPI for APIs, CloudEvents and AsyncAPI for events, JSON Schema for
+validation, the OpenAPI Overlay Specification for overlays, and Arazzo for
+[scenarios](scenarios.md). Where no standard covers a need exactly, the
+blueprint uses the most widely adopted general-purpose option rather than
+inventing one, such as CEL for expressions. The same goes for architectural
+patterns: hexagonal architecture, domain-driven design, event-driven
+choreography and statecharts are recognized patterns with documented
+trade-offs. The [standards](../conventions/standards.md) convention lists
+which standard to use for what.
 
 *Reference:* [OpenAPI Specification](https://spec.openapis.org/oas/latest.html); [CloudEvents](https://cloudevents.io/); [AsyncAPI](https://www.asyncapi.com/); [JSON Schema](https://json-schema.org/); [CEL (Common Expression Language)](https://cel.dev/).
 
 ### 7. DRY (Don't Repeat Yourself)
 
-**Why:** The same piece of knowledge — what an income type looks like, what states a workflow task can be in, what threshold qualifies a household for an expense deduction — will be referenced from many places across the blueprint: the API schema, the state machine that governs lifecycle, the decision rules that produce an eligibility outcome, the overlay that customizes it for a specific state. If each reference carries its own inline copy, those copies will eventually disagree. A field gets added in one place and missed in another. An enum value gets renamed in the canonical definition but not in the five places it was duplicated. A rule gets updated to reflect a policy change in one consumer but not the others. The problem isn't redundancy in isolation — it's that redundancy creates multiple sources of truth, and when they drift, there's no authority to say which one is right. In a system where the contracts are supposed to be the authoritative answer, silent drift between them defeats the point.
+**Why:** The same piece of knowledge, such as what a ticket looks like, what
+states it can be in, or what amount sends a payment to review, is referred to
+from many places: the API schema, the state machine, the rules, the overlay
+that changes it for one system. If each place carries its own copy, the copies
+will eventually disagree. A field is added in one place and missed in
+another; an enum value is renamed in one definition but not in the five
+places it was copied; a rule changes in one consumer but not the others. The
+problem isn't the repetition itself: it's that several copies are several
+sources of truth, and when they drift nothing says which is right. In a
+system where the contracts are meant to be the authority, silent drift between
+them defeats the point.
 
-**In practice:** Every shared concept is defined once and referenced everywhere it's needed — never redefined inline in a second place that can silently diverge. State-specific customization is a targeted patch against one canonical base, not a fork that duplicates the entire base and accumulates its own divergent history. Decision rules that determine an outcome are encoded once and evaluated wherever that outcome matters, rather than restated in each consumer. The practical consequence is that a policy change — a new income type, a threshold update — happens in one place and flows everywhere that references it, rather than requiring a search for every place the knowledge was duplicated.
+**In practice:** Every shared concept is defined once and referred to
+everywhere it's needed, never redefined in a second place that can diverge. A
+team's changes are an overlay on one base, not a copy of the base with its
+own history. A decision is written once as a ruleset and evaluated wherever
+its answer matters, not restated in each consumer. So a change, such as a new
+status or a different threshold, is made in one place and reaches everything
+that refers to it.
 
 *Reference:* Hunt & Thomas, [*The Pragmatic Programmer*](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/) ("Don't Repeat Yourself").
 
 ### 8. Build once, release per environment
 
-**Why:** The same contracts run in several places: a developer's machine, a test environment, a state's production system. What differs between them is small and specific: each one's addresses, how callers sign in, and where calls that something outside the contracts answers should go. If every environment had its own build, the contracts themselves could quietly differ from one environment to the next, and what was tested wouldn't be what runs. Keeping the build the same everywhere, and adding only what differs per environment, means a release for production holds exactly the contracts that were tested, plus production's own settings.
+**Why:** The same contracts run in several places: a developer's machine, a
+test environment, production. What differs between them is small and
+specific: each one's addresses, how callers sign in, and where its
+[routing](routing.md) sends calls. If every environment had
+its own build, the contracts could quietly differ from one environment to the
+next, and what was tested wouldn't be what runs. Keeping the build the same
+everywhere, and adding only what differs per environment, means a release for
+production holds exactly the contracts that were tested, plus production's
+own settings.
 
-**In practice:** A contract set is built once, the same for every environment: its packages' contracts and its own put together, its overlays applied, and validated. Each environment is a folder of its own, with its values, its sign-in overlay and its routing. Releasing the build for an environment applies only those, and writes a release that holds everything that environment needs, so whatever runs the contracts, the blueprint's mock or a state's own system, takes a release and nothing else. Nothing that differs by environment goes in the build.
+**In practice:** A [contract set](../guides/contract-sets.md) is built once,
+the same for every environment: its packages' contracts and its own put
+together, its overlays applied, and validated. Each environment is a folder of
+its own, with its values, its sign-in overlay and its routing. Releasing the
+build for an environment applies only those, and writes a release that holds
+everything that environment needs, so the mock server and the other tools
+that run the contracts take a release and nothing else. Your own services are
+built to the same contracts, and get their environment's settings however
+they're deployed. Nothing that differs by environment goes in the build. See
+[Release](build-and-release.md#7-release).
 
 *Reference:* [The Twelve-Factor App: Build, release, run](https://12factor.net/build-release-run); [Kustomize overlays](https://kubectl.docs.kubernetes.io/references/kustomize/glossary/#overlay), one folder per environment.
 
 ## Where to go deeper
 
-For the specific software patterns used to realize these philosophies, see [Architecture Patterns](architecture-patterns.md).
+For the specific software patterns used to realize these ideas, see
+[Architecture Patterns](architecture-patterns.md).

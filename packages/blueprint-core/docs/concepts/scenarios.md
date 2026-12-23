@@ -8,8 +8,8 @@ A scenario is a sequence of steps toward a goal, such as opening a support
 ticket and seeing it assigned to someone. Its steps are the requests made to
 the system's [services](contracts.md#contracts-and-services) and the
 [events](inter-domain-communication.md) those requests cause. A scenario is a
-[contract](contracts.md) like any other: a plain text file
-that people can read and tools check.
+[contract](contracts.md) file like any other: plain text that people can
+read and tools check.
 
 ## The format
 
@@ -65,9 +65,10 @@ happened names no one.
 
 ## Walking through it in the Explorer
 
-In a portal, the [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md)
-has a Scenarios page that runs each scenario a step at a time, against a mock
-server running in the page. For each step it shows who acts, the request and
+When the [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md)
+[runs the contracts in the page](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page),
+it has a Scenarios page that runs each scenario a step at a time, against a
+mock server running in the page. For each step it shows who acts, the request and
 the answer, and the points to notice in it; names in those points link to where
 the contracts declare them. You walk the main path first, then each other
 situation, and can run any of them on its own.

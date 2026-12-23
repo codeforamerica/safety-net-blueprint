@@ -1,176 +1,113 @@
 ---
-description: "How blueprint APIs authenticate and authorize callers, from sign-in to the claims each request carries."
+description: "How contracts say who is calling and what they may do: the APIs' security declarations, sign-in per environment, caller roles, and who sent each event."
 ---
 
-# Identity & Access
+# Identity and Access
 
-This document is the architecture reference for authentication and authorization in the
-blueprint. It covers the three-layer auth model, OAuth scope design, service-to-service
-authentication, event actor provenance, and API security declarations. Vendor systems compared:
-JSM/Atlassian, ServiceNow, IBM Cúram, and Salesforce Government Cloud. A contract set's own
-identity domain, its users, roles and claims, and the regulations it answers to, are its own,
-such as safety net's [Identity & Access](../../../safety-net-contracts/docs/identity-access-architecture.md).
+This doc covers what the framework says about callers: how a domain's API
+declares how callers sign in, how that differs between
+[environments](build-and-release.md#7-release), how a
+[state machine](behavioral-contract-dsl.md) checks a caller's roles, and how
+each [event](inter-domain-communication.md) records who caused it. Your
+system's own users, roles and sign-in service aren't the framework's: you
+describe them in contracts of your own, or use a sign-in service you already
+have. The safety-net contracts' [Identity and Access](../../../safety-net-contracts/docs/identity-access-architecture.md)
+is one example.
 
+## The caller
 
+Every request to a domain's API has a caller: the person or service making it.
+The framework reads two things about a caller:
 
-## Overview
+- an **id**, the id your records hold for that person or service;
+- **roles**, a list of names such as `agent` or `admin`.
 
-Identity and access is a cross-cutting concern that provides the authentication and authorization
-foundation for all blueprint domains. It owns the three-layer auth model, OAuth scope
-definitions, service-to-service auth patterns, event actor identification, and API security
-declarations.
-It does not own authorization business rules within individual domains — those are enforced by
-each domain using the claims this layer defines.
+How a request identifies its caller, such as by a header or a sign-in token,
+is set by the API's [security scheme](#api-security-declarations), and the
+scheme can name more fields, such as the teams a caller belongs to. Contracts
+read the same fields whatever the scheme is:
 
-The primary objects are the **User** (a caseworker, supervisor, applicant, or service account)
-and the **JWT** (a short-lived token carrying authorization claims, issued by the Identity
-Provider and validated by domain APIs without runtime calls to any authorization service).
+- in a state machine step's value, such as `set:` or an `emit:`'s `data`,
+  with a `$`: `$caller.id`, `$caller.roles`, `$caller.teams`;
+- in a [CEL](https://cel.dev/) condition, such as a guard's `condition`,
+  without one: `caller.id`, `"admin" in caller.roles`.
 
-Some deployments place a BFF (Backend-for-Frontend) or API gateway between the frontend and
-domain APIs to handle token enrichment, routing, and session management. The auth patterns
-here support both direct and BFF-mediated topologies.
+## Roles in state machines
 
-```
-┌──────────────┐         ┌─────────────────────────────────────────┐
-│   Frontend   │────────▶│         Identity Provider (IdP)         │
-│              │  login  │  Auth0, Okta, Keycloak, Cognito, etc.  │
-│  - Stores JWT│◀────────│  - Authenticates users (login, MFA)    │
-│  - Calls APIs│   JWT   │  - Calls User Service to enrich tokens │
-└──────┬───────┘         └──────────────────┬──────────────────────┘
-       │                                    │
-       │ GET /users/me                      │ GET /token/claims/{sub}
-       │ (ui + preferences)                 │ (at login time)
-       │                                    ▼
-       │                 ┌─────────────────────────────────────────┐
-       │                 │              User Service               │
-       │                 │  - Stores role and scope assignments   │
-       │                 │  - Provides claims for JWT enrichment  │
-       │                 │  - Manages user lifecycle              │
-       │                 └─────────────────────────────────────────┘
-       │
-       │ Authorization: Bearer <jwt>
-       ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                          Domain APIs                            │
-│  - Validate JWT signature                                       │
-│  - Read permissions from claims                                 │
-│  - Filter data by organizational scope                          │
-│  - No runtime calls to User Service                            │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-This diagram reflects a **three-layer auth model**:
-
-- **Layer 1 — Identity Provider:** Authenticates credentials (password, MFA, certificates) and issues JWTs.
-- **Layer 2 — User Service:** Resolves authorization context (role, permissions, organizational scope) at login. Called once by the IdP; the result is embedded in the JWT.
-- **Layer 3 — Domain APIs:** Validate JWT signature and read claims at request time. No runtime calls to Layer 1 or 2.
-
-Each layer has a distinct responsibility. States can substitute components within a layer (e.g., swap the IdP vendor, replace JWT with session auth) without changing the other layers.
-
-## What happens during authentication
-
-1. A user or service account presents credentials to the Identity Provider (IdP).
-2. The IdP authenticates the identity (password, MFA, certificate, or client credentials).
-3. For user logins, the IdP calls the User Service to retrieve the user's role, permissions,
-   and organizational scope.
-4. The IdP embeds these claims in a JWT and returns it to the caller.
-5. For service-to-service calls, a service account authenticates using client credentials —
-   no user is present, and no profile service call occurs. The service account's identity is
-   embedded in the JWT directly.
-6. All subsequent API calls carry the JWT. Domain APIs validate the signature and read claims
-   without runtime calls to the User Service.
-
-## What happens during authorization
-
-1. A domain API receives a request with a bearer token.
-2. The API validates the JWT signature and checks that it has not expired.
-3. The API reads the permissions array from the token claims and enforces the required
-   permission for the requested operation.
-4. For staff, the API filters returned data to the organizational units listed in the token's
-   scope claims (counties, districts, programs, or state-defined equivalent).
-5. For applicants, the API filters returned data to the individual's own records (scoped by
-   userId).
-6. For operations involving Federal Tax Information, the actor identity from the token is
-   captured in the audit log. (IRS Pub. 1075)
-
-## OAuth scope model
-
-OAuth scopes define the outer authorization boundary at the IdP — what a client application is
-permitted to request. Fine-grained enforcement (which specific operations a user can perform)
-happens at the domain API level via the JWT `permissions` claims. See
-[Decision 1](../decisions/identity-access-0001-oauth-scope-granularity.md).
-
-Baseline scopes:
-
-| Scope | Used by |
-|---|---|
-| `{domain}:read` | User-facing clients reading from a domain (e.g., `intake:read`) |
-| `{domain}:write` | User-facing clients writing to a domain (e.g., `workflow:write`) |
-| `service` | Service accounts and batch processes (client credentials flow) |
-
-## Service-to-service authentication
-
-Background jobs, scheduled processes, and inter-domain service calls authenticate using the
-OAuth 2.0 Client Credentials grant. No user is present. The service account is identified by a
-`userId` in the JWT — the same field used for human users — ensuring service account actions
-appear in audit logs and event `authid` fields without special handling. See
-[Decision 2](../decisions/identity-access-0002-service-to-service-authentication.md).
-
-```
-POST /oauth/token
-grant_type=client_credentials
-client_id=<service-client-id>
-client_secret=<service-client-secret>
-scope=service intake:read
-```
-
-The issued JWT carries the service account's `userId`. Domain APIs treat it identically to a
-user JWT.
-
-## Event actor provenance
-
-Domain events carry the CloudEvents Auth Context extension attributes identifying who triggered
-the action. This satisfies IRS Pub. 1075's unique-user-identification requirement for events
-involving FTI. See [Decision 3](../decisions/identity-access-0003-event-actor-provenance.md).
-
-Two extension attributes are added to the CloudEvents envelope:
-
-- `authtype` — principal type (`user`, `service_account`, `api_key`, `system`,
-  `unauthenticated`, `unknown`). Required when `authid` is present.
-- `authid` — the `userId` from the JWT claims at the time the event is emitted. No PII —
-  use `userId`, not email.
+A state machine action's guards say who may take it. A guard clause lists
+`actors`, the roles allowed, and `conditions`, named checks on the record:
 
 ```yaml
-# CloudEvents extension attributes (envelope level, not inside data)
-authtype: service_account
-authid: usr_8f3a2b1c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+actions:
+  - id: resolve
+    transition: {from: open, to: resolved}
+    guards:
+      - actors: [agent]
+        conditions: [ticketIsAssignedToCaller]
 ```
 
-Both attributes are **required** for all domain events on FTI-governed endpoints. They are
-recommended for all domain events to simplify audit compliance and enable broker-level filtering
-by principal type.
+The caller passes if any clause is satisfied: within a clause, they must have
+one of its roles and every condition must hold. A caller without a listed
+role is refused with `403`; a failed condition is refused with `409`. A
+condition is a named guard whose CEL `condition` can read the caller, such as
+`object.assigneeId == caller.id`. See the
+[behavioral contract DSL](behavioral-contract-dsl.md).
+
+The roles a guard can name are the values of `RoleType`, in the framework's
+`base-contracts/defs/enums.yaml`: `readonly`, `readwrite`, `admin` and
+`system`. A role of your own, such as `agent` above, is added with an
+[overlay](../guides/overlay-guide.md) on that file; validation reports a
+guard naming a role `RoleType` doesn't have (`invalid-actor-role`):
+
+```yaml
+overlay: 1.0.0
+info:
+  title: Ticket roles
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
+actions:
+  - target: "$.$defs.RoleType.enum"
+    update: [agent]
+```
+
+See [Roles](../conventions/security.md#roles) in the security conventions.
+
+The contracts check roles, not what a role means. Who has each role, and what
+data each may see, is up to the service that signs callers in and the
+services that implement the contracts.
 
 ## API security declarations
 
-How callers sign in is defined once, in the framework's `components/security-schemes.yaml`. The
-framework's default is `callerId`: the caller's id in the `X-Caller-Id` header and their roles
-in `X-Caller-Roles`, which identifies a caller without verifying them, as the mock does. A
-state replaces it with an overlay, for example with OpenID Connect pointing at its identity
-provider.
+How callers sign in is defined once, in the framework's
+`base-contracts/components/security-schemes.yaml`, as OpenAPI security
+schemes. The framework's default is `callerId`: the caller's id in the
+`X-Caller-Id` header and their roles in `X-Caller-Roles`. It identifies a
+caller without verifying anything, as the
+[mock server](../../../blueprint-mock-server/docs/mock-server.md#caller-context)
+does. For a real deployment, replace it with an
+[overlay](../guides/overlay-guide.md), for example with OpenID Connect
+pointing at your identity provider.
 
-Release adds the requirement to every domain API: a top-level `security` listing each shared
-scheme as an alternative, and a `$ref` to each in `components.securitySchemes`. Don't write
-top-level `security` in a domain API yourself; validation reports it as an error
-(`top-level-security`). An operation that needs something different declares its own
-`security`: `[]` for a public operation, or its own scheme, like the `/token/claims/{sub}` API
-key. An operation of an adapter's API that needs the caller signed in, such as the
-transcription session adapter's `requestCredentials`, names `callerId`, and release replaces
-it with the environment's schemes. Events from outside the server need nothing more: they
-arrive through `publishEvent`, an OpenAPI operation that already requires sign-in. AsyncAPI
-documents carry no security, since AsyncAPI's describes connecting to a broker and its scheme
-types differ from OpenAPI's.
+Release adds the requirement to every domain API: a top-level `security`
+listing each shared scheme as an alternative, so a caller signs in with any
+one of them, and a `$ref` to each in `components.securitySchemes`. Don't
+write top-level `security` in a domain API yourself: release sets it, and one
+that names a scheme other than the shared ones is a validation error
+(`top-level-security`). An operation that needs something different
+declares its own `security`: `[]` for a public operation, or a scheme of its
+API's own, such as an API key. An operation that needs the caller signed in
+when its API otherwise doesn't, such as one in an
+[adapter](adapters.md)'s API, names `callerId`, and release replaces it with
+the environment's schemes. An adapter's API gets no top-level requirement,
+since what calls it is the blueprint's own runtime, not a person.
 
-Each scheme can name the token claims, or headers, that identify the caller with `x-caller`:
+Events from outside the server need nothing more: they arrive through
+`publishEvent`, an OpenAPI operation that already requires sign-in. AsyncAPI
+documents carry no security, since AsyncAPI's security describes connecting
+to a message broker, and its scheme types differ from OpenAPI's.
+
+Each scheme can name, with `x-caller`, the token claims or headers that
+identify the caller:
 
 ```yaml
 bearerAuth:
@@ -180,88 +117,105 @@ bearerAuth:
   x-caller:
     id: userId      # the id the records hold, not the identity provider's sub
     roles: roles
-    counties: counties
+    teams: teams
 ```
 
-Guards read these as `$caller.id`, `$caller.roles` and so on, whatever the scheme. With no
-`x-caller`, a token scheme reads `sub` and `roles`. See
-[Decision 4](../decisions/identity-access-0004-api-security-declarations.md).
+These become `$caller.id`, `$caller.roles` and `$caller.teams` in steps, and
+`caller.id` and so on in conditions, whatever the scheme. With no `x-caller`,
+a token scheme reads `sub` and `roles`. See
+[API security declarations](../decisions/identity-access-0004-api-security-declarations.md).
 
 ### Per environment
 
-How callers sign in is set by the set's own overlays, at build, and can differ between
-environments: for example the `X-Caller-Id` header in a sandbox and OpenID Connect in production.
-An environment where it differs has an overlay that changes the framework's `components/security-schemes.yaml`,
-and nothing else, applied at release, as Kustomize applies an overlay per environment, following
-the Twelve-Factor App's build, release, run (https://12factor.net/build-release-run). A value that
-differs, such as the provider's address, is a `${VAR}` the environment's env file fills in. A
-secret, such as a client secret, is never written in a contract, an overlay or an env file: what
-runs the contracts reads it from its own environment.
+How callers sign in is set by the set's own overlays, at build, and can
+differ between environments: for example the `X-Caller-Id` header on a test
+site and OpenID Connect in production. An environment where it differs has an
+overlay that changes the framework's `components/security-schemes.yaml` and
+nothing else, applied at release, following the Twelve-Factor App's
+[build, release, run](https://12factor.net/build-release-run). A value that
+differs, such as the identity provider's address, is a `${VAR}` the
+environment's env file fills in. A secret, such as a client secret, is never
+written in a contract, an overlay or an env file: whatever runs the contracts
+reads it from its own environment.
+
+An environment's overlay goes in its folder, beside its `.env`, or is given
+with `--env-overlay`:
 
 ```bash
-blueprint-build --spec=contracts --overlay=contracts/overlays --out=build
-blueprint-release --spec=build --out=released \
-  --env-overlay=environments/production.yaml --env-variables=environments/production.env
+blueprint-build --spec=./blueprint.yaml --out=./build
+blueprint-release --spec=./build --out=./release --environment=./environments/production
+# or, naming the files:
+blueprint-release --spec=./build --out=./release \
+  --env-variables=./environments/production.env --env-overlay=./environments/production.yaml
 ```
 
-The build builds once, for every environment, and requires no sign-in on any API. Release applies
-the environment's overlay, fills in its values, then makes every domain API require the schemes
-the release has. The Explorer releases the build for each environment itself. See
+The build is the same for every environment and requires no sign-in on any
+API. Release applies the environment's overlay, fills in its values, then
+makes every domain API require the schemes the release has. Release refuses
+an environment overlay that changes anything else. See
 [Release](build-and-release.md#7-release).
 
 ## Customization
 
-States can override the following via overlay:
+Replace `callerId` in the framework's `components/security-schemes.yaml`
+with any scheme OpenAPI supports (OpenID Connect, OAuth 2.0, a bearer JWT, a
+cookie), for every environment or per environment (see
+[Per environment](#per-environment)). Every domain API follows.
 
-- **Security scheme** — Replace `callerId` in the framework's `components/security-schemes.yaml` with
-  any scheme OpenAPI supports (OpenID Connect, OAuth 2.0, a bearer JWT, a cookie), for every
-  environment or per environment (see [Per environment](#per-environment)). Every domain API
-  follows. States not using JWT must also remove `/token/claims/{sub}` from the User Service
-  spec; domain APIs will need runtime authorization calls without embedded JWT claims.
-- **OAuth scopes** — Define additional scopes at the IdP level for state-specific integrations.
+## Signing in to a deployment
+
+The framework doesn't include a sign-in service; a deployment uses an
+identity provider. Two decisions give guidance for one:
+
+- **OAuth scopes** stay coarse, one per domain such as `tickets:read` and
+  `tickets:write`, as the outer limit on what a client application may ask
+  for. Which operations a caller may perform is checked by the domain's API,
+  from the caller's roles or permissions in the token. See
+  [OAuth scope granularity](../decisions/identity-access-0001-oauth-scope-granularity.md).
+- **Services and background jobs** sign in with the OAuth 2.0 client
+  credentials grant, with no user present. The service account gets an id
+  like a person's, so its actions are recorded the same way. See
+  [service-to-service authentication](../decisions/identity-access-0002-service-to-service-authentication.md).
+
+## Event actor provenance
+
+Each event records who caused it, with the
+[CloudEvents Auth Context extension](https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/authcontext.md)'s
+attributes on its envelope:
+
+- `authid`: the caller's id, `$caller.id`. Use an id, not personal
+  information such as an email address.
+- `authtype`: what kind of caller it was: `user`, `service_account`,
+  `api_key`, `system`, `unauthenticated` or `unknown`. Required when `authid`
+  is present.
+
+```yaml
+# CloudEvents extension attributes (on the envelope, not inside data)
+authtype: service_account
+authid: svc-notifications
+```
+
+Both are optional in the events contract; send them on every event you can,
+so an audit trail can say who did each thing and a broker can filter by kind
+of caller. The mock server sets them from the caller on the events its state
+machines send, and on an event published to the platform's event log,
+whatever the event itself says. See
+[event actor provenance](../decisions/identity-access-0003-event-actor-provenance.md).
 
 ## Key design decisions
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [OAuth scope granularity](../decisions/identity-access-0001-oauth-scope-granularity.md) | Coarse per-domain scopes at IdP; fine-grained enforcement via JWT `permissions` claims |
-| 2 | [Service-to-service authentication](../decisions/identity-access-0002-service-to-service-authentication.md) | Client Credentials grant; service account `userId` in JWT |
-| 3 | [Event actor provenance](../decisions/identity-access-0003-event-actor-provenance.md) | CloudEvents Auth Context extension (`authid` + `authtype`); required for FTI events |
-| 4 | [API security declarations](../decisions/identity-access-0004-api-security-declarations.md) | Shared schemes in components, chosen per state and environment; the build requires them on every domain API |
-
----
-
-## Capability coverage
-
-Standard capabilities found in major platforms (JSM, ServiceNow, IBM Cúram, Salesforce Government Cloud), and the blueprint's current coverage.
-
-Status values: **Planned** = on the roadmap with a tracking issue; **Partial** = some coverage exists; **Not in scope** = intentional design boundary; **Adapter layer** = intentionally delegated to the state adapter; **Gap** = not yet assessed.
-
-### Token management
-
-| Capability | Industry standard | Blueprint status |
-|---|---|---|
-| Immediate token revocation | All major platforms support token blocklists or session invalidation | **Adapter layer** — JWT TTL bounds exposure window (15–60 min); states requiring immediate revocation implement a blocklist or switch to session auth via overlay |
-
-### Identity federation
-
-| Capability | Industry standard | Blueprint status |
-|---|---|---|
-| Delegation and impersonation | JSM, ServiceNow, and Pega support acting-as with dual-identity audit trail | **Planned** |
-
-### Contract completeness
-
-| Capability | Industry standard | Blueprint status |
-|---|---|---|
-| Security declarations on all domain API specs | All major platforms declare auth requirements per-spec | **Implemented** — the build requires the shared schemes on every domain API, per environment |
+| 1 | [OAuth scope granularity](../decisions/identity-access-0001-oauth-scope-granularity.md) | Coarse per-domain scopes at the identity provider; finer checks by the domain's API, from the token's claims |
+| 2 | [Service-to-service authentication](../decisions/identity-access-0002-service-to-service-authentication.md) | Client credentials grant; the service account has an id like a user's |
+| 3 | [Event actor provenance](../decisions/identity-access-0003-event-actor-provenance.md) | CloudEvents Auth Context extension (`authid` and `authtype`) |
+| 4 | [API security declarations](../decisions/identity-access-0004-api-security-declarations.md) | Shared schemes in components, chosen per set and environment; release requires them on every domain API |
 
 ## References
 
-- [CloudEvents envelope pattern](../conventions/events.md)
-- [Inter-domain communication architecture](inter-domain-communication.md)
+- [Events conventions](../conventions/events.md)
 - [CloudEvents Auth Context Extension](https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/authcontext.md)
 - [CloudEvents Specification 1.0](https://cloudevents.io/)
-- IRS Publication 1075 — Safeguarding Federal Tax Information
-- NIST SP 800-53 Rev. 5 — Security and Privacy Controls
-- RFC 7519 — JSON Web Token (JWT)
-- RFC 6749 — OAuth 2.0 Authorization Framework
+- [OpenAPI security schemes](https://spec.openapis.org/oas/v3.1.0#security-scheme-object)
+- RFC 7519: JSON Web Token (JWT)
+- RFC 6749: OAuth 2.0 Authorization Framework

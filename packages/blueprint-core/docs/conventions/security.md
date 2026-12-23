@@ -158,10 +158,13 @@ event from anyone else. See [Published from outside](events.md#published-from-ou
 
 ## Sensitive fields
 
-Mark a field that holds personal information with `x-data-classification`.
-Validation warns when such a field is sortable (`sortable-sensitive-field`),
-since sort order can reveal it. See
-[x-data-classification](extensions.md#x-data-classification).
+Mark a field that holds personal information with `x-pii: true`. Validation
+warns when such a field is sortable (`sortable-sensitive-field`), since sort
+order can reveal it. It also warns for fields whose names usually hold
+personal information, such as `email`, `phoneNumber`, `dateOfBirth` or
+`address`, marked or not. To say what kind of data a field holds, use
+`dataClassification` in an annotation file; see
+[Contract metadata](../concepts/contract-metadata.md).
 
 ## Not built yet
 

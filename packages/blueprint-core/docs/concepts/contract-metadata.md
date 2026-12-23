@@ -1,302 +1,322 @@
 ---
-description: "Policy citations and annotations: how contracts record why a field or rule exists."
+description: "Annotations and registries: how contracts record notes on their elements, such as why a field exists and where a requirement comes from."
 ---
 
 # Contract Metadata
 
-This document is the architecture reference for the contract metadata system in the Safety Net
-Blueprint. It covers the policy registry, domain annotation files, TypeScript client integration,
-runtime API endpoints, validation, and overlay extensibility. Vendor systems and standards
-compared: FHIR (HL7 extensions and implementation guides), NIEM (National Information Exchange
-Model), ServiceNow GRC (Compliance Management), IBM Cúram (Rules and Evidence framework),
-Salesforce Public Sector Solutions (RegulatoryCode model), Collibra (data governance graph), and
-Apache Atlas (data catalog classification model).
+How contracts carry notes about their own elements: where a requirement comes
+from, which data is sensitive, what a person sees a field or an action called.
+This page covers registries, annotation files, validation, overlays, the
+generated client and the runtime API.
 
 ## Overview
 
-Contract metadata is a cross-cutting system that attaches machine-readable information — regulatory
-citations, data classifications, program-specific requirements — to specific elements in contract
-artifacts (OpenAPI schemas, path operations, state machine actions, AsyncAPI events).
+Contract metadata attaches machine-readable information, such as citations,
+data classifications and labels, to elements of the contracts: fields,
+state machine actions and states, registry entries, events and ruleset facts.
 
-Without this system, a state adopting the blueprint has no machine-readable way to know which
-fields are required by regulation vs. design choice, which data is sensitive, or which operations
-have compliance implications. That information currently lives in prose documentation, inline
-descriptions, and Explorer config files — none of which are queryable, versionable alongside the
-contracts, or consumable by UX clients at runtime.
+Without it, there's no machine-readable way to know which fields a policy
+requires and which are a design choice, which data is sensitive, or which
+actions have compliance consequences. That knowledge would sit in prose and
+descriptions, where it can't be queried, versioned with the contracts, or
+read by an app at runtime.
 
-The system has two distinct layers:
+There are two layers:
 
-- **Registry** — a platform-level store of standalone reference data with stable IDs, defined
-  independently of any contract element. The baseline registry holds policies (regulatory citations
-  and program rules), and is designed to accommodate additional reference data types — programs,
-  document types, agencies — without structural change. A registry entry exists whether or not any
-  element references it.
-- **Annotations** — element-keyed metadata that attaches information to a specific contract
-  element. An annotation can reference a registry entry by ID, carry a data classification, or
-  include other metadata. Annotations belong to a domain.
+- **[Registries](../getting-started/glossary.md#registry):** named lists of
+  entries with stable ids, such as a list of the policies a system follows.
+  An entry exists whether or not anything cites it. A registry belongs to a
+  domain, and its type is any name the domain gives it (`policies`,
+  `ticket-categories`).
+- **Annotations:** notes keyed to one element of a contract. An annotation can
+  cite registry entries by id, carry a data classification, or hold any other
+  property. Annotations belong to a domain.
 
-A registry entry becomes relevant to a contract element when an annotation references it.
+A registry entry becomes relevant to an element when an annotation cites it.
 
 ## Contract files
 
 | File | Purpose |
 |------|---------|
-| `platform-registry-policies.yaml` | Baseline policy definitions, keyed by stable ID |
-| `platform-registry-policies-{name}.yaml` | Additional policy files when the baseline grows large |
-| `schemas/registry-schema.yaml` | JSON Schema that validates every registry file, policies among them |
-| `{domain}-annotations.yaml` | Domain-specific annotations, keyed by element path |
-| `{domain}-annotations-{name}.yaml` | Additional annotation files when a domain's file grows large |
-| `schemas/annotations-schema.yaml` | JSON Schema that validates all annotation files |
+| `{domain}-registry-{type}.yaml` | A domain's registry of one type, keyed by stable id |
+| `{domain}-annotations.yaml` | A domain's annotations, keyed by element |
+| `schemas/registry-schema.yaml` | The framework's JSON Schema for every registry file |
+| `schemas/annotations-schema.yaml` | The framework's JSON Schema for every annotation file |
 
-Multiple policy files and multiple annotation files per domain are supported. The validator,
-TypeScript generator, and mock server discover all matching files by glob pattern and merge them.
-This allows splitting large files without changing how any tooling consumes them. See
-[Decision 1](../decisions/contract-metadata-0001-separate-policy-and-annotation-files.md) and
-[Decision 3](../decisions/contract-metadata-0003-multiple-file-support.md).
+A file's kind comes from the schema its `$schema` names, so the file names
+above are a convention. A domain can split its annotations, or a registry of
+one type, across several files; the tools combine them. See
+[Decision 1](../decisions/contract-metadata-0001-separate-policy-and-annotation-files.md)
+and [Decision 3](../decisions/contract-metadata-0003-multiple-file-support.md).
 
 ## Annotation file format
 
-Each domain has one or more annotation files (`{domain}-annotations.yaml`). The file is organized
-into three sections, each corresponding to a category of contract artifact. A field named for a
-registry type cites entries of that registry: the domain's own, or another domain's that
-`registryDomains` lists it under, as intake's cite platform's policies here:
+Each section of an annotation file annotates one kind of element. A property
+named for a registry type cites entries of that registry: the domain's own,
+or another domain's that `registryDomains` lists it under. Here the `tickets`
+domain cites its own `policies` registry:
 
 ```yaml
 $schema: https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml
-domain: intake
-registryDomains:
-  platform: [policies]
+domain: tickets
 
 schema:
-  application.members[].personalInformation.ssn:
-    dataClassification: [pii, fti]
-    programs:
-      snap: required
-      medicaid: preferred
-    policies: [snap-ssn-disclosure]
-
-  application.submittedAt:
-    programs: [snap]           # shorthand — defaults to required
-    policies: [snap-processing-clock, medicaid-processing-clock]
+  ticket.reporterEmail:
+    dataClassification: [pii]
+    label: Your email
+    policies: [contact_data_retention]
 
 operations:
-  submit:
-    policies: [snap-application-filing-date]
+  ticket.resolve:
+    label: Mark resolved
+    policies: [resolution_notice]
 
-  applications.interview:
-    programs: [snap]
-    policies: [snap-interview-requirement]
+state-machine:
+  ticket.open:
+    label: Open
+
+registry:
+  ticket-categories.billing:
+    label: Billing question
 
 events:
-  intake.application.submitted:
-    policies: [snap-application-filing-date, snap-electronic-verification]
+  tickets.ticket.resolved:
+    policies: [resolution_notice]
+
+facts:
+  priority.isUrgent:
+    description: The ticket needs an answer within the hour.
 ```
+
+To cite another domain's registry, list its type under that domain:
+`registryDomains: { platform: [policies] }`.
 
 ### Sections
 
-**`schema`** — Annotations for data model fields. Keys use JSON path notation from the data root
-(e.g., `application.members[].personalInformation.ssn`). Annotate at any granularity — a
-collection (`application.incomes[]`), a sub-object (`application.members[].citizenship`), or a
-specific field (`application.members[].citizenship.citizenshipStatus`). A key can also name one
-value of an enum field, by the field's path and the value (`transcriptEntry.speaker.staff`).
+**`schema`** — Data model fields. Keys are paths from the resource, in
+dot-and-bracket notation (`ticket.reporterEmail`, `order.items[].sku`).
+Annotate at any level: a collection (`order.items[]`), a sub-object
+(`order.shippingAddress`), or one field. A key can also name one value of an
+enum field, by the field's path and the value (`ticket.channel.email`).
 
-**`operations`** — Annotations for state machine actions and OpenAPI path operations. State machine
-actions and OpenAPI path operations are two representations of the same behavioral concept — a
-state machine action `submit` and its corresponding `POST /applications/{id}/submit` path operation
-are the same thing. Keys are the action or operation identifier.
+**`operations`** — State machine actions, keyed by the machine's object and
+the action's id (`ticket.resolve`). An action and the request the build
+generates for it are the same thing, so one key covers both.
 
-**`state-machine`** — Annotations for state machine states. Keys are the object and the state's id
-(`transcript.recording`). A field whose values are a machine's states, through
-`x-enum-source: states[].id`, takes its values' annotations from here.
+**`state-machine`** — State machine states, keyed by the object and the
+state's id (`ticket.open`). A field whose values are a machine's states,
+through `x-enum-source: states[].id`, takes its values' annotations from here.
 
-**`registry`** — Annotations for registry entries. Keys are the registry type and the entry's id
-(`transcription-services.aws-transcribe`). The registry is the domain's own, unless
-`registryDomains` lists its type under another. A field whose values are a registry's entries,
-through `x-enum-source`, takes its values' annotations from here, so a set that adds an entry
-annotates it the same way.
+**`registry`** — Registry entries, keyed by the registry type and the entry's
+id (`ticket-categories.billing`). The registry is the domain's own, unless
+`registryDomains` lists its type under another. A field whose values are a
+registry's entries, through `x-enum-source`, takes its values' annotations
+from here, so a set that adds an entry annotates it the same way.
 
-**`events`** — Annotations for AsyncAPI event channels. Keys are the event type identifier.
+**`events`** — Events, keyed by event type (`tickets.ticket.resolved`).
+
+**`facts`** — [Ruleset](rules-contracts.md) facts, keyed by the ruleset and
+the fact's path (`priority.isUrgent`). A fact in a group keeps its whole path,
+as does a fact on each item of a list (`review.months[].qualifies`).
 
 ### Annotation properties
 
-Standard annotation properties at the baseline:
+The framework defines two:
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `policies` | `string[]` | Policy IDs from the registry that apply to this element |
-| `dataClassification` | `string[]` | Data sensitivity classifications from the baseline vocabulary (e.g., `pii`, `fti`, `phi`). See [Decision 7](../decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.md). |
-| `label` | `string` | What a person sees the element called: an action's button, a field, a value, a state or a registry entry, as transcription's annotations name them. An app reads them from its generated client's `Annotations`. |
-| `description` | `string` | A sentence about the element for the person using an app, beside its label. The contracts' own descriptions are for developers. |
-| `programs` | `string[] \| object` | Programs this field or operation is relevant to. Shorthand array form defaults all entries to `required`. Map form allows per-program strength: `required`, `preferred`, or `optional`. See [Decision 8](../decisions/contract-metadata-0008-programs-property-and-strength.md). |
+| `policies` | `string[]` | Ids of entries in a `policies` registry that apply to this element |
+| `dataClassification` | `string[]` | Kinds of sensitive data the element holds, from the list below |
 
-Annotation leaf objects use `additionalProperties: true` in the schema, so states can add
-properties via overlay without schema changes and without failing `npm run validate`.
+`dataClassification` takes one or more of:
 
-## Policy file format
+- `pii`: personally identifiable information, which identifies a person, such
+  as a name, an address, a date of birth or a government id number.
+- `fti`: US federal tax information, which federal law restricts.
+- `phi`: protected health information.
+- `phi-behavioral`: behavioral health information, such as mental health or
+  substance use treatment, which often has stricter rules than other health
+  information.
+- `cjis`: criminal justice information, as the FBI's Criminal Justice
+  Information Services policy defines it.
 
-Policy files (`platform-registry-policies.yaml`, `platform-registry-policies-{name}.yaml`) are
-platform's `policies` registry: standalone regulatory and program rules keyed by stable ID:
+A classification on a key applies to everything under it: one on
+`order.shippingAddress` covers each of its fields. Validation checks the
+values, and the Explorer's data dictionaries and the generated clients read
+them. The contracts say only which fields need protecting; how they're
+protected, such as encryption and masking in logs, is up to the deployment.
+See [Decision 7](../decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.md).
+The [extensions conventions](../conventions/extensions.md#x-data-classification)
+also describe an `x-data-classification` extension on the OpenAPI field
+itself, with `pii`, `fti` and `phi`; no tool checks or reads it.
+
+Every other property is open, so a package or set can add its own without
+changing the schema. Common ones:
+
+- `label`: what a person sees the element called, such as an action's button,
+  a field, a value, a state or a registry entry.
+- `description`: a sentence about the element for the person using an app,
+  beside its label. The contracts' own descriptions are for developers.
+- A property named for any registry type, such as `ticket-categories`, which
+  cites that registry's entries as `policies` does.
+
+## Registry file format
+
+A registry file declares its domain, its type, and its entries, keyed by
+stable id. Each entry has a `description`, and whatever other fields its type
+needs, such as a citation for a policy:
 
 ```yaml
 $schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
-
-domain: platform
+domain: tickets
 type: policies
 
 entries:
-  snap-ssn-disclosure:
-    citation: "7 CFR § 273.2(g)"
-    citationUrl: "https://www.ecfr.gov/current/title-7/section-273.2"
-    description: "Agency must accept any application on the date of first contact. The date received is the application filing date."
-    programs: [snap]
+  resolution_notice:
+    description: "The reporter is told when their ticket is resolved."
+    citation: "Support Policy § 4.2"
+    citationUrl: "https://example.org/support-policy#4-2"
 
-  medicaid-processing-clock:
-    citation: "42 CFR § 435.912"
-    citationUrl: "https://www.ecfr.gov/current/title-42/section-435.912"
-    description: "Medicaid determination must be made within 45 days of application (90 days for disability-based)."
-    programs: [medicaid]
-
-  snap-processing-clock:
-    citation: "7 CFR § 273.2"
-    citationUrl: "https://www.ecfr.gov/current/title-7/section-273.2"
-    description: "SNAP determination must be made within 30 days of application."
-    programs: [snap]
+  contact_data_retention:
+    description: "Contact details are deleted 90 days after a ticket closes."
+    citation: "Data Retention Policy § 2"
 ```
 
-Policy IDs are stable across versions. Renaming a policy ID is a breaking change — add a new ID
-and deprecate the old one rather than renaming.
-
-The policies registry is platform's, and annotations in any domain cite it by listing it in
-`registryDomains` (`platform: [policies]`). The `programs` field indicates which benefit programs the policy applies to; omit it if the policy
-applies universally.
+Entry ids are stable across versions. Renaming one is a breaking change: add a
+new id and mark the old one `deprecated: true` rather than renaming it. See
+[Decision 6](../decisions/contract-metadata-0006-citation-url.md) for
+`citationUrl`.
 
 ## Validation
 
-Annotation and policy files are validated as part of `npm run validate`. Two validation levels apply:
+Annotation and registry files are checked by `blueprint-validate`, at two
+levels:
 
-**Schema validation (error)** — The file must conform to the JSON Schema defined in the
-corresponding schema file. Structural errors (missing required fields, wrong types, malformed
-values) fail the build.
+**Schema validation** — the file must match its schema. Structural errors,
+such as a missing required field, a wrong type, or a key in the wrong form,
+are errors.
 
-**Cross-reference validation (warning)** — Every key in the `schema`, `operations`, and `events`
-sections is checked against the corresponding contract artifact for the domain. A key that does not
-match any element in the contract produces a warning, not an error. This is intentional: states
-may annotate elements that exist only in their overlay, not in the baseline.
-
-The cross-reference validator resolves keys as follows:
+**Cross-reference validation** — every key in every section must name
+something that exists. A key that matches nothing is an error
+(`unknown-annotation-{section}-key`), since an annotation attached to nothing
+would silently stop appearing anywhere. Keys resolve against:
 
 | Section | Resolves against |
 |---------|-----------------|
-| `schema` | OpenAPI component schema field paths in `{domain}-openapi.yaml`, and their enum values |
-| `operations` | State machine action IDs in `{domain}-state-machine.yaml` and OpenAPI operationIds |
-| `state-machine` | State ids of the set's state machines |
-| `registry` | Entry ids of the set's registries |
-| `events` | AsyncAPI channel addresses in the domain's AsyncAPI documents, including the generated `*-events-asyncapi.yaml` |
+| `schema` | OpenAPI component schemas, the annotation's own domain's first, with their fields, sub-resources and enum values |
+| `operations` | State machine actions, as `{object}.{action}` |
+| `state-machine` | State machine states, as `{object}.{state}` |
+| `registry` | Entries of the domain's registry of that type, or the domain `registryDomains` names |
+| `events` | AsyncAPI channels, including the generated `*-events-asyncapi.yaml` |
+| `facts` | Facts of the annotation's own domain's compiled rulesets |
 
-Policy ID references in `policies: [...]` are also validated — referencing a policy ID that does
-not exist in any policy file produces a warning.
+A cited registry entry that doesn't exist is an error too
+(`unknown-registry-citation`), and so is a type `registryDomains` lists under
+a domain that has no such registry (`registry-domains`).
+
+Validation runs on the build, after overlays, so an annotation can name an
+element that an overlay adds.
 
 ## Overlay extensibility
 
-The build pipeline processes annotation and policy files alongside all other contract artifacts.
-States extend baseline annotations and policies using the standard overlay mechanism — the same
-JSONPath-based overlay actions used for OpenAPI specs.
+The build applies overlays to annotation and registry files as it does to
+every other contract, with the same [overlay actions](../guides/overlay-guide.md#overlay-actions).
 
-A state adds a policy with a registry file of its own that declares the domain whose registry it
-adds to — an overlay doesn't add one:
+A set adds entries to a registry with a registry file of its own that declares
+the same domain and type, since files of one domain and type combine. An
+overlay changes documents already in the set, so it can't add a file:
 
 ```yaml
-# state-registry-policies.yaml
+# support-registry-policies.yaml
 $schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
-domain: platform
+domain: tickets
 type: policies
 
 entries:
-  state-county-residency:
-    citation: "State Admin Code § 123.4"
-    description: "County residency must be verified for all applicants."
-    programs: [snap]
+  escalation_contact:
+    description: "An escalated ticket names a contact in the support team."
+    citation: "Support Policy § 6.1"
 ```
 
-It changes baseline annotations with an overlay that names the context it changes with `x-domain`:
+It changes a package's annotations with an overlay that names the domain with
+`x-domain`:
 
 ```yaml
-x-domain: intake
+overlay: 1.0.0
+info:
+  title: Ticket annotations
+  version: 1.0.0
+x-domain: tickets
 actions:
-  # Add a state-specific annotation to an existing element
-  - target: $.schema['application.members[].countyCode']
+  - target: $.schema
+    description: Classify the assignee field
     update:
-      dataClassification: [pii]
-      programs: [snap]
+      ticket.assigneeId:
+        dataClassification: [pii]
 
-  # Reference a state-specific policy from a baseline element
-  - target: $.schema['application.members[].countyCode'].policies
+  - target: $.operations['ticket.escalate'].policies
+    description: Cite the set's own policy beside the package's
     update:
-      - state-county-residency
+      - escalation_contact
 ```
 
-States can add new annotation properties not in the baseline vocabulary without schema changes,
-because the annotation leaf level uses `additionalProperties: true`.
+The second action adds to a `policies` list the package's annotation already
+has; an action whose target isn't there stops the build.
+
+Because annotation properties are open, a set can add properties the
+framework doesn't define without changing the schema.
 
 ## TypeScript client integration
 
-Annotation files are compiled into the generated domain package at `npm run clients:typescript` and
-accessible as `Annotations` on the domain namespace — no separate import required:
+`blueprint-generate-ts-clients` compiles each domain's annotation files into
+its generated client, as `Annotations` on the domain's namespace, with no
+separate import:
 
 ```typescript
-// Element annotation lookup
-intake.Annotations.schema['application.members[].personalInformation.ssn']
-// → { dataClassification: ['pii', 'fti'], policies: ['snap-ssn-disclosure'] }
+tickets.Annotations.schema['ticket.reporterEmail']
+// → { dataClassification: ['pii'], label: 'Your email', policies: ['contact_data_retention'] }
 ```
 
-`Annotations` is a typed `as const` object — no runtime fetch required. Overlays are applied at
-build time, so a state's generated client reflects their customized annotations. `Annotations`
-mirrors the annotation file structure with `schema`, `operations`, and `events` sub-objects.
-
-For policy lookups, use the platform API (see below) rather than a baked-in static export.
+`Annotations` is a typed `as const` object with one sub-object per section,
+read with no runtime fetch. Overlays are applied at build time, so the
+generated client has the set's annotations. For registry entries, such as a
+policy's citation, use the platform's registry API.
 
 ## Runtime API
 
-The platform registry endpoints serve registry data — policies and any other registry type the
-contracts declare — for UI clients, tooling, and any consumer that cannot bundle the static client
-or needs fresh data after overlay changes. They come with the framework, in every contract set, and
-read the registry files themselves, so a new registry type is served with nothing added:
+The [platform](platform.md) serves every registry the contracts declare, for
+apps, tooling, and anything that can't bundle the generated client. These
+requests come with the framework in every contract set, and read the registry
+files themselves, so a new registry type is served with nothing added:
 
 ```
 GET /platform/registry                              the registries, by domain and type, with their entry counts
-GET /platform/registry/{domain}/{type}              a registry's entries — /platform/registry/platform/policies
+GET /platform/registry/{domain}/{type}              a registry's entries, such as /platform/registry/tickets/policies
 GET /platform/registry/{domain}/{type}/{entryId}    one entry
 ```
 
-A registry is the list of the domain that owns it ([Registry entry](platform.md#registry-entry)).
-Every file of a domain's type contributes, so a state adds entries with a file of its own that
-declares that domain; an entry id two files define is an error. See the framework's `platform-registries-openapi.yaml` for the schema. An
-entry has its `id`, its `description`, and whatever fields its type defines — for a policy,
-`citation`, `citationUrl` and `programs`.
+A registry is the list of the domain that owns it
+([Registry entry](platform.md#registry-entry)). Every file of that domain and
+type contributes, and an entry id two files define is an error. See the
+framework's `platform-registries-openapi.yaml` for the schema. An entry has its
+`id`, its `description`, and whatever fields its type defines.
 
-> **Future capability:** reverse-lookup — querying from the policy direction ("what elements
-> reference this policy?") — can be added as an `expand=elements` parameter on the existing
-> endpoint without breaking changes.
-
-**Annotations** as a runtime endpoint are deferred. The TypeScript static export covers the
-primary use case (domain implementations bundling their generated client). If a cross-domain
-compliance dashboard use case emerges that needs a live annotation query, an
-`/intake/annotations` endpoint (or platform-level equivalent) would be added at that time. See
-[Decision 4](../decisions/contract-metadata-0004-annotation-endpoint-placement.md) for the placement rationale.
+Annotations have no runtime endpoint: clients read them from the generated
+client. See [Decision 4](../decisions/contract-metadata-0004-annotation-endpoint-placement.md)
+for where one would go, and
+[Decision 9](../decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.md)
+for why filtering happens in the client.
 
 ## Key design decisions
 
 | # | Decision | Summary |
 |---|----------|---------|
-| 1 | [Separate policy and annotation files](../decisions/contract-metadata-0001-separate-policy-and-annotation-files.md) | Policies are standalone; annotations reference them by ID |
-| 2 | [Annotation file sections](../decisions/contract-metadata-0002-annotation-file-sections.md) | Three sections map to artifact types: schema, operations, events |
-| 3 | [Multiple file support](../decisions/contract-metadata-0003-multiple-file-support.md) | Both policy and annotation files support splitting for scale |
-| 4 | [Annotation endpoint placement](../decisions/contract-metadata-0004-annotation-endpoint-placement.md) | Domain-scoped initially; platform-level is a future option |
-| 5 | [Element path format](../decisions/contract-metadata-0005-element-path-format.md) | Dot-and-bracket notation borrowed from JSONPath; data-root-centric; explicit array brackets |
-| 6 | [Citation URL](../decisions/contract-metadata-0006-citation-url.md) | Optional `citationUrl` alongside the display `citation` string |
-| 7 | [dataClassification vocabulary](../decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.md) | Extensible baseline vocabulary; baseline values schema-enforced, states can extend |
-| 8 | [programs property and strength](../decisions/contract-metadata-0008-programs-property-and-strength.md) | Renamed from `requiredForPrograms`; map form with per-program strength; shorthand defaults to `required` |
-| 9 | [Annotation filtering is a client-side concern](../decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.md) | Consumers filter by annotation dimension using the TypeScript annotation export; no server-side annotation filter parameter. |
-
----
-
+| 1 | [Separate policy and annotation files](../decisions/contract-metadata-0001-separate-policy-and-annotation-files.md) | Registry entries stand alone; annotations cite them by id |
+| 2 | [Annotation file sections](../decisions/contract-metadata-0002-annotation-file-sections.md) | Sections by the kind of element annotated, so each key is checked against the right contract |
+| 3 | [Multiple file support](../decisions/contract-metadata-0003-multiple-file-support.md) | Registries and annotations can be split across files |
+| 4 | [Annotation endpoint placement](../decisions/contract-metadata-0004-annotation-endpoint-placement.md) | Where a runtime annotations endpoint would go |
+| 5 | [Element path format](../decisions/contract-metadata-0005-element-path-format.md) | Dot-and-bracket notation borrowed from JSONPath, from the resource, with explicit array brackets |
+| 6 | [Citation URL](../decisions/contract-metadata-0006-citation-url.md) | Optional `citationUrl` beside the display `citation` |
+| 7 | [dataClassification vocabulary](../decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.md) | A schema-enforced vocabulary that a set can extend |
+| 8 | [Relevance and strength](../decisions/contract-metadata-0008-programs-property-and-strength.md) | An open property naming who an element matters to, with how strongly for each (`required`, `preferred` or `optional`); the framework doesn't define it |
+| 9 | [Annotation filtering is a client-side concern](../decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.md) | Clients filter annotations from the generated client; the server has no filter parameter |
