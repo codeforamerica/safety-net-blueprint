@@ -9,7 +9,8 @@ you can try out. The domain here handles support tickets: a ticket is opened,
 then resolved, and can be opened again. You'll:
 
 - start a project;
-- describe the domain's API and the states a ticket goes through;
+- describe the domain's API: the requests it answers, the states a ticket
+  goes through, and the events it sends;
 - check what you wrote;
 - try it on the [mock server](../../../blueprint-mock-server/docs/mock-server.md)
   and in the [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md).
@@ -78,9 +79,11 @@ To add another resource to the domain, run
 `npx blueprint-scaffold resource Comment --domain tickets`. Run
 `npx blueprint-scaffold --help` to see everything it does.
 
-## 3. Add actions
+## 3. Add actions and an event
 
-An action moves a ticket from one state to another. Add two to
+An action moves a ticket from one state to another. An event is how the
+domain tells others that something happened, so they can react without the
+domain knowing who they are. Add two actions and one event to
 `contracts/tickets-state-machine.yaml`, under `initialState`:
 
 ```yaml
@@ -90,17 +93,29 @@ An action moves a ticket from one state to another. Add two to
         transition:
           from: open
           to: resolved
+        steps:
+          - emit: resolved
       - id: reopen
         description: Open the ticket again.
         transition:
           from: resolved
           to: open
+    emits:
+      - id: resolved
+        description: The ticket was resolved.
 ```
 
 Each action becomes a request in the API: `resolve` becomes
-`POST /tickets/{ticketId}/resolve`, named `resolveTicket`. An action can also say who may take it and what else happens when it
-runs, such as recording the time or notifying another domain. See the
-[behavioral contract DSL](../concepts/behavioral-contract-dsl.md).
+`POST /tickets/{ticketId}/resolve`, named `resolveTicket`. Its step sends the
+`resolved` event, which `emits` declares. Events are named for the domain,
+the resource and what happened, so this one is `tickets.ticket.resolved`.
+Creating, updating or deleting a ticket sends an event on its own, such as
+`tickets.ticket.created`; any other event is one you declare and send.
+
+An action can also say who may take it and what else happens when it runs,
+such as recording the time. See the
+[behavioral contract DSL](../concepts/behavioral-contract-dsl.md), and
+[Events](../concepts/inter-domain-communication.md) for when to send one.
 
 ## 4. Build and check
 
@@ -110,8 +125,11 @@ npx blueprint-validate --spec=./build
 ```
 
 The build puts your contracts together, in `build/`, with the ones every
-system gets from the framework. It adds the action requests to your API, and
-makes the Explorer's documentation pages. The
+system gets from the framework. It adds the action requests to your API,
+writes `tickets-events-asyncapi.yaml`, your domain's events in
+[AsyncAPI](https://www.asyncapi.com/), and makes the Explorer's documentation
+pages. The requests and the events together are your domain's API: everything
+the rest of a system sees of it. The
 check, `blueprint-validate`, reports anything that breaks the
 [conventions](../conventions/README.md) or doesn't fit together, such as an
 action that names a state the machine doesn't have.
@@ -170,8 +188,17 @@ Creating a ticket doesn't need to say who is asking, but an action does:
 [`X-Caller-Id`](../../../blueprint-mock-server/docs/mock-server.md#caller-context)
 gives it. It
 answers `200` with the ticket, now `resolved`. Resolve it again and it's
-rejected with `409`, because only an open ticket can be resolved. Stop the
-server with Ctrl-C.
+rejected with `409`, because only an open ticket can be resolved.
+
+The platform keeps a log of every event sent. List it:
+
+```bash
+curl http://localhost:1080/platform/events
+```
+
+It has two: `tickets.ticket.created` and `tickets.ticket.resolved`, each with
+the ticket's `id` as its `subject`. Another domain would react to them. Stop
+the server with Ctrl-C.
 
 ## 7. Open it in the Explorer
 
@@ -217,6 +244,10 @@ third step. See [Scenarios](../concepts/scenarios.md) for how to write them.
   patterns an API follows.
 - [State machines](../concepts/behavioral-contract-dsl.md): who may
   take an action, what it does, and how a domain reacts to events.
+- [Events](../concepts/inter-domain-communication.md): what your domain
+  sends when something happens, so other domains can react, and when to send
+  an event instead of calling another domain. [Events](../conventions/events.md)
+  in the conventions says how to name and shape them.
 - [Rules contracts](../concepts/rules-contracts.md): describe how a decision
   is made.
 - [Contract metadata](../concepts/contract-metadata.md): attach information
@@ -233,5 +264,8 @@ third step. See [Scenarios](../concepts/scenarios.md) for how to write them.
   add a check of your own, in any language.
 - [API Clients](../../../blueprint-cli/docs/api-clients.md): generate code
   for calling your API.
+- [Explorer environments](../../../blueprint-explorer/README.md#environments):
+  have the Explorer call your running mock server, or a real one, instead of
+  the mock in the page.
 - [Mock Server](../../../blueprint-mock-server/docs/mock-server.md): seed
   data, watch events, and stand in for outside services.

@@ -112,7 +112,7 @@ $defs:
         minLength: 1
         description: >
           Optional CEL condition. When true, the SLA is marked completed.
-          Defaults to resource status = completed.
+          Without it, the SLA never completes.
       resetWhen:
         type: string
         minLength: 1

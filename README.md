@@ -63,22 +63,18 @@ Using the framework to define a new contract-driven API domain — whether exten
 
 ```bash
 npm install
-
-# Start the mock server
+npm run build
+npm run release:local
 npm start
 ```
+
+`npm run build` builds the safety-net contracts, `npm run release:local` makes a release of them for this machine, and `npm start` starts the mock server on it.
 
 The mock server runs at `http://localhost:1080`. To browse the APIs and try them, open the Explorer's API reference: `packages/safety-net-explorer/index.html`, or the [Explorer hub](https://codeforamerica.github.io/safety-net-blueprint/packages/safety-net-explorer/) online.
 
 ## Contributing
 
-After cloning, run the one-time setup to install the pre-push git hook:
-
-```bash
-npm run setup:hooks
-```
-
-This installs a hook that runs before every push. The hook checks that the committed Explorer outputs and other generated files are up to date, and stops the push if they aren't. It doesn't run tests: run `npm run preflight` yourself before opening a PR. Use `git push --no-verify` to skip the hook for work-in-progress pushes.
+`npm install` also installs a git hook that runs before every push. The hook checks that the committed Explorer outputs and other generated files are up to date, and stops the push if they aren't. It doesn't run tests: run `npm run preflight` yourself before opening a PR. Use `git push --no-verify` to skip the hook for work-in-progress pushes.
 
 If your change affects a published package, include a changeset before opening a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidance on writing changeset descriptions and how the release process works.
 

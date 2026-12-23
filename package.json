@@ -43,7 +43,6 @@
     "test:mock-server": "node packages/blueprint-mock-server/tests/run-tests.js --integration --contracts=$npm_package_config_release --raw-contracts=packages/safety-net-contracts/src --env-variables=packages/safety-net-contracts/environments/dev-localhost.env --stop",
     "test:contracts": "node packages/safety-net-contracts/tests/run-tests.js --integration --contracts=$npm_package_config_release --seed=$npm_package_config_release --clients=$npm_package_config_clients --stop",
     "preflight": "bash scripts/preflight.sh",
-    "setup:hooks": "git config core.hooksPath scripts/hooks && echo 'Git hooks installed. Pre-push hook will run preflight before every push. Use git push --no-verify to skip.'",
     "changeset": "node scripts/changeset.js",
     "changeset:version": "changeset version",
     "version": "changeset version",
