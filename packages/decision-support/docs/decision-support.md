@@ -260,7 +260,8 @@ arrives after the suggestion was decided does nothing.
 ## Out of scope
 
 - **Producing suggestions** — assistants, rules and extraction services propose
-  them; see [AI Services](../../../docs/architecture/cross-cutting/ai-services.md).
+  them; see the [analysis pattern](patterns/analysis.md) for a model or a
+  vendor's service, and [AI Services](../../../docs/architecture/cross-cutting/ai-services.md).
 - **Reporting** — across records, from each domain's metrics.
 - **The decision itself** — the person's, under the rules of the domain that
   owns the record; a suggestion only helps them make it.

@@ -1,40 +1,41 @@
 ---
-description: "Have a model or a vendor read loose content, such as a conversation, and propose changes for a worker to review."
+description: "Have a model or a vendor's service read unstructured content, such as a conversation, and propose suggestions for a person to review."
 ---
 
 # Analysis
 
 ## Summary
 
-A model or a vendor's service reads loose content — a conversation, a document — beside the record it bears on, and proposes changes and things for a worker to look into. It sits behind an adapter the state runs, as a capability in the domain that owns the content, and everything it produces is a Suggestion a worker or a rule accepts before any record changes.
+A model or a vendor's service reads unstructured content, such as a conversation or a document, beside the record it bears on, and proposes changes and things for a person to look into. It sits behind an [adapter](../../../blueprint-core/docs/patterns/adapter.md) that whoever runs the system runs, in the domain that owns the content. Everything it produces is a [suggestion](../decision-support.md#suggestion), which a person accepts before any record changes.
 
 ## Use when
 
-- Getting the answer takes judging what loose content means: what an applicant said, what a pay stub shows, whether a document is legible.
-- The answer may differ from one run to the next, or from one model or vendor to another, and that's acceptable because a person or a rule checks it before it counts.
+- Getting the answer takes judging what unstructured content means: what a customer said on a call, what a receipt shows, whether a scanned document is legible.
+- The answer may differ from one run to the next, or from one model or vendor to another, and that's acceptable because a person checks it before it counts.
 
 ## Don't use when
 
-- The answer follows from structured data by a rule that has to give the same answer every time, such as which interview requirements apply or whether income is below expenses.
-  - `use_instead`: A ruleset, run by a state machine's evaluate: step, with no adapter. The policy is the blueprint's and lives in the contracts; analysis is the state's service.
-- Checking a fact about a person with an outside authority, such as income or immigration status.
-  - `use_instead`: A Data Exchange service call (patterns/cross-domain-communication.yaml, async_command).
+- The answer follows from structured data by a rule that has to give the same answer every time, such as whether an order's total is over a limit.
+  - `use_instead`: A [ruleset](../../../blueprint-core/docs/concepts/rules-contracts.md), run by a state machine's `evaluate:` step, with no adapter. The rules live in the contracts; analysis lives behind an adapter.
+- Checking a fact with an outside authority, such as whether an address exists.
+  - `use_instead`: A request-and-answer [adapter](../../../blueprint-core/docs/patterns/adapter.md), or an [async command](../../../blueprint-core/docs/patterns/cross-domain-communication.md#async_command) when the answer comes later.
 - Turning a live stream into its content, such as speech into transcript lines.
-  - `use_instead`: The browser-to-vendor stream (patterns/browser-vendor-stream.yaml); analysis reads what that produces.
+  - `use_instead`: The [browser-to-vendor stream](../../../blueprint-core/docs/patterns/browser-vendor-stream.md); analysis reads what that produces.
 
 ## Rules
 
-- Never let analysis change a record. Its results become Suggestions: a proposed change carries the call that would make it, and a flag informs without proposing anything. A worker or a rule accepts a proposed change before it runs, through the record's own operation.
-- Put it in the context that owns what it reads — transcript analysis in transcription beside transcripts, document analysis in document-management — so a contract set gets it with that context. Don't make analysis a domain of its own: it has no subject of its own, only the transcript or document version it read.
-- Give each kind of content its own capability and adapter, not each domain and not each technique. A transcript and a document differ in timing, in what a result cites and in what a state runs behind them; filling a schema, asking a language model and running a document service are ways to implement one capability, and the contract doesn't say which a state chose. A state may point several adapters at one model.
-- Keep the model or vendor behind the adapter (patterns/adapter.yaml); no contract names one. A state that runs two services for one capability, such as one for changes and one for flags, combines them behind its adapter.
-- Tie every result to where it came from — the transcript lines, or the document version and place on the page — so a worker can check it.
-- Put deterministic checks beside it, not inside it. A ruleset's flags and an analysis's flags land in the same Suggestions, each saying where it came from, so a worker sees both in one place.
+- Never let analysis change a record or create suggestions itself. The adapter returns its proposals, and the state machine of the domain that called it creates each as a suggestion, with the `createSuggestion` operation. Suggestions are either `operation` suggestions, which propose a change and carry the call that would make it, or `informing` suggestions, which point something out without proposing anything. A person accepts a proposed change before it's made, and accepting makes it through the record's own operation, as that person.
+- Put it in the domain that owns what it reads, such as transcript analysis beside transcripts, so a contract set gets it with that domain. Don't make analysis a domain of its own: it has no records of its own, only the transcript or document it read.
+- Give each kind of content its own adapter contract, not each domain and not each technique. A transcript and a document differ in timing, in what a result cites and in what runs behind them. Filling a schema, asking a language model and calling a document service are ways to implement one adapter, and the contract doesn't say which was chosen. One deployment may point several adapters at one model.
+- Keep the model or vendor behind the adapter; no contract names one. A deployment that runs two services for one kind of content, such as one for changes and one for things to look into, combines them behind its adapter.
+- Tie every result to the records it came from, such as the transcript entries that hold the lines, as the suggestion's `evidence`, so a person can check it. Each piece of evidence names a record by `sourceType` and `sourceId`, and, for a suggestion whose call carries a JSON Patch, the `path` of the change it backs up. The kinds of record evidence can cite are entries of the `suggestion-evidence-sources` registry.
+- Set a suggestion's `confidence` only from a source whose scores are measured, such as a document-reading service. A language model, the kind of model behind chat assistants, gives an estimate that is text it generated, not a measured probability.
+- Put rules that give the same answer every time beside analysis, not inside it. The suggestions a ruleset leads to and the ones analysis proposes land in the same list, so a person sees both in one place. Each names what proposed it with `authorType` and `authorId`: for a ruleset's, the record whose state machine ran it, such as `authorType: ticket`.
 
 ## Example
 
-During an interview, transcript analysis reads the conversation so far and the application, and proposes adding a household member, citing the lines that said so; the worker accepts it, and the application's own operation makes the change. The interview flags ruleset, run by the interview's state machine, flags income below expenses in the same list of Suggestions.
+During a support call, the transcript's state machine calls a transcript analysis adapter, which reads the conversation so far and the customer's ticket, and proposes changing the ticket's product to the one the customer named, citing the lines that said so. The state machine creates that proposal as a suggestion. The support agent accepts it, and the ticket's own update operation makes the change. A ruleset run by the ticket's state machine points out that the ticket has no contact email, in the same list of suggestions.
 
 ## Rationale
 
-docs/architecture/cross-cutting/ai-services.md
+[Decision Support Domain](../decision-support.md)
