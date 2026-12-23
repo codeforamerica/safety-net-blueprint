@@ -1,14 +1,14 @@
 ---
-description: "Ongoing client relationships, staff and organizational structure."
+description: "Cases: the ongoing relationship with a client or household. Staff and organizational structure are planned."
 ---
 
 # Case Management Domain
 
 ## Overview
 
-The Case Management domain manages ongoing client relationships, staff, and organizational structure.
+The Case Management domain manages cases, the ongoing relationship with a client or household. Staff and organizational structure are planned.
 
-## Current Implementation
+## Built
 
 ### Case
 
@@ -32,7 +32,9 @@ The long-lived relationship with a client or household — it spans years, multi
 - `members` uses structured `CaseMember` objects (`personId` + `relationship`) rather than a flat ID array — follows Salesforce's `CaseContactRole` pattern. Adding per-member fields later (e.g., `role`, `startDate`) is a non-breaking change.
 - Effective dates use `date` format (not `date-time`) since eligibility periods are date-granular, matching FHIR Coverage `period`.
 
-## Future Work
+## Planned
+
+Not built yet: the entities below, their relationships, and a case state machine. Staff are Users in [Identity & Access](identity-access-architecture.md), with roles such as `case_worker` and `supervisor`.
 
 ### Entities
 
@@ -53,18 +55,18 @@ Office (1) ──────< (many) Team
 Team (1) ────────< (many) CaseWorker
 Supervisor (1) ──< (many) CaseWorker (via supervisorId)
 CaseWorker (1) ──< (many) Task (via assignedToId)
-CaseWorker (1) ──< (many) Case (via assignedWorkerId)
+CaseWorker (1) ──< (many) Case (via assignedToId)
 ```
 
 ## Contract Artifacts
 
-Case Management is primarily **data-shaped** — most interactions are CRUD on cases, workers, teams, and offices. Some operations are behavioral (case transfer, workload rebalancing).
+Case Management is primarily **data-shaped** — mostly create, read, update and delete operations on cases; workers, teams and offices are planned. Some planned operations are behavioral (case transfer, workload rebalancing).
 
-| Artifact | Status | Notes |
+| Artifact | Built | Notes |
 |----------|--------|-------|
-| OpenAPI spec | Alpha | `case-management-openapi.yaml` — Case CRUD. Workers, supervisors, offices, teams, assignments, caseloads TBD |
-| State machine YAML | TBD | Case lifecycle (active, inactive, closed, transferred) with guards and effects |
-| Rules YAML | TBD | Assignment routing rules (skill/program matching, workload balancing) |
+| OpenAPI spec | Yes | `case-management-openapi.yaml` — Case CRUD. Not built yet: workers, supervisors, offices, teams, assignments, caseloads |
+| State machine YAML | No | Planned: case lifecycle (active, inactive, closed, transferred) with guards and effects |
+| [Rules](../../blueprint-core/docs/concepts/rules-contracts.md) YAML | No | Planned: assignment routing rules (skill/program matching, workload balancing) |
 
 ## Key Design Questions
 

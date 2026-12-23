@@ -8,21 +8,21 @@ The Workflow domain manages the lifecycle of caseworker tasks — the discrete u
 
 ## Overview
 
-The Workflow domain owns task creation, assignment, state transitions, SLA tracking, and the domain events that drive cross-domain coordination. It does not determine eligibility, manage case data, or send notices — those are downstream domain concerns that subscribe to workflow events.
+The Workflow domain owns task creation, assignment, state transitions, SLA tracking, and the domain events that drive cross-domain coordination. It does not determine eligibility, manage case data, or send notices — those belong to other domains, which can subscribe to workflow events.
 
 The primary object is the **Task** — a unit of work assigned to a caseworker, supervisor, or automated process. Tasks move through an explicit lifecycle governed by a state machine, carry deadline tracking via SLA types, and route to **Queues** that control caseworker visibility and workload distribution. All major platforms have equivalent concepts: task/work item, queue/team, and SLA/deadline tracking.
 
 ## What happens during case processing
 
-1. When a triggering event occurs — such as an application being submitted — a caseworker task is created and assigned to the appropriate queue. The regulatory processing clock starts at this point.
-2. The task is routed to a queue based on program type, geography, workload, and agency rules. Routing logic is fully replaceable per state.
-3. A caseworker claims the task from the queue and begins active work.
+1. When an application is submitted (`intake.application.submitted`), workflow creates an `application_review` task for it. A task tracks a regulatory deadline through the SLA types it's created with; see [SLA types](#sla-types). Not built yet: the review task is created with none, so it has no SLA deadline, and the SLA warning and breach timers aren't scheduled for it.
+2. The task is routed to a queue. The baseline routes on the programs applied for: a SNAP-only application goes to `snap-intake`, anything else to `general-intake`. States replace the routing procedure to route on geography, workload or their own rules.
+3. A caseworker claims the task from the queue and begins active work. Intake reacts to the claim by opening the application for review and creating its interview record.
 4. The caseworker reviews submitted data, conducts required interviews, and requests and reviews documents.
 5. If the caseworker is waiting for a client response or a third-party verification result, the task enters a waiting state. Client-caused delays are excluded from the agency's processing clock under federal regulations. (7 CFR § 273.2)
-6. For SNAP, the agency must determine within 1 business day whether the household qualifies for the 7-day expedited track. If so, the task is moved to a higher-priority SLA track. (7 CFR § 273.2(i))
-7. When a deadline approaches or supervisor involvement is needed, the task is escalated. Escalation does not pause the regulatory clock — the deadline continues running.
-8. For determinations requiring supervisor sign-off, the caseworker submits the task for supervisor review. The supervisor either approves completion or returns the task for revision. (7 CFR § 275)
-9. The task is marked complete. Downstream domains are notified and react accordingly.
+6. For SNAP, the agency must determine within 1 business day whether the household qualifies for the 7-day expedited track. (7 CFR § 273.2(i)) When eligibility screening finds that it does (`eligibility.determination.expedited`), workflow sets `isExpedited` on the review task, which raises its `priority` to 1. The task's SLA types don't change: they're fixed when the task is created.
+7. When a deadline approaches or supervisor involvement is needed, the task is escalated, by a person or by a timer. Escalation does not pause the regulatory clock — the deadline continues running.
+8. When a determination needs supervisor sign-off (`intake.application.approval_needed`), the review task moves to `pending_review` and workflow creates a `determination_approval` task for a supervisor. If the supervisor rejects the determination, the review task returns to the caseworker. (7 CFR Part 275)
+9. When intake closes the application, workflow approves the review task if it's `pending_review`, completes it if it's `in_progress`, or cancels it if it's still `pending`, and completes any `determination_approval` task. Completing a task emits `workflow.task.completed`. Not built yet: a domain that reacts to it.
 
 ## Regulatory requirements
 
@@ -50,43 +50,49 @@ A task is the atomic unit of caseworker activity — reviewing an application, v
 Key fields:
 - `status` — the current lifecycle state; see [Decision 1](decisions/workflow-0001-task-state-is-explicit-not-derived.md)
 - `assignedToId` — the caseworker currently responsible; null when the task is unassigned and in a queue
-- `subjectType` / `subjectId` — polymorphic link to the record the task is about (application, case, document); see [Decision 7](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md)
-- `taskType` — discriminator for task-type-specific lifecycle branches (e.g., fair hearing tasks alongside standard casework)
+- `subjectType` / `subjectId` — polymorphic link to the record the task is about (`application`, `case`, `document`, `appointment`)
+- `taskType` — an open string naming the kind of work, such as `application_review` or `determination_approval`; [guards](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md#state-machine-files--state-machineyaml) can use it for task-type-specific lifecycle branches; see [Decision 7](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md)
+- `programType` — the program a standalone task is for; routing uses it when the task isn't linked to an application
 - `queueId` — the queue the task is routed to; determines caseworker visibility
 - `priority` — numeric processing urgency (1=expedited, 2=high, 3=normal, 4=low); lower number = higher urgency; see [Decision 9](decisions/workflow-0009-numeric-integer-priority.md)
-- `isExpedited` — whether the household qualifies for the expedited SNAP track; when true, `setPriority` sets `priority` to 1
+- `isExpedited` — whether the household qualifies for the expedited SNAP track; when true, `setPriority` sets `priority` to 1, otherwise 3
 - `slaInfo` — array of per-SLA-type deadline tracking entries; see [SLA and deadline management](#sla-and-deadline-management)
-- `blockedAt` — timestamp set when the task enters an awaiting state; cleared on resume; the SLA engine uses this to calculate excluded time
-- `escalatedAt` — timestamp set when the task is escalated; preserved through de-escalation for audit
+- `slaDeadline` — the earliest deadline among the task's running `slaInfo` entries; the SLA warning and breach timers are scheduled from it
+- `blockedAt` — timestamp set when the task enters an awaiting state; cleared on resume
+- `escalatedAt` — timestamp set when the task is escalated: `escalate` sets it each time, and `sla-escalate` sets it only if it's empty; kept through de-escalation for audit
+- `cancelledAt` — timestamp set when the task is cancelled; cleared on reopen
+- `outcome` / `completionNotes` / `completedAt` — recorded on `complete` or `approve`
 
 All major platforms have an equivalent task/work item concept with explicit ownership, status, and deadline tracking.
 
 ### Queue
 
-A queue is a named pool of tasks, typically organized by program type, team, or skill level. Tasks route to a queue automatically when created or released. Supervisors manage queues to balance workload.
+A queue is a named pool of tasks, typically organized by program type, team, or skill level. The `assignToQueue` procedure sets a task's `queueId` when the task is created, released, de-escalated or reopened, and again when its `programType` or `queueId` changes. Supervisors can move a task to another queue with `assign`.
 
 Key fields:
 - `name` — logical identifier used by routing rules (e.g., `snap-intake`, `general-intake`)
-- Queue membership is determined dynamically by routing rules at claim time — workers are not members of a queue in a static sense
+- `description` — what the queue is for
 
-Queue definitions are deployment-time configuration, not runtime data. See [Decision 19](decisions/workflow-0019-queue-definitions-in-workflow-configyaml.md).
+Workers are not members of a queue: a task belongs to a queue, and any caseworker can claim it. The baseline queues, `snap-intake` and `general-intake`, are deployment-time configuration in `workflow-config.yaml`, not runtime data. See [Decision 19](decisions/workflow-0019-queue-definitions-in-workflow-configyaml.md).
 
 ### SLA types
 
-Each task carries one `slaInfo` entry per applicable SLA type, tracking deadline status in real time. SLA types define the duration, warning threshold, and the conditions under which the clock pauses and resumes. Multiple types can apply simultaneously — a SNAP task may acquire both a standard and expedited deadline. See [Decision 13](decisions/workflow-0013-multiple-sla-types-can-apply-per-task.md).
+Each task carries one `slaInfo` entry per applicable SLA type, tracking deadline status in real time. [SLA types](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md#sla-types) define the duration, warning threshold, and the conditions under which the clock pauses and completes. A task gets the SLA types its creator lists in `slaInfo`, plus any whose `autoAssignWhen` condition matches it; the baseline types have no `autoAssignWhen`. Multiple types can apply at once. A task's SLA types are fixed when it's created: a SNAP task that becomes expedited later keeps the types it was created with. See [Decision 13](decisions/workflow-0013-multiple-sla-types-can-apply-per-task.md).
 
-Baseline SLA types derived from federal regulations:
+Baseline SLA types derived from federal regulations, in `workflow-sla-types.yaml`:
 
-| SLA type | Duration | Warning threshold | Pauses when |
-|---|---|---|---|
-| `snap_expedited` | 7 days | 75% elapsed | `awaiting_client` or `awaiting_verification` |
-| `snap_standard` | 30 days | 75% elapsed | `awaiting_client` or `awaiting_verification` |
-| `medicaid_standard` | 45 days | 75% elapsed | `awaiting_client` or `awaiting_verification` |
-| `medicaid_disability` | 90 days | 75% elapsed | `awaiting_client` or `awaiting_verification` |
+| SLA type | Duration | Warning threshold | Pauses when | Completes when |
+|---|---|---|---|---|
+| `snap_expedited` | 7 days | 75% elapsed | `awaiting_client` or `awaiting_verification` | `completed` or `cancelled` |
+| `snap_standard` | 30 days | 75% elapsed | `awaiting_client` or `awaiting_verification` | `completed` or `cancelled` |
+| `medicaid_standard` | 45 days | 75% elapsed | `awaiting_client` or `awaiting_verification` | `completed` or `cancelled` |
+| `medicaid_disability` | 90 days | 75% elapsed | `awaiting_client` or `awaiting_verification` | `completed` or `cancelled` |
+
+The two warning rules are separate: an SLA entry's status turns to `warning` once 75% of its duration has passed, while the state machine's `sla_warning` timer escalates the task 48 hours before its `slaDeadline`.
 
 ### Metrics
 
-Operational metrics give supervisors visibility into queue health, team performance, and compliance risk. Each metric is defined declaratively as a YAML contract artifact — specifying what data to query, how to aggregate it, what performance target to evaluate against, and which fields it can be filtered and grouped by. Workflow's task metrics list a task's `queueId` and `programType` as their dimensions, so a supervisor can read one queue's or one program's. The platform's metrics API serves them, at `/platform/metrics/workflow/{metricId}`. See [Decision 16](decisions/workflow-0016-metrics-as-yaml-contract-artifacts.md) and [Platform](../../blueprint-core/docs/concepts/platform.md#metric).
+Operational metrics give supervisors visibility into queue health, team performance, and compliance risk. Each metric is defined declaratively as a YAML contract artifact — specifying what data to query, how to aggregate it, what performance target to evaluate against, and which fields it can be filtered and grouped by. Two of them, Tasks in Queue (`tasks_in_queue`) and SLA Breach Rate (`sla_breach_rate`), list a task's `queueId` and `programType` as their dimensions, so a supervisor can read one queue's or one program's. The platform's metrics API serves them at `/metrics/workflow/{metricId}` on the platform API (`PLATFORM_URL`). See [Decision 16](decisions/workflow-0016-metrics-as-yaml-contract-artifacts.md) and [Platform](../../blueprint-core/docs/concepts/platform.md#metric).
 
 ## Task lifecycle
 
@@ -107,26 +113,52 @@ Each SLA type says when its deadline pauses and completes: every workflow SLA ty
 
 ### Key transitions
 
-- **`claim`**: `pending` → `in_progress` — caseworker takes ownership from the queue; sets `assignedToId`
-- **`await-client`**: `in_progress` → `awaiting_client` — caseworker waiting on client; pauses SLA clock
-- **`await-verification`**: `in_progress` → `awaiting_verification` — caseworker waiting on third-party data; pauses SLA clock
-- **`resume`**: `awaiting_*` → `in_progress` — caseworker resumes after receiving external input; clock resumes
-- **`auto-resume`**: `awaiting_verification` → `in_progress` — automated callback from a verification service; see [Decision 6](decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md)
-- **`escalate`**: `pending` | `in_progress` → `escalated` — caseworker or supervisor escalates; re-evaluates priority via `setPriority`
-- **`de-escalate`**: `escalated` → `pending` — supervisor resolves escalation; returns to queue for re-claim
-- **`submit-for-review`**: `in_progress` → `pending_review` — caseworker requests supervisor sign-off
-- **`approve`**: `pending_review` → `completed` — supervisor approves
-- **`return-to-worker`**: `pending_review` → `in_progress` — supervisor returns for revision; task stays with same caseworker
-- **`complete`**: `in_progress` → `completed` — caseworker marks work done without supervisor review
-- **`cancel`**: `pending` | `in_progress` | `escalated` → `cancelled` — supervisor only; see [Decision 5](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md)
-- **`reopen`**: `cancelled` → `pending` — supervisor reinstates; clears assignment for fresh routing
-- **`set-priority`**: any active state — supervisor manually overrides priority
+- **`claim`**: `pending` → `in_progress` — caseworker or supervisor takes an unassigned task; sets `assignedToId` to the caller
+- **`release`**: `in_progress` → `pending` — the assigned worker returns the task to the queue; clears `assignedToId`, then re-routes and re-prioritizes it
+- **`await-client`**: `in_progress` → `awaiting_client` — the assigned worker is waiting on the client; pauses the SLA clock and starts the 30-day client timeout
+- **`await-verification`**: `in_progress` → `awaiting_verification` — the assigned worker is waiting on third-party data; pauses the SLA clock and starts the 7-day verification timeout
+- **`resume`**: `awaiting_*` → `in_progress` — the assigned worker or a supervisor resumes after receiving external input; the clock resumes
+- **`auto-resume`**: `awaiting_verification` → `in_progress` — system only, when the verification timeout fires. Not built yet: resuming when a verification result arrives. See [Decision 6](decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md)
+- **`escalate`**: `pending` | `in_progress` → `escalated` — the assigned worker, or any supervisor, escalates with a reason; re-evaluates priority via `setPriority`
+- **`sla-escalate`**: `pending` | `in_progress` | `escalated` → `escalated` — system only, when a deadline timer fires; emits `sla_breached` when the breach timer fires (reason `sla_deadline_exceeded`), otherwise `escalated`
+- **`de-escalate`**: `escalated` → `pending` — supervisor resolves escalation; re-routes and re-prioritizes the task for re-claim
+- **`submit-for-review`**: `in_progress` | `escalated` → `pending_review` — the assigned worker, or the system, requests supervisor sign-off
+- **`approve`**: `pending_review` → `completed` — supervisor or system approves, recording the outcome
+- **`return-to-worker`**: `pending_review` → `in_progress` — supervisor or system returns the task for revision; it stays with the same caseworker
+- **`complete`**: `in_progress` → `completed` — the assigned worker, or the system, marks work done without supervisor review; can create a follow-up task for the same subject in the same queue
+- **`cancel`**: `pending` | `in_progress` | `escalated` → `cancelled` — supervisor or system; see [Decision 5](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md)
+- **`auto-cancel`**: `awaiting_client` → `cancelled` — system only, when the client timeout fires; the reason is `client_unresponsive`
+- **`reopen`**: `cancelled` → `pending` — supervisor reinstates; clears `cancelledAt`, then re-routes and re-prioritizes the task
+- **`assign`**: any state but `completed` and `cancelled`, no state change — supervisor assigns the task to a caseworker and can move it to another queue
+- **`set-priority`**: any state but `completed` and `cancelled`, no state change — supervisor manually overrides priority
 
-Timer-triggered transitions fire automatically when durations elapse. See [Decision 4](decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.md).
+### Timers
+
+The state machine schedules five [timers](../../blueprint-core/docs/concepts/timers.md). Each fires an event the machine itself handles. See [Decision 4](decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.md).
+
+| Timer | Scheduled | Fires | Then |
+|---|---|---|---|
+| `creation_deadline` | On create | 72 business hours later | `sla-escalate` with reason `deadline_exceeded` |
+| `sla_warning` | On create and on resume, and when `slaDeadline` changes, if the task has an `slaDeadline` | 48 hours before `slaDeadline` | `sla-escalate` with reason `sla_deadline_approaching` |
+| `sla_breach` | Same as `sla_warning` | At `slaDeadline` | `sla-escalate` with reason `sla_deadline_exceeded` |
+| `client_timeout` | On `await-client` | 30 calendar days later | `auto-cancel` |
+| `verification_timeout` | On `await-verification` | 7 calendar days later | `auto-resume` |
+
+Entering an awaiting state cancels the SLA warning and breach timers; resuming schedules them again at the deadline the pause moved. Resuming also cancels the client and verification timeouts.
 
 ### Reactive behavior
 
-Task creation and field-change reactions are handled via event subscriptions in the state machine's `on:` block, not special lifecycle hooks. When a task is created, `assignToQueue` and `setPriority` run and initial timers are scheduled. When `isExpedited` or `programType` change via PATCH, priority is re-evaluated. Transition-internal field changes do not trigger the update subscription.
+Task creation and field-change reactions are handled via event subscriptions in the state machine's [`on:`](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md#event-model) block, not special lifecycle hooks. When a task is created, `assignToQueue` and `setPriority` run and its timers are scheduled. When `isExpedited` or `programType` changes through PATCH, priority is re-evaluated; when `programType` or `queueId` changes, the task is re-routed. Changes an action makes itself do not trigger the update subscription.
+
+Workflow also reacts to other domains' events:
+
+| Event | What workflow does |
+|---|---|
+| `intake.application.submitted` | Creates an `application_review` task for the application |
+| `intake.application.approval_needed` | Submits the review task for review and creates a `determination_approval` task |
+| `intake.application.determination_rejected` | Returns the review task to the worker and completes the approval task |
+| `intake.application.closed` | Approves the `application_review` task if it's `pending_review`, completes it if `in_progress`, cancels it if `pending`; completes any `determination_approval` task |
+| `eligibility.determination.expedited` | Sets `isExpedited` on the review task |
 
 ## SLA and deadline management
 
@@ -134,28 +166,46 @@ Each task carries one `slaInfo` record per applicable SLA type. The baseline typ
 
 ## Domain events
 
-Every state machine transition emits an immutable domain event. Events are the audit trail required by federal QC regulations and the integration surface for cross-domain coordination — other domains subscribe to workflow events rather than polling task state. See [Decision 15](decisions/workflow-0015-the-audit-trail-is-immutable.md).
+Every action emits an immutable domain event. Events are the audit trail required by federal QC regulations and the integration surface for cross-domain coordination — other domains subscribe to workflow events rather than polling task state. See [Decision 15](decisions/workflow-0015-the-audit-trail-is-immutable.md).
 
 ### Event catalog
 
-| Event | Why it's needed | Trigger | Primary consumers |
+Each event's full name is `workflow.task.` followed by the name below. Creating or updating a task also sends `workflow.task.created` and `workflow.task.updated`.
+
+| Event | Emitted by | Data | Subscribers |
 |---|---|---|---|
-| `task.claimed` | Signals a caseworker has taken ownership; downstream domains open associated records | `claim` transition | Intake |
-| `task.completed` | Signals casework is finished | `complete` or `approve` | Case management, communications |
-| `task.cancelled` | Signals the task will not be completed; downstream domains should cancel associated work | `cancel` | Intake, communications |
-| `task.escalated` | Signals supervisor attention is needed | `escalate` | Supervisors, operational dashboards |
-| `task.priority_changed` | Records priority overrides for audit and dashboard refresh | `set-priority` | Operational dashboards |
-| `task.sla_breached` | Signals a regulatory deadline has passed | SLA timer | Supervisors, compliance reporting |
+| `claimed` | `claim` | `assignedToId` | Intake: opens the application and creates its interview |
+| `released` | `release` | `reason` | — |
+| `assigned` | `assign` | `assignedToId`, `queueId` | — |
+| `awaiting_client` | `await-client` | — | — |
+| `awaiting_verification` | `await-verification` | — | — |
+| `resumed` | `resume`, `auto-resume` | — | — |
+| `escalated` | `escalate`, `sla-escalate` | `reason` | — |
+| `sla_breached` | `sla-escalate`, when the breach timer fires (reason `sla_deadline_exceeded`) | `reason` | — |
+| `de_escalated` | `de-escalate` | — | — |
+| `submitted_for_review` | `submit-for-review` | — | — |
+| `approved` | `approve` | `outcome` | — |
+| `returned_to_worker` | `return-to-worker` | `reason` | — |
+| `completed` | `complete` | `outcome` | — |
+| `cancelled` | `cancel`, `auto-cancel` | `reason` | — |
+| `reopened` | `reopen` | `reason` | — |
+| `priority_changed` | `set-priority` | `priority`, `reason` | — |
+
+Workflow's metrics read these events too; see [Metrics](#metrics).
+
+Intake subscribes only to `claimed`. Not built yet: case management and communication reacting to task completion and cancellation, and dashboards and compliance reporting reading escalations, breaches and priority changes. Neither case management nor communication has a state machine yet.
 
 ## Contract artifacts
 
 | Artifact | File |
 |---|---|
 | OpenAPI spec | `workflow-openapi.yaml` — Tasks, Queues |
+| Schemas | `workflow-schema.yaml` — Task and Queue fields |
 | State machine | `workflow-state-machine.yaml` — States, transitions, guards, steps |
 | SLA types | `workflow-sla-types.yaml` — Baseline SLA types for SNAP and Medicaid |
 | Metrics | `workflow-metrics.yaml` — Baseline operational metrics |
-| Config | `workflow-config.yaml` — Queue catalog and deployment-time configuration |
+| Config | `workflow-config.yaml` — Queue catalog |
+| Config schema | `workflow-config-schema.yaml` — What `workflow-config.yaml` may hold |
 
 ## Key design decisions
 
@@ -165,7 +215,7 @@ Every state machine transition emits an immutable domain event. Events are the a
 | 2 | [`awaiting_client` and `awaiting_verification` as separate states](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) | Federal regulations treat client-caused and agency-caused delays differently |
 | 3 | [`pending_review` as dedicated supervisor sign-off state](decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.md) | QC regulations require structured approval before determination |
 | 4 | [`calendarType` is explicit per timer transition](decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.md) | Regulatory deadlines are calendar days; staffing SLAs are business hours — conflating them produces incorrect enforcement |
-| 5 | [`cancel` is supervisor-only; no `notify` effect](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md) | Cancellation has federal reporting implications; notification is a consumer concern |
+| 5 | [`cancel` is supervisor-only; no `notify` effect](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md) | Cancellation has federal reporting implications; notification is a consumer concern. The contracts also let the system cancel. |
 | 6 | [Automated verification uses a dedicated system-triggered transition](decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md) | Keeps automated callbacks distinguishable from human actions in the audit trail |
 | 7 | [Guards on `taskType` enable multiple lifecycles per state machine](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md) | One API surface and shared infrastructure serving multiple task types |
 | 8 | [Routing and priority procedures are independently replaceable](decisions/workflow-0008-routing-and-priority-procedures-are-independently-replaceable.md) | Routing logic varies significantly across states |
@@ -173,7 +223,7 @@ Every state machine transition emits an immutable domain event. Events are the a
 | 10 | [`slaClock` required on every state](decisions/workflow-0010-slaclock-required-on-every-state.md) | No default prevents silent regressions when new states are added. Superseded by Decision 20. |
 | 11 | [`awaiting_*` states pause the SLA clock](decisions/workflow-0011-awaiting-states-pause-the-sla-clock.md) | Federal SNAP regulations treat client-caused delays as excluded time. Superseded by Decision 20. |
 | 12 | [SLA type definitions are independently replaceable](decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.md) | Deadline values vary by program mix |
-| 13 | [Multiple SLA types can apply per task](decisions/workflow-0013-multiple-sla-types-can-apply-per-task.md) | A SNAP task may become expedited after creation — both deadlines apply |
+| 13 | [Multiple SLA types can apply per task](decisions/workflow-0013-multiple-sla-types-can-apply-per-task.md) | A task can track several regulatory deadlines at once |
 | 14 | [`pauseWhen`/`resumeWhen` per SLA type](decisions/workflow-0014-pausewhen-resumewhen-per-sla-type.md) | Different SLA types can pause on different conditions |
 | 15 | [The audit trail is immutable](decisions/workflow-0015-the-audit-trail-is-immutable.md) | Federal QC reviews and fair hearings require an unaltered history |
 | 16 | [Metrics as YAML contract artifacts](decisions/workflow-0016-metrics-as-yaml-contract-artifacts.md) | Metric definitions are explicit, versionable, and portable |
@@ -197,26 +247,26 @@ Every state machine transition emits an immutable domain event. Events are the a
 
 ### State machine
 
-States can add transitions, extend guards, add steps to existing transitions, and add task-type-specific states via overlay. Task-type-specific transitions should be guarded on `object.taskType` to scope them appropriately. See [Decision 7](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md).
+An adopting state can add transitions, extend guards, add steps to existing transitions, and add task-type-specific states via [overlay](../../blueprint-core/docs/guides/overlay-guide.md#state-machine-targets). Task-type-specific transitions should be guarded on `object.taskType` to scope them appropriately. See [Decision 7](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md).
 
 ### Routing and priority rules
 
-The `assignToQueue` and `setPriority` procedures are the primary overlay targets for routing behavior. States replace individual procedures without modifying lifecycle logic. The `first-match-wins` evaluation model is used — rules are evaluated in declaration order and the first match wins.
+The `assignToQueue` and `setPriority` [procedures](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md#function-model) — named step lists the state machine runs with `call:` — are the primary overlay targets for routing behavior. An adopting state replaces individual procedures without modifying lifecycle logic. Each baseline procedure is a single condition: `assignToQueue` sends SNAP-only work to `snap-intake` and everything else to `general-intake`; `setPriority` sets 1 for an expedited task and 3 otherwise.
 
 ### SLA types
 
-States replace or extend `workflow-sla-types.yaml` entirely, with an overlay or an SLA types file of their own in the workflow domain; a domain's SLA types are every one its files define, and an id two of them define is refused. Baseline types are illustrative — SNAP and Medicaid deadline values may differ by state based on regulatory interpretation and program waivers. See [Decision 12](decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.md).
+An adopting state can change or replace `workflow-sla-types.yaml`, with an overlay or an SLA types file of its own in the workflow domain; a domain's SLA types are every one its files define, and validation fails when two files define the same id. Baseline types are illustrative — SNAP and Medicaid deadline values may differ by state based on regulatory interpretation and program waivers. See [Decision 12](decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.md).
 
 ### Metrics
 
-States replace or extend `workflow-metrics.yaml`, with an overlay or a metrics file of their own in the workflow domain; a metric id two of them define is refused. `targets` values can be overridden to reflect state-specific performance goals without changing metric definitions.
+An adopting state can change or replace `workflow-metrics.yaml`, with an overlay or a metrics file of its own in the workflow domain; validation fails when two files define the same metric id. `targets` values can be overridden to reflect state-specific performance goals without changing metric definitions.
 
 ## Out of scope
 
 | Capability | Domain | Notes |
 |---|---|---|
 | Eligibility rules and approval/denial decisions | Eligibility | Workflow tracks task progress; eligibility determines outcomes |
-| Notice and letter generation | Communications | Communications domain subscribes to workflow events |
+| Notice and letter generation | Communication | Planned: communication subscribing to workflow events |
 | Case data management | Case Management | Case Management owns case records; workflow tasks link to them via `subjectId` |
 | Task notes and comments | Case Management | Notes belong on the case, not the task |
 | Read access logging for PII/PHI | Platform (cross-cutting) | HIPAA access logging is a platform infrastructure concern |
@@ -264,13 +314,13 @@ States replace or extend `workflow-metrics.yaml`, with an overlay or a metrics f
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
 | Real-time event streaming / webhooks | Push notifications to external subscribers (JSM webhooks, ServiceNow Event Management) | **Not in scope** — a cross-cutting platform concern |
-| Notification on state change | Configurable push notifications on escalation, block, completion | **Not in scope** — handled by the Communications domain subscribing to workflow events |
+| Notification on state change | Configurable push notifications on escalation, block, completion | **Not in scope** — planned for the Communication domain, subscribing to workflow events |
 
 ### Reporting and analytics
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Operational reporting | Built-in reports on caseload, productivity, backlog (JSM, ServiceNow, Pega, Appian, IBM Cúram) | **Not in scope** — a reporting-domain concern; workflow metrics provide the raw data |
+| Operational reporting | Built-in reports on caseload, productivity, backlog (JSM, ServiceNow, Pega, Appian, IBM Cúram) | **Not in scope** — outside the contracts; workflow metrics provide the raw data |
 | Fair hearing / appeals tracking | Dedicated workflow with hearing date scheduling and statutory deadlines (IBM Cúram, Pega, ServiceNow) | **Planned** — depends on task type as lifecycle discriminator |
 
 ## References
