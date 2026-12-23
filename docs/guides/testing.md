@@ -115,7 +115,7 @@ npm run postman:generate
 
 ## Scenarios
 
-A scenario is an Arazzo file (`*.arazzo.yaml`) in the harness's contract set. When to write one is in [contract-files.yaml](../conventions/contract-files.yaml) (`scenarios`). `harness-scenarios.test.js` runs every harness scenario against a fresh mock, so CI fails when a step does. What the mock's runner supports, and how to write steps, is in the [mock server guide](mock-server.md#scenarios).
+A scenario is an Arazzo file (`*.arazzo.yaml`) in the harness's contract set. When to write one is in [contract-files.md](../../packages/blueprint-core/docs/conventions/contract-files.md) (`scenarios`). `harness-scenarios.test.js` runs every harness scenario against a fresh mock, so CI fails when a step does. What the mock's runner supports, and how to write steps, is in the [mock server guide](../../packages/blueprint-mock-server/docs/mock-server.md#scenarios).
 
 ## Preflight Checks
 
@@ -125,7 +125,7 @@ Before creating a PR, always run:
 npm run preflight
 ```
 
-This runs, in sequence: artifact generation (the build, clients, browser bundle, explorer and harness), a check that the committed generated artifacts are current, vendored dependency and test discovery checks, the package tests, validation of the contracts and their mock data, Postman generation, the mock server and contracts tests, and package contents and changeset checks. All checks must pass.
+This runs, in sequence: artifact generation (the build, clients, browser bundle, Explorer and harness), a check that the committed generated artifacts are current, vendored dependency and test discovery checks, the package tests, validation of the contracts and their mock data, Postman generation, the mock server and contracts tests, and package contents and changeset checks. All checks must pass.
 
 ## Adding New Tests
 

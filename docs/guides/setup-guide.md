@@ -1,7 +1,5 @@
 # Setup Guide
 
-> **Status: Draft**
-
 This guide covers two adoption paths:
 
 - **Safety Net Contracts** — install the safety net contracts package as your base and customize with overlays. This is the most common path for states and counties adopting the safety net blueprint.
@@ -52,7 +50,7 @@ npm install @codeforamerica/blueprint-safety-net-contracts @codeforamerica/bluep
   package.json
 ```
 
-`npm install` in step 2 listed the safety net contracts in your `package.json`'s dependencies; that's how the build finds them. Your `blueprint.yaml` says where your own contracts are and holds your [settings](contract-sets.md#settings):
+`npm install` in step 2 listed the safety net contracts in your `package.json`'s dependencies; that's how the build finds them. Your `blueprint.yaml` says where your own contracts are and holds your [settings](../../packages/blueprint-core/docs/guides/contract-sets.md#settings):
 
 ```yaml
 # blueprint.yaml
@@ -82,7 +80,7 @@ release/
 }
 ```
 
-The build is given your `blueprint.yaml`, and `--overlay` gives only your overlays. The package's own overlays — they add its roles, and its contracts don't validate without them — are applied by the build itself, before yours. See [Contract Packages](contract-packages.md).
+The build is given your `blueprint.yaml`, and `--overlay` gives only your overlays. The package's own overlays — they add its roles, and its contracts don't validate without them — are applied by the build itself, before yours. See [Contract Packages](../../packages/blueprint-core/docs/guides/contract-packages.md).
 
 ### 5. Pin the base specs version
 
@@ -100,11 +98,11 @@ Use an exact version in `package.json` to control when you pick up base spec cha
 
 `blueprint-cli` and `blueprint-mock-server` are domain-agnostic — they have no knowledge of safety net schemas or domain structure. If you're building a contract-driven system in a different domain (healthcare, housing, child welfare), you can use the framework packages directly without the safety net contracts as a base.
 
-See [Building a New Domain](../getting-started/new-domain-builders.md) for a full walkthrough: scaffolding a spec, validating it, running the mock server, and generating clients.
+See [Building a New Domain](../../packages/blueprint-core/docs/getting-started/new-domain-builders.md) for a full walkthrough: scaffolding a spec, validating it, running the mock server, and generating clients.
 
 ## Overlay authoring
 
-Overlays modify the base specs without forking them. See the [Overlay Guide](overlay-guide.md) for overlay syntax, action types, target path expressions, and [naming what an overlay changes](overlay-guide.md#naming-what-an-overlay-changes). Settings for the whole set are in your `blueprint.yaml`; see [Settings](contract-sets.md#settings).
+Overlays modify the base specs without forking them. See the [Overlay Guide](../../packages/blueprint-core/docs/guides/overlay-guide.md) for overlay syntax, action types, target path expressions, and [naming what an overlay changes](../../packages/blueprint-core/docs/guides/overlay-guide.md#naming-what-an-overlay-changes). Settings for the whole set are in your `blueprint.yaml`; see [Settings](../../packages/blueprint-core/docs/guides/contract-sets.md#settings).
 
 The safety-net overlays in the base repo (`packages/safety-net-contracts/src/overlays/`) show a working example.
 
@@ -145,11 +143,11 @@ jobs:
           npm test
 ```
 
-The mock runs the local release, for `dev-localhost`, whose env file gives the mock server's addresses on your machine; production's release takes its overlay, its env file and its routing. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../architecture/build-and-release.md#7-release).
+The mock runs the local release, for `dev-localhost`, whose env file gives the mock server's addresses on your machine; production's release takes its overlay, its env file and its routing. A value CI sets overrides the env file's for a name the file declares. Secrets, such as the credentials an adapter uses for an outside service, never go in any of them: the adapter holds them in its own deployment. See [Release](../../packages/blueprint-core/docs/concepts/build-and-release.md#7-release).
 
 ## The Explorer
 
-The explorer makes visual and reference documentation of your contracts: state machine docs, event catalog, API reference, data dictionaries, and more. It's a contract package: list it in your `devDependencies`, and every build has its site:
+The Explorer makes visual and reference documentation of your contracts: state machine docs, event catalog, API reference, data dictionaries, and more. It's a contract package: list it in your `devDependencies`, and every build has its site:
 
 ```bash
 npm install --save-dev @codeforamerica/blueprint-explorer
@@ -162,7 +160,7 @@ Give it settings, such as the site's name, under `packages` in your `blueprint.y
 npm run release:local && npm run portal
 ```
 
-Either is a set of static HTML files that can be published alongside your contracts. See the explorer's README for its settings and environments.
+Either is a set of static HTML files that can be published alongside your contracts. See the Explorer's README for its settings and environments.
 
 ## Updating base specs
 
@@ -179,7 +177,7 @@ Pinning to exact versions (not ranges) gives you control over when to adopt chan
 
 ## Security considerations
 
-- **Never put a secret in a contract** — not in an overlay, and not in an env file. Everything released is published: the explorer shows it, and clients are generated from it. A secret belongs to the running service's own configuration.
+- **Never put a secret in a contract** — not in an overlay, and not in an env file. Everything released is published: the Explorer shows it, and clients are generated from it. A secret belongs to the running service's own configuration.
 - **Keep `build/` and `release/` out of version control** — they're generated output
 - **Set deployment-specific values in CI** (an API's address, an identity provider's address) with CI variables, which override the env file's values for the names it declares
 - **Review overlay changes** — overlays can modify auth schemas, security schemes, and server URLs. Treat overlay changes with the same scrutiny as code changes.

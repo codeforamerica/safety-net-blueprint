@@ -79,7 +79,7 @@ npx blueprint-add-api-resource --name "permits" --resource "Inspection" --out ./
 
 ### `blueprint-build`
 
-Merges base OpenAPI specs with overlay files and generates RPC endpoint definitions from state machines. It's the same for every environment; release it for each with [`blueprint-release`](#blueprint-release). Installed packages' generators add their files, contracts under `generated/` and what they make for people, such as the explorer's site, under `dist/`.
+Merges base OpenAPI specs with overlay files and generates RPC endpoint definitions from state machines. It's the same for every environment; release it for each with [`blueprint-release`](#blueprint-release). Installed packages' generators add their files, contracts under `generated/` and what they make for people, such as the Explorer's site, under `dist/`.
 
 ```bash
 npx blueprint-build \
@@ -98,11 +98,11 @@ To write only part of the set, name it with `--domain`. A domain comes with its 
 npx blueprint-build --spec=./blueprint.yaml --domain=intake --out=./build
 ```
 
-Everything built from the folder afterward — its releases, the explorer, the bundle, the mock server, clients — then covers only that part, with no flags of its own. The build chooses after applying overlays and generating endpoints, and the part stands on its own:
+Everything built from the folder afterward — its releases, the Explorer, the bundle, the mock server, clients — then covers only that part, with no flags of its own. The build chooses after applying overlays and generating endpoints, and the part stands on its own:
 
 - **What the chosen documents reference** comes along: everything they `$ref`, and the state machines they extend.
 - **The parts of platform they use** come along, since nothing references them: the events API when anything publishes or hears events or sets timers, the timers document when a state machine sets one, and the registries API when a registry is kept.
-- **The contract of an API a chosen one calls or references** comes along, but not its behavior. A state machine step that calls another API's operation (`call: { operationId: createSuggestion }`), or a schema that `$ref`s one in another API's document, brings that API's OpenAPI document, with each operation marked `x-relationship: { type: external }`: the mock answers it only with an HTTP stub or by routing it, and the explorer shows it as external.
+- **The contract of an API a chosen one calls or references** comes along, but not its behavior. A state machine step that calls another API's operation (`call: { operationId: createSuggestion }`), or a schema that `$ref`s one in another API's document, brings that API's OpenAPI document, with each operation marked `x-relationship: { type: external }`: the mock answers it only with an HTTP stub or by routing it, and the Explorer shows it as external.
 - **A scenario is kept** when every document it calls is kept, and not only as a called contract. It never brings in more.
 - **A type whose resource was left out is external.** A transcript's `subjectType: interview` names intake's Interview; without intake, the build maps `interview` to `External` in the transcript's `discriminator.mapping`, so the folder validates.
 

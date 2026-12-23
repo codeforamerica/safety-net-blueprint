@@ -1,12 +1,14 @@
-# Transcription
+---
+description: "A written record of a conversation, made live while it happens, and the profiles that say how to transcribe each kind."
+---
 
-> **Status:** Built.
+# Transcription
 
 Transcription is a context of its own, in the package
 `@codeforamerica/contracts-transcription`, which a contract set includes by
 depending on it. See [AI Services](../../../docs/architecture/cross-cutting/ai-services.md)
 for how transcripts fit with suggestions and fact extraction, and
-[Contract-Driven Architecture](../../../docs/architecture/contract-driven-architecture.md) for the
+[Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md) for the
 contract approach.
 
 ## Overview
@@ -76,7 +78,7 @@ implementation for one transcription service: the session tells it to start,
 pause and stop, and it reports what happens by publishing the session's own
 events, which the session, the app and the transcript follow — the app
 hears the same events whoever publishes them. That's a
-[running adapter](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter). Whether the
+[running adapter](../../blueprint-core/docs/concepts/adapters.md#a-running-adapter). Whether the
 adapter streams to a vendor directly, to a server the state runs in front of
 one, or to a model in the page is its own business; the session and the app
 can't tell.
@@ -96,7 +98,7 @@ Audio goes from the page to the service, or the server the adapter streams to,
 and never through the blueprint. Lines in progress are events nothing keeps;
 only finished lines are kept. The secret never reaches the page. Every diagram
 below starts with the staff member signed in; how they sign in is part of the
-security model in [Identity & Access](../../../docs/architecture/cross-cutting/identity-access.md), and
+security model in [Identity & Access](../../blueprint-core/docs/concepts/identity-access.md), and
 the credential service checks it before it issues a credential.
 
 The contracts define every part but the adapter's own code: the transcript,
@@ -110,7 +112,7 @@ conversation (`transcription.arazzo.yaml`) and a chat
 (`transcription-chat.arazzo.yaml`). Each has a main path and its other
 situations: pausing, a dropped connection, what's rejected and the rest. The
 shape is a general one, for any live stream from the browser to a vendor:
-[Browser-to-Vendor Stream](../../../docs/architecture/cross-cutting/browser-vendor-stream.md) says when
+[Browser-to-Vendor Stream](../../blueprint-core/docs/concepts/browser-vendor-stream.md) says when
 it fits and why each part is there.
 
 ### Where each part runs: routing
@@ -132,8 +134,8 @@ no contract has to say where it runs.
   with the platform's `publishEvent`, an operation routed like any other: to
   the state's event log when the transcript is on the server, where the
   transcript follows them. Publishing from a browser brings checks of its own,
-  in [events from outside the server](../../../docs/architecture/inter-domain-communication.md#events-from-outside-the-server),
-  and [where the event bus runs](../../../docs/architecture/inter-domain-communication.md#where-the-event-bus-runs)
+  in [events from outside the server](../../blueprint-core/docs/concepts/inter-domain-communication.md#events-from-outside-the-server),
+  and [where the event bus runs](../../blueprint-core/docs/concepts/inter-domain-communication.md#where-the-event-bus-runs)
   says why the contract doesn't fix it.
 - **One routing entry does most of it:** route the transcription domain to the
   server, except the session's API and the adapter's streaming operations,
@@ -144,7 +146,7 @@ no contract has to say where it runs.
   answered by a routing `handler` in the page or by HTTP stubs, and the events
   never leave the browser.
 
-The [mock guide's routing section](../../../docs/guides/mock-server.md#routing-to-a-real-service)
+The [mock guide's routing section](../../blueprint-mock-server/docs/mock-server.md#routing-to-a-real-service)
 has the configuration. The diagrams below show the end state, with the
 blueprint in both places.
 
@@ -221,7 +223,7 @@ sequenceDiagram
 ```
 
 `line_finished` says the adapter finished the line; the entry's `created` event
-says the transcript kept it ([who publishes an event](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event)).
+says the transcript kept it ([who publishes an event](../../blueprint-core/docs/concepts/inter-domain-communication.md#who-publishes-an-event)).
 The entry's event names the `line_finished` it came from as its cause, in
 `causationid`, the CloudEvents correlation extension the blueprint's events
 carry, so a consumer that saw the line can find the entry it became.
@@ -898,7 +900,7 @@ temporary keys for its SDK, through a Cognito identity pool — can be added the
 way protocols are, offered only to an adapter that says it handles one; a
 presigned URL covers Amazon Transcribe without it, giving the adapter one
 stream rather than keys. The contract is versioned as every API is
-(`docs/conventions/http.yaml`), not in its messages.
+(`packages/blueprint-core/docs/conventions/http.md`), not in its messages.
 
 Calling again is how the adapter renews a credential, whenever a service
 needs one: Azure's lasts ten minutes and is replaced during a session, so its
@@ -1095,12 +1097,12 @@ what the session's API is and who can tell what happened.
   happens, and something reports it.
 - The adapter isn't an outside client of the session. It's how the session
   does its work for one service, its implementation
-  ([a running adapter](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter)).
+  ([a running adapter](../../blueprint-core/docs/concepts/adapters.md#a-running-adapter)).
 - Whoever follows along — the page, another tab, the transcript — needs every
   report as an event either way.
 - Only the owner of a record can say what happened to it. "The adapter
   finished a line" is the adapter's fact; "the transcript kept it" is the
-  transcript's ([who publishes an event](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event)).
+  transcript's ([who publishes an event](../../blueprint-core/docs/concepts/inter-domain-communication.md#who-publishes-an-event)).
 - Checks still apply to events. A state machine follows an event under `on:`
   only from the states its transition names, so a `connected` after the
   session closed changes nothing; the transcript judges each line by its own
@@ -1172,7 +1174,7 @@ at once.
 When the transcript is on a server and the session in the page, the
 adapter's events reach it through the platform's `publishEvent`, routed to the
 state's event log. Publishing from a browser needs the checks in
-[events from outside the server](../../../docs/architecture/inter-domain-communication.md#events-from-outside-the-server):
+[events from outside the server](../../blueprint-core/docs/concepts/inter-domain-communication.md#events-from-outside-the-server):
 who may publish each event type, and for which session.
 
 ### Decision 17: A line in progress is tied to its finished line by the adapter's key
@@ -1285,11 +1287,11 @@ until they are closed; the profiles this package provides set 30 minutes.
 
 ## References
 
-- [Browser-to-Vendor Stream](../../../docs/architecture/cross-cutting/browser-vendor-stream.md) — the general shape the session and its adapter follow
-- [Adapter Pattern](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter) — the running adapter the session adapter is
-- [Inter-Domain Communication](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event) — who publishes an event, events from outside the server, and where the event bus runs
-- [Contract-Driven Architecture](../../../docs/architecture/contract-driven-architecture.md) — contract artifacts and the adapter pattern
+- [Browser-to-Vendor Stream](../../blueprint-core/docs/concepts/browser-vendor-stream.md) — the general shape the session and its adapter follow
+- [Adapter Pattern](../../blueprint-core/docs/concepts/adapters.md#a-running-adapter) — the running adapter the session adapter is
+- [Inter-Domain Communication](../../blueprint-core/docs/concepts/inter-domain-communication.md#who-publishes-an-event) — who publishes an event, events from outside the server, and where the event bus runs
+- [Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md) — contract artifacts and the adapter pattern
 - [AI Services](../../../docs/architecture/cross-cutting/ai-services.md) — how transcripts feed fact extraction and suggestions
-- [Timers](../../../docs/architecture/cross-cutting/timers.md) — the timers closing an abandoned transcript uses
+- [Timers](../../blueprint-core/docs/concepts/timers.md) — the timers closing an abandoned transcript uses
 - [IETF Idempotency-Key HTTP header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 - [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html)

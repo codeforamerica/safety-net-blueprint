@@ -184,7 +184,7 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 | `blueprint-explorer` | `@codeforamerica/blueprint-explorer` | Explorer site builder | `blueprint-core`, `blueprint-rules-engine`, `esbuild`, `marked` |
 | `blueprint-harness` | `@codeforamerica/blueprint-harness` | Sample contracts for the tooling's tests (private) | none |
 | `safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Domain contracts | `blueprint-mock-server`, `blueprint-cli` (devDep) |
-| `safety-net-explorer` | `@codeforamerica/blueprint-safety-net-explorer` | The safety net's explorer site (private) | `blueprint-explorer`, `blueprint-safety-net-contracts` (devDeps) |
+| `safety-net-explorer` | `@codeforamerica/blueprint-safety-net-explorer` | The safety net's Explorer site (private) | `blueprint-explorer`, `blueprint-safety-net-contracts` (devDeps) |
 
 ### Framework vs. Domain Separation
 
@@ -261,9 +261,9 @@ This scaffolds a new domain spec in `packages/safety-net-contracts/src/domains/`
 
 ## Adding State Overlays
 
-State-specific overlays live in the state adopter's repository, not this repo. See [Overlay Guide](../guides/overlay-guide.md).
+State-specific overlays live in the state adopter's repository, not this repo. See [Overlay Guide](../../packages/blueprint-core/docs/guides/overlay-guide.md).
 
-A state's own set makes its settings in its own `blueprint.yaml`; see [Settings](../guides/contract-sets.md#settings).
+A state's own set makes its settings in its own `blueprint.yaml`; see [Settings](../../packages/blueprint-core/docs/guides/contract-sets.md#settings).
 
 ## Testing
 

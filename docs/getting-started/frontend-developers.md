@@ -1,14 +1,10 @@
 # Getting Started: Frontend Developers
 
-> **Status: Draft**
-
 This guide is for developers building frontend applications that consume Safety Net APIs. The APIs include both REST endpoints (CRUD operations on resources) and RPC endpoints (behavioral operations like claiming a task or submitting an application). Field metadata contracts drive context-dependent UI rendering — field annotations, permissions, and labels are generated into the TypeScript client at build time and consumed by the frontend without hardcoding domain-specific logic.
 
 > **Frontend harness packages** (form engine, safety harness, harness designer) live in a separate repository: [codeforamerica/safety-net-harness](https://github.com/codeforamerica/safety-net-harness). See that repo for form rendering, layout, component mapping, and navigation.
 
-See also: [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) | [Domain Design](../architecture/domains/domain-design.md)
-
-> **Note:** The REST APIs and mock server for CRUD operations work today. The behavioral contract capabilities described below — RPC APIs, field metadata, event streams — are being built as part of the [steel thread prototypes](../prototypes/workflow-prototype.md). This guide describes the target developer experience.
+> **Note:** The REST APIs and mock server for CRUD operations work today. The behavioral contract capabilities described below — RPC APIs, field metadata, event streams — are being built as part of the steel thread prototypes. This guide describes the target developer experience.
 
 ## What You'll Work With
 
@@ -65,7 +61,7 @@ REACT_APP_API_URL=http://localhost:1080 npm start
 
 ### Exploring the API
 
-Browse all endpoints — REST and RPC — and their schemas in the explorer's API reference. With `@codeforamerica/blueprint-explorer` in your `devDependencies`, every build has its site; put it together with a release to try the API:
+Browse all endpoints — REST and RPC — and their schemas in the Explorer's API reference. With `@codeforamerica/blueprint-explorer` in your `devDependencies`, every build has its site; put it together with a release to try the API:
 
 ```bash
 npx blueprint-portal --build=./build --release=./release/dev-localhost --out=./portal
@@ -88,7 +84,7 @@ import {
 const response = await listTasks({ query: { status: 'pending', queueId: 'snap-intake' } });
 ```
 
-See [API Clients](../integration/api-clients.md) for client generation and framework integrations.
+See [API Clients](../../packages/blueprint-cli/docs/api-clients.md) for client generation and framework integrations.
 
 ## Working with the APIs
 
@@ -181,7 +177,7 @@ const missing = Object.entries(nodes)
 
 The browser evaluator uses the same compiled graph and returns the same flat nodes map as the server-side evaluator. The rules endpoint filters this to output facts only — intermediate facts are available in the browser for debugging but are not part of the HTTP response. The backend evaluation at submission is authoritative — the browser evaluation is advisory.
 
-See [Rules Contracts](../architecture/rules-contracts.md) for the full model.
+See [Rules Contracts](../../packages/blueprint-core/docs/concepts/rules-contracts.md) for the full model.
 
 ### Event Streams (Real-Time Updates)
 
@@ -219,12 +215,10 @@ Development:  [Frontend] → [Mock Server]
 Production:   [Frontend] → [Production Adapter] → [Vendor System]
 ```
 
-See [Contract-Driven Architecture — Development to production](../architecture/contract-driven-architecture.md#development-to-production) for the full transition process.
+See [Contract-Driven Architecture — Development to production](../../packages/blueprint-core/docs/concepts/contract-driven-architecture.md#development-to-production) for the full transition process.
 
 ## Next Steps
 
 - [Setup Guide](../guides/setup-guide.md) — Setting up a state repository with overlays
-- [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) — How contracts define the API surface
-- [Workflow Prototype](../prototypes/workflow-prototype.md) — Example of behavioral contracts in action (state machine, rules, metrics)
-- [Application Review Prototype](../prototypes/application-review-prototype.md) — Example of field metadata contracts in action
-- [API Clients](../integration/api-clients.md) — Generated TypeScript clients and framework integrations
+- [Contract-Driven Architecture](../../packages/blueprint-core/docs/concepts/contract-driven-architecture.md) — How contracts define the API surface
+- [API Clients](../../packages/blueprint-cli/docs/api-clients.md) — Generated TypeScript clients and framework integrations

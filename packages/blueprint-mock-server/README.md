@@ -56,7 +56,7 @@ blueprint-mock --spec=./contracts.json            # read one file
 Started on a release, it uses the release's own routing, `config/routing.yaml`,
 which `blueprint-release` writes from the environment's, when it has one.
 `--routing=FILE` gives another in its place. See the mock server guide's
-[routing](../../docs/guides/mock-server.md#routing-to-a-real-service).
+[routing](docs/mock-server.md#routing-to-a-real-service).
 
 The second reads exactly the documents the artifact was built from rather than
 whatever is on disk now, and it is the same file a browser boots from.
@@ -247,7 +247,7 @@ the default adapter in place.
 | `basePath` | `''` | A path prefix to strip before matching |
 | `baseUrl` | `''` | Base for `Location` headers |
 | `seed` | `true`; `false` for `createMockClient` | Seed from the artifact's mock-data documents |
-| `routing` | `[]` | Domains, APIs and operations a real service or a `handler` answers — see [Routing](../../docs/guides/mock-server.md#routing-to-a-real-service) |
+| `routing` | `[]` | Domains, APIs and operations a real service or a `handler` answers — see [Routing](docs/mock-server.md#routing-to-a-real-service) |
 
 `basePath` matters when the page is not at the root of its origin. GitHub Pages
 serves a project site from `/<repo>/`, so a request for `/intake/applications`
@@ -260,7 +260,7 @@ createMockServer({ contracts, basePath: location.pathname.replace(/\/[^/]*$/, ''
 The prefix is stripped once, before matching, so handlers and HTTP stubs never
 see it.
 
-The explorer's Scenarios page, which `blueprint-portal` adds to a portal, is a
+The Explorer's Scenarios page, which `blueprint-portal` adds to a portal, is a
 worked example. Its source is `packages/blueprint-explorer/src/try-it/page.html`.
 
 ## References are not dereferenced
@@ -291,7 +291,7 @@ POST /mock/stubs/events
 { "on": "data-exchange.external_service_call.created", "response": { "type": "data-exchange.call.completed", "data": { "result": "conclusive" } } }
 ```
 
-Stubs are checked against [`schemas/stubs-schema.json`](schemas/stubs-schema.json). See the [mock server guide](../../docs/guides/mock-server.md#event-stubs) for both kinds of stub.
+Stubs are checked against [`schemas/stubs-schema.json`](schemas/stubs-schema.json). See the [mock server guide](docs/mock-server.md#event-stubs) for both kinds of stub.
 
 ## Programmatic Use
 

@@ -15,7 +15,7 @@ npm install --save-dev @codeforamerica/blueprint-explorer
 
 ## What It Does
 
-The explorer is a contract package. A set that lists it in its `devDependencies` gets a static site of its contracts in every build, made by the explorer's generator once the build passes validation. Publish it on GitHub Pages or any static host. Two more of its generators give every operation code samples, in its `x-codeSamples`: a curl command and a call through the generated TypeScript client, with each value a caller fills in written as an OpenAPI runtime expression, such as `{{$request.path.applicationId}}`. They're in the built contracts, so other tools that show `x-codeSamples` show them too. To add a language, see [Adding code samples in a language](../../docs/guides/contract-packages.md#adding-code-samples-in-a-language).
+The Explorer is a contract package. A set that lists it in its `devDependencies` gets a static site of its contracts in every build, made by the Explorer's generator once the build passes validation. Publish it on GitHub Pages or any static host. Two more of its generators give every operation code samples, in its `x-codeSamples`: a curl command and a call through the generated TypeScript client, with each value a caller fills in written as an OpenAPI runtime expression, such as `{{$request.path.applicationId}}`. They're in the built contracts, so other tools that show `x-codeSamples` show them too. To add a language, see [Adding code samples in a language](../blueprint-core/docs/guides/contract-packages.md#adding-code-samples-in-a-language).
 
 The build's site is the documentation alone, the same for every environment. What runs the contracts, the mock, Try it, Scenarios and the playground, is added by `blueprint-portal`, which puts the site together with releases ([Environments](#environments)).
 
@@ -35,7 +35,7 @@ The Scenarios page runs a mock of its own, so running a scenario never touches w
 
 ### Playground
 
-The playground is where a designer tries what the contracts can do as they're used, live in the browser: the demos the set's packages offer. A package offers demos under its `./demos` export, apps that show what its contracts do, each with an id, a title, a sentence on what it is, and `mount(element, given)`, which draws it and returns how to take it down. The explorer knows nothing of what a demo does. Each package's demos get a page, `playground/CONTEXT.html`, and its context's overview links to it.
+The playground is where a designer tries what the contracts can do as they're used, live in the browser: the demos the set's packages offer. A package offers demos under its `./demos` export, apps that show what its contracts do, each with an id, a title, a sentence on what it is, and `mount(element, given)`, which draws it and returns how to take it down. The Explorer knows nothing of what a demo does. Each package's demos get a page, `playground/CONTEXT.html`, and its context's overview links to it.
 
 A demo is given what any app takes from where it's deployed, so it works the same against a real server:
 
@@ -50,7 +50,7 @@ Transcription's conversation demo is the first (the transcription package's READ
 
 ## Usage
 
-List the explorer in the set's `devDependencies`, so it's the set's own tool and nobody who uses the set gets it, and give its settings under `packages` in the set's `blueprint.yaml`:
+List the Explorer in the set's `devDependencies`, so it's the set's own tool and nobody who uses the set gets it, and give its settings under `packages` in the set's `blueprint.yaml`:
 
 ```yaml
 # blueprint.yaml
@@ -65,7 +65,7 @@ Then every build has the site, in `dist/@codeforamerica/blueprint-explorer/`:
 blueprint-build --spec=blueprint.yaml --out=build
 ```
 
-Validation checks the settings against the `settingsSchema` in the explorer's [`blueprint.yaml`](blueprint.yaml), which says what each one may be. All are optional.
+Validation checks the settings against the `settingsSchema` in the Explorer's [`blueprint.yaml`](blueprint.yaml), which says what each one may be. All are optional.
 
 ### A site's own content
 
@@ -88,7 +88,7 @@ featured_links:                # under the tagline
 ```
 
 - **`tagline`** is a sentence or two of Markdown under the site's title. Without one, it's "Reference and tools for the *name* contracts."
-- **`pages`** is a folder. Each Markdown page in it becomes an HTML page of the same name in the explorer's layout, titled by its first heading: links, code blocks and tables included. Anything else, an HTML page or an image, is used as it is. Link a page from `featured_links`.
+- **`pages`** is a folder. Each Markdown page in it becomes an HTML page of the same name in the Explorer's layout, titled by its first heading: links, code blocks and tables included. Anything else, an HTML page or an image, is used as it is. Link a page from `featured_links`.
 - **`featured_heading`** puts a label before the featured links, such as "For state leadership". There's none by default.
 - **`blueprint_pages: true`** adds the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles) under `authored/`. A site gets none of them otherwise.
 - **`hide`** lists sections the site leaves out, such as `hide: [context-map]` for a developer portal. A hidden section isn't built, the home page has no card for it, and a link to it from another section shows as plain text, or is left out when it only points there, such as a "State machine →" badge. A name that isn't a section fails validation. In a portal, hiding `scenarios` leaves the mock that Try it and the playground run on.
@@ -168,7 +168,7 @@ Name a JavaScript file in the settings, relative to the set's `blueprint.yaml`, 
 script: portal.js
 ```
 
-The script can send some APIs to real services by setting `BlueprintExplorer.routing`, in the mock server's routing format: a URL with `to`, or a `handler` function, such as one that adds the visitor's sign-in token. Every mock the explorer starts takes it, and with none, every call stays in the page.
+The script can send some APIs to real services by setting `BlueprintExplorer.routing`, in the mock server's routing format: a URL with `to`, or a `handler` function, such as one that adds the visitor's sign-in token. Every mock the Explorer starts takes it, and with none, every call stays in the page.
 
 ```js
 // portal.js

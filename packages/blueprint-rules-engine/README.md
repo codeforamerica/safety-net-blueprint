@@ -167,16 +167,7 @@ For exactness today, declare money as `type: integer` in cents.
 
 ## Conformance
 
-This package is a reference implementation, not a mandated engine. The
-behavior any engine must reproduce — the four states, what makes an input
-missing rather than empty, how a bad input propagates — is written as data in
-[`tests/conformance/cases.json`](tests/conformance/cases.json): a graph, inputs,
-and the nodes expected for each. `tests/conformance.test.js` is one runner over
-it; an engine in another language needs its own.
-
-[**CONFORMANCE.md**](CONFORMANCE.md) records what happened when engines were run
-against that corpus — which cases each one satisfies, where they differ, and
-what an engine could not express at all.
+This package is a reference implementation, not a mandated engine. What any engine must reproduce, and how to check one against it, is in [Rules Engine](docs/rules-engine.md#conformance).
 
 ## Related packages
 

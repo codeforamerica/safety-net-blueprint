@@ -63,7 +63,7 @@ entries:
 | `contracts/transcription-transcripts-registry-transcription-services.yaml` | The transcription services |
 | `contracts/transcription-transcripts-config.yaml` | The profiles a deploy starts with |
 | `contracts/transcription-registry-transcript-subjects.yaml` | The list you fill, with no entries |
-| `demos/` | Its demos, under the `./demos` export: apps a host page, such as the explorer's playground, puts on a page |
+| `demos/` | Its demos, under the `./demos` export: apps a host page, such as the Explorer's playground, puts on a page |
 
 **The conversation demo** (`demos/conversation.js`): two people talk or type, and the conversation is kept as a transcript. Spoken, it creates a session and the environment's adapter transcribes what's said, from a sample, the microphone or a call, with the line still being heard in grey. Typed, there's a box for each speaker. Pause and Resume take it off the record and back on, and the profile's quiet-time limit can be changed before starting. It's given a `fetch`, where each context's API is, the set's contracts and its settings, and reads where each operation is, what each state means and what things are called from the contracts, so a set's own overlays and annotations show.
 

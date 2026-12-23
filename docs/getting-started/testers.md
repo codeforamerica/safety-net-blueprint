@@ -2,8 +2,6 @@
 
 This guide is for QA engineers, integration testers, and anyone writing or running tests against the Safety Net Blueprint APIs.
 
-See also: [Testing Guide](../guides/testing.md) | [Mock Server Guide](../guides/mock-server.md)
-
 ## What You'll Work With
 
 - **Mock server** — an in-memory API server that serves all REST and RPC endpoints; no production backend needed
@@ -44,7 +42,7 @@ npm run mock:start
 
 The mock server starts on `http://localhost:1080` and is pre-seeded with example data from `packages/contracts/*-openapi-examples.yaml`.
 
-See the [Mock Server Guide](../guides/mock-server.md) for available endpoints, filtering, and state machine RPC operations.
+See the [Mock Server Guide](../../packages/blueprint-mock-server/docs/mock-server.md) for available endpoints, filtering, and state machine RPC operations.
 
 ## Fixture Data
 
@@ -84,5 +82,5 @@ See the [Testing Guide](../guides/testing.md) for detailed instructions on each.
 | Document | What it covers |
 |----------|---------------|
 | [Testing Guide](../guides/testing.md) | Test levels, fixture data, fixture IDs, adding tests |
-| [Mock Server Guide](../guides/mock-server.md) | Starting the mock, available endpoints, RPC operations |
-| [Build and Release](../architecture/build-and-release.md) | How overlays transform base specs into deployment artifacts |
+| [Mock Server Guide](../../packages/blueprint-mock-server/docs/mock-server.md) | Starting the mock, available endpoints, RPC operations |
+| [Build and Release](../../packages/blueprint-core/docs/concepts/build-and-release.md) | How overlays transform base specs into deployment artifacts |

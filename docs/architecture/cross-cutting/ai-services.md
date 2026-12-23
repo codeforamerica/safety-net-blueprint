@@ -90,9 +90,9 @@ caseworker's.
 
 | Contract | What it declares | Candidate shape | Status |
 |---|---|---|---|
-| Sign-in | That callers sign in with OpenID Connect, using the authorization-code flow with PKCE, and which scopes they ask for | An `openIdConnect` or `oauth2` security scheme in the OpenAPI documents, with the issuer supplied per environment in that environment's overlay; the rules in `docs/conventions/security.yaml` | To define |
-| Who may use AI services | The permission to open a provider session, and which roles hold it | A permission in the [identity-access](identity-access.md) model | To define |
-| AI actors | That an assistant acts *for* a person and an agent acts as itself, so events record which | An actor type in the identity-access model, alongside [event actor provenance](identity-access.md#event-actor-provenance) | To define |
+| Sign-in | That callers sign in with OpenID Connect, using the authorization-code flow with PKCE, and which scopes they ask for | An `openIdConnect` or `oauth2` security scheme in the OpenAPI documents, with the issuer supplied per environment in that environment's overlay; the rules in `packages/blueprint-core/docs/conventions/security.md` | To define |
+| Who may use AI services | The permission to open a provider session, and which roles hold it | A permission in the [identity-access](../../../packages/blueprint-core/docs/concepts/identity-access.md) model | To define |
+| AI actors | That an assistant acts *for* a person and an agent acts as itself, so events record which | An actor type in the identity-access model, alongside [event actor provenance](../../../packages/blueprint-core/docs/concepts/identity-access.md#event-actor-provenance) | To define |
 
 AWS request signing (SigV4) is not part of these. It is how one deployment
 proves identity to AWS, not something the contract requires, and it is not a
@@ -200,7 +200,7 @@ reduce.
 **Analysis isn't one of these.** Reading a transcript or a document and
 proposing changes to the record it bears on is analysis: a capability in the
 domain that owns what it reads, behind an adapter the state runs, with its
-results as Suggestions — see the [analysis pattern](../../conventions/patterns/analysis.yaml).
+results as Suggestions — see the [analysis pattern](../../../packages/decision-support/docs/patterns/analysis.md).
 Extracting facts from a transcript, classifying a document and extracting its
 fields, which this section first had as Data Exchange service types, are
 analysis. Data Exchange checks facts about a person with an outside authority;
@@ -405,7 +405,7 @@ Deployment choices, not statements about what the system must do:
 - IAM roles, the identity pool, the token function's code, and every API key.
 - Which provider and model serve each part.
 - Per-environment configuration — the same rule as the mock's
-  [routing](../../guides/mock-server.md#routing-to-a-real-service): a
+  [routing](../../../packages/blueprint-mock-server/docs/mock-server.md#routing-to-a-real-service): a
   contract set is shared, deployment choices are not.
 
 Prompts are **not** in that list: a service's prompt is part of its catalog
@@ -439,7 +439,7 @@ type's result schema, completes the call, and emits `call.completed`. Nothing
 about the provider is in page code; it is all in the catalog.
 
 This is the outbound half of the mock's
-[routing](../../guides/mock-server.md#routing-to-a-real-service).
+[routing](../../../packages/blueprint-mock-server/docs/mock-server.md#routing-to-a-real-service).
 Routing today sends requests that come *into* the mock to a real service;
 this sends calls the mock *makes* to one. Built for AI services, it works for
 every Data Exchange service — a state testing its real income-verification
@@ -673,7 +673,7 @@ another provider with a different call in step 7.
 ### Blueprint APIs: the access token
 
 The blueprint's own APIs take the worker's Cognito token as a bearer token, as
-[Identity & Access](identity-access.md) describes; no exchange is involved. The
+[Identity & Access](../../../packages/blueprint-core/docs/concepts/identity-access.md) describes; no exchange is involved. The
 mock needs none, and identifies the caller from its `X-Caller-Id` and
 `X-Caller-Roles` headers. A page that reaches real blueprint APIs is on the data
 side of [the line drawn below](#what-narrow-means).
@@ -877,7 +877,7 @@ and every contract above, once defined — from the contract set. The provider
 session endpoint, declared as a contract, is served by the mock with a fake
 token, so a page runs end to end with nothing deployed. When a real backend
 exists for one domain, the mock's
-[routing](../../guides/mock-server.md#routing-to-a-real-service) sends
+[routing](../../../packages/blueprint-mock-server/docs/mock-server.md#routing-to-a-real-service) sends
 that domain to it and keeps the rest mocked.
 
 A transcript does not have to come from a live call. Added to the mock through
@@ -891,7 +891,7 @@ both the guidance and the extraction are checked with no live call.
 ## Compliance
 
 An AI service handles the same data as any other channel, and the same
-obligations apply — see [Identity & Access](identity-access.md#regulatory-requirements).
+obligations apply — see [Identity & Access](../../../packages/safety-net-contracts/docs/identity-access-architecture.md#regulatory-requirements).
 Two arise only here: consent to record or transcribe a conversation, and, for
 an agent, disclosure that the person is speaking with an automated system.
 

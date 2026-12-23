@@ -2,7 +2,7 @@
 
 Possibilities for the blueprint that nobody is working on. They're kept here so they aren't lost. When someone takes one up, it becomes an issue, and its entry here is removed.
 
-## The explorer
+## The Explorer
 
 ### Try it
 
@@ -11,7 +11,7 @@ Possibilities for the blueprint that nobody is working on. They're kept here so 
 
 ### Playground
 
-The playground shows capabilities as a designer meets them, in a **moment**: a part of a service a designer designs for. A conversation is the first. A moment is built from framework capabilities, shows the ones the site's contracts have, and its code never names a domain; a site names and describes its moments in its own terms in its explorer settings in `blueprint.yaml`. None of what follows is decided.
+The playground shows capabilities as a designer meets them, in a **moment**: a part of a service a designer designs for. A conversation is the first. A moment is built from framework capabilities, shows the ones the site's contracts have, and its code never names a domain; a site names and describes its moments in its own terms in its Explorer settings in `blueprint.yaml`. None of what follows is decided.
 
 - **More moments,** such as a form (structured data and suggestions), a decision (rules: change the inputs, watch the outcome and its reasons change), a queue of work (workflow, deadlines and timers, with time passing), and proof (documents and data exchange). A capability can appear in more than one moment, as suggestions would in a conversation and a form.
 - **Tailoring a moment to a domain.** Names come from the site's config, and behavior from the domain's contracts and overlays. What may be missing: a `subject`, the sample record the moment is about, such as an application, so a transcript and its suggestions attach to it; and a `sample`, an audio file or script the site provides, offered beside the microphone.
@@ -22,7 +22,7 @@ The playground shows capabilities as a designer meets them, in a **moment**: a p
 
 ### Beyond Try it
 
-- **Organized by context, opening on the context map.** The explorer opens on the context map, with nothing to click first. Clicking a context opens its page, with tabs for everything about it, such as its APIs, state machines, rules, events, compositions and scenarios, opening on the most useful one so a second click isn't needed to see anything. The playground doesn't fit this, since a moment such as a conversation crosses contexts: it stays one click away in the header, and each context's page links to the moments it takes part in. Fewer clicks is the rule throughout.
+- **Organized by context, opening on the context map.** The Explorer opens on the context map, with nothing to click first. Clicking a context opens its page, with tabs for everything about it, such as its APIs, state machines, rules, events, compositions and scenarios, opening on the most useful one so a second click isn't needed to see anything. The playground doesn't fit this, since a moment such as a conversation crosses contexts: it stays one click away in the header, and each context's page links to the moments it takes part in. Fewer clicks is the rule throughout.
 - **One reference for operations, behavior and events.** An operation's card would show what happens behind it: the transition it runs, the guards that can refuse it, the events it publishes and who subscribes. With Try it on, the same things appear in the log as they happen. The state machine docs and the event catalog would become views of that one reference rather than tools of their own.
 - **State machines you can walk.** The diagram is already generated. Clicking a transition could move a record, and an illegal one could be refused, so the page for `close` shows the 409 rather than describing it.
 - **Compositions previewed.** The assembled shape exists in no schema, so today the page can only describe it. The page could show one built from the sample records.
@@ -32,7 +32,7 @@ The playground shows capabilities as a designer meets them, in a **moment**: a p
 
 ### How the site is built
 
-- **Pages built in memory.** Each page builder would return its files instead of writing them, and be given the other pages' files it needs. Today the site is built in a folder and its pages read each other's output there: the hub finds the pages by scanning folders, and the API reference checks on disk whether a data dictionary exists. In memory, which page depends on which is written in the code rather than kept right by the order of building, no page clears out an earlier build's files first, and tests check returned files without folders. The explorer's generator could then return what the pages return, rather than building into a temporary folder of its own and returning what's in it (`packages/blueprint-explorer/generators/site.js`).
+- **Pages built in memory.** Each page builder would return its files instead of writing them, and be given the other pages' files it needs. Today the site is built in a folder and its pages read each other's output there: the hub finds the pages by scanning folders, and the API reference checks on disk whether a data dictionary exists. In memory, which page depends on which is written in the code rather than kept right by the order of building, no page clears out an earlier build's files first, and tests check returned files without folders. The Explorer's generator could then return what the pages return, rather than building into a temporary folder of its own and returning what's in it (`packages/blueprint-explorer/generators/site.js`).
 
 ## Where the mock server could run
 
@@ -101,7 +101,7 @@ It could grow into templates, infrastructure as code a team fills in with its ow
 
 ## AI services
 
-Generic services others build on, beside the ones planned in ai-services (transcription, document intelligence, the assistant and the voice agent). Each is named for what it owns (`docs/conventions/naming.yaml`, `context_names`), most useful first.
+Generic services others build on, beside the ones planned in ai-services (transcription, document intelligence, the assistant and the voice agent). Each is named for what it owns (`packages/blueprint-core/docs/conventions/naming.md`, `context_names`), most useful first.
 
 - **Redaction.** Find and mask personal information, such as names, Social Security numbers, case numbers and addresses, in text, transcripts and documents, recording what was found and where. Almost every other service needs it before sending content to a model, sharing it or keeping it. Prior art: Amazon Comprehend's PII detection, Azure's PII redaction, Google's Sensitive Data Protection.
 - **Translation.** Text, or a transcript's lines, in another language, recording the language and the model. Language access is a legal requirement for benefits programs, and it pairs with transcription for interpreted interviews. Prior art: Amazon Translate, Google Translation, Azure Translator.

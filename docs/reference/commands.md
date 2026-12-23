@@ -25,36 +25,13 @@ Runs all validation layers against the local release in `packages/generated/rele
 - Fragment `$ref` reference checks
 - Annotation field path validation
 - State machine cross-artifact consistency
+- API design patterns: search and pagination parameters, list response structure (`items`, `total`, `limit`, `offset`, `hasNext`)
 
 ```bash
 npm run validate
 ```
 
-Validation runs against the release. Run `npm run build` and `npm run release:local` first if `packages/generated/release/dev-localhost/` is missing or stale.
-
-### `npm run validate:lint`
-
-Runs Spectral linting against the built specs:
-
-- Naming conventions (paths, operation IDs, schemas)
-- HTTP method rules (POST → 201, DELETE → 204, GET → 404)
-- Response structure
-
-```bash
-npm run validate:lint
-```
-
-### `npm run validate:patterns`
-
-Validates API design patterns:
-
-- Search parameters (`q`, `limit`, `offset`)
-- Pagination response structure (`items`, `total`, `limit`, `offset`, `hasNext`)
-- List response structure
-
-```bash
-npm run validate:patterns
-```
+Validation runs against the release. Run `npm run build` and `npm run release:local` first if `packages/generated/release/dev-localhost/` is missing or stale. See the [Validation Guide](../../packages/blueprint-cli/docs/validation.md) for every check.
 
 ## Overlay Commands
 
@@ -218,7 +195,7 @@ Output:
 }
 ```
 
-See [Rules Contracts](../architecture/rules-contracts.md) for the evaluation model and contract format.
+See [Rules Contracts](../../packages/blueprint-core/docs/concepts/rules-contracts.md) for the evaluation model and contract format.
 
 ## Environment Variables
 

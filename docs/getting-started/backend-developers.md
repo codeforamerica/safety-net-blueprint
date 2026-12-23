@@ -1,12 +1,8 @@
 # Getting Started: Backend Developers
 
-> **Status: Draft**
-
 This guide is for developers who work with the contract artifacts — OpenAPI specs, state machines, rules, metrics, and field metadata — and build production adapters that satisfy those contracts.
 
-See also: [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) | [Domain Design](../architecture/domains/domain-design.md)
-
-> **Note:** OpenAPI specs, validation, overlays, the mock server for CRUD operations, the state machine engine (transitions, guards, `set`/`create`/`call:` steps, event subscriptions, timer stubs), and cross-artifact validation work today. Additional behavioral tooling — conversion scripts and metrics — is being built as part of the [steel thread prototypes](../prototypes/workflow-prototype.md). This guide describes both the current and target developer experience.
+> **Note:** OpenAPI specs, validation, overlays, the mock server for CRUD operations, the state machine engine (transitions, guards, `set`/`create`/`call:` steps, event subscriptions, timer stubs), and cross-artifact validation work today. Additional behavioral tooling — conversion scripts and metrics — is being built as part of the steel thread prototypes. This guide describes both the current and target developer experience.
 
 ## What You'll Do
 
@@ -68,7 +64,7 @@ Every domain needs contracts. What contracts you need depends on whether the dom
 | **Metrics YAML** | Domains needing operational monitoring | Metric names, source linkage to states/transitions, targets |
 | **Field metadata YAML** | Domains with context-dependent fields | Field annotations, permissions, labels, program requirements |
 
-Data-shaped domains (persons, documents) need only an OpenAPI spec. Behavior-shaped domains (workflow, application review) need richer contracts. See [Contract-Driven Architecture](../architecture/contract-driven-architecture.md#contract-artifacts) for the full breakdown. Form rendering and layout are frontend concerns handled by the [safety-net-harness](https://github.com/codeforamerica/safety-net-harness) packages.
+Data-shaped domains (persons, documents) need only an OpenAPI spec. Behavior-shaped domains (workflow, application review) need richer contracts. See [Contract-Driven Architecture](../../packages/blueprint-core/docs/concepts/contract-driven-architecture.md#contract-artifacts) for the full breakdown. Form rendering and layout are frontend concerns handled by the [safety-net-harness](https://github.com/codeforamerica/safety-net-harness) packages.
 
 ## Authoring Workflow
 
@@ -84,8 +80,6 @@ Each concern gets its own table (sheet in a spreadsheet):
 - **Decision rules** — Conditions and actions for routing, assignment, priority
 - **Metrics** — Metric name, source type, source linkage, target
 - **Field metadata** — Field annotations, permissions, labels, program requirements
-
-See the [Workflow Prototype](../prototypes/workflow-prototype.md) for complete examples of state transition, guard, effect, and decision tables. See the [Application Review Prototype](../prototypes/application-review-prototype.md) for field metadata tables.
 
 ### 2. Generate YAML
 
@@ -138,7 +132,7 @@ npm run build
 
 If you're working in the base repository rather than a state repository, you can use the safety-net overlays (`packages/safety-net-contracts/src/overlays/`) to test overlay behavior without setting up a full state configuration.
 
-See [Overlay Guide](../guides/overlay-guide.md) for overlay syntax and the [Setup Guide](../guides/setup-guide.md) for the full repository setup.
+See [Overlay Guide](../../packages/blueprint-core/docs/guides/overlay-guide.md) for overlay syntax and the [Setup Guide](../guides/setup-guide.md) for the full repository setup.
 
 ## Building a Production Adapter
 
@@ -154,7 +148,7 @@ The production adapter translates between the contract's API surface and your ve
 
 The integration test suite (auto-generated from contracts) runs against both the mock server and your production adapter, verifying the same outcomes.
 
-See [Contract-Driven Architecture — From Contracts to Implementation](../architecture/contract-driven-architecture.md#from-contracts-to-implementation) for the full adapter pattern and development-to-production transition.
+See [Contract-Driven Architecture — From Contracts to Implementation](../../packages/blueprint-core/docs/concepts/contract-driven-architecture.md#from-contracts-to-implementation) for the full adapter pattern and development-to-production transition.
 
 ## Key Commands
 
@@ -173,8 +167,6 @@ See the [Setup Guide](../guides/setup-guide.md) for equivalent commands in a sta
 ## Next Steps
 
 - [Setup Guide](../guides/setup-guide.md) — Setting up a state repository with overlays, CI, and built specs
-- [Contract-Driven Architecture](../architecture/contract-driven-architecture.md) — How contracts define the API surface and enable portability
-- [Workflow Prototype](../prototypes/workflow-prototype.md) — Complete example of behavioral contracts (state machine, rules, metrics)
-- [Application Review Prototype](../prototypes/application-review-prototype.md) — Complete example of field metadata contracts
-- [Overlay Guide](../guides/overlay-guide.md) — How state variations work
-- [Creating APIs](../guides/creating-apis.md) — Designing new API specifications
+- [Contract-Driven Architecture](../../packages/blueprint-core/docs/concepts/contract-driven-architecture.md) — How contracts define the API surface and enable portability
+- [Overlay Guide](../../packages/blueprint-core/docs/guides/overlay-guide.md) — How state variations work
+- [Creating APIs](../../packages/blueprint-core/docs/guides/creating-apis.md) — Designing new API specifications
