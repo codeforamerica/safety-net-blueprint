@@ -29,7 +29,7 @@ a standard or first borrow from a source, add it here.
   and formats before an x- extension.
 - `exception`: It has no negative duration: write iCalendar's form (RFC 5545), e.g.
   -PT48H, and validate it with a `pattern`.
-- `details`: packages/blueprint-core/docs/conventions/naming.md (json_schema_files)
+- `details`: [Schema locations](naming.md#schema-locations)
 
 ### OpenAPI
 
@@ -37,14 +37,14 @@ a standard or first borrow from a source, add it here.
 - `url`: [https://spec.openapis.org/oas/v3.1.0](https://spec.openapis.org/oas/v3.1.0)
 - `use`: Use it to describe a domain's HTTP API, and its own constructs
   (deprecated, readOnly, links, securitySchemes) before an x- extension.
-- `details`: packages/blueprint-core/docs/conventions/resources.md, packages/blueprint-core/docs/conventions/rpc.md
+- `details`: [REST Resource Patterns](resources.md), [RPC endpoints](rpc.md#rpc-endpoints)
 
 ### AsyncAPI
 
 - `version`: 3.0.0
 - `url`: [https://www.asyncapi.com/docs/reference/specification/v3.0.0](https://www.asyncapi.com/docs/reference/specification/v3.0.0)
 - `use`: Use it to declare the events a domain sends.
-- `details`: packages/blueprint-core/docs/conventions/events.md (what's generated and what's written by hand)
+- `details`: [Event catalog](events.md#event-catalog): what's generated and what's written by hand
 
 ### CloudEvents
 
@@ -55,7 +55,7 @@ a standard or first borrow from a source, add it here.
   Tracing (traceparent), Correlation (causationid), Auth Context (authid,
   authtype), Partitioning (partitionkey), which keeps an aggregate's events
   in order.
-- `details`: packages/blueprint-core/docs/conventions/events.md (cloudevents_envelope, event_ordering)
+- `details`: [CloudEvents envelope](events.md#cloudevents-envelope), [Event ordering](events.md#event-ordering)
 
 ### Arazzo
 
@@ -68,7 +68,7 @@ a standard or first borrow from a source, add it here.
   item in a list. When you change how the state machine DSL writes a
   call, keep Arazzo's shape for the parts they share (parameters,
   requestBody).
-- `details`: packages/blueprint-core/docs/conventions/contract-files.md (scenarios)
+- `details`: [Scenarios](contract-files.md#scenarios)
 
 ### OpenAPI Overlay
 
@@ -76,27 +76,27 @@ a standard or first borrow from a source, add it here.
 - `url`: [https://spec.openapis.org/overlay/v1.0.0.html](https://spec.openapis.org/overlay/v1.0.0.html)
 - `use`: Use it to change a contract file you build on but don't own, such as a
   framework file or a set you extend, of any contract type.
-- `details`: packages/blueprint-core/docs/conventions/contract-files.md (change_by_overlay), packages/blueprint-core/docs/guides/overlay-guide.md
+- `details`: [Change by overlay](contract-files.md#change-by-overlay), [Overlay Guide](../guides/overlay-guide.md)
 
 ### JSONPath
 
 - `version`: RFC 9535
 - `url`: [https://www.rfc-editor.org/rfc/rfc9535](https://www.rfc-editor.org/rfc/rfc9535)
 - `use`: To name a field, write a field path: JSONPath limited to names and
-  `[*]`, as in `$.application.members[*].ssn`. To select parts of a
+  `[*]`, as in `$.ticket.comments[*].body`. To select parts of a
   contract file, as an overlay's targets do, or items in a response, as
   a scenario's selectors do, use full JSONPath.
-- `exception`: Annotation and data dictionary keys and rules input paths still use an
-  older form (`application.members[].ssn`) until they're moved. Match it
-  there; don't use it in anything new.
-- `details`: packages/blueprint-core/docs/conventions/naming.md (field_paths)
+- `exception`: Annotation keys, data dictionary keys and rules input paths use another
+  form (`ticket.comments[].body`). Write that form there, and field paths
+  everywhere else.
+- `details`: [Field paths](naming.md#field-paths)
 
 ### JSON Pointer
 
 - `version`: RFC 6901
 - `url`: [https://www.rfc-editor.org/rfc/rfc6901](https://www.rfc-editor.org/rfc/rfc6901)
 - `use`: Use it to point at one field in one specific record, such as a JSON
-  Patch's path into an editable composition (`/incomes/{incomeId}/amount`),
+  Patch's path into an editable composition (`/comments/{commentId}/body`),
   or a value at a fixed place in a response, as a scenario's
   `$response.body#/id` does. It addresses a list item only by position,
   so key records by id wherever a path has to name one.
@@ -110,7 +110,7 @@ a standard or first borrow from a source, add it here.
   nothing, and a suggestion that proposes a change to data carries one.
   An operation may carry members the RFC doesn't define, such as
   evidence; the RFC says they're ignored.
-- `details`: blueprint-core/base-contracts/schemas/compositions-schema.yaml (CompositionEditable), packages/blueprint-core/docs/conventions/resources.md (editable_composition)
+- `details`: [compositions-schema.yaml](../../base-contracts/schemas/compositions-schema.yaml) (`CompositionEditable`), [Editable composition](resources.md#editable-composition)
 
 ### OData referential actions
 
@@ -124,7 +124,7 @@ a standard or first borrow from a source, add it here.
 - `exception`: Only cascade is declared; SetNull and SetDefault aren't, until a contract
   needs them. OData leaves the action unspecified when OnDelete is absent;
   here, absent means None, so a contract always says what a delete does.
-- `details`: packages/blueprint-core/docs/conventions/extensions.md (x-relationship)
+- `details`: [x-relationship](extensions.md#x-relationship)
 
 ### UUID
 
@@ -133,28 +133,28 @@ a standard or first borrow from a source, add it here.
 - `use`: Use it for every record id (format: uuid). A caller may choose a new
   record's id on create, so one request can name a record another change
   in it creates.
-- `details`: blueprint-core/base-contracts/defs/operations.yaml (NewId), packages/blueprint-core/docs/conventions/resources.md (create)
+- `details`: [defs/operations.yaml](../../base-contracts/defs/operations.yaml) (`NewId`), [Create](resources.md#create)
 
 ### CEL
 
 - `url`: [https://github.com/google/cel-spec](https://github.com/google/cel-spec)
 - `use`: Use it for every expression.
-- `details`: packages/blueprint-core/docs/concepts/behavioral-contract-dsl.md
+- `details`: [Behavioral Contract DSL](../concepts/behavioral-contract-dsl.md)
 
 ### HTTP
 
 - `url`: [https://www.rfc-editor.org/rfc/rfc9110](https://www.rfc-editor.org/rfc/rfc9110)
-- `use`: Use methods, status codes and headers as RFC 9110 defines them. Use its
-  conditional requests (ETag, If-Match) so a write based on an outdated
-  read is refused instead of overwriting a newer change, and the
-  Idempotency-Key header (an IETF draft) to make a retried POST or a
+- `use`: Use methods, status codes and headers as RFC 9110 defines them, and
+  the Idempotency-Key header (an IETF draft) to make a retried POST or a
   composition's PATCH safe. For a PATCH, answer as RFC 5789 sets out: 400
   for a malformed patch, 415 for a media type the operation doesn't take,
   409 when the data changed since it was read, and 422 for a change that
   can't be made.
-- `exception`: The mock server doesn't send ETags or check If-Match yet, and the
-  framework contracts don't declare them.
-- `details`: packages/blueprint-core/docs/conventions/http.md (etags, idempotency)
+- `exception`: Conditional requests (ETag, If-Match) aren't built: the mock
+  server doesn't send or check them, and the framework contracts don't
+  declare them ([Not built yet](http.md#not-built-yet)). Changes to one
+  record take turns instead.
+- `details`: [One change at a time](http.md#one-change-at-a-time), [Idempotency](http.md#idempotency)
 
 ## Borrowed
 
@@ -166,7 +166,7 @@ shape from it, and name the source in the design.
 - `url`: [https://github.com/serverlessworkflow/specification](https://github.com/serverlessworkflow/specification)
 - `use`: When you add or change a state machine step, use its name and shape
   where one fits. Don't adopt it wholesale.
-- `details`: packages/blueprint-core/docs/concepts/behavioral-contract-dsl.md (Decision 2)
+- `details`: [Decision 2](../decisions/behavioral-contract-dsl-0002-evaluating-standards-as-alternatives-to-the-custom-dsl.md)
 
 ### OpenAPI discriminator
 
@@ -175,7 +175,7 @@ shape from it, and name the source in the design.
   resources with x-relationship's discriminator, borrowing OpenAPI's
   propertyName and mapping. As in OpenAPI, a value without a mapping is
   taken as a name; here a resource's, in snake_case.
-- `details`: packages/blueprint-core/docs/conventions/extensions.md (x-relationship)
+- `details`: [x-relationship](extensions.md#x-relationship)
 
 ### JSON:API client-generated ids
 
@@ -232,7 +232,7 @@ shape from it, and name the source in the design.
   in differs in shape between environments, which a variable can't
   express, so it's an overlay (Kustomize below). Every other value that
   differs is a ${VAR} the environment's env file fills in at release.
-- `details`: packages/blueprint-core/docs/concepts/build-and-release.md
+- `details`: [Build and Release](../concepts/build-and-release.md)
 
 ### Kustomize bases and overlays, with Flux variable substitution
 
@@ -246,12 +246,12 @@ shape from it, and name the source in the design.
   everything about an environment in a folder of its own, named for it, as
   Kustomize keeps an overlay folder per environment: its values (.env), an
   overlay that changes only how callers sign in, its routing
-  (routing.md) and any tool's settings for it, such as the Explorer
+  ([Routing](../concepts/routing.md)) and any tool's settings for it, such as the Explorer
   portal's (portal.yaml). blueprint-release takes the folder
   (--environment), or the files one by one (--env-variables,
   --env-overlay, --routing, --config). An environment that signs in as
   the build does has no overlay.
-- `details`: packages/blueprint-core/docs/guides/overlay-guide.md, packages/blueprint-core/docs/concepts/build-and-release.md
+- `details`: [Overlay Guide](../guides/overlay-guide.md), [Build and Release](../concepts/build-and-release.md)
 
 ### Protocol Buffers compiler plugins
 
@@ -261,7 +261,7 @@ shape from it, and name the source in the design.
   they make, on stdout, as protoc runs a plugin with a request on stdin
   and reads its response on stdout. Keep stdout for that JSON alone;
   anything for people goes to stderr.
-- `details`: packages/blueprint-core/docs/guides/contract-packages.md, packages/blueprint-core/docs/guides/contract-types.md
+- `details`: [Contract Packages](../guides/contract-packages.md), [Contract types](../guides/contract-types.md)
 
 ### pyproject.toml tool tables
 
@@ -271,7 +271,7 @@ shape from it, and name the source in the design.
   settings go under [tool.NAME] in pyproject.toml. A package says what its
   section may hold with a JSON Schema in its own blueprint.yaml
   (`settingsSchema`), which validation checks it against.
-- `details`: packages/blueprint-core/docs/guides/contract-packages.md
+- `details`: [Contract Packages](../guides/contract-packages.md)
 
 ### VS Code contribution points (contributes.configuration)
 
@@ -280,7 +280,7 @@ shape from it, and name the source in the design.
   its own blueprint.yaml, under `settingsSchema`, as a VS Code extension
   declares its settings as JSON Schema in its package.json, not in a
   separate file.
-- `details`: packages/blueprint-core/docs/guides/contract-packages.md
+- `details`: [Contract Packages](../guides/contract-packages.md)
 
 ### Separate output folders by purpose (Maven, Gradle)
 
@@ -290,7 +290,7 @@ shape from it, and name the source in the design.
   target/classes and Gradle build/docs apart from build/classes; and like
   a jar that leaves the site out, a release doesn't carry it. The build's
   manifest names the folder, so nothing reads it as contracts.
-- `details`: packages/blueprint-core/docs/concepts/build-and-release.md
+- `details`: [Build and Release](../concepts/build-and-release.md)
 
 ### Dereferenced bundles (Redocly, json-schema-ref-parser)
 
@@ -300,7 +300,7 @@ shape from it, and name the source in the design.
   replaced by what it points to, as `redocly bundle --dereferenced` and
   json-schema-ref-parser's dereference do, from what's already built
   rather than building again.
-- `details`: packages/blueprint-core/docs/concepts/build-and-release.md
+- `details`: [Build and Release](../concepts/build-and-release.md)
 
 ### Vite env files by mode
 
@@ -308,7 +308,7 @@ shape from it, and name the source in the design.
 - `use`: An env file names its environment: .env.production is production, as
   Vite loads .env.[mode] for a mode; production.env is too; a plain .env
   takes its folder's name.
-- `details`: packages/blueprint-core/docs/concepts/build-and-release.md
+- `details`: [Build and Release](../concepts/build-and-release.md)
 
 ### Bundled function handlers (AWS CDK NodejsFunction, SST)
 
@@ -320,7 +320,7 @@ shape from it, and name the source in the design.
   import: blueprint-portal bundles it for the browser, and for the mock
   server it's installed where the server runs, as those tools leave
   external modules to the runtime.
-- `details`: packages/blueprint-core/docs/concepts/build-and-release.md
+- `details`: [Build and Release](../concepts/build-and-release.md)
 
 ### Content digests (OCI image digests)
 
@@ -329,7 +329,7 @@ shape from it, and name the source in the design.
   is named by its digest, and each release keeps the digest of the build
   it came from, so a tool given several releases, such as blueprint-portal,
   can tell they're of one build. The same contracts give the same digest.
-- `details`: packages/blueprint-core/docs/concepts/build-and-release.md
+- `details`: [Build and Release](../concepts/build-and-release.md)
 
 ### Runtime configuration for single-page apps
 
@@ -339,7 +339,7 @@ shape from it, and name the source in the design.
   environments, in environments.js and a script per environment, as a
   single-page app built once is given each deployment's configuration in
   a file it loads, rather than being built again per environment.
-- `details`: packages/blueprint-explorer/README.md
+- `details`: [Explorer README](../../../blueprint-explorer/README.md)
 
 ### Stoplight Elements' mock server option
 
@@ -347,7 +347,7 @@ shape from it, and name the source in the design.
 - `use`: An environment's portal.yaml says mock: true or false, whether the page
   runs the mock, as Elements' mockUrl adds a Mock Server beside the API's
   own servers in Try It.
-- `details`: packages/blueprint-explorer/README.md
+- `details`: [Explorer README](../../../blueprint-explorer/README.md)
 
 ### Swagger UI's initOAuth
 
@@ -357,7 +357,7 @@ shape from it, and name the source in the design.
   Swagger UI's initOAuth takes clientId, scopes and
   additionalQueryStringParams. The provider and the flow come from the
   contracts' security scheme, as in Swagger UI.
-- `details`: packages/blueprint-explorer/README.md
+- `details`: [Explorer README](../../../blueprint-explorer/README.md)
 
 ### npm dependency kinds
 
@@ -367,4 +367,4 @@ shape from it, and name the source in the design.
   installs a dependency's devDependencies. So a tool a set uses for itself,
   such as the Explorer, is a devDependency, and the packages that use the
   set don't get it.
-- `details`: packages/blueprint-core/docs/guides/contract-packages.md
+- `details`: [Contract Packages](../guides/contract-packages.md)

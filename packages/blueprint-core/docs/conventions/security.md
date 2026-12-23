@@ -1,390 +1,178 @@
 ---
-description: "Authentication, authorization, rate limiting, security headers and audit logging."
+description: "Rules for how callers sign in, per environment, how actions check a caller's roles, and who may publish an event."
 ---
 
 # Security
 
-## Authentication
+These are the rules for declaring how callers sign in and what they may do.
+For why it works this way, and how the parts fit, see
+[Identity and Access](../concepts/identity-access.md).
 
-How clients prove their identity. The API layer validates tokens but does
-not implement the identity provider - that's state-specific infrastructure.
+## Signing in
 
-### Supported methods
+### Shared security schemes
 
-Supported authentication methods (state chooses which to implement)
+Define how callers sign in once, in the framework's
+`components/security-schemes.yaml`, not in each API. Its one scheme,
+`callerId`, reads the caller's id from the `X-Caller-Id` header and their
+roles from `X-Caller-Roles`. It identifies a caller without verifying them,
+as the [mock server](../../../blueprint-mock-server/docs/mock-server.md#caller-context)
+does. For a real deployment, replace it with an
+[overlay](../guides/overlay-guide.md): OpenID Connect or OAuth 2.0 pointing
+at your identity provider, a bearer JWT, or a cookie.
 
-#### OAuth2 OIDC
+Name the token claims, or headers, that identify the caller with `x-caller`,
+so contracts can read `id`, `roles`, and any other field you name, such as
+`teams`: a guard condition, written in CEL, as `caller.id`, and a value
+expression in a step as `$caller.id`. With no `x-caller`, a token scheme
+reads `sub` and `roles`. Give `id` the id your records hold for the caller,
+not the identity provider's own id, when the two differ.
 
-OAuth 2.0 with OpenID Connect (recommended for user-facing apps)
+### API security declarations
 
-- `token_type`: Bearer
-- `header`: Authorization: Bearer \<token>
-- `token_format`: JWT (recommended) or opaque
-- `discovery`: /.well-known/openid-configuration
-- `note`: State configures their IdP (Okta, Azure AD, Auth0, state-specific)
+Don't write a top-level `security` in a domain API. Release makes every
+domain API require the shared schemes, as alternatives, and validation
+reports a top-level `security` naming any other scheme
+(`top-level-security`). Declare `security` on an operation only where it
+differs:
 
-#### API key
+- `security: []` for a public operation.
+- A scheme of the API's own, such as an API key, declared in its
+  `components.securitySchemes`.
+- `callerId`, on an operation of an [adapter](../concepts/adapters.md)'s
+  API that needs the caller signed in. Release replaces it with the
+  environment's schemes. An adapter's API gets no top-level requirement.
 
-API keys for server-to-server integration
+Don't add security to AsyncAPI documents. Events from outside the server
+arrive through `publishEvent`, an OpenAPI operation that already requires
+sign-in; see [Event publishing](#event-publishing).
 
-- `header`: X-API-Key: \<key>
-- `use_cases`:
-  - Batch jobs
-  - Legacy system integration
-  - Internal service-to-service
-- `note`: Simpler but less secure; use OAuth for user context
+### Per environment
 
-#### mTLS
-
-Mutual TLS with client certificates
-
-- `use_cases`:
-  - High-security integrations
-  - Federal system connections
-- `note`: Certificate management is state responsibility
-
-### OpenAPI security schemes
-
-OpenAPI security schemes: how callers sign in
-
-Define how callers sign in once, in the framework's components/security-schemes.yaml.
-The framework's default is callerId, the X-Caller-Id header, which
-identifies a caller without verifying them. Replace it with an overlay:
-OpenID Connect or OAuth 2.0 pointing at the state's identity provider, a
-bearer JWT, or a cookie. Where an environment signs in differently, put
-the difference in that environment's overlay (blueprint-release
---env-overlay), and a value that differs, such as the provider's address,
-in a ${VAR} its env file fills in. Never write a secret in a contract,
-an overlay or an env file: everything released is published. An adapter
-holds the credentials for the service it calls, in its own deployment.
-Name the claims, or headers, that identify the caller with x-caller, so
-guards can read $caller.id and $caller.roles.
-
-Don't write top-level security in a domain API: release requires the
-shared schemes on every one. Declare operation-level security only where
-an operation differs: [] for a public one, its own scheme, or callerId on
-an adapter's operation that needs the caller signed in, which release
-replaces with the environment's schemes. See
-packages/blueprint-core/docs/concepts/identity-access.md, API security declarations.
-
-#### Example
+When an environment signs in differently, such as the `X-Caller-Id` header
+on a test site and OpenID Connect in production, put the difference in that
+environment's overlay. It changes the framework's
+`components/security-schemes.yaml` and nothing else; release refuses an
+environment overlay that changes anything else. Put the overlay in the
+environment's folder, beside its `.env`, for `blueprint-release
+--environment`, or name it with `--env-overlay`. Write a value that differs,
+such as the identity provider's address, as a `${VAR}` the environment's
+`.env` fills in.
 
 ```yaml
-# environments/production.yaml
+# environments/production/sign-in.yaml
+overlay: 1.0.0
+info:
+  title: production
+  version: 1.0.0
 extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
 actions:
   - target: "$"
     update:
-      bearerAuth:
+      oidc:
         type: openIdConnect
-        openIdConnectUrl: https://login.example.gov/.well-known/openid-configuration
+        openIdConnectUrl: ${OIDC_DISCOVERY_URL}
         x-caller: {id: userId, roles: roles}
   - target: "$.callerId"
     remove: true
 ```
 
-#### apiKeyAuth
+Never write a secret, such as a client secret, in a contract, an overlay or
+an `.env` file: everything released is published. Whatever runs the
+contracts reads secrets from its own environment, and an adapter holds the
+credentials for the service it calls in its own deployment. See
+[Release](../concepts/build-and-release.md#7-release).
 
-- `type`: apiKey
-- `in`: header
-- `name`: X-API-Key
-- `description`: API key for server-to-server calls, declared on the operations that take it
+### On the mock server
 
-### Token validation
-
-Token validation requirements
-
-#### Required claims
-
-- `sub`: Subject (user or service identifier)
-- `iat`: Issued at timestamp
-- `exp`: Expiration timestamp
-
-#### Recommended claims
-
-- `iss`: Issuer (IdP identifier)
-- `aud`: Audience (this API)
-- `scope`: OAuth scopes granted
-- `roles`: User roles (for RBAC)
-- `tenant_id`: State/county identifier (if multi-tenant)
-
-### State configuration
-
-State configuration guidance
-
-Each state configures their identity provider. The API layer needs:
-
-- JWKS endpoint (for JWT validation)
-- Issuer URL (for token verification)
-- Audience value (this API's identifier)
-- Clock skew tolerance
-
-#### Environment variables
-
-- `AUTH_JWKS_URI`: https://idp.example.gov/.well-known/jwks.json
-- `AUTH_ISSUER`: https://idp.example.gov
-- `AUTH_AUDIENCE`: safety-net-api
-- `AUTH_CLOCK_SKEW_SECONDS`: 60
+The mock server reads the caller as the scheme says: from the `x-caller`
+claims of a token, without checking it, or from `X-Caller-Id` and
+`X-Caller-Roles`. Run as a server with an OpenID Connect scheme, it also
+checks a token a request sends against the provider's published keys (its
+signature, issuer and expiry), and answers a bad one with `401`. A request
+with no token is still identified by the headers. The mock in a page never
+checks tokens.
 
 ## Authorization
 
-> Status: Not yet implemented
+### Roles
 
-NOTE: Authorization rules may vary by state. This defines the patterns;
-specific role definitions are state-configurable.
+The roles a contract set has are the values of `RoleType`, in the
+framework's `defs/enums.yaml`: `readonly`, `readwrite`, `admin` and `system`.
+Add your own with an overlay:
 
-What authenticated users can do. Combines role-based access control (RBAC)
-with attribute-based rules (ABAC) for fine-grained permissions.
+```yaml
+overlay: 1.0.0
+info:
+  title: Ticket roles
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
+actions:
+  - target: "$.$defs.RoleType.enum"
+    update: [agent]
+```
+
+Validation reports a guard naming a role that isn't in `RoleType`
+(`invalid-actor-role`), and a set with no `RoleType` at all
+(`missing-role-vocabulary`).
+
+### Guards
+
+Say who may take a state machine action with its guards. A guard clause
+lists `actors`, the roles allowed, and `conditions`, named checks on the
+record, which can read the caller:
+
+```yaml
+actions:
+  - id: resolve
+    transition: {from: open, to: resolved}
+    guards:
+      - actors: [agent]
+        conditions: [ticketIsAssignedToCaller]
+```
+
+The caller passes if any clause holds: within a clause, they need one of its
+roles, and every condition must hold. A caller with none of the roles is
+refused with `403`; a failed condition with `409`. See
+[Roles in state machines](../concepts/identity-access.md#roles-in-state-machines)
+and the [behavioral contract DSL](../concepts/behavioral-contract-dsl.md).
+
+A field marked `readOnly` can only be set by the server's own calls, such
+as a state machine acting as the system. A client that sets one is refused
+with `422`, whatever its roles.
 
 ### Event publishing
 
-Who may publish an event with publishEvent
-
-publishEvent is an OpenAPI operation on the platform API, so it requires
-the environment's sign-in like every domain API; don't add security to
-AsyncAPI documents for it. AsyncAPI security describes connecting to a
-broker, and its scheme types differ from OpenAPI's, so it can't refer to
-the shared schemes. Limit which records a caller may publish for with a
-guard on the reaction that follows the event, comparing this.authid with
-a field the record keeps: the transcription session records startedById
-and ignores an adapter event whose authid isn't that caller. The server sets authtype and authid
-on the envelope from the caller, as the scheme identifies them (CloudEvents'
-authcontext extension), ignoring what the publisher put there; nobody
-identified is authtype unauthenticated. See events.md, published_from_outside.
-
-### Scopes
-
-OAuth scopes (coarse-grained API access)
-
-OAuth scopes control broad API access categories
-
-#### Standard scopes
-
-| name | description |
-| --- | --- |
-| `applications:read` | Read applications |
-| `applications:write` | Create/update applications |
-| `tasks:read` | Read tasks |
-| `tasks:write` | Update task status, assignments |
-| `cases:read` | Read case information |
-| `cases:write` | Update cases |
-| `config:read` | Read configuration |
-| `config:admin` | Modify configuration (admin only) |
-| `audit:read` | Read audit logs |
-
-### RBAC
-
-Role-based access control
-
-Roles provide bundles of permissions. Roles are state-configurable but
-should follow this general hierarchy.
-
-#### Standard roles
-
-- `client`
-  - `description`: Person applying for/receiving benefits
-  - `typical_scopes`: [applications:read, applications:write]
-  - `constraints`: Own data only
-- `authorized_representative`
-  - `description`: Representative acting on behalf of clients
-  - `typical_scopes`: [applications:read, applications:write]
-  - `constraints`: Delegated clients only
-- `caseworker`
-  - `description`: Staff processing applications and tasks
-  - `typical_scopes`: [applications:read, tasks:read, tasks:write, cases:read]
-  - `constraints`: Assigned work only
-- `supervisor`
-  - `description`: Team lead with approval authority
-  - `typical_scopes`: [applications:read, tasks:read, tasks:write, cases:read, cases:write]
-  - `constraints`: Team's work, can reassign
-- `office_manager`
-  - `description`: Office-level administration
-  - `typical_scopes`: [applications:read, tasks:read, cases:read, config:read]
-  - `constraints`: Office scope
-- `program_admin`
-  - `description`: Program configuration and reporting
-  - `typical_scopes`: [config:read, config:admin, audit:read]
-  - `constraints`: No case-level PII access
-- `auditor`
-  - `description`: Read-only access for compliance review
-  - `typical_scopes`: [applications:read, tasks:read, cases:read, audit:read]
-  - `constraints`: Read-only, all data
-
-#### State customization
-
-States may define additional roles or modify scope assignments.
-Role names should remain consistent for interoperability.
-
-### ABAC
-
-Attribute-based access control
-
-Fine-grained rules based on resource and user attributes.
-Evaluated after RBAC role check passes.
-
-#### Example rules
-
-| rule | condition |
-| --- | --- |
-| Caseworker can only access assigned cases | `resource.assignedToId == user.id` |
-| Supervisor can access team's cases | `resource.assignedToId IN user.teamMemberIds` |
-| Office manager can access office's cases | `resource.officeId == user.officeId` |
-| Can only view cases for programs user is certified for | `resource.programType IN user.certifiedPrograms` |
-
-### Field level
-
-Field-level authorization
-
-Some fields require additional authorization beyond endpoint access.
-Same endpoint may return different fields based on role.
-
-#### Sensitive fields
-
-- `socialSecurityNumber`
-  - `full_access`: [auditor, assigned_caseworker_during_verification]
-  - `masked_access`: [supervisor, office_manager] — Last 4 only
-  - `no_access`: [client] — Cannot see own SSN in API response
-- `internalNotes`
-  - `full_access`: [caseworker, supervisor]
-  - `no_access`: [client, authorized_representative]
-
-#### Implementation
-
-Use response filtering at the API layer. Do not rely on clients
-to hide fields - the API must not return unauthorized data.
-
-## Rate limiting
-
-> Status: Not yet implemented
-
-Protects the API from abuse and ensures fair resource allocation.
-Typically implemented at API gateway level.
-
-### Headers
-
-Standard headers
-
-| name | description |
-| --- | --- |
-| `X-RateLimit-Limit` | Maximum requests allowed in window |
-| `X-RateLimit-Remaining` | Requests remaining in current window |
-| `X-RateLimit-Reset` | Unix timestamp when window resets |
-| `Retry-After` | Seconds to wait before retrying (on 429 response) |
-
-### Default tiers
-
-Rate limit tiers (state-configurable)
-
-- `standard`
-  - `requests_per_minute`: 60
-  - `requests_per_hour`: 1000
-  - `applies_to`: Default for authenticated users
-- `elevated`
-  - `requests_per_minute`: 300
-  - `requests_per_hour`: 5000
-  - `applies_to`: Trusted internal services
-- `batch`
-  - `requests_per_minute`: 10
-  - `requests_per_hour`: 100
-  - `note`: Batch endpoints; each batch counts as N requests
-
-### Rate limit response
-
-Response when rate limited
-
-- `status`: 429
-
-#### Body
-
-- `code`: RATE_LIMIT_EXCEEDED
-- `message`: Too many requests
-- `retryAfter`: \<seconds>
-
-## Security headers
-
-> Status: Not yet implemented
-
-Standard HTTP security headers for all responses
-
-### Required headers
-
-- `Strict-Transport-Security`
-  - `value`: max-age=31536000; includeSubDomains
-  - `description`: Enforce HTTPS
-- `X-Content-Type-Options`
-  - `value`: nosniff
-  - `description`: Prevent MIME type sniffing
-- `X-Frame-Options`
-  - `value`: DENY
-  - `description`: Prevent clickjacking
-- `Cache-Control`
-  - `value`: no-store
-  - `description`: Prevent caching of sensitive data
-  - `note`: May be relaxed for public/static endpoints
-
-### CORS
-
-Cross-Origin Resource Sharing (state-configurable)
-
-#### Configuration
-
-- `allowed_origins`: State configures allowed frontend domains
-- `allowed_methods`: [GET, POST, PATCH, DELETE, OPTIONS]
-- `allowed_headers`: [Authorization, Content-Type, X-API-Key, Idempotency-Key]
-- `expose_headers`: [X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset]
-- `max_age`: 86400
-
-## Audit logging
-
-> Status: Not yet implemented
-
-All API access must be logged for compliance and security monitoring.
-Logs must NOT contain PII - use correlation IDs to link to secure storage.
-
-### Required fields
-
-- `timestamp`: ISO 8601 format
-- `correlation_id`: Request correlation ID
-- `user_id`: Authenticated user identifier
-- `user_role`: Role used for this request
-- `client_ip`: Originating IP address
-- `method`: HTTP method
-- `path`: Request path (without query params)
-- `resource_type`: Type of resource accessed
-- `resource_id`: ID of resource accessed (if applicable)
-- `action`: Logical action (create, read, update, delete)
-- `status_code`: HTTP response status
-- `response_time_ms`: Request duration
-
-### Sensitive access logging
-
-Additional logging for sensitive data access
-
-#### Triggers
-
-- SSN viewed (even read access)
-- PII exported
-- Bulk data access
-- Configuration changes
-- Failed authorization attempts
-
-#### Additional fields
-
-- `fields_accessed`: Which sensitive fields were returned
-- `business_justification`: If provided by user
-- `supervisor_notified`: For break-glass access
-
-### PII handling
-
-Never log PII directly
-
-#### Guidance
-
-- Log resource IDs, not resource content
-- Log field names accessed, not field values
-- Use correlation ID to link to audit detail in secure storage
-- Mask any PII that must appear in logs (e.g., last 4 of SSN)
-
-## Correlation IDs
-
-> Status: Not yet implemented
+`publishEvent` is an OpenAPI operation on the platform API, so in a release
+it requires the environment's sign-in like every domain API. The server sets
+`authtype` and `authid` on the event's envelope from the caller, as the
+scheme identifies them (CloudEvents' authcontext extension), ignoring what
+the publisher put there. The mock server doesn't require sign-in: it accepts
+an event from a caller nobody identified, and marks it `authtype:
+unauthenticated`.
+
+To limit which records a caller may publish events about, guard the
+reaction that follows the event: compare `this.authid` with a field the
+record keeps, such as the id of the person who started it, and ignore an
+event from anyone else. See [Published from outside](events.md#published-from-outside).
+
+## Sensitive fields
+
+Mark a field that holds personal information with `x-data-classification`.
+Validation warns when such a field is sortable (`sortable-sensitive-field`),
+since sort order can reveal it. See
+[x-data-classification](extensions.md#x-data-classification).
+
+## Not built yet
+
+- Returning fewer fields, or masked values, to callers whose roles don't
+  allow a field.
+- Checking OAuth scopes. Identity and Access recommends
+  [coarse scopes](../concepts/identity-access.md#signing-in-to-a-deployment),
+  but nothing checks them.
+- Rate limiting, with `429` and `Retry-After`.
+- Security headers, such as `Strict-Transport-Security`, and CORS settings
+  per environment. The mock server allows any origin.
+- Audit logging of API access. Events record who caused each change
+  ([event actor provenance](../concepts/identity-access.md#event-actor-provenance));
+  reads aren't recorded.

@@ -1,12 +1,12 @@
 ---
-description: "How contract files are named and organized so the framework's, a state's and packages' files sit side by side."
+description: "How to name and organize contract files, packages and package docs, so files from the framework, packages and a contract set sit side by side."
 ---
 
-# How Contract Files Make Up a Domain
+# Contract Files, Packages and Docs
 
-A contract set is a directory of files. These rules are what let files from
-the framework, a state, and the packages it uses sit side by side without anyone
-editing anyone else's.
+A contract set is a folder of files. These rules let files from the
+framework, the packages a set uses and the set itself sit side by side
+without anyone editing anyone else's.
 
 ## Contract files
 
@@ -32,7 +32,7 @@ directory name or a file name beyond its type suffix.
 
 ### Name schema by url
 
-Name the schema a contract follows by its URL in $schema (https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml), never by its file name, and write no version; the URL says what the contract follows.
+Name the schema a contract follows by its URL in `$schema` (`https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml`), never by its file name, and write no version; the URL says what the contract follows.
 
 Rationale:
 
@@ -42,18 +42,18 @@ refuses a file name or a version, saying what to write.
 
 ### Own contract type
 
-Before declaring a kind of contract of your own, use a standard format, then one of the framework's types, then a field or annotation on an existing contract. When none fits, write a JSON Schema in your package's schemas/ folder with a title and a description saying when to write one; its contracts name it by URL and are custom. To shape the framework's registry or config for your entries, extend its schema with allOf; extend no other.
+Before declaring a kind of contract of your own, use a standard format, then one of the framework's types, then a field or annotation on an existing contract. When none fits, write a JSON Schema in your package's `schemas/` folder with a title and a description saying when to write one; its contracts name it by URL and are custom. To shape the framework's registry or config for your entries, extend its schema with `allOf`; extend no other.
 
 Rationale:
 
 The framework checks a custom contract against its schema and does
 nothing else with it, so each new type is work only its package's code
 reads. A schema extending the registry or config schema keeps that type,
-which the framework serves and checks. See packages/blueprint-core/docs/guides/contract-types.md.
+which the framework serves and checks. See [Contract types](../guides/contract-types.md).
 
 ### Domain declared
 
-Every file that belongs to a domain declares it — info.x-domain on OpenAPI, AsyncAPI and Arazzo, domain on everything else. Shared building blocks (schemas, components) and overlays declare none.
+Every file that belongs to a domain declares it: `info.x-domain` on OpenAPI, AsyncAPI and Arazzo, `domain` on everything else. Shared building blocks (schemas, components) and overlays declare none.
 
 Rationale:
 
@@ -64,7 +64,7 @@ which catches a misspelling before it quietly starts a domain of its own.
 
 ### Attached by resource
 
-A state machine attaches to the resource named for its object, and a composition to the resource it names, in whichever document of the domain declares it. A config catalog names the resource it seeds.
+A state machine attaches to the resource named for its `object`, and a composition to the resource it names, in whichever document of the domain declares it. A config catalog names the resource it seeds.
 
 Rationale:
 
@@ -83,13 +83,13 @@ a hand-written operation that a generated one would replace.
 
 ### One resource per name
 
-Give each resource a name no other resource in its context has, across every file and package that declares the context. A resource's name is the schema its item endpoint returns (Application for /applications/{applicationId}).
+Give each resource a name no other resource in its context has, across every file and package that declares the context. A resource's name is the schema its item endpoint returns (`Ticket` for `/tickets/{ticketId}`).
 
 Rationale:
 
 A context can span files and packages, but a state machine finds the
 resource it governs by its context and name, and the build names the
-resource's events for them (intake.application.created). Two resources
+resource's events for them (`tickets.ticket.created`). Two resources
 of one name in a context would leave which one a machine governs, and
 whose events are whose, to load order. Validation refuses the pair
 (duplicate-resource), naming both files; rename one, or move it to a
@@ -97,7 +97,7 @@ context of its own. The same name in two contexts is no conflict.
 
 ### One source per event
 
-Declare each event type once. Don't write a channel for an event the contracts generate — a resource's created, updated and deleted, or what a state machine declares in emits; write an AsyncAPI document by hand only for an event nothing backs yet, and refer to a channel another document declares with $ref.
+Declare each event type once. Don't write a channel for an event the contracts generate: a resource's created, updated and deleted, or what a state machine declares in `emits`. Write an AsyncAPI document by hand only for an event nothing backs yet, and refer to a channel another document declares with `$ref`.
 
 Rationale:
 
@@ -109,7 +109,7 @@ in two files or two packages (duplicate-channel), naming both.
 
 ### Address from environment
 
-Don't write servers in a contract or an overlay. The build gives every API in a context one server, ${CONTEXT_URL} (${INTAKE_URL} for intake), and an adapter one named for its API (${ELIGIBILITY_ADAPTER_URL}); give the value in each environment's env file, as http://localhost:1080/intake for the mock server on your machine, /intake for the mock in the Explorer's page, or wherever the environment deploys it.
+Don't write `servers` in a contract or an overlay. The build gives every API in a context one server, `${CONTEXT_URL}` (`${TICKETS_URL}` for tickets), and an adapter one named for its domain (`${TICKETS_ADAPTER_URL}`), and for its API too when the adapter declares [`x-api`](extensions.md#x-api) (`${TRANSCRIPTION_SESSIONS_ADAPTER_URL}`). Give the value in each environment's env file: `http://localhost:1080/tickets` for the mock server on your machine, `/tickets` for the mock in the Explorer's page, or wherever the environment deploys it.
 
 Rationale:
 
@@ -118,34 +118,34 @@ the contract's, as the Twelve-Factor App keeps config out of the build.
 Naming the variable for the context, as Kubernetes names a service's
 variables after the service, means nobody invents names and every
 environment's file is predictable. A context's APIs share one address,
-so two of them can't declare the same route (one_source_per_route).
-The build replaces servers a contract declares, and warns.
+so two of them can't declare the same route ([One source per route](#one-source-per-route)).
+The build replaces `servers` a contract declares, and warns.
 
 ### Change by overlay
 
-Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file. Name the context the overlay changes with x-domain, or one file no context owns, such as the framework's shared schemas, with extends; never put file or files on an action. Make settings for the whole set in its blueprint.yaml, not in an overlay.
+Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file. Name the context the overlay changes with `x-domain`, or one file no context owns, such as the framework's shared schemas, with `extends`; never put `file` or `files` on an action. Make [settings](../guides/contract-sets.md#settings) for the whole set in its `blueprint.yaml`, not in an overlay.
 
 Rationale:
 
-A state's changes stay separate from what it builds on, so the framework
-can be upgraded underneath them and every change is reviewable as a
-change.
+A set's changes stay separate from what it builds on, so the framework and
+its packages can be upgraded underneath them, and every change can be
+reviewed as a change.
 
 ### Combine by domain and type
 
-Declare in a registry file the domain whose list it is. Files of one domain's type combine into one list, and an entry id may appear in only one of them. In an annotations file, cite another domain's registry by listing its type under that domain in registryDomains, as platform with [policies].
+Declare in a registry file the domain whose list it is. Files of one domain's type combine into one list, and an entry id may appear in only one of them. In an annotations file, cite another domain's registry by listing its type under that domain in `registryDomains`, as `platform: [policies]`.
 
 Rationale:
 
 A registry is a domain's list: the domain that owns it publishes it, and
-anyone can read it, so two domains can each have one of a type. A state
+anyone can read it, so two domains can each have one of a type. A set
 fills a list a package left open with a file of its own that declares
 the package's domain. A duplicate id is a validation error
 (duplicate-registry-entry), where it would otherwise be first one wins.
 
 ### Framework files
 
-Name a framework file by its URL, https://contracts.codeforamerica.org/core/ followed by its path in blueprint-core/base-contracts/, never by the folder a build puts it in (packages/@codeforamerica/blueprint-core/). The build brings the framework's contracts into every set: its shared schemas and components and the platform domain. A context with business meaning, such as transcription, is a package of its own, which comes when the set depends on it.
+Name a framework file by its URL, `https://contracts.codeforamerica.org/core/` followed by its path in [base-contracts](../../base-contracts/), never by the folder a build puts it in (`packages/@codeforamerica/blueprint-core/`). The build brings the framework's contracts into every set: its shared schemas and components and the platform domain. A context with business meaning, such as transcription, is a package of its own, which comes when the set depends on it.
 
 Rationale:
 
@@ -155,46 +155,104 @@ contracts it does not use. A set includes any context the same way.
 
 ### Scenarios
 
-When you add or change a capability that takes several calls to see working, write an Arazzo scenario of it in the harness's contract set (packages/blueprint-harness/contracts/scenarios/).
+When you add or change a capability that takes several calls to see working, write an Arazzo scenario of it in your set's `contracts/scenarios/` folder, where `blueprint-scaffold domain` writes a domain's first one.
 
 Writing:
 
 - Show the capability, not the setup. Seed the records it starts from in the set's mock data, and refer to them by their seeded ids.
 - Include only the steps that show the capability. Write a refusal as a step whose successCriteria expect its status, titled "Try to …: rejected (409)", in the workflow where it would happen.
-- Open with info.description, one paragraph on who does what. Split the story into workflows, one per stage, each with a summary (its heading in the page) and a description (bullets on what happens in it).
-- When the capability has situations beside its main path, such as rejections, a pause or a dropped connection, mark each of those workflows with x-branch. Use x-branch main for the main path: start, the normal use, stop, each workflow reading the one before through dependsOn and $workflows outputs. Use x-branch other for every other situation, and have each start from scratch, with its first step running the main path's opening by workflowId, so it runs on its own. Give no x-branch to a workflow only other workflows run as a step; the page shows it inside the step that runs it.
-- List who acts in info.x-actors, with the same ids and names in every scenario of a capability, and on each step in x-actors, the one who starts it first. A step that registers a stub lists only the part it stands in for.
-- Give each step a description whose first line is its title and whose bullets are what to notice. Say who does what (the caseworker, the AI assistant, a state machine, an API) in plain, literal words.
-- Name, in backticks, the contract elements that do the work, such as an action, a procedure, a ruleset, a fact, the event a reaction listens for, a composition or a field. The harness page shows each from the contracts.
-- Take a value from a response with a JSON Pointer when it's at a fixed place, and with a JSONPath selector when you find it by what it holds (standards.md, Arazzo).
-- Run the harness's regenerate before its scenario tests, which run the generated bundle.
+- Open with `info.description`, one paragraph on who does what. Split the story into workflows, one per stage, each with a summary (its heading in the page) and a description (bullets on what happens in it).
+- When the capability has situations beside its main path, such as rejections, a pause or a dropped connection, mark each of those workflows with [x-branch](extensions.md#x-branch). Use `x-branch: main` for the main path: start, the normal use, stop, each workflow reading the one before through `dependsOn` and `$workflows` outputs. Use `x-branch: other` for every other situation, and have each start from scratch, with its first step running the main path's opening by `workflowId`, so it runs on its own. Give no `x-branch` to a workflow only other workflows run as a step; the page shows it inside the step that runs it.
+- When a scenario has more than one actor, list them in `info.x-actors` ([x-actors](extensions.md#x-actors)), with the same ids and names in every scenario of a capability, and on each step in `x-actors`, the one who starts it first. A step that registers a stub lists only the part it stands in for.
+- Give each step a description whose first line is its title and whose bullets are what to notice. Say who does what (the support agent, the AI assistant, a state machine, an API) in plain, literal words.
+- Name, in backticks, the contract elements that do the work, such as an action, a procedure, a ruleset, a fact, the event a reaction listens for, a composition or a field. The Explorer's Scenarios page shows each from the contracts.
+- Take a value from a response with a JSON Pointer when it's at a fixed place, and with a JSONPath selector when you find it by what it holds ([Arazzo](standards.md#arazzo)).
 
 Rationale:
 
-One file is the test (CI runs every harness scenario against a fresh
-mock), the walkthrough (a tour in the harness page, a step at a time),
-and a check any Arazzo runner can run against a real system. How to
-write steps is in packages/blueprint-mock-server/docs/mock-server.md (Scenarios).
+One file is the test (it runs against a fresh mock), the walkthrough (a tour in the Explorer's Scenarios
+page, a step at a time), and a check any Arazzo runner can run against a
+real system. How to write steps is in the mock server's
+[Scenarios](../../../blueprint-mock-server/docs/mock-server.md#scenarios).
 
 ### Generated files
 
-The build writes documents a set does not author — an API document beside each rules file, an events AsyncAPI document beside each OpenAPI document — into the build only. They are never edited.
+The build writes documents a set doesn't author, such as an API document beside each rules file and an events AsyncAPI document beside each OpenAPI document, into the build only. Never edit them.
 
 Rationale:
 
 What the contracts imply is documented the same way as what they declare,
 from one source, so the two cannot drift.
 
-### Package docs
+## Contract packages
 
-Write a package's docs in a docs/ folder at its root, as Markdown, and list docs/ in its package.json files so they ship with it. Write only Markdown there: the build copies the folder into the build as it is.
+### Declare a package
 
-- Sort docs into folders by kind: getting-started/ for walkthroughs, guides/ for one task each, concepts/ for how something works and why, conventions/ for rules for writing contracts, patterns/ for designs to reuse, decisions/ for decision records, one file per decision in the MADR format, named for the doc it comes from and numbered within it (intake-0003-short-title.md for intake-architecture.md). The Explorer shows each record under that doc. The same folder in several packages is one section in the Explorer's Docs.
-- Give each folder a README.md that introduces the section. In its front matter, give `title`, the section's name, and `weight`, its place among sections, lowest first (getting-started 10, guides 20, concepts 30, conventions 40, patterns 50).
+Make contracts others use an npm package with a `blueprint.yaml` at its root, beside its `package.json`, giving `sources` (the folders that hold its contracts) and `url` (the URL prefix its files are known by, under a domain you control, ending in `/`). List the `blueprint.yaml` and each source folder in `package.json`'s `files`. Make no settings in a package's `blueprint.yaml`. Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources; the build applies them wherever the package is used, before the set's own overlays.
+
+Rationale:
+
+npm already versions, publishes and installs packages, and its lock file
+pins what a set uses, so a package needs only to say which of its files
+are contracts and what they're called. package.json's fields are npm's;
+blueprint.yaml is ours, with sources following Smithy's build file
+(https://smithy.io/2.0/guides/smithy-build-json.html). Settings are the
+choices of the set that uses the package, for its whole system, so the
+build refuses a package that makes them.
+
+### Use a package
+
+Use a package by listing it in the set's `package.json` dependencies, giving the set a `blueprint.yaml`, and building from that `blueprint.yaml`. Change what a package declares with an overlay ([Change by overlay](#change-by-overlay)), never by editing the installed files.
+
+Rationale:
+
+A set given as a folder uses no packages. Building from the blueprint.yaml
+is what brings the set's packages and settings in; see
+[Build and Release](../concepts/build-and-release.md).
+
+### Refer by url
+
+Refer to a file in another package by its URL, the package's url followed by the file's path within its source folder (`https://example.org/documents/schemas/document.yaml#/DocumentId`), never by where npm installs it. A file that declares its own `$id` uses that URL. Give a package a prefix no other package uses, and not one inside another's.
+
+Rationale:
+
+The URL is a name, as JSON Schema's $id is: nothing is fetched from it,
+so a $ref works wherever the package is installed and whichever version
+is pinned. [Framework files](#framework-files) applies the same rule to the framework.
+
+### Depend as peers
+
+List the contract packages a package uses in its `peerDependencies`, not its `dependencies`.
+
+Rationale:
+
+The set then installs one copy that every package shares, as TypeSpec
+requires of its libraries (https://typespec.io/docs/extending-typespec/basics/).
+Two copies of one package would give two files the same URL, so the build
+refuses them.
+
+### Share schemas
+
+Before sharing a schema between contexts in separate packages, check whether it belongs to one of them; when a word means different things in two contexts, give each its own schema. When both truly use one schema, either put it in a small third package both list in `peerDependencies` (a shared kernel), or have the context that owns it publish it and the other list that context's package in `peerDependencies` (customer and supplier).
+
+Rationale:
+
+Both are Domain-Driven Design's context-mapping patterns. A shared kernel
+ties every change to it to both teams, so keep it small; many "common"
+schemas are one context's, which the others refer to by id. Sharing a
+schema between models that mean different things ties together what
+should change separately. See [Contract Packages](../guides/contract-packages.md).
+
+## Package docs
+
+These rules are for a package's docs, not its contracts. Write a package's docs in a `docs/` folder at its root, as Markdown, and list `docs/` in its `package.json` `files` so they ship with it. Write only Markdown there: the build copies the folder into the build as it is.
+
+- Sort docs into folders by kind: `getting-started/` for walkthroughs, `guides/` for one task each, `concepts/` for how something works and why, `conventions/` for rules for writing contracts, `patterns/` for designs to reuse, `decisions/` for decision records, one file per decision in the MADR format, named for the doc it comes from and numbered within it (`tickets-0003-short-title.md` for `tickets-architecture.md`). The Explorer shows each record under that doc. The same folder in several packages is one section in the Explorer's Docs.
+- Give each folder a `README.md` that introduces the section. In its front matter, give `title`, the section's name, and `weight`, its place among sections, lowest first (getting-started 10, guides 20, concepts 30, conventions 40, patterns 50).
 - Start every doc with front matter giving `description`: one sentence saying what the doc covers. The Explorer shows it under the doc's title and in its section's list. Add `weight` only when the doc must come before the others in its section, which are listed by title.
-- Put a context's own doc at the top of docs/, named for the context and the kind, as contract files are named for the context and their type (docs/intake-architecture.md), or for the context alone (docs/transcription.md). The Explorer lists it under Domains and on the context's Docs tab. When a context spans packages, put its doc in one of them.
+- Put a context's own doc at the top of `docs/`, named for the context and the kind, as contract files are named for the context and their type (`docs/tickets-architecture.md`, which `blueprint-scaffold domain` writes), or for the context alone (`docs/transcription.md`). The Explorer lists it under Domains and on the context's Docs tab. When a context spans packages, put its doc in one of them.
 - Open a doc with what it's about. Don't add status lines or "See also" lines to the top, and keep decisions in their own records, linked from the doc.
-- Link the first mention of anything another doc explains, by the relative path between the two files, also into another package's docs/. Link to the glossary only for a term no doc explains.
+- Link the first mention of anything another doc explains, by the relative path between the two files, also into another package's `docs/`. Link to the glossary only for a term no doc explains.
 
 Rationale:
 
@@ -203,7 +261,7 @@ Explorer shows every package's docs/ folder, so no one keeps an index of
 links. A docs/ folder beside the sources is how Backstage's TechDocs
 and MkDocs' monorepo plugin find a package's docs. Which kinds a context
 carries, an architecture doc and whichever other Domain-Driven Design
-artifacts earn their place, is the skill's to settle; the naming holds
+artifacts earn their place, varies by context; the naming holds
 for each. Relative links keep working on GitHub, where packages sit side
 by side, and the Explorer follows them to its own pages.
 Sorting docs by kind follows Diátaxis (https://diataxis.fr/) and the
@@ -221,62 +279,3 @@ doc.go beside a package's code (https://go.dev/blog/godoc). Both name
 their files without the component's name because their folder is the
 component. Here folders are for organizing only, so the file carries
 the context's name, as contract files do; that naming is ours.
-
-## Contract packages
-
-### Declare a package
-
-Make contracts others use an npm package with a blueprint.yaml at its root, beside its package.json, giving sources (the folders that hold its contracts) and url (the URL prefix its files are known by, under a domain you control, ending in /). List the blueprint.yaml and each source folder in package.json's files. Make no settings in a package's blueprint.yaml. Put the overlays the package's contracts need, such as roles they add to the framework's RoleType, in its sources; the build applies them wherever the package is used, before the set's own overlays.
-
-Rationale:
-
-npm already versions, publishes and installs packages, and its lock file
-pins what a set uses, so a package needs only to say which of its files
-are contracts and what they're called. package.json's fields are npm's;
-blueprint.yaml is ours, with sources following Smithy's build file
-(https://smithy.io/2.0/guides/smithy-build-json.html). Settings are the
-choices of the set that uses the package, for its whole system, so the
-build refuses a package that makes them.
-
-### Use a package
-
-Use a package by listing it in the set's package.json dependencies, giving the set a blueprint.yaml, and building from that blueprint.yaml. Change what a package declares with an overlay (change_by_overlay), never by editing the installed files.
-
-Rationale:
-
-A set given as a folder uses no packages. Building from the blueprint.yaml
-is what brings the set's packages and settings in; see
-packages/blueprint-core/docs/concepts/build-and-release.md.
-
-### Refer by url
-
-Refer to a file in another package by its URL, the package's url followed by the file's path within its source folder (https://example.org/documents/schemas/document.yaml#/DocumentId), never by where npm installs it. A file that declares its own $id uses that URL. Give a package a prefix no other package uses, and not one inside another's.
-
-Rationale:
-
-The URL is a name, as JSON Schema's $id is: nothing is fetched from it,
-so a $ref works wherever the package is installed and whichever version
-is pinned. framework_files applies the same rule to the framework.
-
-### Depend as peers
-
-List the contract packages a package uses in its peerDependencies, not its dependencies.
-
-Rationale:
-
-The set then installs one copy that every package shares, as TypeSpec
-requires of its libraries (https://typespec.io/docs/extending-typespec/basics/).
-Two copies of one package would give two files the same URL, so the build
-refuses them.
-
-### Share schemas
-
-Before sharing a schema between contexts in separate packages, check whether it belongs to one of them; when a word means different things in two contexts, give each its own schema. When both truly use one schema, either put it in a small third package both list in peerDependencies (a shared kernel), or have the context that owns it publish it and the other list that context's package in peerDependencies (customer and supplier).
-
-Rationale:
-
-Both are Domain-Driven Design's context-mapping patterns. A shared kernel
-ties every change to it to both teams, so keep it small; many "common"
-schemas are one context's, which the others refer to by id. Sharing a
-schema between models that mean different things ties together what
-should change separately. See packages/blueprint-core/docs/guides/contract-packages.md.

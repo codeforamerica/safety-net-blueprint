@@ -1,1152 +1,536 @@
 ---
-description: "How to shape REST resources: list endpoints, search, CRUD operations and schemas."
+description: "How to shape a domain's REST resources: info fields, create, read, update, delete and list endpoints, search, sub-resources, schemas, references between records, and resources seeded from config."
 ---
 
 # REST Resource Patterns
 
+A resource is a kind of record a domain keeps, such as a ticket in a
+`tickets` domain. Follow these rules when you write a domain's OpenAPI
+document. `blueprint-scaffold domain` and `blueprint-scaffold resource` write
+a resource that already follows them, and `blueprint-validate` reports a
+break by the rule name given here. Name things as
+[Naming](naming.md) says, and place files as
+[Contract files](contract-files.md) says.
+
+The framework's shared components are at
+`https://contracts.codeforamerica.org/core/components/`: `parameters.yaml`,
+`responses.yaml`, `headers.yaml` and `pagination.yaml`. Refer to them with
+`$ref`, as the examples here do.
+
 ## Required info fields
 
-### Fields
-
-- `title`
-  - `description`: Human-readable API name
-  - `example`: `Applications API`
-- `version`
-  - `description`: API version (semver)
-  - `example`: `1.0.0`
-- `x-domain`
-  - `description`: Business domain this API belongs to (see api_classification for values)
-  - `required`: true
-  - `example`: `intake`
-- `x-status`
-  - `description`: Lifecycle status; use alpha for new APIs (see api_classification for values)
-  - `required`: true
-  - `default`: alpha
-  - `example`: `alpha`
-
-### Note
-
-`blueprint-scaffold domain` writes all required fields.
-Run npm run validate to catch missing fields.
-
-## List endpoints
-
-List Endpoint Pattern
-
-### Required parameters
-
-All REST list endpoints (GET /resources) must include these parameters
-
-| name | ref | description |
-| --- | --- | --- |
-| `q` | `./components/common-parameters.yaml#/SearchQueryParam` | Search query using field:value syntax |
-| `limit` | `./components/common-parameters.yaml#/LimitParam` | Maximum items to return (1-100, default 25) |
-| `offset` | `./components/common-parameters.yaml#/OffsetParam` | Number of items to skip (default 0) |
-
-### Response
-
-Response schema must include these properties.
-Pagination fields (total, limit, offset, hasNext) are defined in a shared
-component and composed into each list schema via allOf:
-
-```yaml
-$ref: "./components/pagination.yaml#/Pagination"
-```
-
-States can swap the pagination strategy with a single overlay on Pagination.
-
-#### Pagination component
-
-`./components/pagination.yaml#/Pagination`
-
-#### Required properties
-
-| name | type | description |
-| --- | --- | --- |
-| `items` | array | Array of resources |
-| `total` | integer | Total number of matching resources |
-| `limit` | integer | Requested limit value |
-| `offset` | integer | Requested offset value |
-
-#### Recommended properties
-
-| name | type | description |
-| --- | --- | --- |
-| `hasNext` | boolean | Whether more results exist beyond current page |
-
-### Response schema suffix
-
-Response schema naming: {Resource}List
-Example: PersonList, ApplicationList
-
-`List`
-
-## Search syntax
-
-Search Query Syntax
-
-### Parameter name
-
-`q`
-
-### Description
-
-Search query using field:value syntax. Multiple conditions separated by
-spaces are ANDed together.
-
-### Origin
-
-Our own syntax, resembling GitHub's search and Elasticsearch's query
-string without matching either. To support a standard filter syntax,
-such as AIP-160 or OData $filter, add it as a search.style setting; don't
-change q.
-
-### Operators
-
-| pattern | description | example |
-| --- | --- | --- |
-| `term` | Full-text match — any searchable text equals the term | `john` |
-| `*term*` | Full-text contains | `*john*` |
-| `term*` | Full-text starts with | `john*` |
-| `*term` | Full-text ends with | `*son` |
-| `field:value` | Exact match on field | `status:approved` |
-| `field:*value*` | Field contains | `name:*john*` |
-| `field:value*` | Field starts with | `name:john*` |
-| `field:*value` | Field ends with | `email:*@example.com` |
-| `field:"value"` | A value with spaces, in double or single quotes | `name:"john doe"` |
-| `field:>value` | Greater than | `income:>1000` |
-| `field:>=value` | Greater than or equal | `income:>=1000` |
-| `field:<value` | Less than | `income:<5000` |
-| `field:<=value` | Less than or equal | `income:<=5000` |
-| `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-| `-field:value` | Exclude/negate | `-status:denied` |
-| `field:*` | Field exists (not null) | `email:*` |
-| `-field:*` | Field does not exist (null or absent) | `-deletedAt:*` |
-| `field.nested:value` | Nested field using dot notation | `address.state:CA` |
-
-### Case
-
-An exact match on a field (field:value) compares case as written. Every
-other text match ignores case: full-text terms, and contains, starts with
-and ends with on a field.
-
-### Lists
-
-A condition on a list matches when any item matches. That holds for a
-list of values (programs:snap) and for a list of objects anywhere along
-a dotted path (members.firstName:Jo, any member named Jo).
-
-Each condition is checked on its own. members.firstName:Jo
-members.age:>60 matches when some member is named Jo and some member,
-not necessarily the same one, is over 60. q has no way to require the
-same item.
-
-This matches GitHub (label:bug), Elasticsearch and KQL, and AIP-160's
-has operator (:).
+- `title` and `version`, as OpenAPI requires.
+- `x-domain`: the domain the API belongs to. Validation reports a document
+  without one (`missing-domain`). See [x-domain](extensions.md#x-domain).
+- `x-status` (optional): `planned`, `alpha`, `beta`, `stable` or
+  `deprecated`. `blueprint-scaffold domain` writes `alpha`. A document whose
+  `info.x-status` is `deprecated` is skipped by the tools: it isn't built,
+  validated or served. See [x-status](extensions.md#x-status).
 
 ## CRUD operations
 
-CRUD Operations
-
-RPC / State Transition Endpoints
-
-Generated from state machine triggers. Each trigger becomes a POST endpoint
-on the item path: POST /{resources}/{resourceId}/{trigger}
+Give each resource these operations, named as [Naming](naming.md#operation-ids)
+says: a letter, then letters and digits, the first lower case
+(`operation-id-camel-case`). An action that moves a record between states,
+such as `POST /tickets/{ticketId}/resolve`, is generated from the state
+machine; see [RPC endpoints](rpc.md#rpc-endpoints).
 
 ### Create
 
-CREATE - POST /resources
+`POST /tickets`, named `createTicket`.
 
-- `method`: POST
-- `path_pattern`: `/{resources}`
-- `success_response`:
-  - `code`: 201
-  - `description`: Resource created successfully
-  - `headers`:
-    - `Location`
-      - `description`: URL of the newly created resource
-      - `format`: uri
-  - `body`: Created resource object
-- `error_responses`:
-  - 400
-  - 409
-  - 422
-  - 500
-- `request_body`:
-  - `required`: true
-  - `schema_suffix`: Create
-  - `description`: Payload to create a new {resource}
-- `chosen_id`:
+- Take a request body (`post-request-body`), with the `TicketCreate` schema.
+- Answer `201` with the new record (`post-201-response`), and a `Location`
+  header with its URL (`post-location-header`, a warning).
+- Declare `400`, `422` and `500`. Declare `409` too where a create can
+  conflict: the mock server answers `409` when a caller chooses an id another
+  record has, or when the record repeats another by one of its
+  [x-unique-keys](extensions.md#x-unique-keys).
 
-  Reference NewId (the framework's defs/operations.yaml) from every Create schema,
-  so a caller may choose the new record's id. Without one the server sets
-  it; answer 409 when another record has it. A Create schema that closes
-  its fields uses unevaluatedProperties: false, which counts the
-  referenced id; additionalProperties: false would refuse it.
+Let a caller choose the new record's id by adding the framework's `NewId` to
+the create schema: `https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId`.
+Without an id, the server sets one. Without `NewId` in the schema, an `id` in
+the body is refused with `422`, since `id` is read-only.
 
 ### Read
 
-READ (single) - GET /resources/{id}
-
-- `method`: GET
-- `path_pattern`: `/{resources}/{resourceId}`
-- `success_response`:
-  - `code`: 200
-  - `description`: Resource retrieved successfully
-  - `body`: Resource object
-- `error_responses`:
-  - 404
-  - 500
+`GET /tickets/{ticketId}`, named `getTicket`. Answer `200` with the record,
+and declare `404` (`get-single-404`) and `500`.
 
 ### List
 
-READ (list) - GET /resources
-
-- `method`: GET
-- `path_pattern`: `/{resources}`
-- `success_response`:
-  - `code`: 200
-  - `description`: Paginated list of resources
-  - `body`: List response with items array
-- `error_responses`:
-  - 400
-  - 500
-- `parameters`: See list_endpoints section
+`GET /tickets`, named `listTickets`. See [List endpoints](#list-endpoints).
 
 ### Update
 
-UPDATE - PATCH /resources/{id}
+`PATCH /tickets/{ticketId}`, named `updateTicket`.
 
-- `method`: PATCH
-- `path_pattern`: `/{resources}/{resourceId}`
-- `success_response`:
-  - `code`: 200
-  - `description`: Resource updated successfully
-  - `body`: Updated resource object
-- `error_responses`:
-  - 400
-  - 404
-  - 422
-  - 500
-- `request_body`:
-  - `required`: true
-  - `schema_suffix`: Update
-  - `description`: Partial update payload for {resource}
+- Take a request body (`patch-request-body`), with the `TicketUpdate`
+  schema: only the fields that change.
+- Answer `200` with the updated record (`patch-200-response`).
+- Declare `400`, `404`, `422` and `500`.
+- Never take a field the record marks `readOnly` (`update-takes-read-only-field`):
+  the server sets it. A state machine changes such a field through an
+  action.
 
 ### Delete
 
-DELETE - DELETE /resources/{id}
+`DELETE /tickets/{ticketId}`, named `deleteTicket`. Answer `204` with no
+body (`delete-204-response`), and declare `404` and `500`. The mock server
+refuses a delete with `409` while another record names this one, unless that
+reference says `onDelete: cascade`; see
+[References between records](#references-between-records).
 
-- `method`: DELETE
-- `path_pattern`: `/{resources}/{resourceId}`
-- `success_response`:
-  - `code`: 204
-  - `description`: Resource deleted successfully
-  - `body`: null
-- `error_responses`:
-  - 404
-  - 500
+### Shared error responses
 
-## Sub resource paths
+Refer to the shared responses in `responses.yaml` rather than writing your
+own. Validation warns when a `400`, `404` or `500` isn't a `$ref`
+(`shared-400-response`, `shared-404-response`, `shared-500-response`).
 
-Shared Components
+- `BadRequest` (400)
+- `Unauthorized` (401)
+- `Forbidden` (403)
+- `NotFound` (404)
+- `Conflict` (409)
+- `UnprocessableEntity` (422)
+- `InternalError` (500)
 
-### Collection
-
-Collection sub-resource
-
-Follows the same conventions as top-level CRUD endpoints. Collection path
-supports GET (list) and POST (create). Item path supports GET, PATCH, and
-DELETE. This mirrors how GitHub (POST /repos/{owner}/{repo}/issues,
-PATCH /repos/{owner}/{repo}/issues/{number}) and Google Calendar
-(POST /calendars/{id}/events, DELETE /calendars/{id}/events/{eventId})
-handle nested resources.
-
-Whether a parallel top-level collection exists depends on the resource.
-Some child resources are only accessible via the nested path; others also
-have a top-level collection for cross-parent queries.
-
-#### Collection path
-
-- `pattern`: `/{resources}/{resourceId}/{subResources}`
-- `methods`:
-  - `GET`:
-    - `description`:
-
-      Scoped list of child resources belonging to the parent. Identical
-      response shape and query parameters as a top-level list endpoint:
-      items, total, limit, offset, hasNext; supports q / limit / offset.
-
-    - `success_response`:
-      - `code`: 200
-      - `body`: Standard list response (items, total, limit, offset, hasNext)
-    - `error_responses`:
-      - 400
-      - 500
-  - `POST`:
-    - `description`:
-
-      Create a child resource scoped to the parent. The parent ID in the
-      URL replaces the need to include it in the request body. Returns 201
-      with a Location header pointing to the new child item path.
-
-      The request schema describes only what the client sends. The
-      parent ids come from the path: the body is validated as sent, and
-      every path param is added to the stored record afterwards, so
-      nested routes (e.g.
-      /applications/{applicationId}/members/{memberId}/incomes) carry
-      both the parent and grandparent FK. A request schema may be closed
-      (additionalProperties: false) and need not declare the path params.
-
-    - `success_response`:
-      - `code`: 201
-      - `headers`:
-        - `Location`
-          - `description`: URL of the newly created child resource
-    - `error_responses`:
-      - 400
-      - 422
-      - 500
-
-#### Item path
-
-- `pattern`: `/{resources}/{resourceId}/{subResources}/{subResourceId}`
-- `methods`:
-  - `GET`:
-    - `description`: Get a specific child resource by ID.
-    - `success_response`:
-      - `code`: 200
-      - `body`: Child resource object
-    - `error_responses`:
-      - 404
-      - 500
-  - `PATCH`:
-    - `description`: Partial update of a specific child resource. All fields optional.
-    - `success_response`:
-      - `code`: 200
-      - `body`: Updated child resource object
-    - `error_responses`:
-      - 400
-      - 404
-      - 422
-      - 500
-  - `DELETE`:
-    - `description`: Delete a specific child resource.
-    - `success_response`:
-      - `code`: 204
-    - `error_responses`:
-      - 404
-      - 500
-
-#### Examples
-
-```text
-GET    /applications/{applicationId}/documents
-POST   /applications/{applicationId}/documents
-GET    /applications/{applicationId}/documents/{documentId}
-PATCH  /applications/{applicationId}/documents/{documentId}
-DELETE /applications/{applicationId}/documents/{documentId}
-GET    /tasks/{taskId}/comments
+```yaml
+responses:
+  '404':
+    $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/NotFound"
 ```
 
-### Singleton
+Each has the shared `Error` body; see [Errors](http.md#errors).
 
-Singleton sub-resource: exactly one child per parent
+## List endpoints
 
-Example:
+Give every list endpoint the shared `q`, `limit` and `offset` parameters:
 
-```text
-GET   /applications/{applicationId}/interview
-PATCH /applications/{applicationId}/interview
+```yaml
+parameters:
+  - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SearchQueryParam"
+  - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
+  - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
 ```
 
-Exactly one child resource per parent. The parent ID fully identifies the
-child — no {subResourceId} in the path. Use when a regulatory or domain
-obligation produces exactly one record per parent (e.g., one Interview per
-application per certification period).
+Validation reports a list endpoint missing one (`list-endpoint-search-param`,
+`list-endpoint-limit-param`, `list-endpoint-offset-param`). `limit` is 1 to
+100, 25 by default; `offset` is 0 by default.
 
-#### Path pattern
+Answer `200` (`list-endpoint-200-response`) with a JSON schema
+(`list-endpoint-response-schema`) named `{Resource}List`, such as
+`TicketList`, with these properties:
 
-`/{resources}/{resourceId}/{subResource}`
+- `items`: an array of the records (`list-endpoint-items-array`).
+- `total`: how many records match.
+- `limit` and `offset`: the values used.
+- `hasNext`: whether more records follow. Validation warns when it's missing.
 
-#### Methods
+Validation reports a missing `items`, `total`, `limit` or `offset`. Declare
+the paging fields in the list schema, as `blueprint-scaffold` does, or
+compose the shared `Pagination` component with `allOf`:
 
-- GET
-- PATCH
+```yaml
+TicketList:
+  allOf:
+    - $ref: "https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination"
+    - type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ticket"
+```
 
-#### Description
+To let clients sort a list, see [Sorting](http.md#sorting).
 
-Returns or updates the single child resource associated with the parent.
-No {subResourceId} in the path — the parent ID is the full key.
-GET returns the resource object directly (not wrapped in items[]).
-PATCH follows the standard partial-update pattern (all fields optional,
-returns updated resource).
+## Search syntax
 
-#### Success responses
+The `q` parameter takes conditions in `field:value` form. Conditions
+separated by spaces must all match.
 
-- `get`:
-  - `code`: 200
-  - `body`: Resource object (not wrapped in items[])
-- `patch`:
-  - `code`: 200
-  - `body`: Updated resource object
+| Pattern | Matches | Example |
+| --- | --- | --- |
+| `term` | Any text field equals the term | `printer` |
+| `*term*` | Any text field contains it | `*print*` |
+| `term*` | Any text field starts with it | `print*` |
+| `*term` | Any text field ends with it | `*jam` |
+| `field:value` | Field equals value | `status:open` |
+| `field:*value*` | Field contains value | `name:*printer*` |
+| `field:value*` | Field starts with value | `name:printer*` |
+| `field:*value` | Field ends with value | `email:*@example.com` |
+| `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+| `field:>value` | Greater than | `priority:>2` |
+| `field:>=value` | Greater than or equal | `priority:>=2` |
+| `field:<value` | Less than | `createdAt:<2026-01-01` |
+| `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+| `field:val1,val2` | Any of the values | `status:open,resolved` |
+| `-field:value` | Not this value | `-status:resolved` |
+| `field:*` | Field has a value | `assigneeId:*` |
+| `-field:*` | Field has no value | `-assigneeId:*` |
+| `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
 
-#### Error responses
+**Case.** An exact match on a field (`field:value`) compares case as
+written. Every other text match ignores case: full-text terms, and contains,
+starts with and ends with on a field.
 
-- `404`: Child not yet created for this parent
+**Lists.** A condition on a list matches when any item matches, both for a
+list of values (`labels:urgent`) and for a list of objects anywhere along a
+dotted path (`comments.authorId:abc`, any comment by that author). Each
+condition is checked on its own: `comments.authorId:abc comments.internal:true`
+matches when some comment is by that author and some comment, not
+necessarily the same one, is internal. `q` can't require the same item.
 
-#### Notes
+## Sub-resource paths
 
-- Segment is singular — signals a one-to-one relationship.
-- No POST — singletons are system-created (e.g., by the rules engine),
-  not caller-created.
-- No DELETE — the singleton exists for the lifetime of the parent.
-- The child is also accessible at its own item endpoint
-  (GET /{subResources}/{subResourceId}) via its id field.
+### Collection sub-resource
 
-#### Examples
+A child resource that belongs to one parent sits under the parent's item
+path, with the same operations and rules as a top-level resource:
 
 ```text
-GET   /applications/{applicationId}/interview
-PATCH /applications/{applicationId}/interview
+GET    /tickets/{ticketId}/comments
+POST   /tickets/{ticketId}/comments
+GET    /tickets/{ticketId}/comments/{commentId}
+PATCH  /tickets/{ticketId}/comments/{commentId}
+DELETE /tickets/{ticketId}/comments/{commentId}
 ```
+
+The list takes `q`, `limit` and `offset` and answers with the same list
+shape. The create answers `201` with a `Location` header.
+
+Write the create's request schema for what the client sends. The parent's id
+comes from the path: the mock server checks the body as sent, then adds every
+path parameter to the stored record, so a comment keeps its `ticketId`
+however deeply it's nested. The request schema may be closed and doesn't
+need to declare the path parameters. The mock server answers `404` when the
+parent doesn't exist.
+
+Add a top-level collection as well only when clients need to query children
+across parents.
+
+When the server creates a collection's entries rather than the client, let
+clients read the list and change entries by id with `PATCH`. Don't add an
+endpoint that creates or updates by a key the client works out.
+
+### Singleton sub-resource
+
+Use a singleton when a parent has exactly one of a child: the path has no id
+of its own, and the parent's id identifies the child.
+
+```text
+GET   /tickets/{ticketId}/resolution
+PATCH /tickets/{ticketId}/resolution
+```
+
+Give it `GET` and `PATCH` only: no `POST`, no `DELETE`, and no item path
+beneath it. `GET` answers with the record itself, not a list. The mock server
+creates an empty record the first time one is read, and `PATCH` creates the
+record if there is none yet.
 
 ### Editable composition
 
-Editable composition: related records changed together
+When a client changes several related records at once, declare a
+composition with `compositeType: editable` instead of making the client send
+one request per record. The build generates its `GET` and its `PATCH`,
+named `update{Name}`; don't write them yourself.
 
-Example:
+- **Shape.** The root record sits under its resource name with a lower-case
+  first letter (`ticket`). Each included resource sits beside it, keyed by
+  record id, or, for a singleton, as one record or `null`. Records come
+  whole, and includes don't nest: bind each to the root, and let records
+  refer to each other by id.
+- **Patch.** The `PATCH` takes a JSON Patch (RFC 6902) as
+  `application/json-patch+json` and requires an
+  [Idempotency-Key](http.md#idempotency). It applies all or nothing. Each
+  change goes through its record's own operation, as the caller, so
+  permissions, guards and events apply as they would to that request. To add
+  a record, add it under an id the caller chooses (`/comments/{newId}`);
+  another change in the same patch may name that id. Put a `test` before a
+  change that depends on a value the client read.
+- **Refused.** A change the record's own operation would refuse, such as one
+  to a `readOnly` field or to the field binding a record to the root, is
+  refused with `422`, and nothing is saved. The composition adds no rules of
+  its own.
 
-```text
-GET   /applications/{applicationId}/details
-PATCH /applications/{applicationId}/details
-```
-
-#### Rule
-
-When a client changes several related records at once — a new member
-and their income, or an assistant's proposed changes previewed on a
-copy — declare a composition with compositeType: editable rather than
-asking the client to make one call per record. It's a wrapper over the
-records' own operations: it adds one document to read and patch, all or
-nothing across the changes, and the order that lets one change name a
-record another creates. The build generates its
-GET and its PATCH (update{Name}); don't write them by hand.
-
-#### Shape
-
-The root record sits under its resource name with a lowercase first
-letter (application). Each include sits beside it, keyed by record id,
-or, for a singleton, as one record or null. Records come whole, and
-includes don't nest: bind each to the root, and let records refer to
-each other by id, as they're stored.
-
-#### Patch
-
-The PATCH takes a JSON Patch (RFC 6902) as application/json-patch+json
-and requires an Idempotency-Key. It applies all or nothing: each change
-goes through its record's own operation, as the caller, so permissions,
-guards and events apply as they would to that call. To add a record, add
-it under an id the caller chooses (/members/{newId}); another change in
-the same patch may name that id. Use a test operation before a change
-that depends on a value the client read.
-
-#### Refused
-
-A change the record's own operation would refuse, such as one to a
-field marked readOnly, or to the field binding a record to the root, is
-refused with 422, and nothing is saved. The composition adds no rules
-of its own: what a client may change in a record through it is what it
-may change through that record's operations.
-
-#### Examples
-
-```text
-GET   /applications/{applicationId}/details
-PATCH /applications/{applicationId}/details
-```
+See [editable](../concepts/resource-composition.md#editable) in Resource
+Composition.
 
 ### Tagging
 
-OpenAPI tags for sub-resources
-
-Each sub-resource gets its own tag, separate from the parent resource tag.
-This keeps the API reference nav readable and groups operations by the
-resource type they act on.
-
-Example:
-
-```text
-/applications/{id}/members → tag: Household Members   (not Applications)
-/determinations/{id}/decisions → tag: Decisions       (not Determinations)
-```
-
-#### Rule
-
-Sub-resource operations use a tag distinct from the parent resource tag.
-
-#### Rationale
-
-Grouping sub-resource operations under the parent tag buries them — readers
-scanning the nav cannot tell at a glance that a nested resource exists.
-A dedicated tag gives the sub-resource a visible entry in the nav.
-
-#### Format
-
-Title-cased plural noun matching the sub-resource concept.
-
-Server-initialized collections
-
-Some sub-resource collections are pre-populated by the server rather than
-created by the caller. Callers read the list and update entries by id via
-PATCH /{resources}/{resourceId}/{subResources}/{subResourceId}.
-
-Prefer this over upsert endpoints (PATCH-by-composite-key). Upsert conflates
-create and update, requires the caller to know the composite key, and makes
-it impossible to distinguish "entry does not exist" from "entry exists with
-these values." Only use an upsert endpoint if there is a documented reason
-why server initialization is not feasible.
-
-Examples:
-
-- ReviewProgressEntry — initialized per section when a task is claimed
-- Interview — singleton, system-created on application submission
-
-## Shared components
-
-Events Endpoint Pattern
-
-Every domain API that emits domain events must expose a GET /events endpoint.
-This provides a queryable event log for REST polling consumers and serves as
-the on-ramp to pub/sub — the same event types and payloads are delivered via
-broker subscription in a pub/sub implementation.
-
-Events are returned as CloudEvents 1.0 envelopes (see schemas/events-schema.yaml).
-Query parameters use CloudEvents attribute names for consistency with the
-event payload itself.
-
-### Error responses
-
-Error responses - use $ref to these
-
-| code | ref | description |
-| --- | --- | --- |
-| `400` | `./components/common-responses.yaml#/BadRequest` | Invalid request parameters or body |
-| `404` | `./components/common-responses.yaml#/NotFound` | Resource not found |
-| `422` | `./components/common-responses.yaml#/UnprocessableEntity` | Request body failed validation |
-| `500` | `./components/common-responses.yaml#/InternalError` | Unexpected server error |
-
-### Parameters
-
-Query parameters - use $ref to these
-
-| name | ref |
-| --- | --- |
-| `search` | `./components/common-parameters.yaml#/SearchQueryParam` |
-| `limit` | `./components/common-parameters.yaml#/LimitParam` |
-| `offset` | `./components/common-parameters.yaml#/OffsetParam` |
-
-### Reusable schemas
-
-Reusable schemas - import and reference as needed
-
-- `./components/common.yaml#/Address`
-  - `description`: Physical mailing address
-  - `fields`: addressLine1, addressLine2, city, state, zip, county
-- `./components/common.yaml#/Name`
-  - `description`: Person's name
-  - `fields`: firstName, middleInitial, middleName, lastName, maidenName
-- `./components/common.yaml#/PhoneNumber`
-  - `description`: Phone number with regex validation
-  - `pattern`: `^\+?[0-9 .\-()]{7,20}$`
-- `./components/common.yaml#/Email`
-  - `description`: Email address
-  - `format`: email
-  - `maxLength`: 320
+Give each sub-resource its own OpenAPI tag, a title-cased plural noun, not
+the parent's: `/tickets/{ticketId}/comments` is tagged `Comments`, not
+`Tickets`. Under the parent's tag, readers of the API reference can't see
+that the sub-resource exists.
 
 ## Schema patterns
 
-Schema Patterns
-
 ### Resource base fields
 
-Every resource should have these standard fields
+Give every resource these fields, all `readOnly`, set by the server:
 
-- `id`
-  - `type`: string
-  - `format`: uuid
-  - `readOnly`: true
-  - `description`: Unique identifier (server-generated)
-- `createdAt`
-  - `type`: string
-  - `format`: date-time
-  - `readOnly`: true
-  - `description`: Timestamp when resource was created
-- `updatedAt`
-  - `type`: string
-  - `format`: date-time
-  - `readOnly`: true
-  - `description`: Timestamp when resource was last updated
+- `id`: `type: string`, `format: uuid`.
+- `createdAt`: `type: string`, `format: date-time`.
+- `updatedAt`: `type: string`, `format: date-time`.
 
-### Common fields
-
-Common field patterns
-
-#### Date of birth
-
-Dates
-
-- `type`: string
-- `format`: date
-- `example`: `1990-05-15`
-
-#### Social security number
-
-SSN (optional, sensitive)
-
-- `type`: string
-- `pattern`: `^\d{3}-\d{2}-\d{4}$`
-- `example`: `123-45-6789`
-
-#### Monetary amount
-
-Money/currency
-
-- `type`: number
-- `minimum`: 0
-- `description`: Amount in dollars
-- `example`: `1500.00`
-
-#### Status pattern
-
-Status enums
-
-- `type`: string
-- `enum`: Define allowed values
-- `description`: Current status of the resource
-
-#### Enum extensibility
-
-Enum extensibility via overlay
-
-- `principle`:
-
-  Use enum for domain values in the base blueprint. States that need additional
-  values extend the enum via overlay — that is what the overlay process is for.
-  Do NOT default to open string "for extensibility"; that sacrifices validation
-  and contract clarity unnecessarily.
-
-- `applies_to`:
-
-  Status fields, disposition fields, type classifiers (taskType, serviceType,
-  failureReason, callMode), event data payload fields, request body fields.
-
-- `example`:
-
-  ```yaml
-  # Base blueprint defines known values as enum:
-  disposition:
-    type: string
-    enum: [approved, denied, referred]
-    description: |
-      Outcome of the intake review. States add values via overlay
-      (e.g., pending_appeal, referred_to_snap_only).
-  ```
+Write a date with no time as `format: date`.
 
 ### Schema variants
 
-Schema variants for CRUD
+Write each resource as these schemas, in the document's
+`components.schemas`:
 
-#### Base
+- `{Resource}Writable`: only the fields a client can set. No `readOnly`
+  fields, and no closing keyword: it's a base the others compose.
+- `{Resource}`: the full record, read from the API. `allOf` the writable
+  base and the server's fields, closed with `unevaluatedProperties: false`.
+- `{Resource}Create`: the `POST` body. `allOf` the writable base, the
+  required fields, and `NewId` when callers choose their own ids.
+- `{Resource}Update`: the `PATCH` body. `allOf` the writable base with
+  `minProperties: 1`, every field optional.
+- `{Resource}List`: the list response; see [List endpoints](#list-endpoints).
 
-- `description`: Full resource schema with all fields including server-managed readOnly fields
-- `suffix`: `""`
+```yaml
+TicketWritable:
+  type: object
+  properties:
+    name: { type: string, minLength: 1, maxLength: 200 }
+    description: { type: string, maxLength: 1000 }
 
-#### Writable
+Ticket:
+  unevaluatedProperties: false
+  required: [id, name, createdAt, updatedAt]
+  allOf:
+    - $ref: "#/components/schemas/TicketWritable"
+    - type: object
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        createdAt: { type: string, format: date-time, readOnly: true }
+        updatedAt: { type: string, format: date-time, readOnly: true }
 
-- `description`:
+TicketCreate:
+  allOf:
+    - $ref: "#/components/schemas/TicketWritable"
+    - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
+    - type: object
+      required: [name]
 
-  Intermediate base schema containing only client-writable fields (no readOnly fields,
-  no server-managed fields like id, createdAt, updatedAt). Create and Update schemas
-  extend this base. Use this pattern whenever any writable field needs a different
-  sub-schema on write vs read (e.g., SlaInfoCreate vs SlaInfo). Always extract this
-  base even when there is no immediate substitution need — it prevents the allOf
-  contradiction bug and keeps Create/Update schemas consistent.
+TicketUpdate:
+  allOf:
+    - $ref: "#/components/schemas/TicketWritable"
+    - type: object
+      minProperties: 1
+```
 
-- `suffix`: Writable
-- `composition`:
-  - `base`: extends ResourceWritable via allOf
-  - `full_resource`: allOf [ResourceWritable, server-managed fields]
-  - `create`: allOf [ResourceWritable, required fields, write-only overrides]
-  - `update`: allOf [ResourceWritable, minProperties: 1]
-- `example`:
+When a field needs a different schema on write than on read, give the write
+schema in the writable base and override it in `{Resource}`.
 
-  ```yaml
-  TaskWritable:        # client-writable fields only
-    type: object
-    properties:
-      name: ...
-      status: ...
-      slaInfo:
-        items: $ref SlaInfoCreate   # write schema here
-
-  Task:                # full read schema
-    allOf:
-      - $ref: TaskWritable
-      - type: object
-        properties:
-          id: { readOnly: true }
-          slaInfo:
-            items: $ref SlaInfo    # read schema overrides write schema
-          createdAt: { readOnly: true }
-          updatedAt: { readOnly: true }
-
-  TaskCreate:
-    allOf:
-      - $ref: TaskWritable
-      - type: object
-        required: [name, status]
-
-  TaskUpdate:
-    allOf:
-      - $ref: TaskWritable
-      - type: object
-        minProperties: 1
-  ```
-
-#### Create
-
-- `description`: Schema for POST requests (extends ResourceWritable, declares required fields)
-- `suffix`: Create
-
-#### Update
-
-- `description`: Schema for PATCH requests (extends ResourceWritable, all fields optional)
-- `suffix`: Update
-
-#### List
-
-- `description`: Response schema for GET collection endpoints
-- `suffix`: List
+A resource with a state machine has a `status` field in `{Resource}`, not the
+writable base: `readOnly`, with its values taken from the machine's states by
+`x-enum-source: { source: states[].id, machine: Ticket }`.
+`blueprint-scaffold state-machine` adds it.
 
 ### Closing composed schemas
 
-Closing schemas that use allOf composition
+Close a schema that composes with `allOf`, `oneOf` or `anyOf` with
+`unevaluatedProperties: false`, never `additionalProperties: false`.
+`additionalProperties` only sees the properties declared directly on the
+schema, so it refuses every property that comes from a composed branch: a
+`Ticket` closed that way would refuse its own `name`. Use
+`additionalProperties: false` only on a schema that declares all its
+properties itself, such as `{Resource}List`. A create schema that's closed
+uses `unevaluatedProperties: false`, which counts the `id` from `NewId`.
 
-#### Description
+### Enums
 
-Use unevaluatedProperties: false (not additionalProperties: false) to close
-schemas that compose properties via allOf, oneOf, or anyOf.
-
-additionalProperties: false only considers properties declared directly on
-the schema object — it cannot see properties inherited through $ref or
-composition keywords, so it rejects them as "additional." This breaks the
-Writable composition pattern: a Task schema that composes TaskWritable via
-allOf would reject every writable field if additionalProperties: false were
-set on the Task schema.
-
-unevaluatedProperties: false (JSON Schema 2019-09+) considers a property
-"evaluated" if it was declared in any allOf/oneOf/anyOf branch, making it
-the correct choice for composed schemas.
-
-#### Rule
-
-- Use unevaluatedProperties: false on the base resource schema ({Resource}).
-- Use additionalProperties: false only on schemas that declare all properties
-  directly (no allOf/oneOf/anyOf composition), such as {Resource}List.
-- Never use additionalProperties: false on a schema that composes via allOf.
-
-#### Example
+Use `enum` for a field whose values are known, such as a status, a type or a
+category, in request bodies, responses and event data alike. Don't make it
+an open string so others can add values: a contract set adds values with an
+[overlay](../guides/overlay-guide.md#add-to-an-array) on the enum.
 
 ```yaml
-TaskWritable:           # no closing keyword — it is a base to be composed
-  type: object
-  properties:
-    name: ...
-
-Task:                   # unevaluatedProperties: false — correct for allOf
-  unevaluatedProperties: false
-  allOf:
-    - $ref: TaskWritable
-    - type: object
-      properties:
-        id: ...
-
-TaskList:               # additionalProperties: false — correct, no composition
-  type: object
-  additionalProperties: false
-  properties:
-    items: ...
+priority:
+  type: string
+  enum: [low, normal, high]
 ```
 
-### Sub resource schema properties
+### Type fields
 
-Compositional sub-resources as parent schema properties
+When a resource's `type` field says what kind of record it is, especially
+when it picks a `oneOf` variant, make it fixed once the record is created:
+to change it, a client deletes the record and creates another.
 
-#### Description
+- Leave `type` out of the base schema's `required`.
+- For a resource with no variants, require `type` in the create schema.
+- For a resource whose root is a `oneOf` with a `discriminator`, the
+  variants already require it. Point the update schema at the shared base of
+  the variants, not the `oneOf` root, so a `PATCH` doesn't have to send
+  `type`.
 
-When a resource has a compositional sub-resource — one that is part of the
-parent's primary representation rather than an independently-lifecycled
-entity — the parent schema should declare the sub-resource collection as a
-typed property.
+### Child records as properties
 
-This mirrors how major APIs model nested data: Stripe's PaymentIntent embeds
-charges[] because charges are part of what a payment intent is; Kubernetes
-Pod embeds containers[] because containers are definitionally part of a pod's
-spec. Neither embeds independent entities: Stripe Customer does not embed
-invoices[], GitHub Repository does not embed issues[].
-
-The distinction:
-
-- Compositional: the child exists as part of the parent's data model.
-  The child has no meaningful existence independent of the parent.
-  Examples: ApplicationMember, HouseholdExpense, IncomeEntry
-- Associative/independent: the child is a separate resource that happens
-  to reference the parent via FK. The child can be queried, filtered, and
-  managed without loading the parent.
-  Examples: Document, Note, AuditLogEntry, Task
-
-#### Rule
-
-Compositional sub-resources: declare as a typed property on the parent
-schema. The property type is array with items $ref to the child schema.
-
-Associative sub-resources: use FK-only. The child carries {parentId};
-the parent schema has no property for the child collection.
-
-#### Tooling note
-
-A typed property on the parent is required for spec-relative path navigation.
-application.members[].dateOfBirth is only a valid spec-relative path if
-Application declares members as a typed array property. FK-only relationships
-have no spec-relative path traversing from parent to child — annotate the
-child schema directly (e.g., applicationMember.dateOfBirth).
-
-#### Example
+When a child is part of what its parent is, with no life apart from it,
+declare it as a typed array property on the parent's schema:
 
 ```yaml
-# Compositional — Application declares members as a typed property
-ApplicationWritable:
+TicketWritable:
   type: object
   properties:
-    members:
+    checklist:
       type: array
       items:
-        $ref: "#/components/schemas/ApplicationMember"
-
-# Associative — Document carries applicationId; Application has no documents property
-Document:
-  properties:
-    applicationId:
-      type: string
-      format: uuid
-      x-relationship:
-        resource: Application
+        $ref: "#/components/schemas/ChecklistItem"
 ```
 
-### Immutable type pattern
+When a child is a record of its own that names its parent, such as a comment
+with a `ticketId`, give the parent no property for it. Only a declared
+property gives a path from the parent to the child, such as
+`ticket.checklist[].done`, for [annotations](../concepts/contract-metadata.md)
+and other contracts to name; for a child that only names its parent, name
+the child's own fields.
 
-Immutable type fields in categorized resources
+### Null and absent
 
-#### Description
+Treat null and absent as different values. A property typed `string` can't
+hold null; only `type: [string, "null"]` can. Sending null where the schema
+doesn't accept it makes the body invalid, and breaks generated clients.
+Validation refuses OpenAPI 3.0's `nullable` keyword (`nullable-keyword`).
 
-When a resource uses a type field as its categorical identity (e.g. income type,
-asset type, expense type), type is immutable after creation. Clients that need to
-change the type must delete and recreate the record.
+- Leave out a property that has no value. Never fill one in as null.
+- Send null only where the property's schema accepts null.
+- On create, the mock server sets a required property that accepts null to
+  null, and a required array to `[]`, and leaves out an optional property
+  nobody gave.
 
-This applies to both plain categorical resources (Deduction, Expense, AssetDisposal)
-and discriminated union resources (Income, Asset, Job, HealthPlan) where type drives
-oneOf variant selection.
+The same rule applies wherever a
+[state machine](../concepts/behavioral-contract-dsl.md)'s value
+[expression](../concepts/behavioral-contract-dsl.md#expressions) fills
+something in: a call's request body, an `emit`'s data, an action's
+`response.payload`, a `set:`, a ruleset's inputs, or a procedure's `with:`.
 
-#### Rationale
+- An expression that finds nothing leaves its property out. A `set:` sets
+  nothing.
+- An expression that finds null, or a literal null, is sent, unless the
+  schema the value goes into doesn't accept null there; then the property is
+  left out. That schema is the operation's request schema, the event's data
+  schema, the action's `response.schema`, or the field on the machine's
+  resource. Where none is declared, null is sent.
+- So a `PATCH` leaves a property it leaves out as it was. To clear one, write
+  a literal null where the property accepts it.
+- A required property left out fails the schema, which names it.
 
-Type fields determine which fields are valid (especially for discriminated unions),
-how eligibility rules apply, and how the record is categorized in program calculations.
-Allowing type mutation creates ambiguity about which variant-specific fields are valid
-and risks silent miscategorization in eligibility outcomes.
+The rule doesn't apply where a value is looked up rather than filled in: a
+`where:` in a [context binding](../concepts/behavioral-contract-dsl.md#context)
+or a `forEach`, or a guard's field or value. Leaving a condition out of a
+`where:` would match every record. There, a missing value behaves this way:
+in a binding, a missing field of `$object` (the record the action acts on)
+finds no record, while a missing field of `$this` (the current event or
+record envelope) or of another binding matches null; in a `forEach`, a
+missing `$request` (request body) field skips the loop, while any other
+matches null. Data a
+client wrote, such as a composition's patch or a stored call, is sent as
+written.
 
-#### Rule
+### Reusable schemas
 
-Do NOT include type in the base schema required list. Instead:
+Use the framework's shared schemas rather than writing your own:
 
-- Plain categorical schemas (Deduction, Expense, AssetDisposal): add type to required
-  in the Create schema (allOf second member), not the base schema.
-- Discriminated union schemas (Income, Asset, Job, HealthPlan): type is already enforced
-  by the oneOf/discriminator at the root — no change needed to Create schemas.
-- Update schemas for discriminated unions must $ref the base sub-schema
-  (e.g. IncomeBase, AssetBase) NOT the discriminated root, so the oneOf does not
-  require type in PATCH bodies.
+- `defs/identity.yaml`: `Name` and `DateOfBirth`.
+- `defs/enums.yaml`: `Language` (a BCP 47 tag), `Frequency`, and
+  `ConfigSource`.
+- `defs/operations.yaml`: `NewId`.
 
-#### Examples
+Refer to them by URL, such as
+`https://contracts.codeforamerica.org/core/defs/identity.yaml#/$defs/Name`.
 
-- `plain_categorical`:
+## References between records
 
-  ```yaml
-  # Base schema — type not in required
-  Deduction:
-    required: [amount]
-    properties:
-      type: { $ref: DeductionType }
-      amount: { type: number }
-
-  # Create schema — type required here
-  DeductionCreate:
-    allOf:
-      - $ref: Deduction
-      - required: [type, memberId]
-
-  # Update schema — type not required (inherits from base)
-  DeductionUpdate:
-    allOf:
-      - $ref: Deduction
-      - minProperties: 1
-  ```
-
-- `discriminated_union`:
-
-  ```yaml
-  # Update schema references base sub-schema, not the discriminated root
-  IncomeUpdate:
-    allOf:
-      - $ref: income.yaml#/$defs/IncomeBase   # NOT income.yaml (root oneOf)
-      - minProperties: 1
-  ```
-
-### Foreign keys
-
-Foreign key references to other schemas
-
-#### Description
-
-Foreign key references use the naming convention {entityName}Id with format: uuid
-and MUST declare an x-relationship annotation identifying the related resource.
-This enables relationship resolution, seed data generation, and design reference tooling.
-
-#### Naming convention
-
-- `pattern`: `{SchemaName}Id`
-- `format`: uuid
-- `example`: `personId references Person, householdId references Household`
-
-#### Required annotation
-
-- `extension`: x-relationship
-- `required_fields`:
-  - resource
-- `description`:
-
-  Every FK field must declare which resource it references. When it
-  references a resource in another domain, add domain: with that domain.
-  Set the default style for every reference with relationships.style in
-  the set's blueprint.yaml (packages/blueprint-core/docs/guides/contract-sets.md#settings); set a
-  per-field style by overlay or in the contract.
-  Use resource: External for fields that identify records in systems outside
-  the blueprint (e.g., vendor case IDs). The seed generator skips External fields.
-  Use resource: Polymorphic for an id whose resource is given by a type field
-  beside it (e.g., subjectId with subjectType). Name the type field with
-  discriminator.propertyName, and make it an enum. Each enum value names a
-  resource in the reference's own domain by its name in snake_case
-  (application_member → ApplicationMember); for any other value, add a
-  discriminator.mapping entry: { resource, domain } (leave domain out for
-  the reference's own domain), or External for something outside the
-  contracts. A polymorphic reference is checked on write and reached by
-  onDelete like any other FK. See extensions.md
-  (x-relationship) for detail.
-
-#### Examples
+Name a field that holds another record's id `{name}Id`, with
+`format: uuid`, and declare the record it names with `x-relationship`:
 
 ```yaml
-- field: personId
+assigneeId:
   type: string
   format: uuid
-  description: Reference to the Person record
   x-relationship:
-    resource: Person
-- field: applicationId
+    resource: Agent
+```
+
+- Validation reports a uuid field ending in `Id` without `x-relationship`
+  (`fk-x-relationship-required`, `id-without-relationship`). A field marked
+  `x-derived` is exempt.
+- Name the resource by the schema its endpoints return, as
+  [Resource references](naming.md#resource-references) says. For a resource
+  in another domain, add `domain:`. Validation warns when the resource isn't
+  in the field's own domain and no `domain:` is given
+  (`fk-x-relationship-missing-domain`).
+- Use `resource: External` for an id of a record outside the contracts. No
+  seed data is generated for it, and the mock server doesn't look it up.
+- Use `resource: Polymorphic` for an id whose resource is given by a type
+  field beside it, such as `subjectId` with `subjectType`. Name the type
+  field with `discriminator.propertyName`, and make it an enum. Each value
+  names a resource in the same domain by its name in snake_case
+  (`checklist_item` is `ChecklistItem`); for any other value, add a
+  `discriminator.mapping` entry: `{ resource, domain }`, or `External`.
+- Add `onDelete: cascade` when deleting the named record should delete this
+  one. Without it, the mock server refuses to delete a record while another
+  names it (`409`). `cascade` is the only value (`fk-on-delete-unknown`).
+
+The mock server refuses a create or update whose reference names no record,
+with `422`. Set how references are written in the built contracts, such as
+adding the related record beside the id, with `relationships.style` in the
+set's [settings](../guides/contract-sets.md#settings), or per field with
+`style`. See [x-relationship](extensions.md#x-relationship) for every field.
+
+```yaml
+subjectId:
   type: string
   format: uuid
-  description: Reference to the Application record
-  x-relationship:
-    resource: Application
-- field: externalVendorId
-  type: string
-  format: uuid
-  description: References a record in the state's vendor case management system
-  x-relationship:
-    resource: External
-- field: applicationId
-  type: string
-  format: uuid
-  description: Reference to another domain's Application record
-  x-relationship:
-    resource: Application
-    domain: intake
-- field: subjectId
-  type: string
-  format: uuid
-  description: Polymorphic reference — target type determined by subjectType
   x-relationship:
     resource: Polymorphic
     discriminator:
       propertyName: subjectType
       mapping:
-        member: { resource: ApplicationMember }
-        case: { resource: Case, domain: case-management }
-        vendor_record: External
+        comment: { resource: Comment }
+        account: { resource: Account, domain: accounts }
+        outside_record: External
 ```
 
-#### Validation
+## Config-managed resources
 
-- `error`: FK field missing x-relationship annotation
-  - `condition`: field ends in 'Id', has format uuid, and lacks x-relationship
-- Tooling detects FK fields when field ends in 'Id' and has format: uuid
-- The schema name is derived by removing 'Id' suffix and capitalizing
-- Works for both top-level properties and nested array items
-- resource: External is a reserved value — seed generator skips these fields
-- resource: Polymorphic is a reserved value — validation fails when discriminator.propertyName names no field beside it, the type field isn't an enum, or an enum value names no resource
-- `warning`: FK names a resource not defined in its own domain and declares no domain
-
-### Enums over open strings
-
-#### Description
-
-Use enum for domain values with a known baseline set
-(e.g. disposition: approved | denied | referred). Do NOT default to an
-open string "for extensibility" — states that need additional values
-extend the enum by overlay, which is exactly what the overlay process
-is for. Applies to event data payloads, request bodies, and responses.
-
-#### Examples
-
-```text
-[taskType, disposition, serviceType, failureReason, callMode]
-```
-
-### Null and absent
-
-#### Description
-
-Treat null and absent as different values. A property typed `string`
-can't hold null; only `type: [string, "null"]` can. Sending null where
-the schema doesn't accept it makes the body invalid, and breaks
-generated clients (a Zod `.optional()` rejects null; only `.nullable()`
-accepts it).
-
-- Leave out a property that has no value. Never fill one in as null.
-- Send null only where the property's schema accepts null.
-- On create, default a property that is required and accepts null to
-  null, and a required array to []; leave out an optional property
-  nobody gave.
-
-#### Value expressions
-
-Wherever a value expression fills something in — a call's request body,
-by method and path or by operationId; an emit's data; an action's
-response.payload; a set:; a ruleset's inputs; a procedure's with: —
-apply the same rule:
-
-- An expression that finds nothing leaves its property out. A set: sets
-  nothing.
-- An expression that finds null, or a literal null, is sent, unless the
-  schema the value goes into doesn't accept null there; then the
-  property is left out. That schema is the operation's request schema,
-  the event's data schema, the action's response.schema, or the field
-  on the machine's resource. Where none is declared, null is sent.
-- A PATCH therefore leaves a property it leaves out as it was. To clear
-  one, write a literal null where the property accepts it.
-- A required property left out fails the schema, which names it.
-
-#### Exceptions
-
-Apply the rule only where a value is filled in. Don't apply it where one
-is looked up — a where: in a context binding or forEach, a guard's field
-or value: leaving a condition out of a where: would match every record.
-What a missing value means in a lookup isn't settled yet, and differs by
-where it comes from: in a binding, a missing $object field finds no
-record while a missing $this or $alias field matches null; in forEach,
-a missing $request field skips the loop while any other matches null.
-Data a client wrote — a composition's patch, a stored call such as a
-suggestion's — is sent as written.
-
-#### Why
-
-Decided for records the mock creates (July 2026), after null-filling
-optional fields gave invalid responses; extended to value expressions
-(November 2026) when an action's response came back with nulls its
-schema refused.
-
-#### Prior art
-
-- Zalando RESTful API Guidelines, which treat null and absent alike only for a property that is both optional and nullable
-- Stripe, which sends null for unset properties and marks each one nullable in its spec
-
-## Config managed resources
-
-Config-managed resources
-
-### Description
-
-Some collections contain both "system" resources (defined in a *-config.yaml
-deployment artifact, present in every deployment) and "user" resources (created
-at runtime via the API). The source field signals which is which, enabling
-frontends to disable destructive actions for system resources upfront rather
-than discovering the constraint via a 409.
-
-### Industry context
-
-This pattern is consistent with how major platforms handle system vs. user resources:
-
-- ServiceNow: sys_scope distinguishes system (global) from user/app-scoped records
-- Salesforce: Type or source enum fields on Queue and other admin objects
-- IBM Cúram: systemFlag boolean on reference data tables
-- JSM: permission-based only (no field; 403/405 is the signal — less consumer-friendly)
+Some collections hold both records every deployment starts with, from a
+`*-config.yaml` file, and records created through the API. Each record's
+`source` field says which, so a client can leave out a delete it would be
+refused, without trying it first.
 
 ### Catalog
 
-#### Description
-
-Every key of a config file other than the envelope ($schema, domain,
-capability) is a catalog, and declares the resource its entries are. The
+Every key of a config file other than its envelope (`$schema`, `version`,
+`domain`) is a catalog, and names the resource its entries are. The
 resource is found by name among the OpenAPI documents of the config's
-domain, never by the catalog's key or a collection name. A key in any
-other shape is a validation error (not-a-catalog), and so is a resource
-no API of the domain serves (unknown-config-resource).
-
-#### Example
+domain, never by the catalog's key or a collection name. Validation reports
+a key in any other shape (`not-a-catalog`), and a resource no API of the
+domain serves (`unknown-config-resource`).
 
 ```yaml
-queues:
-  resource: Queue
+domain: tickets
+categories:
+  resource: Category
   entries:
     - id: ae5ed10f-657d-55f3-b53c-b381ec583a1e
-      name: snap-intake
+      name: hardware
 ```
 
 ### Source field
 
-#### Description
-
-Required on every resource a catalog seeds; validation fails when it is
-missing (config-resource-without-source). Declared once, as the shared
-ConfigSource enum, and referenced from each resource.
-
-#### Reference
-
-`https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource`
-
-#### Values
-
-- `system`: Seeded from *-config.yaml. Can be changed through the API where the API allows it; cannot be deleted (409).
-- `user`: Created through the API; deletable where the API allows it.
-
-#### Placement
-
-top-level resource schema property, alongside id/createdAt/updatedAt
-
-#### Example
+Give every resource a catalog seeds a `source` field, beside `id`,
+`createdAt` and `updatedAt`, referring to the shared `ConfigSource` enum.
+Validation reports one without it (`config-resource-without-source`).
 
 ```yaml
-Queue:
+Category:
   type: object
   required: [id, name, source, createdAt, updatedAt]
   properties:
@@ -1154,56 +538,36 @@ Queue:
       $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
 ```
 
+- `system`: seeded from the config file. It can be changed through the API
+  where the API allows it, but not deleted.
+- `user`: created through the API, and deletable where the API allows it.
+
 ### Deploying
 
-#### Rule
+A deploy seeds only the entries not already there. It never overwrites or
+removes a record. A seeded record can be changed through the API, and that
+change, with its update event, has to last: if a deploy reset seeded records
+to the file, an edit would vanish while the event history still showed it.
+So after the first deploy, changing an entry in the file has no effect on a
+running system; change it through the API, or with a data migration.
 
-A deploy seeds only the entries not already there. It never overwrites or removes a record.
+### On the mock server
 
-#### Rationale
+- Config entries are inserted with `source: system` into the collection of
+  the resource the catalog names, unless a record with that id is already
+  there.
+- A `POST` to a collection a catalog seeds sets `source: user`.
+- A `DELETE` of a seeded record is refused with `409` and the code
+  `CONFIG_MANAGED`.
+- `POST /mock/reset` empties the store and seeds the catalogs again,
+  discarding changes made through the API. That's how the mock starts over,
+  not how a deploy behaves.
 
-A record seeded from config can be changed through the API, and that
-change, with its update event, has to mean what it says. If a deploy
-reset seeded records to the file, an edit would silently vanish at the
-next deploy, while the event history still showed it.
+## Not built yet
 
-#### Consequence
-
-After the first deploy, the file is only where an entry starts. Changing a
-seeded entry in the file afterwards has no effect on a running system;
-change it through the API, or as a data migration.
-
-### Mock server behavior
-
-#### Config seeding
-
-Config entries are inserted with source set to "system", into the collection
-of the resource the catalog names, unless a record with the id is already there.
-
-#### Runtime create
-
-POST handler sets source to "user" for collections a catalog seeds.
-
-#### Delete guard
-
-DELETE returns 409 CONFIG_MANAGED for any resource with a config-managed ID.
-
-#### Reset
-
-POST /mock/reset starts the demo over: it empties the store and seeds the
-catalogs again, discarding changes made through the API. That is reset
-behavior, not deploy behavior.
-
-File Structure
-
-Name and place contract files as packages/blueprint-core/docs/conventions/contract-files.md says.
-
-API Classification
-
-Extensions for organizing and identifying APIs without folder restructuring.
-These extensions enable filtering, documentation generation, and tooling
-without requiring physical file reorganization.
-
-Note: x-actors still applies but belongs to contract
-artifacts (state machine YAML), not a separate API metadata layer. See
-packages/blueprint-core/docs/concepts/contract-driven-architecture.md.
+- Other paging styles: `pagination.style` values `cursor`, `page` and
+  `links`. Only `offset` works.
+- Other search styles: `search.style` values `filtered` and `post-search`.
+  Only `simple`, the `q` syntax above, works.
+- Other reference styles: `relationships.style` values `include` and
+  `embed`.

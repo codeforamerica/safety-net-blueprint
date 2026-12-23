@@ -1,399 +1,267 @@
 ---
-description: "How domain events are named and shaped, and the event log that holds them."
+description: "How to name and shape events, which ones to declare, and the platform's event log that holds them."
 ---
 
 # Events
 
+How to name, shape and declare the events a domain sends, and the
+platform's event log that holds them.
+
 ## Events endpoint
 
-- `path`: /platform/events
-- `method`: GET
+Every contract set gets the platform's event log from the framework, in
+[platform-events-openapi.yaml](../../base-contracts/domains/platform/platform-events-openapi.yaml).
+It holds every event every domain sends, as CloudEvents 1.0 envelopes, and
+is served at the platform's address (`${PLATFORM_URL}`), such as
+`/platform/events`. Read events from it by polling, or follow its stream;
+send an event from outside the server by publishing it here.
 
-Centralized, queryable log of all domain events across the blueprint.
-Supports REST polling as an integration pattern and provides permanent
-audit history for all state transitions and significant data mutations.
-Events are returned in ascending time order (oldest first) to support
-cursor-based polling.
+- `GET /events` (`listEvents`): the events, oldest first, paged with
+  `limit` and `offset`. Filter by the CloudEvents attributes `type`,
+  `source` and `subject`; by `traceid`, the trace id in `traceparent`; by
+  `causationid`, the event that caused it; and by `start` and `end`, the
+  first and last `time` to include. It also takes `q`, a search, and `sort`
+  (`time`, `type` or `source`).
+- `POST /events` (`publishEvent`): records an event and sends it to the
+  domains that listen for it; answers `201` with the event. See
+  [Published from outside](#published-from-outside).
+- `GET /events/stream` (`streamEvents`): the events as Server-Sent Events,
+  filtered by `type`, `source` and `subject`. To pick up after a dropped
+  connection, send the last event's `id` in `Last-Event-ID`; the stream
+  sends the events after it first, and answers `410` when the log no
+  longer has that one. A server that can't hold a connection open answers
+  `501`, and readers poll `GET /events` instead.
+- `GET /events/{eventId}` (`getEvent`): one event.
 
-Defined in platform-openapi.yaml. The /platform prefix may be overlaid
-by state partners to match their own conventions.
+The response is the shared list shape (`items`, `total`, `limit`,
+`offset`, `hasNext`), and each item the framework's `Event`
+([defs/events.yaml](../../base-contracts/defs/events.yaml), `#/$defs/Event`).
 
-### Parameters
+### Rules
 
-#### type
-
-- `in`: query
-- `description`: Filter by CloudEvents type. Supports prefix matching with a trailing
-  wildcard (e.g., intake.*).
-  Matches the `type` field in the CloudEvents envelope.
-- `schema`:
-  - `type`: string
-- `example`:
-
-  ```text
-  intake.application.submitted
-  ```
-
-#### source
-
-- `in`: query
-- `description`: Filter by CloudEvents source — the domain that produced the event
-  (e.g., /intake, /workflow). Matches the `source` field in the
-  CloudEvents envelope.
-- `schema`:
-  - `type`: string
-- `example`:
-
-  ```text
-  /intake
-  ```
-
-#### subject
-
-- `in`: query
-- `description`: Filter by CloudEvents subject — the entity ID the event pertains to
-  (e.g., an application UUID). Because every domain uses the same subject
-  for the same entity, filtering by subject returns a complete cross-domain
-  timeline for that entity.
-- `schema`:
-  - `type`: string
-  - `format`: uuid
-
-#### traceid
-
-- `in`: query
-- `description`: Filter by W3C Trace Context trace ID extracted from the `traceparent`
-  attribute. All events sharing a trace ID were causally triggered by the
-  same root action, enabling full causal chain reconstruction in one query.
-- `schema`:
-  - `type`: string
-
-#### start
-
-- `in`: query
-- `description`: Return only events at or after this timestamp (ISO 8601). Use as a
-  polling cursor — store the `time` of the last received event and pass
-  it as `start` on the next poll.
-- `schema`:
-  - `type`: string
-  - `format`: date-time
-
-#### end
-
-- `in`: query
-- `description`: Return only events before or at this timestamp (ISO 8601). Combined
-  with `start`, supports bounded historical queries (e.g., all changes
-  in a given day).
-- `schema`:
-  - `type`: string
-  - `format`: date-time
-
-#### limit
-
-- `description`: Maximum number of events to return.
-- `ref`: ./components/common-parameters.yaml#/LimitParam
-
-#### offset
-
-- `description`: Number of events to skip.
-- `ref`: ./components/common-parameters.yaml#/OffsetParam
-
-### Response
-
-- `code`: 200
-- `schema_suffix`: List
-- `description`: Paginated list of CloudEvents envelopes, ordered by time ascending.
-- `body`: Standard paginated list response (items, total, limit, offset, hasNext)
-  where each item is a CloudEvents 1.0 envelope. The envelope schema is
-  defined in platform-openapi.yaml#/components/schemas/Event.
-
-### Notes
-
-- The /events endpoint is read-only for consumers. Events are written
-  internally by producers as state machine transitions and data mutation
-  effects fire.
-- Consumers should use `start` as a cursor for polling, advancing it to the
-  `time` of the last event received on each poll.
-- The same event types and payloads delivered here are published to broker
-  topics in a pub/sub implementation. Moving from polling to pub/sub requires
-  no changes to event schemas.
-- The `subject` filter is the primary cross-domain correlation mechanism.
-  The `traceid` filter reconstructs causal chains across domains.
+- To poll, pass the `time` of the last event you received as `start` on
+  the next request.
+- To follow one record across domains, filter by `subject`: every domain
+  uses the same subject for the same record. To follow what one request
+  caused, filter by `traceid`; to find the events one event caused, by
+  `causationid`.
+- Keep an event's type and data the same whether it's read from the log or
+  from a message broker, so moving from polling to a broker changes no
+  event schema.
 
 ## Event catalog
 
-Every event a domain sends is documented in AsyncAPI, and nearly all of it
-is generated. The build writes one `{domain}-events-asyncapi.yaml` for
-each domain that sends or receives events, plus one
-`{domain}-{api}-events-asyncapi.yaml` for each API a document in the
-domain declares with `info.x-api`. Each is written beside its API's first
-OpenAPI document and holds the created, updated and deleted events of
-each resource its API writes, and every event the state machines attached
-to its resources declare under `emits:`. Nobody writes these by hand, and a
-hand-written channel for an event that is generated is a validation error.
+Every event a domain sends is described in AsyncAPI, and nearly all of it
+is generated. The build writes one `{domain}-events-asyncapi.yaml` for each
+domain that sends or receives events, plus one
+`{domain}-{api}-events-asyncapi.yaml` for each API a document in the domain
+declares with [`info.x-api`](extensions.md#x-api). Each is written beside
+its API's first OpenAPI document and holds the created, updated and deleted
+events of each resource its API writes, and every event the state machines
+attached to its resources declare under `emits:`. Don't write these by hand;
+validation refuses a hand-written channel for an event that is generated
+(`channel-generated`).
 
-### Hand written
+### Hand-written
 
-A domain's own `*-asyncapi.yaml` holds only events nothing in the
-contracts sends — an adapter's result, say — each marked as a placeholder
-until the resource or state machine that sends it is declared.
+Write a domain's own `*-asyncapi.yaml` only for events nothing in the
+contracts sends, such as an adapter's result. Once a resource or a state
+machine sends one, remove its hand-written channel.
 
-### X events
+## CloudEvents envelope
 
-Removed. OpenAPI's `x-events` repeated what AsyncAPI documents and nothing
-read it; validation warns where it remains.
+Send every event as a CloudEvents 1.0 envelope, the framework's `Event`
+([defs/events.yaml](../../base-contracts/defs/events.yaml), `#/$defs/Event`).
 
-### Naming
+### Attributes
 
-{domain}.{resource}.{event} — see naming.md event_types.
+Every event has these:
 
-### CloudEvents envelope
+- `specversion`: always `1.0`.
+- `id`: a unique id (a UUID). Set it when you make the event, before
+  sending it anywhere, whether a domain is sending its own event or a
+  service, such as the timer service, is publishing with `publishEvent`.
+  The schema requires it; the mock fills one in when a published event has
+  none. Keep `source` plus `id` unique for each distinct event, and send
+  the same id again when retrying a publish, so the retry is the same
+  event, not a second one (CloudEvents 1.0, id). A subscriber may treat two
+  events with the same `source` and `id` as one.
+- `type`: the event's type, `{domain}.{resource}.{event}`
+  ([Type naming](#type-naming)).
+- `source`: the domain the event happened in, as a path (`/tickets`), or,
+  when the set gives `events.source`, that URL followed by the domain's
+  name.
+- `subject`: the id of the record the event is about (a bare UUID).
+- `time`: when the event happened (ISO 8601).
+- `datacontenttype`: always `application/json`.
 
-All blueprint events use the CloudEvents 1.0 envelope. Core attributes:
+Add these when they apply:
 
-#### Attributes
-
-- `specversion`
-  - `value`: 1.0
-  - `required`: true
-- `id`
-  - `description`: Unique event identifier (UUID). The publisher sets it when it makes
-    the event, before sending it anywhere — whether that is a domain
-    emitting its own event or a service such as the timer service
-    publishing through POST /platform/events, which requires it. Keep
-    `source` plus `id` unique for each distinct event, and send the same
-    id again when retrying a publish, so the retry is the same event, not
-    a second one (CloudEvents 1.0, id). A subscriber may treat two events
-    with the same `source` and `id` as one.
-  - `required`: true
-- `type`
-  - `description`: Fully qualified event type, {domain}.{resource}.{event}
-  - `required`: true
-- `source`
-  - `description`: Domain base path (e.g., /intake, /workflow)
-  - `required`: true
-- `subject`
-  - `description`: Entity ID the event pertains to (bare UUID)
-  - `required`: true
-- `time`
-  - `description`: ISO 8601 timestamp when the event occurred
-  - `required`: true
-- `datacontenttype`
-  - `value`: application/json
-  - `required`: true
-- `data`
-  - `description`: Event payload; schema defined by the event's AsyncAPI channel
-  - `required`: true
-- `traceparent`
-  - `description`: W3C Trace Context header (optional). Propagated from the triggering
-    request or event. The trace ID component is stable across the full
-    causal chain — every downstream event shares the same trace ID.
-  - `required`: false
-- `authtype`
-  - `description`: CloudEvents Auth Context extension (optional). Principal type of the
-    actor who triggered the event. Required when authid is present.
-    Required for FTI-governed events per IRS Pub. 1075.
-    Values: user, service_account, api_key, system, unauthenticated, unknown.
-  - `required`: false
-- `authid`
-  - `description`: CloudEvents Auth Context extension (optional). Principal identifier
-    (userId from JWT claims) of the actor who triggered the event. No PII —
-    user ID only, not name or email. Required when authtype is present.
-    Required for FTI-governed events per IRS Pub. 1075.
-  - `required`: false
-- `causationid`
-  - `description`: CloudEvents Correlation extension (optional). The id of the event
-    that caused this one, set when an event is emitted in reaction to
-    another. Events caused by a request carry traceparent instead.
-  - `required`: false
-- `partitionkey`
-  - `description`: CloudEvents Partitioning extension. The id of the aggregate the
-    event belongs to; see event_ordering.
-  - `required`: false
+- `data`: the event's payload, whose schema the event's AsyncAPI channel
+  declares. A deleted event has none.
+- `traceparent`: W3C Trace Context, carried from the request or event that
+  caused this one ([Traceparent](#traceparent)).
+- `causationid` (CloudEvents Correlation extension): the id of the event
+  that caused this one, when an event is sent in reaction to another. An
+  event caused by a request carries `traceparent` instead.
+- `authid` (CloudEvents Auth Context extension): the id of whoever
+  triggered the event, the user id from their sign-in. Only the id, never a
+  name or an email address.
+- `authtype` (CloudEvents Auth Context extension): the kind of principal
+  that triggered it: `user`, `service_account`, `api_key`, `system`,
+  `unauthenticated` or `unknown`. Set it whenever you set `authid`.
+- `partitionkey` (CloudEvents Partitioning extension): see
+  [Event ordering](#event-ordering).
 
 ### Event ordering
 
-Set partitionkey to the id of the aggregate the event belongs to: the
-record that owns the others, as the application owns its members,
-incomes and interviews. A subscriber handles events with the same key one
-at a time, in the order they occurred, and finishes one before it takes
+Set `partitionkey` to the id of the record the event belongs with: the
+record that owns the others, as a ticket owns its comments, so a comment's
+events carry its ticket's id. A subscriber handles events with the same key
+one at a time, in the order they happened, and finishes one before it takes
 the next.
 
-Rationale:
+This keeps a subscriber from acting on stale data: two reactions to the
+same ticket can't overlap or finish out of order. Changes to one record
+from different sources, such as an action and a reaction, take turns too
+([One change at a time](http.md#one-change-at-a-time)). See
+[Event ordering](../concepts/inter-domain-communication.md#event-ordering).
 
-It keeps a subscriber from acting on stale data: two reactions to the
-same application can't overlap or finish out of order. Changes to one
-record from different sources, such as an action and a reaction, take
-turns too (http.md, etags, one_change_at_a_time).
-
-- `details`: packages/blueprint-core/docs/concepts/inter-domain-communication.md (Event ordering)
+## Publishing
 
 ### Fact ownership
 
-An event states one fact, published by whoever owns it. When two parties
-each have a fact about the same thing, they're two events: a session's
-adapter publishes line_finished, "the adapter finished this line"; the
+Publish an event only for a fact you own. When two parties each have a
+fact about the same thing, they're two events: a session's adapter
+publishes `line_finished`, "the adapter finished this line"; the
 transcript, which decides whether to keep it, records an entry, and its
-entry's created event says "the transcript kept this line". A consumer
-that needs what was kept listens for the keeper's event, not the
-reporter's. Link the two by causation: the keeper's event names the
-reporter's as its cause in causationid, as a reaction's events do, so a
-consumer matches them without the keeper copying the reporter's key.
-
-Rationale:
+entry's created event says "the transcript kept this line". A consumer that
+needs what was kept listens for the keeper's event, not the reporter's.
+Link the two by causation: the keeper's event names the reporter's as its
+cause in `causationid`, as a reaction's events do, so a consumer matches
+them without the keeper copying the reporter's key.
 
 Only the owner of a record can say what happened to it. An event that
 claims another party's outcome is a guess, wrong whenever that party
-refuses.
-
-- `details`: packages/blueprint-core/docs/concepts/inter-domain-communication.md (Who publishes an event)
+refuses. See
+[Who publishes an event](../concepts/inter-domain-communication.md#who-publishes-an-event).
 
 ### Published from outside
 
-When something outside the server publishes events with publishEvent —
-a running adapter in a browser, a partner's service — treat each as a
-request that has to be checked, and give the publisher what it needs to
-deliver reliably:
+When something outside the server publishes events with `publishEvent`,
+such as a running adapter in a browser or a partner's service, treat each
+as a request that has to be checked, and give the publisher what it needs
+to deliver reliably:
 
-- The server accepts an event only from a publisher allowed to publish
-  its type, for a subject it may act on: publishEvent requires sign-in,
-  the caller's sign-in sets authtype and authid, and a
-  guard on the reaction checks the subject (security.md,
-  authorization, event_publishing).
-- The server checks the data against the event's declared schema and
-  refuses one that doesn't match with 422, naming the fields.
-- The publisher sets partitionkey to the subject, so one subject's
+- Accept an event only from a publisher allowed to publish its type, for a
+  subject it may act on. In a deployment, `publishEvent` requires sign-in,
+  the caller's sign-in sets `authtype` and `authid`, and a guard on the
+  reaction checks the subject
+  ([Event publishing](security.md#event-publishing)). The mock accepts a
+  caller who isn't signed in, and marks the event
+  `authtype: unauthenticated`.
+- Check the data against the event's declared schema, and refuse an event
+  that doesn't match with 422, naming the fields. The mock checks only that
+  the event has `specversion` and `type`.
+- Have the publisher set `partitionkey` to the subject, so one subject's
   events are handled in order.
-- The publisher keeps unsent events and retries them in order after a
+- Have the publisher keep unsent events and retry them in order after a
   network error. Whatever keeps the result keeps it once, by a key the
-  event carries: the transcript keeps a line once for its session and
-  key.
-- A refusal by whoever follows the event comes back as that party's own
-  event, not as the publish's response: publishing answers only that the
-  event was accepted. A publisher that needs to know follows the events.
-
-Rationale:
+  event carries: the transcript keeps a line once for its session and key.
+- Send a refusal by whoever follows the event as that party's own event,
+  not as the publish's response: publishing answers only that the event
+  was accepted. A publisher that needs to know follows the events.
 
 A browser is no less trustworthy publishing an event than calling an
 operation; the difference is that every type arrives through one
-operation, so the checks an operation makes for itself have to be made
-per event type instead.
+operation, so the checks an operation makes for itself have to be made per
+event type instead. See
+[Events from outside the server](../concepts/inter-domain-communication.md#events-from-outside-the-server).
 
-- `details`: packages/blueprint-core/docs/concepts/inter-domain-communication.md (Events from outside the server)
+## Naming
+
+See also [Event types](naming.md#event-types).
 
 ### Type naming
 
-- `pattern`: {domain}.{resource}.{event}
-
-Name every event {domain}.{resource}.{event}: the domain as it is
+Name every event `{domain}.{resource}.{event}`: the domain as it is
 declared, the resource that sends it in snake_case, and what happened in
-snake_case. A timer's callback is named the same way, for the resource
-whose machine declares the timer. Validation refuses any other shape
-(event-name-shape).
-
-Source:
-
-Don't put a deployment's name into an event type. Which deployment sent
-an event is its CloudEvents source: a state that shares a bus with other
-systems gives the URL its events are from once, as events.source in its
-set's blueprint.yaml (https://dss.ca.gov/), and each event's source is
-that followed by its context (https://dss.ca.gov/intake). A subscriber
-tells one state's events from another's by source.
-
-Rationale:
-
-CloudEvents gives an event's type to whoever defines it ("the
-organization which defines the semantics of this event type") and its
-source to where it happened ("the context in which an event happened"),
-so a type is the same in every deployment, as Azure Event Grid's and
-Amazon EventBridge's are. A type renamed per deployment would also miss
-every place a contract names it as text, such as a metric's filter.
-
-Examples:
+snake_case. Name a timer's callback the same way, for the resource whose
+machine declares the timer. Validation refuses any other shape
+(`event-name-shape`). It accepts a namespace ahead of the domain, for an
+event another organization defines, but the build never adds one.
 
 ```yaml
-- intake.application.submitted
-- workflow.task.created
-- intake.application.review_reminder
+- tickets.ticket.created
+- tickets.ticket.resolved
+- tickets.ticket.first_response_deadline   # a timer's callback
 ```
+
+Don't put a deployment's name into an event type. Which deployment sent an
+event is its CloudEvents `source`: a system that shares a message bus with
+others gives the URL its events are from once, as `events.source` in its
+set's `blueprint.yaml` (`https://example.org/`), and each event's `source`
+is that followed by its domain (`https://example.org/tickets`). A
+subscriber tells one deployment's events from another's by `source`.
+
+CloudEvents gives an event's type to whoever defines it ("the organization
+which defines the semantics of this event type") and its source to where
+it happened ("the context in which an event happened"), so a type is the
+same in every deployment, as Azure Event Grid's and Amazon EventBridge's
+are. A type renamed per deployment would also miss every place a contract
+names it as text, such as a metric's filter.
 
 ### AsyncAPI channel naming
 
-- `pattern`: {domain}.{entity}.{verb}
-
-AsyncAPI channel names are the event types, {domain}.{resource}.{event},
-and carry the state's prefix too when it sets one. The domain matches the API's x-domain
-value; the entity is the resource's schema name in snake_case
-(application_member); the verb is the action.
-
-Examples:
+Address each AsyncAPI channel by its event type: the domain as the API's
+`x-domain` declares it, the resource's schema name in snake_case
+(`TicketComment` → `ticket_comment`), and the event in snake_case. The
+channel address is the stream's name in a message broker.
 
 ```yaml
-- intake.application.submitted
-- intake.application.withdrawn
-- workflow.task.created
-- workflow.task.claimed
+- tickets.ticket.resolved
+- tickets.ticket.reopened
+- tickets.ticket_comment.created
 ```
-
-Note:
-
-Channel names are the canonical identifier for a stream in the broker.
 
 ### Versioning
 
-New fields may be added to an event payload without versioning.
-Breaking changes (removed or renamed fields) introduce a new type
-alongside the old one, published in parallel until all consumers migrate.
-
-Example:
+Add fields to an event's payload without a new version. For a breaking
+change, such as a field removed or renamed, publish a new type, the old
+one followed by `.v2`, alongside the old one until every consumer has
+moved.
 
 ```yaml
-- intake.application.submitted
-- intake.application.submitted.v2
+- tickets.ticket.resolved
+- tickets.ticket.resolved.v2
 ```
 
-### Auto emit
+## Lifecycle events
 
-Every REST resource emits three standard lifecycle events automatically.
-These do not require any state machine declaration — the mock server emits
-them for every POST, PATCH, and DELETE, regardless of whether a state
-machine is defined. Each is named for the resource, `{domain}.{resource}.created`,
-and the build generates its channel. A POST to a path that is no resource's
-collection is a call, and a resource whose schema is the shared `Event` is
-an event itself; neither emits a lifecycle event.
+Every REST resource sends three lifecycle events, with or without a state
+machine: the mock server sends one for every POST, PATCH and DELETE. Each
+is named for the resource, `{domain}.{resource}.created`, and the build
+generates its channel. A POST to a path that is no resource's collection is
+a call, and a resource whose schema is the shared `Event` is an event
+itself; neither sends a lifecycle event.
 
-#### Events
-
-| trigger | action | payload |
+| trigger | event | data |
 | --- | --- | --- |
-| POST /resources | {resource}.created | Full resource snapshot (same shape as the main resource schema) |
-| PATCH /resources/{id} | {resource}.updated | Field-level diff listing changed fields with before/after values |
-| DELETE /resources/{id} | {resource}.deleted | null |
+| POST /resources | `{resource}.created` | The whole record, in the resource's schema |
+| PATCH /resources/{id} | `{resource}.updated` | The framework's `ResourceUpdatedEvent`: the fields that changed, each with its value before and after |
+| DELETE /resources/{id} | `{resource}.deleted` | None; the framework's `ResourceDeletedEvent` has no fields |
 
-#### Payload schemas
+`ResourceUpdatedEvent` and `ResourceDeletedEvent` are in
+[defs/events.yaml](../../base-contracts/defs/events.yaml).
 
-- `created`: The resource itself, as its API's schema declares it.
-- `updated`: The shared ResourceUpdatedEvent in the framework's defs/events.yaml.
-- `deleted`: The shared ResourceDeletedEvent in the framework's defs/events.yaml.
+### Traceparent
 
-#### Traceparent
-
-W3C Trace Context propagation. Implementations must forward the
-`traceparent` HTTP request header to all events emitted during that
-request's lifecycle, including events from state machine transitions
-and CRUD lifecycle effects triggered by the same call.
-
-When no `traceparent` is present on the inbound request, the
-implementation starts a trace, as W3C Trace Context has the first traced
-service do, and every event that request causes carries it.
-
-Clients that are already part of a trace include their `traceparent`,
-so the trace continues end to end. The trace ID component is stable
-across the full causal chain,
-so filtering events by trace ID reconstructs the complete set of
-operations triggered by a single originating request.
-
-The `traceparent` attribute in CloudEvents follows the CloudEvents
-Distributed Tracing extension specification.
-
-x-data-classification Convention
+Forward the `traceparent` request header to every event sent while
+handling the request, including those from state machine transitions and
+lifecycle events. When a request has none, start a trace, as W3C Trace
+Context has the first traced service do, and give it to every event the
+request causes. Clients that are already part of a trace send their
+`traceparent`, so the trace continues end to end. Its trace id is the same
+across the whole chain, so filtering events by trace id finds everything
+one request caused. The `traceparent` attribute follows the CloudEvents
+Distributed Tracing extension.
