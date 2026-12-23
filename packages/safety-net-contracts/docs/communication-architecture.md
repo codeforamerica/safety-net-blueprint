@@ -1,21 +1,22 @@
 ---
-description: "What passes between an agency and the people it serves: messages and conversation transcripts."
+description: "Messages an agency sends to the people it serves, starting with notices."
 ---
 
 # Communication Domain
 
 ## Overview
 
-The Communication domain covers what passes between an organization and the
-people it serves:
+The Communication domain covers messages an organization sends to the people
+it serves, by email, text message, mail or a portal. Any domain can cause one;
+Communication would react to that domain's events and handle delivery.
 
-- **Messages sent to them** — by email, text message, mail or a portal. Any
-  domain can cause one; Communication reacts to that domain's events and
-  handles delivery, so the domain that caused it doesn't depend on how it's
-  sent.
-- **Not the record of conversations with them:** a transcript of who said
-  what, and when, is a context of its own,
-  [Transcription](../../transcription/docs/transcription.md).
+It does not hold the record of conversations: a transcript of who said what,
+and when, is in its own separate set of contracts,
+[Transcription](../../transcription/docs/transcription.md).
+
+**Not built yet:** the domain has no REST paths, no state machine and no event
+subscriptions. Its one event, `communication.notice.sent`, is declared as a
+placeholder. Intake's handling of that event is built.
 
 ## Notices
 
@@ -24,62 +25,70 @@ application or case.
 
 ### Entity model
 
-#### Notice
+#### Notice (planned)
 
-An official communication sent to a client (full schema TBD).
+An official communication sent to a client. No schema yet.
 
-### Domain events
+### How notices are triggered
 
-#### How notices are triggered
+Communication is designed to send notices by subscribing to other domains'
+events rather than receiving direct API calls. The producing domain emits an
+event when its own state changes, and Communication would react. Adding a
+notice type would need only a new subscription in Communication, with no
+change to the producing domain.
 
-Communication sends notices by subscribing to domain events rather than receiving direct API calls. The producing domain emits an event when its own state changes; Communication reacts independently. No calling domain has a compile-time or runtime dependency on the Communication API contract.
+This follows the framework's
+[decision rule](../../blueprint-core/docs/concepts/inter-domain-communication.md#decision-rule):
+use a command only when the caller needs a result to go on. The producing
+domain doesn't need anything back from Communication, so it announces its own
+state change as an event.
 
-This is consistent with the decision rule in [`packages/blueprint-core/docs/concepts/inter-domain-communication.md`](../../blueprint-core/docs/concepts/inter-domain-communication.md): use a command only when the caller needs a result to continue its operation. Sending a notice is a fire-and-observe side effect, not a blocking dependency.
+### Inbound: `intake.verification.created` (planned)
 
-##### Inbound: `intake.verification.created` (document-type)
+Communication would subscribe to this event, filtered to
+`verificationType === 'document'`. When a document-type Verification is
+created — either at application submission (e.g., residency) or as a fallback
+after an inconclusive electronic check — Communication would send a document
+request notice to the applicant.
 
-Communication subscribes to this event filtered by `verificationType === 'document'`. When a document-type Verification is created — either at application submission (e.g., residency) or as a fallback after an inconclusive electronic check — Communication sends a document request notice to the applicant.
+### Outbound: `communication.notice.sent` (placeholder)
 
-##### Outbound: `communication.notice.sent`
+Emitted after a notice is sent. The channel and its schema are declared in
+[`communication-asyncapi.yaml`](../src/domains/communication/communication-asyncapi.yaml);
+nothing sends it yet.
 
-Emitted after a notice is sent.
+The event's `subject` is the notice ID and its envelope `time` is when the
+notice was sent. Its `data`:
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `noticeId` | uuid | The notice record ID |
-| `type` | enum | Template identifier — see `NoticeSentEvent` schema |
-| `sentAt` | date-time | When the notice was sent |
-| `metadata` | object | Domain-keyed correlation context (opaque) |
+| `type` | enum | `data.type`, the notice template, required — see `NoticeSentData` |
+| `metadata` | object or null | Domain-keyed correlation context, echoed back from the triggering event (opaque to Communication) |
 
 `metadata.intake.verificationId` carries the Intake Verification ID so Intake can correlate the notice back without a separate lookup.
 
-**Intake reaction:** Intake subscribes to `communication.notice.sent` and appends `{ noticeId, type, sentAt }` to the relevant Verification's `documentRequests[]`.
+**Intake reaction (built):** Intake subscribes to `communication.notice.sent`,
+finds the Verification by `metadata.intake.verificationId`, and appends
+`{ noticeId, type, sentAt }` to its `documentRequests[]`, taking `noticeId`
+from the event's `subject` and `sentAt` from its `time`.
 
 ### Contract artifacts
 
 In the safety net contract set, `safety-net-contracts/src/domains/communication/`.
 
-| Artifact | Status | Notes |
-|----------|--------|-------|
-| OpenAPI spec | Alpha | `communication-openapi.yaml` — shell spec. No REST paths yet. `communication.notice.sent` is a placeholder in `communication-asyncapi.yaml` until the notice resource and its state machine exist. |
-| Event schemas | Defined | `communication-asyncapi.yaml` — `NoticeSentEvent` |
-| State machine YAML | TBD | Notice lifecycle |
-| Rules YAML | TBD | Routing rules, retry policies |
-| Metrics YAML | TBD | Delivery success rates, time-to-send |
+| Artifact | Notes |
+|----------|-------|
+| OpenAPI spec | `communication-openapi.yaml` — shell spec with no paths (alpha). |
+| Event schemas | `communication-asyncapi.yaml` — `NoticeSentEvent`; `communication.notice.sent` is a placeholder until the notice resource and its state machine exist. |
+| State machine YAML | Planned: notice lifecycle |
+| Rules YAML | Planned: routing rules, retry policies |
+| Metrics YAML | Planned: delivery success rates, time-to-send |
 
 ### Key design decisions
 
-| # | Decision | Summary |
-|---|---|---|
-| 1 | [Event-driven triggers — not RPC](#decision-1-event-driven-triggers--not-rpc) | Notices are sent in reaction to other domains' events |
-
-#### Decision 1: Event-driven triggers — not RPC
-
-**Status:** Decided
-
-**What's being decided:** Whether other domains trigger notices via direct API calls to Communication or via domain events.
-
-**Decision:** Domain events. The calling domain has no dependency on Communication's API. Adding a new notice type requires no change to the producing domain — only a new subscription in Communication. This is consistent with the event-driven pattern in `packages/blueprint-core/docs/concepts/inter-domain-communication.md`.
+- **Notices are triggered by events, not commands.** Other domains don't call
+  Communication's API to send a notice; Communication subscribes to their
+  events.
 
 ### Key design questions
 
@@ -91,6 +100,6 @@ In the safety net contract set, `safety-net-contracts/src/domains/communication/
 ## References
 
 - [Domain Design](concepts/domain-design.md) — Communication section in the domain overview
-- [Transcription](../../transcription/docs/transcription.md) — transcripts of conversations, a context of its own
-- [Inter-Domain Communication](../../blueprint-core/docs/concepts/inter-domain-communication.md) — command vs. event pattern decision rule
+- [Transcription](../../transcription/docs/transcription.md) — transcripts of conversations, in their own separate set of contracts
+- [Inter-Domain Communication](../../blueprint-core/docs/concepts/inter-domain-communication.md) — command vs. event decision rule
 - [Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md) — contract artifacts and the adapter pattern
