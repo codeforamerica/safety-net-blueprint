@@ -27,7 +27,7 @@ See [Build and Release](../concepts/build-and-release.md#2-the-framework-and-con
 
 ### Teams that don't use Node
 
-Writing a package doesn't need JavaScript; see [If you don't work in JavaScript](../getting-started/new-domain-builders.md#if-you-dont-work-in-javascript). Building a set needs Node and npm, which find, pin and install its packages. Using the result doesn't. A release is plain YAML, with `.blueprint/manifest.yaml` naming each package and its URL prefix, so a team writing its service in another language reads the release and implements against it. Publish the release where that team can get it, such as a GitHub release, if it can't install from npm.
+Writing a package doesn't need JavaScript; see [Before you start](../getting-started/new-domain-builders.md#before-you-start). Building a set needs Node and npm, which find, pin and install its packages. Using the result doesn't. A release is plain YAML, with `.blueprint/manifest.yaml` naming each package and its URL prefix, so a team writing its service in another language reads the release and implements against it. Publish the release where that team can get it, such as a GitHub release, if it can't install from npm.
 
 ### Changing a package's contracts
 
@@ -93,7 +93,7 @@ url: https://example.org/documents/
 {
   "name": "@example/documents",
   "version": "1.0.0",
-  "files": ["blueprint.yaml", "contracts/"]
+  "files": ["blueprint.yaml", "contracts/", "docs/"]
 }
 ```
 
@@ -104,6 +104,18 @@ url: https://example.org/documents/
 - **`generators`**, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in `files` too. See [Adding to the build](#adding-to-the-build).
 - **No settings.** Leave settings to the sets that use the package.
 - **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../concepts/build-and-release.md#1-apply-overlays) for the order.
+
+The `url` is an identifier, not an address, so it doesn't need to be a live site, but use a domain your organization controls.
+
+### Sharing a package
+
+The simplest way needs no package registry: push the project to GitHub and tag a version, and another project installs it from there. When you're ready for a package registry, publish to npm's.
+
+- **From GitHub:** run `git tag v0.1.0`, then `git push --tags`. Another project runs `npm install github:example/documents#v0.1.0`.
+- **npm:** run `npm login` once, then `npm publish`. Another project runs `npm install @example/documents`.
+- **GitHub Packages,** for packages only your organization should see: point your scope at [GitHub's registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry) in `.npmrc`, then `npm publish`. Another project installs it the same way, with a GitHub token.
+
+To publish without anyone running npm by hand, have an automated build (CI), such as a GitHub Action, run `npm publish` when you push a tag.
 
 ### Naming files by URL
 

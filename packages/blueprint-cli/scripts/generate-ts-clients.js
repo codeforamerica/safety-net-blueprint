@@ -635,9 +635,15 @@ async function main() {
   console.log('  ✓ Copied search-helpers.ts');
 
   console.log(`\nDone! Generated clients in ${outputDir}`);
+  // The example names one of the first domain's own operations.
+  const operationId = byDomain.get(domains[0])
+    .map((file) => docs.find((d) => d.relativePath === file).content)
+    .flatMap((spec) => Object.values(spec.paths ?? {}))
+    .flatMap((item) => Object.values(item))
+    .find((operation) => operation?.operationId)?.operationId;
   console.log(`\nYou can now import from your API clients:`);
-  console.log(`  import { ${domains[0]} } from '@/api';`);
-  console.log(`  import { getPerson } from '@/api/${domains[0]}';`);
+  console.log(`  import { ${toCamel(domains[0])} } from '@/api';`);
+  if (operationId) console.log(`  import { ${operationId} } from '@/api/${domains[0]}';`);
 }
 
 /** The hey-api config for an API's event types: types only, no client. */

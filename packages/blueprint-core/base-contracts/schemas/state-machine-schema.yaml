@@ -345,10 +345,12 @@ $defs:
         transition  — source and target states; omit for in-place actions.
         guards      — array of guard clauses; caller passes if ANY clause satisfies (actors AND conditions within a clause, OR across clauses).
         context     — data available to all steps; inherits machine context.
-        steps       — steps to execute.
+        steps       — steps to execute; omit when moving between states is all the action does.
     required:
       - id
-      - steps
+    anyOf:
+      - required: [transition]
+      - required: [steps]
     additionalProperties: false
     properties:
       id:

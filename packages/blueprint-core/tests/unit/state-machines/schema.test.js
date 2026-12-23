@@ -231,6 +231,17 @@ test('state-machine-schema action types', async (t) => {
     assert.ok(valid, errorPaths(errors).join('\n'));
   });
 
+  await t.test('action with a transition and no steps', () => {
+    const doc = withActions([{ id: 'activate', transition: { from: 'draft', to: 'active' } }]);
+    const { valid, errors } = validate(doc);
+    assert.ok(valid, errorPaths(errors).join('\n'));
+  });
+
+  await t.test('action with neither a transition nor steps is rejected', () => {
+    const doc = withActions([{ id: 'activate', description: 'Does nothing' }]);
+    assert.equal(validate(doc).valid, false);
+  });
+
   await t.test('action with multi-state from', () => {
     const doc = withActions([{
       id: 'withdraw',

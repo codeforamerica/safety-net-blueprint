@@ -57,7 +57,7 @@ To adopt the blueprint, create a repository, install the base packages, apply ov
 
 Using the framework to define a new contract-driven API domain — whether extending safety net or building something in the same space? Start here: [Building a New Domain](packages/blueprint-core/docs/getting-started/new-domain-builders.md)
 
-**Not a JavaScript developer?** You don't need to be. Node runs the tools, but contracts are YAML and your own checks can be in any language, such as Python or Ruby. See [If you don't work in JavaScript](packages/blueprint-core/docs/getting-started/new-domain-builders.md#if-you-dont-work-in-javascript).
+**Not a JavaScript developer?** You don't need to be. Node runs the tools, but contracts are YAML and your own checks can be in any language, such as Python or Ruby. See [Before you start](packages/blueprint-core/docs/getting-started/new-domain-builders.md#before-you-start).
 
 ## Quick Start
 
@@ -133,7 +133,7 @@ If your change affects a published package, include a changeset before opening a
 
 ## Requirements
 
-Node.js >= 22.11.0, to run the tools. You don't need to write JavaScript; see [If you don't work in JavaScript](packages/blueprint-core/docs/getting-started/new-domain-builders.md#if-you-dont-work-in-javascript).
+Node.js >= 22.11.0, to run the tools. You don't need to write JavaScript; see [Before you start](packages/blueprint-core/docs/getting-started/new-domain-builders.md#before-you-start).
 
 ## License
 
