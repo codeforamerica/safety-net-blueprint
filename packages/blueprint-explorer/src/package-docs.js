@@ -111,7 +111,10 @@ function sectionsOf(packages, docs, read) {
             if (Number.isFinite(meta.weight)) found.order = [1, meta.weight];
           }
         } else {
-          found.pages.push({ page, label: title, weight: meta.weight });
+          // A numbered doc, such as a decision named intake-0003-…, is grouped
+          // under the name before its number, in number order.
+          const numbered = /^(.+)-(\d{4})-/.exec(file.split('/').pop());
+          found.pages.push({ page, label: title, weight: meta.weight, ...(numbered && { group: numbered[1], number: Number(numbered[2]) }) });
         }
         continue;
       }
@@ -129,9 +132,33 @@ function sectionsOf(packages, docs, read) {
   const domains = shown.filter((found) => found.order[0] === 0);
   const folders = shown.filter((found) => found.order[0] === 1).sort(byOrder);
   const others = shown.filter((found) => found.order[0] === 2).sort(byOrder);
+  // A numbered doc, such as a decision named intake-0003-…, sits under the doc
+  // it comes from, in its own package: the domain's doc, or the doc with the
+  // name before its number (rules-contracts.md for rules-contracts-0001-…).
+  const packageOf = (item) => item.page.split('/')[0];
+  const owners = new Map();
+  for (const found of shown) {
+    for (const item of found.pages) {
+      if (item.group) continue;
+      const stem = item.page.split('/').pop().replace(/\.html$/, '');
+      for (const name of [item.domain, stem.replace(/-architecture$/, ''), stem].filter(Boolean)) owners.set(`${packageOf(item)}:${name}`, item);
+    }
+  }
+  for (const found of shown) {
+    found.pages = found.pages.filter((item) => {
+      const owner = item.group && owners.get(`${packageOf(item)}:${item.group}`);
+      if (!owner) return true;
+      (owner.children ??= []).push(item);
+      return false;
+    });
+  }
+  for (const found of shown) for (const item of found.pages) item.children?.sort((a, b) => a.number - b.number);
   return [...folders, ...domains, ...others]
-    // A doc's own weight places it first, as a section's places the section; the rest by title.
-    .map((found) => ({ ...found, pages: found.pages.sort((a, b) => (Number.isFinite(a.weight) ? a.weight : Infinity) - (Number.isFinite(b.weight) ? b.weight : Infinity) || a.label.localeCompare(b.label)) }));
+    .filter((found) => found.page || found.pages.length)
+    // A doc's own weight places it first, as a section's places the section;
+    // numbered docs go by their group and number; the rest by title.
+    .map((found) => ({ ...found, pages: found.pages.sort((a, b) => (Number.isFinite(a.weight) ? a.weight : Infinity) - (Number.isFinite(b.weight) ? b.weight : Infinity)
+      || (a.group ?? '').localeCompare(b.group ?? '') || (a.number ?? 0) - (b.number ?? 0) || a.label.localeCompare(b.label)) }));
 }
 
 /**
@@ -163,13 +190,43 @@ export function build({ contentDir, docs, config }) {
   }
   const sections = sectionsOf(packages, docs, read);
   const sectionOf = new Map(sections.flatMap((found) => [found.page, ...found.pages.map((item) => item.page)].filter(Boolean).map((page) => [page, found])));
+  // A doc under another, such as a decision, is labeled with the doc it's under.
+  const ownerOf = new Map(sections.flatMap((found) => found.pages.flatMap((item) => (item.children ?? []).map((child) => [child.page, item]))));
 
   // Each section folds, the one the page is in open, as a docs site's sidebar is.
+  // A group of numbered docs is named for what it's about: a domain by its
+  // name, as Domains names it, and a topic by the title of the doc it's from
+  // (rules-contracts.md for rules-contracts-0001-…).
+  const domains = new Set(docs.filter((doc) => doc.domain).map((doc) => doc.domain));
+  const titleOfDoc = new Map([...read.values()].map(({ file, title }) => [file.split('/').pop().replace(/\.md$/, ''), title]));
+  const groupLabel = (group) => (domains.has(group) ? titleCase(group) : titleOfDoc.get(group) ?? titleOfDoc.get(`${group}-architecture`) ?? titleCase(group));
+  // A section's items, numbered docs under a fold for their group, the one the
+  // page is in open.
+  const itemsOf = (pages, current, root) => {
+    // A doc with docs under it, such as its decisions, folds, open when the page is one of them.
+    const item = (doc) => (doc.children
+      ? { label: doc.label, href: `${root}${doc.page}`, current: doc.page === current,
+        open: doc.page === current || doc.children.some((child) => child.page === current), items: doc.children.map(item) }
+      : { label: doc.label, href: `${root}${doc.page}`, current: doc.page === current });
+    const groups = new Map();
+    const items = [];
+    for (const doc of pages) {
+      if (!doc.group) { items.push(item(doc)); continue; }
+      if (!groups.has(doc.group)) {
+        groups.set(doc.group, { label: groupLabel(doc.group), open: false, items: [] });
+        items.push(groups.get(doc.group));
+      }
+      const group = groups.get(doc.group);
+      group.items.push(item(doc));
+      if (doc.page === current) group.open = true;
+    }
+    return items;
+  };
   const menu = (current, root) => groupedMenu(sections.map((found) => ({
     label: found.label,
     href: `${root}${found.page ?? found.pages[0].page}`,
-    open: found.page === current || found.pages.some((item) => item.page === current),
-    items: found.pages.map((item) => ({ label: item.label, href: `${root}${item.page}`, current: item.page === current })),
+    open: found.page === current || found.pages.some((item) => item.page === current || item.children?.some((child) => child.page === current)),
+    items: itemsOf(found.pages, current, root),
   })));
   const page = ({ title, current, root, headerHtml, mainHtml }) => twoColumnPage({
     title: `${config.name} — ${title}`,
@@ -218,7 +275,7 @@ export function build({ contentDir, docs, config }) {
         current: at,
         root,
         // A domain's doc is one of its tabs, under its name (context-tabs.js).
-        headerHtml: isDomain ? '' : titleBand({ title, label: isSection ? 'Docs' : found?.label ?? '', about: esc(read.get(at).meta.description ?? '') }),
+        headerHtml: isDomain ? '' : titleBand({ title, label: isSection ? 'Docs' : found?.label ?? (ownerOf.has(at) ? `${ownerOf.get(at).label} decision` : ''), about: esc(read.get(at).meta.description ?? '') }),
         mainHtml: `<div class="prose">${body}${isSection ? listOf(found, at) : ''}</div>`,
       }));
     }

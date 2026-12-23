@@ -186,7 +186,7 @@ jobs is
 `incomes.filter(i, i.memberId == m.id && i.source == 'earned').map(i, i.amount).sum()`.
 
 A ruleset that uses an added function can't be evaluated by an engine that has
-only standard CEL; see [Decision 4](../concepts/rules-contracts.md#decision-4-reference-implementation-not-a-mandated-engine).
+only standard CEL; see [Decision 4](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md).
 
 ### Grouping facts
 

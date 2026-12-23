@@ -34,6 +34,8 @@ describe('the Docs section', () => {
     write(join(framework, 'docs', 'getting-started', 'another.md'), '---\ndescription: "Comes after the overview."\n---\n\n# Another\n\nSee [nothing](missing.md).\n');
     write(join(framework, 'docs', 'guides', 'sets.md'), '---\ndescription: "Set one up."\n---\n\n# Contract Sets\n\n## Settings\n\n![flow](images/flow.png)\n');
     write(join(framework, 'docs', 'guides', 'images', 'flow.png'), 'png');
+    write(join(tickets, 'docs', 'decisions', 'tickets-0002-second.md'), '---\ndescription: "The second."\nstatus: accepted\n---\n\n# B second\n');
+    write(join(tickets, 'docs', 'decisions', 'tickets-0001-first.md'), '---\ndescription: "The first."\nstatus: accepted\n---\n\n# Z first\n');
     write(join(tickets, 'docs', 'tickets.md'), '---\ndescription: "The tickets domain."\n---\n\n# Tickets\n\nBack to [sets](../../framework/docs/guides/sets.md).\n');
     const repository = (folder) => ({ url: 'https://github.com/example/repo', path: `packages/${folder}/blueprint.yaml` });
     const docs = [
@@ -55,8 +57,15 @@ describe('the Docs section', () => {
   });
 
   it("orders a section's docs by weight, then title, and names a domain's doc for its domain", () => {
-    const items = [...page('index.html').matchAll(/class="nav-link nav-group-item[^"]*" href="[^"]*">([^<]*)</g)].map((m) => m[1]);
-    assert.deepEqual(items, ['Overview', 'Another', 'Contract Sets', 'Tickets']);
+    const items = [...page('index.html').matchAll(/class="nav-link nav-group-item[^"]*" href="[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    assert.deepEqual(items, ['Overview', 'Another', 'Contract Sets', 'Tickets', 'Z first', 'B second']);
+  });
+
+  it('puts a decision under the doc it comes from, folding, in number order', () => {
+    const decision = page('tickets/decisions/tickets-0002-second.html');
+    assert.match(decision, /<details class="nav-subsection nav-fold" open><summary><a class="nav-link nav-group-item" href="[^"]*tickets\.html">Tickets<\/a><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>B second<\/a>/);
+    assert.match(decision, /Tickets decision/);
+    assert.match(decision, /<details class="nav-section nav-fold" open><summary><a class="nav-link nav-group" href="[^"]*">Domains/);
   });
 
   it("shows a doc's description under its title, not its front matter", () => {
@@ -96,6 +105,25 @@ describe('the Docs section', () => {
       }
     }
     assert.deepEqual(broken, []);
+  });
+});
+
+describe('numbered docs', () => {
+  it("without the doc they come from, group under the name before their number, named for their domain", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'package-docs-numbered-'));
+    try {
+      const pkg = join(dir, 'tickets');
+      write(join(pkg, 'docs', 'decisions', 'tickets-0002-second.md'), '---\ndescription: "The second."\n---\n\n# A second\n');
+      write(join(pkg, 'docs', 'decisions', 'tickets-0001-first.md'), '---\ndescription: "The first."\n---\n\n# Z first\n');
+      build({ contentDir: join(dir, 'site'), config: { name: 'Example' }, docs: [
+        { type: 'package', package: '@example/tickets', path: join(pkg, 'blueprint.yaml'), relativePath: 'packages/@example/tickets/blueprint.yaml' },
+        { type: 'openapi', package: '@example/tickets', domain: 'tickets', path: join(pkg, 'tickets-openapi.yaml'), relativePath: 'packages/@example/tickets/tickets-openapi.yaml' },
+      ] });
+      const menu = readFileSync(join(dir, 'site', 'docs', 'tickets', 'decisions', 'tickets-0002-second.html'), 'utf8');
+      assert.match(menu, /<details class="nav-subsection nav-fold" open><summary><span class="nav-link nav-subgroup"[^>]*>Tickets<\/span><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>A second<\/a>/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

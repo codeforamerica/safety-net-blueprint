@@ -210,7 +210,7 @@ export function twoColumnPage({
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
     /* Nav links */
-    a.nav-link {
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 4px 0.75rem; font-size: 11px;
       color: rgba(255,255,255,0.65); text-decoration: none;
@@ -235,7 +235,9 @@ export function twoColumnPage({
     details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
     details.nav-fold[open] > summary::before { transform: rotate(90deg); }
     details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
-    .nav-link.nav-subgroup { font-weight: 600; color: rgba(255,255,255,0.85); padding-left: 1.5rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
     .nav-count {
       font-size: 0.65rem; font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;

@@ -31,12 +31,12 @@ Event: platform.timer.requested
 
 | Field | Type | Description |
 |---|---|---|
-| `timerId` | string | Deterministic identifier for this timer. See [Decision 2](#decision-2-predictable-timer-ids). |
+| `timerId` | string | Deterministic identifier for this timer. See [Decision 2](../decisions/timers-0002-predictable-timer-ids.md). |
 | `fireAfter` | ISO 8601 duration | How long to wait before firing the callback (e.g., `PT72H`, `P30D`). Mutually exclusive with `fireAt`. |
 | `fireAt` | ISO 8601 timestamp | Absolute time to fire the callback. Use when the fire time is a known deadline stored on the object. Mutually exclusive with `fireAfter`. |
 | `fireOffset` | ISO 8601 duration (negative) | Adjustment applied to `fireAt`. Used to fire before the target time — e.g., `-PT48H` fires 48 hours before the `fireAt` timestamp. Only valid when `fireAt` is set. |
 | `calendarType` | string | Optional. `business` counts only business days when evaluating `fireAfter`. When omitted, calendar days are used. |
-| `callback.event` | string | CloudEvents type of the event to fire when the timer expires. See [Decision 3](#decision-3-timer-types-as-named-domain-events). |
+| `callback.event` | string | CloudEvents type of the event to fire when the timer expires. See [Decision 3](../decisions/timers-0003-timer-types-as-named-domain-events.md). |
 | `callback.data` | object | Data payload to include in the callback event. Passed through unchanged; `timerId` is added by the timer service. |
 
 ### Cancel a timer
@@ -97,64 +97,9 @@ The safety-net contracts also offer `requestTimer` and `cancelTimer` procedures 
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [Event-based contract boundary](#decision-1-event-based-contract-boundary) | Timer requests and cancellations are domain events, keeping the timer service decoupled from the runtime and consistent with the fully event-driven model. |
-| 2 | [Predictable timer IDs](#decision-2-predictable-timer-ids) | Timer IDs are deterministic in `domain.timerType.objectId` format, making cancellation idempotent and timer behavior testable without inspecting event logs. |
-| 3 | [Timer types as named domain events](#decision-3-timer-types-as-named-domain-events) | Each timer type is a named domain event. The timer service is a pure relay — it passes the caller-specified callback event through unchanged and does not derive or infer timer types. |
-
----
-
-### Decision 1: Event-based contract boundary
-
-**Status:** Decided: B
-
-**What's being decided:** Whether the timer service is invoked by a REST API call or a domain event, and what that means for how decoupled the state machine execution model is from the timer implementation.
-
-**Considerations:**
-- The state machine execution model is fully event-driven — every trigger (creation, field change, external event, timer) arrives as a named event. A REST API for timer requests would require a different invocation path for timers alone, breaking the consistency of the execution model.
-- Major scheduling infrastructure (AWS EventBridge, Azure Service Bus, Google Cloud Pub/Sub) supports event-triggered scheduling. An event-based boundary lets states bridge to whichever backend they use without exposing implementation details to the blueprint.
-- Cancellation can be expressed as an event (`platform.timer.cancelled`), keeping the model event-driven throughout rather than requiring a separate REST DELETE.
-
-**Options:**
-- **(A)** REST API — `POST /timers` and `DELETE /timers/{timerId}`. Familiar and directly debuggable, but inconsistent with the event-driven execution model.
-- **(B) ✓** Event-based — `platform.timer.requested` and `platform.timer.cancelled`. Consistent with the fully event-driven model; states bridge to their scheduling backend of choice.
-
----
-
-### Decision 2: Predictable timer IDs
-
-**Status:** Decided: B
-
-**What's being decided:** Whether timer IDs are random (UUID-based) or deterministic, and what format they follow.
-
-**Considerations:**
-- Random UUIDs require the caller to store and track the timer ID after registration in order to cancel or test it. Deterministic IDs can be reconstructed from known values — the domain, timer type, and object ID — without any storage.
-- Deterministic IDs make cancellation safe to call idempotently: the state machine can cancel a timer without knowing whether it was ever registered. This matters during state machine retries or replay.
-- Testing timer behavior requires knowing the timer ID to set up stubs. Deterministic IDs are constructable from the object ID, which test authors already know. UUID-based IDs require inspecting event logs to find the ID first.
-- The format `domain.timerType.objectId` (e.g., `workflow.creation_deadline.task-123`) encodes context directly in the ID, making logs readable without additional lookup.
-
-**Options:**
-- **(A)** UUID-based IDs — simple to generate, but not reconstructible; cancellation and testing require ID storage.
-- **(B) ✓** Deterministic IDs in `domain.timerType.objectId` format — constructable from known values, idempotent cancellation, testable without log inspection.
-
----
-
-### Decision 3: Timer types as named domain events
-
-**Status:** Decided: B
-
-**What's being decided:** Whether each timer type is a separate named domain event (subscribed to directly by name), or whether all timer callbacks arrive on a single generic event that machines dispatch on a `timerType` field — and whether `timerType` is supplied by the caller or derived by the timer service.
-
-**Considerations:**
-- AWS EventBridge Scheduler, Google Cloud Tasks, Azure Durable Functions, Quartz/Spring, and Temporal all implement pure pass-through for timer callbacks. The caller specifies exactly what to fire or deliver when the timer expires; the scheduler relays it unchanged. No major platform derives a type field from the timer ID or adds metadata beyond what the caller requested.
-- A single generic event with a `timerType` field requires every machine that handles timers to implement a dispatch step. Named events eliminate this boilerplate — each event subscription handles exactly one timer type, the same way every other event subscription works.
-- Named events make the catalog explicit: each timer type is a declared event, not an unnamed field value. This is consistent with how all other machine event subscriptions work and makes state machine contracts self-documenting.
-- When timer types are separate named events, each domain declares its own timers in the state machine `timers:` section. The event name follows the convention `{domain}.{resource}.{id}`, avoiding collisions across domains and resources.
-
-**Options:**
-- **(A)** Single generic event (`scheduler.timer.fired`) with a `timerType` field — fewer catalog entries, but requires dispatch logic in every machine and a non-standard field added by the timer service.
-- **(B) ✓** Named events per timer type — each timer type is a named domain event, the timer service is a pure relay, and subscriptions are per-type with no dispatch step needed.
-
-**Decision:** Named events per timer type (B). The timer service passes the caller-specified callback event name through unchanged. It does not derive, infer, or annotate any type information from the timer ID. This is consistent with how AWS EventBridge Scheduler, Google Cloud Tasks, Azure Durable Functions, and Quartz all work.
+| 1 | [Event-based contract boundary](../decisions/timers-0001-event-based-contract-boundary.md) | Timer requests and cancellations are domain events, keeping the timer service decoupled from the runtime and consistent with the fully event-driven model. |
+| 2 | [Predictable timer IDs](../decisions/timers-0002-predictable-timer-ids.md) | Timer IDs are deterministic in `domain.timerType.objectId` format, making cancellation idempotent and timer behavior testable without inspecting event logs. |
+| 3 | [Timer types as named domain events](../decisions/timers-0003-timer-types-as-named-domain-events.md) | Each timer type is a named domain event. The timer service is a pure relay — it passes the caller-specified callback event through unchanged and does not derive or infer timer types. |
 
 ---
 

@@ -507,7 +507,7 @@ The audio stream stays out deliberately: providers design for the browser
 connecting directly, and a mock that relayed audio would become a real
 implementation of a provider integration.
 The blueprint's part is the transcript: what the client reports, and the rules
-it is held to. See [Transcription](../../../packages/transcription/docs/transcription.md#decision-3-audio-never-passes-through-the-blueprint).
+it is held to. See [Transcription](../../../packages/transcription/docs/decisions/transcription-0003-audio-never-passes-through-the-blueprint.md).
 
 ### On a server
 

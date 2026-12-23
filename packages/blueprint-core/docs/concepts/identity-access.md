@@ -98,7 +98,7 @@ Each layer has a distinct responsibility. States can substitute components withi
 OAuth scopes define the outer authorization boundary at the IdP — what a client application is
 permitted to request. Fine-grained enforcement (which specific operations a user can perform)
 happens at the domain API level via the JWT `permissions` claims. See
-[Decision 1](#decision-1-oauth-scope-granularity).
+[Decision 1](../decisions/identity-access-0001-oauth-scope-granularity.md).
 
 Baseline scopes:
 
@@ -114,7 +114,7 @@ Background jobs, scheduled processes, and inter-domain service calls authenticat
 OAuth 2.0 Client Credentials grant. No user is present. The service account is identified by a
 `userId` in the JWT — the same field used for human users — ensuring service account actions
 appear in audit logs and event `authid` fields without special handling. See
-[Decision 2](#decision-2-service-to-service-authentication).
+[Decision 2](../decisions/identity-access-0002-service-to-service-authentication.md).
 
 ```
 POST /oauth/token
@@ -131,7 +131,7 @@ user JWT.
 
 Domain events carry the CloudEvents Auth Context extension attributes identifying who triggered
 the action. This satisfies IRS Pub. 1075's unique-user-identification requirement for events
-involving FTI. See [Decision 3](#decision-3-event-actor-provenance).
+involving FTI. See [Decision 3](../decisions/identity-access-0003-event-actor-provenance.md).
 
 Two extension attributes are added to the CloudEvents envelope:
 
@@ -185,7 +185,7 @@ bearerAuth:
 
 Guards read these as `$caller.id`, `$caller.roles` and so on, whatever the scheme. With no
 `x-caller`, a token scheme reads `sub` and `roles`. See
-[Decision 4](#decision-4-api-security-declarations).
+[Decision 4](../decisions/identity-access-0004-api-security-declarations.md).
 
 ### Per environment
 
@@ -224,141 +224,10 @@ States can override the following via overlay:
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [OAuth scope granularity](#decision-1-oauth-scope-granularity) | Coarse per-domain scopes at IdP; fine-grained enforcement via JWT `permissions` claims |
-| 2 | [Service-to-service authentication](#decision-2-service-to-service-authentication) | Client Credentials grant; service account `userId` in JWT |
-| 3 | [Event actor provenance](#decision-3-event-actor-provenance) | CloudEvents Auth Context extension (`authid` + `authtype`); required for FTI events |
-| 4 | [API security declarations](#decision-4-api-security-declarations) | Shared schemes in components, chosen per state and environment; the build requires them on every domain API |
-
----
-
-### Decision 1: OAuth scope granularity
-
-**Status:** Decided
-
-**What's being decided:** Whether OAuth scopes should be coarse (per-domain), fine-grained
-(per-resource or per-operation), or omitted in favor of JWT claims alone.
-
-**Considerations:**
-- All four vendors use a two-tier model: OAuth scopes define the outer boundary; service-level
-  permissions handle fine-grained enforcement. Atlassian enforces coarse-to-moderate scopes at
-  the API gateway; Salesforce issues broad default scopes (`api`, `full`) with fine-grained
-  access at the service layer; ServiceNow binds scopes per endpoint.
-- Fine-grained OAuth scopes do not eliminate service-level permission checks — they duplicate
-  the enforcement that the JWT `permissions` array already provides, adding IdP configuration
-  overhead with no reduction in enforcement code.
-
-**Options:**
-- **(A)** ✓ Coarse per-domain scopes at the IdP (`intake:read`, `workflow:write`) + fine-grained
-  enforcement via JWT `permissions` claims at the domain API
-- **(B)** Fine-grained per-operation scopes at the IdP (e.g., `applications:approve`)
-- **(C)** No OAuth scopes; rely entirely on JWT `permissions` claims
-
-**Customization:** States can define additional scopes at their IdP for state-specific
-integrations. States with stricter gateway enforcement can adopt more granular scopes via
-overlay on the security scheme.
-
----
-
-### Decision 2: Service-to-service authentication
-
-**Status:** Decided
-
-**What's being decided:** How service accounts and batch processes authenticate to domain APIs
-when no user is present.
-
-**Considerations:**
-- All four vendors use OAuth 2.0 Client Credentials grant for machine-to-machine calls. This
-  is the established pattern with no credible alternative in modern API platforms.
-- Salesforce's "Run As User" pattern assigns a licensed, named user identity to a Connected
-  App, making service account actions fully traceable in audit logs — same traceability as
-  human users.
-- IRS Pub. 1075 requires unique user identification for all FTI access, including automated
-  processes. API keys without embedded user identity are insufficient.
-
-**Options:**
-- **(A)** ✓ OAuth 2.0 Client Credentials grant; `service` scope; service account identified
-  by `userId` in the JWT
-- **(B)** Per-service API keys; no OAuth token; no embedded user identity
-- **(C)** Mutual TLS (mTLS) for service identity; no bearer token
-
-**Customization:** States can require additional scopes for specific integrations and can layer
-mTLS on top of bearer token auth for defense-in-depth.
-
----
-
-### Decision 3: Event actor provenance
-
-**Status:** Decided
-
-**What's being decided:** How domain events record the identity of who triggered them, to
-satisfy audit and FTI compliance requirements.
-
-**Considerations:**
-- The CloudEvents specification defines an official Auth Context extension (`authcontext`) with
-  `authtype` (required when using the extension), `authid` (principal identifier, no PII), and
-  `authclaims` (optional claims). Using the standard extension avoids defining a custom
-  attribute for a problem the specification already solves.
-- All major cloud event platforms preserve CloudEvents extension attributes end-to-end: Azure
-  Event Grid explicitly documents extension attribute pass-through; Google Cloud Pub/Sub
-  preserves extensions via its CloudEvents protocol binding; Apache Kafka's binding spec
-  guarantees that mapping functions must not modify CloudEvents. AWS EventBridge supports custom
-  extensions via input transformers; end-to-end behavior for auth context attributes is not
-  explicitly documented but consistent with its general extension support.
-- Industry vendors (Atlassian `accountId`, Salesforce `CreatedById`) use their own fields
-  rather than the CloudEvents standard. Their patterns informed the design but predate the
-  CloudEvents Auth Context extension.
-- IRS Pub. 1075 requires unique user identification; it does not require actor type labeling.
-  The `authtype` attribute satisfies this requirement as part of the standard extension and
-  enables broker-level filtering by principal type at no additional cost.
-
-**Options:**
-- **(A)** Custom `actor` attribute carrying `userId` only
-- **(B)** ✓ CloudEvents Auth Context extension: `authid` (userId, no PII) + `authtype`
-  (principal type, required when using extension)
-- **(C)** No envelope attribute; rely on application-level audit log separate from events
-
-**Customization:** The `authtype` enum is defined by the CloudEvents Auth Context extension
-spec. States needing additional principal types can use `authclaims` to carry supplementary
-claims without extending the enum.
-
----
-
-### Decision 4: API security declarations
-
-**Status:** Decided
-
-**What's being decided:** Where `security:` declarations live and how they are applied to
-domain API specs.
-
-**Considerations:**
-- OpenAPI 3.0 best practice: security schemes defined once in `components/securitySchemes`;
-  applied at the spec level (all operations inherit) or overridden per operation.
-- Declaring `security: - bearerAuth: []` at the spec level in each domain spec makes
-  enforcement explicit in the contract, visible in generated documentation, and enforced by
-  generated clients.
-- A shared base spec (option C) is non-standard and increases tooling complexity without
-  benefit.
-
-- The scheme differs by state and by environment. A requirement written into each domain spec
-  by hand names one scheme, and changing it means editing every spec.
-- OpenAPI reads a requirement's scheme names from the same document's
-  `components.securitySchemes`, so each spec needs a `$ref` to the shared schemes too.
-
-**Options:**
-- **(A)** Shared scheme in `components/security-schemes.yaml`; `security: - bearerAuth: []`
-  written at the top of each domain spec; operation-level overrides for endpoints using
-  different auth
-- **(B)** Security scheme declared independently in each domain spec (no shared component)
-- **(C)** Global security in a shared base spec that all domain specs reference
-- **(D)** ✓ Shared schemes in `components/security-schemes.yaml`, which a state and each
-  environment change with overlays; release adds `security` and the `$ref`s to every domain
-  spec, once, from the schemes the release has. Operation-level `security` still
-  overrides it.
-
-**Decision:** D. A, written by hand, can't follow a state's or an environment's choice of
-scheme. D keeps one place to change, and the built specs, generated docs and clients all
-show what a caller must send. The framework's default scheme is the `X-Caller-Id` header, which
-the mock already used, so nothing changes for a set that doesn't overlay it.
+| 1 | [OAuth scope granularity](../decisions/identity-access-0001-oauth-scope-granularity.md) | Coarse per-domain scopes at IdP; fine-grained enforcement via JWT `permissions` claims |
+| 2 | [Service-to-service authentication](../decisions/identity-access-0002-service-to-service-authentication.md) | Client Credentials grant; service account `userId` in JWT |
+| 3 | [Event actor provenance](../decisions/identity-access-0003-event-actor-provenance.md) | CloudEvents Auth Context extension (`authid` + `authtype`); required for FTI events |
+| 4 | [API security declarations](../decisions/identity-access-0004-api-security-declarations.md) | Shared schemes in components, chosen per state and environment; the build requires them on every domain API |
 
 ---
 

@@ -48,7 +48,7 @@ The intake phase spans from filing through caseworker review and data collection
 
 1. **Filing** — applicant submits a minimally complete application; regulatory clock starts; the application enters the caseworker queue for review covering all programs applied for
 2. **Confirmation notice** — the agency sends an acknowledgment to the household confirming receipt of the application and the filing date; many states are required to provide this notice
-3. **Identity matching** — the agency attempts to match the applicant and household members to existing person records to prevent duplicate records and link to prior application history; see [Decision 7](#decision-7-person-identity-matching)
+3. **Identity matching** — the agency attempts to match the applicant and household members to existing person records to prevent duplicate records and link to prior application history; see [Decision 7](decisions/intake-0007-person-identity-matching.md)
 4. **Queue assignment and routing** — the application is routed to the appropriate caseworker based on program type, geography, workload, or other agency-configured rules
 5. **Automated eligibility determination (Medicaid)** — for MAGI Medicaid, the agency immediately attempts real-time eligibility (RTE) via the Federal Data Services Hub (FDSH) using SSA income data, IRS tax data, and citizenship/immigration status; if RTE succeeds, Medicaid is auto-approved or auto-denied with no caseworker involvement; if inconclusive, Medicaid proceeds to caseworker review; this runs before any caseworker action (45 CFR § 435.911–435.916)
 6. **Electronic data source checks** — in parallel with or shortly after filing, the agency queries electronic data sources to pre-populate or verify applicant-reported data: IEVS/The Work Number for income and employment, SAVE for immigration and citizenship status, SSA for disability and benefit receipt; results inform the caseworker's review but do not replace it
@@ -121,7 +121,7 @@ The Income and Eligibility Verification System mandate requires states to query 
 - **SSA IEVS (SOLQ)** — real-time query; can run at application submission
 - **IRS IEVS, SWICA (wage and employment records), UIB (unemployment benefits)** — batch-processed by the federal agencies on a quarterly cycle; results are not available at submission and are used for ongoing verification during case management, not initial certification
 
-**Domain boundary:** Intake initiates all verification-related electronic checks at submission. Eligibility subscribes to the results and uses them for determination. See [Decision 14](#decision-14-existing-coverage-check-ownership) for why existing coverage checks (fdsh_medicare, fdsh_vci) are owned by eligibility rather than intake.
+**Domain boundary:** Intake initiates all verification-related electronic checks at submission. Eligibility subscribes to the results and uses them for determination. See [Decision 14](decisions/intake-0014-existing-coverage-check-ownership.md) for why existing coverage checks (fdsh_medicare, fdsh_vci) are owned by eligibility rather than intake.
 
 ---
 
@@ -136,7 +136,7 @@ Key fields:
 - `programs` — which programs the household intends to apply for, assessed at submission for queue routing, expedited SNAP screening, and automated Medicaid determination. Distinct from `ApplicationMember.programs`, which records which members are applying for which programs — the two must be kept consistent (a member cannot apply for a program not listed at the application level).
 - `submittedAt` — the regulatory clock anchor. SNAP's 30-day and Medicaid's 45-day processing deadlines run from this timestamp (7 CFR § 273.2, 42 CFR § 435.912). Not `createdAt` — a draft can be started and abandoned without starting the clock; the deadline starts when the application is formally filed.
 
-See [Decision 2](#decision-2-programs-applied-for--placement), [Decision 3](#decision-3-authorized-representative--modeling), [Decision 4](#decision-4-intake-phase-end--lifecycle-state).
+See [Decision 2](decisions/intake-0002-programs-applied-for-placement.md), [Decision 3](decisions/intake-0003-authorized-representative-modeling.md), [Decision 4](decisions/intake-0004-intake-phase-end-lifecycle-state.md).
 
 ---
 
@@ -146,20 +146,20 @@ A person linked to an application. May be the primary applicant, a household mem
 
 SNAP requires all household members to be listed regardless of whether they are individually applying (7 CFR § 273.1).
 
-Member data is organized by category — identity, eligibility attributes, financial data, household — and shared with the eligibility domain via common schemas, so states can overlay the parts relevant to their programs without touching everything else. See [Decision 15](#decision-15-applicationmember-composes-from-memberyaml).
+Member data is organized by category — identity, eligibility attributes, financial data, household — and shared with the eligibility domain via common schemas, so states can overlay the parts relevant to their programs without touching everything else. See [Decision 15](decisions/intake-0015-applicationmember-composes-from-memberyaml.md).
 
 Key fields:
-- `roles` (array) — supports multiple simultaneous roles. An authorized representative who lives in the household holds `[authorized_representative, household_member]`; a SNAP-only authorized rep (who must be a non-household-member per 7 CFR § 273.2(n)) holds `[authorized_representative]` alone. A single `role` value cannot represent both roles on one record and would require a separate representative entity. See [Decision 3](#decision-3-authorized-representative--modeling).
+- `roles` (array) — supports multiple simultaneous roles. An authorized representative who lives in the household holds `[authorized_representative, household_member]`; a SNAP-only authorized rep (who must be a non-household-member per 7 CFR § 273.2(n)) holds `[authorized_representative]` alone. A single `role` value cannot represent both roles on one record and would require a separate representative entity. See [Decision 3](decisions/intake-0003-authorized-representative-modeling.md).
 - `programs` — per-member intent: which programs this specific member is applying for. Eligibility creates one Decision per member per program using this field — it determines who gets evaluated for what. Distinct from `Application.programs`, which is a household-level routing flag used at submission before member-level intent is relevant.
-- `personId` — nullable foreign key to the Persons domain, populated by identity matching at submission. Null means unmatched or matching is still pending. Once set, downstream domains (eligibility, case management) can link to prior application history and existing case records for this person. See [Decision 7](#decision-7-person-identity-matching).
+- `personId` — nullable foreign key to the Persons domain, populated by identity matching at submission. Null means unmatched or matching is still pending. Once set, downstream domains (eligibility, case management) can link to prior application history and existing case records for this person. See [Decision 7](decisions/intake-0007-person-identity-matching.md).
 
-See [Decision 1](#decision-1-role-vs-relationship-on-applicationmember), [Decision 2](#decision-2-programs-applied-for--placement), [Decision 3](#decision-3-authorized-representative--modeling), [Decision 7](#decision-7-person-identity-matching).
+See [Decision 1](decisions/intake-0001-role-vs-relationship-on-applicationmember.md), [Decision 2](decisions/intake-0002-programs-applied-for-placement.md), [Decision 3](decisions/intake-0003-authorized-representative-modeling.md), [Decision 7](decisions/intake-0007-person-identity-matching.md).
 
 ---
 
 ### Verification
 
-A unified record representing one item on the household's verification checklist — covering both paper document requirements (e.g., provide a pay stub) and electronic service check results (e.g., an FDSH citizenship check). All major platforms converge on a unified verification concept that covers both types. See [Decision 13](#decision-13-unified-verification-entity) for the choice.
+A unified record representing one item on the household's verification checklist — covering both paper document requirements (e.g., provide a pay stub) and electronic service check results (e.g., an FDSH citizenship check). All major platforms converge on a unified verification concept that covers both types. See [Decision 13](decisions/intake-0013-unified-verification-entity.md) for the choice.
 
 Verification records are created by state machine event handlers in response to intake events, not manually by caseworkers under normal circumstances. Household-level obligations (e.g., proof of residency) are linked to the application only. Member-level obligations (e.g., proof of income, citizenship) are linked to both the application and the specific member.
 
@@ -169,7 +169,7 @@ Key fields:
 - `status` — `pending` (not yet resolved) | `inconclusive` (electronic check returned insufficient data; document fallback triggered) | `satisfied` (verified) | `waived` | `cannot_verify`. The `pending → inconclusive → satisfied` path is the two-phase flow that ex parte rules mandate for citizenship and immigration (42 CFR § 435.911): electronic check first, document request only if inconclusive.
 - `evidence[]` — sub-items accumulating both electronic results (service called, result received, timestamp) and document submissions (documentId, receivedAt) on the same record. A split model — electronic checks tracked separately from documents — would require caseworkers to consult two data structures to see the full verification state and would prevent a single lifecycle from covering both obligation types.
 
-See [Decision 9](#decision-9-verification-checklist-generation), [Decision 13](#decision-13-unified-verification-entity).
+See [Decision 9](decisions/intake-0009-verification-checklist-generation.md), [Decision 13](decisions/intake-0013-unified-verification-entity.md).
 
 ---
 
@@ -185,17 +185,17 @@ Key fields:
 
 **Linkage constraint:** The `scheduling.appointment.created` subscription can link an appointment to the correct Interview only when the caseworker schedules from within the application context, so the scheduling system can populate `subjectType: interview` and `subjectId: {interviewId}` on the appointment automatically. Scheduling from a standalone module without that context produces an unlinked appointment.
 
-See [Decision 10](#decision-10-interview-entity-model).
+See [Decision 10](decisions/intake-0010-interview-entity-model.md).
 
 ---
 
 ### Review progress
 
-The per-section navigation state for the caseworker's review of an application, generated by the `applicationReview` sectionView composition as a composition state resource. One record per section, addressed at `/applications/{applicationId}/review-progress/{section}`. Entries are server-initialized when the application moves to `under_review`. Records are informational: they do not gate the `complete-review` transition, which states can optionally enforce via overlay. See [Decision 17](#decision-17-review-progress-is-a-composition-state-resource).
+The per-section navigation state for the caseworker's review of an application, generated by the `applicationReview` sectionView composition as a composition state resource. One record per section, addressed at `/applications/{applicationId}/review-progress/{section}`. Entries are server-initialized when the application moves to `under_review`. Records are informational: they do not gate the `complete-review` transition, which states can optionally enforce via overlay. See [Decision 17](decisions/intake-0017-review-progress-is-a-composition-state-resource.md).
 
 Key fields:
 - `status` — `not_started | in_progress | complete | flagged`. The enum is overlay-extensible: states can add values like `needs_supervisor_review` for exception workflows without modifying the baseline contract. Status is navigation state only — `complete` does not gate the `complete-review` state machine transition in the baseline.
-- `notes` — caseworker notes for this section, structured as `{ text: string, textFormat: plain | markdown | html }`, nullable. `text` holds the note content; `textFormat` controls how the client renders it (default `plain`). Scoped to the section by URL — written and read at the section's state endpoint alongside the section status. See [Decision 18](#decision-18-notes-are-a-field-on-section-review-progress).
+- `notes` — caseworker notes for this section, structured as `{ text: string, textFormat: plain | markdown | html }`, nullable. `text` holds the note content; `textFormat` controls how the client renders it (default `plain`). Scoped to the section by URL — written and read at the section's state endpoint alongside the section status. See [Decision 18](decisions/intake-0018-notes-are-a-field-on-section-review-progress.md).
 
 ---
 
@@ -205,7 +205,7 @@ A read-only composite view assembled server-side for the caseworker review surfa
 
 Writes do not go through this endpoint. Each sub-resource retains its own write path. `ApplicationReview` is always current state; change history is via `GET /platform/events?subject={applicationId}`.
 
-See [Decision 16](#decision-16-review-surface-uses-the-composite-view-pattern).
+See [Decision 16](decisions/intake-0016-review-surface-uses-the-composite-view-pattern.md).
 
 ---
 
@@ -228,9 +228,9 @@ Based on regulatory requirements and vendor consensus:
 ### Key transitions
 
 - **submit**: `draft` → `submitted` — applicant files; regulatory clock starts; triggers caseworker task creation and confirmation notice
-- **open**: `submitted` → `under_review` — caseworker begins actively reviewing the application; assignment may happen separately and does not necessarily trigger this transition; see [Decision 5](#decision-5-submitted--under_review-transition-trigger)
+- **open**: `submitted` → `under_review` — caseworker begins actively reviewing the application; assignment may happen separately and does not necessarily trigger this transition; see [Decision 5](decisions/intake-0005-submitted-underreview-transition-trigger.md)
 - **withdraw**: `submitted` | `under_review` → `withdrawn` — applicant-initiated; triggers open task cancellation
-- **close**: `under_review` → `closed` — caseworker signals the application is ready for eligibility determination; see [Decision 4](#decision-4-intake-phase-end--lifecycle-state)
+- **close**: `under_review` → `closed` — caseworker signals the application is ready for eligibility determination; see [Decision 4](decisions/intake-0004-intake-phase-end-lifecycle-state.md)
 
 ---
 
@@ -250,7 +250,7 @@ Events are listed with the operational or regulatory need that drives them — t
 
 | Event | Why it's needed | Trigger | Primary consumers |
 |---|---|---|---|
-| `application.submitted` | Submission starts the regulatory clock (SNAP 30-day, Medicaid 45-day). Downstream domains cannot begin work until they know an application has been filed and when. See [Decision 8](#decision-8-post-submission-program-routing--task-creation-and-automated-eligibility) for how routing differs by program. | `draft` → `submitted` | Workflow, Communication (confirmation notice), Eligibility (automated determination for applicable programs) |
+| `application.submitted` | Submission starts the regulatory clock (SNAP 30-day, Medicaid 45-day). Downstream domains cannot begin work until they know an application has been filed and when. See [Decision 8](decisions/intake-0008-post-submission-program-routing-task-creation-and-automated-eligibility.md) for how routing differs by program. | `draft` → `submitted` | Workflow, Communication (confirmation notice), Eligibility (automated determination for applicable programs) |
 | `application.opened` | Signals that a caseworker has begun active review. Workflow needs to update the task state; supervisors tracking queue throughput need to know when review started vs. when it was filed. | `submitted` → `under_review` | Workflow (update task to in_progress) |
 | `application.withdrawn` | A withdrawn application must stop all in-flight processing immediately. Open workflow tasks must be cancelled; any scheduled interview or document request must be voided; communication must notify the household. Failing to act on this event risks processing an application the household has abandoned. | any → `withdrawn` | Workflow (cancel open tasks), Communication (withdrawal notice) |
 | `application.closed` | Signals that intake is complete and the application is ready for or has received an eligibility determination. Case Management needs this event to know when to create a service delivery case (if approved). Without it, case management has no trigger to act. | `under_review` → `closed` | Case Management (create case if approved), Eligibility |
@@ -262,11 +262,11 @@ Events from other domains that intake reacts to:
 
 | Event | Why intake subscribes | Action |
 |---|---|---|
-| `workflow.task.claimed` | A caseworker claiming the intake review task signals they have begun active review — intake should reflect this in the application lifecycle. See [Decision 5](#decision-5-submitted--under_review-transition-trigger). | Trigger `submitted → under_review` on the linked application |
-| `eligibility.determination.completed` | Eligibility publishes outcomes per program; intake subscribes to determine when all programs are resolved and the application can be closed. See [Decision 4](#decision-4-intake-phase-end--lifecycle-state). | Trigger `close` when all programs are determined |
+| `workflow.task.claimed` | A caseworker claiming the intake review task signals they have begun active review — intake should reflect this in the application lifecycle. See [Decision 5](decisions/intake-0005-submitted-underreview-transition-trigger.md). | Trigger `submitted → under_review` on the linked application |
+| `eligibility.determination.completed` | Eligibility publishes outcomes per program; intake subscribes to determine when all programs are resolved and the application can be closed. See [Decision 4](decisions/intake-0004-intake-phase-end-lifecycle-state.md). | Trigger `close` when all programs are determined |
 | `eligibility.determination.expedited` | SNAP requires a determination within 7 days for expedited households. Eligibility screening decides whether a household qualifies; intake records it on the application so the workflow domain can move the task to the expedited SLA track. | Set `isExpedited` on the application |
-| `data-exchange.call.completed` | Ex parte rules require electronic verification before requesting paper documents. When an external service call returns a result, the state machine event handler transitions the affected `Verification` and appends an electronic evidence item — satisfied if conclusive, inconclusive if not; a document request entry is appended to `documentRequests[]` when inconclusive. See [Decision 9](#decision-9-verification-checklist-generation), [Decision 11](#decision-11-external-service-verification-write-backs), [Decision 12](#decision-12-data-exchange-orchestration). | State machine event handler transitions `Verification`; appends electronic evidence item; appends to `documentRequests[]` if inconclusive |
-| `scheduling.appointment.created` | Intake must link each scheduled appointment to the correct Interview entity so the appointments array stays current. Required for caseworkers to see appointment history and for the interview completion flow to be traceable. See [Decision 10](#decision-10-interview-entity-model). | State machine event handler appends the appointmentId to `Interview.appointments` for the linked interview |
+| `data-exchange.call.completed` | Ex parte rules require electronic verification before requesting paper documents. When an external service call returns a result, the state machine event handler transitions the affected `Verification` and appends an electronic evidence item — satisfied if conclusive, inconclusive if not; a document request entry is appended to `documentRequests[]` when inconclusive. See [Decision 9](decisions/intake-0009-verification-checklist-generation.md), [Decision 11](decisions/intake-0011-external-service-verification-write-backs.md), [Decision 12](decisions/intake-0012-data-exchange-orchestration.md). | State machine event handler transitions `Verification`; appends electronic evidence item; appends to `documentRequests[]` if inconclusive |
+| `scheduling.appointment.created` | Intake must link each scheduled appointment to the correct Interview entity so the appointments array stays current. Required for caseworkers to see appointment history and for the interview completion flow to be traceable. See [Decision 10](decisions/intake-0010-interview-entity-model.md). | State machine event handler appends the appointmentId to `Interview.appointments` for the linked interview |
 | `document-management.document_version.created` | When a new document version is uploaded, intake's state machine evaluates whether the upload satisfies a pending verification obligation. Without this event, intake has no trigger to mark the `Verification` as satisfied when a document is received. | State machine event handler transitions the matching `Verification` record to `satisfied` and records the document ID in its `evidence` list |
 
 ---
@@ -277,331 +277,25 @@ Quick reference — each decision is detailed in the section below.
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [Role vs. relationship on ApplicationMember](#decision-1-role-vs-relationship-on-applicationmember) | Separate `role` and `relationship` fields — no vendor conflates them. |
-| 2 | [Programs applied for — placement](#decision-2-programs-applied-for--placement) | Both application-level and member-level programs lists. |
-| 3 | [Authorized representative — modeling](#decision-3-authorized-representative--modeling) | `roles` array on ApplicationMember — supports multiple simultaneous roles. |
-| 4 | [Intake phase end — lifecycle state](#decision-4-intake-phase-end--lifecycle-state) | Caseworker-triggered event, no new state — each domain owns its own transitions. |
-| 5 | [submitted → under_review transition trigger](#decision-5-submitted--under_review-transition-trigger) | Intake subscribes to `task.claimed` — one caseworker action triggers both domains. |
-| 6 | [Member-to-member relationship matrix (MAGI)](#decision-6-member-to-member-relationship-matrix-magi) | Relationship to primary applicant only — sufficient for SNAP and most MAGI cases; full pairwise matrix is a known gap. |
-| 7 | [Person identity matching](#decision-7-person-identity-matching) | Matching triggered at submission; synchronous vs. asynchronous is an implementation choice. |
-| 8 | [Post-submission program routing — task creation and automated eligibility](#decision-8-post-submission-program-routing--task-creation-and-automated-eligibility) | One intake task per application with per-program status — programs under automated processing marked at task creation. |
-| 9 | [Verification checklist generation](#decision-9-verification-checklist-generation) | Rules-driven `Verification` records cover both paper document requirements and electronic check obligations. |
-| 10 | [Interview entity model](#decision-10-interview-entity-model) | Dedicated Interview entity in intake — not a generic appointment type; scheduling owns mechanics, intake owns regulatory tracking. |
-| 11 | [External service verification write-backs](#decision-11-external-service-verification-write-backs) | Obligation status → `Verification` record; verified facts → `ApplicationMember` fields. |
-| 12 | [Data exchange orchestration](#decision-12-data-exchange-orchestration) | Intake rules create `data-exchange/service-calls` resources — data exchange stays generic; field mapping lives in rules. |
-| 13 | [Unified Verification entity](#decision-13-unified-verification-entity) | Obligation-centric `Verification` entity — evidence accumulates as sub-items; replaces `ApplicationDocument` and `ApplicationMember.verifications[]`. |
-| 14 | [Existing coverage check ownership](#decision-14-existing-coverage-check-ownership) | fdsh_medicare and fdsh_vci are eligibility's calls — not intake Verification obligations. |
-| 15 | [ApplicationMember composes from member.yaml](#decision-15-applicationmember-composes-from-memberyaml) | `allOf` composition — structural alignment with eligibility's MemberContext enforced by the schema hierarchy. |
-| 16 | [Review surface uses the composite view pattern](#decision-16-review-surface-uses-the-composite-view-pattern) | Server-assembled neutral composite — front end organizes for its workflow; writes still use sub-resource endpoints. |
-| 17 | [Review-progress is a composition state resource](#decision-17-review-progress-is-a-composition-state-resource) | Per-section state generated by the review sectionView composition — navigation state kept separate from application and workflow entities. |
-| 18 | [Notes are a field on section review progress](#decision-18-notes-are-a-field-on-section-review-progress) | `notes` object on ReviewProgress state — text content with format flag, section-scoped by URL, no separate resource. |
-| 19 | [Application submitted event payload — lean vs. enriched](#decision-19-application-submitted-event-payload--lean-vs-enriched) | Keep the submitted event lean; Intake reads member-program data directly from its own records when seeding Eligibility. |
-
----
-
-### Decision 1: Role vs. relationship on ApplicationMember
-
-**Status:** Decided: B
-
-**What's being decided:** An `ApplicationMember` record captures two distinct attributes: the person's role in the application process (primary applicant, household member, authorized representative) and their family relationship to the primary applicant (spouse, child, parent). These can overlap — an authorized representative may also be a family member; a non-applying household member has no application role but does have a family relationship that matters for MAGI tax-household composition. A single field cannot represent both simultaneously. The decision is whether to encode both in one field or maintain them as separate fields.
-
-**Considerations:**
-- No major vendor conflates these — Cúram, Salesforce, and Pega all have separate fields for application-process role and family relationship
-
-**Options:**
-- **(A)** Single `relationship` field encoding both application role and family relationship
-- **(B)** ✓ Separate `role` field (application process role: primary_applicant, household_member, non_applying_member, authorized_representative, absent_parent) and `relationship` field (family relationship to primary applicant: spouse, child, parent, etc.). Note: [Decision 3](#decision-3-authorized-representative--modeling) extends this to a `roles` array to support multiple simultaneous roles.
-
----
-
-### Decision 2: Programs applied for — placement
-
-**Status:** Decided: C
-
-**What's being decided:** Programs-applied-for serves two distinct purposes that operate at different levels. At submission, the agency needs a household-level list — which programs the household intends to apply for — to route the application and trigger program-specific automated processing (SNAP expedited screening, Medicaid real-time eligibility). After submission, eligibility determination operates per person per program — Medicaid evaluates each member individually, and SNAP allows individual members to be excluded. Tracking only at the application level loses individual intent; tracking only at the member level removes the household-level routing flag needed at submission. The decision is whether to maintain one list, the other, or both.
-
-**Considerations:**
-- All major vendors track programs at the application level — this part is universal. Per-member tracking is less standardized: Cúram and CalSAWS use a boolean on the member; Pega infers member intent from eligibility rules.
-- Vendors that rely on the eligibility engine cannot distinguish an ineligible member from one who voluntarily opted out — that distinction is lost at intake
-
-**Options:**
-- **(A)** Application level only — one programs list on Application, member-level distinction inferred downstream
-- **(B)** Member level only — each ApplicationMember has a `programs` list; application-level programs list derived from member data
-- **(C)** ✓ Both — Application has a programs list (screening/routing flag — which programs the household intends to apply for, used at submission for queue routing, expedited screening, and automated eligibility triggering), ApplicationMember has a `programs` list (individual intent — which members are applying for which programs); eligibility determination operates at the member level via `member.programs`; makes voluntary non-application explicit; gives eligibility a clean input
-
----
-
-### Decision 3: Authorized representative — modeling
-
-**Status:** Decided: C
-
-**What's being decided:** An authorized representative participates in the application but the role is federally constrained differently per program. SNAP (7 CFR § 273.2(n)) requires the authorized rep to be a non-household-member — they cannot also appear as a regular household member. Medicaid (42 CFR § 435.923) is less restrictive — a household member may act as authorized representative, meaning one person legitimately holds both roles simultaneously. The data model must represent both: a SNAP-only authorized rep who is not in the household, and a Medicaid authorized rep who is also a household member.
-
-**Considerations:**
-- Salesforce and Cúram model the authorized representative as a role on the member record — no separate entity. Pega uses a separate reference from the Application.
-- A `roles` array resolves the SNAP/Medicaid conflict: a SNAP-only authorized rep carries `[authorized_representative]`; a Medicaid authorized rep who lives in the household carries `[household_member, authorized_representative]`
-
-**Options:**
-- **(A)** Single `role` value on ApplicationMember (`role: authorized_representative`) — consistent with Salesforce and Cúram; simpler; conceptually imprecise for SNAP
-- **(B)** Separate reference on Application pointing to a person record — consistent with Pega; accurate for SNAP's non-household-member requirement; adds a separate relationship to manage
-- **(C)** ✓ `roles` array on ApplicationMember — keeps the authorized rep as a member record (no separate entity); allows multiple simultaneous roles; accurately represents both SNAP (non-household-member has no `household_member` role) and Medicaid (household member can hold both roles)
-
----
-
-### Decision 4: Intake phase end — lifecycle state
-
-**Status:** Decided: C
-
-**What's being decided:** The intake application reaches `closed` only after eligibility has determined all programs — but intake shouldn't depend on eligibility to write that transition; each domain owns its own state. The caseworker also has a meaningful completion moment ("my part is done, ready for determination") that downstream systems need to react to. The decision is how to surface that signal and how the application reaches `closed` without coupling intake's lifecycle to the eligibility domain.
-
-**Considerations:**
-- Processing clocks start at submission, not at "intake complete" — the caseworker completion signal is an audit point, not a compliance trigger
-- Each domain should own its own state transitions; having eligibility close the application directly couples intake's lifecycle to another domain
-- A `pending_determination` state creates multi-program ambiguity (SNAP review may be complete while Medicaid automated processing is still running) and implies eligibility can't begin until intake signals ready — but expedited screening already runs before caseworker review
-
-**Options:**
-- **(A)** No explicit signal — application moves to `closed` when intake's logic determines all programs are resolved; fluid boundary similar to Cúram
-- **(B)** Explicit `pending_determination` state — caseworker transitions the application; intake emits `application.review_completed`; adds a state and a step
-- **(C)** ✓ Caseworker-triggered event, no new state — caseworker action emits `application.review_completed` while the application stays `under_review`; intake subscribes to eligibility events and closes the application when all programs are determined; each domain owns its own state transitions
-
----
-
-### Decision 5: submitted → under_review transition trigger
-
-**Status:** Decided: B
-
-**What's being decided:** In the blueprint, workflow and intake are separate domains. When a caseworker claims the intake review task, two things should happen: the workflow task moves to in-progress, and the application transitions from `submitted` to `under_review`. Because they're separate domains, this doesn't happen automatically — either the caseworker (or the UI) makes two calls, or intake subscribes to the workflow event and transitions itself. The decision is whether the `submitted → under_review` transition requires an explicit intake API call or is driven by intake reacting to `workflow.task.claimed`.
-
-**Considerations:**
-- All major vendors handle this within a single system — the cross-domain question doesn't arise. The blueprint separates them.
-- Subscribing to `task.claimed` is not tight coupling — intake still owns the transition; the event is the trigger, consistent with [Decision 4](#decision-4-intake-phase-end--lifecycle-state)
-
-**Options:**
-- **(A)** Explicit intake action — caseworker calls the intake domain API to open the application; intake owns the state change; requires an extra step
-- **(B)** ✓ Intake subscribes to `task.claimed` — intake reacts to the workflow event and transitions the application to `under_review`; one caseworker action; consistent with the event-driven pattern established in [the audit trail pattern](../../blueprint-core/docs/concepts/inter-domain-communication.md#audit-trail-pattern)
-
----
-
-### Decision 6: Member-to-member relationship matrix (MAGI)
-
-**Status:** Decided: A
-
-**What's being decided:** [Decision 1](#decision-1-role-vs-relationship-on-applicationmember) established that each `ApplicationMember` carries a `relationship` field recording their family relationship to the primary applicant. This decision asks whether that field is sufficient or whether a full pairwise matrix — capturing relationships between any two household members — is required. MAGI Medicaid determines household composition from tax filing relationships, and most cases are covered by per-member fields (`claimedAsDependentBy`, `taxFilingStatus`) combined with relationship to the primary. But one edge case requires knowing the relationship between two non-primary members: a child not claimed as a tax dependent by anyone must be counted in the household of a parent also living in the household — a link that relationship-to-primary doesn't capture. The decision is whether to add a pairwise relationship matrix to cover this case or accept it as a known gap in the baseline.
-
-**Considerations:**
-- Cúram and MAGI-in-the-Cloud capture full pairwise relationships; Pega and CalSAWS capture only relationship to the primary applicant
-- A pairwise matrix grows as N×(N-1) directed pairs; most intake forms guide applicants through dependency questions in a way that populates `claimedAsDependentBy` correctly, covering the gap in practice
-
-**Options:**
-- **(A)** ✓ Relationship to primary applicant only — `relationship` field on ApplicationMember; sufficient for SNAP and most MAGI cases when combined with `claimedAsDependentBy` and tax filing status fields; lean baseline
-- **(B)** Full pairwise relationship matrix — separate relationship entity; covers all MAGI edge cases; consistent with Cúram and MAGI-in-the-Cloud; adds complexity for all states including those not implementing Medicaid
-
----
-
-### Decision 7: Person identity matching
-
-**Status:** Decided
-
-**What's being decided:** When a household submits an application, the people in it may have prior application history or existing case records in the system. Without matching submitted applicants to existing person records, each application creates new person records — leading to duplicates, broken links to prior history, and eligibility determinations that can't account for prior benefit receipt. The question is whether to build identity matching into the intake contract (making `personId` a defined field on `ApplicationMember`) and when in the process to trigger it.
-
-**Considerations:**
-- All major vendors match within the same system; Cúram creates unresolved records at submission and resolves them afterward; Salesforce and Pega match at record creation
-- Triggering at submission is the right moment: the caseworker should see prior history when they open the application for review; deferring loses that context
-
-**Decision:** Identity matching is triggered at submission. `ApplicationMember` carries a nullable `personId` field populated by the matching process. Whether the implementation calls the identity service synchronously or asynchronously is left to the implementor.
-
----
-
-### Decision 8: Post-submission program routing — task creation and automated eligibility
-
-**Status:** Decided: B
-
-**What's being decided:** After submission, each program on a multi-program application has a different federally-mandated processing path. SNAP requires a caseworker immediately — the interview cannot be bypassed and expedited screening must happen within 1 business day of receipt. Medicaid requires automated determination via FDSH before a caseworker may be involved — creating a caseworker task before RTE runs is premature and may be entirely unnecessary if automated processing resolves the application. A model that treats all programs identically at submission either creates unnecessary caseworker tasks for Medicaid or misses the expedited SNAP screening deadline. The decision is how to route each program correctly at submission and how many intake tasks to create for a multi-program application.
-
-**Considerations:**
-- All major integrated eligibility systems (CalSAWS, CBMS, Cúram, Salesforce PSS) treat intake review as application-scoped — one caseworker reviews all programs on one application; per-program tasks would duplicate that work
-- Creating a caseworker task for Medicaid at submission is premature — the task may be unnecessary if RTE resolves the application automatically
-- The blueprint cannot implement RTE (requires FDSH access), but must not preclude it; hardcoding "one task per program at submission" forces states to work around the baseline
-
-**Options:**
-- **(A)** One task per program at submission — simple, but incorrect for Medicaid and creates redundant caseworker work for multi-program applications
-- **(B)** ✓ One intake task per application; program-type-aware per-program status — single task covers all programs; per-program status tells the caseworker what's pending automated processing; configurable routing in #163 sets the initial status and subscribes to eligibility resolution events
-- **(C)** Two-phase routing — one shared intake task at submission; program-specific tasks fan out after intake closes — avoids duplication but delays program-specific processing and doesn't reflect how RTE actually works (Medicaid RTE runs before intake screening, not after)
-
-
----
-
-### Decision 9: Verification checklist generation
-
-**Status:** Decided: B
-
-**What's being decided:** Federal regulations require states to verify specific facts before certifying a household, but what must be verified, how (electronic first or document-only), and whether a document can even be requested varies by program, member attributes, and state policy. For citizenship and immigration, ex parte rules (42 CFR § 435.911) prohibit requesting a document until an electronic check has been attempted — the obligation has two phases: electronic check first, document request only if inconclusive. The verification checklist must track both phases as part of the same obligation, not as separate structures. The question is how obligations are generated at submission — hardcoded in domain logic or driven by a configurable rules layer — and whether electronic and document obligations share one entity type or are split.
-
-**Considerations:**
-- All major platforms (Cúram, Pega, Salesforce) support configurable verification checklists driven by rules; none hardcode requirements in the intake entity
-- A document-only checklist can't represent the ex parte two-phase flow: when FDSH returns verified, there is no document to track — the obligation is still satisfied; electronic results need a home in the checklist
-
-**Options:**
-- **(A)** Hardcoded in intake — requirements defined as static program-to-document mappings; simpler but not state-customizable
-- **(B)** ✓ Rules-driven unified checklist — `all-match` rule sets generate `Verification` records covering both document and electronic obligations; states customize via overlay; intake domain has no verification requirement logic; consistent with Pega, Cúram, and Salesforce patterns; supports ex parte two-phase flow without a separate entity type
-
-**Verification categories:** `income`, `identity`, `residency`, `citizenship`, `immigration`. Residency is SNAP-required (7 CFR § 273.2(f)(1)(iii)) and document-only — no electronic check exists. Citizenship and immigration are created per member, SNAP only.
-
----
-
-### Decision 10: Interview entity model
-
-**Status:** Decided: B
-
-**What's being decided:** SNAP requires the agency to conduct an interview with the household before making an eligibility determination (7 CFR § 273.2(e)). This is a regulatory obligation tied to the application — it must be satisfied before the application can close, regardless of how many scheduling attempts are needed. An application may have three canceled appointments and still have an unsatisfied interview obligation. The interview obligation (has the SNAP requirement been satisfied?) is distinct from the scheduling mechanics (when and where is the appointment). If the obligation lives in the scheduling domain as a generic appointment type, scheduling must understand SNAP intake requirements. The decision is whether to model the regulatory obligation as a dedicated entity in intake or as a generic appointment record in the scheduling domain.
-
-**Considerations:**
-- Pega Government Platform models the interview as a dedicated case type ("Interview") linked to the application — not a generic appointment. Cúram tracks interview completion as a milestone on the application record with separate scheduling for the meeting. Neither conflates the regulatory requirement with the scheduling event.
-- A generic `appointment` entity with `type: interview` in the scheduling domain would require scheduling to know about SNAP regulatory requirements — coupling scheduling to intake policy. Scheduling should not need to know that a particular appointment type satisfies a federal regulatory obligation.
-- The scheduling domain does not reference back to `Interview` — the dependency is one-directional (intake → scheduling). Scheduling creates appointments without knowing whether they are tied to an interview.
-
-**Options:**
-- **(A)** Generic appointment with `type: interview` — no Interview entity in intake; scheduling domain owns the record; intake infers completion from scheduling events; couples scheduling to intake policy
-- **(B)** ✓ Dedicated `Interview` entity in intake — intake owns the regulatory obligation; scheduling owns appointment mechanics; one-directional dependency (intake references scheduling appointment IDs); consistent with Pega and Cúram patterns
-
----
-
-### Decision 11: External service verification write-backs
-
-**Status:** Decided
-
-**What's being decided:** When an external service call (e.g., FDSH citizenship check) completes, the result carries two distinct kinds of information: whether the verification obligation is satisfied (was the check conclusive?) and the verified fact (the confirmed citizenship status). These are different concerns: obligation status determines whether a document fallback is needed and belongs on the `Verification` checklist entry; verified facts are person attributes that eligibility will use for determination and belong on `ApplicationMember`. The question is how to split these on write-back — and whether any verification status belongs on `ApplicationMember` at all once `Verification` exists as a unified checklist entity.
-
-**Considerations:**
-- All federal external verification services operate per-person: fdsh_ssa checks citizenship and identity per SSN; fdsh_fti and ssa_ievs check income per SSN; fdsh_vlp and save check immigration status per person. None return household-level aggregate results.
-- Writing the obligation outcome directly to `ApplicationMember` as a status field blends checklist management with member data. Once `Verification` exists as a unified checklist entity (see [Decision 9](#decision-9-verification-checklist-generation)), obligation status naturally belongs there, not as a separate field on `ApplicationMember`.
-- Writing verified facts (confirmed income amount, confirmed citizenship status) to `ApplicationMember` is correct — those are person facts that belong on the member record and are used by the eligibility domain for determination.
-
-**Decision:** Obligation status → `Verification`; verified facts → `ApplicationMember`. No verification status fields live on `ApplicationMember` — those belong on `Verification`.
-
-
----
-
-### Decision 12: Data exchange orchestration
-
-**Status:** Decided: Rules-engine-driven via createResource
-
-**What's being decided:** Electronic verification service calls (FDSH, IEVS, SAVE) require intake's `ApplicationMember` data to be transformed into each service's specific request format. If data exchange handles that transformation, it must understand `ApplicationMember` schemas — coupling two domains that should be independent. If intake fires calls directly, it must know the data exchange API surface. The question is where the field mapping and service selection logic lives, and how to keep data exchange as a generic, domain-agnostic service while still giving it the correct payload for each member.
-
-**Considerations:**
-- Data exchange should not need to know about intake's data model — coupling domains makes each harder to evolve independently
-- The rules engine already solves this pattern for workflow task creation and checklist generation; `createResource` with field mappings handles orchestration without a dedicated layer
-- Defining the fan-out in intake rules makes it a contracted, auditable, state-customizable artifact; hidden in a data exchange adapter it would be opaque and un-overlayable
-
-**Decision:** Intake rules create `data-exchange/service-calls` resources via `forEach` over the application's members, with member fields mapped into the service-specific request payload. Data exchange executes the call and emits a completion event. It has no knowledge of intake entities. The field mapping, service selection, and per-member fan-out live entirely in the rules contract, making them state-customizable.
-
----
-
-### Decision 13: Unified Verification entity
-
-**Status:** Decided: B
-
-**What's being decided:** Verification at intake covers two types of obligations: electronic data source checks (FDSH, SAVE, IEVS) and requests for paper documents. For citizenship and immigration, these are two phases of the same obligation — ex parte rules require the electronic check first; a document can only be requested if the check is inconclusive. If electronic check results and document requests are tracked in separate structures, there's no single lifecycle covering both phases, caseworkers must consult two data structures to see the full verification state, and the two-phase ex parte flow can't be modeled as one obligation progressing through states. The question is whether to unify these into a single `Verification` entity.
-
-**Considerations:**
-- Pega, Salesforce PSS, and Cúram all converge on a unified verification entity covering both paper and electronic — the industry has settled this
-- A split model (`ApplicationDocument` for paper + `ApplicationMember.verifications[]` for electronic) prevents a single lifecycle from applying to both types and forces caseworkers to consult two structures for one obligation
-
-**Options:**
-- **(A)** Separate entities — `ApplicationDocument` for paper requirements; `ApplicationMember.verifications[]` for electronic results; two structures, two query paths, no shared lifecycle
-- **(B)** ✓ Unified `Verification` entity — single endpoint covers the full checklist; electronic and document evidence accumulate as sub-items on the same record; shared lifecycle applies to both
-
----
-
-### Decision 14: Existing coverage check ownership
-
-**Status:** Decided: B
-
-**What's being decided:** Intake initiates electronic checks for facts applicants declare — citizenship, income, immigration status. If a check is inconclusive, the caseworker requests a supporting document from the applicant. The `Verification` checklist models this two-phase obligation. Existing coverage checks (Medicare enrollment via fdsh_medicare, employer-sponsored insurance via fdsh_vci) are different: the applicant does not declare existing coverage — the system proactively checks. If inconclusive, there is no document an applicant can provide and no caseworker action to take. The result is a determination input, not an applicant-facing obligation. The question is whether to model these checks as intake Verification entries (keeping all electronic checks in one domain) or as eligibility inputs (matching their actual purpose).
-
-**Considerations:**
-- The result informs the eligibility determination directly (existing coverage affects Medicaid eligibility) rather than resolving an applicant obligation. Caseworkers do not need to act on existing coverage results in intake — the outcome flows to the eligibility determination.
-- Modeling existing coverage as an intake Verification would create a Verification with no document request path and no applicant-facing action, which is inconsistent with what the Verification checklist represents.
-
-**Options:**
-- **(A)** Intake initiates fdsh_medicare and fdsh_vci at submission, stores results as `existing_coverage` Verifications — keeps all electronic checks in one domain; but requires a Verification category with no applicant-facing resolution path
-- **(B)** ✓ Eligibility initiates fdsh_medicare and fdsh_vci as part of its determination process — existing coverage is a determination input, not a verification obligation; intake has no `existing_coverage` Verification category; the results belong to eligibility's domain
-
----
-
-### Decision 15: ApplicationMember composes from member.yaml
-
-**Status:** Decided
-
-**What's being decided:** `ApplicationMember` and the eligibility domain's `MemberContext` both describe the same person at different pipeline stages and share a substantial set of demographic fields. Without a shared base schema, these definitions are maintained independently and can drift: a field added to one must be manually added to the other to stay aligned. The question is whether `ApplicationMember` should duplicate those fields inline — accepting the drift risk — or compose from a shared `member.yaml` schema, making the alignment mechanically enforced.
-
-**Considerations:**
-- `allOf` composition makes the alignment mechanically enforced: fields added to `member.yaml` propagate to all consuming schemas automatically; the pattern is already established for `household.yaml`
-
----
-
-### Decision 16: Review surface uses the composite view pattern
-
-**Status:** Decided: B
-
-**What's being decided:** The caseworker review surface needs a complete picture of the application in one place — members with demographics, income, expenses, assets, verification status, interview tracking, and notes — data spread across multiple sub-resources. Fetching it client-side requires sequential API calls and pushes assembly logic into every consumer. Fetching it server-side in one call is efficient, but if the endpoint prescribes a particular presentation structure (organized by program, by section, by verification status), it constrains how states can organize their review workflow. The decision is how to serve the complete application picture without prescribing how it should be displayed.
-
-**Considerations:**
-- Salesforce uses composite record page endpoints for case review surfaces; ServiceNow uses a neutral UI API; Cúram assembles case summary views server-side — the industry converges on server-side assembly with client-side presentation
-- A display-organized endpoint prescribes one structure, constraining every consumer; client-side assembly multiplies round trips and duplicates assembly logic in every consumer
-
-**Options:**
-- **(A)** Display-organized endpoint — prescribes one review workflow; constrains all consumers
-- **(B)** ✓ Server-assembled neutral composite, generated by the `applicationReview` sectionView composition at `GET /applications/{applicationId}/review` — section index at the root, per-section panels at `/review/{section}`; presentation is the front end's concern; writes still go through individual sub-resource endpoints
-- **(C)** Client-assembled — maximum flexibility; multiplied round trips; assembly logic duplicated in every consumer
-
----
-
-### Decision 17: Review-progress is a composition state resource
-
-**Status:** Decided
-
-**What's being decided:** As a caseworker moves through an application, they need to track completion status per section (household, income, verification, etc.) — navigation state that lets them resume where they left off and signals to supervisors which sections have been reviewed. This state needs to live somewhere in the data model. Adding it to the `Application` entity conflates application data with caseworker navigation; adding it to the workflow task conflates work assignment state with review progress. The question is where per-section review status belongs and how it is exposed.
-
-**Considerations:**
-- The application entity represents a benefit application; the workflow task represents a work assignment. Adding caseworker navigation state to either mixes concerns across resources with different owners and different state machines.
-- Composition state resources are generated by the framework for each section of a sectionView — no hand-authored endpoint or schema needed. The section URL naturally scopes the state record.
-- Caseworker notes on a section are similarly scoped to exactly one section, making them a natural fit as a field on the per-section state rather than a separate resource. See [Decision 18](#decision-18-notes-are-a-field-on-section-review-progress).
-
-**Decision:** Review progress is a composition state resource generated by the `applicationReview` sectionView composition. Each section's progress is addressed at `/applications/{applicationId}/review-progress/{section}`. Status values (`not_started`, `in_progress`, `complete`, `flagged`) are navigation state only and overlay-extensible. Applicant-reported data is program-agnostic — program context is already on `ApplicationMember.programs`; no program dimension on review-progress.
-
----
-
-### Decision 18: Notes are a field on section review progress
-
-**Status:** Decided
-
-**What's being decided:** Caseworkers need to capture observations during review — interview notes, section-specific comments, flags for follow-up. The question is whether section-level caseworker notes are a separate resource or a field on the per-section review progress state.
-
-**Considerations:**
-- Section notes are scoped to exactly one section — the same scope as a review progress entry. There is no cross-section note query requirement at the intake level.
-- Storing notes as a field on the per-section state resource eliminates a separate endpoint and keeps section data co-located at one URL, written and read through the same composition state endpoint.
-- States that need richer note management — authorship history, attachments, visibility controls — can extend the `notes` field or add a separate notes endpoint via overlay.
-
-**Decision:** `notes` is a nullable object field on the per-section `ReviewProgress` state — `{ text: string, textFormat: plain | markdown | html }` — written and read at `/applications/{applicationId}/review-progress/{section}` alongside the section status. The `additionalProperties: true` flag on the `notes` object allows states to extend it with additional fields (visibility controls, note type, authorship) via overlay without modifying the baseline schema.
-
----
-
-### Decision 19: Application submitted event payload — lean vs. enriched
-
-**Status:** Decided: A
-
-**What's being decided:** Whether `intake.application.submitted` should include full per-member program data — each member's demographics, income, and applied-for programs — so downstream consumers can act without querying Intake, or whether the payload should remain lean (`programs`, `memberIds` only) and consumers query Intake directly for detail they need.
-
-**Considerations:**
-- `intake.application.submitted` is consumed by many domains: workflow (task creation), eligibility (seeding Determination and Decisions), client management (person matching), communications (confirmation notice), data exchange (initiating checks). Adding per-member data grows the event schema significantly and couples every consumer to Intake's member data model.
-- Changes to member fields (adding a field, renaming a property) would become breaking changes for all event consumers under the enriched approach, not just those that use the changed fields.
-- Intake seeding Eligibility at submission reads member data directly from its own records — the seeding is a cross-domain write executed by Intake's submission handler, not driven by event consumers reading the event payload. Intake has direct access to its own records and does not need to embed them in the event. See [Eligibility Decision 12](eligibility-architecture.md#decision-12-who-creates-determination-and-decision-records).
-- The lean payload (`programs`, `memberIds`) gives downstream domains enough to correlate and query what they need without embedding Intake's internal data model in a shared contract.
-
-**Options:**
-- **(A)** ✓ Keep the submitted event lean: `programs` (list of applied-for programs) and `memberIds` (list of household member IDs); Intake reads member data from its own records when seeding Eligibility
-- **(B)** Enrich the submitted event with per-member program data so downstream consumers can act without querying Intake
+| 1 | [Role vs. relationship on ApplicationMember](decisions/intake-0001-role-vs-relationship-on-applicationmember.md) | Separate `role` and `relationship` fields — no vendor conflates them. |
+| 2 | [Programs applied for — placement](decisions/intake-0002-programs-applied-for-placement.md) | Both application-level and member-level programs lists. |
+| 3 | [Authorized representative — modeling](decisions/intake-0003-authorized-representative-modeling.md) | `roles` array on ApplicationMember — supports multiple simultaneous roles. |
+| 4 | [Intake phase end — lifecycle state](decisions/intake-0004-intake-phase-end-lifecycle-state.md) | Caseworker-triggered event, no new state — each domain owns its own transitions. |
+| 5 | [submitted → under_review transition trigger](decisions/intake-0005-submitted-underreview-transition-trigger.md) | Intake subscribes to `task.claimed` — one caseworker action triggers both domains. |
+| 6 | [Member-to-member relationship matrix (MAGI)](decisions/intake-0006-member-to-member-relationship-matrix-magi.md) | Relationship to primary applicant only — sufficient for SNAP and most MAGI cases; full pairwise matrix is a known gap. |
+| 7 | [Person identity matching](decisions/intake-0007-person-identity-matching.md) | Matching triggered at submission; synchronous vs. asynchronous is an implementation choice. |
+| 8 | [Post-submission program routing — task creation and automated eligibility](decisions/intake-0008-post-submission-program-routing-task-creation-and-automated-eligibility.md) | One intake task per application with per-program status — programs under automated processing marked at task creation. |
+| 9 | [Verification checklist generation](decisions/intake-0009-verification-checklist-generation.md) | Rules-driven `Verification` records cover both paper document requirements and electronic check obligations. |
+| 10 | [Interview entity model](decisions/intake-0010-interview-entity-model.md) | Dedicated Interview entity in intake — not a generic appointment type; scheduling owns mechanics, intake owns regulatory tracking. |
+| 11 | [External service verification write-backs](decisions/intake-0011-external-service-verification-write-backs.md) | Obligation status → `Verification` record; verified facts → `ApplicationMember` fields. |
+| 12 | [Data exchange orchestration](decisions/intake-0012-data-exchange-orchestration.md) | Intake rules create `data-exchange/service-calls` resources — data exchange stays generic; field mapping lives in rules. |
+| 13 | [Unified Verification entity](decisions/intake-0013-unified-verification-entity.md) | Obligation-centric `Verification` entity — evidence accumulates as sub-items; replaces `ApplicationDocument` and `ApplicationMember.verifications[]`. |
+| 14 | [Existing coverage check ownership](decisions/intake-0014-existing-coverage-check-ownership.md) | fdsh_medicare and fdsh_vci are eligibility's calls — not intake Verification obligations. |
+| 15 | [ApplicationMember composes from member.yaml](decisions/intake-0015-applicationmember-composes-from-memberyaml.md) | `allOf` composition — structural alignment with eligibility's MemberContext enforced by the schema hierarchy. |
+| 16 | [Review surface uses the composite view pattern](decisions/intake-0016-review-surface-uses-the-composite-view-pattern.md) | Server-assembled neutral composite — front end organizes for its workflow; writes still use sub-resource endpoints. |
+| 17 | [Review-progress is a composition state resource](decisions/intake-0017-review-progress-is-a-composition-state-resource.md) | Per-section state generated by the review sectionView composition — navigation state kept separate from application and workflow entities. |
+| 18 | [Notes are a field on section review progress](decisions/intake-0018-notes-are-a-field-on-section-review-progress.md) | `notes` object on ReviewProgress state — text content with format flag, section-scoped by URL, no separate resource. |
+| 19 | [Application submitted event payload — lean vs. enriched](decisions/intake-0019-application-submitted-event-payload-lean-vs-enriched.md) | Keep the submitted event lean; Intake reads member-program data directly from its own records when seeding Eligibility. |
 
 ---
 
@@ -611,11 +305,11 @@ Quick reference — each decision is detailed in the section below.
 
 | Element | Reason | Decision |
 |---|---|---|
-| `Application.submittedAt` | Regulatory clock anchor — SNAP 30-day and Medicaid 45-day processing deadlines are measured from this timestamp; removing it breaks SLA tracking | [Decision 4](#decision-4-intake-phase-end--lifecycle-state) |
-| `Application.status` lifecycle states | Governs when data becomes immutable and when downstream domains (eligibility, case management) receive handoff events; removing states breaks cross-domain coordination | [Decision 4](#decision-4-intake-phase-end--lifecycle-state) |
-| `ApplicationMember.role` | Determines authorized representative legal authority and non-applying member handling; required for regulated benefit unit composition | [Decision 1](#decision-1-role-vs-relationship-on-applicationmember) |
-| `Verification.status` lifecycle | The verification checklist is a federal regulatory obligation (SNAP 7 CFR § 273.2(f)); removing status tracking collapses the ex parte and document-fallback resolution paths | [Decision 9](#decision-9-verification-checklist-generation) |
-| `Interview.status` lifecycle | Tracks the SNAP interview regulatory obligation (7 CFR § 273.2(e)(1)); removing it makes the obligation untrackable | [Decision 10](#decision-10-interview-entity-model) |
+| `Application.submittedAt` | Regulatory clock anchor — SNAP 30-day and Medicaid 45-day processing deadlines are measured from this timestamp; removing it breaks SLA tracking | [Decision 4](decisions/intake-0004-intake-phase-end-lifecycle-state.md) |
+| `Application.status` lifecycle states | Governs when data becomes immutable and when downstream domains (eligibility, case management) receive handoff events; removing states breaks cross-domain coordination | [Decision 4](decisions/intake-0004-intake-phase-end-lifecycle-state.md) |
+| `ApplicationMember.role` | Determines authorized representative legal authority and non-applying member handling; required for regulated benefit unit composition | [Decision 1](decisions/intake-0001-role-vs-relationship-on-applicationmember.md) |
+| `Verification.status` lifecycle | The verification checklist is a federal regulatory obligation (SNAP 7 CFR § 273.2(f)); removing status tracking collapses the ex parte and document-fallback resolution paths | [Decision 9](decisions/intake-0009-verification-checklist-generation.md) |
+| `Interview.status` lifecycle | Tracks the SNAP interview regulatory obligation (7 CFR § 273.2(e)(1)); removing it makes the obligation untrackable | [Decision 10](decisions/intake-0010-interview-entity-model.md) |
 
 ### Note text format
 
@@ -634,7 +328,7 @@ The following are explicitly not intake domain concerns:
 | Notices and communications | Communication | The Communication domain subscribes to intake events (`application.submitted`, `application.withdrawn`) and sends notices; intake does not own notice generation |
 | Document file storage and retrieval | Document Management | Intake owns verification obligation records (`Verification`); document management owns the actual file storage, retrieval, and retention lifecycle |
 | Pre-screening / eligibility screening | Portal / UI layer | Pre-screening does not start the regulatory clock and is a portal concern; the intake domain lifecycle starts at application submission |
-| Appointment scheduling mechanics | Scheduling | Intake owns the `Interview` entity (regulatory obligation); the scheduling domain owns appointments (time, location, confirmation, reminders). See [Decision 10](#decision-10-interview-entity-model). |
+| Appointment scheduling mechanics | Scheduling | Intake owns the `Interview` entity (regulatory obligation); the scheduling domain owns appointments (time, location, confirmation, reminders). See [Decision 10](decisions/intake-0010-interview-entity-model.md). |
 | TANF-specific intake | State overlay | Federal TANF requirements are minimal; TANF-specific intake customization is a state overlay concern. |
 | Benefit delivery | Case Management | Created when eligibility is determined; owned by the case management domain |
 

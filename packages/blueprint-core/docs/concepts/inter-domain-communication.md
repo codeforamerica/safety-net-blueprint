@@ -49,7 +49,7 @@ A cross-domain write is acceptable only when both conditions are met:
 
 When both conditions are met, a cross-domain write is simpler than the alternative (an event chain requiring the receiving domain to subscribe and query back). When either condition is absent, a cross-domain write creates coupling in the wrong direction and should not be used.
 
-**Baseline example — Intake seeding Eligibility at submission:** At application submission, Intake creates the Determination and Decisions in the Eligibility domain, pre-populated with application data snapshots. Intake is authoritative for application data at that moment; the write is fire-and-forget (Intake does not wait for Eligibility to respond). Both conditions are met. See [Eligibility Decision 12](../../../safety-net-contracts/docs/eligibility-architecture.md#decision-12-who-creates-determination-and-decision-records).
+**Baseline example — Intake seeding Eligibility at submission:** At application submission, Intake creates the Determination and Decisions in the Eligibility domain, pre-populated with application data snapshots. Intake is authoritative for application data at that moment; the write is fire-and-forget (Intake does not wait for Eligibility to respond). Both conditions are met. See [Eligibility Decision 12](../../../safety-net-contracts/docs/decisions/eligibility-0012-who-creates-determination-and-decision-records.md).
 
 **Reverse direction — Eligibility writing back to Intake:** Eligibility writing determination outcomes back to Application Member records (as a denormalized copy for caseworker-facing display) is also acceptable. Eligibility is authoritative for outcomes; the write is fire-and-forget. Both conditions are met.
 
@@ -82,7 +82,7 @@ All blueprint events use the [CloudEvents 1.0](https://cloudevents.io/) envelope
 Event contracts for each domain live in two artifacts:
 
 - **OpenAPI spec** — every resource it writes sends a created, updated and deleted event, named for the resource, with no declaration needed
-- **State machine** — declares the other events its resource sends under `emits:`, each with the shape of its data, and reacts to events in `on:`. Object creation, field changes, and timer callbacks all arrive as named events in the machine's `on:` subscriptions, the same as any other domain event — there are no special-cased hook types (`onCreate`/`onUpdate`/`onTimer`); see [Fully event-driven model](behavioral-contract-dsl.md#decision-4-fully-event-driven-model).
+- **State machine** — declares the other events its resource sends under `emits:`, each with the shape of its data, and reacts to events in `on:`. Object creation, field changes, and timer callbacks all arrive as named events in the machine's `on:` subscriptions, the same as any other domain event — there are no special-cased hook types (`onCreate`/`onUpdate`/`onTimer`); see [Fully event-driven model](../decisions/behavioral-contract-dsl-0004-fully-event-driven-model.md).
 
 The build generates the AsyncAPI documents from these two sources, one beside each API. State partners do not author AsyncAPI directly — they overlay the source artifacts and regenerate.
 

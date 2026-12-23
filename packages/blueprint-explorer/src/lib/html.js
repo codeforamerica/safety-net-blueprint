@@ -56,7 +56,8 @@ export function esc(s) {
  * A group given `open` folds: closed, it shows only its name, which opens it
  * when clicked, as a docs site's sidebar shows its sections; open, its items
  * too. An item with `items` of its own is a group inside the group, shown
- * the same way, by its label.
+ * the same way: by its label, or as a link when it has `href` too, such as a
+ * doc with its decisions under it.
  *
  * @param {Array<{ label: string, href: string, open?: boolean, items: MenuItem[] }>} groups
  *   In the order they're shown; an item's count, if any, beside it, and the
@@ -67,9 +68,11 @@ export function esc(s) {
  */
 export function groupedMenu(groups) {
   // Indented a step more for each group it's inside, past the first, which the class indents.
-  const indent = (depth) => (depth > 1 ? ` style="padding-left:${0.75 * depth + 0.75}rem;"` : '');
+  const indent = (depth) => (depth > 1 ? ` style="padding-left:${1.5 * depth}rem;"` : '');
   const item = ({ label, href: to, count, current, open, items }, depth) => (items
-    ? fold(`<span class="nav-link nav-subgroup"${indent(depth)}>${esc(label)}</span>`, items.map((child) => item(child, depth + 1)).join(''), open, 'nav-subsection')
+    ? fold(to
+      ? `<a class="nav-link nav-group-item${current ? ' nav-active' : ''}" href="${esc(to)}"${indent(depth)}>${esc(label)}</a>`
+      : `<span class="nav-link nav-subgroup"${indent(depth)}>${esc(label)}</span>`, items.map((child) => item(child, depth + 1)).join(''), open, 'nav-subsection')
     : `<a class="nav-link nav-group-item${current ? ' nav-active' : ''}" href="${esc(to)}"${indent(depth)}>${esc(label)}${count === undefined ? '' : ` <span class="nav-count">${count}</span>`}</a>`);
   const fold = (head, body, open, cls) => (open === undefined
     ? `<div class="${cls}">${head}${body}</div>`

@@ -96,119 +96,18 @@ the metrics API computes.
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [The event log belongs to the framework](#decision-1-the-event-log-belongs-to-the-framework) | Every set gets it; no set declares its own |
-| 2 | [Registries are served from their files](#decision-2-registries-are-served-from-their-files) | One generic API for every registry type, nothing stored |
-| 3 | [The platform is infrastructure only](#decision-3-the-platform-is-infrastructure-only) | Anything with business meaning is a context in a package of its own, which a set depends on |
-| 4 | [Metrics are served by the platform](#decision-4-metrics-are-served-by-the-platform) | One generic API computing every domain's metrics, filtered and grouped by each metric's declared dimensions |
-
-### Decision 1: The event log belongs to the framework
-
-**Status:** Decided: B
-
-**What's being decided:** Every domain's events have to be readable in one
-place for a causal chain to be followed across domains, so where the log's
-contract lives decides whether every set has the same one.
-
-**Considerations:**
-- A log each set declares for itself drifts: filters, paging and streaming
-  would differ from set to set, and so would every client reading them.
-- Every set needs it; none has a reason to change its shape.
-
-**Options:**
-- **(A)** Each contract set declares its own event log API.
-- **(B) ✓** The framework provides it in the base contracts, and a set declaring
-  the same routes is refused as a duplicate.
-
-### Decision 2: Registries are served from their files
-
-**Status:** Decided: B
-
-**What's being decided:** Registries are lists the contracts declare — policies,
-patterns, services — and how they are read decides whether each new type needs
-an API written for it.
-
-**Considerations:**
-- Registry types are added often, by any domain; an endpoint per type is work
-  that adds nothing.
-- An entry has one source of truth — its file — so a stored copy could only
-  drift from it.
-
-**Options:**
-- **(A)** An API, and a stored collection, per registry type.
-- **(B) ✓** One generic API reading every registry file by the domain that owns
-  it and its type. Files of one domain's type combine, and an entry id declared
-  twice fails at boot.
-
-### Decision 3: The platform is infrastructure only
-
-**Status:** Decided: C
-
-**What's being decided:** Some contracts every set could use have business
-meaning — transcripts, suggestions, and later the calls that extract facts from
-them — so where those contracts live decides both their names and what a set is
-made to carry.
-
-**Considerations:**
-- A transcript or a suggestion has business meaning, a lifecycle and its own
-  decisions; the event log and registries have none.
-- One name should have one meaning. Transcripts and a set's notices are both
-  about communicating, but they're different models with words of their own,
-  so one domain name for both would give that name two meanings.
-- A domain's name is in every path and event type. Salesforce managed packages
-  and ServiceNow scoped applications fix the namespace whoever publishes them
-  chooses, so a tool built against one customer's works against another's.
-- A domain named for what it holds can repeat itself in names. Naming its
-  resources plainly within it keeps that small: a transcription session is
-  `Session` in `transcription`, so its events are `transcription.session.*`.
-
-**Options:**
-- **(A)** Everything the framework provides lives on the platform, with the
-  optional parts switched on one by one. One name, but an optional part's
-  paths would change if it moved, and a set extending a business area such as
-  data exchange would find its half under another name.
-- **(B)** The framework holds them in business domains, and each set lists the
-  parts it wants. The framework would then hold domains' models, and a set
-  would choose them in a way of their own, apart from the packages it uses.
-- **(C) ✓** The platform holds only infrastructure, and always comes along.
-  Everything with business meaning is a context in a package of its own, such
-  as `@codeforamerica/contracts-transcription`, whose name its package fixes.
-  A set includes one by depending on its package, the one way it includes any
-  context, and adds to it, or changes it with overlays, as it does any other.
-
-**Decision:** What a context leaves for whoever uses it to fill, such as what a
-transcript records, is a registry its package ships empty; a set, or any
-package it uses, adds entries.
-
-### Decision 4: Metrics are served by the platform
-
-**Status:** Decided: B
-
-**What's being decided:** Every domain can declare metrics, so where they are
-read from decides whether each domain's API has to declare metric endpoints,
-and what a caller can filter them by.
-
-**Considerations:**
-- Metrics are added by any domain, as registries are; endpoints in each
-  domain's API would repeat the same paths and schemas, and drift.
-- A filter a metrics API names for itself — a queue, a program — is one
-  domain's field, and means nothing for another domain's metrics.
-- Prometheus, OpenTelemetry and Datadog label or tag a measure with the
-  attributes it can be filtered and grouped by; semantic layers declare them
-  with the measure as dimensions ([Metric](#metric)).
-
-**Options:**
-- **(A)** Each domain's API declares metric endpoints, with whatever filters its
-  metrics need.
-- **(B) ✓** One generic API computing every domain's metrics by domain and id.
-  Each metric declares its dimensions; `q` and `groupBy` take only those.
+| 1 | [The event log belongs to the framework](../decisions/platform-0001-the-event-log-belongs-to-the-framework.md) | Every set gets it; no set declares its own |
+| 2 | [Registries are served from their files](../decisions/platform-0002-registries-are-served-from-their-files.md) | One generic API for every registry type, nothing stored |
+| 3 | [The platform is infrastructure only](../decisions/platform-0003-the-platform-is-infrastructure-only.md) | Anything with business meaning is a context in a package of its own, which a set depends on |
+| 4 | [Metrics are served by the platform](../decisions/platform-0004-metrics-are-served-by-the-platform.md) | One generic API computing every domain's metrics, filtered and grouped by each metric's declared dimensions |
 
 ## Customization
 
 | Element | Reason | Decision |
 |---|---|---|
-| One event log for every domain | Following a causal chain across domains depends on it | [Decision 1](#decision-1-the-event-log-belongs-to-the-framework) |
-| Registries read from their files | An entry has one source; a stored copy would drift | [Decision 2](#decision-2-registries-are-served-from-their-files) |
-| Metrics computed by one API | Each domain's API would repeat the same endpoints | [Decision 4](#decision-4-metrics-are-served-by-the-platform) |
+| One event log for every domain | Following a causal chain across domains depends on it | [Decision 1](../decisions/platform-0001-the-event-log-belongs-to-the-framework.md) |
+| Registries read from their files | An entry has one source; a stored copy would drift | [Decision 2](../decisions/platform-0002-registries-are-served-from-their-files.md) |
+| Metrics computed by one API | Each domain's API would repeat the same endpoints | [Decision 4](../decisions/platform-0004-metrics-are-served-by-the-platform.md) |
 
 ### Event types
 
@@ -236,7 +135,7 @@ targeting a metric by its id.
 A set includes a context, such as transcription, by depending on its package,
 and gets nothing of the ones it doesn't. It adds to the context with files of
 its own, and changes it with overlays, as it does any other. See
-[Decision 3](#decision-3-the-platform-is-infrastructure-only).
+[Decision 3](../decisions/platform-0003-the-platform-is-infrastructure-only.md).
 
 ## Out of scope
 

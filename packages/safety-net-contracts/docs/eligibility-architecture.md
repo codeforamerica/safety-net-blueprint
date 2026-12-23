@@ -12,7 +12,7 @@ The Eligibility domain determines whether each member of a household qualifies f
 
 The primary object the domain manages is the **Determination** — a per-application record that tracks the outcome of evaluating each eligible household member for each program applied for. A Determination contains one **Decision** per person-program combination; together, the Decisions represent the complete eligibility picture for the household.
 
-Determination and Decision records are created by Intake at application submission, pre-populated with the application data the rules engine needs. Eligibility owns these records and is responsible for evaluating them — it does not create them. See [Decision 12](#decision-12-who-creates-determination-and-decision-records).
+Determination and Decision records are created by Intake at application submission, pre-populated with the application data the rules engine needs. Eligibility owns these records and is responsible for evaluating them — it does not create them. See [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md).
 
 ## What happens during eligibility determination
 
@@ -22,7 +22,7 @@ Eligibility evaluates in response to two triggers: application submission and ca
 
 2. For applications that include Medicaid, Eligibility queries federal data sources — IRS records for MAGI income and federal hub data for existing Medicare or Medicaid coverage. (42 CFR § 435.911) When those checks return enough data to assess eligibility, the federal ex parte rule requires Eligibility to record a formal Medicaid Decision for that member immediately, without caseworker involvement: `approved` if the member meets program criteria, `denied` if not. When checks return insufficient data — unavailable, timed out, or conflicting — the Decision remains `pending` for caseworker review. The results of each electronic check are recorded on the Decision regardless of outcome, both for the audit trail required by federal regulation and to inform caseworker review. (42 CFR § 435.916) This step applies only to Medicaid; SNAP requires a caseworker interview before any Decision is recorded. (7 CFR § 273.2(e))
 
-3. For any Decisions that cannot be reached at submission, Eligibility waits for a signal that the application is ready for determination. That signal is Intake's authoritative declaration that caseworker review is complete and all verifications are resolved — Eligibility trusts it without independently checking verification status. Upon receiving it, Eligibility applies program eligibility rules for each remaining Decision using the application data. See [Decision 8](#decision-8-eligibility-trust-boundary-with-intake).
+3. For any Decisions that cannot be reached at submission, Eligibility waits for a signal that the application is ready for determination. That signal is Intake's authoritative declaration that caseworker review is complete and all verifications are resolved — Eligibility trusts it without independently checking verification status. Upon receiving it, Eligibility applies program eligibility rules for each remaining Decision using the application data. See [Decision 8](decisions/eligibility-0008-eligibility-trust-boundary-with-intake.md).
 
 4. When all Decisions in the Determination are resolved, Eligibility signals that the application is fully determined.
 
@@ -63,10 +63,10 @@ All major platforms have an equivalent application-level determination record th
 Key fields:
 - `applicationId` — links the Determination to its application
 - `status` — overall resolution state: `pending` | `in_progress` | `completed`
-- `expeditedFlagged` — whether the household qualifies for expedited SNAP processing, as determined by SNAP expedited screening at submission. This is a household-level result — it evaluates the household's combined income and resources, not individual members — which is why it sits on the Determination rather than on any individual Decision. When true, Intake stores a copy on the Application for caseworker-facing display. See [Decision 3](#decision-3-ownership-of-expedited-screening).
-- `householdSnapshot` — point-in-time copy of household-level application data (household composition, shelter costs, utilities, migrant/seasonal worker status, housing type) assembled by Intake when this record is created. Provides the data needed for expedited SNAP screening and household-level program evaluations without a live cross-domain query. See [Decision 13](#decision-13-application-data-snapshot).
+- `expeditedFlagged` — whether the household qualifies for expedited SNAP processing, as determined by SNAP expedited screening at submission. This is a household-level result — it evaluates the household's combined income and resources, not individual members — which is why it sits on the Determination rather than on any individual Decision. When true, Intake stores a copy on the Application for caseworker-facing display. See [Decision 3](decisions/eligibility-0003-ownership-of-expedited-screening.md).
+- `householdSnapshot` — point-in-time copy of household-level application data (household composition, shelter costs, utilities, migrant/seasonal worker status, housing type) assembled by Intake when this record is created. Provides the data needed for expedited SNAP screening and household-level program evaluations without a live cross-domain query. See [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
 
-See [Decision 2](#decision-2-determination-entity-model), [Decision 12](#decision-12-who-creates-determination-and-decision-records), [Decision 13](#decision-13-application-data-snapshot).
+See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md), [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
 
 ### Decision
 
@@ -81,10 +81,10 @@ Key fields:
 - `decidedAt` — when the decision was finalized; used to verify regulatory deadline compliance
 - `denialReasonCode` — coded value required when status is `denied`; used to generate the Notice of Action and establish the basis for any appeal. Codes are program-specific and defined at implementation from federal reporting code sets (FNS for SNAP, CMS for Medicaid).
 - `electronicChecks` — records of the electronic data calls made at submission for this Decision (service queried, result received, timestamp); present only for Medicaid Decisions where ex parte evaluation was attempted. Provides the audit trail required by 42 CFR § 435.916 and supports caseworker review of why a Decision was auto-resolved or left pending.
-- `memberSnapshot` — point-in-time copy of this member's application data (demographics, income, expenses, assets, employment, health coverage) assembled by Intake when this record is created. Decision links back to its Determination for household-level data when the adapter needs it. See [Decision 13](#decision-13-application-data-snapshot).
-- `verificationSummary` — verification obligation statuses for this member and program; populated by Intake at record creation and refreshed from current Intake data at each evaluate call. See [Decision 13](#decision-13-application-data-snapshot), [Decision 15](#decision-15-evaluation-runs-and-history).
+- `memberSnapshot` — point-in-time copy of this member's application data (demographics, income, expenses, assets, employment, health coverage) assembled by Intake when this record is created. Decision links back to its Determination for household-level data when the adapter needs it. See [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
+- `verificationSummary` — verification obligation statuses for this member and program; populated by Intake at record creation and refreshed from current Intake data at each evaluate call. See [Decision 13](decisions/eligibility-0013-application-data-snapshot.md), [Decision 15](decisions/eligibility-0015-evaluation-runs-and-history.md).
 
-See [Decision 2](#decision-2-determination-entity-model), [Decision 4](#decision-4-submission-time-electronic-evaluation-scope), [Decision 12](#decision-12-who-creates-determination-and-decision-records), [Decision 13](#decision-13-application-data-snapshot).
+See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Decision 4](decisions/eligibility-0004-submission-time-electronic-evaluation-scope.md), [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md), [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
 
 ## Determination lifecycle
 
@@ -99,11 +99,11 @@ See [Decision 2](#decision-2-determination-entity-model), [Decision 4](#decision
 
 ### Key transitions
 
-- **Application submitted → `pending`** — Intake creates the Determination (and one Decision per member per applied-for program) as part of its submission handler, pre-populated with application data snapshots. Expedited SNAP screening begins immediately on Determination creation; Medicaid electronic checks begin on each Medicaid Decision's creation. See [Decision 1](#decision-1-eligibility-trigger-at-submission), [Decision 12](#decision-12-who-creates-determination-and-decision-records), [Decision 14](#decision-14-evaluation-trigger-alignment).
+- **Application submitted → `pending`** — Intake creates the Determination (and one Decision per member per applied-for program) as part of its submission handler, pre-populated with application data snapshots. Expedited SNAP screening begins immediately on Determination creation; Medicaid electronic checks begin on each Medicaid Decision's creation. See [Decision 1](decisions/eligibility-0001-eligibility-trigger-at-submission.md), [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md), [Decision 14](decisions/eligibility-0014-evaluation-trigger-alignment.md).
 - **Evaluation begins → `in_progress`** — transitions when Eligibility starts evaluating: at submission when electronic checks are initiated (for Medicaid applications), or when the rules engine runs after caseworker review completes (for all remaining Decisions)
-- **Caseworker-initiated evaluation** — a caseworker can trigger the rules engine at any point during review, either against all pending Decisions for a Determination (`POST /eligibility/determinations/{id}/evaluate`) or against a single Decision (`POST /eligibility/decisions/{id}/evaluate`). Trial runs return projected outcomes without updating Decision status or firing downstream events; official runs do both. Snapshots are refreshed from current Intake data before each run. See [Decision 15](#decision-15-evaluation-runs-and-history).
+- **Caseworker-initiated evaluation** — a caseworker can trigger the rules engine at any point during review, either against all pending Decisions for a Determination (`POST /eligibility/determinations/{id}/evaluate`) or against a single Decision (`POST /eligibility/decisions/{id}/evaluate`). Trial runs return projected outcomes without updating Decision status or firing downstream events; official runs do both. Snapshots are refreshed from current Intake data before each run. See [Decision 15](decisions/eligibility-0015-evaluation-runs-and-history.md).
 - **Caseworker review completed → rules engine runs** — when Intake signals that review is complete, the rules engine evaluates all remaining undetermined combinations using the verified application data
-- **All Decisions resolved → `completed`** — when the last pending Decision reaches a terminal state, the Determination moves to `completed` and the all-determined signal fires. See [Decision 5](#decision-5-all-determined-tracking).
+- **All Decisions resolved → `completed`** — when the last pending Decision reaches a terminal state, the Determination moves to `completed` and the all-determined signal fires. See [Decision 5](decisions/eligibility-0005-all-determined-tracking.md).
 - **Application withdrawn → `withdrawn`** — when Intake signals that the application has been withdrawn, the Determination moves to `withdrawn` regardless of how many Decisions are still pending; any already-resolved Decisions remain as the audit record.
 
 ## SLA and deadline management
@@ -129,7 +129,7 @@ The Eligibility domain emits three event types. One fires at submission when the
 |---|---|---|---|
 | `eligibility.determination.expedited` | SNAP requires the agency to notify caseworkers within 1 business day so the application can be prioritized (7 CFR § 273.2(i)); Workflow needs the flag to switch the intake task to the expedited SLA track | Expedited screening completes at submission and application meets criteria | Intake (set `isExpedited` on application), Workflow (apply expedited SLA track) |
 | `eligibility.decision.completed` | Intake must record each decision outcome per-person per-program as it resolves; this event may fire multiple times — including at submission for Medicaid Decisions auto-resolved via ex parte evaluation | A Decision transitions to a terminal state (`approved`, `denied`, `ineligible`) | Intake |
-| `eligibility.determination.completed` | Intake requires a single signal that the application is fully determined before closing it and triggering case creation. See [Decision 5](#decision-5-all-determined-tracking). | All Decisions in a Determination reach a terminal state | Intake |
+| `eligibility.determination.completed` | Intake requires a single signal that the application is fully determined before closing it and triggering case creation. See [Decision 5](decisions/eligibility-0005-all-determined-tracking.md). | All Decisions in a Determination reach a terminal state | Intake |
 
 Eligibility also subscribes to `application.withdrawn` from Intake. When an application is withdrawn, Eligibility moves the Determination to `withdrawn`; any already-resolved Decisions remain as the audit record.
 
@@ -145,300 +145,21 @@ Eligibility also subscribes to `application.withdrawn` from Intake. When an appl
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [Eligibility trigger at submission](#decision-1-eligibility-trigger-at-submission) | Eligibility subscribes to the application submitted event rather than being called directly by Intake |
-| 2 | [Determination entity model](#decision-2-determination-entity-model) | Two-level: Determination per application contains Decisions per person per program |
-| 3 | [Ownership of expedited screening](#decision-3-ownership-of-expedited-screening) | Eligibility owns the expedited screening evaluation; Intake and Workflow react to the result via event |
-| 4 | [Submission-time electronic evaluation scope](#decision-4-submission-time-electronic-evaluation-scope) | Electronic eligibility evaluation at submission applies to Medicaid only; SNAP has the binary expedited flag; other programs get neither |
-| 5 | [All-determined tracking](#decision-5-all-determined-tracking) | Eligibility tracks Decision terminal states internally and fires one all-determined event when the last resolves |
-| 6 | [Conditions for automatic Decision resolution](#decision-6-conditions-for-automatic-decision-resolution) | Automatic Decision resolution applies to Medicaid only when all electronic checks at submission return conclusive results |
-| 7 | [Determination REST query surface](#decision-7-determination-rest-query-surface) | Determination and Decision are exposed as queryable REST resources; Eligibility is the authoritative record |
-| 8 | [Eligibility trust boundary with Intake](#decision-8-eligibility-trust-boundary-with-intake) | Eligibility trusts Intake's ready-for-determination signal and does not independently verify application completeness |
-| 9 | [Data exchange service call ownership](#decision-9-data-exchange-service-call-ownership) | Intake calls verification-oriented services; Eligibility calls determination-oriented services |
-| 10 | [Notice of Action trigger](#decision-10-notice-of-action-trigger) | NOA triggered at `intake.application.closed` — fires after all post-determination steps including supervisor approval |
-| 11 | [Eligibility rules engine scope](#decision-11-eligibility-rules-engine-scope) | Rules contracts provide a baseline authoring format states customize; adapter-layer evaluation remains available for states with existing rules engines |
-| 12 | [Who creates Determination and Decision records](#decision-12-who-creates-determination-and-decision-records) | Intake creates both at submission; Eligibility owns and evaluates them |
-| 13 | [Application data snapshot](#decision-13-application-data-snapshot) | Determination and Decision carry a point-in-time snapshot of application data populated by Intake at creation, refreshed at each evaluate call |
-| 14 | [Evaluation trigger alignment](#decision-14-evaluation-trigger-alignment) | Each submission-time evaluation fires on the event that guarantees its required data exists |
-| 15 | [Evaluation runs and history](#decision-15-evaluation-runs-and-history) | Evaluate endpoints support trial and official runs; platform entity lifecycle events provide the audit history |
-
----
-
-### Decision 1: Eligibility trigger at submission
-
-**Status:** Decided: B
-
-**What's being decided:** Whether Intake calls Eligibility directly via API at submission, or whether Eligibility subscribes to the application submitted event. The choice determines whether Intake has a runtime dependency on Eligibility — whether it must know Eligibility's endpoint, handle Eligibility being unavailable, and retry on failure.
-
-**Options:**
-- **(A)** Intake calls Eligibility directly at submission; Eligibility responds synchronously; the submission is not confirmed until Eligibility acknowledges it
-- **(B)** ✓ Eligibility subscribes to the application submitted event; Intake fires and does not wait; Eligibility handles its evaluation asynchronously
-
-**Decision:** Option B keeps the domains decoupled. Under Option A, Intake must know Eligibility's endpoint, handle Eligibility being unavailable, and manage retries — adding operational complexity and a cross-domain runtime dependency for a call that Eligibility can initiate itself. Bounded context design favors letting each domain react to events rather than having calling domains orchestrate downstream work; a submission event is a natural integration point that lets Eligibility evolve, scale, and fail independently of Intake.
-
----
-
-### Decision 2: Determination entity model
-
-**Status:** Decided: B
-
-**What's being decided:** How to structure the eligibility outcome record — whether a single record per application is sufficient, or whether a two-level structure is needed (application-level record containing per-person per-program decisions).
-
-**Considerations:**
-- Programs have different eligibility criteria: a household member may qualify for Medicaid but not SNAP; SNAP evaluates the household as a unit while Medicaid evaluates each person individually for MAGI
-- Federal regulations require a Notice of Action with distinct outcomes per program per member (7 CFR § 273.2(h), 42 CFR § 435.917) — a flat application-level record cannot produce this without embedding the per-member structure anyway
-
-**Options:**
-- **(A)** One determination record per application with a flat approved/denied status
-- **(B)** ✓ Determination (per application) containing Decision records (per person per program); Determination status derived from the aggregate state of its Decisions
-
----
-
-### Decision 3: Ownership of expedited screening
-
-**Status:** Decided: B
-
-**What's being decided:** Which domain is responsible for evaluating SNAP expedited screening criteria — whether that evaluation belongs in Intake (data collection) or in Eligibility (program rules and determination).
-
-**Considerations:**
-- Expedited screening is an eligibility determination: it applies program-defined income and resource thresholds to determine which regulatory processing track applies (7 CFR § 273.2(i)); it is not a data collection or intake function
-- Placing program-rule evaluation in Intake couples the data collection domain to eligibility criteria that can change independently; any future expedited-equivalent criteria for other programs would follow the same pattern, progressively embedding eligibility logic in the wrong domain
-
-**Options:**
-- **(A)** Intake evaluates expedited criteria at submission and sets the flag on the Application; Eligibility reads it when building its Determination
-- **(B)** ✓ Eligibility owns expedited screening: evaluates the criteria, records the result on the Determination, and communicates it to Intake and Workflow via event; each domain acts on the result within its own boundary
-
-**Decision:** Eligibility evaluates and is authoritative. Intake stores a copy of the result on the Application as a deliberate denormalization — the Application is the primary object caseworkers work with, and they should not need a cross-domain query to Eligibility to see whether a case is expedited.
-
----
-
-### Decision 4: Submission-time electronic evaluation scope
-
-**Status:** Decided: B
-
-**What's being decided:** Which programs receive electronic eligibility evaluation at submission — querying federal data sources to attempt an immediate Decision before caseworker review — and which do not.
-
-**Considerations:**
-- The Medicaid ex parte rule (42 CFR § 435.911) requires electronic checks before a caseworker is involved; this rule is what makes submission-time evaluation mandatory for Medicaid
-- For SNAP and TANF, applicants typically do not provide enough information at submission to make a reliable electronic determination — income and household data are self-reported and unverified at that point; the only submission-time evaluation the baseline supports for SNAP is the binary expedited flag, which uses only gross income and liquid resources against simple thresholds
-
-**Options:**
-- **(A)** Electronic evaluation at submission for all programs — attempt an immediate Decision for SNAP, Medicaid, TANF, and others using whatever data is available
-- **(B)** ✓ Electronic evaluation at submission only for Medicaid; SNAP gets only the binary expedited flag; TANF and other programs get neither at baseline
-
-**Customization:** See [Submission-time electronic evaluation for non-Medicaid programs](#submission-time-electronic-evaluation-for-non-medicaid-programs).
-
----
-
-### Decision 5: All-determined tracking
-
-**Status:** Decided: A
-
-**What's being decided:** How Eligibility knows when all person-program combinations for an application are resolved so it can fire the all-determined signal.
-
-**Options:**
-- **(A)** ✓ Eligibility tracks Decision terminal states internally on the Determination; when the last pending Decision resolves, Eligibility fires `eligibility.determination.completed`
-- **(B)** Intake tracks which determination events it has received and fires a signal when the count matches the expected set
-
-**Decision:** Option A is the right owner: the entity that owns the Decisions can directly observe when the last one resolves. Option B requires Intake to know in advance how many person-program combinations exist, which is not always deterministic — some members may be found categorically ineligible before evaluation completes, reducing the expected count.
-
----
-
-### Decision 6: Conditions for automatic Decision resolution
-
-**Status:** Decided: A
-
-**What's being decided:** Under what conditions a Decision can be recorded automatically — without caseworker review — at application submission.
-
-**Considerations:**
-- 45 CFR § 435.911 requires Medicaid to be auto-determined when electronic data is sufficient — income from IRS (FDSH FTI), citizenship from SSA records (FDSH SSA), existing coverage from Medicare and VCI checks
-- SNAP cannot be auto-determined: federal law requires a caseworker interview before a SNAP determination (7 CFR § 273.2(e))
-- If an application includes both Medicaid and SNAP, Medicaid decisions may auto-complete while SNAP awaits caseworker review; the Determination enters `in_progress` while the SNAP Decisions remain `pending`
-
-**Options:**
-- **(A)** ✓ Auto-determination applies only when: (1) the application includes Medicaid, AND (2) all Medicaid electronic checks at submission return conclusive results; only Medicaid Decisions auto-determine — SNAP and other programs always follow the manual path
-- **(B)** Auto-determination applies to any program whose eligibility criteria can be evaluated from data available at submission (state-configurable)
-
-**Decision:** Option A follows the regulatory mandate directly. Option B would require explicit carve-outs for SNAP (which has a mandatory interview requirement) and would create risk for TANF programs that have state-defined interview or verification requirements. The configuration complexity does not justify the limited benefit.
-
----
-
-### Decision 7: Determination REST query surface
-
-**Status:** Decided: A
-
-**What's being decided:** Whether Determination and Decision are exposed as queryable REST resources by the Eligibility domain, or kept internal with outcomes available only through events.
-
-**Considerations:**
-- Without a queryable API, every consumer that needs the current determination state must either replay events or store its own copy; this is exactly what created the open gap in Intake (#248 — no per-person per-program entity) — that gap exists because Eligibility's REST surface hasn't been designed
-- Events propagate outcomes to subscribers at determination time; a REST surface provides the durable, auditable record for after-the-fact queries — audit reports, appeals, supervisory review, and state-to-federal reporting all require queryable records, not event replay
-- Making Determination queryable resolves the single-source-of-truth question: Intake can reference a Decision by ID rather than storing a full copy of the outcome
-
-**Options:**
-- **(A)** ✓ Determination and Decision are exposed as queryable REST resources; `eligibility-openapi.yaml` defines GET endpoints for both; events still propagate outcomes to subscribers for real-time reactions
-- **(B)** Determination and Decision are internal only; eligibility outcomes are available exclusively through events; consuming domains store their own projections
-
-**Decision:** Option A is the correct answer for a domain that must support audit, appeals, and federal reporting. Option B pushes the burden of state management onto every consumer and reproduces the distributed consistency problem that #248 is already trying to solve.
-
----
-
-### Decision 8: Eligibility trust boundary with Intake
-
-**Status:** Decided: A
-
-**What's being decided:** Whether Eligibility independently verifies that an application is complete and all verifications are resolved before running the rules engine, or whether it trusts Intake's signal that the application is ready for determination.
-
-**Considerations:**
-- Deciding whether verifications are complete enough to proceed is Intake's judgment to make — not Eligibility's; even if verification data is visible in the application payload Eligibility receives, re-evaluating completeness would duplicate Intake's decision-making authority, not just read its data
-- The ready-for-determination signal is Intake's authoritative declaration that its process is done; treating it as a hint to double-check rather than a guarantee undermines the domain boundary and creates an implicit coupling between Eligibility's rules and Intake's internal verification model
-
-**Options:**
-- **(A)** ✓ Eligibility trusts the ready-for-determination signal as a guarantee that the application is complete; it runs the rules engine immediately without querying verification status
-- **(B)** Eligibility independently queries Intake to confirm all verification items are resolved before running the rules engine
-
----
-
-### Decision 9: Data exchange service call ownership
-
-**Status:** Decided: A
-
-**What's being decided:** Which domain — Intake or Eligibility — is responsible for initiating each category of data exchange service call, and on what basis.
-
-**Considerations:**
-- Some data exchange calls produce **verification evidence**: results that are stored against a verification item, reviewed by a caseworker, and used to satisfy or fail a document requirement. These belong in Intake because verification item ownership belongs there.
-- Other data exchange calls feed directly into **determination logic**: results that are evaluated against program eligibility criteria (income thresholds, existing coverage) without producing a verification item or requiring caseworker review. These belong in Eligibility because they are part of the rules evaluation, not the data collection process.
-- Mixing these responsibilities would mean Intake evaluates eligibility criteria (wrong domain) or Eligibility manages verification items (wrong domain).
-
-**Options:**
-- **(A)** ✓ Intake calls verification-oriented services (identity, citizenship, immigration status, income verification — results stored as evidence against verification items); Eligibility calls determination-oriented services (MAGI income threshold evaluation, existing coverage checks — results used directly in the rules engine)
-- **(B)** One domain owns all data exchange calls and shares results with the other
-
-**Decision:** Option A follows the domain boundary directly: each domain calls the services it needs to do its own job. Intake needs verification evidence to manage its verification items; Eligibility needs income and coverage data to evaluate MAGI criteria. Neither needs what the other calls.
-
----
-
-### Decision 10: Notice of Action trigger
-
-**Status:** Decided: B
-
-**What's being decided:** Which event triggers the Notice of Action — whether the notice fires when the eligibility determination is complete or when intake closes the application.
-
-**Considerations:**
-- The NOA must wait until both determination paths have fully converged: the auto path (Medicaid RTE) and the manual path (caseworker review and optional supervisor approval); sending the notice before supervisor approval could mean notifying the applicant of an outcome that gets revised
-- `eligibility.determination.completed` fires when all Decisions are resolved, but supervisor approval (when required by state policy) happens after this event on the manual path — there is no contracted `determination.approved` event from workflow to signal completion
-- `intake.application.closed` is intake's authoritative signal that all post-determination steps are complete; both paths converge here with no new events required; state configurations without supervisor approval close immediately after `eligibility.determination.completed`
-
-**Options:**
-- **(A)** `eligibility.determination.completed` — fires when all Decisions are resolved; but fires before supervisor approval on the manual path; requires a new `determination.approved` event to handle the approval gate
-- **(B)** ✓ `intake.application.closed` — fires after all post-determination steps are complete; supervisor approval gates the close on the manual path; both paths converge cleanly; no new events needed
-
-**Deferred:** Full implementation requires the Communications domain design (not yet designed) and an intake rule set that creates a notice resource at close. Tracked in #248.
-
----
-
-### Decision 11: Eligibility rules engine scope
-
-**Status:** Decided: C
-
-**What's being decided:** Whether program eligibility rules — income thresholds, categorical eligibility criteria, household composition rules — are contracted as part of the baseline, left to the state adapter, or expressed as overlay-customizable rules contracts.
-
-**Considerations:**
-- Program eligibility criteria are highly program-specific, state-variable, and subject to federal regulatory changes; a contracted ruleset the blueprint maintains would require constant updates as regulations change
-- Unlike intake and workflow rules (which define event orchestration — task creation, verification checklist generation, state machine transitions), eligibility evaluation rules involve complex income calculations, household composition logic, and program-specific criteria that differ substantially across states and programs
-- States use a wide variety of rules engines in their existing systems: IBM Cúram rules framework, Pega decision tables, Drools, Corticon, and custom implementations; mandating a specific evaluation engine would constrain adoption
-- Rules contracts (see [Rules Contracts](../../blueprint-core/docs/concepts/rules-contracts.md)) change what's possible here: they are state-authored and overlay-customizable — the blueprint provides a baseline structure that states extend, rather than maintaining program criteria itself. The compiled graph format is portable and engine-agnostic, so states on Corticon or Drools can replace the reference evaluator without abandoning the contract format.
-
-**Options:**
-- **(A)** Blueprint maintains contracted eligibility rules — impractical; requires the blueprint to keep program criteria current for all programs and state configurations
-- **(B)** Rules engine is fully adapter-layer — the blueprint defines inputs and outputs; states implement evaluation logic entirely in their adapter
-- **(C)** ✓ Rules contracts as a baseline authoring format — the blueprint ships a baseline `eligibility-rules.yaml` that states customize via overlay; the compiled graph is evaluated by `blueprint-rules-engine` by default but is replaceable; states with existing rules engines can still implement evaluation at the adapter layer and ignore the rules contract artifacts
-
-**Decision:** Option C gives states a structured, auditable starting point without requiring the blueprint to maintain program-specific logic. A state that already has Corticon or IBM Cúram can adopt the adapter-layer path (Option B); a state building from scratch has a ready-made rules contract to extend.
-
----
-
-### Decision 12: Who creates Determination and Decision records
-
-**Status:** Decided: B
-
-**What's being decided:** Whether Eligibility creates its own Determination and Decisions in response to the application submitted event, or whether Intake creates them as part of its submission handler before Eligibility begins evaluation.
-
-**Considerations:**
-- At submission time, Intake holds the authoritative data about who applied and for what programs — member records, program selections, household data, income, expenses, and assets are all in Intake's domain. Eligibility does not own or have direct access to this data.
-- The current two-step chain — Eligibility creates Determination → `eligibility.determination.created` → Intake creates Decisions — introduces timing complexity and a cross-domain write in the wrong direction. Intake writing into Eligibility's domain is acceptable under the two-condition constraint (Intake is authoritative; fire-and-forget). Eligibility writing back into Intake to trigger Decision creation reverses the dependency without a clear authority justification.
-- Submission-time evaluations (expedited SNAP screening, Medicaid ex parte) fire immediately at submission — before any caseworker action. They require the application snapshot to already exist on the records at the moment evaluation begins. If Eligibility creates the Determination first, it cannot populate the snapshot without querying Intake synchronously.
-- IBM Cúram, Salesforce Government Cloud, and most major case management platforms create evaluation records as part of the intake submission step, not asynchronously afterward. This is the natural place where the authoritative data is assembled and handed off to the rules engine.
-
-**Options:**
-- **(A)** Eligibility subscribes to `intake.application.submitted`, creates the Determination, emits `eligibility.determination.created`, and Intake subscribes to that event to create Decisions — a two-step chain with Eligibility and Intake taking turns writing into each other's domain
-- **(B)** ✓ Intake creates the Determination and all Decisions in its submission handler, pre-populating each with an application data snapshot; Eligibility owns the records and begins evaluation immediately
-
-**Decision:** Option B eliminates the event chain, reduces timing complexity, and puts record creation with the domain that holds the data to seed it correctly. The `eligibility.determination.created` subscription is removed from Intake's state machine. See [Cross-domain seeding pattern](../../blueprint-core/docs/patterns/cross-domain-communication.md#seeding) for the two-condition constraint that governs when Intake may write into another domain.
-
----
-
-### Decision 13: Application data snapshot
-
-**Status:** Decided: B
-
-**What's being decided:** How the Eligibility rules engine receives the application data it needs for evaluation — whether it queries Intake at evaluation time to fetch current data, or whether each Determination and Decision carries a stored copy of the data assembled at creation.
-
-**Background:** The eligibility adapter is a state-provided black box that cannot call back into the blueprint's APIs. All data must be in the adapter request body. The state machine can only include data it can read from Eligibility's own records — it cannot make a live cross-domain query to Intake at adapter call time.
-
-**Considerations:**
-- The adapter spec defines the required shapes: `IndividualDeterminationRequest` (per-member programs: member context, verification summary) and `HouseholdDeterminationRequest` (household programs: all member contexts, household data, verification summary). The state machine must be able to assemble these request bodies without a live Intake query.
-- IBM Cúram calls this the **determination context** — a point-in-time snapshot of application evidence assembled for the rules engine, separate from the live intake records. Salesforce Government Cloud uses dedicated evaluation objects that carry the data through the evaluation workflow. The broader pattern is CQRS / materialized read model: the domain that needs to evaluate data maintains its own read-optimized copy.
-- A stored snapshot also provides a durable audit record of exactly what data was used in each evaluation — required for federal reporting, appeals, and oversight reviews.
-- Three mechanisms keep the snapshot current across the full application lifecycle: (1) **At submission** — Intake populates snapshots when creating the Determination and Decisions; required because expedited SNAP screening and Medicaid ex parte evaluation fire immediately before any caseworker action. (2) **New member added post-submission** — when a member is added to a submitted application, Intake creates new Decisions for that member × their applied-for programs and populates the snapshot with that member's current data; evaluation begins immediately on the new Decisions. (3) **Evaluate calls** — snapshots are refreshed from current Intake data before invoking the rules engine; caseworker review is the phase where data is corrected and enriched, and evaluating against stale submission-time data would undermine that work. See [Decision 15](#decision-15-evaluation-runs-and-history).
-
-**Options:**
-- **(A)** Eligibility queries Intake at evaluation time to fetch current application data before each adapter call
-- **(B)** ✓ Each Determination and Decision carries a stored snapshot of application data: `Determination.householdSnapshot` (household composition, shelter costs, utilities) and `Decision.memberSnapshot` + `Decision.verificationSummary` (member context, verification statuses). Decision links to its Determination for household-level data when the adapter needs it. The snapshot is populated by Intake at record creation and refreshed at each evaluate call. See [Decision 15](#decision-15-evaluation-runs-and-history).
-
-**Decision:** Option A requires a synchronous cross-domain query from Eligibility to Intake inside the evaluation flow, creating a runtime dependency that the adapter boundary was designed to avoid. Option B gives the state machine everything it needs in its own domain's records, consistent with the adapter black-box constraint. Refreshing snapshots at each evaluate call (not continuous synchronization) avoids the complexity of maintaining a live projection while still ensuring the adapter receives post-review data when it matters most. That refresh is the evaluate step itself — see [Decision 15](#decision-15-evaluation-runs-and-history); entity lifecycle events on Decision and Determination record the updated entity state at each evaluate call, providing the audit trail of what data the rules engine received.
-
----
-
-### Decision 14: Evaluation trigger alignment
-
-**Status:** Decided
-
-**What's being decided:** Which event triggers each submission-time evaluation — and how Eligibility avoids evaluating before all Decisions are created when multiple Decisions are seeded in rapid succession.
-
-**Background:** With Intake creating the Determination and all Decisions in a single submission handler, there is a window between Determination creation and the last Decision being created. Evaluation that requires the full household picture (all Decisions) must not fire before that window closes.
-
-**Considerations:**
-- Expedited SNAP screening (`ExpeditedScreeningRequest`) requires only `household` data, which is on the Determination snapshot. It does not need any Decisions to exist. Triggering on the first SNAP Decision would work today but is fragile.
-- Medicaid ex parte evaluation is inherently per-member: it uses only that Decision's `memberSnapshot` and the electronic check results for that member. No coordination with other Decisions is required.
-- Final determination needs all Decisions and all post-review data. `intake.application.review_completed` is the explicit signal from Intake that review is complete and all data is ready.
-
-**Options:**
-- **(A)** All submission-time evaluations trigger on `eligibility.decision.created`; a coordination mechanism tracks whether all Decisions are present before household-level evaluations run
-- **(B)** ✓ Each evaluation fires on the event that guarantees its required data exists: expedited SNAP on **Determination creation** (household data only, no Decisions needed); Medicaid ex parte on each **Medicaid Decision creation** (per-member, no coordination needed); final determination on `intake.application.review_completed` (all Decisions exist, snapshots refreshed)
-
-**Decision:** Option B avoids the coordination problem entirely by aligning each trigger with its actual data dependency. No separate "seal" or "all Decisions ready" event is needed. The `eligibility.decision.created` event continues to trigger Medicaid data exchange initiation — the only submission-time evaluation that requires individual Decision existence.
-
----
-
-### Decision 15: Evaluation runs and history
-
-**Status:** Decided: B
-
-**What's being decided:** Whether trial evaluation runs during caseworker review are supported, and how the audit trail for each evaluation is maintained.
-
-**Background:** Caseworkers commonly run the rules engine multiple times during review — correcting income figures, adding household members, resolving verifications, and re-running to see the effect before committing. The blueprint needs a way to support these intermediate runs without affecting official Decision records.
-
-**Considerations:**
-- Trial runs and official runs invoke the same rules engine with the same inputs; the difference is only what happens to the result — trial runs do not update Decision status or fire downstream events
-- For SNAP, both the determination-level and per-Decision-level evaluate paths require full household data — SNAP income and resource tests apply to the household as a unit, so a per-Decision evaluate must access all members' current data via the Determination link; Medicaid MAGI evaluation is per-person and requires household composition for FPL calculation but not all members' income data
-- The platform event log already records every entity lifecycle event — full fields on create, changed fields on update — queryable by subject (entity ID) and trace ID, providing a complete reconstruction of entity state at any point in time.
-- Each evaluate call refreshes the application data snapshots on the Determination and relevant Decisions from current Intake data before invoking the rules engine. When snapshots change, the platform event log records the updated entity state — the sequence of update events across evaluate calls is the audit history of what data changed during review.
-- IBM Cúram and Salesforce Government Cloud both support simulation/trial evaluations; both treat the platform event log (or equivalent) as the audit record rather than a separate evaluation entity.
-
-**Options:**
-- **(A)** No trial run support — evaluation only happens on the official event-driven path; caseworkers cannot preview outcomes before marking review complete
-- **(B)** ✓ Add evaluate endpoints for both trial and official runs; audit history comes from entity lifecycle events on Decision and Determination (updated entity state logged via `decision.updated` and `determination.updated`); trace context propagated through snapshot refresh → rules engine → status update links the data state to the outcome in the event log
-
-**Decision:** Option B reuses existing platform infrastructure and avoids a new entity. The snapshot refresh on each evaluate call naturally produces `decision.updated` and `determination.updated` events recording the updated entity state — replaying these events reconstructs the data state at any point in the review cycle. For official runs, the trace ID propagated through the evaluate sequence links the data snapshot to the Decision outcomes in the event log. Trial runs return projected outcomes synchronously and publish the same lifecycle events; they do not update `Decision.status` or fire `eligibility.decision.completed` events.
+| 1 | [Eligibility trigger at submission](decisions/eligibility-0001-eligibility-trigger-at-submission.md) | Eligibility subscribes to the application submitted event rather than being called directly by Intake |
+| 2 | [Determination entity model](decisions/eligibility-0002-determination-entity-model.md) | Two-level: Determination per application contains Decisions per person per program |
+| 3 | [Ownership of expedited screening](decisions/eligibility-0003-ownership-of-expedited-screening.md) | Eligibility owns the expedited screening evaluation; Intake and Workflow react to the result via event |
+| 4 | [Submission-time electronic evaluation scope](decisions/eligibility-0004-submission-time-electronic-evaluation-scope.md) | Electronic eligibility evaluation at submission applies to Medicaid only; SNAP has the binary expedited flag; other programs get neither |
+| 5 | [All-determined tracking](decisions/eligibility-0005-all-determined-tracking.md) | Eligibility tracks Decision terminal states internally and fires one all-determined event when the last resolves |
+| 6 | [Conditions for automatic Decision resolution](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) | Automatic Decision resolution applies to Medicaid only when all electronic checks at submission return conclusive results |
+| 7 | [Determination REST query surface](decisions/eligibility-0007-determination-rest-query-surface.md) | Determination and Decision are exposed as queryable REST resources; Eligibility is the authoritative record |
+| 8 | [Eligibility trust boundary with Intake](decisions/eligibility-0008-eligibility-trust-boundary-with-intake.md) | Eligibility trusts Intake's ready-for-determination signal and does not independently verify application completeness |
+| 9 | [Data exchange service call ownership](decisions/eligibility-0009-data-exchange-service-call-ownership.md) | Intake calls verification-oriented services; Eligibility calls determination-oriented services |
+| 10 | [Notice of Action trigger](decisions/eligibility-0010-notice-of-action-trigger.md) | NOA triggered at `intake.application.closed` — fires after all post-determination steps including supervisor approval |
+| 11 | [Eligibility rules engine scope](decisions/eligibility-0011-eligibility-rules-engine-scope.md) | Rules contracts provide a baseline authoring format states customize; adapter-layer evaluation remains available for states with existing rules engines |
+| 12 | [Who creates Determination and Decision records](decisions/eligibility-0012-who-creates-determination-and-decision-records.md) | Intake creates both at submission; Eligibility owns and evaluates them |
+| 13 | [Application data snapshot](decisions/eligibility-0013-application-data-snapshot.md) | Determination and Decision carry a point-in-time snapshot of application data populated by Intake at creation, refreshed at each evaluate call |
+| 14 | [Evaluation trigger alignment](decisions/eligibility-0014-evaluation-trigger-alignment.md) | Each submission-time evaluation fires on the event that guarantees its required data exists |
+| 15 | [Evaluation runs and history](decisions/eligibility-0015-evaluation-runs-and-history.md) | Evaluate endpoints support trial and official runs; platform entity lifecycle events provide the audit history |
 
 ---
 
@@ -448,10 +169,10 @@ Eligibility also subscribes to `application.withdrawn` from Intake. When an appl
 
 | Element | Reason | Decision |
 |---|---|---|
-| `Decision.path` field | Federal audit and CMS reporting requirement: ex parte determinations must be distinguishable from caseworker-reviewed determinations | [Decision 6](#decision-6-conditions-for-automatic-decision-resolution) |
-| `Decision.denialReasonCode` | Required for the Notice of Action and the appeals record; removal would prevent the agency from meeting the written notice requirement (7 CFR § 273.2(h), 42 CFR § 435.917) | [Decision 2](#decision-2-determination-entity-model) |
-| Medicaid auto-determination | Required by the ex parte rule — states must attempt RTE before involving a caseworker (42 CFR § 435.911) | [Decision 6](#decision-6-conditions-for-automatic-decision-resolution) |
-| SNAP manual path | A caseworker interview is required before a SNAP determination; auto-determination for SNAP is not permitted under federal law (7 CFR § 273.2(e)) | [Decision 6](#decision-6-conditions-for-automatic-decision-resolution) |
+| `Decision.path` field | Federal audit and CMS reporting requirement: ex parte determinations must be distinguishable from caseworker-reviewed determinations | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
+| `Decision.denialReasonCode` | Required for the Notice of Action and the appeals record; removal would prevent the agency from meeting the written notice requirement (7 CFR § 273.2(h), 42 CFR § 435.917) | [Decision 2](decisions/eligibility-0002-determination-entity-model.md) |
+| Medicaid auto-determination | Required by the ex parte rule — states must attempt RTE before involving a caseworker (42 CFR § 435.911) | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
+| SNAP manual path | A caseworker interview is required before a SNAP determination; auto-determination for SNAP is not permitted under federal law (7 CFR § 273.2(e)) | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
 
 ### Determination and Decision entity fields
 
@@ -461,11 +182,11 @@ States may add fields to Determination and Decision to track state-specific data
 
 The baseline treats terminal Decision states (`approved`, `denied`, `ineligible`) as final — once set, no further evaluation occurs. This is the correct default for the standard processing path.
 
-States that need caseworkers to correct terminal Decisions — for example, overriding an ex parte auto-determination that was incorrectly resolved before caseworker review — can implement a revision path at the adapter layer: a mechanism to return a Decision to `pending` and re-evaluate it via the standard evaluate path (see [Decision 15](#decision-15-evaluation-runs-and-history)). Two constraints apply: (1) `Decision.path` must be updated to `manual` when a caseworker overrides an auto-determined result, to preserve the regulatory distinction between ex parte and caseworker-reviewed determinations required for CMS reporting; (2) entity lifecycle events on the relevant Decision and Determination provide the before-and-after audit trail for any oversight or appeals review.
+States that need caseworkers to correct terminal Decisions — for example, overriding an ex parte auto-determination that was incorrectly resolved before caseworker review — can implement a revision path at the adapter layer: a mechanism to return a Decision to `pending` and re-evaluate it via the standard evaluate path (see [Decision 15](decisions/eligibility-0015-evaluation-runs-and-history.md)). Two constraints apply: (1) `Decision.path` must be updated to `manual` when a caseworker overrides an auto-determined result, to preserve the regulatory distinction between ex parte and caseworker-reviewed determinations required for CMS reporting; (2) entity lifecycle events on the relevant Decision and Determination provide the before-and-after audit trail for any oversight or appeals review.
 
 ### Submission-time electronic evaluation for non-Medicaid programs
 
-The baseline runs electronic eligibility checks at submission only for Medicaid, where the federal ex parte rule requires it. States that want submission-time evaluation for SNAP, TANF, or other programs can overlay a rules configuration that queries additional data sources at submission and either resolves Decisions immediately or leaves them pending based on results. For determination-oriented checks — those that evaluate program eligibility criteria directly — results are stored in `Decision.electronicChecks`, which is structurally present on all Decisions; no schema change is required for that path. Verification-oriented checks at submission (producing evidence against a document requirement) remain Intake's responsibility per [Decision 9](#decision-9-data-exchange-service-call-ownership). See [Decision 4](#decision-4-submission-time-electronic-evaluation-scope) for why the baseline does not include this.
+The baseline runs electronic eligibility checks at submission only for Medicaid, where the federal ex parte rule requires it. States that want submission-time evaluation for SNAP, TANF, or other programs can overlay a rules configuration that queries additional data sources at submission and either resolves Decisions immediately or leaves them pending based on results. For determination-oriented checks — those that evaluate program eligibility criteria directly — results are stored in `Decision.electronicChecks`, which is structurally present on all Decisions; no schema change is required for that path. Verification-oriented checks at submission (producing evidence against a document requirement) remain Intake's responsibility per [Decision 9](decisions/eligibility-0009-data-exchange-service-call-ownership.md). See [Decision 4](decisions/eligibility-0004-submission-time-electronic-evaluation-scope.md) for why the baseline does not include this.
 
 ## Out of scope
 
@@ -489,7 +210,7 @@ The baseline runs electronic eligibility checks at submission only for Medicaid,
 | Expedited SNAP screening | Required by 7 CFR § 273.2(i) | **Planned** — see #275 |
 | Denial reason codes | Required for NOA and appeals (7 CFR § 273.2(h), 42 CFR § 435.917) | **Planned** — see #275 |
 | Determination path tracking (auto vs. manual) | Required for CMS reporting; distinguishes ex parte from caseworker-reviewed determinations | **Planned** — see #275 |
-| Queryable Determination and Decision REST API | Required for audit, appeals, and federal reporting; avoids distributed state duplication across consumers | **Planned** — see [Decision 7](#decision-7-determination-rest-query-surface) and #275 |
+| Queryable Determination and Decision REST API | Required for audit, appeals, and federal reporting; avoids distributed state duplication across consumers | **Planned** — see [Decision 7](decisions/eligibility-0007-determination-rest-query-surface.md) and #275 |
 
 ### Submission-time evaluation
 
@@ -502,8 +223,8 @@ The baseline runs electronic eligibility checks at submission only for Medicaid,
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Configurable program eligibility rules | Standard in government benefits platforms | **Planned** — rules contracts provide a baseline authoring format that states customize via overlay; states with existing rules engines can still implement evaluation at the adapter layer. See [Decision 11](#decision-11-eligibility-rules-engine-scope) |
-| Categorical eligibility (SSI linkage, TANF-linked categorical SNAP) | Regulatory option for SNAP (7 CFR § 273.2(j)) | **Planned** — expressible as facts in a rules contract. See [Decision 11](#decision-11-eligibility-rules-engine-scope) |
+| Configurable program eligibility rules | Standard in government benefits platforms | **Planned** — rules contracts provide a baseline authoring format that states customize via overlay; states with existing rules engines can still implement evaluation at the adapter layer. See [Decision 11](decisions/eligibility-0011-eligibility-rules-engine-scope.md) |
+| Categorical eligibility (SSI linkage, TANF-linked categorical SNAP) | Regulatory option for SNAP (7 CFR § 273.2(j)) | **Planned** — expressible as facts in a rules contract. See [Decision 11](decisions/eligibility-0011-eligibility-rules-engine-scope.md) |
 | Mixed-program household handling | Required by multi-program application support | **Planned** — covered by the per-person per-program Decision model |
 
 ## References

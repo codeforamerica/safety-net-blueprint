@@ -54,45 +54,12 @@ Intake's Application state machine handles both the initial and follow-up events
 
 ## Key Design Decisions
 
-### Decision 1: PII stays off the event bus
-
-**Status:** Decided
-
-**What's being decided:** Whether `intake.application.submitted` should carry member PII (name, DOB, SSN, address) needed for person matching.
-
-**Decision:** The event carries `memberIds` only. Client Management calls back to the Intake API with appropriate authorization to retrieve PII for matching. The event bus is lower-trust infrastructure — broader fan-out, longer retention, more consumers — and PII should only travel over direct authenticated connections to the consumer that needs it. This is consistent with how FHIR-based systems handle patient matching: the match request references a resource endpoint rather than embedding identifiers in the message.
-
----
-
-### Decision 2: No person record created on no-match at application time
-
-**Status:** Decided
-
-**What's being decided:** Whether Client Management should auto-create a person record when no match is found at submission time.
-
-**Decision:** No. Applying for benefits does not establish a permanent relationship with the system — the application may be withdrawn, denied, or abandoned. A person record is a long-lived, authoritative record; creating one before any outcome is determined risks polluting the system with records for people who never receive services. Person creation is deferred to a later lifecycle event where the relationship is established (e.g., case creation). When no match is found, Client Management returns `no_match` and `personId` remains null on the `ApplicationMember` record.
-
----
-
-### Decision 3: Match only applying members
-
-**Status:** Decided
-
-**What's being decided:** Whether all household members should be matched against person records, or only those applying for benefits.
-
-**Decision:** Only members with a non-empty `programsApplyingFor` are matched. Household members counted for size only (e.g., non-citizen members counted for SNAP household size but not applying for Medicaid) have no reason to appear in the person registry at application time. This determination is made by Client Management based on the member record it fetches — the `application.submitted` event carries all `memberIds` and Client Management filters.
-
----
-
-### Decision 4: One `person.match_resolved` event per member
-
-**Status:** Decided
-
-**What's being decided:** Whether to emit one event per application (all members resolved together) or one event per member as each resolves.
-
-**Decision:** One event per member. Matching each member may take different amounts of time (especially when manual review is required for one member but not others). Emitting per-member allows Intake to record results incrementally rather than blocking the entire application on the slowest member. When `review_required` is returned, a follow-up `person.match_resolved` is emitted after manual resolution.
-
----
+| # | Decision | Summary |
+|---|---|---|
+| 1 | [PII stays off the event bus](decisions/client-management-0001-pii-stays-off-the-event-bus.md) | Whether `intake.application.submitted` should carry member PII (name, DOB, SSN, address) needed for person matching. |
+| 2 | [No person record created on no-match at application time](decisions/client-management-0002-no-person-record-created-on-no-match-at-application.md) | Whether Client Management should auto-create a person record when no match is found at submission time. |
+| 3 | [Match only applying members](decisions/client-management-0003-match-only-applying-members.md) | Whether all household members should be matched against person records, or only those applying for benefits. |
+| 4 | [One `person.match_resolved` event per member](decisions/client-management-0004-one-personmatchresolved-event-per-member.md) | Whether to emit one event per application (all members resolved together) or one event per member as each resolves. |
 
 ## Key Design Questions
 

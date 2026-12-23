@@ -373,7 +373,7 @@ This follows the split the Twelve-Factor App calls build, release, run (https://
 
 An environment's routing and adapters are for the runtime that environment runs in. An adapter written for a page, such as one that transcribes with Whisper in the browser, belongs to an environment that runs in a page.
 
-See [Decision 2](#decision-2-how-an-environment-differs).
+See [Decision 2](../decisions/build-and-release-0002-how-an-environment-differs.md).
 
 ### 8. Output
 
@@ -411,65 +411,8 @@ npm run build -- --help
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [State customization mechanism](#decision-1-state-customization-mechanism) | OpenAPI Overlay Specification over allOf inheritance, separate specs per state, or config-driven variants |
-| 2 | [How an environment differs](#decision-2-how-an-environment-differs) | At release, an overlay for sign-in, then an env file filling every `${VAR}`; the environment's routing and other config travel in the release |
-
----
-
-### Decision 1: State customization mechanism
-
-**Status:** Decided
-
-**What's being decided:** How states customize base contracts for their jurisdiction — enum values, additional fields, terminology differences, state-specific schemas — without forking the base repository.
-
-**Considerations:**
-- Safety net programs are 90%+ identical across states. The variation is real but proportional: a few enum values, a handful of state-specific fields, occasionally a fundamentally different schema for one resource.
-- Any approach that requires states to maintain parallel copies of largely-identical specs creates a long-term maintenance burden — base fixes must be applied N times, and states drift apart.
-- The OpenAPI Overlay Specification (v1.0.0, 2024) provides a standard declarative format for surgical modifications. Overlay actions target JSONPath expressions in base specs; changes are proportional to actual differences; overlays are auditable diffs. This is the pattern Redocly, Bump.sh, and other tooling vendors have aligned around.
-- The blueprint extends the standard with actions of its own (`replace`, `add`, `rename`, and `append`, deprecated since `update` adds to arrays as the standard has it) and lets an overlay name the one file it changes with `extends` or the one context with `x-domain`; an action that matches several documents stops the build rather than applying to each. Build output is standard OpenAPI that works with any downstream tool.
-
-**Options:**
-
-| Option | Considered | Chosen |
-|--------|------------|--------|
-| Fork per state | Yes | No |
-| `allOf` schema inheritance | Yes | No |
-| Separate specs per state in one repo | Yes | No |
-| Config-driven variants (custom format) | Yes | No |
-| OpenAPI Overlay Specification | Yes | **Yes** |
-
-*Reconsider if:* A state needs customizations that can't be expressed as JSONPath modifications (e.g., wholesale restructuring of domain organization), or if the Overlay Specification tooling ecosystem fails to mature.
-
----
-
-### Decision 2: How an environment differs
-
-**Status:** Decided
-
-**What's being decided:** How one deployment's contracts differ from another's, such as signing in through a state's identity provider in production and naming the caller in a sandbox, while the contracts are built once for every deployment.
-
-**Considerations:**
-- The Twelve-Factor App splits build, release and run, and keeps what differs by deployment out of the build. Its config factor puts config in environment variables and advises against named environments.
-- Most of what differs is a value, such as an address or a policy threshold. A value can be anywhere in the contracts, including in a ruleset whose graph is generated from it.
-- One thing differs in shape: how callers sign in. A sandbox names the caller in a header; production uses the state's identity provider. A variable can't change a scheme's type.
-- Kustomize writes what differs in one environment as an overlay on a shared base, and Flux substitutes `${VAR}`s across the result afterward. The set already uses OpenAPI overlays for a state's changes.
-- Release doesn't regenerate, so an overlay that changed a ruleset, a state machine or a composition at release would leave what was generated from it stale.
-- Everything released is published, so a secret stays with what runs.
-
-**Options:**
-
-| Option | Considered | Chosen |
-|--------|------------|--------|
-| `${VAR}` placeholders filled in at build, with `x-environments` markers to keep a node only in some environments | Yes | No |
-| An overlay per environment that can change anything, applied at release | Yes | No |
-| `${VAR}`s left for what runs the contracts to fill in | Yes | No |
-| An overlay per environment for sign-in only, then an env file filling every `${VAR}`, both at release | Yes | **Yes** |
-
-Filling in at build meant a build per environment, and markers spread what differs by environment through the contracts. An overlay that can change anything at release can change what generation read, leaving its output stale. Left for what runs them, `${VAR}`s reach a rules engine as text where it needs a number. Limiting the overlay to sign-in and filling every value at release, as Flux does after a Kustomize overlay, builds once, keeps what was generated consistent with its source, and gives every document the same value.
-
-An event's type is the same in every deployment, as CloudEvents gives a type to whoever defines it. Which deployment sent an event is its `source`, from the set's `events.source`.
-
-*Reconsider if:* Environments multiply to the point that each overlay repeats most of another's, which Twelve-Factor's warning about named environments is about.
+| 1 | [State customization mechanism](../decisions/build-and-release-0001-state-customization-mechanism.md) | OpenAPI Overlay Specification over allOf inheritance, separate specs per state, or config-driven variants |
+| 2 | [How an environment differs](../decisions/build-and-release-0002-how-an-environment-differs.md) | At release, an overlay for sign-in, then an env file filling every `${VAR}`; the environment's routing and other config travel in the release |
 
 ---
 

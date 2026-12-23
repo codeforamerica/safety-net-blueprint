@@ -32,7 +32,7 @@ rather than writing a placeholder.
 - Contract artifacts
   - `contains`: Table mapping artifact type to file name.
 - Key design decisions
-  - `contains`: Quick-reference table (number, linked title, one-line summary), then one subsection per decision.
+  - `contains`: Quick-reference table (number, title linked to its decision record, one-line summary). The decisions themselves are records of their own (Decision records, below).
 - Customization
   - `contains`: Baseline constraints table, then one subsection per configurable area.
 - Out of scope
@@ -42,24 +42,23 @@ rather than writing a placeholder.
 - References
   - `contains`: Regulatory citations, standards, related documents.
 
-### Decision sections
+### Decision records
 
-Each decision gets its own subsection under "Key design decisions".
+Write each design decision as a record of its own, an architecture decision record in the [MADR](https://adr.github.io/madr/) format, in the package's docs/decisions/ folder. Name it for the doc it comes from and number it within that, in four digits: `intake-0003-short-title.md` for `intake-architecture.md`. That doc lists it in its Key design decisions table, and the Explorer shows it under that doc.
 
-#### Required fields
+Start it with front matter:
 
-- `status`: Decided: B — include the letter of the chosen option.
-- `whats_being_decided`: One sentence naming the problem or constraint forcing the decision, then what is being chosen. Not "whether to use X or Y".
-- `considerations`: 2-4 bullets. Vendor comparisons and regulatory factors go here and nowhere else.
-- `options`: Lettered A, B, C. Two or three realistic alternatives. The chosen one gets a checkmark.
+- `description`: One line, the same as its summary in the doc's table.
+- `status`: `accepted`, `proposed`, or `superseded by intake-0012` when a later record replaces it. Keep a superseded record and its number.
 
-#### Optional fields
+Then these sections, in this order. Omit an optional one that has nothing in it.
 
-- `background`: Context a reader needs before the options make sense. Omit for straightforward decisions.
-- `decision`: Prose summary when the chosen option has nuance the checkmark does not capture.
-- `known_gap`: A limitation of the chosen approach that implementers should know about, and how to address it.
-- `deferred`: Items punted to a later issue. Reference the issue number.
-- `customization`: Pointer to the Customization subsection, when a rejected option is one a state might still pursue.
+- Context and Problem Statement: One sentence naming the problem or constraint forcing the decision, then what is being chosen; not "whether to use X or Y". Then any background a reader needs before the options make sense.
+- Decision Drivers: 2–4 bullets. Vendor comparisons and regulatory factors go here and nowhere else.
+- Considered Options: Lettered A, B, C. Two or three realistic alternatives, each with what it gives and costs. The chosen one gets a checkmark.
+- Decision Outcome: "Chosen option: B." then why, when the checkmark doesn't say it all.
+  - Consequences (optional, a subsection): a limitation of the chosen option that implementers should know about, and how to address it.
+- More Information (optional): a pointer to the doc's Customization section when a rejected option is one a state might still pursue; items left for later; and the doc the decision belongs to.
 
 ### Baseline constraints
 
@@ -92,7 +91,7 @@ Compared against JSM, ServiceNow, IBM Curam, Salesforce Government Cloud.
 
 ### Writing rules
 
-- `rationale_placement`: Rationale and vendor comparisons belong only in decision sections. Elsewhere, link to the decision instead of restating it.
+- `rationale_placement`: Rationale and vendor comparisons belong only in decision records. Elsewhere, link to the record instead of restating it.
 - `process_sections`: No implementation details in process sections — no event names, field names, or domain names. Write "a caseworker task is created", not "the workflow domain creates a task when application.submitted fires".
 - `explain_why`: Every field, state, and process step states why it exists — regulatory requirement (cite it), architectural reasoning (name the problem it solves), or industry pattern (name who else does it this way). Vague purpose statements like "supports document management" are not reasons.
 - `plain_language`: Write for a policy analyst, not a software engineer. Avoid jargon ("signed URL", "polymorphic discriminator", "async quarantine"). If they would not follow a sentence, rewrite it.

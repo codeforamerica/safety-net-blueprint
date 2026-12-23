@@ -35,7 +35,7 @@ That only works if "we haven't asked yet" is distinguishable from "we asked, and
 
 The distinction is deliberate, and it is the one an engine is most likely to collapse. Reading an uncollected list as empty makes `exists(m, m.age >= 18)` answer `false` for a household whose members were never asked about — a confident wrong answer, and one that leaves a progressive interview with nothing to ask for. Absent is a question; null is an answer. The same holds inside a list: a member added before their age is known leaves "is anyone an adult" unanswered, not "no", until another member settles it.
 
-An engine that does not draw this distinction will produce different determinations from the same inputs, so it is part of the evaluation contract rather than an implementation detail. The executable form lives in `packages/blueprint-rules-engine/tests/conformance/cases.json` — a graph, inputs, and the nodes any engine must produce — which is what a replacement engine checks itself against (see [Decision 4](#decision-4-reference-implementation-not-a-mandated-engine), and [Conformance](../../../blueprint-rules-engine/docs/rules-engine.md#conformance)).
+An engine that does not draw this distinction will produce different determinations from the same inputs, so it is part of the evaluation contract rather than an implementation detail. The executable form lives in `packages/blueprint-rules-engine/tests/conformance/cases.json` — a graph, inputs, and the nodes any engine must produce — which is what a replacement engine checks itself against (see [Decision 4](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md), and [Conformance](../../../blueprint-rules-engine/docs/rules-engine.md#conformance)).
 
 Few rules models support this. DMN returns a result or fails. Traditional rules engines require full input before evaluation. FactGraph (IRS) is the only widely known prior art — it is also a dependency graph model built around incompleteness — but it is heavyweight, authored in XML and implemented in Scala. The blueprint's evaluator takes the same model in a lighter form that runs on the server and in the browser.
 
@@ -113,134 +113,12 @@ The Explorer makes rules reviewable by non-engineers. A policy analyst can load 
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [Expression language](#decision-1-expression-language) | CEL over DMN/FEEL, JSON Logic, and proprietary rule languages |
-| 2 | [Partial evaluation as the core model](#decision-2-partial-evaluation-as-the-core-model) | Evaluator runs against incomplete data and traces missing inputs — not a failure mode, a design goal |
-| 3 | [Two-artifact split: authored vs. compiled](#decision-3-two-artifact-split-authored-vs-compiled) | Authors work in `*-rules.yaml`; evaluator runs against compiled `*-graph.yaml` |
-| 4 | [Reference implementation, not a mandated engine](#decision-4-reference-implementation-not-a-mandated-engine) | Blueprint provides `blueprint-rules-engine` as a reference; states can replace it |
-| 5 | [Three invocation modes, one evaluation contract](#decision-5-three-invocation-modes-one-evaluation-contract) | State machine step, standalone endpoint, and browser client all use the same contract |
-| 6 | [How the graph format grows](#decision-6-how-the-graph-format-grows) | A graph declares its format edition as `major.minor`; the format grows by adding, and an engine refuses an edition it doesn't know |
+| 1 | [Expression language](../decisions/rules-contracts-0001-expression-language.md) | CEL over DMN/FEEL, JSON Logic, and proprietary rule languages |
+| 2 | [Partial evaluation as the core model](../decisions/rules-contracts-0002-partial-evaluation-as-the-core-model.md) | Evaluator runs against incomplete data and traces missing inputs — not a failure mode, a design goal |
+| 3 | [Two-artifact split: authored vs. compiled](../decisions/rules-contracts-0003-two-artifact-split-authored-vs-compiled.md) | Authors work in `*-rules.yaml`; evaluator runs against compiled `*-graph.yaml` |
+| 4 | [Reference implementation, not a mandated engine](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md) | Blueprint provides `blueprint-rules-engine` as a reference; states can replace it |
+| 5 | [Three invocation modes, one evaluation contract](../decisions/rules-contracts-0005-three-invocation-modes-one-evaluation-contract.md) | State machine step, standalone endpoint, and browser client all use the same contract |
+| 6 | [How the graph format grows](../decisions/rules-contracts-0006-how-the-graph-format-grows.md) | A graph declares its format edition as `major.minor`; the format grows by adding, and an engine refuses an edition it doesn't know |
 
 ---
 
-### Decision 1: Expression language
-
-**Status:** Decided: B
-
-**What's being decided:** Which expression language facts use to compute derived values — the choice shapes authoring ergonomics, evaluation portability, and the range of operations (collection filtering, arithmetic, comparison) that rules can express.
-
-**Considerations:**
-- Safety net eligibility rules make heavy use of collection operations — filtering household members by age, employment status, citizenship — that require a language with first-class list comprehensions.
-- The evaluator must run on both the server and in the browser without a compilation step. Languages with only JVM or heavyweight runtimes are not viable.
-- DMN/FEEL has strong tooling (Camunda, Trisotech) and is an OMG standard, but FEEL implementations vary significantly and none are lightweight enough for browser execution. States that author in DMN can convert to CEL; the conversion script is the integration point.
-- JSON Logic is browser-friendly but lacks list comprehensions and would require significant extensions for collection-based eligibility rules.
-- CEL (Common Expression Language) is an open standard with lightweight, browser-compatible implementations, is used by Google (Firebase, IAM) and the CNCF ecosystem, and natively supports the collection operations eligibility rules require.
-
-**Options:**
-- **(A)** DMN/FEEL
-- **(B)** ✓ CEL
-- **(C)** JSON Logic
-- **(D)** Proprietary/custom expression language
-
-**Known gap:** States that currently author rules in DMN or a vendor-specific format must produce a conversion script to CEL. The blueprint does not provide a conversion tool — the tool is the state's integration point.
-
----
-
-### Decision 2: Partial evaluation as the core model
-
-**Status:** Decided: B
-
-**What's being decided:** Whether the evaluator is designed around complete-input evaluation (run only when all inputs are available, return a result or error) or partial-input evaluation (run against whatever is known, report what is resolved and what is still needed).
-
-**Considerations:**
-- Benefits determination is never a single moment of complete information. Applications arrive incomplete. Verifications are pending. Recertification interviews surface new circumstances mid-call. A complete-input model forces all callers to assemble full input before evaluating — encoding the assembly logic in adapters or frontend code, outside the contract.
-- None of the mainstream open-source rules engines support partial evaluation. Drools defers evaluation until all required facts are present and will not run with missing inputs. json-rules-engine treats missing facts as falsey — rules that touch them silently fail, with no tracing of what's missing. GoRules rejects the call outright if required inputs are absent. NRules (Rete-based) fires rules only when all conditions are matched. FactGraph (IRS) is the only open-source prior art that supports missing-input tracing — it is also a dependency graph model built around incompleteness — but it is heavyweight, authored in XML and implemented in Scala. See [Rules Engine, Decision 1](../../../blueprint-rules-engine/docs/rules-engine.md#decision-1-new-evaluator-rather-than-adopting-factgraph-directly).
-- Partial evaluation with missing-input tracing is what enables adaptive intake flows, progressive interview tools, and real-time eligibility screening without round-trips. These are among the highest-value use cases for benefits systems.
-
-**Options:**
-- **(A)** Complete-input evaluation — fail if any required input is absent
-- **(B)** ✓ Partial evaluation — run against incomplete data, return resolved facts plus the specific input paths needed to resolve pending ones
-
----
-
-### Decision 3: Two-artifact split: authored vs. compiled
-
-**Status:** Decided: B
-
-**What's being decided:** Whether the evaluator runs against the authored `*-rules.yaml` file directly, or against a separate compiled graph artifact produced by the build pipeline.
-
-**Considerations:**
-- Running against the authored file couples the evaluator to the rules authoring format, making it harder to evolve either independently. It also means every evaluator must implement overlay resolution, `$ref` expansion, and schema validation — work the build pipeline already does for other contract types.
-- The `*-rules.yaml` file depends on blueprint-specific types and tooling, and does not include the resolved dependency graph nodes and edges — it is not universally portable. The `*-graph.yaml` contains the fully resolved graph with no blueprint dependencies: any rules engine that implements the graph schema can evaluate it. This is what makes the reference implementation replaceable (see [Decision 4](#decision-4-reference-implementation-not-a-mandated-engine)).
-- A compiled graph artifact is analogous to what the build pipeline already produces for OpenAPI specs and state machines — a normalized, validated, deployment-ready form. States deploy the compiled artifact, not the source file.
-- The compiled graph is what the Explorer visualizes and what the browser evaluator loads. Browsers should never receive raw rules files — only the compiled output.
-
-**Options:**
-- **(A)** Evaluator reads `*-rules.yaml` directly
-- **(B)** ✓ Build pipeline compiles `*-rules.yaml` → `*-graph.yaml`; evaluator runs against the compiled graph
-
----
-
-### Decision 4: Reference implementation, not a mandated engine
-
-**Status:** Decided: B
-
-**What's being decided:** Whether the blueprint mandates `blueprint-rules-engine` as the production evaluation engine, or provides it as a reference implementation that states can replace.
-
-**Considerations:**
-- Major platforms (Salesforce Government Cloud, IBM Cúram, ServiceNow) integrate with enterprise rules engines (Corticon, Drools, ILOG) rather than shipping their own. The engine is typically the most vendor-specific part of a benefits system.
-- Several states already have Corticon or IBM Cúram licenses. Mandating a different engine would block adoption.
-- The dependency graph model and evaluation contract (flat nodes map output shape — each fact keyed by name with `state`, `value`, and optional `missing` or `message` fields — and `$.path` input format) are the stable interfaces. The evaluator is an implementation of those interfaces. A state that uses Corticon in production can still use the reference evaluator in the browser and in development.
-- The reference implementation proves the model is sound and provides a working evaluator for development, testing, and browser-side use cases where a vendor engine isn't available.
-- Standard CEL is what any engine can be expected to evaluate, so baseline contracts use only standard CEL. Where it can't express something rules routinely need, Blueprint adds a function — today `list.sum()`, defined as Kubernetes defines it, since standard CEL can't total a list. Using an added function in an expression is what declares the dependency; a graph carries no separate flag. An engine that doesn't implement a function a graph uses must refuse the graph rather than approximate it, which standard CEL already does for an unknown function. Each added function is documented in the [Rules Guide](../guides/rules-guide.md#functions-blueprint-adds) precisely enough to implement elsewhere.
-
-**Options:**
-- **(A)** Mandate `blueprint-rules-engine` as the production evaluator
-- **(B)** ✓ `blueprint-rules-engine` is a reference implementation; states can replace with any engine that satisfies the evaluation contract
-
----
-
-### Decision 5: Three invocation modes, one evaluation contract
-
-**Status:** Decided: B
-
-**What's being decided:** How rulesets are invoked — whether to standardize on a single invocation model (server-side only, or browser-only) or to support multiple modes with a shared evaluation contract.
-
-**Considerations:**
-- Different use cases require different invocation contexts. Browser-side progressive evaluation during data entry cannot wait for a server round-trip. Workflow-embedded evaluation during determination needs to run inside a state machine action. Direct API integration from adapters or partner systems needs a callable HTTP endpoint.
-- A single evaluation contract (same input format, same output shape) across all three modes means rules can be tested anywhere, run anywhere, and produce consistent results everywhere. This is the same portability principle that drives the rest of the blueprint.
-- All major cloud platforms (AWS Step Functions, Salesforce Flow, Azure Logic Apps) support rules evaluation both embedded in workflows and as callable endpoints. Browser-side evaluation is newer but increasingly common in modern benefits systems.
-
-**Options:**
-- **(A)** Server-side only (state machine step + standalone endpoint)
-- **(B)** ✓ Three modes — state machine `evaluate:` step, standalone endpoint, browser client — sharing one evaluation contract
-
----
-
-### Decision 6: How the graph format grows
-
-**Status:** Decided: B
-
-**What's being decided:** The compiled graph is the interface other engines implement ([Decision 4](#decision-4-reference-implementation-not-a-mandated-engine)), and it will keep gaining what rules need — per-item facts first, more of FactGraph's capabilities after. Each addition must not break a graph or an engine that already works, and an engine given a graph it can't fully evaluate must say so instead of answering wrongly. What is being chosen is how a graph says what it needs.
-
-**Considerations:**
-- An engine that ignores what it doesn't recognize answers wrongly without saying so: a per-item fact it skips leaves every fact reading it unresolved, and a field whose meaning it doesn't know is evaluated as if absent.
-- A graph that declares the newest edition whatever it uses would make every older engine refuse every graph after each addition, including graphs that use nothing new.
-- An added CEL function already declares itself: the expression names it, and an engine without it refuses the graph ([Decision 4](#decision-4-reference-implementation-not-a-mandated-engine)). Fields need the same guarantee, and have no expression to carry it.
-
-**Options:**
-- **(A)** No version: engines ignore fields they don't know
-- **(B)** ✓ Each graph declares `formatVersion` as `major.minor`, set by the compiler from what the graph uses
-- **(C)** A full `major.minor.patch` version, as for packages
-
-**Decision:** The compiler writes the lowest edition that holds what the graph uses: `1.0` for the format before per-item facts, `1.1` for a graph with them. A graph with no `formatVersion` is `1.0`. An engine runs every edition of its major up to the one it knows and refuses a later minor or another major, naming both editions. A patch number is left out because a format has no fix that changes nothing an engine sees. The graph schema in `blueprint-core` documents each edition.
-
-The format grows by three rules:
-
-1. **New behavior comes as a CEL function** where it can, under [Decision 4](#decision-4-reference-implementation-not-a-mandated-engine): the expression declares the dependency.
-2. **Only optional fields are added, and nothing already in the format changes meaning.** A graph that uses an added field raises the minor edition. Changing what an existing field means would be a new major edition.
-3. **Metadata goes in annotations**, not the graph. Questions, citations and display text change nothing an engine computes.
-
-| Edition | Adds |
-|---|---|
-| 1.0 | The format as first defined |
-| 1.1 | Per-item facts: `as` on a list fact, and facts keyed `<list>[].<name>` |

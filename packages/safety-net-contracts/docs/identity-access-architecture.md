@@ -41,7 +41,7 @@ Key fields:
 Organizational scope claims (`counties`, `districts`, `programs`, etc.) are not part of the
 base BackendAuthContext. States add them via overlay — see [Customization](#customization).
 
-See [Decision 1](../../blueprint-core/docs/concepts/identity-access.md#decision-1-oauth-scope-granularity) for how OAuth scopes relate to this model.
+See [Decision 1](../../blueprint-core/docs/decisions/identity-access-0001-oauth-scope-granularity.md) for how OAuth scopes relate to this model.
 
 ### FrontendAuthContext
 

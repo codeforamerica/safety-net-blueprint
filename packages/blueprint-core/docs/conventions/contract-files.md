@@ -189,11 +189,11 @@ from one source, so the two cannot drift.
 
 Write a package's docs in a docs/ folder at its root, as Markdown, and list docs/ in its package.json files so they ship with it. Write only Markdown there: the build copies the folder into the build as it is.
 
-- Sort docs into folders by kind: getting-started/ for walkthroughs, guides/ for one task each, concepts/ for how something works and why, conventions/ for rules for writing contracts, patterns/ for designs to reuse. The same folder in several packages is one section in the Explorer's Docs.
+- Sort docs into folders by kind: getting-started/ for walkthroughs, guides/ for one task each, concepts/ for how something works and why, conventions/ for rules for writing contracts, patterns/ for designs to reuse, decisions/ for decision records, one file per decision in the MADR format, named for the doc it comes from and numbered within it (intake-0003-short-title.md for intake-architecture.md). The Explorer shows each record under that doc. The same folder in several packages is one section in the Explorer's Docs.
 - Give each folder a README.md that introduces the section. In its front matter, give `title`, the section's name, and `weight`, its place among sections, lowest first (getting-started 10, guides 20, concepts 30, conventions 40, patterns 50).
 - Start every doc with front matter giving `description`: one sentence saying what the doc covers. The Explorer shows it under the doc's title and in its section's list. Add `weight` only when the doc must come before the others in its section, which are listed by title.
 - Put a context's own doc at the top of docs/, named for the context and the kind, as contract files are named for the context and their type (docs/intake-architecture.md), or for the context alone (docs/transcription.md). The Explorer lists it under Domains and on the context's Docs tab. When a context spans packages, put its doc in one of them.
-- Open a doc with what it's about. Don't add status lines, "See also" lines or decision records to the top.
+- Open a doc with what it's about. Don't add status lines or "See also" lines to the top, and keep decisions in their own records, linked from the doc.
 - Link the first mention of anything another doc explains, by the relative path between the two files, also into another package's docs/. Link to the glossary only for a term no doc explains.
 
 Rationale:
