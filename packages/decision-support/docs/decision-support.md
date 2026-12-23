@@ -99,13 +99,13 @@ becomes a category by a change to the registry.
 
 ## Suggestion lifecycle
 
-| State | Description | SLA clock |
-|---|---|---|
-| Proposed | Waiting for a person to decide. | none |
-| Accepted | A person said yes, and for a proposed change, it was made. Terminal. | none |
-| Refused | A person said yes, and the change could not be made. Waiting for a retry. | none |
-| Dismissed | A person said no, with a reason. Terminal. | none |
-| Expired | It no longer applies. Terminal. | none |
+| State | Description |
+|---|---|
+| Proposed | Waiting for a person to decide. |
+| Accepted | A person said yes, and for a proposed change, it was made. Terminal. |
+| Refused | A person said yes, and the change could not be made. Waiting for a retry. |
+| Dismissed | A person said no, with a reason. Terminal. |
+| Expired | It no longer applies. Terminal. |
 
 Accepting a proposed suggestion that fails moves it to refused, and the
 `refused` event carries the call and the error; accepting again tries again,

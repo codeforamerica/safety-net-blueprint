@@ -30,6 +30,6 @@ Chosen option: B.
 
 ## More Information
 
-**Customization:** States can override `slaClock` per state via overlay — for example, treating client non-response as stopped rather than paused.
+**Customization:** States can change an SLA type's `pauseWhen` via overlay — for example, to treat client non-response as the client's time rather than paused time.
 
 From [workflow-architecture](../workflow-architecture.md).

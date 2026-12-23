@@ -90,12 +90,12 @@ See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Dec
 
 ### States
 
-| State | Description | SLA clock |
-|---|---|---|
-| `pending` | Determination created; evaluation not yet started | running |
-| `in_progress` | Eligibility evaluation underway — electronic checks initiated at submission or rules engine running after caseworker review | running |
-| `completed` | All person-program Decisions resolved | stopped |
-| `withdrawn` | Application withdrawn before all Decisions resolved; pending Decisions are moot | stopped |
+| State | Description |
+|---|---|
+| `pending` | Determination created; evaluation not yet started |
+| `in_progress` | Eligibility evaluation underway — electronic checks initiated at submission or rules engine running after caseworker review |
+| `completed` | All person-program Decisions resolved |
+| `withdrawn` | Application withdrawn before all Decisions resolved; pending Decisions are moot |
 
 ### Key transitions
 

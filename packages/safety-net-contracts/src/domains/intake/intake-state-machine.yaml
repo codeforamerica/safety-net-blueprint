@@ -3,12 +3,12 @@ domain: intake
 machines:
   - object: Application
     states:
-      - {id: draft, slaClock: stopped, description: "Created but not yet filed; regulatory clock has not started"}
-      - {id: submitted, slaClock: running, description: "Formally filed; regulatory clock starts; caseworker task and automated screening initiated"}
-      - {id: under_review, slaClock: running, description: "Caseworker is actively reviewing; clock is running toward the 30/45-day deadline"}
-      - {id: pending_approval, slaClock: stopped, description: "Determination awaiting supervisor approval; clock paused per agency policy"}
-      - {id: withdrawn, slaClock: stopped, description: "Household withdrew; open tasks cancelled and household notified. Terminal."}
-      - {id: closed, slaClock: stopped, description: "Intake complete; case management creates a benefit case if approved. Terminal."}
+      - {id: draft, description: "Created but not yet filed; regulatory clock has not started"}
+      - {id: submitted, description: "Formally filed; regulatory clock starts; caseworker task and automated screening initiated"}
+      - {id: under_review, description: "Caseworker is actively reviewing; clock is running toward the 30/45-day deadline"}
+      - {id: pending_approval, description: "Determination awaiting supervisor approval; clock paused per agency policy"}
+      - {id: withdrawn, description: "Household withdrew; open tasks cancelled and household notified. Terminal."}
+      - {id: closed, description: "Intake complete; case management creates a benefit case if approved. Terminal."}
     initialState: draft
     emits:
       - id: submitted
@@ -418,11 +418,11 @@ machines:
                         personMatch: {matchStatus: no_match, candidates: []}
   - object: Verification
     states:
-      - {id: pending, slaClock: stopped, description: "Verification item created; electronic check or document request not yet complete"}
-      - {id: inconclusive, slaClock: stopped, description: "Electronic check returned insufficient data; document fallback triggered (42 CFR § 435.940)"}
-      - {id: satisfied, slaClock: stopped, description: "Verified — via electronic check, document review, or interview. Terminal."}
-      - {id: waived, slaClock: stopped, description: "Verification requirement waived by state policy. Terminal."}
-      - {id: cannot_verify, slaClock: stopped, description: "Verification could not be completed after all attempts; caseworker decides next step. Terminal."}
+      - {id: pending, description: "Verification item created; electronic check or document request not yet complete"}
+      - {id: inconclusive, description: "Electronic check returned insufficient data; document fallback triggered (42 CFR § 435.940)"}
+      - {id: satisfied, description: "Verified — via electronic check, document review, or interview. Terminal."}
+      - {id: waived, description: "Verification requirement waived by state policy. Terminal."}
+      - {id: cannot_verify, description: "Verification could not be completed after all attempts; caseworker decides next step. Terminal."}
     initialState: pending
     context:
       - fdshSsaService:

@@ -91,12 +91,12 @@ All other call metadata — requesting domain, timestamps of individual transiti
 
 ### States
 
-| State | Description | SLA clock |
-|---|---|---|
-| `pending` | Call submitted, awaiting external source response | running |
-| `completed` | External source responded successfully | stopped |
-| `failed` | External source returned an error or rejection | stopped |
-| `timed_out` | No response received within the configured window | stopped |
+| State | Description |
+|---|---|
+| `pending` | Call submitted, awaiting external source response |
+| `completed` | External source responded successfully |
+| `failed` | External source returned an error or rejection |
+| `timed_out` | No response received within the configured window |
 
 ### Key transitions
 

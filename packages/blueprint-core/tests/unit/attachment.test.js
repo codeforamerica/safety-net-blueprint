@@ -154,7 +154,7 @@ describe('an action saying what it answers with', () => {
       $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
       version: '1.0',
       domain: 'intake',
-      machines: [{ object: 'Application', states: [{ id: 'draft', slaClock: 'stopped' }], initialState: 'draft', actions: [{ id: 'check', transition: { from: 'draft' }, steps: [{ set: { field: 'x', value: 1 } }], ...action }] }],
+      machines: [{ object: 'Application', states: [{ id: 'draft' }], initialState: 'draft', actions: [{ id: 'check', transition: { from: 'draft' }, steps: [{ set: { field: 'x', value: 1 } }], ...action }] }],
     },
   });
   const findings = async (action) => {

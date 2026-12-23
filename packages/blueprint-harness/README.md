@@ -78,7 +78,6 @@ So when you add a feature to a tooling package, adding a contract here that exer
 - Multi-machine format (`machines[]` array with a single `Application` machine)
 - Action steps: `set` (record timestamps) and `emit` (fire domain events)
 - An actor guard: `withdraw` is limited to `applicant` and `case_worker`, so a caller without either gets a 403. The walk never calls it, so the walk passes with no roles
-- SLA clock states (`running`, `stopped`, `paused`) on each lifecycle state
 
 ### SLA types
 

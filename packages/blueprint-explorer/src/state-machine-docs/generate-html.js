@@ -80,20 +80,16 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, endpoi
     const stateRows = (machine.states || []).map(s => {
       const c = stateColor(s.id);
       const badge = `<span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid ${c.border};background:${c.bg};color:${c.text};white-space:nowrap;">${s.id}</span>`;
-      const sla = s.slaClock
-        ? `<span style="font-size:11px;color:${s.slaClock === 'running' ? COLORS.deepGreen : COLORS.textLight};">${s.slaClock}</span>`
-        : '';
       return `<tr>
         <td style="width:1%;white-space:nowrap;">${badge}</td>
         <td style="font-size:12px;color:${COLORS.text};">${s.description || ''}</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;">${sla}</td>
       </tr>`;
     }).join('');
     const statesHtml = `<h4 id="${id}-states" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${COLORS.textLight};margin-bottom:0.625rem;">States</h4>
       <div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
         <table>
           <thead><tr>
-            <th>State</th><th>Description</th><th style="text-align:center;">SLA clock</th>
+            <th>State</th><th>Description</th>
           </tr></thead>
           <tbody>${stateRows}</tbody>
         </table>

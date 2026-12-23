@@ -42,7 +42,7 @@ describe('a machine\'s emits', () => {
   });
   const machineDoc = (machine) => toDoc({
     path: '/set/domains/demo/demo-state-machine.yaml', relativePath: 'domains/demo/demo-state-machine.yaml', type: 'state-machine',
-    content: { $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'demo', machines: [{ object: 'Widget', states: [{ id: 'a', slaClock: 'stopped' }], initialState: 'a', ...machine }] },
+    content: { $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'demo', machines: [{ object: 'Widget', states: [{ id: 'a' }], initialState: 'a', ...machine }] },
   });
   const errorsOf = (doc, rule) => validate([roles, doc]).results.flatMap((r) => r.errors).filter((e) => e.rule === rule);
 

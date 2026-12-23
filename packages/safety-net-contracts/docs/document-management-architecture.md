@@ -104,12 +104,12 @@ Key fields:
 
 ### States
 
-| State | Description | SLA clock |
-|---|---|---|
-| `active` | Document is in active use and available for access | — |
-| `retained` | Retention trigger has fired; the document is past active use but must be kept for the full retention period before it can be reviewed for destruction — the minimum period is set by federal regulation | Running from trigger event per `DocumentType.retentionTrigger` |
-| `pending_disposition` | Retention period has elapsed; the document is held for a records manager to approve or defer destruction — DoD 5015.2 requires this review step before destruction | — |
-| `destroyed` | Document has been disposed of; file content is no longer accessible, but the record stays so there is permanent proof of what was destroyed, when, and who authorized it — federal records law requires this evidence to survive the destruction itself. See [Decision 11](decisions/document-management-0011-destruction-scope-and-metadata-retention.md). | — |
+| State | Description |
+|---|---|
+| `active` | Document is in active use and available for access |
+| `retained` | Retention trigger has fired; the document is past active use but must be kept for the full retention period before it can be reviewed for destruction — the minimum period is set by federal regulation |
+| `pending_disposition` | Retention period has elapsed; the document is held for a records manager to approve or defer destruction — DoD 5015.2 requires this review step before destruction |
+| `destroyed` | Document has been disposed of; file content is no longer accessible, but the record stays so there is permanent proof of what was destroyed, when, and who authorized it — federal records law requires this evidence to survive the destruction itself. See [Decision 11](decisions/document-management-0011-destruction-scope-and-metadata-retention.md). |
 
 ### Key transitions
 

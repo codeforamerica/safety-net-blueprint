@@ -92,18 +92,18 @@ Operational metrics give supervisors visibility into queue health, team performa
 
 ### States
 
-| State | SLA clock | Description |
-|---|---|---|
-| `pending` | running | In queue awaiting caseworker claim |
-| `in_progress` | running | Claimed; actively being worked |
-| `awaiting_client` | paused | Waiting for client response; federal regulations exclude this time from the agency's deadline. See [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
-| `awaiting_verification` | paused | Waiting for a third-party verification result. See [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
-| `escalated` | running | Elevated for supervisor attention; agency deadline continues running |
-| `pending_review` | running | Submitted for supervisor sign-off before completion. See [Decision 3](decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.md) |
-| `completed` | stopped | Work finished |
-| `cancelled` | stopped | Task abandoned; supervisors can reopen |
+| State | Description |
+|---|---|
+| `pending` | In queue awaiting caseworker claim |
+| `in_progress` | Claimed; actively being worked |
+| `awaiting_client` | Waiting for client response; federal regulations exclude this time from the agency's deadline. See [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
+| `awaiting_verification` | Waiting for a third-party verification result. See [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
+| `escalated` | Elevated for supervisor attention; agency deadline continues running |
+| `pending_review` | Submitted for supervisor sign-off before completion. See [Decision 3](decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.md) |
+| `completed` | Work finished |
+| `cancelled` | Task abandoned; supervisors can reopen |
 
-All states have an explicit `slaClock` value — the schema requires it with no default to prevent silent regressions when new states are added. See [Decision 10](decisions/workflow-0010-slaclock-required-on-every-state.md).
+Each SLA type says when its deadline pauses and completes: every workflow SLA type pauses while a task is `awaiting_client` or `awaiting_verification`, and completes when it's `completed` or `cancelled`. See [Decision 20](decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.md).
 
 ### Key transitions
 
@@ -170,8 +170,8 @@ Every state machine transition emits an immutable domain event. Events are the a
 | 7 | [Guards on `taskType` enable multiple lifecycles per state machine](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md) | One API surface and shared infrastructure serving multiple task types |
 | 8 | [Routing and priority procedures are independently replaceable](decisions/workflow-0008-routing-and-priority-procedures-are-independently-replaceable.md) | Routing logic varies significantly across states |
 | 9 | [Numeric integer priority](decisions/workflow-0009-numeric-integer-priority.md) | Integer enables correct sort order; matches JSM, ServiceNow, IBM Cúram |
-| 10 | [`slaClock` required on every state](decisions/workflow-0010-slaclock-required-on-every-state.md) | No default prevents silent regressions when new states are added |
-| 11 | [`awaiting_*` states pause the SLA clock](decisions/workflow-0011-awaiting-states-pause-the-sla-clock.md) | Federal SNAP regulations treat client-caused delays as excluded time |
+| 10 | [`slaClock` required on every state](decisions/workflow-0010-slaclock-required-on-every-state.md) | No default prevents silent regressions when new states are added. Superseded by Decision 20. |
+| 11 | [`awaiting_*` states pause the SLA clock](decisions/workflow-0011-awaiting-states-pause-the-sla-clock.md) | Federal SNAP regulations treat client-caused delays as excluded time. Superseded by Decision 20. |
 | 12 | [SLA type definitions are independently replaceable](decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.md) | Deadline values vary by program mix |
 | 13 | [Multiple SLA types can apply per task](decisions/workflow-0013-multiple-sla-types-can-apply-per-task.md) | A SNAP task may become expedited after creation — both deadlines apply |
 | 14 | [`pauseWhen`/`resumeWhen` per SLA type](decisions/workflow-0014-pausewhen-resumewhen-per-sla-type.md) | Different SLA types can pause on different conditions |
@@ -180,6 +180,7 @@ Every state machine transition emits an immutable domain event. Events are the a
 | 17 | [Duration metrics via event pairs](decisions/workflow-0017-duration-metrics-via-event-pairs.md) | New duration measurements can be defined without schema changes |
 | 18 | [Pre-aggregation is an adapter-layer concern](decisions/workflow-0018-pre-aggregation-is-an-adapter-layer-concern.md) | On-demand computation is simpler for the baseline; states add pre-aggregation in adapters |
 | 19 | [Queue definitions in `workflow-config.yaml`](decisions/workflow-0019-queue-definitions-in-workflow-configyaml.md) | Queues are deployment-time configuration, not runtime data |
+| 20 | [Deadlines pause and complete through SLA types](decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.md) | Each SLA type says when its deadline pauses and completes; states carry no clock setting |
 
 ---
 
@@ -191,7 +192,6 @@ Every state machine transition emits an immutable domain event. Events are the a
 |---|---|---|
 | `status` field on Task | Required for state machine evaluation; removing it breaks transition enforcement | [Decision 1](decisions/workflow-0001-task-state-is-explicit-not-derived.md) |
 | `slaInfo` array on Task | Required for regulatory deadline tracking; removing it breaks SLA enforcement | [Decision 13](decisions/workflow-0013-multiple-sla-types-can-apply-per-task.md) |
-| `slaClock` on every state | Required to prevent silent SLA regressions when states are added | [Decision 10](decisions/workflow-0010-slaclock-required-on-every-state.md) |
 | Named transition endpoints | Required for audit trail integrity and guard enforcement | — |
 | `awaiting_client` / `awaiting_verification` distinction | Required for correct federal SLA reporting — client-caused vs. agency-caused delays are treated differently | [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
 

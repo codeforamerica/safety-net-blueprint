@@ -240,9 +240,9 @@ merge-by-key semantics are intentional and well-understood.
 # Correct — arrays
 states:
   - id: pending
-    slaClock: running
+    description: In the queue, waiting to be claimed.
   - id: in_progress
-    slaClock: running
+    description: Claimed, and being worked.
 guards:
   - id: callerIsAssignedWorker
     condition: object.assignedToId == caller.id
@@ -258,7 +258,7 @@ actions:
 # Incorrect — avoid
 states_avoid:
   pending:
-    slaClock: running
+    description: In the queue, waiting to be claimed.
 guards_avoid:
   callerIsAssignedWorker:
     condition: object.assignedToId == caller.id

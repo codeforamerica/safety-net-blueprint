@@ -23,7 +23,7 @@ rather than writing a placeholder.
 - Entity model
   - `contains`: One subsection per entity — what it is, key fields in blueprint terms.
 - {Domain object} lifecycle
-  - `contains`: States table (state, description, SLA clock) plus key transitions.
+  - `contains`: States table (state, description) plus key transitions.
 - SLA and deadline management
   - `contains`: SLA types table (type, starts when, pauses when, deadline).
   - `optional`: true — only when the domain has time-based requirements

@@ -282,7 +282,7 @@ async function transitionRecord({
   }
 
   if (slaTypes.length > 0 && updated.slaInfo?.length > 0) {
-    updateSlaInfo(updated, slaTypes, timestamp, stateMachine.states || {});
+    updateSlaInfo(updated, slaTypes, timestamp);
     // A record that keeps a slaDeadline keeps it current: a resume moves its
     // deadlines.
     if ('slaDeadline' in updated) updated.slaDeadline = earliestDeadline(updated.slaInfo);

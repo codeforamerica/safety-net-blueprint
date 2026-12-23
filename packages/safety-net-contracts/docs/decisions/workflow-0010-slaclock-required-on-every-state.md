@@ -1,6 +1,6 @@
 ---
 description: "No default prevents silent regressions when new states are added"
-status: accepted
+status: superseded by workflow-0020
 ---
 
 # `slaClock` required on every state

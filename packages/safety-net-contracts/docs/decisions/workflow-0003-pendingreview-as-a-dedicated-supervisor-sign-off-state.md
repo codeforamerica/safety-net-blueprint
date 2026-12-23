@@ -26,6 +26,6 @@ Chosen option: B.
 
 ## More Information
 
-**Customization:** States where regulation explicitly excludes review time from the deadline can override `slaClock: paused` on `pending_review` via overlay.
+**Customization:** States where regulation explicitly excludes review time from the deadline can add `pending_review` to an SLA type's `pauseWhen` via overlay.
 
 From [workflow-architecture](../workflow-architecture.md).

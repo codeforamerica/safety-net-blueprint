@@ -42,7 +42,7 @@ const machine = toDoc({
   content: {
     $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'case-management',
     machines: [{
-      object: 'Case', states: [{ id: 'open', slaClock: 'stopped' }], initialState: 'open',
+      object: 'Case', states: [{ id: 'open' }], initialState: 'open',
       emits: [{ id: 'transferred', description: 'The case moved county.', schema: { type: 'object', required: ['county'] } }],
       timers: [{ id: 'review_due', description: 'Reviews a case nobody has looked at.' }],
       on: [
@@ -78,7 +78,7 @@ const noticesMachine = toDoc({
   content: {
     $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml', version: '1.0', domain: 'notices',
     machines: [{
-      object: 'Notice', states: [{ id: 'draft', slaClock: 'stopped' }], initialState: 'draft',
+      object: 'Notice', states: [{ id: 'draft' }], initialState: 'draft',
       on: [
         { type: 'case-management.case.transferred', steps: [] },
         { type: 'case-management.case.transferred', steps: [] },

@@ -449,11 +449,11 @@ has a start and an end, so one ordering and one set of rules cover every kind.
 
 ## Transcript lifecycle
 
-| State | Description | SLA clock |
-|---|---|---|
-| Recording | The conversation is on the record; lines are accepted. | none |
-| Paused | The conversation is off the record, usually because the other person asked. Nothing said now is kept. | none |
-| Closed | The conversation has ended. Terminal. | none |
+| State | Description |
+|---|---|
+| Recording | The conversation is on the record; lines are accepted. |
+| Paused | The conversation is off the record, usually because the other person asked. Nothing said now is kept. |
+| Closed | The conversation has ended. Terminal. |
 
 A transcript starts recording. Pausing moves it to paused and begins a pause in
 its timeline; resuming returns it to recording and ends that pause. Closing, from

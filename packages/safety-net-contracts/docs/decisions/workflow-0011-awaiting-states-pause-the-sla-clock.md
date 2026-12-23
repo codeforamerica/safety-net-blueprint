@@ -1,6 +1,6 @@
 ---
 description: "Federal SNAP regulations treat client-caused delays as excluded time"
-status: accepted
+status: superseded by workflow-0020
 ---
 
 # `awaiting_*` states pause the SLA clock

@@ -229,20 +229,12 @@ $defs:
     description: Configuration for a single state.
     required:
       - id
-      - slaClock
     additionalProperties: true
     properties:
       id:
         type: string
         pattern: "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
         description: State identifier (snake_case), used as the status value on the resource.
-      slaClock:
-        type: string
-        enum:
-          - running
-          - stopped
-          - paused
-        description: SLA clock behavior while the object is in this state.
 
   # ---------------------------------------------------------------------------
   # OnEvent
