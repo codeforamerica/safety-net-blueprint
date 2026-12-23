@@ -935,7 +935,7 @@ export function validateRootRelationship(spec, errors) {
 /**
  * A domain API's top-level `security` is release's to write: every scheme it
  * names is one of the shared ones (the framework's components/security-schemes.yaml),
- * which each state and environment chooses. A requirement written by hand
+ * which each deployment and environment chooses. A requirement written by hand
  * would be replaced, or would name a scheme of the API's own that no
  * environment can change, so it's an error. An operation can still set its
  * own; an adapter's API, answered outside the contracts, is left alone.
@@ -953,7 +953,7 @@ export function validateTopLevelSecurity(spec, errors) {
   errors.push({
     path: pointer('security'),
     rule: 'top-level-security',
-    message: `The API's top-level security names ${own.join(', ')}, which isn't one of the shared schemes in the framework's components/security-schemes.yaml. Release sets every domain API's security from those, as each state and environment chooses; remove it, change the shared schemes with an overlay, or set security on the operations that differ.`,
+    message: `The API's top-level security names ${own.join(', ')}, which isn't one of the shared schemes in the framework's components/security-schemes.yaml. Release sets every domain API's security from those, as each deployment and environment chooses; remove it, change the shared schemes with an overlay, or set security on the operations that differ.`,
     severity: 'error',
   });
 }
