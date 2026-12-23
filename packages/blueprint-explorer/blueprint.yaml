@@ -127,7 +127,7 @@ settingsSchema:
       pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
     blueprint_pages:
       description: >-
-        Whether the site includes the Blueprint's own pages for state leadership (executive summary,
+        Whether the site includes three pages written for government benefits programs (executive summary,
         adoption model, architecture principles), under authored/. Defaults to false.
       type: boolean
     hide:
@@ -169,7 +169,7 @@ settingsSchema:
           href:
             type: string
     featured_heading:
-      description: A label before the featured links (e.g. For state leadership). None by default.
+      description: A label before the featured links (e.g. For maintainers). None by default.
       type: string
       minLength: 1
   $defs:

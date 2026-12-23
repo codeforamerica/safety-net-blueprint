@@ -4,32 +4,32 @@ description: "A written record of a conversation, made live while it happens, an
 
 # Transcription
 
-Transcription is a context of its own, in the package
-`@codeforamerica/contracts-transcription`, which a contract set includes by
-depending on it. See [AI Services](../../../docs/architecture/cross-cutting/ai-services.md)
-for how transcripts fit with suggestions and fact extraction, and
-[Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md) for the
-contract approach.
+Transcription is a [domain](../../blueprint-core/docs/concepts/domains.md)
+of its own, in the package `@codeforamerica/contracts-transcription`. See
+[Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md)
+for what a domain's contracts are.
 
 ## Overview
 
 A transcript is the written record of one conversation: who said what, and
 when, including the stretches that were off the record and the stretches that
 were lost. It is not tied to audio — a chat or a text-message exchange produces
-one too — and everything that comes after it, from fact extraction to the lines
-a suggestion cites as evidence, needs only the record, not how it was
-captured. The blueprint holds the record and the rules for keeping it; turning
+one too — and everything that comes after it needs only the record, not how
+it was captured: fact extraction, which pulls facts such as names and dates
+out of the conversation, and the lines a
+[suggestion](../../decision-support/docs/decision-support.md) cites as
+evidence. The blueprint holds the record and the rules for keeping it; turning
 speech into text is done by a transcription service the staff member's
-software talks to directly. Transcription is a package of its own, which a
-contract set includes by depending on it
+software talks to directly. A contract set includes transcription by
+depending on its package
 ([Decision 1](decisions/transcription-0001-a-context-of-its-own.md)).
 
 ## What happens during a transcribed conversation
 
-1. Once everyone the state requires has consented to recording, a staff member
-   starts a transcript for the conversation — an interview, say — under a
-   profile: the transcription service and languages the state chose for that
-   kind of conversation. The software begins sending the audio to that service.
+1. Once everyone whose consent is required has consented to recording, a staff
+   member starts a transcript for the conversation — an interview, say — under
+   a profile: the transcription service and languages the organization chose
+   for that kind of conversation. The software begins sending the audio to that service.
 2. As each sentence is finished, the software reports it, with when it was
    said and who said it, and the transcript keeps it.
 3. If the other person asks to go off the record, or withdraws consent, the
@@ -79,18 +79,18 @@ pause and stop, and it reports what happens by publishing the session's own
 events, which the session, the app and the transcript follow — the app
 hears the same events whoever publishes them. That's a
 [running adapter](../../blueprint-core/docs/concepts/adapters.md#a-running-adapter). Whether the
-adapter streams to a vendor directly, to a server the state runs in front of
+adapter streams to a vendor directly, to a server the organization runs in front of
 one, or to a model in the page is its own business; the session and the app
 can't tell.
 
 | Part | API | Defined in | What it does |
 |---|---|---|---|
-| App | — | — | The software in the browser: the staff member's screen. It calls the session's actions — start, pause, resume, stop — through the SDK generated from the contracts, and follows the session's events ([Decision 16](decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.md)). |
+| App | — | — | The software in the browser: the staff member's screen. It calls the session's actions — start, pause, resume, stop — through the [client generated from the contracts](../../blueprint-cli/docs/api-clients.md), and follows the session's events ([Decision 16](decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.md)). |
 | Session | sessions API | `transcription-sessions-openapi.yaml`; its actions, events and reactions in `transcription-sessions-state-machine.yaml` | Keeps track of the connection. Its actions start the transcript, call the transcripts API to pause and resume, and start, pause and stop its adapter; it follows what the adapter publishes, and closes the transcript when the adapter has ended. Usually kept in the page by routing. |
-| Session adapter | adapter API: `startStream`, `pauseStream`, `stopStream` | `transcription-sessions-adapter-openapi.yaml` | Code for one transcription service, running in the page: it gets a credential when its service takes one, captures and streams the audio, turns the service's results into lines, reconnects after a drop, renews its credential, and publishes the session's events — `connected`, `line_updated`, `line_finished`, `disconnected`, `failed`, `ended` — with `publishEvent`. One per service: Amazon Transcribe, Deepgram, Google behind a server the state runs, a model in the page. |
+| Session adapter | adapter API: `startStream`, `pauseStream`, `stopStream` | `transcription-sessions-adapter-openapi.yaml` | Code for one transcription service, running in the page: it gets a credential when its service takes one, captures and streams the audio, turns the service's results into lines, reconnects after a drop, renews its credential, and publishes the session's events — `connected`, `line_updated`, `line_finished`, `disconnected`, `failed`, `ended` — with `publishEvent`. One per service: Amazon Transcribe, Deepgram, Google behind a server the organization runs, a model in the page. |
 | Credential service | adapter API: `requestCredentials` | `transcription-sessions-adapter-openapi.yaml` | Holds the service's secret, so it runs on a server: it answers the adapter's `requestCredentials` with where to connect and a credential that lasts minutes, after checking the staff member is signed in ([Decision 11](decisions/transcription-0011-the-adapter-asks-the-credential-service-how-to.md)). Once the adapter connects, it's out of the picture until a renewal or a reconnect. |
 | Transcript | transcripts API | `transcription-transcripts-openapi.yaml`; its actions, events and reactions in `transcription-transcripts-state-machine.yaml` | Keeps the transcript and its rules. It follows the session's `line_finished` and the gap on `connected`, and keeps each line once ([Decision 17](decisions/transcription-0017-a-line-in-progress-is-tied-to-its.md)). Sends every change as an event. |
-| Service | service's API | The vendor's documentation, such as [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html) | Turns speech into text: Amazon Transcribe, Deepgram, Whisper, a model the state runs. |
+| Service | service's API | The vendor's documentation, such as [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html) | Turns speech into text: Amazon Transcribe, Deepgram, Whisper, a model the organization runs. |
 
 All the blueprint's files are in this package's `contracts/`.
 
@@ -104,7 +104,9 @@ the credential service checks it before it issues a credential.
 The contracts define every part but the adapter's own code: the transcript,
 the session, the interfaces of the session adapter and the credential service, and routing,
 which decides where each part runs. The mock runs the session and the
-transcript, and stands in for the adapter with stubs. The harness's two
+transcript, and stands in for the adapter with
+[stubs](../../blueprint-mock-server/docs/mock-server.md#http-stubs): canned
+responses registered for a test. The harness's two
 transcription scenarios, in
 `blueprint-harness/contracts/scenarios/`, play the app's and the adapter's
 parts through every step, each checked against the contracts: a spoken
@@ -117,14 +119,14 @@ it fits and why each part is there.
 
 ### Where each part runs: routing
 
-The blueprint runs in two places at once, and routing is what makes that
-possible. Its contracts are the same everywhere; routing is per-environment
+The transcription domain's parts run in two places: the page and the server.
+Routing is what makes that possible. The contracts are the same everywhere; routing is per-environment
 configuration that says which domain, API or operation is answered where, so
 no contract has to say where it runs.
 
 - **The session runs in the page.** It's designed to: it keeps track of one
   browser tab's connection and doesn't outlive the tab
-  ([Decision 3](decisions/transcription-0003-audio-never-passes-through-the-blueprint.md)).
+  ([Decision 14](decisions/transcription-0014-the-sessions-states-follow-webrtcs-named-to-match.md)).
 - **So does the adapter:** `startStream`, `pauseStream` and
   `stopStream` are answered in the page, by the adapter for the session's
   service.
@@ -132,7 +134,7 @@ no contract has to say where it runs.
   events, and the credential service, which holds the secret.
 - **The adapter's events go where the transcript is.** The adapter publishes
   with the platform's `publishEvent`, an operation routed like any other: to
-  the state's event log when the transcript is on the server, where the
+  the deployment's event log when the transcript is on the server, where the
   transcript follows them. Publishing from a browser brings checks of its own,
   in [events from outside the server](../../blueprint-core/docs/concepts/inter-domain-communication.md#events-from-outside-the-server),
   and [where the event bus runs](../../blueprint-core/docs/concepts/inter-domain-communication.md#where-the-event-bus-runs)
@@ -147,8 +149,30 @@ no contract has to say where it runs.
   never leave the browser.
 
 The [mock guide's routing section](../../blueprint-mock-server/docs/mock-server.md#routing-to-a-real-service)
-has the configuration. The diagrams below show the end state, with the
-blueprint in both places.
+has the configuration.
+
+**An adapter to start from.** The blueprint's test contract set has one,
+[`packages/blueprint-harness/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/adapters/whisper.js),
+which transcribes in the page with Whisper, with no service or account. With
+[`whisper-model.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/adapters/whisper-model.js)
+beside it, it's a whole adapter, to copy into a site or to start from when
+writing one for another service. This package's `whisper` profile, in
+`transcription-transcripts-config.yaml`, names Whisper as its service, and an
+environment's routing sends a session under it to the adapter:
+
+```yaml
+# environments/dev-browser/routing.yaml
+routing:
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
+    match: { provider: whisper }
+    handler: ../../adapters/whisper.js
+```
+
+The adapter loads the Whisper library from jsDelivr and its model from Hugging
+Face. The [Explorer](../../blueprint-explorer/README.md#environments) bundles
+an environment's adapters into its portal.
+
+The diagrams below show the parts in both places.
 
 In the diagrams, a solid arrow is a request and a dotted one its answer. A
 dotted, open-headed arrow is an event, sent to whoever follows along; a solid,
@@ -177,7 +201,7 @@ sequenceDiagram
     participant Issuer as Credential service
     participant Service
 
-    Note over App: Everyone the state requires has consented
+    Note over App: Everyone whose consent is required has consented
     App->>Session: create, with consentGiven
     Session-->>App: The session
     Note over App: Follows the session's events from here
@@ -371,10 +395,9 @@ key, so the transcript has the last line before `ended` closes it.
 The record of one conversation.
 
 - **What it records** — the conversation it belongs to, such as an interview,
-  and what kind of thing that is. A transcript is reused across conversation
-  types — in a benefits program, interviews, calls on an existing case, fair
-  hearings — so it names its
-  subject rather than belonging to one.
+  and what kind of thing that is. A transcript is reused across kinds of
+  conversation — in a support center, first calls, follow-ups and escalations
+  — so it names its subject rather than belonging to one.
 - **What produced it** — the profile it was started under, which names the
   transcription service; the software that wrote it; and the service's model.
   Two transcripts made a month apart by the same service can differ because
@@ -391,20 +414,21 @@ The record of one conversation.
 A transcript is refused when its profile does not exist, or when the profile
 names a service and the transcript does not say which model.
 
-**Consent.** Starting a transcript, and resuming one, states that everyone the
-state requires has consented to recording: `consentGiven: true`, refused with
-`422` without it. The client applies its state's policy, one-party or
-all-party; the API can't check consent, only take the client's word, so it
-takes it explicitly every time, and no integration can skip it by accident.
+**Consent.** Starting a transcript, and resuming one, states that everyone
+whose consent is required has consented to recording: `consentGiven: true`,
+refused with `422` without it. The software applies the policy that governs
+it, one-party or all-party consent; the API can't check consent, only take the
+software's word, so it takes it explicitly every time, and no integration can
+skip it by accident.
 The statement isn't kept on the transcript (`writeOnly`): the transcript's
 created event and each resumed event are the record that it was stated, by
-whom and when. Someone who withdraws consent is paused for, whatever the
-reason for the pause, since every resume states consent again. A transcription
+whom and when. When someone withdraws consent, the staff member pauses; every
+resume states consent again. A transcription
 session passes it on when it starts a new transcript and when it resumes.
 
 ### Profile
 
-A state's choice of how to transcribe a kind of conversation.
+The organization's choice of how to transcribe a kind of conversation.
 
 - **The transcription service**, or none, for a chat or typed notes.
 - **The languages** the conversation may be in. One fixes the language; several
@@ -431,8 +455,9 @@ has a start and an end, so one ordering and one set of rules cover every kind.
 - **Started and ended** — when the period began and ended. A pause still going
   on has no end yet.
 - **Text** (lines) — what was said or typed.
-- **Speaker** (lines) — who said it, as a role. The contract set names its roles,
-  so a benefits program can say worker and applicant.
+- **Speaker** (lines) — who said it, as a role: `staff`, `client` or
+  `unknown` unless the contract set replaces the list, so a support center can
+  say agent and customer.
 - **The service's speaker label** (lines) — with one microphone in a room, a
   transcription service labels speakers "speaker 0" and "speaker 1", and
   something has to map those to people. Keeping the service's own label lets a
@@ -470,7 +495,7 @@ What a transcript accepts follows from the lifecycle:
 | Sends the same line again on a retry | Keeps one |
 | Sends lines out of order | Lists them in the order they were said |
 | Changes an entry once written | Refuses it. Only the lifecycle ends a pause |
-| Never closes — the browser closed, the machine crashed | Closes it, when its profile sets an idle timeout, between one and two of those after the software was last heard from — at the time it was last heard from |
+| Never closes — the browser closed, the machine crashed | Closes it, when its profile sets an idle timeout: within one to two idle timeouts after the last line or gap, dated to that last activity |
 
 A refusal names the rule that did not hold.
 
@@ -522,6 +547,7 @@ All in this package's `contracts/`.
 | What the session adapter sends: the session's events, each a reference to its generated channel | `transcription-sessions-adapter-asyncapi.yaml` |
 | Profiles a deployment starts with | `transcription-transcripts-config.yaml`, validated by `transcription-transcripts-config-schema.yaml` |
 | What a transcript can record, filled by whoever uses it | `transcription-registry-transcript-subjects.yaml`, empty |
+| What people call actions, fields, values, states and services, for an app to show | `transcription-annotations.yaml` |
 
 ## Key design decisions
 
@@ -538,8 +564,8 @@ All in this package's `contracts/`.
 | 9 | [A dropped connection is a gap, not an event](decisions/transcription-0009-a-dropped-connection-is-a-gap-not-an.md) | The record shows what was lost, whatever caused it |
 | 10 | [A transcript names its profile; the profile's history is the record](decisions/transcription-0010-a-transcript-names-its-profile-the-profiles-history.md) | Profiles change through the API, and their change events say what each said when |
 | 11 | [The adapter asks the credential service how to stream, in one shape for every service](decisions/transcription-0011-the-adapter-asks-the-credential-service-how-to.md) | Where to connect, a short-lived credential and the settings to send, named as OAuth names a token response |
-| 12 | [A service a browser can't reach gets an adapter of its own](decisions/transcription-0012-a-service-a-browser-cant-reach-gets-an.md) | Google, a self-hosted model, or any service a state fronts itself; how the adapter reaches it is the adapter's business |
-| 13 | [Superseded: the relay contract's messages](decisions/transcription-0013-superseded-the-relay-contracts-messages.md) | There's no relay contract; see Decision 12 |
+| 12 | [A service a browser can't reach gets an adapter of its own](decisions/transcription-0012-a-service-a-browser-cant-reach-gets-an.md) | Google, a self-hosted model, or any service the organization fronts itself; how the adapter reaches it is the adapter's business |
+| 13 | [Superseded: the relay contract's messages](decisions/transcription-0013-superseded-the-relay-contracts-messages.md) | Replaced by Decision 12 |
 | 14 | [The session's states follow WebRTC's, named to match its actions](decisions/transcription-0014-the-sessions-states-follow-webrtcs-named-to-match.md) | `created`, `connecting`, `connected`, `disconnected`, `paused`, `stopping`, `closed` and `failed`; a state shares its word with the action or event that leads to it |
 | 15 | [Going off the record stops the audio](decisions/transcription-0015-going-off-the-record-stops-the-audio.md) | Pausing stops the adapter first, and resuming starts it again |
 | 16 | [The app's actions go in, and the adapter reports by publishing the session's events](decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.md) | The session's API is start, pause, resume and stop; the session and the transcript follow what the adapter publishes |
@@ -547,17 +573,16 @@ All in this package's `contracts/`.
 
 ## Customization
 
+### Baseline constraints
+
+What an overlay must not change, and why:
+
 | Element | Reason | Decision |
 |---|---|---|
 | Entries judged by when they started | Without it, speech said off the record can be kept, or speech said on it dropped | [Decision 5](decisions/transcription-0005-an-entry-is-judged-by-when-it-started.md) |
 | One clock for every time | Comparing two clocks keeps or drops lines by the difference between them | [Decision 6](decisions/transcription-0006-one-clock-the-softwares.md) |
 | Entries do not change | The record could otherwise be rewritten after the fact | [Decision 7](decisions/transcription-0007-entries-do-not-change.md) |
 | What produced a transcript is recorded | The only way to judge a transcript's accuracy later | [Entity model](#transcript) |
-
-### Including transcripts
-
-A contract set includes transcripts by depending on this package. A set that
-does not has none of it.
 
 ### What a transcript records
 
@@ -568,8 +593,9 @@ contracts. The package's README shows how.
 
 ### Speaker roles
 
-The roles a line can name are a list the contract set replaces, so a benefits
-program can say worker and applicant, and a hearing office hearing officer.
+The roles a line can name are a list the contract set replaces, so a support
+center can say agent and customer, and a hiring team interviewer and
+candidate.
 
 ### Transcription services
 
@@ -578,7 +604,7 @@ its own entries.
 
 ### Profiles
 
-A state chooses its profiles by overlaying the configuration this package
+A contract set chooses its profiles by overlaying the configuration this package
 provides, and adds or changes them through the API. A deploy adds only the
 profiles not already there, so a change made through the API is kept.
 
@@ -603,9 +629,9 @@ until they are closed; the profiles this package provides set 30 minutes.
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Live transcription of a conversation | Contact-center and meeting platforms transcribe calls as they happen | built — the record and its rules, the session, and the adapter that connects it to a service |
-| Short-lived credentials for streaming | Services issue temporary tokens or signed URLs so a browser never holds the key | built — the credential service issues one, in one shape for every service |
-| A service a browser can't reach | Speech services that take only gRPC, or a model run in-house | built — an adapter for the service, streaming to a server the state runs in front of it |
+| Live transcription of a conversation | Contact-center and meeting platforms transcribe calls as they happen | contract defined — the record and its rules, the session, and the adapter's interface; an example adapter, for Whisper in the page, in this repository's test set |
+| Short-lived credentials for streaming | Services issue temporary tokens or signed URLs so a browser never holds the key | contract defined — the credential service's interface, in one shape for every service; this repository's test set has only a stand-in behind sign-in |
+| A service a browser can't reach | Speech services that take only gRPC, or a model run in-house | contract defined — an adapter for the service, streaming to a server the organization runs in front of it; no such adapter in this repository |
 | Telling speakers apart | Transcription services label speakers or channels | partial — each line keeps the service's label and a role mapped from it |
 | Going off the record | Recording controls pause and resume | partial — pauses are kept in the timeline and enforced |
 | Removing sensitive details from the text | Many services can redact personal information | gap |
@@ -617,7 +643,6 @@ until they are closed; the profiles this package provides set 30 minutes.
 - [Adapter Pattern](../../blueprint-core/docs/concepts/adapters.md#a-running-adapter) — the running adapter the session adapter is
 - [Inter-Domain Communication](../../blueprint-core/docs/concepts/inter-domain-communication.md#who-publishes-an-event) — who publishes an event, events from outside the server, and where the event bus runs
 - [Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md) — contract artifacts and the adapter pattern
-- [AI Services](../../../docs/architecture/cross-cutting/ai-services.md) — how transcripts feed fact extraction and suggestions
 - [Timers](../../blueprint-core/docs/concepts/timers.md) — the timers closing an abandoned transcript uses
 - [IETF Idempotency-Key HTTP header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 - [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html)

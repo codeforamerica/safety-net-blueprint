@@ -3,7 +3,7 @@ domain: intake
 rulesets:
 
   # Flags for an interview, in one ruleset called once, with its answer named
-  # in two groups (see docs/architecture/cross-cutting/ai-services.md):
+  # in two groups:
   #
   #   risks.*            situations where payment errors are common, even when
   #                      this case is right — probe carefully, and verify

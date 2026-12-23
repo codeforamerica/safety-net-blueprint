@@ -7,7 +7,9 @@ description: "What the Explorer is, what you find in it, and which parts run the
 The Explorer is the website the tools make from a
 [contract set](../../../blueprint-core/docs/guides/contract-sets.md): one
 system's contracts, shown so people can read them and find their way around
-them, and, in a portal, try them out (see
+them, and, in a portal, try them out. A portal is the site put together with
+a [release](../../../blueprint-core/docs/getting-started/glossary.md#release) for each [environment](../../../blueprint-core/docs/getting-started/glossary.md#environment)
+(each place the system runs), so the contracts run in the page (see
 [Running the contracts in the page](#running-the-contracts-in-the-page)). It's made each time the set is
 [built](../../../blueprint-core/docs/concepts/build-and-release.md), once the
 build passes its checks, so it always matches the contracts. You don't write
@@ -51,8 +53,8 @@ The tabs across the top of every page cover all the domains at once. Domains
 opens the map. APIs, Data dictionary, Events and Registries each list what
 every domain has of that kind, so you can look something up without knowing
 which domain it belongs to, or see every listener for an event in one place. A
-system with one domain doesn't need these: its domain's own tabs already show
-everything.
+system with one domain has no Domains, APIs, Data dictionary or Events tab
+across the top: its domain's own tabs show the same.
 
 **Scenarios** walks through the [scenarios](../../../blueprint-core/docs/concepts/scenarios.md):
 examples of the system's parts working together, one step at a time. Use them
@@ -73,7 +75,7 @@ is listed under a Domains heading and opens from that domain's Docs tab.
 
 The site a build makes is documentation alone. A portal is that site put
 together with a [release](../../../blueprint-core/docs/concepts/build-and-release.md#7-release) for each
-environment, which adds the parts that run the contracts: Scenarios, the
+[environment](../../../blueprint-core/docs/getting-started/glossary.md#environment), which adds the parts that run the contracts: Scenarios, the
 playground, and a Try it switch. On an API page, Try it turns each request into
 a form you can fill in and send; on a rules page, you can change a decision's
 inputs and see it worked out in the page. In a portal, the
@@ -89,6 +91,7 @@ isn't the real system and isn't meant to serve real users.
 
 A project gets an Explorer by adding the Explorer package to its contract set;
 every build then includes the site. In the set's [settings](../../../blueprint-core/docs/guides/contract-sets.md#settings), the project names
-the site, gives it its own logo, colors and pages, and leaves out sections it
-doesn't need. The [Explorer package's README](../../README.md) has the commands
+the site, gives it its own logo, colors and pages, chooses which annotations
+to show, and leaves out sections it doesn't need. Each environment can also
+put a notice across the top of every page, such as "Fictional data only." The [Explorer package's README](../../README.md) has the commands
 and every setting.

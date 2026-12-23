@@ -2,7 +2,7 @@ $schema: https://contracts.codeforamerica.org/transcription/transcription-transc
 domain: transcription
 
 # Profile catalog — the transcription service and languages for each kind of
-# conversation. A starting point: states overlay this file to choose their own
+# conversation. A starting point: a contract set overlays this file to choose its own
 # services and languages, or add and change profiles through the API. A deploy
 # seeds only the profiles not already there, so a change made through the API
 # is kept; profiles are never deleted.
@@ -11,7 +11,7 @@ profiles:
   entries:
     - id: 7a1e0c2d-0000-4000-8000-0000000000b1
       name: whisper
-      description: An interview in English, transcribed by Whisper, which a state runs itself, or a page runs with no service or account.
+      description: An interview in English, transcribed by Whisper, which an organization runs itself, or a page runs with no service or account.
       provider: whisper
       languages: [en-US]
       idleTimeout: PT30M

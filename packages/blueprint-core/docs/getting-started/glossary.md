@@ -75,7 +75,7 @@ record, or ADR.
 ## Demo
 
 A small app a [package](#package) provides to show what its [domains](#domain) do, which
-works against the [mock server](#mock-server). You try demos in the [Explorer](#explorer)'s [playground](#playground).
+works against the [mock server](#mock-server) or a real server. You try demos in the [Explorer](#explorer)'s [playground](#playground).
 
 ## Domain
 
@@ -98,7 +98,8 @@ Events are one half of a service's [API](#api), beside its requests.
 ## Explorer
 
 The website the tools make from a [contract set](#contract-set). It documents
-each [domain](#domain) and walks through [scenarios](#scenario). The [playground](#playground) is part of it.
+each [domain](#domain). [Scenarios](#scenario) and the [playground](#playground) come with a
+[portal](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page): the site with a [release](#release) for each [environment](#environment).
 
 ## Fact
 
@@ -185,7 +186,7 @@ rules.
 
 A sequence of steps toward a goal, such as requests and the
 [events](#event) they cause, which shows how parts of a system work together and also
-runs as a test. The [Explorer](#explorer) walks through them.
+runs as a test. An [Explorer](#explorer) portal walks through them.
 
 ## Schema
 

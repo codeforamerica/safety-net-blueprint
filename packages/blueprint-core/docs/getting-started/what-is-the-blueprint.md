@@ -55,8 +55,9 @@ made.
   small files that say what to change, applied on top. Your changes stay when
   the package is updated.
 - **The [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md)** is the website the tools make from a contract set. It
-  documents each domain and walks through [scenarios](../concepts/scenarios.md): examples of the system's
-  parts working together, a step at a time.
+  documents each domain. A [portal](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page), the site with a release for each
+  environment, adds [scenarios](../concepts/scenarios.md) to walk through, examples of the system's
+  parts working together a step at a time, and a playground to try demos in.
 - **The [mock server](../../../blueprint-mock-server/docs/mock-server.md)** is the stand-in. It answers as the contracts say, for
   development and testing; it isn't meant to serve real users.
 
@@ -69,7 +70,7 @@ made.
   set, and change them with overlays. See
   [Contract Packages](../guides/contract-packages.md) and the
   [Overlay Guide](../guides/overlay-guide.md).
-- **Try the contracts out:** walk through the scenarios in the Explorer, or
+- **Try the contracts out:** walk through the scenarios in an Explorer portal, or
   build user interfaces and tests against the mock server.
 - **Build the real system:** each part is built to match the contracts, in
   whatever language and on whatever platform its team chooses. The tools can

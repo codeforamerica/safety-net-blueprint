@@ -11,8 +11,7 @@ act on a record — a value to fill in, a question to ask, a risk to look into �
 and that person's decision on it. A suggestion can come from an assistant, a
 rule or another person; nothing in it is specific to AI, or to any one kind of
 record. It looks at one record at the moment of acting: reporting across
-records stays with each domain's metrics. In the safety net contracts, the
-first use is an assistant following an eligibility interview.
+records stays with each domain's metrics.
 
 It's a package of its own, `@codeforamerica/contracts-decision-support`, and a
 contract set includes it by depending on it ([Decision 1](decisions/decision-support-0001-a-package-of-its-own.md)).
@@ -23,8 +22,8 @@ contract set includes it by depending on it ([Decision 1](decisions/decision-sup
    to a conversation, a rule noticing missing information, a colleague. It says
    what it is about and where it came from.
 2. The proposal is checked as it arrives: a proposed change is one the
-   contracts allow, in the shape they require, and anything else is in a
-   category the set declares. One already open, or already turned down, is
+   contracts allow, in the shape they require, and a category it names must be
+   one the set declares. One already open, or already turned down, is
    refused.
 3. The person deciding sees it beside its evidence — the lines of the
    conversation, the document — and decides.
@@ -43,22 +42,27 @@ contract set includes it by depending on it ([Decision 1](decisions/decision-sup
 
 One thing put in front of a person, and their decision on it.
 
-- **Kind** — it either proposes a change, naming the operation that makes it and
-  its arguments, or informs. A proposed change needs no subject: the operation
-  says what it is, and its arguments which record it changes. See [Decision 2](decisions/decision-support-0002-two-kinds-a-proposed-operation-or-information.md).
-- **Subject** — for an informing suggestion, the record it is about, and
-  optionally the field within it.
+- **Kind** — `operation`, which proposes a change, naming the operation that
+  makes it and its arguments, or `informing`, which points something out. An
+  `operation` suggestion needs no subject: the operation says what it is, and
+  its arguments which record it changes. See [Decision 2](decisions/decision-support-0002-two-kinds-a-proposed-operation-or-information.md).
+- **Subject** — for an `informing` suggestion, the record it is about, and
+  optionally the field within it. The kinds of record are entries of the
+  `suggestion-subjects`
+  [registry](../../blueprint-core/docs/getting-started/glossary.md#registry),
+  a named list the contracts cite, which whoever uses decision support adds
+  to: each names a resource, checked to exist, or is outside the contracts.
 - **Category and message** — what kind of thing it points out or proposes, and,
-  for an informing suggestion, what it says in words of its own: a category, a
-  message, or both; a proposed change may have a category too. A rule's suggestion has only a category, whose description is what a
-  person reads; a model's usually adds a message about the conversation. One
-  with no category is something no category covers yet.
+  for an `informing` suggestion, what it says in words of its own: a category,
+  a message, or both; an `operation` suggestion may have a category too. A
+  rule's suggestion has only a category, whose description is what a person
+  reads; a model's usually adds a message about the conversation. One with no
+  category is something no category covers yet.
 - **Author** — what proposed it: `authorType` and `authorId`, such as the
-  interview whose state machine proposed it, or an assistant's session. The
-  kinds are entries of the `suggestion-authors` registry, which whoever uses
-  decision support adds to, as with subjects: each names a resource, checked to
-  exist, or is outside the contracts, such as an assistant's session. Set when
-  it's proposed.
+  conversation whose state machine proposed it, or an assistant's session. The
+  kinds are entries of the `suggestion-authors` registry, added to the same
+  way, such as an assistant's session, outside the contracts. Set when it's
+  proposed.
 - **Confidence** — the probability its source gives that it's right, from a
   source whose scores are measured, such as a document-reading service. Not
   from a language model, whose own estimate is text it generated. For display
@@ -66,35 +70,42 @@ One thing put in front of a person, and their decision on it.
 - **Evidence** — references to where it came from: lines of a transcript, a
   document, a data match. See
   [Decision 6](decisions/decision-support-0006-evidence-refers-it-does-not-quote.md).
-- **Context** — what it was proposed during, such as a conversation, by the
-  cross-domain pass-through convention, so everything proposed during it can be
-  listed together.
+- **Metadata** — context from the domain that proposed it, such as the
+  conversation it was proposed during, so everything proposed during that can
+  be listed together. Decision support keeps it and returns it unchanged
+  ([context passthrough](../../blueprint-core/docs/patterns/context-passthrough.md)).
 - **What was performed** — the call as it was accepted, when the person changed
   it first.
-- **Fingerprint** — what identifies it, for refusing the same one again. See
+- **What identifies it**, for refusing the same one again: the call, for an
+  `operation` suggestion; otherwise the subject and the category, or the message when
+  there's no category. See
   [Decision 7](decisions/decision-support-0007-the-same-suggestion-is-not-proposed-twice.md).
 - **Dismissal reason**, and when it **expires**.
 
-Each state's event says who made the call that caused it, and when. That isn't
-always the author: a state's own system can create what an assistant proposed.
+The event for each change of state says who made the call that caused it, and
+when. That isn't always the author: a system can create a suggestion an
+assistant proposed.
 
 ### Category
 
 A kind of thing a suggestion points out or proposes, declared by the domain it
-belongs to — "a name that doesn't match", "income not on the record". Categories
-are registry entries, so any package or state adds its own with a file naming
-this package's `suggestion-categories-schema.yaml`, which extends the registry
-schema: each entry has a description and the kind of record it's about, its
-`subjectType`. A suggestion with a subject and a category is about that kind
-of record, or it's refused with `409`: the suggestions state machine reads the
-category's entry from the registry, as `platform/registry/decision-support/suggestion-categories`. This package declares none. A narrow category makes a
-dismissal specific: dismissing one suggestion refuses the same category about
-the same field of the same record, however it is worded.
+belongs to — "a name that doesn't match", "an order with no payment". Categories
+are registry entries, so a contract set, or any package it uses, adds its own
+with a file naming this package's `suggestion-categories-schema.yaml`, which
+extends the registry schema: each entry has a description and the kind of
+record it's about, its `subjectType`. A suggestion with a subject and a
+category is about that kind of record, or it's refused with `409`: the
+suggestions state machine reads the category's entry from the registry, as
+`platform/registry/decision-support/suggestion-categories`. This package
+declares none. A narrow category makes a dismissal specific: dismissing one
+suggestion refuses the same category about the same field of the same record,
+however it is worded.
 
 A model can find something no category covers. It proposes it with a message
 and no category, rather than in the wrong one; it cannot add a category, since
 categories are defined only in the contracts. Uncategorized suggestions are
-listed with `q=kind:informing -category:*`, and one that keeps appearing
+listed with `q=kind:informing -category:*` (the
+[search syntax](../../blueprint-core/docs/conventions/resources.md#search-syntax)), and one that keeps appearing
 becomes a category by a change to the registry.
 
 ## Suggestion lifecycle
@@ -102,22 +113,22 @@ becomes a category by a change to the registry.
 | State | Description |
 |---|---|
 | Proposed | Waiting for a person to decide. |
-| Accepted | A person said yes, and for a proposed change, it was made. Terminal. |
+| Accepted | A person said yes, and for an `operation` suggestion, the change was made. Terminal. |
 | Refused | A person said yes, and the change could not be made. Waiting for a retry. |
 | Dismissed | A person said no, with a reason. Terminal. |
 | Expired | It no longer applies. Terminal. |
 
-Accepting a proposed suggestion that fails moves it to refused, and the
+Accepting an `operation` suggestion whose call fails moves it to refused, and the
 `refused` event carries the call and the error; accepting again tries again,
 until it expires. A suggestion's history, failures included, is its events:
 `GET /platform/events?subject={id}`. A refused suggestion
-can still be dismissed. For an informing suggestion, accepting means the person
+can still be dismissed. For an `informing` suggestion, accepting means the person
 took it up.
 
-A person can correct a proposed change before accepting it by sending the call
+A person can correct an `operation` suggestion before accepting it by sending the call
 with the accept: it must name the same operation, and accepting makes that call
 instead, keeping it as what was performed. A call naming another operation, or
-any call sent to accept an informing suggestion, is refused with `409`. A patch
+any call sent to accept an `informing` suggestion, is refused with `409`. A patch
 is corrected by its values only: the same changes, to the same paths, in the
 same order, with each `test` as proposed, since it records what was read.
 
@@ -126,10 +137,10 @@ same order, with each `test` as proposed, since it records what was read.
 | Event | Why it's needed | Trigger | Primary consumers |
 |---|---|---|---|
 | `decision-support.suggestion.created` | Something needs a person's decision; proposing is creating it | Proposing | The decider's screen |
-| `decision-support.suggestion.accepted` | A person said yes; for a proposed change, it was made, and the change's own events name this one as their cause | Accepting | Audit; whatever proposed it |
+| `decision-support.suggestion.accepted` | A person said yes; for an `operation` suggestion, the change was made, and the change's own events name this one as their cause | Accepting | Audit; whatever proposed it |
 | `decision-support.suggestion.refused` | A person said yes and the change could not be made; carries the call and the error | A failed accept | The decider's screen; anything that can route it to someone who may make it |
 | `decision-support.suggestion.dismissed` | A person said no | Dismissing | Audit; whatever proposed it, to learn from |
-| `decision-support.suggestion.expired` | It no longer applies | Expiring, or its timer | The decider's screen; workflow, for a refused one nobody retried |
+| `decision-support.suggestion.expired` | It no longer applies | Expiring, or its timer | The decider's screen; whatever assigns work, for a refused one nobody retried |
 
 ## Contract artifacts
 
@@ -148,7 +159,7 @@ In this package's `contracts/`.
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [A package of its own](decisions/decision-support-0001-a-package-of-its-own.md) | Not on platform, not in intake, not in the framework |
+| 1 | [A package of its own](decisions/decision-support-0001-a-package-of-its-own.md) | Not on platform, not in any one domain, not in the framework |
 | 2 | [Two kinds: a proposed operation, or information](decisions/decision-support-0002-two-kinds-a-proposed-operation-or-information.md) | A change names its operation, and a change to data is a JSON Patch to an editable composition; anything else has a category |
 | 3 | [One suggestion is one change](decisions/decision-support-0003-one-suggestion-is-one-change.md) | Changes that depend on each other go together, in one patch; the rest are separate |
 | 4 | [Accepting performs the change as the person who accepts](decisions/decision-support-0004-accepting-performs-the-change-as-the-person-who.md) | The same permissions and rules as making it by hand |
@@ -159,34 +170,34 @@ In this package's `contracts/`.
 
 ## From flags to suggestions
 
-The state machine of the record that gives the suggestions their context — an
-interview, say — evaluates the ruleset, binds each flag by name, and proposes a
-suggestion for each flagged record, one line per flag:
+A flag is a [rules](../../blueprint-core/docs/concepts/rules-contracts.md)
+output that lists the records worth a person's look. The state machine of the
+record that gives the suggestions their context evaluates the ruleset, binds
+each flag by name, and proposes a suggestion for each flagged record. For
+example, a support conversation might flag the customer's overdue tickets and
+the ones they've contacted about before:
 
 ```yaml
+# An example: a support conversation's state machine
 procedures:
   - id: suggestFlags
     steps:
-      - evaluate: householdFlags
-        inputs: { applicationId: $object.applicationId, current: $household }
+      - evaluate: conversationFlags
+        inputs: { customerId: $object.customerId }
         bind:
-          elderly: elderlyWithoutMedicalCosts
-          shortfall: incomeBelowExpenses
-      - call: createSuggestions
-        with: { category: elderly-without-medical-costs, subjectType: application_member, ids: $elderly }
-      - call: createSuggestions
-        with: { category: income-below-expenses, subjectType: application, ids: $shortfall }
-
-  - id: createSuggestions
-    parameters: [category, subjectType, ids]
-    steps:
-      - forEach: { in: $params.ids, as: id }
+          overdue: flagged.ticketOverdue
+          repeated: flagged.repeatedContact
+      - forEach: { in: $overdue, as: id }
         do:
-          - call: proposeSuggestion
-            with: { category: $params.category, subjectType: $params.subjectType, id: $id }
+          - call: proposeFlag
+            with: { category: ticket-overdue, id: $id }
+      - forEach: { in: $repeated, as: id }
+        do:
+          - call: proposeFlag
+            with: { category: repeated-contact, id: $id }
 
-  - id: proposeSuggestion
-    parameters: [category, subjectType, id]
+  - id: proposeFlag
+    parameters: [category, id]
     steps:
       - call:
           operationId: createSuggestion
@@ -194,9 +205,9 @@ procedures:
             payload:
               kind: informing
               category: $params.category
-              subjectType: $params.subjectType
+              subjectType: ticket
               subjectId: $params.id
-              authorType: interview
+              authorType: conversation
               authorId: $object.id
         catch: { do: [] }           # already open, or dismissed: nothing to do
 ```
@@ -204,21 +215,24 @@ procedures:
 - **It proposes through the operation**, so the API's checks apply as they
   would to a person proposing it: one already open, or dismissed, is refused
   with `409`, which `catch` ignores. It proposes as the system, the
-  default, so it isn't held to the roles of whoever started the interview.
+  default, so it isn't held to the roles of whoever started the conversation.
 - **Each suggestion is proposed in a procedure of its own**, because a failed
   call ends the procedure it is in: one already open stops only its own
   proposal, not the rest of the list.
 - **Bind each flag by name**, as above, rather than binding the whole result: a
-  flag in a group has a dot in its name, which a `$result.name` lookup would
-  split.
+  flag in a group, such as `flagged.ticketOverdue`, has a dot in its name,
+  which a `$result.name` lookup would split.
 - **Evaluating again as the record changes** proposes nothing new for a flag
   still open, and nothing for one a person dismissed.
-- **The harness's interview** (`blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`)
-  does all of this, and also expires a suggestion whose flag cleared and what's
-  left open when it completes. It reads the household from the application's
-  records with a call's `bind:`, and a flag that knows the corrected figure —
-  income that differs from its pay stub — proposes the change itself, as an
-  operation suggestion.
+- **A flag that knows the fix**, such as the priority a ticket should have,
+  can propose the change itself, as an `operation` suggestion that names the
+  operation and its arguments.
+- **The harness's interview**, in the blueprint's test contract set
+  (`blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`),
+  does all of this with its `interviewFlags` ruleset. It also reads the
+  ruleset's inputs from records with a call's `bind:`, proposes a change for a
+  flag that knows the corrected value, expires a suggestion whose flag
+  cleared, and expires what's left open when the interview completes.
 
 ## Customization
 
@@ -244,7 +258,7 @@ who may.
 
 ### Categories
 
-A package or state adds categories with a registry file of its own in the
+A contract set or package adds categories with a registry file of its own in the
 `decision-support` domain, naming `suggestion-categories-schema.yaml` or a
 schema that extends it, with each entry's `subjectType`.
 
@@ -261,7 +275,7 @@ arrives after the suggestion was decided does nothing.
 
 - **Producing suggestions** — assistants, rules and extraction services propose
   them; see the [analysis pattern](patterns/analysis.md) for a model or a
-  vendor's service, and [AI Services](../../../docs/architecture/cross-cutting/ai-services.md).
+  vendor's service.
 - **Reporting** — across records, from each domain's metrics.
 - **The decision itself** — the person's, under the rules of the domain that
   owns the record; a suggestion only helps them make it.
@@ -277,6 +291,5 @@ arrives after the suggestion was decided does nothing.
 ## References
 
 - [HL7 CDS Hooks](https://cds-hooks.hl7.org/)
-- [AI Services](../../../docs/architecture/cross-cutting/ai-services.md)
 - [Platform](../../blueprint-core/docs/concepts/platform.md)
-- [Communication: Transcripts](../../../packages/transcription/docs/transcription.md) — transcripts, which suggestions cite as evidence
+- [Transcription](../../transcription/docs/transcription.md) — transcripts, which suggestions can cite as evidence
