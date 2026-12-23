@@ -384,6 +384,28 @@ sourceDescriptions:
     x-internal: true
 ```
 
+## x-pii
+
+Marks a schema property that holds personal information. Validation warns
+when a list endpoint lets callers sort by it (`sortable-sensitive-field`),
+since sort order can reveal it. Fields with names that usually hold personal
+information, such as `email`, `phoneNumber` or `dateOfBirth`, get the same
+warning without it; write `x-pii: true` on the others. To say what kind of
+data a field holds, use `dataClassification` in an annotation file; see
+[Contract metadata](../concepts/contract-metadata.md).
+
+- `location`: schema property
+- `type`: boolean
+
+### Example
+
+```yaml
+properties:
+  contactNote:
+    type: string
+    x-pii: true
+```
+
 ## x-relationship
 
 Declares how a field or an operation relates to another contract:
