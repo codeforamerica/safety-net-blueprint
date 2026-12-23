@@ -8,14 +8,12 @@
  */
 
 import { relationshipsOf, dependencies } from './relationships.js';
-import { color } from '../lib/theme.js';
+import { color, FONT } from '../lib/theme.js';
 
 // Set by overviewSvg() or neighborsSvg() before any helper function is called.
 let config;
 
 // ── Constants ──────────────────────────────────────────────────────────────
-
-const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 
 // Every domain is drawn alike: the contracts say which exist, not how far along they are.
 const HEX_STYLE = { fill: color('secondary-lighter'), stroke: color('secondary'), sw: 2 };
@@ -29,6 +27,22 @@ export const FLOW_COLOR = {
 
 // The mark before each, as the legend shows it.
 export const FLOW_MARK = { event: '⚡', api: '⇄', reference: '↗' };
+
+/** The line between two domains, as the drawing and its legend draw it. */
+export const LINE_COLOR = color('base-light');
+
+/**
+ * A relationship's line, small, for the legend: an arrow for a dependency,
+ * dashed with no direction for a shared kernel.
+ *
+ * @param {'conformist'|'shared-kernel'} kind
+ */
+export function lineSample(kind) {
+  const line = kind === 'conformist'
+    ? `<line x1="1" y1="6" x2="24" y2="6" style="stroke:${LINE_COLOR}" stroke-width="2"/><path d="M22,2L29,6L22,10z" style="fill:${LINE_COLOR}"/>`
+    : `<line x1="1" y1="6" x2="29" y2="6" style="stroke:${LINE_COLOR}" stroke-width="2" stroke-dasharray="6 4"/>`;
+  return `<svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true" style="vertical-align:middle;">${line}</svg>`;
+}
 
 // ── Hex geometry helpers ───────────────────────────────────────────────────
 
@@ -172,7 +186,7 @@ function renderOverview(base) {
  */
 function renderNeighbors(domainId) {
   const CR = 80, PR = 64;           // center and neighbor hex radii
-  const RADIUS = 210;               // center to each neighbor's center: room for the marks, and neighbors apart
+  const RADIUS = 270;               // center to each neighbor's center: room for the marks' labels, and neighbors apart
   const PAD = 24;
 
   const center = config.domains.find(d => d.id === domainId);
@@ -197,13 +211,13 @@ function renderNeighbors(domainId) {
   }));
 
   const parts = [
-    `<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:${color('accent-warm')}"/></marker></defs>`,
+    `<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:${LINE_COLOR}"/></marker></defs>`,
   ];
   // What's drawn, for the drawing's size.
   const box = { x0: -CR, y0: -CR, x1: CR, y1: CR };
   const fit = (x0, y0, x1, y1) => { box.x0 = Math.min(box.x0, x0); box.y0 = Math.min(box.y0, y0); box.x1 = Math.max(box.x1, x1); box.y1 = Math.max(box.y1, y1); };
 
-  // Lines, with what passes each way written along them.
+  // Lines, with how each depends on the other marked on them.
   for (const pid of partners) {
     const [px, py] = place[pid];
     fit(px - PR, py - PR, px + PR, py + PR);
@@ -215,41 +229,45 @@ function renderNeighbors(domainId) {
     const dx = x2 - x1, dy = y2 - y1;
     const length = Math.hypot(dx, dy);
     // At right angles to the spoke, to the right of it.
-    let nx = -dy / length, ny = dx / length;
-    if (nx < 0 || (nx === 0 && ny > 0)) { nx = -nx; ny = -ny; }
+    const nx = -dy / length, ny = dx / length;
     // How, as marks only: the overview's table names what passes.
-    const marksOf = (items, extra = []) => [
-      ...['event', 'api', 'reference'].filter((type) => items.some((item) => item.type === type))
-        .map((type) => ({ text: FLOW_MARK[type], fill: FLOW_COLOR[type] })),
-      ...extra,
-    ];
-    const sk = kernels.length ? [{ text: 'SK', fill: FLOW_COLOR.reference }] : [];
-    // One arrow for each way a context depends on the other, pointing to the
-    // one depended on, each with its own marks; two side by side when each
-    // depends on the other. A shared kernel alone is a dashed line with no
-    // direction: neither is upstream.
-    const arrows = [
+    const marksOf = (items) => ['event', 'api', 'reference'].filter((type) => items.some((item) => item.type === type))
+      .map((type) => ({ text: FLOW_MARK[type], fill: FLOW_COLOR[type] }));
+    // A line for each relationship, side by side: an arrow for each way one
+    // depends on the other, pointing to the one depended on, with how marked
+    // on it; and a dashed line with no direction for the kernels they share,
+    // since neither is upstream.
+    const lines = [
       ...(uses.length ? [{ to: true, marks: marksOf(uses) }] : []),
       ...(usedBy.length ? [{ to: false, marks: marksOf(usedBy) }] : []),
+      ...(kernels.length ? [{ to: null, marks: [] }] : []),
     ];
-    if (!arrows.length) arrows.push({ to: null, marks: [] });
-    arrows[arrows.length - 1].marks.push(...sk);
-    const GAP = arrows.length > 1 ? 7 : 0;
-    arrows.forEach((arrow, i) => {
-      const side = arrows.length > 1 ? (i === 0 ? -1 : 1) : 0;
-      const ox = nx * GAP * side, oy = ny * GAP * side;
-      const end = arrow.to === true ? ' marker-end="url(#nb-arrow)"' : arrow.to === false ? ' marker-start="url(#nb-arrow)"' : ' stroke-dasharray="6 4"';
-      parts.push(`<line x1="${(x1 + ox).toFixed(1)}" y1="${(y1 + oy).toFixed(1)}" x2="${(x2 + ox).toFixed(1)}" y2="${(y2 + oy).toFixed(1)}" style="stroke:${color('accent-warm')}" stroke-width="2"${end}/>`);
-      if (!arrow.marks.length) return;
-      // Its marks beside it, on its own side: the second arrow's on the right,
-      // the first's on the left, one alone's on the right.
-      const away = side === -1 ? -1 : 1;
-      const mx = (x1 + x2) / 2 + ox, my = (y1 + y2) / 2 + oy;
-      const tx = mx + nx * 14 * away, ty = my + ny * 14 * away + 4;
-      const anchor = Math.abs(nx) < 0.2 ? 'middle' : (nx * away > 0 ? 'start' : 'end');
-      const text = arrow.marks.map((m) => `<tspan style="fill:${m.fill}">${m.text}</tspan>`).join(' ');
-      parts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-family="${FONT}" font-size="13" font-weight="700">${text}</text>`);
-      fit(tx - 60, ty - 16, tx + 60, ty + 6);
+    // Each line's label, as wide as its marks.
+    const labelSize = (marks) => ({ w: 10 + marks.length * 14 + (marks.length - 1) * 4, h: 18 });
+    // Lines apart by more than the widest label reaches across them, so a
+    // label covers only its own line, however the spoke is turned.
+    const reach = Math.max(0, ...lines.filter((line) => line.marks.length).map((line) => {
+      const { w, h } = labelSize(line.marks);
+      return (w * Math.abs(dy / length) + h * Math.abs(dx / length)) / 2;
+    }));
+    const GAP = Math.max(10, reach + 4);
+    lines.forEach((line, i) => {
+      const offset = (i - (lines.length - 1) / 2) * GAP;
+      const ox = nx * offset, oy = ny * offset;
+      const end = line.to === true ? ' marker-end="url(#nb-arrow)"' : line.to === false ? ' marker-start="url(#nb-arrow)"' : ' stroke-dasharray="6 4"';
+      parts.push(`<line x1="${(x1 + ox).toFixed(1)}" y1="${(y1 + oy).toFixed(1)}" x2="${(x2 + ox).toFixed(1)}" y2="${(y2 + oy).toFixed(1)}" style="stroke:${LINE_COLOR}" stroke-width="2"${end}/>`);
+      if (!line.marks.length) return;
+      // Its marks in a label on it, as a diagram labels an edge: in the middle
+      // of a line alone, and toward its tail when there are two, so two
+      // arrows the opposite way each have theirs at their own end.
+      const tail = line.to === false ? 1 : 0;
+      const along = lines.filter((each) => each.marks.length).length > 1 ? Math.abs(tail - 0.3) : 0.5;
+      const cx = x1 + dx * along + ox, cy = y1 + dy * along + oy;
+      const { w, h } = labelSize(line.marks);
+      const text = line.marks.map((m) => `<tspan style="fill:${m.fill}">${m.text}</tspan>`).join(' ');
+      parts.push(`<rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w}" height="${h}" rx="${h / 2}" style="fill:#FFFFFF;stroke:${LINE_COLOR}" stroke-width="1"/>`);
+      parts.push(`<text x="${cx.toFixed(1)}" y="${(cy + 4.5).toFixed(1)}" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="700">${text}</text>`);
+      fit(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
     });
   }
 
@@ -274,7 +292,7 @@ function renderNeighbors(domainId) {
 
   const x = Math.floor(box.x0 - PAD), y = Math.floor(box.y0 - PAD);
   const W = Math.ceil(box.x1 + PAD) - x, H = Math.ceil(box.y1 + PAD) - y;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${W} ${H}" width="100%" style="display:block;max-width:${W}px;margin:0 auto;" role="img" aria-label="${center.label} and the domains it exchanges calls, events or references with, or shares a kernel with">\n${parts.join('\n')}\n</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${W} ${H}" width="100%" style="display:block;max-width:${W}px;" role="img" aria-label="${center.label} and the domains it exchanges calls, events or references with, or shares a kernel with">\n${parts.join('\n')}\n</svg>`;
 }
 
 // ── Entry point ────────────────────────────────────────────────────────────

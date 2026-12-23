@@ -26,7 +26,7 @@ import { validateRouting } from '@codeforamerica/blueprint-core/browser';
  * Request headers that travel without being named.
  *
  * Only what describes the request itself: content negotiation, the
- * concurrency and retry headers `docs/conventions/http.yaml` defines, and W3C
+ * concurrency and retry headers `packages/blueprint-core/docs/conventions/http.md` defines, and W3C
  * trace context. Everything else is dropped unless `includeHeaders` names it.
  *
  * An allowlist rather than a list of credentials to strip, because the caller

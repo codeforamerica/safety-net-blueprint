@@ -136,7 +136,7 @@ describe('the explorer build', () => {
   it('writes an API reference describing the domains it was given', () => {
     const html = readFileSync(join(contentDir, 'api-reference', 'index.html'), 'utf8');
 
-    assert.match(html, /for 2 contract domains/);
+    assert.match(html, /for 2 domains/);
   });
 
   it('leaves no link pointing at a page that was not written', () => {
@@ -184,8 +184,8 @@ describe('the explorer build of a set with one context', () => {
     assert.ok(!existsSync(join(contentDir, 'api-reference/index.html')));
     assert.ok(!existsSync(join(contentDir, 'event-catalog/index.html')));
     const siteBar = overview.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0];
-    assert.doesNotMatch(siteBar, />(Contexts|APIs|Events)<\/a>/);
-    assert.doesNotMatch(overview, /Relationships|Other contexts/);
+    assert.doesNotMatch(siteBar, />(Domains|APIs|Events)<\/a>/);
+    assert.doesNotMatch(overview, /Context map|Other domains/);
   });
 
   it("lists the context's registries, though no annotation cites them", () => {
@@ -202,7 +202,7 @@ describe('the explorer build of a set with one context', () => {
     const contextRow = registries.match(/<nav class="context-tabs"[\s\S]*?<\/nav>/)?.[0];
 
     assert.ok(contextRow, 'the Registries page has no row of the context\'s tabs');
-    assert.match(contextRow, /href="\.\.\/api-reference\/intake\.html"[^>]*>Reference</);
+    assert.match(contextRow, /href="\.\.\/api-reference\/intake\.html"[^>]*>APIs</);
     assert.doesNotMatch(contextRow, /aria-current/);
     assert.match(registries.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0], /aria-current="page"[^>]*>Registries</);
   });

@@ -10,7 +10,7 @@
 import { writeFileSync, mkdirSync } from 'fs';
 import path from 'path';
 import { COLORS } from '../lib/theme.js';
-import { esc, titleCase, apiReferenceLink, apiEndpointSlug, actionAnchor, subscriptionAnchor } from '../lib/html.js';
+import { esc, titleCase, groupedMenu, apiReferenceLink, apiEndpointSlug, actionAnchor, subscriptionAnchor } from '../lib/html.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { stateColor, transitionHtml, eventChip, stepsHtml } from './steps-html.js';
 
@@ -204,11 +204,10 @@ export function generateHtml(sm, outputDir, eventIndex, allStateMachines, endpoi
   }).join('');
 
   // Each machine and its parts, in the order the page has them.
-  const navHtml = sm.machines.map((machine) => {
+  const navHtml = groupedMenu(sm.machines.map((machine) => {
     const id = `machine-${machine.object.toLowerCase()}`;
-    return `<div class="nav-section"><a class="nav-link" href="#${id}" style="font-weight:700;color:white;">${esc(machine.object)}</a>${partsOf.get(id).map(([label, part]) =>
-      `<a class="nav-link" href="#${id}-${part}" style="padding-left:1.5rem;">${label}</a>`).join('')}</div>`;
-  }).join('');
+    return { label: machine.object, href: `#${id}`, items: partsOf.get(id).map(([label, part]) => ({ label, href: `#${id}-${part}` })) };
+  }));
   const machines = sm.machines.length;
   // A context's page: its tabs say where it is, and end with its count.
   const contextEnd = `${machines} state machine${machines !== 1 ? 's' : ''}`;

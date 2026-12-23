@@ -6,7 +6,7 @@
 # provider in a sandbox. An operation that
 # needs the caller signed in when its API otherwise doesn't, such as an
 # adapter's, names callerId in its own security, and gets the same schemes.
-# See docs/architecture/cross-cutting/identity-access.md.
+# See packages/blueprint-core/docs/concepts/identity-access.md.
 callerId:
   type: apiKey
   in: header

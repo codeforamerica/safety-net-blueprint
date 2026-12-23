@@ -23,11 +23,12 @@ import { join } from 'path';
 import { buildEventIndex } from './contract-nav.js';
 import { eventsOf, stateMachinesOf } from './lib/events.js';
 import { COLORS } from './lib/theme.js';
-import { esc as h, titleCase, subscriptionAnchor } from './lib/html.js';
+import { esc as h, titleCase, groupedMenu, subscriptionAnchor, titleBand } from './lib/html.js';
 import { eventSenders, pathLabel } from './lib/event-senders.js';
 import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
 import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
+import { fileNameOf, sourceLink } from './lib/paths.js';
 import { domainsFromContracts } from './context-map/resolve-config.js';
 
 const SM_DOCS = '../state-machine-docs';
@@ -78,11 +79,18 @@ const senderOf = eventSenders(eventIndex, docs.filter((doc) => doc.type === 'ope
 // Only where calls can be sent: removed without environments (lib/environment-script.js).
 const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>To see it sent, try that call: what happened lists this event.</p>`;
 
+/** A file, by its path in the set, as a link to where it is in its package's repository, or its name alone when it has none. */
+const fileLink = (path, shown = fileNameOf(path)) => {
+  const doc = docs.find((each) => each.relativePath === path);
+  const href = doc && sourceLink(doc);
+  return href ? `<a href="${h(href)}">${h(shown)}</a>` : h(shown);
+};
+
 /** Who publishes an event, linked to the action or endpoint that publishes it, and how to cause it. */
 const publishedBy = (type) => {
   const external = externalSenders.get(type);
   if (external) {
-    return `${h(external.title)}, which sends it to report what it did (<code>${h(external.file.split('/').pop())}</code>).`;
+    return `${h(external.title)}, which sends it to report what it did (${fileLink(external.file)}).`;
   }
   const sender = senderOf(type);
   if (sender?.kind === 'timer') return sender.label;
@@ -102,38 +110,41 @@ const groupOf = (type) => type.split('.').length > 2 ? type.split('.')[1] : 'oth
 const groupLabel = (group) => group.replace(/[_-]/g, ' ');
 const sentBy = (domain) => [...events.values()].filter((event) => event.domain === domain).sort((a, b) => a.type.localeCompare(b.type));
 
-const indexNav = domains.map((domain) => {
+const indexNav = groupedMenu(domains.map((domain) => {
   const domainEvents = sentBy(domain);
   const groups = [...new Set(domainEvents.map((event) => groupOf(event.type)))].sort((a, b) => groupLabel(a).localeCompare(groupLabel(b)));
-  return `<div class="nav-section">
-      <a class="nav-link" href="${h(domain)}.html" style="font-weight:700;color:white;">${h(titleCase(domain))}</a>
-      ${groups.map((group) => `<a class="nav-link" href="${h(domain)}.html#event-${h(domainEvents.find((event) => groupOf(event.type) === group).type)}" style="padding-left:1.5rem;">${h(groupLabel(group))}</a>`).join('')}
-    </div>`;
-}).join('');
+  return {
+    label: titleCase(domain),
+    href: `${domain}.html`,
+    items: groups.map((group) => ({ label: groupLabel(group), href: `${domain}.html#event-${domainEvents.find((event) => groupOf(event.type) === group).type}` })),
+  };
+}));
 
-// A heading row for each context that sends them, then its events.
-const indexRows = domains.flatMap((domain) => [
+// For each context that sends them, a heading row, then its events, which
+// the search filters, the heading going with the last of them.
+const indexRows = domains.map((domain) => `<tbody>${[
   `<tr><th colspan="2" style="background:${COLORS.paleBlue};"><a href="${h(domain)}.html">${h(titleCase(domain))}</a></th></tr>`,
-  ...sentBy(domain).map((event) => `<tr>
+  ...sentBy(domain).map((event) => `<tr class="content-item">
       <td style="white-space:nowrap;"><a href="${h(domain)}.html#event-${h(event.type)}"><code>${h(event.type)}</code></a></td>
       <td>${h(event.summary)}</td>
     </tr>`),
-]).join('');
+].join('')}</tbody>`).join('');
 
 // A site with one context has no index across contexts: its Events tab is the list.
 if (domainsFromContracts(docs).length > 1) {
 writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
   title: `${projectName} — Events`,
   breadcrumbs: [],
-  headerHtml: `<div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:0.75rem 1.25rem 0.9rem;">
-    <span style="font-size:1.1rem;font-weight:800;">Events</span>
-    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every event, by the context that sends it. Each opens what it carries, who sends it and who receives it.</span>
-  </div>`,
+  headerHtml: titleBand({
+    title: 'Events',
+    about: 'Every event, by the domain that sends it. Each opens what it carries, who sends it and who receives it.',
+  }),
   navHtml: indexNav,
   mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
       <thead><tr><th>Event</th><th>What it says</th></tr></thead>
-      <tbody>${indexRows}</tbody></table></div>`,
+      ${indexRows}</table></div>`,
   navWidth: 240,
+  navSearch: true,
   extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
 }), 'utf8');
 console.error('  wrote event-catalog/index.html');
@@ -168,7 +179,7 @@ for (const domain of domains) {
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div>${sender ?? none}</div></div>
         <div class="op-section"><h4 class="op-h">Received by</h4><div>${subscribersOf(event.type)}</div></div>
-        <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">${h(event.file ?? '')}</code></div>
+        <div class="op-section"><h4 class="op-h">Defined in</h4>${event.file ? fileLink(event.file, event.file) : ''}</div>
       </div>
       <aside class="op-side">${event.example ? `<h4 class="op-h">Example</h4><pre class="event-example">${h(JSON.stringify(event.example, null, 2))}</pre>` : ''}</aside>
     </div>

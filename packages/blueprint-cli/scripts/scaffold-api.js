@@ -116,7 +116,7 @@ function pluralize(str) {
 function generateApiSpec(name, resource, componentsPrefix, domain = null) {
   const kebabName = toKebabCase(name);
   const resourcePlural = pluralize(resource);
-  // Paths are kebab-case (naming.yaml): MenuItem is served at /menu-items.
+  // Paths are kebab-case (naming.md): MenuItem is served at /menu-items.
   const resourcePath = toKebabCase(resourcePlural);
   const resourcePluralLower = resourcePath.replace(/-/g, ' ');
   const resourceIdParam = `${toCamelCase(resource)}Id`;

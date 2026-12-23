@@ -6,7 +6,7 @@ description: >
   extension, named for it. Validation checks every x- field a contract has
   against the definition of that name; an x- field with none, a package's
   own, isn't checked. Where each goes in a document, and what it does, is in
-  docs/architecture/x-extensions.md.
+  packages/blueprint-core/docs/conventions/extensions.md.
 
 $defs:
   x-api:

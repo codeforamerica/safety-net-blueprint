@@ -50,7 +50,7 @@ export function build({ contentDir, authoredDir, docs, config }) {
     return;
   }
 
-  const navHtml = contexts.length ? `<div class="nav-section"><div class="nav-section-label">Contexts</div>
+  const navHtml = contexts.length ? `<div class="nav-section"><div class="nav-section-label">Domains</div>
       ${contexts.map((d) => `<a class="nav-link" href="context-map/domain_${d.id}.html">${esc(d.label)}</a>`).join('\n      ')}</div>` : '';
 
   const mainHtml = `${contexts.length ? `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;padding:12px;">${overviewSvg({ ...mapConfig, domains: contexts }, 'context-map/')}</div>` : ''}${siteFooter(config)}`;

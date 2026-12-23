@@ -7,7 +7,7 @@ description: >
   language, each reading an Input as JSON on stdin and writing an Output as
   JSON on stdout. Validation runs every installed package's validators and
   checks each one's Output against this file. Core's own checks across the
-  set are a validator of the same kind. See docs/guides/contract-types.md,
+  set are a validator of the same kind. See packages/blueprint-core/docs/guides/contract-types.md,
   "Checks across contracts".
 
 $defs:

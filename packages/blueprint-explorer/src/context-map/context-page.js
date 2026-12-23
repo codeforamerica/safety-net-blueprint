@@ -13,9 +13,8 @@
 
 import { COLORS } from '../lib/theme.js';
 import { esc } from '../lib/html.js';
-import { twoColumnPage } from '../lib/layout.js';
-import { CONTEXT_LINKS } from '../lib/context-tabs.js';
-import { neighborsSvg, FLOW_COLOR, FLOW_MARK } from './render.js';
+import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
+import { neighborsSvg, FLOW_COLOR, FLOW_MARK, lineSample } from './render.js';
 import { relationshipsOf, dependencies } from './relationships.js';
 import { contextAbout } from './context-about.js';
 import { siteHeader, siteFooter } from '../lib/site-header.js';
@@ -37,6 +36,7 @@ export function contextPages({ contentDir, docs, config, mapConfig }) {
     ...contextAbout({ contentDir, docs, config, domain: entry.id.replace(/_/g, '-') }),
     config,
     neighbors: neighborsSvg(mapConfig, entry.id),
+    legend: legend(relationshipsOf(mapConfig, entry.id)),
     relationships: relationshipList(entry, relationshipsOf(mapConfig, entry.id), domains),
     others: domains.filter((d) => d.id !== entry.id),
   })]));
@@ -46,13 +46,42 @@ const STYLE = `
   .ctx-panel p { font-size:14px; line-height:1.6; }
   .ctx-panel { background:${COLORS.white}; border:1px solid ${COLORS.sandDark}; border-radius:8px; padding:16px 20px; margin-bottom:16px; }
   .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
-  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:${COLORS.textLight}; margin-bottom:8px; }
+  .ctx-intro { color:${COLORS.textLight}; margin:-6px 0 12px; }
+  .ctx-legend { display:flex; align-items:baseline; font-size:12px; color:${COLORS.textLight}; margin-bottom:6px; }
+  .ctx-legend b { color:${COLORS.text}; flex:none; width:5.5rem; }
+  .ctx-legend > div { display:flex; flex-wrap:wrap; gap:6px 16px; }
+  .ctx-legend span { display:inline-flex; align-items:center; gap:6px; }
   .ctx-none { font-size:13px; color:${COLORS.textLight}; }
-  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; }
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:12.5px; padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:13px; color:${COLORS.textLight}; min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:${COLORS.lightYellow}; }
+  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; width:100%; }
   .ctx-relationships th { text-align:left; font-weight:700; color:${COLORS.textLight}; padding:4px 16px 4px 0; }
   .ctx-relationships td { padding:4px 16px 4px 0; border-top:1px solid ${COLORS.sandDark}; }
-  .ctx-note { font-size:12px !important; color:${COLORS.textLight}; margin:8px 0 0; }
 `;
+
+/**
+ * What a context map's lines and marks mean, only those it draws: each
+ * relationship, by Domain-Driven Design's name for it, and how one domain
+ * depends on another.
+ */
+function legend(partners) {
+  const all = [...partners.values()];
+  const flows = all.flatMap(({ kernels, ...byKind }) => Object.values(byKind).flat());
+  const kinds = [
+    flows.length && `<span>${lineSample('conformist')} Conformist: depends on the other domain, using its contract as published</span>`,
+    all.some(({ kernels }) => kernels.length) && `<span>${lineSample('shared-kernel')} Shared kernel: both use the same definitions, such as schemas in a package of their own, which no domain owns</span>`,
+  ].filter(Boolean);
+  const hows = [
+    ['event', 'listens to its events'], ['api', 'calls its API'], ['reference', 'uses its resources, schemas or registries'],
+  ].filter(([type]) => flows.some((flow) => flow.type === type))
+    .map(([type, text]) => `<span style="color:${FLOW_COLOR[type]}">${FLOW_MARK[type]} ${text}</span>`);
+  return (kinds.length ? `<div class="ctx-legend"><b>Relationship</b><div>${kinds.join('')}</div></div>` : '')
+    + (hows.length ? `<div class="ctx-legend"><b>How</b><div>${hows.join('')}</div></div>` : '');
+}
 
 /**
  * How a context relates to each other one, in Domain-Driven Design's terms
@@ -80,30 +109,43 @@ function relationshipList(entry, partners, domains) {
     ];
   });
   return rows.length
-    ? `<table class="ctx-relationships"><thead><tr><th>Context</th><th>Kind</th><th>How</th></tr></thead><tbody>${rows.map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      <p class="ctx-note">Conformist: uses the other context's contract as it's published. Shared kernel: both use the definitions of one package.</p>`
+    ? `<table class="ctx-relationships"><thead><tr><th>Domain</th><th>Relationship</th><th>How</th></tr></thead><tbody>${rows.map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     : '';
 }
 
-function page({ entry, about, needs, sources, neighbors, relationships, others, config }) {
+function page({ entry, about, needs, adds, files, neighbors, legend, relationships, others, config }) {
   const label = entry.label;
+  // The page's sections, as other pages list what's on them; its header has
+  // the context's other pages.
+  const sections = [
+    about && ['about', 'About'],
+    others.length && ['relationships', 'Context map'],
+    needs && ['needs', 'What it needs'],
+    adds && ['adds', 'What it adds to the build'],
+    files && ['files', 'Files'],
+  ].filter(Boolean);
   const navHtml = `
-    ${CONTEXT_LINKS}
+    ${sections.length ? `<div class="nav-section">
+      <div class="nav-section-label">${esc(label)}</div>
+      ${sections.map(([id, title]) => `<a class="nav-link" href="#${id}">${title}</a>`).join('\n      ')}
+    </div>` : ''}
     ${others.length ? `<div class="nav-section">
-      <div class="nav-section-label">Other contexts</div>
+      <div class="nav-section-label">Other domains</div>
       ${others.map((d) => `<a class="nav-link" href="domain_${d.id}.html">${esc(d.label)}</a>`).join('\n      ')}
     </div>` : ''}`;
 
   const mainHtml = `
-    ${about ? `<section id="about" class="ctx-panel">${about}</section>` : ''}
+    ${about ? `<section id="about" class="ctx-panel"><h2>About</h2>${about}</section>` : ''}
     ${others.length ? `<section id="relationships" class="ctx-panel">
-      <h2>Relationships</h2>
+      <h2>Context map</h2>
+      <p class="ctx-intro">How ${esc(label)} relates to other domains.</p>
       ${neighbors
-        ? `<div class="ctx-legend"><span>→ depends on</span><span style="color:${FLOW_COLOR.event}">${FLOW_MARK.event} listens to its events</span><span style="color:${FLOW_COLOR.api}">${FLOW_MARK.api} calls its API</span><span style="color:${FLOW_COLOR.reference}">${FLOW_MARK.reference} uses its records or schemas</span><span>SK shares definitions</span></div>${neighbors}${relationships}`
-        : `<p class="ctx-none">${esc(label)} exchanges no calls, events or references with another context, and shares no kernel.</p>`}
+        ? `${legend}${neighbors}${relationships}`
+        : `<p class="ctx-none">${esc(label)} doesn't depend on another domain, no other domain depends on it, and it shares no definitions with one.</p>`}
     </section>` : ''}
     ${needs ? `<section id="needs" class="ctx-panel"><h2>What it needs</h2>${needs}</section>` : ''}
-    ${sources ? `<section id="sources" class="ctx-panel"><h2>Made from</h2>${sources}</section>` : ''}
+    ${adds ? `<section id="adds" class="ctx-panel"><h2>What it adds to the build</h2>${adds}</section>` : ''}
+    ${files ? `<section id="files" class="ctx-panel"><h2>Files</h2>${files}</section>` : ''}
     ${others.length ? '' : siteFooter(config)}`;
 
   return twoColumnPage({
@@ -114,6 +156,7 @@ function page({ entry, about, needs, sources, neighbors, relationships, others, 
     navHtml,
     mainHtml,
     navWidth: 200,
-    extraStyle: STYLE,
+    navSearch: true,
+    extraStyle: `${CONTENT_STYLE}${STYLE}`,
   });
 }

@@ -103,8 +103,8 @@ settingsSchema:
           format: uri
     annotations:
       description: >-
-        Allowlist of annotation field types to display across all explorer views (data dictionary,
-        annotations explorer, etc.). If absent, all annotation fields are shown. Use this to suppress
+        Allowlist of annotation field types to display across all Explorer views (data dictionary,
+        the annotations pages, etc.). If absent, all annotation fields are shown. Use this to suppress
         internal or structural annotation types that are not meaningful to your audience.
       type: array
       items:
@@ -120,7 +120,7 @@ settingsSchema:
     pages:
       description: >-
         A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each
-        Markdown page is rendered in the explorer's layout as an HTML page of the same name, titled by
+        Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by
         its first heading; anything else is copied as it is. Link a page from featured_links (e.g.
         pages/getting-started.html).
       type: string
@@ -143,6 +143,7 @@ settingsSchema:
           - rules-docs
           - event-catalog
           - api-reference
+          - docs
           - scenarios
           - playground
       uniqueItems: true
@@ -182,11 +183,14 @@ generators:
   # has made its operations, before the TypeScript one.
   - command: [node, generators/curl-samples.js]
     phase: build:core
+    description: Adds a curl sample to every operation.
   # And a TypeScript sample, a call through the generated client.
   - command: [node, generators/typescript-samples.js]
     phase: build:core
+    description: Adds a TypeScript sample to every operation, a call through the generated client.
   # The site, once the build passes validation, the same for every
   # environment: the documentation, and what runs the contracts in the page,
   # which the portal gives environments to (bin/portal.js).
   - command: [node, generators/site.js]
     phase: build:validate
+    description: Writes a site documenting the contracts, with a mock that runs them in the page.

@@ -76,14 +76,14 @@ const resetOnReload = (root) => `
  */
 const launcher = (root, panel) => `
 <style>
-  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif;
+  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-sans);
     color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
   #try-it-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; transition: background .15s; }
   #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
   #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
   #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
   #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
-  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px system-ui, sans-serif; color: #fff; background: var(--color-secondary);
+  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px var(--font-sans); color: #fff; background: var(--color-secondary);
     border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
   html[data-try-it="on"] .op-try { display: none; }
 ${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }

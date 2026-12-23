@@ -14,7 +14,7 @@
  * for such a field produces spec-invalid responses that break generated Zod validators
  * (.optional() rejects null; only .nullable() accepts it).
  *
- * See docs/guides/mock-server.md — "Record shape on create" for the full rule.
+ * See packages/blueprint-mock-server/docs/mock-server.md — "Record shape on create" for the full rule.
  */
 
 import { test } from 'node:test';

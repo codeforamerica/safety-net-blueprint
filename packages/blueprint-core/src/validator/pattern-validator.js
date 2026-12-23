@@ -622,6 +622,63 @@ export function validatePostEndpoint(path, operation, errors) {
 }
 
 /**
+ * A POST that creates a record answers 201 Created. Not checked on an action
+ * path, an operation the build generated, or one answered outside the
+ * contracts, such as an adapter's, which does work rather than create a record
+ * and answers 200 or 202.
+ * @param {string} path - The endpoint path
+ * @param {Object} operation - The OpenAPI operation object
+ * @param {Array} errors - Array to push errors to
+ */
+export function validatePostCreated(path, operation, errors) {
+  if (operation.responses && !operation.responses['201']) {
+    errors.push({
+      path,
+      rule: 'post-201-response',
+      message: `POST ${path} creates a record, so it answers 201 Created. Add a 201 response, or mark an operation answered outside the contracts with x-relationship: { type: external }.`,
+      severity: 'error'
+    });
+  }
+}
+
+/**
+ * A DELETE answers 204 No Content.
+ * @param {string} path - The endpoint path
+ * @param {Object} operation - The OpenAPI operation object
+ * @param {Array} errors - Array to push errors to
+ */
+export function validateDeleteEndpoint(path, operation, errors) {
+  if (operation.responses && !operation.responses['204']) {
+    errors.push({
+      path,
+      rule: 'delete-204-response',
+      message: `DELETE ${path} answers 204 No Content. Add a 204 response.`,
+      severity: 'error'
+    });
+  }
+}
+
+/**
+ * An operationId is camelCase, as the generated clients name their functions
+ * by it.
+ * @param {string} method - The HTTP method
+ * @param {string} path - The endpoint path
+ * @param {Object} operation - The OpenAPI operation object
+ * @param {Array} errors - Array to push errors to
+ */
+export function validateOperationIdCase(method, path, operation, errors) {
+  const id = operation.operationId;
+  if (typeof id === 'string' && !/^[a-z][a-zA-Z0-9]*$/.test(id)) {
+    errors.push({
+      path,
+      rule: 'operation-id-camel-case',
+      message: `${method.toUpperCase()} ${path} has operationId "${id}", which isn't camelCase. Write it as a letter, then letters and digits, the first lower case, such as listTasks.`,
+      severity: 'error'
+    });
+  }
+}
+
+/**
  * Validates PATCH endpoint patterns
  * @param {string} path - The endpoint path
  * @param {Object} operation - The OpenAPI operation object
@@ -724,7 +781,7 @@ export function validateSingleResourceGet(path, operation, errors) {
  * `data:` of each event — not the stream as a whole: OpenAPI 3.1 tools read
  * its `schema` that way, and generated clients check each event against it
  * (3.2 names it `itemSchema`). A bare `type: string` tells a reader nothing,
- * and a generated client refuses every event. docs/conventions/http.yaml,
+ * and a generated client refuses every event. packages/blueprint-core/docs/conventions/http.md,
  * streaming_responses.
  *
  * @param {string} path
@@ -967,6 +1024,9 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
     if (methods.post) {
       if (!isActionPath(path)) {
         operation('post', (found) => validatePostEndpoint(path, methods.post, found));
+        if (!marked && !methods.post['x-relationship']?.type) {
+          operation('post', (found) => validatePostCreated(path, methods.post, found));
+        }
       }
       operation('post', (found) => validateSharedErrorResponses(path, 'post', methods.post, found));
     }
@@ -981,7 +1041,13 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
 
     // Validate DELETE endpoints
     if (methods.delete) {
-      operation('delete', (found) => validateSharedErrorResponses(path, 'delete', methods.delete, found));
+      operation('delete',
+        (found) => validateDeleteEndpoint(path, methods.delete, found),
+        (found) => validateSharedErrorResponses(path, 'delete', methods.delete, found));
+    }
+
+    for (const method of HTTP_METHODS) {
+      if (methods[method]) operation(method, (found) => validateOperationIdCase(method, path, methods[method], found));
     }
 
     // Validate GET endpoints for shared error responses

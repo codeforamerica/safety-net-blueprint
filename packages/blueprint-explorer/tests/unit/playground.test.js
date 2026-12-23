@@ -88,7 +88,8 @@ describe("the playground's page for a package's demos", () => {
       assert.equal(settings.playground.typed, '7a1e0c2d-0000-4000-8000-0000000000b3');
       assert.match(page, /<h1>A conversation<\/h1>[\s\S]*See it step by step: <a href="\.\.\/scenarios\/index\.html#tour=/, 'the scenarios about its context, under its title');
       const menu = page.slice(page.indexOf('id="sidebar'), page.indexOf('id="content"'));
-      assert.match(menu, /<a class="nav-link nav-active" href="transcription\.html">A conversation<\/a>/, 'its page in the side menu, marked');
+      assert.match(menu, /<a class="nav-link nav-group" href="transcription\.html">Transcription<\/a>\s*<a class="nav-link nav-group-item nav-active" href="transcription\.html">A conversation<\/a>/,
+        "its demos under its context's name, its page marked");
       assert.doesNotMatch(menu, /scenarios/, 'the side menu lists only the playground\'s pages');
     } finally {
       rmSync(contentDir, { recursive: true, force: true });

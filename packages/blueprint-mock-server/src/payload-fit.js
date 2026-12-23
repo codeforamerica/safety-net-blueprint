@@ -3,7 +3,7 @@
  *
  * A value expression that finds nothing is already left out where it's
  * filled in (state-machine-engine.js, fillValue). What one finds can still be
- * null, and null and absent are different (docs/conventions/resources.yaml,
+ * null, and null and absent are different (packages/blueprint-core/docs/conventions/resources.md,
  * null_and_absent): a property that accepts null gets the null; one that
  * doesn't is left out. With no schema, nothing rules a null out, so it stays.
  *

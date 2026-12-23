@@ -24,7 +24,6 @@
     --ink: #1a1a1a; --muted: #555; --faint: #888; --line: #e2e2e2;
     --bg: #fafafa; --card: #fff; --accent: #2b6cb0; --ok: #2f7a3f; --bad: #b02b2b;
     --warm: #8a6d3b;
-    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
   }
   * { box-sizing: border-box; }
   /* Any `display` on a rule beats the user agent's `[hidden] { display: none }`,
@@ -34,10 +33,10 @@
   [hidden] { display: none !important; }
   body {
     margin: 0; padding: 0 0 5rem; background: var(--bg); color: var(--ink);
-    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    font: 16px/1.6 var(--font-sans);
   }
   h1 { font-size: 1.4rem; margin: 0; }
-  code { font-family: var(--mono); font-size: .88em; }
+  code { font-family: var(--font-mono); font-size: .88em; }
 
   #masthead {
     max-width: 86rem; margin: 0 auto; padding: 1.6rem 1.2rem 1.1rem;
@@ -68,7 +67,7 @@
   .op.step .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   /* How a step travels: an HTTP call, or an event on the stream. */
   .via {
-    flex: none; align-self: center; font-family: var(--mono); font-size: .62rem; font-weight: 600;
+    flex: none; align-self: center; font-family: var(--font-mono); font-size: .62rem; font-weight: 600;
     padding: 0 .3rem; border-radius: 3px; border: 1px solid; line-height: 1.5;
   }
   .via-http { color: #555; background: #f2f2f2; border-color: #dcdcdc; }
@@ -95,7 +94,7 @@
     all: unset; cursor: pointer; font: inherit; color: inherit;
   }
   .steps .section-link:hover, .steps .section-link:focus-visible { text-decoration: underline; }
-  .steps .section-link .count { font-weight: 400; color: var(--faint); font-family: var(--mono); font-size: .7rem; }
+  .steps .section-link .count { font-weight: 400; color: var(--faint); font-family: var(--font-mono); font-size: .7rem; }
   /* A branched scenario's two lists: the main path, and the other situations. */
   .steps .branch {
     margin: 1rem 0 .1rem .45rem; font-size: .68rem; font-weight: 700; letter-spacing: .06em;
@@ -104,7 +103,7 @@
   .steps .branch:first-child { margin-top: .2rem; }
   .steps .branch-toggle { all: unset; cursor: pointer; font: inherit; letter-spacing: inherit; color: inherit; }
   .steps .branch-toggle:hover, .steps .branch-toggle:focus-visible { color: var(--accent); }
-  .steps .branch-toggle .count { letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--faint); font-family: var(--mono); }
+  .steps .branch-toggle .count { letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--faint); font-family: var(--font-mono); }
   /* What a list down the side holds: the branches, or a branch's workflows. */
   .steps .caption {
     margin: .7rem 0 .1rem .45rem; font-size: .62rem; font-weight: 600; letter-spacing: .06em;
@@ -136,7 +135,7 @@
   #stage > ul.note li { margin: 0 0 .25rem; }
   .panel .sectionline { margin: 0 0 .2rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
   .op .n {
-    font-family: var(--mono); font-size: .7rem; color: var(--faint);
+    font-family: var(--font-mono); font-size: .7rem; color: var(--faint);
     display: inline-block; min-width: 2.6rem;
   }
   .op.step.here .n { color: var(--accent); }
@@ -192,7 +191,7 @@
     max-height: 18rem; font-size: .73rem;
   }
   .ref .card .whole {
-    display: inline-block; margin: .45rem 0 0; font-family: var(--mono); font-size: .7rem;
+    display: inline-block; margin: .45rem 0 0; font-family: var(--font-mono); font-size: .7rem;
     color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor;
   }
   .ref .card code { background: none; padding: 0; }
@@ -241,12 +240,12 @@
     color: var(--muted); font-size: .9rem; margin: 0 0 .8rem; padding: 0 0 .8rem;
     border-bottom: 1px solid var(--line); max-width: 46rem;
   }
-  .panel .path { font-family: var(--mono); font-size: .82rem; color: var(--accent); margin: 0 0 .7rem; }
+  .panel .path { font-family: var(--font-mono); font-size: .82rem; color: var(--accent); margin: 0 0 .7rem; }
   .panel .note { color: var(--muted); font-size: .9rem; margin: 0 0 .9rem; max-width: 46rem; }
   .panel ul.note { padding-left: 1.1rem; }
   .panel ul.note li { margin: 0 0 .25rem; }
-  .panel .path .reference { font: .74rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; margin-left: .8rem; }
-  .panel .cited {font-family: var(--mono); font-size: .74rem; color: var(--faint); margin: 0 0 .9rem; }
+  .panel .path .reference { font: .74rem/1.6 var(--font-sans); margin-left: .8rem; }
+  .panel .cited {font-family: var(--font-mono); font-size: .74rem; color: var(--faint); margin: 0 0 .9rem; }
   .panel .cited code { background: #eef2f6; color: var(--ink); padding: .08em .3em; border-radius: 3px; }
   .panel .cited a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor; }
   .panel .cited a:hover { border-bottom-style: solid; }
@@ -256,7 +255,7 @@
   .shape { margin: .9rem 0 .25rem; }
   .shape > summary {
     cursor: pointer; list-style: none;
-    font-family: var(--mono); font-size: .74rem; color: var(--faint);
+    font-family: var(--font-mono); font-size: .74rem; color: var(--faint);
   }
   .shape > summary::-webkit-details-marker { display: none; }
   .shape > summary::before { content: '▸ '; }
@@ -268,16 +267,18 @@
     max-height: 22rem; font-size: .74rem;
   }
   .shape .whole {
-    display: inline-block; margin: .4rem 0 0; font-family: var(--mono); font-size: .72rem;
+    display: inline-block; margin: .4rem 0 0; font-family: var(--font-mono); font-size: .72rem;
     color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor;
   }
   label.field .shape { margin-top: 0; }
   label.field code { background: #eef2f6; padding: .08em .3em; border-radius: 3px; }
   label.field a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor; }
   input[type=text], select, textarea {
-    width: 100%; font-family: var(--mono); font-size: .8rem; padding: .4rem .5rem;
+    width: 100%; font-family: var(--font-mono); font-size: .8rem; padding: .4rem .5rem;
     border: 1px solid var(--line); border-radius: 4px; background: #fcfcfc; color: var(--ink);
   }
+  /* A choice is words, such as a scenario's title; what's typed is a value. */
+  select { font-family: var(--font-sans); }
   textarea { min-height: 9rem; resize: vertical; line-height: 1.5; }
   textarea.fixed { background: var(--color-base-lightest); color: var(--muted); cursor: default; }
   /* The parts of a body that is not JSON, listed rather than serialized:
@@ -295,13 +296,13 @@
   pre {
     margin: .8rem 0 0; padding: .7rem .8rem; max-height: 26rem; overflow: auto;
     background: #f7f9fc; border: 1px solid #dbe4f0; border-radius: 4px;
-    font-family: var(--mono); font-size: .76rem; line-height: 1.5; white-space: pre-wrap;
+    font-family: var(--font-mono); font-size: .76rem; line-height: 1.5; white-space: pre-wrap;
   }
   pre .label {
     display: block; font-family: inherit; font-size: .68rem; letter-spacing: .04em;
     text-transform: uppercase; color: var(--accent); margin-bottom: .35rem; font-weight: 600;
   }
-  pre .label code { font-family: var(--mono); text-transform: none; letter-spacing: 0; }
+  pre .label code { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; }
   pre .label a { color: inherit; text-transform: none; letter-spacing: 0; border-bottom: 1px dotted currentColor; text-decoration: none; }
   pre.bad { background: #fdf6f6; border-color: #eccfcf; }
   /* A scenario's steps: what each called, what came back, what it checked. */
@@ -310,9 +311,9 @@
   .tour-picker select { width: 100%; }
   .tour-choice { margin: 0 0 .8rem; }
   .tour-choice .tour-picker { margin-bottom: .4rem; }
-  .start-over { font: 600 12px system-ui, sans-serif; padding: .3rem .7rem; border-radius: 4px; border: 1px solid var(--color-primary); background: #fff; color: var(--color-primary); cursor: pointer; }
+  .start-over { font: 600 12px var(--font-sans); padding: .3rem .7rem; border-radius: 4px; border: 1px solid var(--color-primary); background: #fff; color: var(--color-primary); cursor: pointer; }
   .start-over:disabled { opacity: .5; cursor: default; }
-  ul.checks { list-style: none; padding: 0; margin: .5rem 0 0; font-family: var(--mono); font-size: .78rem; }
+  ul.checks { list-style: none; padding: 0; margin: .5rem 0 0; font-family: var(--font-mono); font-size: .78rem; }
   ul.checks .passed { color: var(--ok); }
   ul.checks .failed { color: var(--bad); }
   pre.bad .label { color: var(--bad); }
@@ -794,7 +795,8 @@ const scenarios = () => {
   const all = arazzoDocs();
   const runIn = new Set(all.flatMap((doc) => (doc.content.sourceDescriptions ?? [])
     .filter((source) => source.type === 'arazzo').map((source) => fileNameOf(source.url))));
-  return all.filter((doc) => !runIn.has(fileNameOf(doc.relativePath)));
+  // A context's page offers only the scenarios about it (build.js toursAbout).
+  return all.filter((doc) => !runIn.has(fileNameOf(doc.relativePath)) && (!pageConfig.only || pageConfig.only.includes(doc.relativePath)));
 };
 
 /** The tour the page is on: the one picked, else the one the page was built to open with, else the first. */

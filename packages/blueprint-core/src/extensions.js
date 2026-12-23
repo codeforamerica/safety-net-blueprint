@@ -17,7 +17,7 @@
  * catches is a *blueprint* extension written somewhere blueprint tooling
  * provably will not look for it.
  *
- * Kept in step with docs/conventions/extensions.yaml by
+ * Kept in step with packages/blueprint-core/docs/conventions/extensions.md by
  * tests/check-extension-locations.js, since the convention doc is the human
  * description of the same rule and core cannot read it — `docs/` is not part
  * of the published package.

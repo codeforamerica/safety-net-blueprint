@@ -94,45 +94,43 @@ function isDiscriminatedOneOf(schema) {
 }
 
 /**
- * Walk a discriminated oneOf schema, emitting base fields plain and variant-specific
- * fields annotated with appliesWhen.
- *
- * Expects each variant to follow the allOf: [base, specific] pattern:
- *   allOf[0] — shared base schema (walked once for shared fields)
- *   allOf[1] — variant additions, with a constrained type enum
+ * Walk a discriminated oneOf schema, emitting the fields every variant has
+ * plain, and the rest annotated with appliesWhen: the discriminator's values
+ * of the variants that have them. A variant's value is its discriminator
+ * property's enum, or else its key in the discriminator's mapping, which
+ * follows the oneOf's order. A variant may be made of any number of allOf
+ * parts, such as a shared base, its own fields and the server's.
  */
 function walkDiscriminatedOneOf(schema, prefix, entries, visited) {
   const discriminatorProp = schema.discriminator.propertyName;
+  const mapped = Object.keys(schema.discriminator.mapping ?? {});
+  const variants = schema.oneOf.map((variant, i) => {
+    const props = collectProps(variant);
+    return { props, values: props[discriminatorProp]?.enum ?? (mapped[i] ? [mapped[i]] : []) };
+  });
+  const names = [...new Set(variants.flatMap(({ props }) => Object.keys(props)))];
 
-  // Emit shared/base fields from the first variant's allOf[0]
-  const firstVariant = schema.oneOf[0];
-  const baseSchema = firstVariant?.allOf?.[0];
-  if (baseSchema) {
-    walkSchema(baseSchema, prefix, entries, visited);
-  }
-
-  // Emit variant-specific fields with appliesWhen
-  for (const variant of schema.oneOf) {
-    const variantAdditions = variant.allOf?.[1];
-    if (!variantAdditions) continue;
-
-    const typeEnums = variantAdditions.properties?.[discriminatorProp]?.enum;
-    if (!typeEnums?.length) continue; // catch-all variant — no specific constraint
-
-    const appliesWhen = typeEnums.length === 1
-      ? `${discriminatorProp} = ${typeEnums[0]}`
-      : `${discriminatorProp} in [${typeEnums.join(', ')}]`;
-
-    for (const [name, propSchema] of Object.entries(collectProps(variantAdditions))) {
-      if (isInfraField(name)) continue;
-      if (name === discriminatorProp) continue; // type constraint itself is handled by base
-
-      const variantEntries = new Map();
-      emitField(propSchema, `${prefix}.${name}`, variantEntries, new WeakSet());
-      for (const [path, entry] of variantEntries) {
-        entries.set(path, { ...entry, appliesWhen });
-      }
+  for (const name of names) {
+    if (isInfraField(name)) continue;
+    const having = variants.filter(({ props }) => name in props);
+    if (name === discriminatorProp) {
+      // The discriminator itself, with every variant's value.
+      const values = [...new Set(variants.flatMap((variant) => variant.values))];
+      emitField(values.length ? { ...having[0].props[name], enum: values } : having[0].props[name], `${prefix}.${name}`, entries, visited);
+      continue;
     }
+    if (having.length === variants.length) {
+      emitField(having[0].props[name], `${prefix}.${name}`, entries, visited);
+      continue;
+    }
+    const values = [...new Set(having.flatMap((variant) => variant.values))];
+    if (!values.length) continue; // only in a catch-all variant
+    const appliesWhen = values.length === 1
+      ? `${discriminatorProp} = ${values[0]}`
+      : `${discriminatorProp} in [${values.join(', ')}]`;
+    const variantEntries = new Map();
+    emitField(having[0].props[name], `${prefix}.${name}`, variantEntries, new WeakSet());
+    for (const [path, entry] of variantEntries) entries.set(path, { ...entry, appliesWhen });
   }
 }
 
@@ -148,6 +146,12 @@ function walkSchema(schema, prefix, entries, visited) {
   if (!schema || typeof schema !== 'object') return;
   if (visited.has(schema)) return;
   visited.add(schema);
+
+  // A record that is one of several kinds, such as a suggestion.
+  if (isDiscriminatedOneOf(schema)) {
+    walkDiscriminatedOneOf(schema, prefix, entries, visited);
+    return;
+  }
 
   // Check allOf parts for any discriminated oneOf sub-schemas
   for (const part of schema.allOf || []) {

@@ -12,7 +12,7 @@ export function inlineMd(raw) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Split on code spans: the odd parts are their contents.
   return escaped.split(/`([^`\n]+)`/).map((part, i) => (i % 2
-    ? `<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">${part}</code>`
+    ? `<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">${part}</code>`
     : part.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>'))).join('');
 }
 

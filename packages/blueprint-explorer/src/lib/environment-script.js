@@ -52,7 +52,7 @@ export const NEEDS_ENVIRONMENTS = 'data-needs-environments';
  * @throws {Error} Naming every problem
  */
 function routingCode(file, named, docs, first) {
-  if (!existsSync(file)) throw new Error(`The explorer's settings name routing: ${named}, but ${file} doesn't exist.`);
+  if (!existsSync(file)) throw new Error(`The Explorer's settings name routing: ${named}, but ${file} doesn't exist.`);
   const text = readFileSync(file, 'utf8');
   const document = file.endsWith('.json') ? JSON.parse(text) : yaml.load(text);
 
@@ -121,7 +121,7 @@ globalThis.BlueprintExplorer.loaded[${JSON.stringify(name)}] = {
     // release's config, wherever the portal is put together.
     absWorkingDir: configDir,
   });
-  return `// The ${name} environment's routing and sign-in, bundled by the explorer.
+  return `// The ${name} environment's routing and sign-in, bundled by the Explorer.
 ${bundled.outputFiles[0].text}`;
 }
 
@@ -169,7 +169,7 @@ export function environmentsList(environments) {
     };
   });
   const topBar = buildSync({ entryPoints: [TOP_BAR], bundle: true, format: 'iife', platform: 'browser', target: 'es2022', write: false, logLevel: 'error' });
-  return `// The environments released, the first the default, put together by the explorer.
+  return `// The environments released, the first the default, put together by the Explorer.
 globalThis.BlueprintExplorer ??= {};
 globalThis.BlueprintExplorer.environments = ${JSON.stringify(listed)};
 // The top bar that shows them (try-it/top-bar.js).

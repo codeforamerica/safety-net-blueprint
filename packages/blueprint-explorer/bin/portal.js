@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { buildPortal } from '../src/portal.js';
 
 const USAGE = `
-Put a portal together: the explorer's site from a build, with environments a
+Put a portal together: the Explorer's site from a build, with environments a
 reader switches between, each from its release.
 
 Usage:

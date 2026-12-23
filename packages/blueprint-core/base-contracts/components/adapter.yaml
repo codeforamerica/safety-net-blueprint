@@ -1,7 +1,7 @@
 # Base schemas for adapter request/response contracts.
 #
 # All adapter API request and response schemas extend these via allOf.
-# See docs/architecture/cross-cutting/adapters.md for the full pattern.
+# See packages/blueprint-core/docs/concepts/adapters.md for the full pattern.
 #
 # Schemas: AdapterRequest, AdapterResponse
 

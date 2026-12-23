@@ -201,7 +201,7 @@ function resolveBody(body, context) {
 /**
  * Fill in a value from a value expression: what it finds, a null it finds, or
  * undefined when it finds nothing — which the caller leaves out
- * (docs/conventions/resources.yaml, null_and_absent).
+ * (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
  *
  * @param {*} value
  * @param {Object} context

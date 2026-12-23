@@ -64,7 +64,7 @@ function sum() {
   return kind === 'uint' ? celUint(total) : total;
 }
 
-/** Functions the blueprint adds to standard CEL. Documented in docs/guides/rules-guide.md. */
+/** Functions the blueprint adds to standard CEL. Documented in packages/blueprint-core/docs/guides/rules-guide.md. */
 const EXTENSIONS = [
   celMethod('sum', listType(CelScalar.DYN), [], CelScalar.DYN, sum),
 ];

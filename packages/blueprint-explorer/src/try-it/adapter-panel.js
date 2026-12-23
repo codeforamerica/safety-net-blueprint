@@ -13,15 +13,15 @@ const el = (tag, text, className) => {
 
 export const ADAPTER_STYLE = `
   .try-adapter { margin: 8px 0; padding: 8px 10px; border: 1px solid #e3e1f5; border-radius: 4px; background: #fbfaff; font-size: 12px; }
-  .try-adapter h5 { margin: 0 0 6px; font: 700 12px sans-serif; color: var(--color-primary); }
+  .try-adapter h5 { margin: 0 0 6px; font: 700 12px var(--font-sans); color: var(--color-primary); }
   .try-adapter p { margin: 0 0 6px; color: #444; }
-  .try-adapter pre { margin: 0 0 6px; padding: 6px 8px; background: #fff; border: 1px solid #eee; border-radius: 4px; font: 11px monospace; white-space: pre-wrap; max-height: 12rem; overflow: auto; }
+  .try-adapter pre { margin: 0 0 6px; padding: 6px 8px; background: #fff; border: 1px solid #eee; border-radius: 4px; font: 11px var(--font-mono); white-space: pre-wrap; max-height: 12rem; overflow: auto; }
   .try-adapter .pick { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-  .try-adapter textarea { font: 12px monospace; width: 100%; box-sizing: border-box; min-height: 7rem; padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; }
-  .try-adapter button { font: 600 12px sans-serif; padding: 4px 14px; border-radius: 4px; border: 1px solid var(--color-primary); background: var(--color-primary); color: #fff; cursor: pointer; margin-top: 6px; }
+  .try-adapter textarea { font: 12px var(--font-mono); width: 100%; box-sizing: border-box; min-height: 7rem; padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; }
+  .try-adapter button { font: 600 12px var(--font-sans); padding: 4px 14px; border-radius: 4px; border: 1px solid var(--color-primary); background: var(--color-primary); color: #fff; cursor: pointer; margin-top: 6px; }
   .try-adapter button.quiet { background: #fff; color: var(--color-primary); }
   .try-adapter .done { color: #15803d; font-weight: 700; }
-  .try-adapter select { font: 12px sans-serif; padding: 2px 4px; }
+  .try-adapter select { font: 12px var(--font-sans); padding: 2px 4px; }
   .try-adapter .bad { color: #b42318; font-weight: 700; }
 `;
 

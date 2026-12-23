@@ -1,7 +1,7 @@
 # The timer events every contract set gets from the framework: how a state
 # machine asks for a time-based callback, and cancels one. Whatever provides
 # scheduling — each state's own infrastructure — answers them
-# (docs/architecture/cross-cutting/timers.md). The payloads are in
+# (packages/blueprint-core/docs/concepts/timers.md). The payloads are in
 # the framework's defs/events.yaml.
 asyncapi: 3.0.0
 info:

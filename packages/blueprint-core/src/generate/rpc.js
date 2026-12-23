@@ -40,7 +40,7 @@ export function buildOperationId(trigger, objectName) {
 function buildRequestBody(requestSchema, defs = {}) {
   if (!requestSchema) return null;
   return {
-    // Written only when true: false is OpenAPI's default (naming.yaml, omit_defaults).
+    // Written only when true: false is OpenAPI's default (naming.md, omit_defaults).
     ...(requiresSomething(requestSchema, defs) ? { required: true } : {}),
     content: {
       'application/json': {

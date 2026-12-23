@@ -19,6 +19,7 @@ outputs:
 generators:
   - command: [node, generators/checklist-page.js]
     phase: build:validate
+    description: Writes the harness's own printable page of each checklist, in place of intake's.
 
 # The set's settings for the packages it uses, each under its npm name and
 # checked against the schema in the package's blueprint.yaml (settingsSchema).

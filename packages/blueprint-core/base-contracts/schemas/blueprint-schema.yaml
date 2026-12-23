@@ -107,6 +107,12 @@ properties:
           description: >
             The program and its arguments, run with the package's folder as
             its working directory, such as [python3, validators/forms.py].
+        description:
+          type: string
+          minLength: 1
+          description: >
+            What the validator does, in a sentence, for the people who use the
+            package, such as on its page in a site of the contracts.
     description: >
       Checks across contracts for the package's own contract types, which a
       schema can't state, such as "the operation this names exists". Each is
@@ -138,6 +144,12 @@ properties:
           description: >
             The program and its arguments, run with the package's folder as
             its working directory, such as [node, generators/tools.js].
+        description:
+          type: string
+          minLength: 1
+          description: >
+            What the generator does, in a sentence, for the people who use the
+            package, such as on its page in a site of the contracts.
         phase:
           enum: ["build:load", "build:overlay", "build:core", "build:validate", release]
           description: >

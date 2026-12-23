@@ -21,7 +21,7 @@ import { join, relative } from 'path';
 import { COLORS } from '../lib/theme.js';
 import { esc, apiReferenceHref, rulesetLabel, navGroups } from '../lib/html.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
-import { PALETTE, MONOSPACE, box, rawSvgElement } from '../lib/diagram.js';
+import { PALETTE, box, rawSvgElement } from '../lib/diagram.js';
 import { renderCodeSamples, CODE_STYLE, CODE_SAMPLES_SCRIPT } from '../lib/operation-page.js';
 import { namespaceOf, clientImport } from '../lib/typescript.js';
 
@@ -258,8 +258,8 @@ function renderBottomPanel(graph, examples) {
 
   <div style="padding:16px;">
     <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px;">Outputs</div>
-    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:${MONOSPACE};display:none;white-space:pre-wrap;"></div>
-    <div id="eval-results-body" style="font-family:${MONOSPACE};font-size:10.5px;color:#9ca3af;">Evaluating…</div>
+    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
+    <div id="eval-results-body" style="font-family:var(--font-mono);font-size:10.5px;color:#9ca3af;">Evaluating…</div>
   </div>
 
 </div>`;
@@ -321,7 +321,7 @@ export function generateRulesetHtml(graph, annotations, registries, examples, ru
   let apiLinkHtml = '';
   if (endpointInfo) {
     const { path, method, page = graph.domain } = endpointInfo;
-    apiLinkHtml = `<a href="${apiReferenceHref(page, method, path)}" style="color:rgba(255,255,255,0.8);text-decoration:none;">API endpoint →</a>`;
+    apiLinkHtml = `<a href="${apiReferenceHref(page, method, path)}" style="color:${COLORS.midBlue};text-decoration:none;">API endpoint →</a>`;
   }
 
   const svgHtml = buildGraphSvg(graph, `arrow-${rulesetName}`);
@@ -593,7 +593,7 @@ function showDetail(nodeName) {
   const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
   const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
-  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:ui-monospace,monospace">' + escHtml(nodeName) + '</div>';
+  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
   html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
 
   // Current value — only for intermediate facts (outputs shown in panel, inputs have no computed value)
@@ -602,7 +602,7 @@ function showDetail(nodeName) {
     if (node && (node.state === 'complete' || node.state === 'placeholder')) {
       const stateLabel = node.state === 'placeholder' ? ' <span style="font-size:9px;font-weight:600;color:#92400e;background:#fef3c7;padding:1px 4px;border-radius:2px;margin-left:4px;">placeholder</span>' : '';
       html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Current value' + stateLabel + '</div>';
-      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:ui-monospace,monospace;color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
+      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
     } else if (node?.state === 'error') {
       html += '<div style="font-size:10px;color:#991b1b;margin-bottom:10px;font-style:italic;">Error: ' + escHtml(node.message) + '</div>';
     } else if (node?.state === 'missing') {
@@ -614,7 +614,7 @@ function showDetail(nodeName) {
     const paths = Object.entries(GRAPH.inputs).filter(([p]) => p.slice(2).split('.')[0] === nodeName);
     html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Paths</div>';
     html += '<ul style="margin:0 0 10px;padding-left:14px;">' + paths.map(([p, def]) =>
-      '<li style="font-size:10.5px;font-family:ui-monospace,monospace;color:#374151;margin-bottom:3px;">' + escHtml(p) +
+      '<li style="font-size:10.5px;font-family:var(--font-mono);color:#374151;margin-bottom:3px;">' + escHtml(p) +
       (def?.type ? ' <span style="color:#9ca3af;">(' + escHtml(def.type) + ')</span>' : '') +
       (def?.description ? '<br><span style="font-size:10px;color:#9ca3af;">' + escHtml(def.description) + '</span>' : '') +
       '</li>'
@@ -627,7 +627,7 @@ function showDetail(nodeName) {
 
   if (fact?.expression) {
     html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Expression</div>';
-    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:ui-monospace,monospace;">' + escHtml(fact.expression) + '</code>';
+    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);">' + escHtml(fact.expression) + '</code>';
   }
 
   if (annot) {

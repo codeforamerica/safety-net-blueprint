@@ -1,5 +1,5 @@
 {
-  "description": "The evaluation contract every Blueprint rules engine must satisfy. These are not tests of one implementation: they state what any engine evaluating a Blueprint graph has to produce, and blueprint-rules-engine happens to be the first. docs/architecture/rules-contracts.md says the reference implementation is replaceable; a replacement can only demonstrate that against something executable, and this is it.",
+  "description": "The evaluation contract every Blueprint rules engine must satisfy. These are not tests of one implementation: they state what any engine evaluating a Blueprint graph has to produce, and blueprint-rules-engine happens to be the first. packages/blueprint-core/docs/concepts/rules-contracts.md says the reference implementation is replaceable; a replacement can only demonstrate that against something executable, and this is it.",
   "whyData": "A second engine will not be written in JavaScript and cannot run this package's test suite. The corpus is the artifact; tests/conformance.test.js is one runner over it, thin on purpose. An engine in another language writes its own runner against this same file.",
   "scope": "Kept separate from this package's other tests, which cover its own implementation choices and may change freely. These may not, without it being a contract change.",
   "howToRead": {

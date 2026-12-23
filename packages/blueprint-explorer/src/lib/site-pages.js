@@ -1,46 +1,85 @@
 /**
  * A site's own pages, such as a developer portal's getting-started guide.
  *
- * `pages` in the explorer's settings names a folder, relative to the set's blueprint.yaml, that the
+ * `pages` in the Explorer's settings names a folder, relative to the set's blueprint.yaml, that the
  * build copies into the site. Each Markdown page in it is rendered in the
  * explorer's layout as an HTML page of the same name beside it, titled by its
  * first heading, so a page is written as Markdown rather than built by hand;
  * anything else, an HTML page or an image, is used as it is. A site links its
- * pages from `featured_links` on the home page.
+ * pages from `featured_links` on the home page. Packages' docs are rendered
+ * the same way (package-docs.js).
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, sep } from 'path';
-import { marked } from 'marked';
-import { singleColumnPage } from './layout.js';
+import { Marked } from 'marked';
+import { CONTENT_STYLE, singleColumnPage } from './layout.js';
 import { COLORS } from './theme.js';
 
-// A whole page, not a field's description, so the full CommonMark and GitHub
-// Markdown that marked reads: links, code blocks, tables, headings.
-const PAGE_STYLE = `
-  .site-page { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 4rem; font-size: 15px; line-height: 1.65; }
-  .site-page h1 { font-size: 1.75rem; font-weight: 800; color: ${COLORS.darkBlue}; margin: 0 0 1rem; letter-spacing: -0.01em; }
-  .site-page h2 { font-size: 1.25rem; font-weight: 800; color: ${COLORS.darkBlue}; margin: 2rem 0 0.75rem; }
-  .site-page h3 { font-size: 1rem; font-weight: 700; color: ${COLORS.darkBlue}; margin: 1.5rem 0 0.5rem; }
-  .site-page p, .site-page ul, .site-page ol, .site-page table, .site-page pre, .site-page blockquote { margin: 0 0 1rem; }
-  .site-page ul, .site-page ol { padding-left: 1.5rem; }
-  .site-page li { margin: 0.25rem 0; }
-  .site-page pre { background: #1e1b3a; color: #e6e4f5; padding: 12px 14px; border-radius: 6px; overflow: auto; }
-  .site-page pre code { background: none; border: 0; color: inherit; padding: 0; font-size: 12.5px; }
-  .site-page blockquote { border-left: 3px solid ${COLORS.sandDark}; padding: 0.25rem 1rem; color: #555; }
-  .site-page img { max-width: 100%; }
-  .site-page a code { color: ${COLORS.midBlue}; }
-  .site-page a:hover code { text-decoration: underline; }
+// Markdown read as a whole page, not a field's description, so the full
+// CommonMark and GitHub Markdown that marked reads: headings, code blocks,
+// tables, quotes. With CONTENT_STYLE for links, code and tables, as the
+// explorer's other pages have them. The site's own pages and packages' docs
+// (package-docs.js) both use it.
+export const PROSE_STYLE = `
+  .prose { font-size: 14px; line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: ${COLORS.darkBlue}; margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: ${COLORS.darkBlue}; margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: ${COLORS.darkBlue}; margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: 0.9rem; font-weight: 700; color: ${COLORS.darkBlue}; margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: ${COLORS.sandMid}; border: 1px solid ${COLORS.sandDark}; border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: 12px; }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid ${COLORS.sandDark}; padding: 0.25rem 1rem; color: ${COLORS.textLight}; }
+  .prose table { width: auto; background: ${COLORS.white}; border: 1px solid ${COLORS.sandDark}; }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
 `;
 
+/**
+ * A heading's anchor, as GitHub makes it: its text in lower case, without
+ * punctuation, spaces as hyphens, so a link such as guide.md#settings opens
+ * the same place on GitHub and here.
+ */
+export function headingId(text) {
+  return text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').toLowerCase().trim()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+}
+
+/**
+ * A Markdown page as HTML, each heading with its anchor, a second heading of
+ * the same text numbered as GitHub numbers it (settings-1).
+ *
+ * @param {string} markdown
+ * @returns {string}
+ */
+export function renderMarkdown(markdown) {
+  const seen = new Map();
+  const page = new Marked();
+  page.use({
+    renderer: {
+      heading({ tokens, depth, text }) {
+        const base = headingId(text);
+        const count = seen.get(base) ?? 0;
+        seen.set(base, count + 1);
+        const id = count ? `${base}-${count}` : base;
+        return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+      },
+    },
+  });
+  return page.parse(markdown);
+}
+
 /** Every file under a folder. */
-const filesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+export const filesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
   const path = join(dir, entry.name);
   return entry.isDirectory() ? filesUnder(path) : [path];
 });
 
 /** A page's title: its first heading, else its file name. */
-function titleOf(markdown, file) {
+export function titleOf(markdown, file) {
   const heading = /^#\s+(.+)$/m.exec(markdown);
   if (heading) return heading[1].trim();
   return file.split(sep).pop().replace(/\.md$/, '').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -59,7 +98,7 @@ export function buildSitePages(contentDir, config) {
   if (!pages) return;
   const folder = join(contentDir, pages);
   if (!existsSync(folder)) {
-    throw new Error(`The explorer's settings name pages: ${pages}, but ${folder} doesn't exist.`);
+    throw new Error(`The Explorer's settings name pages: ${pages}, but ${folder} doesn't exist.`);
   }
   for (const file of filesUnder(folder).filter((path) => path.endsWith('.md'))) {
     const markdown = readFileSync(file, 'utf8');
@@ -67,8 +106,8 @@ export function buildSitePages(contentDir, config) {
     writeFileSync(file.replace(/\.md$/, '.html'), singleColumnPage({
       title: `${projectName} — ${title}`,
       breadcrumbs: [{ label: title }],
-      bodyHtml: `<main class="site-page">${marked.parse(markdown)}</main>`,
-      extraStyle: PAGE_STYLE,
+      bodyHtml: `<main class="site-page prose">${renderMarkdown(markdown)}</main>`,
+      extraStyle: `${CONTENT_STYLE}${PROSE_STYLE}\n  .site-page { margin: 0 auto; padding: 2rem 1.5rem 4rem; }`,
     }));
   }
 }

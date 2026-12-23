@@ -57,7 +57,7 @@ function settingsCheck() {
  *   reader's menu shows them, the first the default
  * @param {string} options.out - Where the portal goes; anything there is replaced
  * @returns {Promise<string[]>} The environments, by name
- * @throws {Error} When the build has no explorer site, a release isn't of that
+ * @throws {Error} When the build has no Explorer site, a release isn't of that
  *   build, two share a name, its portal settings are wrong, or its routing
  *   doesn't fit it
  */
@@ -65,7 +65,7 @@ export async function buildPortal({ build, releases, out }) {
   const built = manifestOf(build);
   const site = join(build, built.dist ?? 'dist', EXPLORER);
   if (!existsSync(join(site, 'index.html'))) {
-    throw new Error(`${build} has no explorer site in ${join(built.dist ?? 'dist', EXPLORER)}. A set gets one by listing ${EXPLORER} among its devDependencies.`);
+    throw new Error(`${build} has no Explorer site in ${join(built.dist ?? 'dist', EXPLORER)}. A set gets one by listing ${EXPLORER} among its devDependencies.`);
   }
   if (!releases.length) throw new Error('Name the releases the portal switches between, each with --release.');
 

@@ -416,7 +416,7 @@ $defs:
               The response body, as value expressions — an object of them, or
               one naming the whole value. What an expression finds nothing for
               is left out, and a null too where `schema` doesn't accept one
-              (docs/conventions/resources.yaml, null_and_absent).
+              (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
 
   GovernedResource:
     type: object
@@ -545,7 +545,7 @@ $defs:
   # contributes nothing.
   #   timerId: "workflow.{$params.timerType}.{$object.id}"
   #
-  # NULL AND ABSENT (docs/conventions/resources.yaml, null_and_absent)
+  # NULL AND ABSENT (packages/blueprint-core/docs/conventions/resources.md, null_and_absent)
   # A lone expression finds a value, finds a null, or finds nothing. Wherever
   # one fills something in — a call's request body, by method and path or by
   # operationId; emit data; an action's response.payload; set:; a ruleset's
@@ -864,7 +864,7 @@ $defs:
               names one. Parameter values and the payload are value
               expressions. What an expression finds nothing for is left out,
               and a null too where the operation's request schema doesn't
-              accept one (docs/conventions/resources.yaml, null_and_absent).
+              accept one (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
           - type: object
             description: >
               HTTP call — one key is the method (POST, PATCH, GET, DELETE) and

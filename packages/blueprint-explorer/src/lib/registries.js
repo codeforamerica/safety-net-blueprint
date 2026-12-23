@@ -34,3 +34,6 @@ export function loadRegistries(docs) {
 
 /** A registry's page, under the annotations explorer: `decision-support/suggestion-subjects` → `decision-support-suggestion-subjects.html`. */
 export const registryPage = (key) => `${key.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.html`;
+
+/** A domain's Registries tab, under the annotations explorer: the registries it defines (context-tabs.js). */
+export const domainRegistriesPage = (domain) => `registries-${domain}.html`;

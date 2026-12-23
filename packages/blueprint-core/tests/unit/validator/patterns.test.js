@@ -19,6 +19,7 @@ import {
   validateRootRelationship,
   validateSpec,
   validateEventStreamResponses,
+  validateOperationIdCase,
 } from '../../../src/validator/pattern-validator.js';
 
 test('Pattern Validator Tests', async (t) => {
@@ -1059,6 +1060,30 @@ test('a streamed response describes one event, not the stream as a string', () =
   assert.strictEqual(asString.length, 1);
   assert.strictEqual(asString[0].rule, 'event-stream-message-schema');
   assert.strictEqual(check(stream(undefined))[0]?.rule, 'event-stream-message-schema');
+});
+
+test('a POST that creates a record answers 201, and a DELETE 204', () => {
+  const rules = (spec, name = 'things-openapi.yaml') => validateSpec(spec, name).map((e) => e.rule);
+  const ok = { responses: { 201: { headers: { Location: {} } } }, requestBody: {} };
+  const answers = (code) => ({ responses: { [code]: {} }, requestBody: {} });
+
+  assert.ok(!rules({ paths: { '/things': { post: ok } } }).includes('post-201-response'));
+  assert.ok(rules({ paths: { '/things': { post: answers(200) } } }).includes('post-201-response'));
+  // Not an action, a generated operation or an adapter's, which do work rather than create a record.
+  assert.ok(!rules({ paths: { '/things/{thingId}/approve': { post: answers(200) } } }).includes('post-201-response'));
+  assert.ok(!rules({ paths: { '/things': { post: { ...answers(200), 'x-relationship': { type: 'ruleset', domain: 'd', id: 'r' } } } } }).includes('post-201-response'));
+  assert.ok(!rules({ 'x-relationship': { type: 'external' }, paths: { '/streams': { post: answers(202) } } }, 'things-adapter-openapi.yaml').includes('post-201-response'));
+
+  assert.ok(!rules({ paths: { '/things/{thingId}': { delete: { responses: { 204: {} } } } } }).includes('delete-204-response'));
+  assert.ok(rules({ paths: { '/things/{thingId}': { delete: { responses: { 200: {} } } } } }).includes('delete-204-response'));
+});
+
+test('an operationId is camelCase', () => {
+  const check = (operationId) => { const errors = []; validateOperationIdCase('get', '/things', { operationId }, errors); return errors; };
+  assert.strictEqual(check('listThings').length, 0);
+  assert.strictEqual(check('getApplicationReviewHealth-coverageSection')[0]?.rule, 'operation-id-camel-case');
+  assert.strictEqual(check('ListThings')[0]?.rule, 'operation-id-camel-case');
+  assert.strictEqual(check(undefined).length, 0);
 });
 
 console.log('\n✓ All pattern validator tests passed\n');

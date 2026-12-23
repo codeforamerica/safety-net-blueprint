@@ -5,7 +5,7 @@
  * context, that context's overview.
  */
 
-import { esc } from './html.js';
+import { esc, titleBand } from './html.js';
 import { COLORS } from './theme.js';
 import { inlineMd } from './markdown.js';
 
@@ -22,12 +22,12 @@ export const siteTitle = (config) => config.title ?? `${config.name} Explorer`;
 export function siteHeader(config, root = '') {
   // What the site is, under its title; a sentence or two of Markdown.
   const tagline = config.tagline ?? `Reference and tools for the ${config.name} contracts.`;
-  const links = (config.featured_links ?? []).map((l) => `<a href="${esc(fromPage(l.href, root))}" style="color:${COLORS.white};text-decoration:none;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);padding:0.15rem 0.7rem;border-radius:100px;font-size:12px;font-weight:600;">${esc(l.label)}</a>`);
-  return `<div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:0.75rem 1.25rem 0.9rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-    <span style="font-size:1.1rem;font-weight:800;">${esc(siteTitle(config))}</span>
-    <span style="font-size:13px;color:rgba(255,255,255,0.75);">${inlineMd(tagline).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${fromPage(href, root)}" style="color:inherit;text-decoration:underline;">${text}</a>`)}</span>
-    ${links.length ? `<span style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-left:auto;">${config.featured_heading ? `<span style="font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.04em;align-self:center;">${esc(config.featured_heading)}</span>` : ''}${links.join('')}</span>` : ''}
-  </div>`;
+  const links = (config.featured_links ?? []).map((l) => `<a href="${esc(fromPage(l.href, root))}" style="color:${COLORS.darkBlue};text-decoration:none;background:${COLORS.white};border:1px solid ${COLORS.lightBlue};padding:0.15rem 0.7rem;border-radius:100px;font-size:12px;font-weight:600;">${esc(l.label)}</a>`);
+  return titleBand({
+    title: siteTitle(config),
+    about: inlineMd(tagline).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${fromPage(href, root)}" style="color:inherit;text-decoration:underline;">${text}</a>`),
+    end: links.length ? `${config.featured_heading ? `<span style="font-size:11px;text-transform:uppercase;letter-spacing:0.04em;">${esc(config.featured_heading)}</span>` : ''}${links.join('')}` : '',
+  });
 }
 
 /** @param {object} config - The site's settings */

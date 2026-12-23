@@ -4,7 +4,8 @@
   "description": "CLI tooling for the Blueprint framework — validate, resolve, scaffold, and generate artifacts across all contract types",
   "type": "module",
   "files": [
-    "scripts/"
+    "scripts/",
+    "docs/"
   ],
   "bin": {
     "blueprint-validate": "./scripts/validate.js",
@@ -51,7 +52,6 @@
   },
   "devDependencies": {
     "@codeforamerica/blueprint-harness": "*",
-    "@redocly/cli": "^2.31.3",
     "typescript": "^5.3.3"
   }
 }

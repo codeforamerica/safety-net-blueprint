@@ -15,8 +15,8 @@ import yaml from 'js-yaml';
 import { loadAnnotations } from '../annotations.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
-import { esc as h, titleCase, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
-import { twoColumnPage } from '../lib/layout.js';
+import { esc as h, titleCase, titleBand, groupedMenu, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
+import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { parseDataModel } from '../lib/field-inventory.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
@@ -177,10 +177,10 @@ const FIELD_CSS = `
 }
 .csv-btn {
   font-size: 0.78rem; padding: 0.25rem 0.65rem;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px;
-  background: rgba(255,255,255,0.1); color: white; cursor: pointer; white-space: nowrap;
+  border: 1px solid ${COLORS.midBlue}; border-radius: 4px;
+  background: ${COLORS.white}; color: ${COLORS.darkBlue}; cursor: pointer; white-space: nowrap;
 }
-.csv-btn:hover { background: rgba(255,255,255,0.2); }
+.csv-btn:hover { background: ${COLORS.bg}; }
 .no-results { padding: 2rem; text-align: center; color: #888; font-style: italic; }
 .hidden { display: none !important; }
 .dict-section { margin-bottom: 2.5rem; scroll-margin-top: 1rem; }
@@ -310,6 +310,42 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
   });
 }
 
+/**
+ * The Data dictionary page: every context's records, one row each with its
+ * number of fields, opening its section on the context's page, with a menu
+ * of the contexts and their records on the left, as the APIs page lists
+ * every API. For finding a field when you don't know its context.
+ */
+function buildIndexPage(domains) {
+  const navHtml = groupedMenu(domains.map(({ domain, sections }) => ({
+    label: titleCase(domain), href: `${domain}.html`, items: sections.map((s) => ({ label: s.name, href: `${domain}.html#sec-${s.name}`, count: s.fields.length })),
+  })));
+
+  const rows = domains.flatMap(({ domain, sections }) => sections.map((s) => `<tr class="content-item">
+      <td><a href="${h(domain)}.html">${h(domainLabel(domain))}</a></td>
+      <td><a href="${h(domain)}.html#${h(`sec-${s.name}`)}"><strong>${h(s.name)}</strong></a></td>
+      <td style="white-space:nowrap;">${s.fields.length}</td>
+    </tr>`)).join('');
+
+  const headerHtml = titleBand({
+    title: 'Data dictionary',
+    about: `Every record, by domain, for ${domains.length} domains. Each opens its fields in its domain's data dictionary.`,
+  });
+
+  return twoColumnPage({
+    title: `${projectName} \u2014 Data dictionary`,
+    breadcrumbs: [],
+    headerHtml,
+    navHtml,
+    mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
+      <thead><tr><th>Domain</th><th>Record</th><th>Fields</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`,
+    navWidth: 240,
+    navSearch: true,
+    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
+  });
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 function main() {
@@ -372,6 +408,12 @@ function main() {
     const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registries);
     writeFileSync(resolve(outputDir, `${d.domain}.html`), pageHtml, 'utf8');
     console.error(`  Written: ${d.domain}.html`);
+  }
+  // A site with one context has no index across contexts: its Data
+  // dictionary tab is the list, as for the APIs page.
+  if (domains.length > 1) {
+    writeFileSync(resolve(outputDir, 'index.html'), buildIndexPage(domains), 'utf8');
+    console.error('  Written: index.html');
   }
 
   console.error(`  ✓ Generated data dictionary (${domains.length} domain${domains.length === 1 ? '' : 's'})`);

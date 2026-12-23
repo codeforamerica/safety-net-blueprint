@@ -921,7 +921,7 @@ function removedNullable(doc) {
 /**
  * `x-environments` markers, which nothing reads any more: what differs by
  * environment is written in that environment's overlay, applied at release
- * (docs/architecture/build-and-release.md). A marked node is kept in every
+ * (packages/blueprint-core/docs/concepts/build-and-release.md). A marked node is kept in every
  * environment, so each is reported.
  *
  * @param {object} doc

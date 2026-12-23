@@ -14,8 +14,8 @@ const el = (tag, text = '', className = '') => {
 };
 
 export const HAPPENED_STYLE = `
-  .happened { margin-top: 10px; font: 11.5px monospace; }
-  .happened .happened-title { font: 700 12px system-ui, sans-serif; color: #333; margin-bottom: 4px; }
+  .happened { margin-top: 10px; font: 11.5px var(--font-mono); }
+  .happened .happened-title { font: 700 12px var(--font-sans); color: #333; margin-bottom: 4px; }
   .happened .happened-event { white-space: pre-wrap; word-break: break-all; line-height: 1.6; }
   .happened details.happened-event > summary { cursor: pointer; list-style: none; }
   .happened details.happened-event > summary::-webkit-details-marker { display: none; }
@@ -24,10 +24,10 @@ export const HAPPENED_STYLE = `
   .happened details.happened-event[open] > summary .happened-type { font-weight: 700; }
   .happened pre.happened-body { margin: 4px 0 6px; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 18rem; overflow: auto; white-space: pre-wrap; font-size: 11px; }
   .happened .happened-branch, .happened .happened-subject { color: #888; }
-  .happened .happened-subscribers { font: 11px system-ui, sans-serif; color: #888; margin: 0 0 4px; }
+  .happened .happened-subscribers { font: 11px var(--font-sans); color: #888; margin: 0 0 4px; }
   .happened .happened-subscribers a { color: var(--color-secondary); }
-  .happened .happened-heading { font: 700 11px system-ui, sans-serif; color: #666; margin-top: 8px; }
-  .happened .happened-none, .happened .happened-note { font: 12px system-ui, sans-serif; color: #666; margin-top: 4px; }
+  .happened .happened-heading { font: 700 11px var(--font-sans); color: #666; margin-top: 8px; }
+  .happened .happened-none, .happened .happened-note { font: 12px var(--font-sans); color: #666; margin-top: 4px; }
   .happened .happened-note a, .happened a.happened-type { color: var(--color-secondary); }
 `;
 

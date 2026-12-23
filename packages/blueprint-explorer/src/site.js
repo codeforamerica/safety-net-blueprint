@@ -26,6 +26,7 @@ import { build as buildRulesDocs } from './rules-docs/build.js';
 import { build as buildEventCatalog } from './event-catalog.js';
 import { build as buildApiReference } from './api-reference.js';
 import { build as buildHub } from './hub.js';
+import { build as buildPackageDocs } from './package-docs.js';
 
 /** The sections a portal adds, which run the contracts in the page (portal.js). */
 export const PORTAL_SECTIONS = ['scenarios', 'playground'];
@@ -65,7 +66,7 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   const config = { name: 'Blueprint', ...settings, repository: setRepository(docs) };
   if (only && !SECTIONS.includes(only)) throw new Error(`No section named ${only}. The sections: ${SECTIONS.join(', ')}.`);
   const { hide = [] } = config;
-  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the explorer's settings (hide), so it isn't built.`);
+  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the Explorer's settings (hide), so it isn't built.`);
   if (configDir !== outDir) copyNamed(config, docs, configDir, outDir);
 
   if (only && PORTAL_SECTIONS.includes(only)) throw new Error(`${only} is a portal's (blueprint-portal), not the documentation's.`);
@@ -81,6 +82,7 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   if (wanted('rules-docs')) buildRulesDocs({ contentDir, docs });
   if (wanted('event-catalog')) buildEventCatalog({ contentDir, docs, config });
   if (wanted('api-reference')) await buildApiReference({ contentDir, docs, config });
+  if (wanted('docs')) buildPackageDocs({ contentDir, docs, config });
   // The hub is built last, so it can scan every page's output.
   buildHub({ contentDir, authoredDir, docs, config });
   addContextTabs(outDir, domainsFromContracts(docs));
@@ -98,7 +100,7 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
 function copyNamed(config, docs, configDir, outDir) {
   mkdirSync(outDir, { recursive: true });
   const named = [
-    ...Object.entries({ script: config.script, logo: config.logo, pages: config.pages }).map(([key, path]) => [`The explorer's settings name ${key}`, path]),
+    ...Object.entries({ script: config.script, logo: config.logo, pages: config.pages }).map(([key, path]) => [`The Explorer's settings name ${key}`, path]),
     ...packagesWithSettings(docs).flatMap((name) => settingFiles(docs, name)
       .map(({ at, path }) => [`The set's settings for ${name} name ${at.join('.')}`, path])),
   ];

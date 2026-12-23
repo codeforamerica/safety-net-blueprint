@@ -8,8 +8,10 @@
  * html.js), and addSiteTabs fills it once the site is built, with a tab for
  * each section that's there. It runs again when a portal adds its sections
  * (portal.js), so their tabs appear then. It runs after addContextTabs, so a
- * page about a context is under Contexts. A site with one context has no
- * Contexts tab, and no APIs or Events, which its own tabs cover.
+ * page about a domain is under the tab with the same name as its own tab in
+ * the domain's header, such as APIs, and under Domains when there's none, as
+ * for its state machines. A site with one domain has no Domains tab, and no
+ * APIs, Data dictionary or Events, which its own tabs cover.
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -24,12 +26,14 @@ const PLACE = /<!-- site tabs -->[\s\S]*?<!-- \/site tabs -->/;
 /** The tabs, in order, each with the page it opens. */
 const TABS = [
   // The home page is the map of the contexts, and each context's pages are in context-map.
-  { label: 'Contexts', page: 'index.html', section: 'context-map' },
+  { label: 'Domains', page: 'index.html', section: 'context-map' },
   { label: 'APIs', page: 'api-reference/index.html' },
+  { label: 'Data dictionary', page: 'data-dictionaries/index.html' },
   { label: 'Events', page: 'event-catalog/index.html' },
-  { label: 'Scenarios', page: 'scenarios/index.html' },
   { label: 'Registries', page: 'annotations-explorer/index.html' },
+  { label: 'Scenarios', page: 'scenarios/index.html' },
   { label: 'Playground', page: 'playground/index.html' },
+  { label: 'Docs', page: 'docs/index.html' },
 ];
 
 /** Where a page's controls go, such as Try it and the environment, at the bar's end. */
@@ -52,9 +56,12 @@ export function addSiteTabs(contentDir, settings) {
     const html = readFileSync(page, 'utf8');
     if (!PLACE.test(html)) continue;
     const parts = relative(contentDir, page).split(sep);
-    // A page about a context, one of its tabs (context-tabs.js), is under Contexts, whatever its section.
+    // A page about a domain, one of its tabs (context-tabs.js), is under the
+    // tab of the same name, and under Domains when there's none.
     const contextRow = html.match(/<nav class="context-tabs"[\s\S]*?<\/nav>/)?.[0] ?? '';
-    const section = contextRow.includes('aria-current="page"') ? 'context-map' : parts.length > 1 ? parts[0] : null;
+    const ownTab = contextRow.match(/aria-current="page"[^>]*>([^<]*)</)?.[1];
+    const same = ownTab && tabs.find((tab) => tab.label === ownTab);
+    const section = ownTab ? (same ? same.section ?? same.page.split('/')[0] : 'context-map') : parts.length > 1 ? parts[0] : null;
     const bar = tabsBar(tabs, '../'.repeat(parts.length - 1), section, settings);
     writeFileSync(page, html.replace(PLACE, `<!-- site tabs -->${bar}<!-- /site tabs -->`));
   }

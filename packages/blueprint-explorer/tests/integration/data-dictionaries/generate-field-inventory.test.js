@@ -213,6 +213,17 @@ test('a resource with no update operation is still documented, from what it retu
   assert.equal(fields['record.status'], '{ type: enum, values: [open, closed] }');
 });
 
+test('a record that is one of several kinds lists each kind\'s fields, with the kind they apply to', () => {
+  const outDir = join(OUT_DIR, 'kinds');
+  mkdirSync(outDir, { recursive: true });
+  run([`--spec=${join(FIXTURE_DIR, 'kinds-openapi.yaml')}`, `--out=${outDir}`]);
+  const fields = parseInventory(readFileSync(join(outDir, 'kinds-domain-field-inventory.yaml'), 'utf8'));
+  assert.equal(fields['notice.sentAt'], '{ type: datetime }');
+  assert.equal(fields['notice.kind'], '{ type: enum, values: [letter, text] }');
+  assert.match(fields['notice.mailingAddress'], /appliesWhen: 'kind = letter'/);
+  assert.match(fields['notice.phone'], /appliesWhen: 'kind = text'/);
+});
+
 test('a GET answering with a page of records is a list, not a resource', () => {
   const content = readFileSync(join(OUT_DIR, 'read-only', 'read-only-domain-field-inventory.yaml'), 'utf8');
   assert.doesNotMatch(content, /LookupList|^kind\./m);

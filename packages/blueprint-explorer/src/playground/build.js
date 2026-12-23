@@ -29,11 +29,11 @@ import { createRequire } from 'module';
 import { extname, join } from 'path';
 import { pathToFileURL } from 'url';
 import { buildSync } from 'esbuild';
-import { esc } from '../lib/html.js';
+import { esc, groupedMenu, titleCase } from '../lib/html.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { POINTER } from '../lib/hidden-sections.js';
 import { packageSettings, settingFiles } from '../lib/package-settings.js';
-import { toursIn } from '../try-it/build.js';
+import { toursAbout } from '../try-it/build.js';
 
 /** The page's own look, beside the site's: a demo's title, what it is, and the scenarios about it. */
 const STYLE = `
@@ -104,10 +104,10 @@ export async function build({ contentDir, docs }) {
     const { demos = [] } = await import(pathToFileURL(pkg.entry).href);
     if (demos.length) offered.push({ ...pkg, demos: demos.map(({ id, title, description }) => ({ id, title, description })) });
   }
-  const tours = toursIn(docs);
-  // The playground's pages, the one shown marked.
-  const menu = (current) => `<div class="nav-section"><div class="nav-section-label">Playground</div>${offered.map(({ domain, demos }) => demos.map(({ title }) =>
-    `<a class="nav-link${domain === current ? ' nav-active' : ''}" href="${demoPage(domain)}">${esc(title)}</a>`).join('')).join('')}</div>`;
+  // The playground's pages, under each context's name, the one shown marked.
+  const menu = (current) => groupedMenu(offered.map(({ domain, demos }) => ({
+    label: titleCase(domain), href: demoPage(domain), items: demos.map(({ title }) => ({ label: title, href: demoPage(domain), current: domain === current })),
+  })));
 
   for (const { name, entry, domain, demos } of offered) {
     // The package's demo module and what it imports, as one classic script,
@@ -119,7 +119,7 @@ export async function build({ contentDir, docs }) {
     // The scenarios about its context, to see it step by step, under each
     // demo's title, in the page as it's built, so a site that hides
     // Scenarios shows them as plain text (hidden-sections.js).
-    const about = tours.filter((tour) => docs.find((doc) => doc.relativePath === tour.path)?.content?.info?.['x-domain'] === domain);
+    const about = toursAbout(docs, domain);
     const stepByStep = about.length
       ? `<p class="pg-step-by-step"><span ${POINTER}>See it step by step: ${about.map((tour) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(tour.path)}">${esc(tour.title)}</a>`).join(', ')}.</span></p>`
       : '';

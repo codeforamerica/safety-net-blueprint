@@ -59,5 +59,5 @@ test("portal settings that don't match portal-settings.yaml are refused, naming 
 });
 
 test('a build without the explorer has no site to put together', async () => {
-  await assert.rejects(buildPortal({ build: release('dev-localhost'), releases: [release('dev-localhost')], out: join(tmpdir(), 'never') }), /has no explorer site/);
+  await assert.rejects(buildPortal({ build: release('dev-localhost'), releases: [release('dev-localhost')], out: join(tmpdir(), 'never') }), /has no Explorer site/);
 });

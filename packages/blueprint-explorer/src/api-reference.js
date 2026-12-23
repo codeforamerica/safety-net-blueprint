@@ -18,7 +18,7 @@ import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS } from './lib/theme.js';
-import { esc, titleCase, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
+import { esc, titleCase, groupedMenu, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref, titleBand, firstSentence } from './lib/html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
 import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
@@ -290,13 +290,13 @@ function renderOneOfBlock(variants, discriminatorProp, depth, rawSchemas, fileMa
     </details>`;
   }).join('');
   const typeChip = typeName
-    ? `<span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeName)}</span>`
+    ? `<span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeName)}</span>`
     : '';
   return `<div style="padding:7px 0;">
     <details>
       <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
         <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
         ${typeChip}
       </summary>
       <div class="nested">${variantsHtml}</div>
@@ -338,12 +338,12 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     const itemRefName = rawItemRef ? (namedPropRef({ '$ref': rawItemRef })?.name ?? null) : null;
     const itemTypeLabel = itemRefName ?? typeStr(items);
     const innerHtml = renderProps(items, depth + 1, rawSchemas, itemRefName ? (rawSchemas?.[itemRefName] ?? null) : rawItems, fileMap, fieldPath, dataDictHref, validPaths);
-    const typeChip = `<span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(itemTypeLabel)}</span>`;
+    const typeChip = `<span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(itemTypeLabel)}</span>`;
     return `<div style="padding:7px 0;">
       <details>
         <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
           <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-          <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">[] items</span>
+          <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">[] items</span>
           ${typeChip}
         </summary>
         ${innerHtml
@@ -387,17 +387,17 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     // Simple scalar map — no meaningful inner content, show as flat note
     if (!innerHtml) {
       return `<div style="padding:7px 0;display:flex;align-items:baseline;gap:6px;">
-        <span style="font-family:monospace;font-size:11px;color:#aaa;">{ [key: string]:</span>
-        <span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
-        <span style="font-family:monospace;font-size:11px;color:#aaa;">}</span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:#aaa;">{ [key: string]:</span>
+        <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:#aaa;">}</span>
       </div>`;
     }
     return `<div style="padding:7px 0;">
       <details>
         <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
           <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-          <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">* (any key)</span>
-          <span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
+          <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">* (any key)</span>
+          <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
         </summary>
         <div class="nested">${innerHtml}</div>
       </details>
@@ -432,7 +432,7 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
       const dataDictPath = (validPaths && !validPaths.has(innerPath)) ? null : innerPath;
       const nameHtml = (dataDictHref && dataDictPath)
         ? fieldNameLink(name, `${dataDictHref}#field-${encodeURIComponent(dataDictPath)}`)
-        : `<span style="font-family:monospace;font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
+        : `<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
       return `<div style="padding:7px 0;">
         <details>
           <summary class="field-summary">
@@ -483,7 +483,7 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     const dataDictPath = (validPaths && !validPaths.has(innerPath)) ? null : innerPath;
     const nameHtml = (dataDictHref && dataDictPath)
       ? fieldNameLink(name, `${dataDictHref}#field-${encodeURIComponent(dataDictPath)}`)
-      : `<span style="font-family:monospace;font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
+      : `<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
 
     // An object's own fields start folded away, its names previewed.
     if (hasCh) {
@@ -574,7 +574,7 @@ function localResponseRef(rawResponse) {
   return null;
 }
 
-const CHIP_STYLE = `display:inline-flex;align-items:center;gap:4px;font-family:monospace;font-size:12px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:2px 8px;text-decoration:none;cursor:pointer;`;
+const CHIP_STYLE = `display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:2px 8px;text-decoration:none;cursor:pointer;`;
 
 function responseLink(name, eid = '') {
   return eid
@@ -1067,12 +1067,6 @@ const markedAdapter = (page, doc) => (doc?.adapter
 
 // ── Index (landing) page ──────────────────────────────────────────────────
 
-/** A description's first sentence: its first paragraph up to the first full stop. */
-function firstSentence(description) {
-  const paragraph = String(description ?? '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
-  return paragraph.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? paragraph;
-}
-
 function countEndpoints(spec) {
   return Object.values(spec.paths ?? {}).reduce((n, pathItem) => {
     if (!pathItem || typeof pathItem !== 'object') return n;
@@ -1096,12 +1090,11 @@ function buildIndexPage(entries) {
   // In the contexts' order, as every other menu has them.
   const ordered = new Map([...byDomain].sort(([a], [b]) => a.localeCompare(b)));
 
-  const navHtml = [...ordered].map(([domain, list]) => `<div class="nav-section">
-      <a class="nav-link" href="${esc(domain)}.html" style="font-weight:700;color:white;">${esc(titleCase(domain))}</a>
-      ${list.map(({ slug, spec }) => `<a class="nav-link" href="${esc(domain)}.html" style="padding-left:1.5rem;">${esc(spec.info?.title ?? slug)}</a>`).join('')}
-    </div>`).join('');
+  const navHtml = groupedMenu([...ordered].map(([domain, list]) => ({
+    label: titleCase(domain), href: `${domain}.html`, items: list.map(({ slug, spec }) => ({ label: spec.info?.title ?? slug, href: `${domain}.html` })),
+  })));
 
-  const rows = [...ordered].flatMap(([domain, list]) => list.map(({ slug, spec }) => `<tr>
+  const rows = [...ordered].flatMap(([domain, list]) => list.map(({ slug, spec }) => `<tr class="content-item">
       <td><a href="${esc(domain)}.html">${esc(titleCase(domain))}</a></td>
       <td><a href="${esc(domain)}.html"><strong>${esc(spec.info?.title ?? slug)}</strong></a></td>
       <td>${esc(firstSentence(spec.info?.description) ?? '')}</td>
@@ -1110,10 +1103,10 @@ function buildIndexPage(entries) {
     </tr>`)).join('');
 
   const contexts = byDomain.size;
-  const headerHtml = `<div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:0.75rem 1.25rem 0.9rem;">
-    <span style="font-size:1.1rem;font-weight:800;">APIs</span>
-    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every API, by context, for ${contexts} contract domain${contexts !== 1 ? 's' : ''}. Each opens its context's reference.</span>
-  </div>`;
+  const headerHtml = titleBand({
+    title: 'APIs',
+    about: `Every API, by domain, for ${contexts} domain${contexts !== 1 ? 's' : ''}. Each opens its domain's reference.`,
+  });
 
   return twoColumnPage({
     title: `${projectName} \u2014 APIs`,
@@ -1121,9 +1114,10 @@ function buildIndexPage(entries) {
     headerHtml,
     navHtml,
     mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
-      <thead><tr><th>Context</th><th>API</th><th>What it does</th><th>Endpoints</th><th>Version</th></tr></thead>
+      <thead><tr><th>Domain</th><th>API</th><th>What it does</th><th>Endpoints</th><th>Version</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`,
     navWidth: 240,
+    navSearch: true,
     extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
   });
 }

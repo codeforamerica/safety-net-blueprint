@@ -5,7 +5,7 @@
 # credential service holds the service's secret and issues the short-lived
 # credential the adapter connects with; the adapter calls it, so the secret
 # never reaches the client. Where each part runs is routing's (patterns/routing.yaml). See packages/transcription/docs/transcription.md and
-# docs/architecture/cross-cutting/adapters.md, "A running adapter".
+# packages/blueprint-core/docs/concepts/adapters.md, "A running adapter".
 openapi: 3.1.0
 # An adapter: something outside the contracts answers every operation.
 x-relationship:

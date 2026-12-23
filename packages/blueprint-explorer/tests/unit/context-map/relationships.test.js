@@ -1,7 +1,8 @@
 /**
  * How contexts relate, in Domain-Driven Design's terms, worked out from the
- * contracts: a shared kernel is a package with no API of its own whose
- * definitions two contexts use, by $ref or by citing its registries.
+ * contracts: a shared kernel is definitions no context owns that two contexts
+ * use, by $ref or by citing its registries; citing a context's registry is
+ * depending on that context.
  */
 
 import { describe, it } from 'node:test';
@@ -28,6 +29,12 @@ describe('shared kernels', () => {
     const intake = api('intake', 'intake', { components: { schemas: { Home: { $ref: '../shared/schemas/address.yaml#/Address' } } } });
     const docs = [intake, annotations('eligibility', 'eligibility'), api('eligibility', 'eligibility'), registry, schema];
     assert.deepEqual(sharedKernels(docs), [{ contexts: ['eligibility', 'intake'], package: 'shared' }]);
+  });
+
+  it("isn't a registry that names a context: citing it is depending on that context", () => {
+    const docs = [annotations('intake', 'intake'), api('intake', 'intake'), annotations('eligibility', 'eligibility'), api('eligibility', 'eligibility'), api('platform', 'core'), registry];
+    assert.deepEqual(sharedKernels(docs), []);
+    assert.deepEqual(referenceFlows(docs).map(({ from, to, name }) => `${from} ${to} ${name}`).sort(), ['eligibility platform policies registry', 'intake platform policies registry']);
   });
 
   it('isn\'t a package with an API of its own, as the framework is', () => {

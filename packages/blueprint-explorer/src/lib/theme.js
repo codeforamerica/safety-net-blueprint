@@ -10,9 +10,15 @@
  * explorer's settingsSchema), and a version it doesn't set is worked out from the color it does,
  * with CSS's color-mix(). Every page defines them (site-colors.js), so pages
  * use the properties, never the values.
+ *
+ * Its two fonts, one for text and one for code, are defined the same way, as
+ * --font-sans and --font-mono, so what runs in the page uses them too. A
+ * page's own markup, and a drawing's attributes, which can't use a property,
+ * use FONT and MONO.
  */
 
 export const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+export const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 /** Code for America's colors, by the theme's names: the defaults. */
 export const DEFAULT_COLORS = {

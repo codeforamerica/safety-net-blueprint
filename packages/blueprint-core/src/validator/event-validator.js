@@ -70,7 +70,7 @@ const SNAKE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
  * each in snake_case. A namespace ahead of the domain
  * (`org.example.intake.application.submitted`) is allowed, so the
  * domain is found among the set's domains rather than taken as the first part,
- * and a version after the event (`.v2`) is allowed (docs/conventions/events.yaml).
+ * and a version after the event (`.v2`) is allowed (packages/blueprint-core/docs/conventions/events.md).
  * With no domains to go by, the last three parts are checked.
  *
  * @param {string} type

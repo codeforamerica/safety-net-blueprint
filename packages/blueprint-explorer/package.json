@@ -11,7 +11,8 @@
     "src/",
     "dist/",
     "schemas/",
-    "authored/"
+    "authored/",
+    "docs/"
   ],
   "scripts": {
     "build:browser": "node scripts/build-browser.js",

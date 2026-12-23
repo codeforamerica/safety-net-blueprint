@@ -7,13 +7,15 @@
  * try-it/build-mock.js writes into <contentDir>/mock/.
  *
  * Beside the page goes tours.json, the scenarios the page offers, for
- * the hub's card to link to each with `index.html#tour=<path>`.
+ * the hub's card to link to each with `index.html#tour=<path>`; and a page
+ * for each context with scenarios about it (toursAbout), `CONTEXT.html`, the
+ * same page offering only those, for the context's Scenarios tab.
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { sourceLink } from '../lib/paths.js';
+import { fileNameOf, sourceLink } from '../lib/paths.js';
 import { breadcrumb } from '../lib/html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -44,15 +46,24 @@ export function build({ contentDir, docs, config }) {
   const apiPages = existsSync(apiDir)
     ? readdirSync(apiDir).filter((name) => name.endsWith('.html') && name !== 'index.html').map((name) => name.slice(0, -'.html'.length))
     : [];
-  const pageConfig = JSON.stringify({ sourceLinks, firstTour: config.first_tour ?? null, apiPages });
   // The same way back to the explorer every other page has.
   const crumbs = breadcrumb([{ label: 'Scenarios' }]);
-  const page = readFileSync(join(__dirname, 'page.html'), 'utf8').replace('<body>', () => `<body>\n${crumbs}`).replace(
-    '<script type="module">',
-    () => `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
-      '<script src="../mock/mock.js"></script>\n<script type="module">',
-  );
-  writeFileSync(join(outputDir, 'index.html'), page);
+  const template = readFileSync(join(__dirname, 'page.html'), 'utf8');
+  // The page, offering every scenario or only those named (`only`).
+  const page = (only = null) => {
+    const pageConfig = JSON.stringify({ sourceLinks, firstTour: only ? only[0] : config.first_tour ?? null, apiPages, only });
+    return template.replace('<body>', () => `<body>\n${crumbs}`).replace(
+      '<script type="module">',
+      () => `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
+        '<script src="../mock/mock.js"></script>\n<script type="module">',
+    );
+  };
+  writeFileSync(join(outputDir, 'index.html'), page());
+  const domains = [...new Set(docs.filter((doc) => doc.type === 'openapi' && doc.domain).map((doc) => doc.domain))];
+  for (const domain of domains) {
+    const about = toursAbout(docs, domain);
+    if (about.length) writeFileSync(join(outputDir, `${domain}.html`), page(about.map((tour) => tour.path)));
+  }
 
   console.error(`Scenarios: ${tours.length} → ${outputDir}`);
 }
@@ -66,11 +77,25 @@ export function build({ contentDir, docs, config }) {
  * @returns {{ path: string, title: string }[]}
  */
 export function toursIn(docs) {
-  const fileName = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
   const arazzo = docs.filter((doc) => doc.type === 'arazzo');
   const runIn = new Set(arazzo.flatMap((doc) => (doc.content.sourceDescriptions ?? [])
-    .filter((source) => source.type === 'arazzo').map((source) => fileName(source.url))));
+    .filter((source) => source.type === 'arazzo').map((source) => fileNameOf(source.url))));
   return arazzo
-    .filter((doc) => !runIn.has(fileName(doc.relativePath)))
-    .map((doc) => ({ path: doc.relativePath, title: doc.content.info?.title ?? fileName(doc.relativePath) }));
+    .filter((doc) => !runIn.has(fileNameOf(doc.relativePath)))
+    .map((doc) => ({ path: doc.relativePath, title: doc.content.info?.title ?? fileNameOf(doc.relativePath) }));
+}
+
+/**
+ * The scenarios about a context: those that call its APIs. Each lists them in
+ * sourceDescriptions, but for one it marks x-internal, which it only uses
+ * along the way. A scenario that spans contexts is about each it calls.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ * @param {string} domain - As the documents name it, such as `decision-support`
+ * @returns {{ path: string, title: string }[]}
+ */
+export function toursAbout(docs, domain) {
+  const files = new Set(docs.filter((doc) => doc.type === 'openapi' && doc.domain === domain).map((doc) => fileNameOf(doc.relativePath)));
+  return toursIn(docs).filter((tour) => docs.find((doc) => doc.relativePath === tour.path)?.content?.sourceDescriptions
+    ?.some((source) => source.type === 'openapi' && source['x-internal'] !== true && files.has(fileNameOf(source.url))));
 }

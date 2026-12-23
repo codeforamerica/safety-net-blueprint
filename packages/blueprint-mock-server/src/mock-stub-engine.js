@@ -19,7 +19,7 @@
  * Each mock has its own (instance.js), so a stub registered on one never
  * answers another in the same page or process.
  *
- * See docs/guides/mock-server.md for usage patterns.
+ * See packages/blueprint-mock-server/docs/mock-server.md for usage patterns.
  */
 
 import { emitEventEnvelope, EVENTS_COLLECTION } from './emit-event.js';

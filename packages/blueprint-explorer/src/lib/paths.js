@@ -22,15 +22,6 @@ export function specDirOption(specDir, resolvedDir) {
   return specDir ?? resolvedDir;
 }
 
-const LABEL_MAP = {
-  'openapi':       'API spec',
-  'asyncapi':      'Async API',
-  'state-machine': 'State machine',
-};
-
-// These suffixes are shown first (in order), everything else is alphabetical after them.
-const PRIORITY = ['openapi', 'state-machine'];
-
 /**
  * Where each kind of repository host shows a file, after the repository's
  * address. HEAD is its default branch.
@@ -76,57 +67,10 @@ export function ownFiles(docs) {
   return (doc) => Boolean(doc.repository) || !named.has(doc.package);
 }
 
-/**
- * Dynamically discover all resolved source files for a domain slug.
- * Returns [label, filename, href?] tuples — href present when the file is in a
- * repository (sourceLink). Files a generator added aren't sources, and are left out,
- * and so are scenarios, which name the domain's APIs but aren't its contracts.
- * API spec and state machine first, then remaining files alphabetically.
- * annotations-docs is merged into annotations.
- *
- * @param {string} slug          - domain slug, e.g. 'intake'
- * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - the contract set
- * @param {{ include?: string[], exclude?: string[] }} [opts]
- *   include — only show these suffixes (e.g. ['openapi', 'state-machine']); if omitted, show all
- *   exclude — suffixes to omit (ignored when include is set)
- */
-export function specSourcePairs(slug, docs, { include, exclude = [] } = {}) {
-  // Every document of the domain, wherever it is in the set.
-  const own = ownFiles(docs);
-  const byPath = new Map(docs.filter((doc) => own(doc) && doc.type !== 'arazzo').map((doc) => [doc.relativePath, doc]));
-  const allRelPaths = [...byPath.keys()]
-    .filter(f => typeof f === 'string' && basename(f).startsWith(`${slug}-`) && f.endsWith('.yaml'));
-
-  // Build suffix → relPath map (normalized forward-slash paths for URL use).
-  // 'annotations-docs' is normalized to 'annotations'.
-  const suffixMap = new Map();
-  for (const relPath of allRelPaths) {
-    const suffix = basename(relPath).slice(slug.length + 1, -5);
-    if (include ? !include.includes(suffix) : exclude.includes(suffix)) continue;
-    const normalized = suffix === 'annotations-docs' ? 'annotations' : suffix;
-    // Prefer non-docs variant if both exist
-    if (normalized === 'annotations' && suffixMap.has('annotations') && suffix !== 'annotations-docs') {
-      suffixMap.set(normalized, relPath.replace(/\\/g, '/'));
-    } else if (!suffixMap.has(normalized)) {
-      suffixMap.set(normalized, relPath.replace(/\\/g, '/'));
-    }
-  }
-
-  // Priority suffixes first (in declared order), then the rest alphabetically.
-  const priorityEntries = PRIORITY.flatMap(p => suffixMap.has(p) ? [[p, suffixMap.get(p)]] : []);
-  const restEntries = [...suffixMap.entries()]
-    .filter(([s]) => !PRIORITY.includes(s))
-    .sort(([a], [b]) => a.localeCompare(b));
-
-  return [...priorityEntries, ...restEntries].map(([suffix, relPath]) => {
-    const label = LABEL_MAP[suffix] ?? suffix.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    const filename = basename(relPath);
-    const href = sourceLink(byPath.get(relPath));
-    return href ? [label, filename, href] : [label, filename];
-  });
-}
-
 /** Every HTML page under a folder. */
+/** A file's name, from a path or a URL, without its query or fragment: `../a/b.yaml#/x` → `b.yaml`. */
+export const fileNameOf = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
+
 export const pagesUnder = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
   const path = join(dir, entry.name);
   if (entry.isDirectory()) return pagesUnder(path);

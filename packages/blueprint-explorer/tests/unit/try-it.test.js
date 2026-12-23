@@ -11,7 +11,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -78,13 +78,22 @@ test('mock/mock.js defines the BlueprintMock global', () => {
 
 test("the page links each contract file to where it is in its package's repository, and opens on its first tour", () => {
   const { sourceLinks, ...rest } = configOf(built.html);
-  assert.deepEqual(rest, { firstTour: 'scenarios/framework-features.arazzo.yaml', apiPages: [] });
+  assert.deepEqual(rest, { firstTour: 'scenarios/framework-features.arazzo.yaml', apiPages: [], only: null });
   const repository = 'https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD';
   assert.equal(sourceLinks['packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml'],
     `${repository}/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`, "a package's file, in its own folder");
   assert.equal(sourceLinks['packages/@codeforamerica/blueprint-core/components/pagination.yaml'],
     `${repository}/packages/blueprint-core/base-contracts/components/pagination.yaml`, "the framework's, in its source folder");
   assert.ok(!Object.keys(sourceLinks).some((path) => path.startsWith('generated/')), 'and none for files generators added');
+});
+
+test("a context's page offers only the scenarios that call its APIs, opening on the first", () => {
+  const { only, firstTour } = configOf(readFileSync(join(built.dir, 'transcription.html'), 'utf8'));
+  assert.deepEqual(only, ['scenarios/transcription-chat.arazzo.yaml', 'scenarios/transcription.arazzo.yaml']);
+  assert.equal(firstTour, only[0]);
+  // The framework's tour only uses intake's API along the way (x-internal),
+  // so intake has none.
+  assert.ok(!existsSync(join(built.dir, 'intake.html')));
 });
 
 test('the page knows which API reference pages were built, for steps to link to', () => {

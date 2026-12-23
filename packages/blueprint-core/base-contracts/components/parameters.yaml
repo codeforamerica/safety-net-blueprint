@@ -175,8 +175,8 @@ SortParam:
     is applied; otherwise no client-driven sort is applied. A configured
     tie-breaker (default `id`) is always appended for stable pagination.
 
-    See `api-patterns.yaml#sorting` for the full convention and
-    `docs/architecture/x-extensions.md` for the extension shape.
+    See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+    `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
     ## URL encoding
 

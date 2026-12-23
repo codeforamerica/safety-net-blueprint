@@ -7,10 +7,7 @@
  * ever folded into packages/explorer alongside context-map/state-machine-docs.
  */
 
-import { color } from './theme.js';
-
-export const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-export const MONOSPACE = 'ui-monospace,SFMono-Regular,Menlo,monospace';
+import { color, FONT, MONO } from './theme.js';
 
 // The palette, from the site's theme colors (theme.js), matching context-map's
 // own. Each visualizer assigns its own meaning to these (see each script's own
@@ -93,7 +90,7 @@ export function box(x, y, width, title, sublabel, bodyLines, style, dashed) {
   }
   for (const line of bodyLines) {
     ty += LINE_H;
-    parts.push(`<text x="${x + 12}" y="${ty}" font-size="10.5" fill="#1f2937" font-family="${MONOSPACE}">${escapeXml(line)}</text>`);
+    parts.push(`<text x="${x + 12}" y="${ty}" font-size="10.5" fill="#1f2937" font-family="${MONO}">${escapeXml(line)}</text>`);
   }
   return { svg: parts.join('\n'), height };
 }
@@ -143,7 +140,7 @@ export function layoutAttributeStrip(attrPaths, stripLabel, originX, originY) {
     if (line.isHeader) {
       svg.push(`<text x="${x}" y="${y}" font-size="10.5" font-weight="700" fill="#6b7280" font-family="${FONT}">${escapeXml(line.text)}</text>`);
     } else {
-      svg.push(`<text x="${x}" y="${y}" font-size="10.5" fill="#1f2937" font-family="${MONOSPACE}">${escapeXml(line.text)}</text>`);
+      svg.push(`<text x="${x}" y="${y}" font-size="10.5" fill="#1f2937" font-family="${MONO}">${escapeXml(line.text)}</text>`);
     }
   });
 

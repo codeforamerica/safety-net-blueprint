@@ -4,15 +4,18 @@
  * rather than declared:
  *
  * - A context that calls another's API, listens to its events, or refers to
- *   its records or schemas uses that contract as it's published: it's
- *   conformist, downstream of the other.
+ *   its records, schemas or registries uses that contract as it's published:
+ *   it's conformist, downstream of the other. A file is another context's
+ *   when it names that context, as a registry does with `domain`, or when
+ *   it's in the package of that context's API.
  *   None translates another's contract through an adapter of its own, an
  *   anticorruption layer: the contracts' adapters stand between a context and
  *   something outside them.
- * - Two contexts that use the definitions of one package with no API of its
- *   own, such as a registry of policies both cite, share a kernel. The
- *   framework has APIs of its own, the platform's, so it's no kernel between
- *   contexts, which all use it.
+ * - Two contexts that use definitions no context owns, such as schemas in a
+ *   package with no API of its own that name no context, share a kernel. A
+ *   registry always names a context, so citing one is depending on that
+ *   context, not sharing a kernel. The framework has APIs of its own, the
+ *   platform's, so it's no kernel between contexts, which all use it.
  */
 
 import { posix } from 'node:path';
@@ -25,10 +28,14 @@ function refTarget(doc, ref, byPath) {
   return ref.external && ref.file ? byPath.get(posix.normalize(posix.join(posix.dirname(doc.relativePath), ref.file))) : undefined;
 }
 
+/** The registries a document cites, by the domain and type its registryDomains names. */
+const citedRegistries = (doc, docs) => Object.entries(doc.content?.registryDomains ?? {})
+  .flatMap(([domain, types]) => docs.filter((d) => d.type === 'registry' && d.domain === domain && types.includes(d.content?.type)));
+
 /**
  * What each context refers to in another: the records its fields name, by
- * foreign key or as a polymorphic reference's mapping, and the schemas its
- * documents $ref from the other's package.
+ * foreign key or as a polymorphic reference's mapping, the schemas its
+ * documents $ref from the other, and the other's registries it cites.
  *
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
  * @returns {{ from: string, to: string, name: string }[]} By the context map's snake_case ids, each name once
@@ -41,6 +48,9 @@ export function referenceFlows(docs) {
   for (const doc of docs.filter((d) => d.type === 'openapi' && d.domain)) {
     contextOf.set(doc.package, contextOf.has(doc.package) && contextOf.get(doc.package) !== doc.domain ? null : doc.domain);
   }
+
+  // The context a file is: the one it names, or else its package's.
+  const ownerOf = (target) => (contexts.has(target.domain) ? target.domain : contextOf.get(target.package));
 
   const found = new Map();
   const add = (from, to, name) => {
@@ -60,11 +70,13 @@ export function referenceFlows(docs) {
     for (const value of Object.values(node)) walk(value, from);
   };
   for (const doc of docs) {
-    if (!contexts.has(doc.domain) || doc.type !== 'openapi') continue;
+    if (!contexts.has(doc.domain)) continue;
+    for (const registry of citedRegistries(doc, docs)) add(doc.domain, registry.domain, `${registry.content.type} registry`);
+    if (doc.type !== 'openapi') continue;
     walk(doc.content?.components, doc.domain);
     for (const ref of doc.refs ?? []) {
       const target = refTarget(doc, ref, byPath);
-      if (target) add(doc.domain, contextOf.get(target.package), ref.name ?? posix.basename(target.relativePath));
+      if (target) add(doc.domain, ownerOf(target), ref.name ?? posix.basename(target.relativePath));
     }
   }
   return [...found.values()];
@@ -82,10 +94,11 @@ export function sharedKernels(docs) {
   const byPath = new Map(docs.filter((doc) => doc.relativePath).map((doc) => [doc.relativePath, doc]));
 
   // The packages each context's documents use: what their $refs name, and the
-  // registries their annotations cite, by domain and type.
+  // registries their annotations cite, by domain and type; but not a file
+  // that names a context, which is that context's (referenceFlows).
   const uses = new Map();
   const use = (context, target) => {
-    if (!target?.package || withApi.has(target.package)) return;
+    if (!target?.package || withApi.has(target.package) || contexts.has(target.domain)) return;
     if (!uses.has(context)) uses.set(context, new Set());
     uses.get(context).add(target.package);
   };
@@ -94,9 +107,7 @@ export function sharedKernels(docs) {
     for (const ref of doc.refs ?? []) {
       use(doc.domain, refTarget(doc, ref, byPath));
     }
-    for (const [domain, types] of Object.entries(doc.content?.registryDomains ?? {})) {
-      for (const registry of docs.filter((d) => d.type === 'registry' && d.domain === domain && types.includes(d.content?.type))) use(doc.domain, registry);
-    }
+    for (const registry of citedRegistries(doc, docs)) use(doc.domain, registry);
   }
 
   const byPackage = new Map();

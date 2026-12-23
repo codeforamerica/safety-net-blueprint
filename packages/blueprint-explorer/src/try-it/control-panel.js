@@ -37,7 +37,7 @@ const el = (tag, text = '', className = '') => {
 
 const STYLE = `
   #mock-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000; width: var(--mock-panel-width, 30rem); max-width: 100vw;
-    background: #fff; border-left: 1px solid #d9d6ee; overflow: auto; font: 14px/1.5 system-ui, sans-serif; color: #1a1a1a; display: none; }
+    background: #fff; border-left: 1px solid #d9d6ee; overflow: auto; font: 14px/1.5 var(--font-sans); color: #1a1a1a; display: none; }
   #mock-panel.open { display: block; }
   /* Narrow, docked along the bottom, the page above it its full width. */
   @media (max-width: 1200px) {
@@ -119,7 +119,7 @@ const STYLE = `
   #mock-panel .mp-stats { border: 1px solid #e2e2e2; border-radius: 6px; padding: .7rem .9rem; margin: 0 0 1rem; }
   #mock-panel .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1.2rem; }
   #mock-panel .mp-stat { display: flex; gap: .45rem; font-size: .82rem; color: #555; }
-  #mock-panel .mp-stat .n { font-family: ui-monospace, Menlo, monospace; min-width: 1.6rem; text-align: right; color: #1a1a1a; }
+  #mock-panel .mp-stat .n { font-family:var(--font-mono); min-width: 1.6rem; text-align: right; color: #1a1a1a; }
   #mock-panel .mp-lead { font-size: .95rem; font-weight: 600; color: #1a1a1a; }
   #mock-panel .mp-lead .n { color: #2b6cb0; min-width: 2.2rem; }
   #mock-panel .mp-headline { padding-bottom: .5rem; margin-bottom: .5rem; border-bottom: 1px solid #e2e2e2; }
@@ -131,9 +131,9 @@ const STYLE = `
   /* The send a reference page's "see in Activity" link opened. */
   #mock-panel details.happened-event.mp-picked > summary { background: #eeeaf8; border-radius: 3px; }
   #mock-panel .mp-filters { display: flex; gap: 4px; align-items: center; margin-bottom: .5rem; }
-  #mock-panel .mp-filter { font: 600 11px system-ui, sans-serif; padding: 1px 10px; border-radius: 3px; border: 1px solid #c7c4ea; background: #fff; color: var(--color-primary); cursor: pointer; }
+  #mock-panel .mp-filter { font: 600 11px var(--font-sans); padding: 1px 10px; border-radius: 3px; border: 1px solid #c7c4ea; background: #fff; color: var(--color-primary); cursor: pointer; }
   #mock-panel .mp-filter[aria-pressed="true"] { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
-  #mock-panel .mp-clear { margin-left: auto; font: 600 11px system-ui, sans-serif; padding: 1px 10px; border-radius: 3px;
+  #mock-panel .mp-clear { margin-left: auto; font: 600 11px var(--font-sans); padding: 1px 10px; border-radius: 3px;
     border: 1px solid var(--color-primary); background: #fff; color: var(--color-primary); cursor: pointer; }
 `;
 
@@ -426,7 +426,7 @@ export function askToSignIn(site, askIn) {
 }
 
 const SWITCH_STYLE = `
-  #activity-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif; color: #fff;
+  #activity-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-sans); color: #fff;
     background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
   #activity-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; }
   #activity-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }

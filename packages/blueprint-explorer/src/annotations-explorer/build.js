@@ -13,9 +13,9 @@
 import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join } from 'path';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
-import { esc, usageChip, dataDictFieldHref, stateMachineDocsHref, rulesDocsHref, eventCatalogHref, annotationRows, ANNOTATION_CSS, navGroups } from '../lib/html.js';
+import { esc, usageChip, dataDictFieldHref, stateMachineDocsHref, rulesDocsHref, eventCatalogHref, annotationRows, ANNOTATION_CSS, navGroups, titleBand, titleCase, groupedMenu } from '../lib/html.js';
 import { loadAnnotations, SECTIONS } from '../annotations.js';
-import { loadRegistries, registryPage } from '../lib/registries.js';
+import { loadRegistries, registryPage, domainRegistriesPage } from '../lib/registries.js';
 import { COLORS } from '../lib/theme.js';
 import { namespaceOf, clientImport } from '../lib/typescript.js';
 
@@ -97,10 +97,10 @@ const CLIENT_STYLE = `
   .ann-example p { font-size: 13px; color: #555; margin: 0 0 6px; }
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
-  .try-code .tabs .tab { font: 600 11px sans-serif; padding: 3px 10px; border-radius: 3px; background: var(--color-primary); color: #fff; }
-  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
-  .try-code .tabs button.copy { margin-left: 8px; font: 600 11px sans-serif; padding: 3px 10px; border: 1px solid #c7c4ea; border-radius: 3px; background: #fff; color: #555; cursor: pointer; }
-  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; white-space: pre; }
+  .try-code .tabs .tab { font: 600 11px var(--font-sans); padding: 3px 10px; border-radius: 3px; background: var(--color-primary); color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px var(--font-mono); }
+  .try-code .tabs button.copy { margin-left: 8px; font: 600 11px var(--font-sans); padding: 3px 10px; border: 1px solid #c7c4ea; border-radius: 3px; background: #fff; color: #555; cursor: pointer; }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 var(--font-mono); overflow: auto; white-space: pre; }
 `;
 
 // Runs in the page: an entry opens when the address or the sidebar goes to
@@ -215,8 +215,10 @@ function registryCounts(registry, data) {
 
 /**
  * The Registries page: the registries the contracts declare, whether or not
- * their annotations cite them, one row each, with a menu of them. A
- * context's own field annotations are on its Annotations tab.
+ * their annotations cite them, one row each, by the domain that defines
+ * them, with a menu of the domains and their registries, as the APIs and
+ * Events pages have; and each domain's own, its Registries tab. A domain's
+ * own field annotations are on its Annotations tab.
  */
 function generateIndexHtml(annotationTypes, registries, outputDir, projectName) {
   const rows = [...annotationTypes].filter(([type]) => registries.has(type)).sort(([a], [b]) => a.localeCompare(b)).map(([type, { data }]) => {
@@ -225,29 +227,55 @@ function generateIndexHtml(annotationTypes, registries, outputDir, projectName) 
   });
   if (!rows.length) return;
 
-  const navHtml = `<div class="nav-section"><div class="nav-section-label">Registries</div>
-      ${rows.map((r) => `<a class="nav-link" href="${esc(r.page)}">${esc(r.label)}</a>`).join('\n      ')}</div>`;
-  const tableRows = rows.map((r) => `<tr>
-      <td><a href="${esc(r.page)}"><code>${esc(r.label)}</code></a></td>
-      <td>${esc(r.domain ?? '')}</td>
+  // By the domain that defines them, in the domains' order.
+  const domains = [...new Set(rows.map((r) => r.domain ?? ''))].sort();
+  const definedIn = (domain) => rows.filter((r) => (r.domain ?? '') === domain);
+  const menu = (shown) => groupedMenu(shown.map((domain) => ({
+    label: titleCase(domain), href: domainRegistriesPage(domain), items: definedIn(domain).map((r) => ({ label: r.label, href: r.page })),
+  })));
+  // For each domain, its registries, which the search filters, after a
+  // heading row when there's more than one domain, which goes with the last
+  // of them.
+  const table = (shown) => `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
+      <thead><tr><th>Registry</th><th>Entries</th><th>Used</th></tr></thead>
+      ${shown.map((domain) => `<tbody>${[
+    ...(shown.length > 1 ? [`<tr><th colspan="3" style="background:${COLORS.paleBlue};">${esc(titleCase(domain))}</th></tr>`] : []),
+    ...definedIn(domain).map((r) => `<tr class="content-item">
+      <td><a href="${esc(r.page)}">${esc(r.label)}</a></td>
       <td>${r.entryCount} entr${r.entryCount === 1 ? 'y' : 'ies'}</td>
       <td>${r.usageCount ? `${r.usageCount} usage${r.usageCount === 1 ? '' : 's'}` : 'not cited'}</td>
-    </tr>`).join('');
+    </tr>`),
+  ].join('')}</tbody>`).join('')}</table></div>`;
+  const style = `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`;
 
   writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
     title: `Registries — ${projectName}`,
     breadcrumbs: [],
-    headerHtml: `<div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:0.75rem 1.25rem 0.9rem;">
-    <span style="font-size:1.1rem;font-weight:800;">Registries</span>
-    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Named entries the contracts define, such as policies and patterns. Each opens its entries and where annotations cite them.</span>
-  </div>`,
-    navHtml,
-    mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
-      <thead><tr><th>Registry</th><th>Defined in</th><th>Entries</th><th>Used</th></tr></thead>
-      <tbody>${tableRows}</tbody></table></div>`,
+    headerHtml: titleBand({
+      title: 'Registries',
+      about: 'Named entries the contracts define, such as policies and patterns. Each opens its entries and where annotations cite them.',
+    }),
+    navHtml: menu(domains),
+    mainHtml: table(domains),
     navWidth: 220,
-    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
+    navSearch: true,
+    extraStyle: style,
   }));
+  // Each domain's, under its header (context-tabs.js).
+  for (const domain of domains.filter(Boolean)) {
+    const count = definedIn(domain).length;
+    writeFileSync(join(outputDir, domainRegistriesPage(domain)), twoColumnPage({
+      title: `${titleCase(domain)} registries — ${projectName}`,
+      breadcrumbs: [],
+      contextEnd: `${count} registr${count === 1 ? 'y' : 'ies'}`,
+      headerHtml: '',
+      navHtml: menu([domain]),
+      mainHtml: table([domain]),
+      navWidth: 220,
+      navSearch: true,
+      extraStyle: style,
+    }));
+  }
 }
 
 // ── Entries ────────────────────────────────────────────────────────────────────
@@ -317,7 +345,7 @@ function listEntries(entries, usagesOf, anchor, cited = true) {
 
 // ── A registry's page ──────────────────────────────────────────────────────────
 
-function generateRegistryPage(key, typeData, registry, outputDir, indexHref, projectName) {
+function generateRegistryPage(key, typeData, registry, outputDir, projectName) {
   const type = registry.type ?? key;
   const entries = [...registry.entries.entries()];
   const cited = typeData.data.size > 0;
@@ -336,18 +364,16 @@ function generateRegistryPage(key, typeData, registry, outputDir, indexHref, pro
   })();
 
   const mainHtml = `<div style="padding:2rem 0.5rem;">
-      <h1 style="font-size:1.5rem;font-weight:700;color:${COLORS.darkBlue};margin-bottom:0.3rem;"><code>${esc(type)}</code></h1>
-      <p style="color:#555;font-size:0.875rem;margin-bottom:1.5rem;">${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${cited ? '' : ' · no annotation cites it'}${unusedCount > 0 ? ` · <span style="color:#c0392b;">${unusedCount} unused</span>` : ''}</p>
+      <h1 style="font-size:1.5rem;font-weight:700;color:${COLORS.darkBlue};margin-bottom:1.5rem;">${esc(type)}</h1>
       ${example}
       ${entriesHtml}
     </div>`;
 
   writeFileSync(join(outputDir, registryPage(key)), twoColumnPage({
     title: `${type} — Registries — ${projectName}`,
-    breadcrumbs: [
-      { label: 'Registries', href: indexHref },
-      { label: type, href: '#' },
-    ],
+    // Under the header of the domain that defines it, its Registries tab's (context-tabs.js).
+    breadcrumbs: [],
+    contextEnd: `${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}${cited ? '' : ' · no annotation cites it'}${unusedCount > 0 ? ` · <span style="color:#c0392b;">${unusedCount} unused</span>` : ''}`,
     headerHtml: '',
     navHtml,
     mainHtml,
@@ -430,7 +456,6 @@ function generateContextPage(domain, ann, show, outputDir, projectName) {
  */
 export function build({ contentDir, docs, config }) {
   const outputDir = join(contentDir, 'annotations-explorer');
-  const indexHref = 'index.html';
   const { name: projectName } = config;
   const allowedAnnotations = config.annotations ? new Set(config.annotations) : null;
   const show = allowedAnnotations ? (field) => allowedAnnotations.has(field) : () => true;
@@ -463,7 +488,7 @@ export function build({ contentDir, docs, config }) {
   generateIndexHtml(annotationTypes, registries, outputDir, projectName);
 
   for (const [type, typeData] of annotationTypes) {
-    if (registries.has(type)) generateRegistryPage(type, typeData, registries.get(type), outputDir, indexHref, projectName);
+    if (registries.has(type)) generateRegistryPage(type, typeData, registries.get(type), outputDir, projectName);
   }
 
   // Each context's own annotations, for its Annotations tab.

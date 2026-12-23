@@ -194,7 +194,7 @@ rulesets:
 
       # ── Flagged records ────────────────────────────────────────────────────
       # The records behind some of the flags above, for an interview to put to
-      # the worker one at a time (docs/guides/rules-guide.md, "Rulesets that
+      # the worker one at a time (packages/blueprint-core/docs/guides/rules-guide.md, "Rulesets that
       # flag records"). Ids are the household's keys, which are the records'
       # ids when the household is read from the application's records.
       - path: flagged.earnedIncomeVaries

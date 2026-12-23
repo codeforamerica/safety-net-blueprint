@@ -139,7 +139,7 @@ const STYLE = `
   @media (max-width: 800px) { .pg-demo { grid-template-columns: 1fr; } }
   .pg-conversation { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
   .pg-modes { display: flex; gap: 0; margin-bottom: .75rem; }
-  .pg-modes button { font: 600 13px system-ui, sans-serif; padding: 4px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-modes button { font: inherit; font-weight: 600; font-size: 13px; padding: 4px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
   .pg-modes button:first-child { border-radius: 4px 0 0 4px; }
   .pg-modes button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
   .pg-modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
@@ -150,10 +150,10 @@ const STYLE = `
   .pg-uses { color: var(--muted); font-size: 14px; display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
   .pg-uses a { color: var(--accent); }
   .pg-option { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
-  .pg-choose { font: 600 12px system-ui, sans-serif; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
+  .pg-choose { font: inherit; font-weight: 600; font-size: 12px; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
   .pg-chosen { font-size: 13px; color: var(--muted); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   .pg-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .pg-controls button { font: 600 14px system-ui, sans-serif; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  .pg-controls button { font: inherit; font-weight: 600; font-size: 14px; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
   .pg-controls button + button { background: #fff; color: var(--accent); }
   .pg-controls button:disabled { opacity: .5; cursor: default; }
   .pg-status { color: var(--muted); margin: .5rem 0; min-height: 1.5em; }
@@ -167,7 +167,7 @@ const STYLE = `
   .pg-compose { display: grid; gap: .4rem; margin-top: .75rem; }
   .pg-message { display: flex; gap: .5rem; align-items: center; }
   .pg-message input { flex: 1; font: inherit; padding: 4px 8px; border: 1px solid #c7c4ea; border-radius: 4px; }
-  .pg-message button { font: 600 13px system-ui, sans-serif; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-message button { font: inherit; font-weight: 600; font-size: 13px; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
   .pg-profile { margin-bottom: .75rem; }
   .pg-profile-box { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; background: var(--soft); font-size: 14px; }
   .pg-profile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }

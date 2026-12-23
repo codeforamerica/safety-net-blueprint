@@ -222,7 +222,7 @@ export function contractOverrides({ store, instance, registries = {}, metrics = 
     // CloudEvents 1.0 envelope. Who published it is the caller, as the
     // contracts' scheme identifies them, not what the envelope says: authid
     // and authtype (CloudEvents' authcontext extension) are set from the
-    // caller, and an unidentified one is unauthenticated (security.yaml,
+    // caller, and an unidentified one is unauthenticated (security.md,
     // event_publishing).
     publishEvent: async (request) => {
       const parsed = await readJsonBody(request);

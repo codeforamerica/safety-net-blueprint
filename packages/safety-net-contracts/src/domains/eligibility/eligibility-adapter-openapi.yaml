@@ -17,7 +17,7 @@ info:
     Each call represents one evaluation for one application and one program.
     All request schemas extend AdapterRequest, which includes a metadata passthrough
     field the blueprint sets for correlation. Adapters must echo metadata back
-    unchanged in the response. See docs/architecture/cross-cutting/adapters.md.
+    unchanged in the response. See packages/blueprint-core/docs/concepts/adapters.md.
   contact:
     name: API Support
     email: support@example.com

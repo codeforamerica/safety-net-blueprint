@@ -28,7 +28,7 @@ const el = (tag, text = '', className = '') => {
 };
 
 export const WHAT_RAN_STYLE = `
-  .ran { font: 12px/1.5 system-ui, sans-serif; color: #333; margin: 4px 0 6px; white-space: normal; word-break: normal; overflow-wrap: anywhere; }
+  .ran { font: 12px/1.5 var(--font-sans); color: #333; margin: 4px 0 6px; white-space: normal; word-break: normal; overflow-wrap: anywhere; }
   .ran > summary { cursor: pointer; color: var(--color-secondary); font-weight: 600; }
   .ran-body { border-left: 2px solid #eeeaf8; padding: 4px 0 4px 10px; margin: 4px 0 0 4px; }
   .ran-said { margin: 0 0 6px; }
@@ -36,7 +36,7 @@ export const WHAT_RAN_STYLE = `
   .ran-guards { margin: -2px 0 6px 18px; padding: 0; }
   .ran .not-met { color: #b42318; }
   .ran-yaml { margin: 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 24rem; overflow: auto;
-    font: 11px/1.45 ui-monospace, Menlo, monospace; white-space: pre; overflow-wrap: normal; }
+    font: 11px/1.45 var(--font-mono); white-space: pre; overflow-wrap: normal; }
   .ran a[target="_blank"]::after { content: ' ↗'; }
   .ran-whole { display: inline-block; margin-top: 6px; color: var(--color-secondary); }
 `;

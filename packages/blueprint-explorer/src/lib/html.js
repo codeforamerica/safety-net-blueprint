@@ -35,7 +35,7 @@ export function methodBadge(method) {
 export function typeBadge(type) {
   const base = type.startsWith('array') ? 'array' : type;
   const c = TYPE_STYLE[base] ?? { bg: '#f0f0f0', color: '#555' };
-  return `<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;background:${c.bg};color:${c.color};font-family:monospace;">${esc(type)}</span>`;
+  return `<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;background:${c.bg};color:${c.color};font-family:var(--font-mono);">${esc(type)}</span>`;
 }
 
 /** Escape HTML special characters. */
@@ -45,6 +45,41 @@ export function esc(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+/**
+ * A left menu in groups, each group's name a link to where it starts, with
+ * its items under it: the contexts on the pages across every context, each
+ * opening its own page, and a context's state machines, each opening its
+ * machine.
+ *
+ * A group given `open` folds: closed, it shows only its name, which opens it
+ * when clicked, as a docs site's sidebar shows its sections; open, its items
+ * too. An item with `items` of its own is a group inside the group, shown
+ * the same way, by its label.
+ *
+ * @param {Array<{ label: string, href: string, open?: boolean, items: MenuItem[] }>} groups
+ *   In the order they're shown; an item's count, if any, beside it, and the
+ *   page it is, if any, marked
+ * @returns {string}
+ *
+ * @typedef {{ label: string, href?: string, count?: number, current?: boolean, open?: boolean, items?: MenuItem[] }} MenuItem
+ */
+export function groupedMenu(groups) {
+  // Indented a step more for each group it's inside, past the first, which the class indents.
+  const indent = (depth) => (depth > 1 ? ` style="padding-left:${0.75 * depth + 0.75}rem;"` : '');
+  const item = ({ label, href: to, count, current, open, items }, depth) => (items
+    ? fold(`<span class="nav-link nav-subgroup"${indent(depth)}>${esc(label)}</span>`, items.map((child) => item(child, depth + 1)).join(''), open, 'nav-subsection')
+    : `<a class="nav-link nav-group-item${current ? ' nav-active' : ''}" href="${esc(to)}"${indent(depth)}>${esc(label)}${count === undefined ? '' : ` <span class="nav-count">${count}</span>`}</a>`);
+  const fold = (head, body, open, cls) => (open === undefined
+    ? `<div class="${cls}">${head}${body}</div>`
+    : `<details class="${cls} nav-fold"${open ? ' open' : ''}><summary>${head}</summary>${body}</details>`);
+  return groups.map(({ label: name, href, open, items }) => fold(
+    `<a class="nav-link nav-group" href="${esc(href)}">${esc(name)}</a>`,
+    items.map((child) => item(child, 1)).join(''),
+    open,
+    'nav-section',
+  )).join('');
 }
 
 /** A ruleset's name as a reader sees it: `expeditedSnap` → `Expedited snap`. */
@@ -75,6 +110,32 @@ export function contextTabs(end = '') {
   return `<!-- context tabs --><!-- end -->${end}<!-- /end --><!-- /context tabs -->`;
 }
 export const CONTEXT_TABS = contextTabs();
+
+/** A description's first sentence: its first paragraph up to the first full stop. */
+export function firstSentence(description) {
+  const paragraph = String(description ?? '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
+  return paragraph.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? paragraph;
+}
+
+/**
+ * The band under the bar across the top that names what a page is about,
+ * the same on every page: a small label above or before it, its title, a
+ * sentence on it, what the page puts at the end, and under them, a context's
+ * tabs (context-tabs.js).
+ *
+ * @param {{ title: string, label?: string, about?: string, end?: string, below?: string }} parts -
+ *   HTML, but title, which is text
+ */
+export function titleBand({ title, label = '', about = '', end = '', below = '' }) {
+  return `<header class="title-band" style="background:${COLORS.paleBlue};border-bottom:1px solid ${COLORS.lightBlue};padding:0.6rem 1.25rem ${below ? '0' : '0.7rem'};font-family:${FONT};">`
+    + `<div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;">`
+    + (label ? `<span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:${COLORS.textLight};">${label}</span>` : '')
+    + `<span style="font-size:1.4rem;font-weight:800;color:${COLORS.darkBlue};">${esc(title)}</span>`
+    + (about ? `<span style="font-size:13px;color:${COLORS.textLight};">${about}</span>` : '')
+    + `<span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:${COLORS.textLight};white-space:nowrap;">${end}</span></div>`
+    + below
+    + '</header>';
+}
 
 /**
  * Render a page's breadcrumbs, under the bar across the top (site-tabs.js),
@@ -210,7 +271,7 @@ const _relBadge = `font-size:10px;border:1px solid;border-radius:3px;padding:1px
 
 /** Monospace field-name link with underline on hover (API reference → data dictionary). */
 export function fieldNameLink(name, href) {
-  return `<a href="${esc(href)}" style="font-family:monospace;font-size:12px;font-weight:600;color:${COLORS.text};text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${esc(name)}</a>`;
+  return `<a href="${esc(href)}" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${esc(name)}</a>`;
 }
 
 /** Purple badge link to a state machine action. */
@@ -237,7 +298,7 @@ export function apiReferenceLink(href, label = 'API ref →', extraStyle = '', t
  *
  * @param {string} section - annotation section (e.g. 'schema', 'operations', 'facts', 'events')
  * @param {string} key     - annotation key (e.g. 'application.submittedAt')
- * @param {string|null} href - link target, or null for an unlinked chip
+ * @param {string|null} href - link target; with none, plain text, not a chip
  */
 export function usageChip(section, key, href) {
   const inner =
@@ -247,7 +308,8 @@ export function usageChip(section, key, href) {
   if (href) {
     return `<a href="${esc(href)}" style="${chipStyle}" onmouseover="this.style.borderColor='${COLORS.midBlue}'" onmouseout="this.style.borderColor='${COLORS.sandDark}'">${inner}</a>`;
   }
-  return `<span style="${chipStyle}">${inner}</span>`;
+  // With nowhere to go, no border, so it doesn't look like something to press.
+  return `<span>${esc(section)} <code>${esc(key)}</code></span>`;
 }
 
 /**

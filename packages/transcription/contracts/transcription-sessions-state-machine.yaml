@@ -8,7 +8,7 @@
 # and the adapter reports what happens by publishing the session's events —
 # connected, disconnected, failed, ended, and the lines. The session follows
 # those under on:, and so does the transcript, which keeps the lines. See
-# docs/architecture/cross-cutting/adapters.md, "A running adapter".
+# packages/blueprint-core/docs/concepts/adapters.md, "A running adapter".
 #
 # The session keeps nothing itself: its actions call the transcript's
 # operations by operationId, so routing carries the calls wherever the

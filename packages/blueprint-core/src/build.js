@@ -49,12 +49,14 @@ import { selectDocs } from './select.js';
 import { schemasDir } from './paths.js';
 import { runGenerators, addFromGenerators } from './generators.js';
 import { validate } from './validate.js';
+import { packageDocs } from './build/package-docs.js';
 
 /**
  * Build a contract set: put it together (assemble), validate what that gives,
  * and, when it passes, run installed packages' build:validate-phase
  * generators, so a caller writes the result and nothing more. The CLI's build
- * is that caller; it knows nothing about phases or generators.
+ * is that caller; it knows nothing about phases or generators. Each package's
+ * docs/ folder comes with its files (build/package-docs.js).
  *
  * @param {import('../types.js').Doc[]} docs
  * @param {object} [options] - As `assemble` takes them; `settings` defaults to
@@ -69,7 +71,7 @@ export function build(docs, { settings = setSettings(docs), ...options } = {}) {
   // and would otherwise make files from contracts known to be wrong.
   const validation = validate(assembled.docs);
   const passed = validation.results.every((result) => result.errors.length === 0);
-  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', settings) : [])];
+  const files = [...assembled.files, ...packageDocs(assembled.docs), ...(passed ? runGenerators(assembled.docs, 'build:validate', settings) : [])];
   return { ...assembled, validation, files };
 }
 

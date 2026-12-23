@@ -72,8 +72,8 @@ describe('a site with sections hidden', () => {
       }
       assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'intake.html'), 'utf8'), /State machine →/, 'a badge into a hidden section is gone, text and all');
       assert.doesNotMatch(readFileSync(join(outDir, 'api-reference', 'transcription.html'), 'utf8'), /See it work/);
-      await assert.rejects(siteFrom({ ...site, only: 'state-machine-docs' }), /state-machine-docs is hidden in the explorer's settings/);
-      await assert.rejects(siteFrom({ ...site, only: 'scenarios' }), /scenarios is hidden in the explorer's settings/);
+      await assert.rejects(siteFrom({ ...site, only: 'state-machine-docs' }), /state-machine-docs is hidden in the Explorer's settings/);
+      await assert.rejects(siteFrom({ ...site, only: 'scenarios' }), /scenarios is hidden in the Explorer's settings/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

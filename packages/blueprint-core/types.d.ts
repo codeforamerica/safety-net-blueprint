@@ -20,6 +20,7 @@
 export type ContractType =
   | 'openapi'
   | 'asyncapi'
+  | 'arazzo'
   | 'state-machine'
   | 'rules'
   | 'rules-examples'
@@ -380,7 +381,9 @@ export interface BuildResult {
    * build:validate phase's, only when validation reported no error, since
    * they run only on a set that passed; and what the build:load,
    * build:overlay and build:core phases' return that isn't `.yaml`, since
-   * their contracts join `docs`.
+   * their contracts join `docs`. And each package's `docs/` folder, beside
+   * its `blueprint.yaml`, under the package's folder in the build, the set's
+   * own at the build's root.
    * `encoding` is `base64` for a binary file, whose `content` is its bytes in
    * base64; otherwise `content` is the file's text.
    */
@@ -520,6 +523,13 @@ export type ResolveResult = BuildResult;
 
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
+
+/**
+ * What a document of a contract type is, in a sentence, for a Doc's `type`;
+ * undefined for a type core doesn't know. A `custom` contract's own schema
+ * says what it is, in its title and description.
+ */
+export function typeDescription(type: ContractType | string): string | undefined;
 
 // ---------------------------------------------------------------------------
 // Reads over an already-loaded document set.

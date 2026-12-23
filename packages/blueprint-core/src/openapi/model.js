@@ -83,7 +83,7 @@ export function buildApiModel(content) {
   // A singleton is one record per parent, at a path under the parent's item
   // with no id of its own — `/applications/{applicationId}/household-info` —
   // read with GET, changed with PATCH, never created with POST, and with no
-  // item path beneath it (conventions/resources.yaml, "Singleton
+  // item path beneath it (conventions/resources.md, "Singleton
   // sub-resource"). It sits on the resource that owns it, named for the
   // record it returns. A path resolve generated from another contract, such
   // as a composition's, is not one.

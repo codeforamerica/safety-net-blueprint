@@ -5,7 +5,8 @@
   "type": "module",
   "files": [
     "src/",
-    "blueprint.yaml"
+    "blueprint.yaml",
+    "docs/"
   ],
   "scripts": {
     "test": "node tests/run-tests.js --unit",

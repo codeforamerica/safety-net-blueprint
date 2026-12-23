@@ -1,11 +1,11 @@
-# An environment's settings for the explorer's portal (bin/portal.js), in
+# An environment's settings for the Explorer's portal (bin/portal.js), in
 # portal.yaml in its folder, carried into its release's config/.
 
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/explorer/schemas/portal-settings.yaml
 title: Portal settings
 description: >-
-  An environment's settings for the explorer's portal: portal.yaml in its folder, which
+  An environment's settings for the Explorer's portal: portal.yaml in its folder, which
   blueprint-release carries into the release's config/, where blueprint-portal reads it. Where its
   calls go is its routing, routing.yaml beside it, which any runtime of the release uses; these are
   what's the portal's alone. Without the file, the page runs the mock and signs in as no client.
@@ -53,7 +53,7 @@ properties:
     description: >-
       A strip across the top of every page while this environment is the one picked, saying what it's
       for, such as a sandbox's "Fictional data only", as GOV.UK's phase banner says a service is in
-      alpha. Its colors are its type's, from the site's colors (colors, in the explorer's settingsSchema).
+      alpha. Its colors are its type's, from the site's colors (colors, in the Explorer's settingsSchema).
     type: object
     required:
       - text

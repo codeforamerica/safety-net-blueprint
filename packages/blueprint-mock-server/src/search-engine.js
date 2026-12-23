@@ -93,7 +93,7 @@ export function buildSearchConditions(queryParams = {}, searchableFields = []) {
       }
 
       // start and end bound an event's time, at or after and at or before
-      // (docs/conventions/events.yaml): ISO 8601 timestamps in UTC compare
+      // (packages/blueprint-core/docs/conventions/events.md): ISO 8601 timestamps in UTC compare
       // as strings.
       if (TIME_BOUNDS[key] && searchableFields.includes(key)) {
         if (value !== undefined && value !== null && value !== '') {
