@@ -44,7 +44,7 @@ function showHelp() {
   console.log(`
 Mock API Server
 
-Dynamic Express server that discovers and serves OpenAPI specifications.
+Serves a release of the contracts: their APIs, actions and events.
 
 Usage:
   blueprint-mock --spec=<path> [options]
@@ -53,11 +53,11 @@ Options:
   --spec=<path>     A release (blueprint-release), a single spec file, or a
                     contracts.json artifact from blueprint-bundle-contracts
                     (required; repeatable)
-  --seed=<dir>      Directory containing seed data files (default: same as --spec)
-                    Override with MOCK_UPLOADS_DIR env var
+  --seed=<dir>      Also load the *-mock-data.yaml files under this directory
+                    (a release's own are always loaded)
   --store=<kind>    Where resources are held: sqlite (default) or memory
-                    sqlite keeps one .db file per collection, so data survives a
-                    restart and can be inspected with the sqlite3 CLI. memory
+                    sqlite keeps one .db file per collection, which can be
+                    inspected with the sqlite3 CLI. memory
                     holds nothing after the process exits — faster, and the same
                     store the browser build uses. Note that --detach --store=memory
                     gives a background server whose data disappears with it.
@@ -70,7 +70,7 @@ Options:
                     its config/routing.yaml, when it has one
   --detach          Start server in the background (logs to mock-server.log)
   --log=<path>      Log file or directory for --detach output (default: spec dir)
-  --stop            Stop the running mock server
+  --stop            Stop whatever is listening on the mock's port
   -h, --help        Show this help message
 
 Environment:
@@ -514,7 +514,7 @@ if (import.meta.url === entryUrl) {
     child.unref();
     console.log(`Mock server started in background (pid ${child.pid})`);
     console.log(`Logs: ${logFile}`);
-    console.log(`Stop:  npm run mock:stop`);
+    console.log(`Stop:  npx blueprint-mock --stop`);
   } else {
     // Handle graceful shutdown
     process.on('SIGINT', () => stopServer(true));

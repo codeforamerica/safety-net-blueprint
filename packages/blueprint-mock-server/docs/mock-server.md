@@ -4,65 +4,81 @@ description: "Run the contracts as a working server for development and testing,
 
 # Mock Server
 
-Development server that serves REST APIs from OpenAPI specs and behavioral contracts (state machines, rules, metrics). Everything is generated from contracts at startup — there is no hand-written endpoint code.
+The mock server answers requests as a
+[contract set](../../blueprint-core/docs/guides/contract-sets.md) says: the
+REST APIs its OpenAPI specs describe, and the behavior its state machines,
+rules and metrics describe. Every endpoint is generated from the contracts
+when it starts; there's no hand-written endpoint code. It's for development,
+testing and demos, not for real users.
 
-## Quick Start
+## Quick start
+
+The mock runs a release: a build with the addresses for one environment
+filled in, which `blueprint-release` writes (see
+[Release](../../blueprint-core/docs/concepts/build-and-release.md#7-release)).
+In a project set up as in
+[Building a New Domain](../../blueprint-core/docs/getting-started/new-domain-builders.md):
 
 ```bash
-npm run mock:start    # Start server (port 1080)
+npx blueprint-mock --spec=./release/local
 ```
 
 ```bash
 curl http://localhost:1080/health
-# → { "status": "ok", "domains": ["intake", "workflow", ...] }
+# → { "status": "ok", "domains": ["platform", "tickets"] }
 ```
+
+Stop it with Ctrl-C. If something else already holds the port, the mock stops
+that process with `npx kill-port`, which npm downloads on first use, and
+tries again.
 
 ## What gets served
 
-The mock runs a release, never a build: `npm run mock:start` runs `npm run release:local`'s, for `dev-localhost`. Each API is served at its address's path in the release: with `INTAKE_URL=http://localhost:1080/intake` in the environment's env file, intake's `/applications` is at `http://localhost:1080/intake/applications`. How the build gives each API its address, and release fills it in, is in [Build and Release](../../blueprint-core/docs/concepts/build-and-release.md).
+Each API is served at its address's path in the release: with
+`TICKETS_URL=http://localhost:1080/tickets` in the environment's `.env`, the
+tickets API's `/tickets` is at `http://localhost:1080/tickets/tickets`. How
+the build gives each API its address, and the release fills it in, is in
+[Build and Release](../../blueprint-core/docs/concepts/build-and-release.md).
 
-**REST endpoints** — generated from each OpenAPI spec (`*-openapi.yaml`): list, get, create, update, delete. Requests are validated against schemas — an update's body against its update schema, and the record it leaves against the resource's schema — and errors return the shared error shape. An id in a create or update whose field declares `x-relationship` must name a record the mock holds, in any domain, or the write is refused with a `422` naming the field. Ids marked `External` or `Polymorphic`, and ids into a collection forwarded to a real service, aren't checked.
+**REST endpoints** — generated from each OpenAPI spec (`*-openapi.yaml`): list, get, create, update, delete. Each resource's records are kept in a collection, the mock's store for that resource (see [Stores](#stores)). Requests are validated against schemas — an update's body against its update schema, and the record it leaves against the resource's schema — and errors return the shared error shape. An id field that names another record declares it with `x-relationship` ([References between records](../../blueprint-core/docs/conventions/resources.md#references-between-records)); in a create or update, such an id must name a record the mock holds, in any domain, or the write is refused with a `422` naming the field. Ids of records outside the contracts (`resource: External`), ids whose resource depends on a type field (`resource: Polymorphic`), and ids into a collection forwarded to a real service aren't checked.
 
-**RPC endpoints** — generated from state machine files (`*-state-machine.yaml`): one `POST /{domain}/{resource}/:id/{operation}` per transition. The server enforces valid state transitions (409 on invalid), evaluates guards, executes steps, tracks SLA clocks, and fires domain events.
+**Action (RPC) endpoints** — generated from state machine files (`*-state-machine.yaml`): one `POST` per action, such as `POST /tickets/tickets/{ticketId}/resolve`. The server enforces valid state transitions (409 on invalid), evaluates guards, runs the action's steps, tracks SLA clocks (deadlines a record must meet, declared as [SLA types](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md#sla-types)), and sends events.
 
-**Metrics endpoints** — `GET /platform/metrics` lists every metric the metrics files (`*-metrics.yaml`) declare, each with the domain that declares it, and `GET /platform/metrics/{domain}/{metricId}` gets one. Values are computed from the records the mock holds when requested. One metric's `q` filters the records it counts and `groupBy` groups them, both only by the fields the metric lists in `dimensions`; any other field is refused with 400: `GET /platform/metrics/workflow/tasks_in_queue?q=programType:snap&groupBy=queueId`.
+**Metrics endpoints** — `GET /platform/metrics` lists every metric the metrics files (`*-metrics.yaml`) declare, each with the domain that declares it, and `GET /platform/metrics/{domain}/{metricId}` gets one. Values are computed from the records the mock holds when requested. One metric's `q` filters the records it counts and `groupBy` groups them, both only by the fields the metric lists in `dimensions`; any other field is refused with 400: `GET /platform/metrics/tickets/open_tickets?q=priority:high&groupBy=assigneeId`.
 
-**Registry endpoints** — `GET /platform/registry` lists the registries the contracts declare, by the domain that owns each and its type, and `GET /platform/registry/{domain}/{type}` and `/platform/registry/{domain}/{type}/{entryId}` read their entries, straight from the `*-registry-{type}.yaml` files. Files of one domain's type combine; an entry id two of them define is a validation error (`duplicate-registry-entry`), and stops the mock from starting.
+**Registry endpoints** — a registry is a list of entries the contracts declare, such as policies or services ([Registry entry](../../blueprint-core/docs/concepts/platform.md#registry-entry)). `GET /platform/registry` lists the registries the contracts declare, by the domain that owns each and its type, and `GET /platform/registry/{domain}/{type}` and `/platform/registry/{domain}/{type}/{entryId}` read their entries, straight from the `*-registry-{type}.yaml` files. Files of one domain's type combine; an entry id two of them define is a validation error (`duplicate-registry-entry`), and stops the mock from starting.
 
 **Rules endpoints** — one `POST` per ruleset, at `/{domain}` and the path the ruleset declares. See the [rules guide](../../blueprint-core/docs/guides/rules-guide.md#endpoints).
 
-Each route has one source. A transition, composition or ruleset is served from the contract that produced it; the operation the build generated for it in an OpenAPI document only documents it. Two documents declaring the same route stop the mock from starting, with an error naming both — and `validate` reports any route two contracts claim before that, including two in the same file.
+Each route has one source. A transition, [composition](../../blueprint-core/docs/concepts/resource-composition.md) (one response that brings records together) or ruleset is served from the contract that produced it; the operation the build generated for it in an OpenAPI document only documents it. Two documents declaring the same route stop the mock from starting, with an error naming both — and `blueprint-validate` reports any route two contracts claim before that, including two in the same file.
 
-Adding a new operation or resource requires only a contract change.
+To add an operation or resource, change the contract, then build, release and restart the mock.
 
 ## Seed data
 
-At startup, the server populates its databases from two sources:
+At startup, the server fills its collections from two sources:
 
-- **Seed files** — `*-mock-data.yaml` files discovered recursively under the directory passed to `--seed`. Each declares its domain with a top-level `domain`; every other key is a record, routed to a collection by key-prefix matching (e.g. `TaskExample1` → workflow's `/tasks`). A record is an object with an `id`, and may hold an `items` list of its own; an example shaped as a list response — `items` with `total`, `limit` and `offset` — or with no `id` is left out, with a warning naming it. Without `--seed`, all collections start empty.
-- **Config files** (`*-config.yaml`) — catalog entries like queues, services, and document types that the server treats as system-managed records. These are always loaded from the spec directory regardless of `--seed`.
+- **Mock data** — `*-mock-data.yaml` files. They're contracts like any other, so the build and release carry them, and the server loads the release's own; `--seed=DIR` also loads those found under `DIR`. Each declares its domain with a top-level `domain`; every other key is a record, named for the schema it's an example of, then `Example` and a number: `TicketExample1` is a `Ticket`, and goes in the collection whose list response holds tickets. When two schema names fit a key, the longer one wins: `TicketCommentExample1` is a `TicketComment`. A record is an object with an `id`, and may hold an `items` list of its own; an example shaped as a list response — `items` with `total`, `limit` and `offset` — or with no `id` is left out, with a warning naming it. `blueprint-mock` checks every record against its schema and doesn't start if one doesn't fit, naming it. With no mock data, collections start empty.
+- **Config files** (`*-config.yaml`) — catalog entries that the server treats as system-managed records. See [Config-managed resources](../../blueprint-core/docs/conventions/resources.md#config-managed-resources).
 
-The safety-net-contracts package ships hand-authored `*-mock-data.yaml` files alongside each domain's specs (e.g. `src/domains/workflow/workflow-mock-data.yaml`). To use them:
+```yaml
+# contracts/tickets-mock-data.yaml
+domain: tickets
 
-```bash
-npm run mock:start -- --seed=packages/safety-net-contracts
+TicketExample1:
+  id: 11111111-1111-4111-8111-111111111111
+  name: Printer jam
+  description: The second-floor printer jams on every job.
+  status: open
+  createdAt: "2026-01-01T00:00:00Z"
+  updatedAt: "2026-01-01T00:00:00Z"
 ```
 
-To generate a fresh set of faker-based seed files from the current schemas:
+Build and release again, and the next start loads it.
 
-```bash
-npm run mock:seed   # writes *-mock-data.yaml files to packages/generated/mock-data/
-```
+**`POST /mock/reset`** empties every collection and clears all stubs, then restores the config-managed catalog entries. It doesn't load the mock data again: you get empty collections plus the catalog. Use it at the start of each test suite to start from a clean, known state.
 
-Then start the server pointing at the generated output:
-
-```bash
-npm run mock:start -- --seed=packages/generated/mock-data
-```
-
-The generated files are gitignored. The hand-authored files in `src/domains/*/` are committed and represent the canonical dev dataset. `mock:seed` is a bootstrap tool — useful when adding a new domain or when you want a valid starting point after significant schema changes. It overwrites whatever is in `--out`.
-
-**`POST /mock/reset`** clears all runtime data and restores the config-managed catalog entries. It does not reseed from the seed files — you get an empty database plus the catalog. Use it at the start of each integration test suite to start from a clean, known state.
+**`POST /mock/reseed`**, on a server started with `--seed`, empties every collection and loads the mock data again, read from disk, so edits made since startup show. Without `--seed`, it currently empties the collections and loads nothing.
 
 ```bash
 curl -X POST http://localhost:1080/mock/reset
@@ -70,7 +86,7 @@ curl -X POST http://localhost:1080/mock/reset
 
 ### Time tokens in seed files
 
-Seed files support `$now` tokens in date and datetime fields so that fixtures stay current regardless of when the server starts.
+Seed files support `$now` tokens in date and datetime fields so that fixtures stay current regardless of when the server starts. For now, `blueprint-mock` checks mock data against the schemas before it fills in tokens, so a token in a date-time field fails the schema check and the mock won't start. A mock started in a page doesn't run that check.
 
 | Token | Resolves to |
 |-------|-------------|
@@ -84,7 +100,7 @@ Seed files support `$now` tokens in date and datetime fields so that fixtures st
 
 The offset is `+` or `-` and an ISO 8601 duration, in whole numbers. `M` is months before the `T` and minutes after it: `$now+P1M` is a month away, `$now+PT30M` half an hour — so `$now+P30M` is 30 months. A month past the end of the next lands on its last day: January 31 + `P1M` is February 28. The `@HH:MM` pin sets the time of day in local server time.
 
-The old offsets — `$now+7d`, `$now+8h`, `$now+30m`, `$now+1w` — still resolve, with a warning naming the ISO form, and will be removed in a later release.
+The short forms `$now+7d`, `$now+8h`, `$now+30m` and `$now+1w` also resolve, with a warning naming the ISO form.
 
 All tokens in a single seed load resolve against the same instant, so relative timestamps within a fixture are internally consistent.
 
@@ -93,37 +109,40 @@ All tokens in a single seed load resolve against the same instant, so relative t
 Malformed tokens (e.g. `$now+7dasys`) cause the server to exit with an error rather than writing the raw string to the database.
 
 ```yaml
-AppointmentExample1:
-  id: 7e1c6f9a-0000-0000-0000-000000000001
-  startAt: "$now+P1D@09:30"
-  endAt: "$now+P1D@10:00"
-  status: scheduled
+TicketExample2:
+  id: 22222222-2222-4222-8222-222222222222
+  name: Projector won't turn on
+  dueAt: "$now+P1D@09:30"
+  status: open
 ```
 
 You can also use `$now` tokens in event stub `response.data` fields — there, the time is calculated when the stub fires, not when the server started.
 
 ## Caller context
 
-The mock identifies the caller the way the contract set's security scheme says (the framework's `components/security-schemes.yaml`, see [API security declarations](../../blueprint-core/docs/concepts/identity-access.md#api-security-declarations)). With a token scheme (a bearer JWT, OAuth 2.0 or OpenID Connect), it reads the caller from the token's claims that the scheme's `x-caller` names, `sub` and `roles` by default, without checking the signature. With the framework's default, or when a request has no token, it reads two headers:
+The mock identifies the caller the way the contract set's security scheme says (the framework's `components/security-schemes.yaml`, see [API security declarations](../../blueprint-core/docs/concepts/identity-access.md#api-security-declarations)). With a token scheme (a bearer JWT, OAuth 2.0 or OpenID Connect), it reads the caller from the token's claims that the scheme's `x-caller` names, `sub` and `roles` by default. It checks the token's signature only when run as a server with an OpenID Connect scheme (below); otherwise, and always in a page, it reads the claims without checking. With the framework's default, or when a request has no token, it reads two headers:
 
 | Header | Description |
 |--------|-------------|
-| `X-Caller-Id` | ID of the acting user (used in `$caller.id` expressions, e.g., to assign a task to the claiming worker) |
-| `X-Caller-Roles` | Comma-separated roles (e.g., `caseworker,supervisor`). Operations with actor restrictions return 403 if none of the caller's roles match. Changing a field marked `readOnly` gets 422, whatever the roles: only the server's own calls, a state machine acting as the system, may set one. |
+| `X-Caller-Id` | ID of the acting user (used in `$caller.id` expressions, e.g., to assign a ticket to the agent who takes it) |
+| `X-Caller-Roles` | Comma-separated roles (e.g., `support-agent,supervisor`). Operations with actor restrictions return 403 if none of the caller's roles match. Changing a field marked `readOnly` gets 422, whatever the roles: only the server's own calls, a state machine acting as the system, may set one. |
+
+An action needs to know who is asking: without a token, a request to an action endpoint must send `X-Caller-Id`, or it's refused with `400`.
 
 ```bash
-curl -X POST http://localhost:1080/workflow/tasks/<id>/claim \
-  -H "X-Caller-Id: 00000002-0000-0000-0000-000000000001" \
-  -H "X-Caller-Roles: caseworker"
+curl -X POST http://localhost:1080/tickets/tickets/TICKET_ID/resolve \
+  -H "X-Caller-Id: agent-1" \
+  -H "X-Caller-Roles: support-agent"
 ```
 
-Guards read the caller as `$caller.id` and `$caller.roles`, and any other field the scheme's `x-caller` names, such as `$caller.counties`.
+Guards read the caller as `$caller.id` and `$caller.roles`, and any other field the scheme's `x-caller` names, such as `$caller.teams`.
 
 An event published with `POST /platform/events` gets `authid` and `authtype` from the caller (CloudEvents' authcontext extension), whatever the event says; with nobody identified, `authtype` is `unauthenticated`.
 
 Run as a server (`blueprint-mock`), when the scheme is OpenID Connect, the mock checks a token a request sends against the identity provider's published keys, found through its discovery document: the signature, the issuer and the expiry. A bad token gets `401` with `WWW-Authenticate: Bearer error="invalid_token"`. A request with no token is still identified by the headers above. The mock in a page never checks tokens.
 
-**Response codes from RPC endpoints:**
+**Response codes from action endpoints:**
+- `400` — the request doesn't say who the caller is (no `X-Caller-Id` and no token)
 - `403` — the caller's roles don't satisfy the operation's actor requirements
 - `409` — the resource is in the wrong state for this transition, or a guard condition failed
 - `422` — the request body failed schema validation
@@ -146,77 +165,73 @@ Each message is a Server-Sent Events frame with the full CloudEvents 1.0 envelop
 
 ### Firing events
 
-There are two ways to fire an event into the bus:
-
-**`POST /platform/events`** — fire a full CloudEvents 1.0 envelope directly:
+`POST /platform/events` sends an event, as a full CloudEvents 1.0 envelope. It goes in the platform's event log and on the stream, and a state machine that reacts to its type runs, as it would for an event a domain sent:
 
 ```bash
 curl -X POST http://localhost:1080/platform/events \
   -H "Content-Type: application/json" \
   -d '{
     "specversion": "1.0",
-    "type": "data-exchange.call.completed",
-    "source": "/data-exchange",
-    "subject": "<service-call-id>",
-    "data": { "result": "conclusive", "serviceType": "fdsh_ssa" }
+    "type": "tickets.ticket.resolved",
+    "source": "/tickets",
+    "subject": "TICKET_ID",
+    "data": {}
   }'
 ```
 
-**`POST /mock/stubs/events`** — a convenience wrapper around `POST /platform/events`. You only specify the delta; the stub engine builds the full envelope and posts it to the platform for you. See [Event stubs](#event-stubs) below.
+To answer an event that hasn't been sent yet, register an [event stub](#event-stubs).
 
 ## Event stubs
 
-An event stub is a convenience wrapper around `POST /platform/events`. Instead of constructing the full CloudEvents envelope yourself, you specify the event type and just the fields that differ — the stub engine fills in the rest.
+An event stub registers a reply to a later event: when an event of the type it names is sent, the mock also sends the stub's response event, built from the one that triggered it. Use one to stand in for another service's answer to an event, such as a survey service that sends a satisfaction survey when a ticket is resolved.
 
-When any event fires, the engine scans registered stubs in order (FIFO) and pops the first one whose `on` and `match` criteria fit. If nothing matches, the event fires normally.
+Each stub answers one event and is then removed. When an event is sent, the first stub registered whose `on` and `match` fit it answers. Either way the event is sent; a matching stub also sends its response.
 
 ```bash
 curl -X POST http://localhost:1080/mock/stubs/events \
   -H "Content-Type: application/json" \
   -d '{
-    "on": "data-exchange.external_service_call.created",
-    "match": { "data.serviceType": "fdsh_ssa" },
+    "on": "tickets.ticket.resolved",
     "response": {
-      "type": "data-exchange.call.completed",
-      "data": { "result": "inconclusive" }
+      "type": "surveys.survey.sent",
+      "data": { "channel": "email" }
     }
   }'
 ```
 
-- `on` — the CloudEvents type to match, exactly as the contracts name it (`data-exchange.external_service_call.created`)
+- `on` — the CloudEvents type to match, exactly as the contracts name it (`tickets.ticket.resolved`)
 - `match` — optional dot-path field matchers against the event envelope; all must match
-- `response.type` — the event type to fire when matched
-- `response.data` — merged with the trigger event's data; only specify what changes
+- `response.type` — the type of the event to send in reply
+- `response.data` — merged with the trigger event's data; give only what's different
 
-The response envelope is built by merging: an entity ID derived from the trigger's `subject`, named for the trigger's resource (e.g., `externalServiceCallId`), the trigger event's data, then `response.data` overrides. The fired event's `causationid` is set to the trigger event's `id`, so a scenario can fetch the response for a specific trigger with `GET /platform/events?causationid=<trigger event id>`.
+The reply's data is, in order: an id named for the trigger's resource (e.g., `ticketId`), set to the trigger's `subject`; the trigger event's data; then `response.data`, which wins where they overlap. The reply's `causationid` is set to the trigger event's `id`, so a scenario can fetch the response for a specific trigger with `GET /platform/events?causationid=TRIGGER_EVENT_ID`.
 
-**Stub IDs** are human-readable, from the last two segments of `on`: `external_service_call.created-1`, `external_service_call.created-2`, etc.
+**Stub IDs** are human-readable, from the last two segments of `on`: `ticket.resolved-1`, `ticket.resolved-2`, etc.
 
 ### Timer stubs
 
-Timer stubs are a variant for `platform.timer.requested` events. The callback event type and data are embedded in the triggering event itself, so no `response` block is needed — the stub engine reads them directly.
+A state machine asks for a [timer](../../blueprint-core/docs/concepts/timers.md), a later event such as a deadline, by sending `platform.timer.requested`. On the mock, timers don't fire on their own: a timer stub fires one. The request already names the event to send when the timer fires and its data, so a timer stub needs no `response`.
 
 A timer stub fires one timer and is used up. Registering it fires the oldest matching timer that's already waiting — asked for, not fired, not cancelled — at once; with none waiting, it fires the next one asked for.
 
-Name the timer you mean by its `timerId`, `{domain}.{timerType}.{objectId}`: do what asks for the timer, then register a stub for it.
+Name the timer you mean by its `timerId`, `{domain}.{timerType}.{objectId}`: take the action that requests the timer, then register a stub for it. Say the tickets machine asks for a `first_response_deadline` timer, two business days out (`fireAfter: P2D`, `calendarType: business`), when a ticket is created, and escalates the ticket when it fires, as in [Timers](../../blueprint-core/docs/concepts/timers.md#declaring-timers-in-state-machines):
 
 ```bash
-# Create a task — creating it asks for its creation_deadline timer
-curl -X POST http://localhost:1080/workflow/tasks \
+# Create a ticket — creating it asks for its first_response_deadline timer
+curl -X POST http://localhost:1080/tickets/tickets \
   -H "Content-Type: application/json" \
-  -H "X-Caller-Id: 00000002-0000-0000-0000-000000000001" -H "X-Caller-Roles: caseworker" \
-  -d '{"name":"Test","taskType":"application_review","subjectType":"application","subjectId":"00000000-0000-0000-0000-000000000001"}'
+  -d '{"name": "Printer jam"}'
 
-# Fire that task's timer — it's waiting, so the stub fires it now
+# Fire that ticket's timer — it's waiting, so the stub fires it now
 curl -X POST http://localhost:1080/mock/stubs/events \
   -H "Content-Type: application/json" \
   -d '{
     "on": "platform.timer.requested",
-    "match": { "data.timerId": "workflow.creation_deadline.<task-id>" }
+    "match": { "data.timerId": "tickets.first_response_deadline.TICKET_ID" }
   }'
 
-# Task should now be escalated
-curl http://localhost:1080/workflow/tasks/<task-id> | jq .status
+# The ticket should now be escalated
+curl http://localhost:1080/tickets/tickets/TICKET_ID | jq .status
 # → "escalated"
 ```
 
@@ -225,16 +240,16 @@ Match only `data.callback.event`, the event the timer sends, when nothing else o
 ### Managing event stubs
 
 ```bash
-curl http://localhost:1080/mock/stubs/events                                             # list all
-curl -X DELETE http://localhost:1080/mock/stubs/events/external_service_call.created-1   # remove one
-curl -X DELETE http://localhost:1080/mock/stubs/events                                   # clear all
+curl http://localhost:1080/mock/stubs/events                               # list all
+curl -X DELETE http://localhost:1080/mock/stubs/events/ticket.resolved-1   # remove one
+curl -X DELETE http://localhost:1080/mock/stubs/events                     # clear all
 ```
 
 ## HTTP stubs
 
-An HTTP stub intercepts a request to any mock server endpoint before normal handler logic runs — no database read, no state machine evaluation, just the stub response. Stubs are consumed FIFO: register one per call you expect, then verify it was consumed.
+An HTTP stub answers a request to any mock server path in place of the mock: nothing is read or stored, and no state machine runs. Each stub answers one request and is then removed, the first registered first: register one per call you expect, then check it was used.
 
-Use HTTP stubs to simulate adapter calls that the state machine triggers internally (e.g., a SNAP expedited screening adapter call triggered by `eligibility.decision.created`).
+Use HTTP stubs to stand in for an outside service that a state machine calls through an [adapter](../../blueprint-core/docs/concepts/adapters.md), such as an address check: say the tickets machine reacts to `tickets.ticket.created` by calling the address-check adapter's `checkAddress`, at `POST /address-check-adapter/check-address`.
 
 ```bash
 # Register a stub
@@ -243,23 +258,23 @@ curl -X POST http://localhost:1080/mock/stubs/http \
   -d '{
     "match": {
       "method": "POST",
-      "domain": "eligibility-adapter",
-      "url": "/evaluate/expedited-screening"
+      "domain": "address-check-adapter",
+      "url": "/check-address"
     },
     "response": {
       "status": 200,
-      "body": { "expedited": true }
+      "body": { "valid": true }
     }
   }'
-# → 201 { "id": "http.expedited-screening-1", "type": "http", ... }
+# → 201 { "id": "http.check-address-1", "type": "http", ... }
 ```
 
 **`match` fields:**
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `url` | yes | Request path. With `domain`, this is relative to the domain (e.g., `/evaluate/expedited-screening`). Without `domain`, it is the full request path. |
-| `domain` | no | API domain prefix (e.g., `eligibility-adapter`). When set, the effective match path is `/<domain><url>`. Use this to scope a stub to a specific domain when multiple domains share the same endpoint path. |
+| `url` | yes | Request path. With `domain`, this is relative to the domain (e.g., `/check-address`). Without `domain`, it is the full request path. |
+| `domain` | no | The path prefix the API is served under (e.g., `address-check-adapter`). When set, the effective match path is `/DOMAIN` followed by `url`. Use this to scope a stub to one API when several share the same endpoint path. |
 | `method` | no | HTTP method (e.g., `POST`). Omit to match any method. |
 
 **`response` fields** (optional — defaults to 200 `{}`):
@@ -271,23 +286,23 @@ curl -X POST http://localhost:1080/mock/stubs/http \
 
 **DELETE stubs** default to `status: 204` with no body.
 
-A stub intercepting a procedure's create, as below, only has to match: the create is suppressed and its `response` is never read.
-
-Both kinds of stub are checked against `packages/blueprint-mock-server/schemas/stubs-schema.json` when registered. A key the schema does not name is rejected with a `422` naming it, rather than being kept and silently ignored.
+Both kinds of stub are checked against [`schemas/stubs-schema.json`](../schemas/stubs-schema.json) when registered. A key the schema does not name is rejected with a `422` naming it, rather than being kept and silently ignored.
 
 **Verifying consumption:** after the flow that triggers the adapter call, `GET /mock/stubs/http` should return an empty list.
 
 ```bash
-# 1. Register stub before triggering the flow
+# 1. Register the stub before triggering the flow
 curl -X POST http://localhost:1080/mock/stubs/http \
-  -d '{"match": {"method": "POST", "domain": "eligibility-adapter", "url": "/evaluate/expedited-screening"}}'
+  -H "Content-Type: application/json" \
+  -d '{"match": {"method": "POST", "domain": "address-check-adapter", "url": "/check-address"}}'
 
-# 2. Trigger the flow (SNAP application creates a Decision → fires eligibility.decision.created
-#    → evaluateSnapExpedited procedure → POST /eligibility-adapter/evaluate/expedited-screening)
-curl -X POST http://localhost:1080/platform/events \
-  -d '{"specversion":"1.0","type":"intake.application.submitted","source":"/test","subject":"app-123","data":{"programs":["snap"]}}'
+# 2. Trigger the flow: creating a ticket sends tickets.ticket.created,
+#    and the reaction calls POST /address-check-adapter/check-address
+curl -X POST http://localhost:1080/tickets/tickets \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Printer jam"}'
 
-# 3. Verify stub was consumed
+# 3. Verify the stub was consumed
 curl http://localhost:1080/mock/stubs/http
 # → { "items": [], "total": 0 }
 ```
@@ -295,56 +310,56 @@ curl http://localhost:1080/mock/stubs/http
 ### Managing HTTP stubs
 
 ```bash
-curl http://localhost:1080/mock/stubs/http                                       # list all
-curl -X DELETE http://localhost:1080/mock/stubs/http/http.expedited-screening-1  # remove one
-curl -X DELETE http://localhost:1080/mock/stubs/http                             # clear all
+curl http://localhost:1080/mock/stubs/http                                  # list all
+curl -X DELETE http://localhost:1080/mock/stubs/http/http.check-address-1   # remove one
+curl -X DELETE http://localhost:1080/mock/stubs/http                        # clear all
 ```
 
 ## Routing to a real service
 
-Routing hands a domain, an API declared within one, or operations to something other than the mock — a real service at a URL, or code — while everything else stays mocked. Routing is configuration, not part of the contracts; why, and how the same rules carry over to a state's own gateway, is in [routing](../../blueprint-core/docs/concepts/routing.md). It is how a state connects its backend one domain at a time without leaving the mock environment, and how a page with no backend answers an operation itself.
+Routing hands a domain, an API declared within one, or operations to something other than the mock — a real service at a URL, or code — while everything else stays mocked. Routing is configuration, not part of the contracts; why, and how the same rules carry over to a gateway in front of the real system, is in [routing](../../blueprint-core/docs/concepts/routing.md). It is how a team connects real services one domain at a time without leaving the mock environment, and how a page with no backend answers an operation itself.
 
 ```yaml
 # environments/staging/routing.yaml — per environment; keep it out of the contracts directory
 routing:
-  - domain: intake
-    to: https://intake.state.example.gov
+  - domain: tickets
+    to: https://tickets.example.com
     includeHeaders: [Authorization]
-  - operation: evaluateInterviewFlags
+  - operation: checkAddress
     to: http://localhost:4000
     timeoutMs: 5000
   - domain: transcription
     except: [{ domain: transcription, api: sessions }]
-    to: https://transcription.state.example.gov
+    to: https://transcription.example.com
 ```
 
 An environment's routing belongs in its folder, beside its `.env`, and `blueprint-release` carries it into the release's `config/routing.yaml`, with each module a handler names bundled in `config/adapters/` (see [Release](../../blueprint-core/docs/concepts/build-and-release.md#7-release)). Started on that release, the mock uses it:
 
 ```bash
-blueprint-mock --spec=./release/staging
+npx blueprint-mock --spec=./release/staging
 ```
 
 `--routing` gives a file in its place:
 
 ```bash
-npm run mock:start -- --routing=routing.yaml
+npx blueprint-mock --spec=./release/local --routing=routing.yaml
 ```
 
-In a page, pass the same entries to `createMockServer({ contracts, routing })`, or to `createMockClient`, which keeps a page's own APIs and sends the rest to the server with a `*` entry (the [mock's README](../README.md#a-client-and-a-server)). Both are checked against [`schemas/routing-schema.yaml`](../../blueprint-core/base-contracts/schemas/routing-schema.yaml) in blueprint-core, and against the contracts, by core's `validateRouting`.
+In a page, pass the same entries to `createMockServer({ contracts, routing })`, or to `createMockClient`, which keeps a page's own APIs and sends the rest to the server with a `*` entry ([A client and a server](#a-client-and-a-server)). Both are checked against [`schemas/routing-schema.yaml`](../../blueprint-core/base-contracts/schemas/routing-schema.yaml) in blueprint-core, and against the contracts, by core's `validateRouting`.
 
 | Field | |
 |---|---|
 | `domain` | Every route the domain's API declares, state machine actions included, and every event its state machines receive, including any API declared within it. Named by its directory under `domains/`, or `*` for every domain, which also answers any request the mock has no route for. |
 | `api` | An API declared within the `domain` beside it, by the name its documents give it in `info.x-api` — `sessions` — with its routes and received events. A domain's documents are its API, so its own API is routed by naming the domain, and a part of it with no API of its own, such as an adapter, by naming its operations. |
-| `operation` | An operation by its id, or a list of them; an id is unique in the contract set: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's, which the build names for the receiving API and the event (`workflowReceivesIntakeApplicationSubmitted`). |
+| `operation` | An operation by its id, or a list of them; an id is unique in the contract set: an OpenAPI `operationId`, or an AsyncAPI `receive` operation's, which the build names for the receiving API and the event (`notificationsReceivesTicketsTicketResolved`). |
 | `match` | Only the requests whose JSON body has these values: dot paths into the body, each with the value it must equal, as a [stub's match](#http-stubs) is written. For several implementations of the same operations: [Several implementations](#several-implementations). Only on an `operation` entry. |
 | `except` | What stays in the mock, inside the entry: `{ domain, api }` or `{ operation }` on a domain, `{ domain }` too on `*`, `{ operation }` on an API. Not on an operation entry. |
-| `to` | The service's base URL. For a request, its path is a prefix: `https://host/api` serves `/intake/applications` at `https://host/api/intake/applications`. It may not carry a username or password. |
+| `to` | The service's base URL. For a request, its path is a prefix: `https://host/api` serves `/tickets/tickets` at `https://host/api/tickets/tickets`. It may not carry a username or password. |
 | `handler` | Code that answers instead. In a file, the path of a JavaScript module, relative to the file, that exports a handler for each operation it answers, by operationId. In code, a function, `(request, context) => response` — `fetch`'s signature, as an [MSW](https://mswjs.io/) resolver has — answering every operation the entry covers, or such a module itself. [Handlers](#handlers). |
 | `includeHeaders` | Headers to pass along beyond the defaults, below. |
 | `timeoutMs` | How long to wait before answering `504`. Defaults to 10000. |
 
-Each entry names a domain, an API by its `domain` and `api`, or operations, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one document declares, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `blueprint-validate --spec=<contracts> --routing=<file>` runs the same checks without starting anything.
+Each entry names a domain, an API by its `domain` and `api`, or operations, and one of `to` or `handler`. When entries overlap, the narrowest answers: an operation over an API, an API over a domain, a domain over `*`, whichever is listed first. The server refuses to start when an entry names nothing the contracts declare, names the same thing twice, names an operation more than one document declares, names a `send` operation — an API sends its own events — has an `except` outside it, matches a field no request it routes has or a value the field doesn't allow, or carries a key the schema does not. `npx blueprint-validate --spec=RELEASE --routing=FILE` runs the same checks without starting anything.
 
 **Prefer a domain to an operation.** A routed operation answers from the real service's data while the rest of its domain answers from the mock's, so a record the real service creates is invisible to the mocked reads beside it. Routing the whole domain keeps them together. The server warns about operations routed apart from the rest of their API, unless something outside the contracts answers it anyway, as an adapter's operations are.
 
@@ -387,7 +402,7 @@ routing:
 
 ### Answering in a page
 
-A page with no backend — a live demo running in the browser — answers an operation with a `handler`. A transcription session's adapter calls the credential service's `requestCredentials`, which a state runs to issue a transcription service's short-lived credential. A demo that gets one from Amazon Cognito instead answers that operation in the page, echoing the request's `metadata` as every adapter does:
+A page with no backend — a live demo running in the browser — answers an operation with a `handler`. A transcription session's adapter calls the credential service's `requestCredentials`, which whoever runs the system provides to issue a transcription service's short-lived credential. A demo that gets one from Amazon Cognito instead answers that operation in the page, echoing the request's `metadata` as every adapter does:
 
 ```js
 const mock = await createMockServer({
@@ -402,7 +417,7 @@ const mock = await createMockServer({
 });
 ```
 
-A test answers it with an [HTTP stub](#http-stubs) on `POST /credentials` instead, as the harness's transcript scenario does.
+A test answers it with an [HTTP stub](#http-stubs) on `POST /credentials` instead.
 
 A handler can also forward the call to a real service, adding what only the page has, such as the visitor's sign-in token. Send only the headers the service reads, not the request's own: a header the page adds, such as the Explorer's `X-Caller-Id`, fails every call with "Failed to fetch" unless the service's CORS allows it. A route with `to` passes on only an allowlist of headers for the same reason. Read the body before sending it on: passed along as the request's own stream, Chrome sends it only to a server that speaks HTTP/2, and any other refuses the call.
 
@@ -415,7 +430,7 @@ handler: async (request) => {
     Authorization: `Bearer ${await idTokenFromSignIn()}`,
   };
   const body = ['GET', 'HEAD'].includes(request.method) ? undefined : await request.text();
-  return fetch(`https://adapter.example.gov${url.pathname}${url.search}`, { method: request.method, headers, body });
+  return fetch(`https://adapter.example.com${url.pathname}${url.search}`, { method: request.method, headers, body });
 },
 ```
 
@@ -425,14 +440,14 @@ What a handler answers is checked against the operation's response schema. One t
 
 ### Events a routed domain receives
 
-Routing a domain or API also covers the events its state machines react to — its `receive` operations, in the events AsyncAPI the build generates. The mock doesn't run those reactions; it delivers the event to whoever answers instead, so a real workflow service hears that the mock's intake submitted an application. The delivery is the [CloudEvents HTTP binding](https://github.com/cloudevents/spec/blob/main/cloudevents/bindings/http-protocol-binding.md)'s structured mode:
+Routing a domain or API also covers the events its state machines react to — its `receive` operations, in the events AsyncAPI the build generates. The mock doesn't run those reactions; it delivers the event to whoever answers instead, so a real notifications service hears that the mock's tickets domain resolved a ticket. The delivery is the [CloudEvents HTTP binding](https://github.com/cloudevents/spec/blob/main/cloudevents/bindings/http-protocol-binding.md)'s structured mode:
 
 ```http
-POST https://workflow.state.example.gov
+POST https://notifications.example.com
 Content-Type: application/cloudevents+json
 traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 
-{ "specversion": "1.0", "type": "intake.application.submitted", "source": "/intake", "subject": "…", … }
+{ "specversion": "1.0", "type": "tickets.ticket.resolved", "source": "/tickets", "subject": "…", … }
 ```
 
 It goes to `to` as written — CloudEvents defines no path, so it is the URL a webhook would be — or to a `handler` as that same request. An event is delivered once to each routed `receive` operation, however many of the API's machines react to it. A delivery that fails is logged and dropped; the mock has no queue to retry from.
@@ -444,7 +459,7 @@ The other way round: when a state machine the mock keeps reacts to an event a ro
 - `GET /platform/events/stream`, filtered to the events it needs, reconnecting with `Last-Event-ID` after a drop so nothing is missed;
 - `GET /platform/events`, polled every few seconds, when the service has no stream and answers `404`, `405` or `501`.
 
-It starts on its own when the mock is built, one reader per service, and logs `EVENTS <types> from <service>`. An event the mock already has — one it sent there itself — is skipped, and one that arrives isn't delivered back. In a page, `mock.stopFollowing()` stops reading.
+It starts on its own when the mock is built, one reader per service, and logs `EVENTS TYPES from SERVICE`. An event the mock already has — one it sent there itself — is skipped, and one that arrives isn't delivered back. In a page, `mock.stopFollowing()` stops reading.
 
 Each mock keeps its own events, reactions and stubs, so a page can build one for itself and another standing in for the server, and route the first to the second's `fetch` with a `handler`.
 
@@ -467,33 +482,34 @@ An [HTTP stub](#http-stubs) still outranks a routed route: registered on one, it
 A page holds no secrets, so a route to a service from a page can reach only one that accepts a user's own credential, or none:
 
 - **CORS.** The target must allow the page's origin. A third-party service usually does not.
-- **No shared credentials.** A system credential for a federal data service cannot be in a page. Route to an adapter that holds it — run locally by the person using the page, or hosted — or answer with a `handler` that gets a short-lived credential for the person, as the Cognito example does.
+- **No shared credentials.** A credential the system itself holds for an outside service cannot be in a page. Route to an adapter that holds it — run locally by the person using the page, or hosted — or answer with a `handler` that gets a short-lived credential for the person, as the Cognito example does.
 
 ### What routing does not reach
 
-- **Calls a state machine makes by path.** A call by `operationId` goes through the route table, so it is routed; a call written as a method and path is carried out inside the mock and is not. A machine uses one only for its own domain's records, which are routed with its reactions; `validate` warns about one into another domain.
+- **Calls a state machine makes by path.** A call by `operationId` goes through the route table, so it is routed; a call written as a method and path is carried out inside the mock and is not. A machine uses one only for its own domain's records, which are routed with its reactions; `blueprint-validate` warns about one into another domain.
 - **The real service's events nothing here reacts to.** The mock reads only the events its own machines need ([above](#events-a-routed-domain-sends)). A service can publish others to it at `POST /platform/events`.
 
 ## Scenarios
 
-A scenario is a sequence of calls toward a goal, written as an [Arazzo](https://spec.openapis.org/arazzo/) document — the OpenAPI Initiative's format for API workflows. Each step names an operation in the contracts by its `operationId`, what it sends, what makes it a success, and what it carries to later steps. A scenario is a contract like any other: a file ending `.arazzo.yaml`, anywhere in the contract set, declaring its domain in `info.x-domain`. `validate` checks that every source names a document the set has, by its path from the scenario or, for one in a contract package, by its URL; that every step calls an operation the set has, or runs a workflow it has, refers only to earlier steps, and names only actors the scenario lists in `info.x-actors` (core's conventions, extensions.md).
+A [scenario](../../blueprint-core/docs/concepts/scenarios.md) is a sequence of calls toward a goal, written as an [Arazzo](https://spec.openapis.org/arazzo/) document — the OpenAPI Initiative's format for API workflows. The same file runs as a test, is walked a step at a time on the Explorer's Scenarios page, and runs against a real implementation with any Arazzo runner, such as Redocly's Respect. How to write and organize one is in the [contract file conventions](../../blueprint-core/docs/conventions/contract-files.md#scenarios).
 
-The same file runs as a test, is one of the scenarios on the Explorer's Scenarios page, drawn a step at a time, and runs against a real implementation with any Arazzo runner, such as Redocly's Respect. The mock's own runner, `runScenario` from `@codeforamerica/blueprint-mock-server/server`, runs the subset the blueprint's scenarios use and refuses anything else by name, so a scenario never passes by not being checked:
+The mock's own runner, `runScenario` from `@codeforamerica/blueprint-mock-server/server`, runs the subset of Arazzo below and refuses anything else by name, so a scenario never passes on a step the runner skipped:
 
-- steps by `operationId`, with `parameters` (path, query, header) and `requestBody.payload` — sent as JSON, or for an upload as `multipart/form-data`, where a part the operation declares as a file is given as `{ fileName, contentType, content }`
-- reusable parameters, `{ reference: $components.parameters.<name> }`
-- runtime expressions — `$statusCode`, `$response.body#/<pointer>`, `$response.header.<name>`, `$steps.<id>.outputs.<name>`, `$inputs.<name>` — whole, or embedded in a string as `{$…}`
-- selectors (Arazzo 1.1), `{ context, selector, type }`, in outputs, parameter values and request bodies — `type: jsonpath` to pick items out of a list by what they hold, `type: jsonpointer` for a value at a fixed place. A JSONPath's shape follows the query, as RFC 9535 sorts them: one made only of names and indexes (`$.items[0].id`) gives that value, and fails the step when it isn't there; one with a filter or a wildcard (`$.items[?@.status == 'proposed'].id`) gives a list, which may be empty. To use one item of such a list later, select `/0` from it with a JSON Pointer
+- steps by `operationId`, with `parameters` (path, query, header) and `requestBody.payload`, sent as JSON, or for an upload as `multipart/form-data`, where a part the operation declares as a file is given as `{ fileName, contentType, content }`
+- reusable parameters, `{ reference: $components.parameters.NAME }`
+- runtime expressions — `$statusCode`, `$response.body#/POINTER`, `$response.header.NAME`, `$steps.ID.outputs.NAME`, `$inputs.NAME` — whole, or embedded in a string as `{$…}`
+- selectors (Arazzo 1.1), `{ context, selector, type }`, in outputs, parameter values and request bodies. A JSONPath made only of names and indexes (`$.items[0].id`) gives that value, and fails the step when it isn't there; one with a filter or a wildcard (`$.items[?@.status == 'open'].id`) gives a list, which may be empty. To use one item of such a list later, select `/0` from it with a JSON Pointer
 - `successCriteria` comparisons joined by `&&`, and `jsonpath` conditions, which pass when they match anything; and `outputs`
-- workflows that depend on earlier ones, `dependsOn`, reading what they produced as `$workflows.<id>.outputs.<name>` — a long scenario in sections, one workflow each, on the same mock throughout; the Scenarios page heads each section with its workflow's `summary`
-- `onFailure` actions of type `retry`, with `retryAfter` in seconds and `retryLimit` — for a step checking what the mock does after it answers, such as a state machine's reaction to an event, which may not have run the moment the step before it returns
-- steps that run another workflow, `workflowId`, passing its inputs as parameters with no `in` and reading what it produced as `$outputs.<name>` — for steps several workflows share, such as connecting. A workflow in another Arazzo document is named `$sourceDescriptions.<name>.<workflowId>`, where `<name>` is a source of type `arazzo`; give the runner that document in `documents`. The runner finds it by the source's `url`: a relative one resolved from the scenario's own path to the document's path in the set, or an absolute one that is a contract package file's URL. A document other scenarios run workflows from this way isn't a scenario of its own: the Scenarios page leaves it out, and shows its workflows inside the steps that run them
-- a choice of workflows to run, `workflows: [<workflowId>, …]`, each with every workflow it depends on, in the document's order. By default the runner runs every workflow no step runs, since a workflow a step runs runs there. Name one to run it on its own as well — a scenario's opening, say, that is the first workflow of its main path and the first step of each other situation. A scenario that marks its workflows `x-branch: main` or `x-branch: other` is walked a branch at a time on the Scenarios page; to run all of it, name every workflow that has an `x-branch`
-- `startScenario`, which runs a scenario a step at a time on the same server, as the Scenarios page's tours do; `runScenario` runs it through, or `until` a given step
-- more than one source, with each step's operation qualified as `$sourceDescriptions.<name>.<operationId>`, as Arazzo requires. An API in a contract package the set uses is a source by its URL, such as `https://example.org/documents/document-management-openapi.yaml`, so one scenario can test a system built from several packages
-- steps that send or receive a message (Arazzo 1.1), naming an AsyncAPI operation with `action: send` or `receive`. On an events document, receiving waits for the event on the mock's event stream, read as `$message.payload#/<pointer>`, and sending publishes one, with the step's `header` parameters, such as `X-Caller-Id`, as the request's headers. A step on a document with `servers` of its own, reached over a connection rather than the event bus, is refused. A receive step takes the first message of its kind, not taken by an earlier step, that meets its `successCriteria`, so it can pick its own record's event out of several by `subject`. It waits up to its `timeout`, in milliseconds, or 2 seconds when it gives none. A step's `dependsOn` may name earlier steps
+- workflows that depend on earlier ones, `dependsOn`, reading what they produced as `$workflows.ID.outputs.NAME`, on the same mock throughout
+- `onFailure` actions of type `retry`, with `retryAfter` in seconds and `retryLimit`, for a step checking what the mock does after it answers, such as a state machine's reaction to an event
+- steps that run another workflow, `workflowId`, passing its inputs as parameters with no `in` and reading what it produced as `$outputs.NAME`. A workflow in another Arazzo document is named `$sourceDescriptions.NAME.WORKFLOW_ID`, where `NAME` is a source of type `arazzo`; give the runner that document in `documents`. The runner finds it by the source's `url`: a relative one resolved from the scenario's own path, or a contract package file's URL
+- a choice of workflows to run, `workflows: [WORKFLOW_ID, …]`, each with every workflow it depends on, in the document's order. By default the runner runs every workflow no step runs
+- more than one source, with each step's operation qualified as `$sourceDescriptions.NAME.OPERATION_ID`, as Arazzo requires. An API in a contract package the set uses is a source by its URL, so one scenario can test a system built from several packages
+- steps that send or receive a message (Arazzo 1.1), naming an AsyncAPI operation with `action: send` or `receive`. Receiving waits for the event on the mock's event stream, read as `$message.payload#/POINTER`; sending publishes one, with the step's `header` parameters, such as `X-Caller-Id`, as the request's headers. A receive step takes the first message of its kind, not taken by an earlier step, that meets its `successCriteria`, so it can pick its own record's event out of several by `subject`. It waits up to its `timeout`, in milliseconds, or 2 seconds when it gives none. A step on a document with `servers` of its own, reached over a connection rather than the event bus, is refused
 
-A scenario can call the mock's own routes too — registering a stub that stands in for a scheduler, say. Name `https://contracts.codeforamerica.org/mock/mock-openapi.yaml` as a source and call its operations by the operationIds in `contracts/mock-openapi.yaml`; `controlOperations(mock)` gives them to the runner. Such a scenario runs against the mock only. It's the one source that names no document in the set, and `validate` leaves its operations to the runner, which checks them where they are served.
+A failed step stops its workflow, since later steps would act on what it did not produce. `runScenario` runs a scenario through, or `until` a given step; `startScenario` runs it a step at a time on the same server, as the Scenarios page does.
+
+A scenario can call the mock's own routes too — registering a stub that stands in for a scheduler, say. Name `https://contracts.codeforamerica.org/mock/mock-openapi.yaml` as a source and call its operations by the operationIds in [`contracts/mock-openapi.yaml`](../contracts/mock-openapi.yaml); `controlOperations(mock)` gives them to the runner. Such a scenario runs against the mock only.
 
 ```js
 import { createMockServer, runScenario, operationIndex, controlOperations } from '@codeforamerica/blueprint-mock-server/server';
@@ -508,10 +524,6 @@ const operations = new Map([...operationIndex(docs), ...controlOperations(mock)]
 const [workflow] = await runScenario(scenario, { fetch: mock.fetch, operations, documents: arazzo });
 workflow.passed; // and workflow.steps: each request, response and check
 ```
-
-A failed step stops its workflow, since later steps would act on what it did not produce.
-
-A step's `description` is CommonMark: its first paragraph is the step's title, and a bullet list after it is what the Scenarios page shows under What to notice. Any Arazzo tool shows the same text. A name in backticks in those bullets links to where the contracts declare it, shown when you hover or tap it. That works for the step operation's own parameters, fields and responses, and across the set for actions, procedures, reactions (by the event they listen for), rulesets, facts, compositions, SLA types, registry entries and schemas. A workflow's `description` is shown under its section's heading, in the same form.
 
 ## The mock's own endpoints
 
@@ -529,63 +541,222 @@ When the mock stores a newly created resource, it applies the following defaults
 | Required + array (`type: "array"`) | Initialized to `[]` |
 | Optional (not in `required`) | **Omitted** — not present in the stored record |
 
-**Why optional fields are omitted, not null:** `null` and absent are semantically distinct in OpenAPI 3.1 / JSON Schema. A field typed as `string` (non-nullable) cannot validly hold `null` — only a field typed as `["string", "null"]` can. Emitting `null` for an optional non-nullable field produces a spec-invalid response that breaks generated validators (e.g. Zod `.optional()` rejects `null`; only `.nullable()` accepts it). Omitting the field is the only spec-valid representation of "not provided."
-
-This aligns with Stripe's behavior (they emit `null` for unset fields, but mark those fields `nullable` in their spec) and the Zalando REST guidelines (which treat null and absent identically only when a field is both optional *and* nullable).
-
-The same rule applies wherever a state machine's value expression fills something in: a call's body, an event's data, an action's response or a `set:`. An expression that finds nothing leaves its field out, and a `null` is left out where the schema it goes into doesn't accept one. The rule is in [`packages/blueprint-core/docs/conventions/resources.md`](../../blueprint-core/docs/conventions/resources.md), under `null_and_absent`.
+The same rule applies wherever a state machine's value expression fills something in: a call's body, an event's data, an action's response or a `set:`. An expression that finds nothing leaves its field out, and a `null` is left out where the schema it goes into doesn't accept one. The rule is in the conventions' [Null and absent](../../blueprint-core/docs/conventions/resources.md#null-and-absent).
 
 ## Sorting (`?sort=`)
 
-The mock server honors the `x-sortable` extension on every list endpoint:
+The mock sorts list endpoints as the [sorting conventions](../../blueprint-core/docs/conventions/http.md#sorting) say, by the fields their `x-sortable` declares:
 
 ```bash
-curl "http://localhost:1080/workflow/tasks?sort=-priority,dueDate"
+curl "http://localhost:1080/tickets/tickets?sort=-priority,createdAt"
 ```
-
-Mock-specific behavior:
 
 - Endpoints without `x-sortable` reject any `?sort=` with `400 INVALID_SORT_FIELD` — the parameter is not silently ignored.
 - When the spec omits `maxFields`, the mock server applies an implicit ceiling of 5.
 - Null values sort last on ascending order, first on descending.
 
-For the full sort syntax, error codes, and adapter implementation guidance, see the [sorting conventions](../../blueprint-core/docs/conventions/http.md) (`sorting`).
+## Stores
+
+Resources are held in a store, chosen at startup.
+
+```bash
+npx blueprint-mock --spec=./release/local                  # sqlite (default)
+npx blueprint-mock --spec=./release/local --store=memory   # in memory
+```
+
+**`sqlite`** keeps one `.db` file per collection, in the package's own `generated/mock-data/` folder (in `node_modules/@codeforamerica/blueprint-mock-server/`), in a folder for its domain (`tickets/tickets.db`), so it can be inspected with the `sqlite3` CLI.
+
+**`memory`** holds everything in Maps. It's faster, leaves nothing on disk, and loads no native module, which is also a way past a `better-sqlite3` build failure. Nothing survives the process.
+
+In practice the two are hard to tell apart, because the server clears and reseeds every collection at startup either way: SQLite's durability is never relied upon.
+
+### Using a store directly
+
+```js
+import { createMemoryStore } from '@codeforamerica/blueprint-mock-server/store';
+
+const store = createMemoryStore();
+store.insertResource('tickets/tickets', { id: 'ticket-001', status: 'open' });
+store.findAll('tickets/tickets', { status: 'open' });
+```
+
+The server keeps each collection under its domain and its path, parameters left out: `/tickets` in the tickets domain is `tickets/tickets`, and `/tickets/{ticketId}/comments` is `tickets/tickets/comments`.
+
+`./store` exports the in-memory store on its own, without a native module, so it can be used in a browser or in a test that has no need of a server. The SQLite store isn't exported; `blueprint-mock` uses it.
+
+Every method is synchronous, as both implementations are.
+
+### Writing another store
+
+`src/stores/contract.js` documents the store's methods and three behaviors that are easy to get wrong, because they come from SQLite's storage model rather than from the method names: reads return copies rather than references, ordering is `createdAt` descending rather than insertion order, and a `null` filter matches a missing field as well as an explicit null.
+
+The [store conformance test](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/tests/unit/store-conformance.test.js), which isn't part of the published package, runs every case against both implementations; a new store is correct when it passes. In a clone of the repository, add your store to it and run `node --test packages/blueprint-mock-server/tests/unit/store-conformance.test.js`.
+
+## Running the mock from code
+
+### In Node
+
+```js
+import { startMockServer, stopServer } from '@codeforamerica/blueprint-mock-server/server';
+
+await startMockServer(['./release/local']);
+// ... run tests ...
+await stopServer(false);
+```
+
+`startMockServer(specs, seedDir, store, routing)` starts the HTTP server, as `blueprint-mock` does:
+
+- `specs` — a list of what `--spec` takes
+- `seedDir` — optional, a folder of mock data, as `--seed` takes
+- `store` — optional, `'sqlite'` or `'memory'`
+- `routing` — optional, a list of [routing](#routing-to-a-real-service) entries. Unlike `blueprint-mock`, `startMockServer` doesn't read a release's `config/routing.yaml`, so pass its entries here. A `handler` must be a function or an imported module; a path to a module, as a routing file names one, isn't imported.
+
+`stopServer()` exits the process when it has stopped; pass `false` to keep the process running. The package's main entry exports `startMockServer`, `stopServer` and `isServerRunning` too.
+
+In Node, `/server` has both ways to run the mock: `startMockServer`, over HTTP, and `createMockServer`, from a contracts artifact through `fetch`. A page that imports `/server` gets only `createMockServer`; the package's export conditions keep the Node server out of a browser bundle. `/browser` is the page version of `/server`, in Node too: it has `createMockServer` and no `startMockServer`.
+
+### In a page
+
+The route table has no dependency on `node:http`, so the same handlers answer in a page. Hand `createMockServer` a contracts artifact, the file `blueprint-bundle-contracts` writes, and it returns a `fetch`:
+
+```js
+import { createMockServer } from '@codeforamerica/blueprint-mock-server/server';
+
+const contracts = await (await fetch('./contracts.json')).json();
+const mock = await createMockServer({ contracts });
+
+const response = await mock.fetch(new Request('/tickets/tickets'));
+```
+
+`mock.fetch` has `fetch`'s own signature, so it can be called directly, handed to a test runner, or assigned over `window.fetch`.
+
+A request is answered as soon as its own change is made; the reactions to the events it sent, such as a state machine reacting to a ticket being created, run afterwards. `await mock.whenIdle()` settles once they're all done, so a test checks what they did at that moment, or that something didn't happen, rather than after a guessed wait.
+
+`/client` and `/server` are the source, for a page that has a bundler. For one that doesn't, use `dist/blueprint-mock-server.esm-browser.js`: one ES module with every dependency inside and nothing else to install, exporting both `createMockClient` and `createMockServer`. Copy it next to the page and import it from there, or import it by that path from the package (`@codeforamerica/blueprint-mock-server/dist/blueprint-mock-server.esm-browser.js`). The licenses and notices of the third-party code inside it are at the end of the file; keep them with it.
+
+The Explorer's Scenarios page, which `blueprint-portal` adds to a portal, is a worked example.
+
+### A client and a server
+
+Some APIs run in the page rather than on the server, like a transcription session, which follows one tab's connection. `createMockClient` runs those in the page and sends everything else to the server. It takes the same options as `createMockServer`; a routing entry for every domain (`domain: '*'`) names the server, and its `except` names what the page keeps. It starts with no seeded records, since what it keeps is the page's own.
+
+```js
+import { createMockClient } from '@codeforamerica/blueprint-mock-server/client';
+
+const client = await createMockClient({
+  contracts,
+  routing: [{
+    domain: '*',
+    to: 'https://api.example.com',
+    except: [{ domain: 'transcription', api: 'sessions' }],
+    includeHeaders: ['Authorization'],
+  }],
+});
+```
+
+`to` can be a `handler` instead, such as a mock server's `fetch`, to run both in one page. A request for something the client's contracts don't have goes to the server too, so a client bundled with only its own domains (`blueprint-bundle-contracts --domain=…`) still reaches everything else.
+
+### With a generated client
+
+Assigning over `window.fetch` only reaches code that calls `fetch`. An SDK generated with `blueprint-generate-ts-clients --http-client=fetch` takes the mock's `fetch` directly: `createClient({ baseUrl, fetch: mock.fetch })`. The default, `@hey-api/client-axios`, uses `XMLHttpRequest` in a browser, so that swap leaves every generated call going to the network. Hand the mock to axios instead:
+
+```js
+import { createClient } from './clients/tickets/client';
+import { listTickets } from './clients/tickets';
+
+const client = createClient({
+  baseURL: '/tickets',
+  adapter: 'fetch',
+  env: { fetch: mock.fetch },
+});
+
+await listTickets({ client });
+```
+
+Both settings have to be there when the client is built: `createClient` hands its config to `axios.create`, and setting them on an instance afterwards leaves the default adapter in place.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `contracts` | — | Parsed output of `blueprint-bundle-contracts` |
+| `store` | a fresh in-memory store | Any store implementation |
+| `basePath` | `''` | A path prefix to strip before matching |
+| `baseUrl` | `''` | Base for `Location` headers |
+| `seed` | `true`; `false` for `createMockClient` | Seed from the artifact's mock-data documents |
+| `routing` | `[]` | Domains, APIs and operations a real service or a `handler` answers — see [Routing](#routing-to-a-real-service) |
+
+`basePath` matters when the page is not at the root of its origin. GitHub Pages serves a project site from `/REPO/`, so a request for `/tickets/tickets` from a page under `/REPO/mock/` arrives as `/REPO/mock/tickets/tickets`:
+
+```js
+createMockServer({ contracts, basePath: location.pathname.replace(/\/[^/]*$/, '') });
+```
+
+The prefix is stripped once, before matching, so handlers and HTTP stubs never see it.
+
+Every endpoint is a function from a `Request` to a `Response`, held in a table keyed by method and path, `routes` in what `createMockServer` returns; `@codeforamerica/blueprint-mock-server/routes` exports the functions that build and match it. See [the route table](decisions/mock-server-0001-the-route-table-matches-paths-itself.md).
+
+### Tests against a running server
+
+`@codeforamerica/blueprint-mock-server/test-utils` has helpers for tests that call a mock running on port 1080; `BASE_URL` is fixed at `http://localhost:1080`. `fetch` is a small fetch-like helper: it takes a full URL and `{ method, headers, body }`, with `headers` a plain object and `body` an object, sent as JSON, and answers with `ok`, `status`, `headers`, `json()` and `text()`. `caller(id, roles)` gives the caller headers, `injectEvent(type, data, subject)` posts an event, and `registerHttpStub`, `clearStubs` and `clearHttpStubs` manage stubs.
+
+```js
+import { fetch, caller, injectEvent, clearStubs, BASE_URL } from '@codeforamerica/blueprint-mock-server/test-utils';
+
+const res = await fetch(`${BASE_URL}/tickets/tickets`, { headers: caller('agent-1', ['support-agent']) });
+await injectEvent('tickets.ticket.resolved', {}, 'TICKET_ID');
+await clearStubs();
+```
 
 ## Configuration
 
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `MOCK_SERVER_HOST` | `localhost` | Server bind address |
+| `MOCK_SERVER_PORT` | `1080` | Server port |
+| `MOCK_STORE` | `sqlite` | `sqlite` or `memory` — takes precedence over `--store` |
+
 ```bash
-MOCK_SERVER_HOST=0.0.0.0 MOCK_SERVER_PORT=8080 npm run mock:start
+MOCK_SERVER_HOST=0.0.0.0 MOCK_SERVER_PORT=8080 npx blueprint-mock --spec=./release/local
 ```
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `npm run mock:start` | Start server (databases empty without `--seed`) |
-| `npm run mock:start -- --seed=<dir>` | Start server and seed from `*-mock-data.yaml` files under `<dir>` |
-| `npm run mock:start -- --store=memory` | Hold resources in memory instead of SQLite — nothing written to disk, no native module |
-| `blueprint-mock --spec=contracts.json` | Start from a bundled contracts artifact instead of walking a directory |
-| `npm run mock:start -- --routing=<file>` | Route domains, APIs or operations to a real service — see [Routing](#routing-to-a-real-service) |
-| `npm run mock:seed` | Generate faker-based seed files into `packages/generated/mock-data/` |
+| `npx blueprint-mock --spec=./release/local` | Start the server on a release, loading its mock data |
+| `npx blueprint-mock --spec=contracts.json` | Start from a bundled contracts artifact instead of walking a directory |
+| `npx blueprint-mock --stop` | Stop whatever is listening on the mock's port, with `npx kill-port` (downloaded on first use) |
+| `npx blueprint-mock --help` | List the options |
+
+Options for starting the server:
+
+| Option | Description |
+|---------|-------------|
+| `--seed=DIR` | Also load the `*-mock-data.yaml` files under `DIR` |
+| `--store=memory` | Hold resources in memory instead of SQLite — nothing written to disk, no native module |
+| `--routing=FILE` | Route domains, APIs or operations to a real service — see [Routing](#routing-to-a-real-service) |
+| `--detach` | Start in the background, logging to `mock-server.log` in the release's folder. With `--spec=contracts.json`, also pass `--log`: the default path is inside the file's name, and starting fails |
+| `--log=PATH` | With `--detach`, the log file, or a folder to put `mock-server.log` in |
 
 | Endpoint | Description |
 |---------|-------------|
-| `POST /mock/reset` | Clear runtime data; restore config-managed resources |
-| `POST /mock/reseed` | Insert seed records again, clearing nothing |
+| `POST /mock/reset` | Clear runtime data and stubs; restore config-managed resources |
+| `POST /mock/reseed` | On a server started with `--seed`, empty every collection and load the mock data again. Without `--seed`, it currently empties the collections and loads nothing |
 | `POST /mock/stubs/events` | Register an event stub |
 | `GET /mock/stubs/events` | List active event stubs |
-| `DELETE /mock/stubs/events/:id` | Remove a specific event stub |
+| `DELETE /mock/stubs/events/{id}` | Remove a specific event stub |
 | `DELETE /mock/stubs/events` | Clear all event stubs |
 | `POST /mock/stubs/http` | Register an HTTP stub |
 | `GET /mock/stubs/http` | List active HTTP stubs |
-| `DELETE /mock/stubs/http/:id` | Remove a specific HTTP stub |
+| `DELETE /mock/stubs/http/{id}` | Remove a specific HTTP stub |
 | `DELETE /mock/stubs/http` | Clear all HTTP stubs |
 
 ## Troubleshooting
 
-**Port in use:**
+**Port in use:** starting the mock stops whatever holds its port and tries again. To stop a mock running in the background, or another process on the port, without starting one:
 ```bash
-lsof -ti:1080 | xargs kill
+npx blueprint-mock --stop
 ```
 
 **Stale or wrong data:**
@@ -593,4 +764,9 @@ lsof -ti:1080 | xargs kill
 curl -X POST http://localhost:1080/mock/reset
 ```
 
-**Search not working:** Check that the seeded examples have non-empty string fields to search against.
+## Key design decisions
+
+| # | Decision | Summary |
+|---|---|---|
+| 1 | [The route table matches paths itself](decisions/mock-server-0001-the-route-table-matches-paths-itself.md) | Endpoints are `fetch`-shaped functions in a table keyed by method and OpenAPI path, so one can be swapped for a real one with no adapter; the mock's own matcher works in a browser and accepts a trailing slash. |
+| 2 | [References are resolved where they are read](decisions/mock-server-0002-references-are-resolved-where-they-are-read.md) | The mock keeps `$ref` references and follows each one where it's needed, so the contracts aren't multiplied in size and the same code runs in a browser. |
