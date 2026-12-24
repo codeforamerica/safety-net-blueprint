@@ -20,7 +20,7 @@ Setup Mock Server
 Initializes databases and seeds initial data from OpenAPI example files.
 
 Usage:
-  node scripts/setup.js --spec=<dir> [--seed=<dir>]
+  node node_modules/@codeforamerica/blueprint-mock-server/cli/setup.js --spec=<dir> [--seed=<dir>]
 
 Flags:
   --spec=<dir>  Directory containing OpenAPI specs (required)
@@ -40,7 +40,7 @@ Flags:
   const specArg = args.find(a => a.startsWith('--spec='));
   if (!specArg) {
     console.error('Error: --spec=<dir> is required.\n');
-    console.error('Usage: node scripts/setup.js --spec=<dir> [--seed=<dir>]');
+    console.error('Usage: node node_modules/@codeforamerica/blueprint-mock-server/cli/setup.js --spec=<dir> [--seed=<dir>]');
     process.exit(1);
   }
   const specsDir = resolve(specArg.split('=')[1]);
@@ -59,7 +59,7 @@ Flags:
     displaySetupSummary(summary);
     
     console.log('\n✓ Setup complete!');
-    console.log('\nStart the mock server with: npm run mock:start\n');
+    console.log(`\nStart the mock server with: npx blueprint-mock --spec=${specArg.split('=')[1]}\n`);
     
     // Close databases
     store.close();

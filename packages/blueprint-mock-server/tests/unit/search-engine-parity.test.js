@@ -209,6 +209,9 @@ describe('parity — start and end, an event log\'s time bounds', () => {
   both('start keeps events at or after it', { start: '2024-01-02T00:00:00.000Z' }, ['e2', 'e3']);
   both('end keeps events at or before it', { end: '2024-01-02T00:00:00.000Z' }, ['e1', 'e2']);
   both('both bound a window', { start: '2024-01-02T00:00:00.000Z', end: '2024-01-02T00:00:00.000Z' }, ['e2']);
+  // A search narrows the window rather than replacing it: start and end
+  // were dropped whenever q was present.
+  both('q combines with start and end', { q: 'type:a.b.c', start: '2024-01-02T00:00:00.000Z', end: '2024-01-02T00:00:00.000Z' }, ['e2']);
   both('undeclared, start is a field like any other', { start: '2024-01-02T00:00:00.000Z' }, [], []);
 });
 

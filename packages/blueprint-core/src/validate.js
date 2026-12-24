@@ -82,7 +82,7 @@ const VERSIONED = new Set(['annotations', 'compositions', 'config', 'metrics', '
  * pass a type nobody validates.
  */
 const VALIDATED_ELSEWHERE = new Map([
-  ['mock-data', 'blueprint-mock-server validate-mock-data'],
+  ['mock-data', 'the mock server, which checks it as it seeds'],
 ]);
 
 /**

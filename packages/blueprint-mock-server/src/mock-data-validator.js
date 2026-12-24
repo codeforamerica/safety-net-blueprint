@@ -8,6 +8,8 @@ import { extractExpandFields, applyExpand } from './handlers/expand-utils.js';
 import { createAjv, registerDocuments, validatorFor } from './schema-registry.js';
 import { resourceIndex } from './spec-loader.js';
 import { eventDomainOf } from './collection-utils.js';
+import { SEEDED_FIELDS } from './seeder.js';
+import { resolveTimeTokens } from './time-tokens.js';
 
 /**
  * The mock-data documents in a set, with the API each is named after.
@@ -117,10 +119,24 @@ export function validateMockData(docs, apiSpecs, { lookup } = {}) {
     }
   }
 
+  // One instant for the whole check, as seeding uses one for the whole set.
+  const now = new Date();
+
   for (const { apiName, context, examples } of mockDataDocuments(docs)) {
 
-    for (const [key, value] of Object.entries(examples)) {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    for (const [key, written] of Object.entries(examples)) {
+      if (!written || typeof written !== 'object' || Array.isArray(written)) continue;
+
+      // Checked with its `$now` tokens resolved, as the seeder stores it.
+      // Checked as written, a token in a date-time field failed the format
+      // and the mock refused to start on data it seeds without trouble.
+      let value;
+      try {
+        value = resolveTimeTokens(written, now);
+      } catch (error) {
+        errors.push({ api: apiName, key, message: error.message });
+        continue;
+      }
 
       // Matching no schema is the dangerous case: the record conforms to
       // nothing, is seeded nowhere, and nothing says so. A platform event
@@ -164,6 +180,8 @@ export function validateMockData(docs, apiSpecs, { lookup } = {}) {
         // record that stores it nowhere fails every seed in the set, which is
         // how the Node server stopped booting on this contract set at all.
         if (missingProperty && derived.has(missingProperty)) continue;
+        // The seeder sets these on every record, so the record need not.
+        if (missingProperty && !instancePath && SEEDED_FIELDS.includes(missingProperty)) continue;
 
         errors.push({ api: apiName, key, message: `${instancePath || '/'}: ${message}` });
       }

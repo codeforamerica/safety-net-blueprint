@@ -21,7 +21,7 @@ Reset Mock Server
 Clears all data and reseeds databases from example files.
 
 Usage:
-  node scripts/reset.js --spec=<dir>
+  node node_modules/@codeforamerica/blueprint-mock-server/cli/reset.js --spec=<dir>
 
 Flags:
   --spec=<dir>  Directory containing OpenAPI specs (required)
@@ -40,7 +40,7 @@ Flags:
   const specArg = args.find(a => a.startsWith('--spec='));
   if (!specArg) {
     console.error('Error: --spec=<dir> is required.\n');
-    console.error('Usage: node scripts/reset.js --spec=<dir>');
+    console.error('Usage: node node_modules/@codeforamerica/blueprint-mock-server/cli/reset.js --spec=<dir>');
     process.exit(1);
   }
   return resolve(specArg.split('=')[1]);

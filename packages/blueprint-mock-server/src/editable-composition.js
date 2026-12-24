@@ -24,6 +24,7 @@ import {
   extractExpandFields, applyExpand, extractLinksFields, applyLinks, extractDerivedFields, applyDerivedFields,
 } from './handlers/expand-utils.js';
 import { eventDomainOf } from './collection-utils.js';
+import { bindFilter } from './composition-assembler.js';
 
 /**
  * What the mock needs about each resource a composition can name, by domain
@@ -118,9 +119,11 @@ export function assembleEditable(composition, params, { resources, store, primar
   const document = { [rootKeyOf(composition)]: present(root, rootInfo, instance) };
   for (const [key, include] of Object.entries(composition.include ?? {})) {
     const info = resources.get(include.resource);
-    const bind = typeof include.bind === 'string' ? include.bind : primaryParam;
-    const { items } = info?.collection
-      ? store.findAll(info.collection, { [bind]: params[bind] ?? params[primaryParam] }, { limit: null })
+    // Bound to the root as a view's include is (bindFilter); with no bind, on
+    // the root's id under the endpoint's primary parameter.
+    const bound = bindFilter(include.bind ?? primaryParam, root, params);
+    const { items } = info?.collection && bound
+      ? store.findAll(info.collection, bound, { limit: null })
       : { items: [] };
     document[key] = info?.singleton
       ? (items[0] ? present(items[0], info, instance) : null)
@@ -180,7 +183,10 @@ function plan(composition, before, after, { resources, params, primaryParam }) {
   const creates = [];
   for (const [key, include] of Object.entries(composition.include ?? {})) {
     const info = resources.get(include.resource);
-    const bind = typeof include.bind === 'string' ? include.bind : primaryParam;
+    // Every field the include binds on (one, or several for a compound bind)
+    // is fixed: a change to one would move the record to another root.
+    const bound = bindFilter(include.bind ?? primaryParam, before[rootKey], params) ?? {};
+    const binds = [].concat(include.bind ?? primaryParam);
     const hidden = shownOnly(info);
 
     if (info?.singleton) {
@@ -190,7 +196,7 @@ function plan(composition, before, after, { resources, params, primaryParam }) {
       if (was === null) continue;
       const change = changedFields(was, now);
       if (Object.keys(change).length === 0) continue;
-      const fixed = Object.keys(change).find((f) => f === 'id' || f === bind || hidden.has(f));
+      const fixed = Object.keys(change).find((f) => f === 'id' || binds.includes(f) || hidden.has(f));
       if (fixed) return refuse(`/${key}/${fixed}`, `${fixed} can't be changed through this composition.`);
       if (!info.update) return refuse(`/${key}`, `${include.resource} has no update operation.`);
       steps.push({ kind: 'update', path: `/${key}`, operation: info.update, ids: {}, body: change });
@@ -205,18 +211,23 @@ function plan(composition, before, after, { resources, params, primaryParam }) {
       const path = `/${key}/${id}`;
       if (!record || typeof record !== 'object') return refuse(path, 'A record must be an object.');
       if ('id' in record && record.id !== id) return refuse(`${path}/id`, 'A record\'s id must match its key.');
-      if (bind in record && record[bind] !== params[bind]) return refuse(`${path}/${bind}`, `${bind} can't move a record to another ${composition.resource}.`);
+      const moved = binds.find((f) => f in record && record[f] !== bound[f]);
+      if (moved) return refuse(`${path}/${moved}`, `${moved} can't move a record to another ${composition.resource}.`);
       if (!(id in was)) {
         if (!info?.create) return refuse(path, `${include.resource} has no create operation.`);
         const fixed = Object.keys(record).find((f) => hidden.has(f));
         if (fixed) return refuse(`${path}/${fixed}`, `${fixed} is shown, not stored, and can't be written.`);
-        const { [bind]: _bound, ...body } = record;
+        // A bind field the create's path names is filled from it; any other,
+        // as a compound bind may have, is sent in the body with its bound value.
+        const fromPath = new Set([...info.create.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]));
+        const body = Object.fromEntries(Object.entries(record).filter(([f]) => !binds.includes(f)));
+        for (const f of binds) if (!fromPath.has(f) && bound[f] !== undefined) body[f] = bound[f];
         creates.push({ kind: 'create', path, operation: info.create, ids: {}, body: { ...body, id } });
         continue;
       }
       const change = changedFields(was[id], record);
       if (Object.keys(change).length === 0) continue;
-      const fixed = Object.keys(change).find((f) => f === 'id' || f === bind || hidden.has(f));
+      const fixed = Object.keys(change).find((f) => f === 'id' || binds.includes(f) || hidden.has(f));
       if (fixed) return refuse(`${path}/${fixed}`, `${fixed} can't be changed through this composition.`);
       if (!info?.update) return refuse(path, `${include.resource} has no update operation.`);
       steps.push({ kind: 'update', path, operation: info.update, ids: { [info.itemParameter]: id }, body: change });

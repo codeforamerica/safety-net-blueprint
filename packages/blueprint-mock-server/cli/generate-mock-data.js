@@ -297,11 +297,6 @@ function parseArgs() {
 async function main() {
   const options = parseArgs();
 
-  if (!options.spec || !options.out) {
-    console.error('Error: --spec and --out are required.');
-    process.exit(1);
-  }
-
   if (options.help) {
     console.log(`
 Seed Data Generator
@@ -309,15 +304,20 @@ Seed Data Generator
 Generates realistic mock seed data for all blueprint APIs.
 
 Usage:
-  node cli/generate-mock-data.js [--spec=<dir>] [--out=<dir>] [--count=<n>]
+  node node_modules/@codeforamerica/blueprint-mock-server/cli/generate-mock-data.js --spec=<dir> --out=<dir> [--count=<n>]
 
 Flags:
-  --spec=<dir>   The contracts, usually a release, as blueprint-release writes it
-  --out=<dir>    Output directory for seed files (default: packages/mock-server/mock-data/)
+  --spec=<dir>   The contracts, usually a release, as blueprint-release writes it (required)
+  --out=<dir>    Directory to write the *-mock-data.yaml files to (required)
   --count=<n>    Records per resource (default: 2)
   -h, --help     Show this help message
 `);
     process.exit(0);
+  }
+
+  if (!options.spec || !options.out) {
+    console.error('Error: --spec and --out are required.');
+    process.exit(1);
   }
 
   console.log('='.repeat(70));

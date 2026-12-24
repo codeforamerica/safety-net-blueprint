@@ -520,8 +520,10 @@ $defs:
     # Example — single field:  bind: ticketId
     # Example — compound:      bind: [orderId, productId]
     description: >
-      Field name(s) on the child resource matching the parent's identifier.
-      Single string for simple joins; array for compound joins.
+      Field name(s) on the child resource that join it to its parent. Each
+      field takes the parent record's field of the same name, else the path
+      parameter of that name, else the parent's id. A single string for one
+      field; an array for a compound join.
     oneOf:
       - type: string
         description: Single bind field name (e.g., ticketId).

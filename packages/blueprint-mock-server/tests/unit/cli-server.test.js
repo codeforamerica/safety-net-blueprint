@@ -65,3 +65,22 @@ test('a patch to an editable composition saves on the server started from the co
   assert.equal(response.status, 200, JSON.stringify(body));
   assert.equal(body.incomes[INCOME].amount, 410);
 });
+
+test('reseed reloads the mock data startup loaded, without --seed', async () => {
+  // Startup loads a release's own mock data; reseed keyed off --seed, so a
+  // server started without it emptied every collection instead.
+  const reseed = await fetch(`${base}/mock/reseed`, { method: 'POST' });
+  assert.equal(reseed.status, 204);
+  const response = await fetch(`${base}/intake/applications/${APPLICATION}`, {
+    headers: { 'x-caller-id': 'worker-1', 'x-caller-roles': 'case_worker' },
+  });
+  assert.equal(response.status, 200, await response.text());
+});
+
+test('--detach logs beside a --spec file, not inside its name', async () => {
+  const { detachLogFile } = await import('../../cli/server.js');
+  const { dirname, join } = await import('node:path');
+  assert.equal(detachLogFile([`--spec=${contracts}`]), join(dirname(contracts), 'mock-server.log'));
+  assert.equal(detachLogFile([`--spec=${dirname(contracts)}`]), join(dirname(contracts), 'mock-server.log'));
+  assert.equal(detachLogFile([`--spec=${contracts}`, '--log=/tmp/x.log']), '/tmp/x.log');
+});

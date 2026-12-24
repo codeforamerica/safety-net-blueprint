@@ -8,7 +8,9 @@
  *  1. Bind resolution   — fetch the section's primary resource filtered by the bind field
  *  2. Filter evaluation — apply optional inline filter expression to the result set
  *  3. Field selection   — project a subset of fields when `fields:` is declared
- *  4. Include nodes     — fetch each included resource with its own bind + filter
+ *  4. Include nodes     — fetch each included resource with its own bind + filter,
+ *                         then its own includes for each record it finds, and
+ *                         promote its fields to the parent when it flattens
  *  5. Panel nodes       — add the shared panel includes (verifications, notes, etc.)
  *
  * Filter expressions use the same CEL syntax as state machine conditions.
@@ -93,31 +95,117 @@ function buildSelfLink(resourceItemPath, serverBasePath, params, itemId) {
 // ---------------------------------------------------------------------------
 
 /**
- * Fetch records for a composition node.
+ * The field values a node's `bind` joins on, as a store filter: `{}` for a
+ * node with no bind, and null when a field has no value to join on, so the
+ * node finds nothing rather than every record.
  *
- * @param {Object} node - Composition node ({ resource, bind, filter, fields, missing })
- * @param {Object} bindValues - Map of bind field name → value from path params
- * @param {Object} context - Evaluation context ({ sectionName })
- * @returns {Array|Object|null} Items array, empty object (missing: empty), or null
+ * Each field named (one, or several for a compound bind) takes, in order: the
+ * parent record's field of the same name, which the two share (an include of
+ * a member binding `applicationId` reads the member's); the endpoint's path
+ * parameter of the same name; or the parent record's id, which is what a
+ * child usually holds (`memberId` on an include under members). An include
+ * directly under the root has the root record as its parent; a section, and
+ * a sectionView's panel includes, have none, so they bind to path parameters.
+ *
+ * @param {string|string[]|undefined} bind
+ * @param {Object|null} parent - The record the node is included in
+ * @param {Object} params - The endpoint's path parameters
+ * @returns {Object|null}
  */
-function fetchNodeItems(node, bindValues, context, resourceCollectionNameMap, store) {
-  const { resource, bind, filter, fields, missing } = node;
+export function bindFilter(bind, parent, params = {}) {
+  if (!bind) return {};
+  const filter = {};
+  for (const field of [].concat(bind)) {
+    const value = parent?.[field] ?? params[field] ?? parent?.id;
+    if (value === undefined || value === null) return null;
+    filter[field] = value;
+  }
+  return filter;
+}
 
-  const collectionName = resourceCollectionNameMap?.get(resource) ?? resource;
-  const filterObj = bind ? { [bind]: bindValues[bind] } : {};
+/**
+ * The records a composition node finds: those its bind joins to the parent,
+ * that pass its filter. Whole, not yet projected, so a nested include can
+ * bind to any of their fields.
+ *
+ * @param {Object} node - Composition node ({ resource, bind, filter })
+ * @param {Object|null} parent - The record the node is included in, if any
+ * @param {Object} params - The endpoint's path parameters
+ * @param {Object} context - Evaluation context ({ sectionName })
+ * @returns {Object[]}
+ */
+function fetchNodeRecords(node, parent, params, context, resourceCollectionNameMap, store) {
+  const filterObj = bindFilter(node.bind, parent, params);
+  if (!filterObj) return [];
+  const collectionName = resourceCollectionNameMap?.get(node.resource) ?? node.resource;
   const { items } = store.findAll(collectionName, filterObj, { limit: null });
+  return node.filter ? items.filter(item => passesFilter(node.filter, item, context)) : items;
+}
 
-  const filtered = filter
-    ? items.filter(item => passesFilter(filter, item, context))
-    : items;
-
-  const projected = fields ? filtered.map(item => projectFields(item, fields)) : filtered;
-
-  if (projected.length === 0 && missing === 'empty') {
+/**
+ * Fetch records for a section, bound to the endpoint's path parameters.
+ *
+ * @param {Object} node - Section ({ resource, bind, filter, fields, missing })
+ * @param {Object} params - The endpoint's path parameters
+ * @param {Object} context - Evaluation context ({ sectionName })
+ * @returns {Array|Object} Items array, or an empty object (missing: empty)
+ */
+function fetchNodeItems(node, params, context, resourceCollectionNameMap, store) {
+  const filtered = fetchNodeRecords(node, null, params, context, resourceCollectionNameMap, store);
+  const projected = node.fields ? filtered.map(item => projectFields(item, node.fields)) : filtered;
+  if (projected.length === 0 && node.missing === 'empty') {
     return {};
   }
-
   return projected;
+}
+
+/**
+ * Add a map of includes to `target`, each under its key, or, for one that
+ * flattens, its fields put directly on `target`.
+ *
+ * Each include finds its records (fetchNodeRecords), and for each one adds
+ * `_links.self` when it asks for links, its own includes, bound to that
+ * record, and then its `fields`. A flattened include gives `target` the
+ * fields of the first record it finds, or of the singleton object; `target`'s
+ * own fields win where the names are the same, so a flattened record's `id`
+ * doesn't replace its parent's. One that finds nothing adds nothing.
+ *
+ * @param {Object} target - The response object the includes go on
+ * @param {Object} includeMap - The node's `include:`
+ * @param {Object|null} parent - The whole record `target` was made from, if any
+ * @param {Object} params - The endpoint's path parameters
+ * @param {Object} context - Evaluation context ({ sectionName })
+ * @param {Object} opts - { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store, skip }
+ */
+function addIncludes(target, includeMap, parent, params, context, opts) {
+  const { resourceItemPathMap = null, resourceCollectionNameMap = null, serverBasePath = '', store, skip = new Set() } = opts;
+  for (const [key, node] of Object.entries(includeMap ?? {})) {
+    if (skip.has(key)) continue;
+    const records = fetchNodeRecords(node, parent, params, context, resourceCollectionNameMap, store);
+
+    const collectionName = resourceCollectionNameMap?.get(node.resource) ?? node.resource;
+    const itemPath = node.links && resourceItemPathMap ? resourceItemPathMap.get(collectionName) : null;
+    // The values bound on fill the item path's parent parameters, which a
+    // nested resource's path names and the endpoint's may not.
+    const linkParams = { ...params, ...bindFilter(node.bind, parent, params) };
+
+    const shaped = records.map((record) => {
+      const out = node.fields ? projectFields(record, node.fields) : { ...record };
+      if (node.include) addIncludes(out, node.include, record, params, context, { ...opts, skip: new Set() });
+      if (itemPath) out._links = { self: buildSelfLink(itemPath, serverBasePath, linkParams, record.id) };
+      return out;
+    });
+    const value = shaped.length === 0 && node.missing === 'empty' ? {} : shaped;
+
+    if (node.flatten) {
+      const first = Array.isArray(value) ? value[0] : value;
+      for (const [field, fieldValue] of Object.entries(first ?? {})) {
+        if (!(field in target)) target[field] = fieldValue;
+      }
+    } else {
+      target[key] = value;
+    }
+  }
 }
 
 /**
@@ -177,19 +265,28 @@ function stripFrameworkFields(record, bindParam) {
   return fields;
 }
 
-// ---------------------------------------------------------------------------
-// Bind value extraction
-// ---------------------------------------------------------------------------
-
 /**
- * Build bind values from request path params.
- * The bind field on each node declares which param to filter by.
+ * Put a state record's fields on `target`: under the state's name, or, when
+ * the state flattens, directly on `target`, whose own fields win where the
+ * names are the same. With no record yet, the schema's defaults.
  *
- * @param {Object} params - Express req.params
- * @returns {Object} Same as params but with normalized keys
+ * @param {Object} target
+ * @param {Object} stateConfig - composition.state
+ * @param {{ camelKey: string }} stateInfo - From deriveStateResource
+ * @param {Object|null} fields - The record's client-visible fields
+ * @param {Object} stateDefaults
+ * @returns {Object} target
  */
-function buildBindValues(params) {
-  return { ...params };
+function embedState(target, stateConfig, stateInfo, fields, stateDefaults) {
+  const value = (fields && Object.keys(fields).length > 0) ? fields : { ...stateDefaults };
+  if (!stateConfig?.flatten) {
+    target[stateInfo.camelKey] = value;
+    return target;
+  }
+  for (const [field, fieldValue] of Object.entries(value)) {
+    if (!(field in target)) target[field] = fieldValue;
+  }
+  return target;
 }
 
 // ---------------------------------------------------------------------------
@@ -214,7 +311,6 @@ function buildBindValues(params) {
  */
 export function assembleSectionIndex(composition, params, basePath, stateDefaults = {}, { resourceItemPathMap = null, resourceCollectionNameMap = null, serverBasePath = '', domain = null, store } = {}) {
   const sectionDefs = composition.sections || {};
-  const bindValues = buildBindValues(params);
 
   // Build the concrete base path by substituting path params
   const resolvedBase = basePath.replace(/:(\w+)/g, (_, name) => params[name] ?? `:${name}`);
@@ -231,10 +327,9 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
     // Embed section-level state (itemId: null) on every section entry.
     // The index shows one state object per section; per-item state appears on the panel only.
     if (stateInfo && bindParam) {
-      const bindValue = bindValues[bindParam];
+      const bindValue = params[bindParam];
       const record = findStateRecord(stateInfo.collectionName, bindParam, bindValue, name, null, store);
-      const fields = stripFrameworkFields(record, bindParam);
-      entry[stateInfo.camelKey] = (fields && Object.keys(fields).length > 0) ? fields : { ...stateDefaults };
+      embedState(entry, composition.state, stateInfo, stripFrameworkFields(record, bindParam), stateDefaults);
     }
 
     const indexConfig = sectionDef.index;
@@ -255,7 +350,7 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
       missing: sectionDef.missing,
       filter: indexConfig?.filter,
     };
-    let items = fetchNodeItems(fetchNode, bindValues, context, resourceCollectionNameMap, store);
+    let items = fetchNodeItems(fetchNode, params, context, resourceCollectionNameMap, store);
 
     if (!Array.isArray(items)) {
       // Singleton (missing: empty) — expose as data, unaffected by view filter
@@ -287,14 +382,10 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
 
     // Embed per-item state on index items (after projection so state is never stripped by field selection).
     if (stateInfo && bindParam) {
-      const bindValue = bindValues[bindParam];
+      const bindValue = params[bindParam];
       finalItems = finalItems.map((item, idx) => {
         const record = findStateRecord(stateInfo.collectionName, bindParam, bindValue, name, itemIds[idx] ?? null, store);
-        const fields = stripFrameworkFields(record, bindParam);
-        return {
-          ...item,
-          [stateInfo.camelKey]: (fields && Object.keys(fields).length > 0) ? fields : { ...stateDefaults },
-        };
+        return embedState({ ...item }, composition.state, stateInfo, stripFrameworkFields(record, bindParam), stateDefaults);
       });
     }
 
@@ -310,11 +401,11 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
   let rootFields = {};
   if (composition.fields && composition.resource) {
     const primaryParam = extractPrimaryParam(composition.endpoint?.path ?? '');
-    if (primaryParam && bindValues[primaryParam]) {
+    if (primaryParam && params[primaryParam]) {
       const rootCollectionName = resourceCollectionNameMap?.get(composition.resource) ?? composition.resource;
       const { items: parentItems } = store.findAll(
         rootCollectionName,
-        { id: bindValues[primaryParam] },
+        { id: params[primaryParam] },
         { limit: 1 }
       );
       if (parentItems.length > 0) {
@@ -326,9 +417,7 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
   // Process root-level include nodes (e.g. members on a sectionView index).
   const rootInclude = {};
   if (composition.include) {
-    for (const [key, includeNode] of Object.entries(composition.include)) {
-      rootInclude[key] = fetchNodeItems(includeNode, bindValues, {}, resourceCollectionNameMap, store);
-    }
+    addIncludes(rootInclude, composition.include, null, params, {}, { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store });
   }
 
   return {
@@ -354,9 +443,8 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
  * @returns {Object|null} Assembled record, or null if root resource not found
  */
 export function assemblePlainComposition(composition, params, { resourceItemPathMap = null, resourceCollectionNameMap = null, serverBasePath = '', store } = {}) {
-  const bindValues = buildBindValues(params);
   const primaryParam = extractPrimaryParam(composition.endpoint?.path ?? '');
-  const rootId = primaryParam ? bindValues[primaryParam] : null;
+  const rootId = primaryParam ? params[primaryParam] : null;
   const rootCollectionName = resourceCollectionNameMap?.get(composition.resource) ?? composition.resource;
   const rootRecord = rootId ? store.findById(rootCollectionName, rootId) : null;
   if (!rootRecord) return null;
@@ -364,24 +452,7 @@ export function assemblePlainComposition(composition, params, { resourceItemPath
   const record = composition.fields ? projectFields(rootRecord, composition.fields) : { ...rootRecord };
 
   if (composition.include) {
-    const context = { sectionName: null };
-    const include = {};
-    for (const [key, includeNode] of Object.entries(composition.include)) {
-      let items = fetchNodeItems(includeNode, bindValues, context, resourceCollectionNameMap, store);
-      if (includeNode.links && resourceItemPathMap && Array.isArray(items)) {
-        const includeCollectionName = resourceCollectionNameMap?.get(includeNode.resource) ?? includeNode.resource;
-        const itemPath = resourceItemPathMap.get(includeCollectionName);
-        if (itemPath) {
-          const itemIds = items.map(item => item.id);
-          items = items.map((item, idx) => ({
-            ...item,
-            _links: { self: buildSelfLink(itemPath, serverBasePath, params, itemIds[idx]) },
-          }));
-        }
-      }
-      include[key] = items;
-    }
-    Object.assign(record, include);
+    addIncludes(record, composition.include, rootRecord, params, { sectionName: null }, { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store });
   }
 
   if (composition.links && resourceItemPathMap) {
@@ -422,29 +493,18 @@ export function assembleSectionPanel(composition, sectionName, params, stateDefa
   const sectionDef = sections[sectionName];
   if (!sectionDef) return null;
 
-  const bindValues = buildBindValues(params);
   const context = { sectionName };
 
   // Fetch primary section resource using the section's base filter
-  let items = fetchNodeItems(sectionDef, bindValues, context, resourceCollectionNameMap, store);
+  let items = fetchNodeItems(sectionDef, params, context, resourceCollectionNameMap, store);
 
-  // Fetch section-level includes
+  // Section-level includes, then the panel-level ones shared across all
+  // sections. A panel include may share a key with a section include — the
+  // section's wins.
   const include = {};
-  if (sectionDef.include) {
-    for (const [key, includeNode] of Object.entries(sectionDef.include)) {
-      include[key] = fetchNodeItems(includeNode, bindValues, context, resourceCollectionNameMap, store);
-    }
-  }
-
-  // Fetch panel-level includes (shared across all sections)
-  if (composition.panel?.include) {
-    for (const [key, panelNode] of Object.entries(composition.panel.include)) {
-      // Panel includes may already appear in section includes — section wins
-      if (!(key in include)) {
-        include[key] = fetchNodeItems(panelNode, bindValues, context, resourceCollectionNameMap, store);
-      }
-    }
-  }
+  const includeOpts = { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store };
+  addIncludes(include, sectionDef.include, null, params, context, includeOpts);
+  addIncludes(include, composition.panel?.include, null, params, context, { ...includeOpts, skip: new Set(Object.keys(sectionDef.include ?? {})) });
 
   // Resolve state resource info once — used for both section-level and per-item embedding.
   const stateInfo = composition.state
@@ -457,21 +517,19 @@ export function assembleSectionPanel(composition, sectionName, params, stateDefa
   // Embed section-level state (itemId: null) at the panel root.
   // Present for both list and singleton sections.
   if (stateInfo && bindParam) {
-    const bindValue = bindValues[bindParam];
+    const bindValue = params[bindParam];
     const record = findStateRecord(stateInfo.collectionName, bindParam, bindValue, sectionName, null, store);
-    const fields = stripFrameworkFields(record, bindParam);
-    response[stateInfo.camelKey] = (fields && Object.keys(fields).length > 0) ? fields : { ...stateDefaults };
+    embedState(response, composition.state, stateInfo, stripFrameworkFields(record, bindParam), stateDefaults);
   }
 
   // items may be an array (normal) or empty object (missing: empty)
   if (Array.isArray(items)) {
     // Embed per-item state for collection-backed (member-scoped) sections.
     if (stateInfo && bindParam) {
-      const bindValue = bindValues[bindParam];
+      const bindValue = params[bindParam];
       for (const item of items) {
         const record = findStateRecord(stateInfo.collectionName, bindParam, bindValue, sectionName, item.id ?? null, store);
-        const fields = stripFrameworkFields(record, bindParam);
-        item[stateInfo.camelKey] = (fields && Object.keys(fields).length > 0) ? fields : { ...stateDefaults };
+        embedState(item, composition.state, stateInfo, stripFrameworkFields(record, bindParam), stateDefaults);
       }
     }
 

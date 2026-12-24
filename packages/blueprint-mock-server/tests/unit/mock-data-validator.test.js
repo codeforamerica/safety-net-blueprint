@@ -157,6 +157,40 @@ test('Mock Data Validator Tests', async (t) => {
       'the dangling key must not also be reported as an unknown property');
   });
 
+  await t.test('validateMockData - resolves time tokens and does not require the timestamps the seeder sets', async () => {
+    // A $now token in a date-time field failed the format, and a record
+    // without createdAt/updatedAt failed `required`, so the mock refused to
+    // start on data the seeder stores without trouble.
+    const timestamped = {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        dueAt: { type: 'string', format: 'date-time' },
+        createdAt: { type: 'string', format: 'date-time' },
+        updatedAt: { type: 'string', format: 'date-time' },
+      },
+      required: ['id', 'dueAt', 'createdAt', 'updatedAt'],
+      additionalProperties: false,
+    };
+    const { docs, apiSpecs } = await contractSet({
+      EventExample1: { id: 'e1', dueAt: '$now+P2D' },
+      EventExample2: { id: 'e2', dueAt: '$now-PT8H@09:30' },
+    }, timestamped);
+    assert.deepStrictEqual(validateMockData(docs, apiSpecs), []);
+  });
+
+  await t.test('validateMockData - reports a malformed time token', async () => {
+    const withDate = {
+      type: 'object',
+      properties: { id: { type: 'string' }, dueAt: { type: 'string', format: 'date-time' } },
+      required: ['id'],
+    };
+    const { docs, apiSpecs } = await contractSet({ EventExample1: { id: 'e1', dueAt: '$now+7dasys' } }, withDate);
+    const errors = validateMockData(docs, apiSpecs);
+    assert.strictEqual(errors.length, 1);
+    assert.match(errors[0].message, /Invalid time token/);
+  });
+
   await t.test('validateMockData - returns no errors when no mock data files exist', () => {
     const api = makeApiSpec('test-api', {
       Widget: {

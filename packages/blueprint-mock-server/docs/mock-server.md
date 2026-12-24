@@ -58,7 +58,7 @@ To add an operation or resource, change the contract, then build, release and re
 
 At startup, the server fills its collections from two sources:
 
-- **Mock data** — `*-mock-data.yaml` files. They're contracts like any other, so the build and release carry them, and the server loads the release's own; `--seed=DIR` also loads those found under `DIR`. Each declares its domain with a top-level `domain`; every other key is a record, named for the schema it's an example of, then `Example` and a number: `TicketExample1` is a `Ticket`, and goes in the collection whose list response holds tickets. When two schema names fit a key, the longer one wins: `TicketCommentExample1` is a `TicketComment`. A record is an object with an `id`, and may hold an `items` list of its own; an example shaped as a list response — `items` with `total`, `limit` and `offset` — or with no `id` is left out, with a warning naming it. `blueprint-mock` checks every record against its schema and doesn't start if one doesn't fit, naming it. With no mock data, collections start empty.
+- **Mock data** — `*-mock-data.yaml` files. They're contracts like any other, so the build and release carry them, and the server loads the release's own; `--seed=DIR` also loads those found under `DIR`. Each declares its domain with a top-level `domain`; every other key is a record, named for the schema it's an example of, then `Example` and a number: `TicketExample1` is a `Ticket`, and goes in the collection whose list response holds tickets. When two schema names fit a key, the longer one wins: `TicketCommentExample1` is a `TicketComment`. A record is an object with an `id`, and may hold an `items` list of its own; an example shaped as a list response — `items` with `total`, `limit` and `offset` — or with no `id` is left out, with a warning naming it. `blueprint-mock` checks every record against its schema, as seeding stores it, and doesn't start if one doesn't fit, naming it: `$now` tokens are filled in first, and `createdAt` and `updatedAt` aren't required, since seeding sets them. With no mock data, collections start empty.
 - **Config files** (`*-config.yaml`) — catalog entries that the server treats as system-managed records. See [Config-managed resources](../../blueprint-core/docs/conventions/resources.md#config-managed-resources).
 
 ```yaml
@@ -70,15 +70,13 @@ TicketExample1:
   name: Printer jam
   description: The second-floor printer jams on every job.
   status: open
-  createdAt: "2026-01-01T00:00:00Z"
-  updatedAt: "2026-01-01T00:00:00Z"
 ```
 
 Build and release again, and the next start loads it.
 
 **`POST /mock/reset`** empties every collection and clears all stubs, then restores the config-managed catalog entries. It doesn't load the mock data again: you get empty collections plus the catalog. Use it at the start of each test suite to start from a clean, known state.
 
-**`POST /mock/reseed`**, on a server started with `--seed`, empties every collection and loads the mock data again, read from disk, so edits made since startup show. Without `--seed`, it currently empties the collections and loads nothing.
+**`POST /mock/reseed`** empties every collection and loads the mock data startup loaded again, read from disk, so edits made since startup show.
 
 ```bash
 curl -X POST http://localhost:1080/mock/reset
@@ -86,7 +84,7 @@ curl -X POST http://localhost:1080/mock/reset
 
 ### Time tokens in seed files
 
-Seed files support `$now` tokens in date and datetime fields so that fixtures stay current regardless of when the server starts. For now, `blueprint-mock` checks mock data against the schemas before it fills in tokens, so a token in a date-time field fails the schema check and the mock won't start. A mock started in a page doesn't run that check.
+Seed files support `$now` tokens in date and datetime fields so that fixtures stay current regardless of when the server starts.
 
 | Token | Resolves to |
 |-------|-------------|
@@ -106,7 +104,7 @@ All tokens in a single seed load resolve against the same instant, so relative t
 
 `createdAt` and `updatedAt` are the exception: seeding sets both on every record to a fixed date in 2024, a minute apart, so lists come out in the same order on every run. Whatever mock data gives for them, tokens included, is replaced.
 
-Malformed tokens (e.g. `$now+7dasys`) cause the server to exit with an error rather than writing the raw string to the database.
+A malformed token (e.g. `$now+7dasys`) fails the check, so `blueprint-mock` doesn't start, naming the record, rather than writing the raw string to the database. A mock started in a page doesn't run the check; it leaves that record out, with a warning.
 
 ```yaml
 TicketExample2:
@@ -736,13 +734,13 @@ Options for starting the server:
 | `--seed=DIR` | Also load the `*-mock-data.yaml` files under `DIR` |
 | `--store=memory` | Hold resources in memory instead of SQLite — nothing written to disk, no native module |
 | `--routing=FILE` | Route domains, APIs or operations to a real service — see [Routing](#routing-to-a-real-service) |
-| `--detach` | Start in the background, logging to `mock-server.log` in the release's folder. With `--spec=contracts.json`, also pass `--log`: the default path is inside the file's name, and starting fails |
+| `--detach` | Start in the background, logging to `mock-server.log` in the release's folder, or beside `contracts.json` |
 | `--log=PATH` | With `--detach`, the log file, or a folder to put `mock-server.log` in |
 
 | Endpoint | Description |
 |---------|-------------|
 | `POST /mock/reset` | Clear runtime data and stubs; restore config-managed resources |
-| `POST /mock/reseed` | On a server started with `--seed`, empty every collection and load the mock data again. Without `--seed`, it currently empties the collections and loads nothing |
+| `POST /mock/reseed` | Empty every collection and load the mock data startup loaded again |
 | `POST /mock/stubs/events` | Register an event stub |
 | `GET /mock/stubs/events` | List active event stubs |
 | `DELETE /mock/stubs/events/{id}` | Remove a specific event stub |
