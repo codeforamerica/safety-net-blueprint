@@ -119,7 +119,7 @@ Required electronic checks, in order of precedence:
 The Income and Eligibility Verification System lets a state agency request wage and benefit information from several sources — SWICA, SSA, the IRS and the UIB agency (§ 272.8(a)(1)) — but not all sources are real-time. The timing of each source determines whether it can be used at intake or only for ongoing case management:
 
 - **SSA IEVS (SOLQ)** — real-time query; can run at application submission
-- **IRS IEVS, SWICA (wage and employment records), UIB (unemployment benefits)** — batch-processed by the federal agencies on a quarterly cycle; results are not available at submission and are used for ongoing verification during case management, not initial certification. The baseline nonetheless calls all four for each income at submission; a state can drop the batch sources with an overlay.
+- **IRS IEVS, SWICA (state wage records), UIB (unemployment benefits)** — usually matched in periodic batches rather than answered per request, so results may not be available at submission. The baseline nonetheless calls all four for each income at submission; a state can drop the batch sources with an overlay.
 
 **Domain boundary:** Intake initiates the verification-related electronic checks: at submission, and when a member or income is added to a submitted application. Eligibility makes its own calls for Medicaid ex parte and reacts to their results. See [Decision 14](decisions/intake-0014-existing-coverage-check-ownership.md) for why the Medicare coverage check (`fdsh_medicare`) and the current-income check (`fdsh_vci`) are eligibility's calls rather than intake's.
 
